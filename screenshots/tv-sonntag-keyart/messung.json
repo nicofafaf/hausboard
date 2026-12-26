@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T19:51:13.471Z",
+  "generatedAt": "2026-12-26T00:44:55.985Z",
   "base": "http://127.0.0.1:3017",
   "breiten": [
     {
@@ -46,7 +46,7 @@
           "title": "Sonntag",
           "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
           "field": "0 Taler gutgeschrieben",
-          "clock": "20:51",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/sonntag-detail.jpg",
@@ -101,10 +101,16 @@
               "contrast": 16.95
             },
             {
-              "text": "20:51",
+              "text": "01:44",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Sonntag",
@@ -233,7 +239,7 @@
           "title": "Sonntag",
           "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
           "field": "0 Taler gutgeschrieben",
-          "clock": "20:51",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/sonntag-detail.jpg",
@@ -288,10 +294,16 @@
               "contrast": 16.95
             },
             {
-              "text": "20:51",
+              "text": "01:44",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Sonntag",
@@ -420,7 +432,7 @@
           "title": "Sonntag",
           "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
           "field": "0 Taler gutgeschrieben",
-          "clock": "20:51",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/sonntag-detail.jpg",
@@ -475,10 +487,16 @@
               "contrast": 16.95
             },
             {
-              "text": "20:51",
+              "text": "01:44",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Sonntag",
@@ -607,7 +625,7 @@
           "title": "Sonntag",
           "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
           "field": "0 Taler gutgeschrieben",
-          "clock": "20:51",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/sonntag-detail.jpg",
@@ -662,10 +680,16 @@
               "contrast": 16.95
             },
             {
-              "text": "20:51",
+              "text": "01:44",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Sonntag",
@@ -834,7 +858,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "20:51",
+          "uhr": "01:44",
           "titel": "Sonntag",
           "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
           "feld": "0 Taler gutgeschrieben"
@@ -952,7 +976,7 @@
           "title": "Sonntag",
           "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
           "field": "0 Taler gutgeschrieben",
-          "clock": "20:51",
+          "clock": "01:45",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/sonntag-detail.jpg",
@@ -1007,10 +1031,16 @@
               "contrast": 16.95
             },
             {
-              "text": "20:51",
+              "text": "01:45",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Sonntag",
@@ -1139,7 +1169,7 @@
           "title": "Sonntag",
           "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
           "field": "0 Taler gutgeschrieben",
-          "clock": "20:51",
+          "clock": "01:45",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/sonntag-detail.jpg",
@@ -1194,10 +1224,16 @@
               "contrast": 16.95
             },
             {
-              "text": "20:51",
+              "text": "01:45",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Sonntag",
@@ -1326,7 +1362,7 @@
           "title": "Sonntag",
           "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
           "field": "0 Taler gutgeschrieben",
-          "clock": "20:51",
+          "clock": "01:45",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/sonntag-detail.jpg",
@@ -1381,10 +1417,16 @@
               "contrast": 16.95
             },
             {
-              "text": "20:51",
+              "text": "01:45",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Sonntag",
@@ -1513,7 +1555,7 @@
           "title": "Sonntag",
           "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
           "field": "0 Taler gutgeschrieben",
-          "clock": "20:51",
+          "clock": "01:45",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/sonntag-detail.jpg",
@@ -1568,10 +1610,16 @@
               "contrast": 16.95
             },
             {
-              "text": "20:51",
+              "text": "01:45",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Sonntag",
@@ -1740,7 +1788,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "20:51",
+          "uhr": "01:45",
           "titel": "Sonntag",
           "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
           "feld": "0 Taler gutgeschrieben"

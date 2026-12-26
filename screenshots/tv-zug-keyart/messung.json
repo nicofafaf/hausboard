@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T19:29:47.919Z",
+  "generatedAt": "2026-12-26T00:46:03.874Z",
   "base": "http://127.0.0.1:3017",
   "breiten": [
     {
@@ -41,7 +41,7 @@
           "title": "Wochenzug",
           "status": "KW 52 · Noch kein Zug · Spülmaschine: Nico, Waschmaschine: Selina.",
           "field": "3 Personen",
-          "clock": "20:29",
+          "clock": "01:46",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/zug-detail.jpg",
@@ -96,10 +96,16 @@
               "contrast": 16.95
             },
             {
-              "text": "20:29",
+              "text": "01:46",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Wochenzug",
@@ -211,7 +217,7 @@
           "title": "Wochenzug",
           "status": "KW 52 · Noch kein Zug · Spülmaschine: Nico, Waschmaschine: Selina.",
           "field": "3 Personen",
-          "clock": "20:29",
+          "clock": "01:46",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/zug-detail.jpg",
@@ -266,10 +272,16 @@
               "contrast": 16.95
             },
             {
-              "text": "20:29",
+              "text": "01:46",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Wochenzug",
@@ -381,7 +393,7 @@
           "title": "Wochenzug",
           "status": "KW 52 · Noch kein Zug · Spülmaschine: Nico, Waschmaschine: Selina.",
           "field": "3 Personen",
-          "clock": "20:29",
+          "clock": "01:46",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/zug-detail.jpg",
@@ -436,10 +448,16 @@
               "contrast": 16.95
             },
             {
-              "text": "20:29",
+              "text": "01:46",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Wochenzug",
@@ -596,7 +614,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "20:29",
+          "uhr": "01:46",
           "titel": "Wochenzug",
           "status": "KW 52 · Noch kein Zug · Spülmaschine: Nico, Waschmaschine: Selina.",
           "feld": "3 Personen"
@@ -701,7 +719,7 @@
           "title": "Wochenzug",
           "status": "KW 52 · Noch kein Zug · Spülmaschine: Nico, Waschmaschine: Selina.",
           "field": "3 Personen",
-          "clock": "20:29",
+          "clock": "01:46",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/zug-detail.jpg",
@@ -756,10 +774,16 @@
               "contrast": 16.95
             },
             {
-              "text": "20:29",
+              "text": "01:46",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Wochenzug",
@@ -871,7 +895,7 @@
           "title": "Wochenzug",
           "status": "KW 52 · Noch kein Zug · Spülmaschine: Nico, Waschmaschine: Selina.",
           "field": "3 Personen",
-          "clock": "20:29",
+          "clock": "01:46",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/zug-detail.jpg",
@@ -926,10 +950,16 @@
               "contrast": 16.95
             },
             {
-              "text": "20:29",
+              "text": "01:46",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Wochenzug",
@@ -1041,7 +1071,7 @@
           "title": "Wochenzug",
           "status": "KW 52 · Noch kein Zug · Spülmaschine: Nico, Waschmaschine: Selina.",
           "field": "3 Personen",
-          "clock": "20:29",
+          "clock": "01:46",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/zug-detail.jpg",
@@ -1096,10 +1126,16 @@
               "contrast": 16.95
             },
             {
-              "text": "20:29",
+              "text": "01:46",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Wochenzug",
@@ -1256,7 +1292,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "20:29",
+          "uhr": "01:46",
           "titel": "Wochenzug",
           "status": "KW 52 · Noch kein Zug · Spülmaschine: Nico, Waschmaschine: Selina.",
           "feld": "3 Personen"

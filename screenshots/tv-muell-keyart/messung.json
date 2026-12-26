@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T16:08:34.167Z",
+  "generatedAt": "2026-12-26T00:44:01.248Z",
   "base": "http://127.0.0.1:3017",
   "breiten": [
     {
@@ -28,10 +28,10 @@
             "Samstag"
           ],
           "days": [
-            "Morgen",
-            "in 3 Tagen",
-            "in 5 Tagen",
-            "in 8 Tagen"
+            "Heute",
+            "in 2 Tagen",
+            "in 4 Tagen",
+            "in 7 Tagen"
           ],
           "hrefs": [
             "/tv/buehne",
@@ -51,8 +51,8 @@
           "focused": "rest",
           "title": "Müll",
           "status": "Nächste Abholung: Restmüll, Samstag.",
-          "field": "Noch 1 Tag",
-          "clock": "17:08",
+          "field": "Heute",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/muell-detail.jpg",
@@ -108,10 +108,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:08",
+              "text": "01:44",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Müll",
@@ -126,7 +132,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Noch 1 Tag",
+              "text": "Heute",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -144,7 +150,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Morgen",
+              "text": "Heute",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -162,7 +168,7 @@
               "contrast": 7.61
             },
             {
-              "text": "in 3 Tagen",
+              "text": "in 2 Tagen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -180,7 +186,7 @@
               "contrast": 7.61
             },
             {
-              "text": "in 5 Tagen",
+              "text": "in 4 Tagen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -198,7 +204,7 @@
               "contrast": 7.61
             },
             {
-              "text": "in 8 Tagen",
+              "text": "in 7 Tagen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -246,10 +252,10 @@
             "Samstag"
           ],
           "days": [
-            "Morgen",
-            "in 3 Tagen",
-            "in 5 Tagen",
-            "in 8 Tagen"
+            "Heute",
+            "in 2 Tagen",
+            "in 4 Tagen",
+            "in 7 Tagen"
           ],
           "hrefs": [
             "/tv/buehne",
@@ -269,8 +275,8 @@
           "focused": "gelb",
           "title": "Müll",
           "status": "Nächste Abholung: Restmüll, Samstag.",
-          "field": "Noch 1 Tag",
-          "clock": "17:08",
+          "field": "Heute",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/muell-detail.jpg",
@@ -326,10 +332,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:08",
+              "text": "01:44",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Müll",
@@ -344,7 +356,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Noch 1 Tag",
+              "text": "Heute",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -362,7 +374,7 @@
               "contrast": 7.61
             },
             {
-              "text": "Morgen",
+              "text": "Heute",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -380,7 +392,7 @@
               "contrast": 16.95
             },
             {
-              "text": "in 3 Tagen",
+              "text": "in 2 Tagen",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -398,7 +410,7 @@
               "contrast": 7.61
             },
             {
-              "text": "in 5 Tagen",
+              "text": "in 4 Tagen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -416,7 +428,7 @@
               "contrast": 7.61
             },
             {
-              "text": "in 8 Tagen",
+              "text": "in 7 Tagen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -464,10 +476,10 @@
             "Samstag"
           ],
           "days": [
-            "Morgen",
-            "in 3 Tagen",
-            "in 5 Tagen",
-            "in 8 Tagen"
+            "Heute",
+            "in 2 Tagen",
+            "in 4 Tagen",
+            "in 7 Tagen"
           ],
           "hrefs": [
             "/tv/buehne",
@@ -487,8 +499,8 @@
           "focused": "papier",
           "title": "Müll",
           "status": "Nächste Abholung: Restmüll, Samstag.",
-          "field": "Noch 1 Tag",
-          "clock": "17:08",
+          "field": "Heute",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/muell-detail.jpg",
@@ -544,10 +556,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:08",
+              "text": "01:44",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Müll",
@@ -562,7 +580,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Noch 1 Tag",
+              "text": "Heute",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -580,7 +598,7 @@
               "contrast": 7.61
             },
             {
-              "text": "Morgen",
+              "text": "Heute",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -598,7 +616,7 @@
               "contrast": 7.61
             },
             {
-              "text": "in 3 Tagen",
+              "text": "in 2 Tagen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -616,7 +634,7 @@
               "contrast": 16.95
             },
             {
-              "text": "in 5 Tagen",
+              "text": "in 4 Tagen",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -634,7 +652,7 @@
               "contrast": 7.61
             },
             {
-              "text": "in 8 Tagen",
+              "text": "in 7 Tagen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -682,10 +700,10 @@
             "Samstag"
           ],
           "days": [
-            "Morgen",
-            "in 3 Tagen",
-            "in 5 Tagen",
-            "in 8 Tagen"
+            "Heute",
+            "in 2 Tagen",
+            "in 4 Tagen",
+            "in 7 Tagen"
           ],
           "hrefs": [
             "/tv/buehne",
@@ -705,8 +723,8 @@
           "focused": "bio",
           "title": "Müll",
           "status": "Nächste Abholung: Restmüll, Samstag.",
-          "field": "Noch 1 Tag",
-          "clock": "17:08",
+          "field": "Heute",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/muell-detail.jpg",
@@ -762,10 +780,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:08",
+              "text": "01:44",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Müll",
@@ -780,7 +804,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Noch 1 Tag",
+              "text": "Heute",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -798,7 +822,7 @@
               "contrast": 7.61
             },
             {
-              "text": "Morgen",
+              "text": "Heute",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -816,7 +840,7 @@
               "contrast": 7.61
             },
             {
-              "text": "in 3 Tagen",
+              "text": "in 2 Tagen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -834,7 +858,7 @@
               "contrast": 7.61
             },
             {
-              "text": "in 5 Tagen",
+              "text": "in 4 Tagen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -852,7 +876,7 @@
               "contrast": 16.95
             },
             {
-              "text": "in 8 Tagen",
+              "text": "in 7 Tagen",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -914,10 +938,10 @@
       },
       "werte": {
         "karten": [
-          "Restmüll · Samstag · Morgen",
-          "Gelber Sack · Montag · in 3 Tagen",
-          "Papier · Mittwoch · in 5 Tagen",
-          "Bio · Samstag · in 8 Tagen"
+          "Restmüll · Samstag · Heute",
+          "Gelber Sack · Montag · in 2 Tagen",
+          "Papier · Mittwoch · in 4 Tagen",
+          "Bio · Samstag · in 7 Tagen"
         ],
         "aktiveKarte": {
           "x": 68,
@@ -960,10 +984,10 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "17:08",
+          "uhr": "01:44",
           "titel": "Müll",
           "status": "Nächste Abholung: Restmüll, Samstag.",
-          "feld": "Noch 1 Tag"
+          "feld": "Heute"
         },
         "fokus": {
           "outline": "none",
@@ -981,7 +1005,7 @@
             "erwartet": "rest",
             "aktiv": "rest",
             "titel": "Müll",
-            "feld": "Noch 1 Tag",
+            "feld": "Heute",
             "ok": true
           },
           {
@@ -989,7 +1013,7 @@
             "erwartet": "gelb",
             "aktiv": "gelb",
             "titel": "Müll",
-            "feld": "Noch 1 Tag",
+            "feld": "Heute",
             "ok": true
           },
           {
@@ -997,7 +1021,7 @@
             "erwartet": "papier",
             "aktiv": "papier",
             "titel": "Müll",
-            "feld": "Noch 1 Tag",
+            "feld": "Heute",
             "ok": true
           },
           {
@@ -1005,7 +1029,7 @@
             "erwartet": "bio",
             "aktiv": "bio",
             "titel": "Müll",
-            "feld": "Noch 1 Tag",
+            "feld": "Heute",
             "ok": true
           }
         ],
@@ -1055,10 +1079,10 @@
             "Samstag"
           ],
           "days": [
-            "Morgen",
-            "in 3 Tagen",
-            "in 5 Tagen",
-            "in 8 Tagen"
+            "Heute",
+            "in 2 Tagen",
+            "in 4 Tagen",
+            "in 7 Tagen"
           ],
           "hrefs": [
             "/tv/buehne",
@@ -1078,8 +1102,8 @@
           "focused": "rest",
           "title": "Müll",
           "status": "Nächste Abholung: Restmüll, Samstag.",
-          "field": "Noch 1 Tag",
-          "clock": "17:08",
+          "field": "Heute",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/muell-detail.jpg",
@@ -1135,10 +1159,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:08",
+              "text": "01:44",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Müll",
@@ -1153,7 +1183,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Noch 1 Tag",
+              "text": "Heute",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1171,7 +1201,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Morgen",
+              "text": "Heute",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1189,7 +1219,7 @@
               "contrast": 7.61
             },
             {
-              "text": "in 3 Tagen",
+              "text": "in 2 Tagen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1207,7 +1237,7 @@
               "contrast": 7.61
             },
             {
-              "text": "in 5 Tagen",
+              "text": "in 4 Tagen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1225,7 +1255,7 @@
               "contrast": 7.61
             },
             {
-              "text": "in 8 Tagen",
+              "text": "in 7 Tagen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1273,10 +1303,10 @@
             "Samstag"
           ],
           "days": [
-            "Morgen",
-            "in 3 Tagen",
-            "in 5 Tagen",
-            "in 8 Tagen"
+            "Heute",
+            "in 2 Tagen",
+            "in 4 Tagen",
+            "in 7 Tagen"
           ],
           "hrefs": [
             "/tv/buehne",
@@ -1296,8 +1326,8 @@
           "focused": "gelb",
           "title": "Müll",
           "status": "Nächste Abholung: Restmüll, Samstag.",
-          "field": "Noch 1 Tag",
-          "clock": "17:08",
+          "field": "Heute",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/muell-detail.jpg",
@@ -1353,10 +1383,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:08",
+              "text": "01:44",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Müll",
@@ -1371,7 +1407,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Noch 1 Tag",
+              "text": "Heute",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1389,7 +1425,7 @@
               "contrast": 7.61
             },
             {
-              "text": "Morgen",
+              "text": "Heute",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1407,7 +1443,7 @@
               "contrast": 16.95
             },
             {
-              "text": "in 3 Tagen",
+              "text": "in 2 Tagen",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1425,7 +1461,7 @@
               "contrast": 7.61
             },
             {
-              "text": "in 5 Tagen",
+              "text": "in 4 Tagen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1443,7 +1479,7 @@
               "contrast": 7.61
             },
             {
-              "text": "in 8 Tagen",
+              "text": "in 7 Tagen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1491,10 +1527,10 @@
             "Samstag"
           ],
           "days": [
-            "Morgen",
-            "in 3 Tagen",
-            "in 5 Tagen",
-            "in 8 Tagen"
+            "Heute",
+            "in 2 Tagen",
+            "in 4 Tagen",
+            "in 7 Tagen"
           ],
           "hrefs": [
             "/tv/buehne",
@@ -1514,8 +1550,8 @@
           "focused": "papier",
           "title": "Müll",
           "status": "Nächste Abholung: Restmüll, Samstag.",
-          "field": "Noch 1 Tag",
-          "clock": "17:08",
+          "field": "Heute",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/muell-detail.jpg",
@@ -1571,10 +1607,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:08",
+              "text": "01:44",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Müll",
@@ -1589,7 +1631,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Noch 1 Tag",
+              "text": "Heute",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1607,7 +1649,7 @@
               "contrast": 7.61
             },
             {
-              "text": "Morgen",
+              "text": "Heute",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1625,7 +1667,7 @@
               "contrast": 7.61
             },
             {
-              "text": "in 3 Tagen",
+              "text": "in 2 Tagen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1643,7 +1685,7 @@
               "contrast": 16.95
             },
             {
-              "text": "in 5 Tagen",
+              "text": "in 4 Tagen",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1661,7 +1703,7 @@
               "contrast": 7.61
             },
             {
-              "text": "in 8 Tagen",
+              "text": "in 7 Tagen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1709,10 +1751,10 @@
             "Samstag"
           ],
           "days": [
-            "Morgen",
-            "in 3 Tagen",
-            "in 5 Tagen",
-            "in 8 Tagen"
+            "Heute",
+            "in 2 Tagen",
+            "in 4 Tagen",
+            "in 7 Tagen"
           ],
           "hrefs": [
             "/tv/buehne",
@@ -1732,8 +1774,8 @@
           "focused": "bio",
           "title": "Müll",
           "status": "Nächste Abholung: Restmüll, Samstag.",
-          "field": "Noch 1 Tag",
-          "clock": "17:08",
+          "field": "Heute",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/muell-detail.jpg",
@@ -1789,10 +1831,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:08",
+              "text": "01:44",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Müll",
@@ -1807,7 +1855,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Noch 1 Tag",
+              "text": "Heute",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1825,7 +1873,7 @@
               "contrast": 7.61
             },
             {
-              "text": "Morgen",
+              "text": "Heute",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1843,7 +1891,7 @@
               "contrast": 7.61
             },
             {
-              "text": "in 3 Tagen",
+              "text": "in 2 Tagen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1861,7 +1909,7 @@
               "contrast": 7.61
             },
             {
-              "text": "in 5 Tagen",
+              "text": "in 4 Tagen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1879,7 +1927,7 @@
               "contrast": 16.95
             },
             {
-              "text": "in 8 Tagen",
+              "text": "in 7 Tagen",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1941,10 +1989,10 @@
       },
       "werte": {
         "karten": [
-          "Restmüll · Samstag · Morgen",
-          "Gelber Sack · Montag · in 3 Tagen",
-          "Papier · Mittwoch · in 5 Tagen",
-          "Bio · Samstag · in 8 Tagen"
+          "Restmüll · Samstag · Heute",
+          "Gelber Sack · Montag · in 2 Tagen",
+          "Papier · Mittwoch · in 4 Tagen",
+          "Bio · Samstag · in 7 Tagen"
         ],
         "aktiveKarte": {
           "x": 45,
@@ -1987,10 +2035,10 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "17:08",
+          "uhr": "01:44",
           "titel": "Müll",
           "status": "Nächste Abholung: Restmüll, Samstag.",
-          "feld": "Noch 1 Tag"
+          "feld": "Heute"
         },
         "fokus": {
           "outline": "none",
@@ -2008,7 +2056,7 @@
             "erwartet": "rest",
             "aktiv": "rest",
             "titel": "Müll",
-            "feld": "Noch 1 Tag",
+            "feld": "Heute",
             "ok": true
           },
           {
@@ -2016,7 +2064,7 @@
             "erwartet": "gelb",
             "aktiv": "gelb",
             "titel": "Müll",
-            "feld": "Noch 1 Tag",
+            "feld": "Heute",
             "ok": true
           },
           {
@@ -2024,7 +2072,7 @@
             "erwartet": "papier",
             "aktiv": "papier",
             "titel": "Müll",
-            "feld": "Noch 1 Tag",
+            "feld": "Heute",
             "ok": true
           },
           {
@@ -2032,7 +2080,7 @@
             "erwartet": "bio",
             "aktiv": "bio",
             "titel": "Müll",
-            "feld": "Noch 1 Tag",
+            "feld": "Heute",
             "ok": true
           }
         ],

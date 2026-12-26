@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T19:30:21.509Z",
+  "generatedAt": "2026-12-26T00:41:54.707Z",
   "base": "http://127.0.0.1:3017",
   "breiten": [
     {
@@ -54,9 +54,9 @@
           "activeCount": 1,
           "focused": "heute",
           "title": "Bühne",
-          "status": "Die Bühne steht auf Heute.",
+          "status": "Die Bühne steht auf Spiele.",
           "field": "6 Bereiche",
-          "clock": "20:30",
+          "clock": "01:41",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/buehne-detail.jpg",
@@ -111,10 +111,16 @@
               "contrast": 16.95
             },
             {
-              "text": "20:30",
+              "text": "01:41",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Bühne",
@@ -123,7 +129,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Die Bühne steht auf Heute.",
+              "text": "Die Bühne steht auf Spiele.",
               "px": 36,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -275,9 +281,9 @@
           "activeCount": 1,
           "focused": "essen",
           "title": "Bühne",
-          "status": "Die Bühne steht auf Heute.",
+          "status": "Die Bühne steht auf Spiele.",
           "field": "6 Bereiche",
-          "clock": "20:30",
+          "clock": "01:41",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/buehne-detail.jpg",
@@ -332,10 +338,16 @@
               "contrast": 16.95
             },
             {
-              "text": "20:30",
+              "text": "01:41",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Bühne",
@@ -344,7 +356,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Die Bühne steht auf Heute.",
+              "text": "Die Bühne steht auf Spiele.",
               "px": 36,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -496,9 +508,9 @@
           "activeCount": 1,
           "focused": "haus",
           "title": "Bühne",
-          "status": "Die Bühne steht auf Heute.",
+          "status": "Die Bühne steht auf Spiele.",
           "field": "6 Bereiche",
-          "clock": "20:30",
+          "clock": "01:41",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/buehne-detail.jpg",
@@ -553,10 +565,16 @@
               "contrast": 16.95
             },
             {
-              "text": "20:30",
+              "text": "01:41",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Bühne",
@@ -565,7 +583,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Die Bühne steht auf Heute.",
+              "text": "Die Bühne steht auf Spiele.",
               "px": 36,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -717,9 +735,9 @@
           "activeCount": 1,
           "focused": "tv",
           "title": "Bühne",
-          "status": "Die Bühne steht auf Heute.",
+          "status": "Die Bühne steht auf Spiele.",
           "field": "6 Bereiche",
-          "clock": "20:30",
+          "clock": "01:41",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/buehne-detail.jpg",
@@ -774,10 +792,16 @@
               "contrast": 16.95
             },
             {
-              "text": "20:30",
+              "text": "01:41",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Bühne",
@@ -786,7 +810,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Die Bühne steht auf Heute.",
+              "text": "Die Bühne steht auf Spiele.",
               "px": 36,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -938,9 +962,9 @@
           "activeCount": 1,
           "focused": "spiele",
           "title": "Bühne",
-          "status": "Die Bühne steht auf Heute.",
+          "status": "Die Bühne steht auf Spiele.",
           "field": "6 Bereiche",
-          "clock": "20:30",
+          "clock": "01:41",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/buehne-detail.jpg",
@@ -995,10 +1019,16 @@
               "contrast": 16.95
             },
             {
-              "text": "20:30",
+              "text": "01:41",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Bühne",
@@ -1007,7 +1037,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Die Bühne steht auf Heute.",
+              "text": "Die Bühne steht auf Spiele.",
               "px": 36,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1159,9 +1189,9 @@
           "activeCount": 1,
           "focused": "uebersicht",
           "title": "Bühne",
-          "status": "Die Bühne steht auf Heute.",
+          "status": "Die Bühne steht auf Spiele.",
           "field": "6 Bereiche",
-          "clock": "20:30",
+          "clock": "01:41",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/buehne-detail.jpg",
@@ -1216,10 +1246,16 @@
               "contrast": 16.95
             },
             {
-              "text": "20:30",
+              "text": "01:41",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Bühne",
@@ -1228,7 +1264,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Die Bühne steht auf Heute.",
+              "text": "Die Bühne steht auf Spiele.",
               "px": 36,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1414,9 +1450,9 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "20:30",
+          "uhr": "01:41",
           "titel": "Bühne",
-          "status": "Die Bühne steht auf Heute.",
+          "status": "Die Bühne steht auf Spiele.",
           "feld": "6 Bereiche"
         },
         "fokus": {
@@ -1556,9 +1592,9 @@
           "activeCount": 1,
           "focused": "heute",
           "title": "Bühne",
-          "status": "Die Bühne steht auf Heute.",
+          "status": "Die Bühne steht auf Spiele.",
           "field": "6 Bereiche",
-          "clock": "20:30",
+          "clock": "01:42",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/buehne-detail.jpg",
@@ -1613,10 +1649,16 @@
               "contrast": 16.95
             },
             {
-              "text": "20:30",
+              "text": "01:42",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Bühne",
@@ -1625,7 +1667,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Die Bühne steht auf Heute.",
+              "text": "Die Bühne steht auf Spiele.",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1777,9 +1819,9 @@
           "activeCount": 1,
           "focused": "essen",
           "title": "Bühne",
-          "status": "Die Bühne steht auf Heute.",
+          "status": "Die Bühne steht auf Spiele.",
           "field": "6 Bereiche",
-          "clock": "20:30",
+          "clock": "01:42",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/buehne-detail.jpg",
@@ -1834,10 +1876,16 @@
               "contrast": 16.95
             },
             {
-              "text": "20:30",
+              "text": "01:42",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Bühne",
@@ -1846,7 +1894,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Die Bühne steht auf Heute.",
+              "text": "Die Bühne steht auf Spiele.",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1998,9 +2046,9 @@
           "activeCount": 1,
           "focused": "haus",
           "title": "Bühne",
-          "status": "Die Bühne steht auf Heute.",
+          "status": "Die Bühne steht auf Spiele.",
           "field": "6 Bereiche",
-          "clock": "20:30",
+          "clock": "01:42",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/buehne-detail.jpg",
@@ -2055,10 +2103,16 @@
               "contrast": 16.95
             },
             {
-              "text": "20:30",
+              "text": "01:42",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Bühne",
@@ -2067,7 +2121,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Die Bühne steht auf Heute.",
+              "text": "Die Bühne steht auf Spiele.",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -2219,9 +2273,9 @@
           "activeCount": 1,
           "focused": "tv",
           "title": "Bühne",
-          "status": "Die Bühne steht auf Heute.",
+          "status": "Die Bühne steht auf Spiele.",
           "field": "6 Bereiche",
-          "clock": "20:30",
+          "clock": "01:42",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/buehne-detail.jpg",
@@ -2276,10 +2330,16 @@
               "contrast": 16.95
             },
             {
-              "text": "20:30",
+              "text": "01:42",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Bühne",
@@ -2288,7 +2348,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Die Bühne steht auf Heute.",
+              "text": "Die Bühne steht auf Spiele.",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -2440,9 +2500,9 @@
           "activeCount": 1,
           "focused": "spiele",
           "title": "Bühne",
-          "status": "Die Bühne steht auf Heute.",
+          "status": "Die Bühne steht auf Spiele.",
           "field": "6 Bereiche",
-          "clock": "20:30",
+          "clock": "01:42",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/buehne-detail.jpg",
@@ -2497,10 +2557,16 @@
               "contrast": 16.95
             },
             {
-              "text": "20:30",
+              "text": "01:42",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Bühne",
@@ -2509,7 +2575,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Die Bühne steht auf Heute.",
+              "text": "Die Bühne steht auf Spiele.",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -2661,9 +2727,9 @@
           "activeCount": 1,
           "focused": "uebersicht",
           "title": "Bühne",
-          "status": "Die Bühne steht auf Heute.",
+          "status": "Die Bühne steht auf Spiele.",
           "field": "6 Bereiche",
-          "clock": "20:30",
+          "clock": "01:42",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/buehne-detail.jpg",
@@ -2718,10 +2784,16 @@
               "contrast": 16.95
             },
             {
-              "text": "20:30",
+              "text": "01:42",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Bühne",
@@ -2730,7 +2802,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Die Bühne steht auf Heute.",
+              "text": "Die Bühne steht auf Spiele.",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -2916,9 +2988,9 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "20:30",
+          "uhr": "01:42",
           "titel": "Bühne",
-          "status": "Die Bühne steht auf Heute.",
+          "status": "Die Bühne steht auf Spiele.",
           "feld": "6 Bereiche"
         },
         "fokus": {

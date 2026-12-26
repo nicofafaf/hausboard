@@ -1,18 +1,16 @@
 "use client";
 
 /**
- * TV-Seite FamilieParty (/tv/familieparty): eigenes Keyart als Vollbild,
- * gleicher Kopf wie der Start (Wortzeichen, Uhr), links Titel, Messingstrich,
- * Status und ein ruhiges Feld mit der wichtigsten Zahl. Unten die vorhandenen
+ * TV-Seite FamilieParty (/tv/familieparty): Keyart, Kopf, Datum, Titelblock
+ * und Rückweg kommen aus der gemeinsamen Hülle TvKeyart (klassische
+ * Keyart-Maße). Die Seite liefert nur Bild, Texte und die vorhandenen
  * FamilieParty-Einträge (FamilieParty, Übungsrunde, Sofortspiel, Wo liegt was?)
  * als Karten mit eigenem Zeichen, Name und Zustand. Pfeiltasten wechseln mit
- * Umlauf, OK/Enter öffnet, Zurück (Esc/Backspace) führt zum Start. Kein
- * Scrollen, keine Tastaturhinweise, kein Leuchtschein. Farben nur #0b0d10,
- * #c9a227, #f2efe9, #9aa3ad.
+ * Umlauf, OK/Enter öffnet.
  */
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import TvKeyart from "@/components/tv/TvKeyart";
 import "./tv-familieparty-start.css";
 
 export interface FamiliePartyKarte {
@@ -24,14 +22,6 @@ export interface FamiliePartyKarte {
 }
 
 const BG = "/art/keyart/start/familieparty-detail.jpg";
-
-function uhrzeit(): string {
-  return new Intl.DateTimeFormat("de-DE", {
-    timeZone: "Europe/Berlin",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date());
-}
 
 /** Eigene Messingzeichen je Eintrag; reine Linien, keine Fremdquelle. */
 function Zeichen({ art }: { art: FamiliePartyKarte["symbol"] }) {
@@ -88,18 +78,9 @@ export default function TvFamiliePartyStart({
   feld: string;
   karten: FamiliePartyKarte[];
 }) {
-  const router = useRouter();
   const [aktiv, setAktiv] = useState(0);
-  const [uhr, setUhr] = useState("--:--");
   const refs = useRef<Array<HTMLAnchorElement | null>>([]);
   const aktivRef = useRef(0);
-
-  useEffect(() => {
-    const tick = () => setUhr(uhrzeit());
-    tick();
-    const id = window.setInterval(tick, 10_000);
-    return () => window.clearInterval(id);
-  }, []);
 
   useEffect(() => {
     aktivRef.current = aktiv;
@@ -128,80 +109,54 @@ export default function TvFamiliePartyStart({
     } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
       event.preventDefault();
       setzeAktiv(aktivRef.current - 1, true);
-    } else if (event.key === "Escape" || event.key === "Backspace") {
-      event.preventDefault();
-      router.push("/tv");
     }
   }
 
   return (
-    <main
-      className="tvfa"
-      data-tvfa-root
-      data-tvfa-active={karten[aktiv]?.slug ?? ""}
-      aria-label="FamilieParty am TV"
+    <TvKeyart
+      page="familieparty"
+      klassisch
+      bg={BG}
+      titel={titel}
+      status={status}
+      feld={feld}
+      aktiv={karten[aktiv]?.slug ?? ""}
+      ariaLabel="FamilieParty am TV"
+      stageLabel="FamilieParty"
       onKeyDown={beiTaste}
     >
-      <div className="tvfa__backdrop" aria-hidden="true">
-        <img className="tvfa__bgimg" src={BG} alt="" decoding="async" />
-        <div className="tvfa__scrim" />
-      </div>
-
-      <header className="tvfa__head">
-        <Link href="/tv" className="tvfa__brand" data-tvfa-home aria-label="HausBoard Start">
-          <span className="tvfa__mark" aria-hidden="true" />
-          <span className="tvfa__word">HAUSBOARD</span>
-        </Link>
-        <time className="tvfa__clock" dateTime={uhr} aria-label={`Uhrzeit ${uhr}`}>
-          {uhr}
-        </time>
-      </header>
-
-      <section className="tvfa__hero" aria-live="polite">
-        <h1 className="tvfa__title">{titel}</h1>
-        <span className="tvfa__rule" aria-hidden="true" />
-        <p className="tvfa__status" data-tvfa-status>
-          {status}
-        </p>
-        <p className="tvfa__pill" data-tvfa-field>
-          {feld}
-        </p>
-      </section>
-
-      <nav className="tvfa__stage" aria-label="FamilieParty">
-        <ul className="tvfa__row" role="list">
-          {karten.map((k, index) => {
-            const istAktiv = index === aktiv;
-            return (
-              <li key={k.slug} className={istAktiv ? "tvfa__item is-active" : "tvfa__item"}>
-                <Link
-                  ref={(el) => {
-                    refs.current[index] = el;
-                  }}
-                  href={k.href}
-                  className={istAktiv ? "tvfa__card is-active" : "tvfa__card"}
-                  data-tvfa-card={k.slug}
-                  data-active={istAktiv ? "true" : "false"}
-                  aria-current={istAktiv ? "true" : undefined}
-                  onFocus={() => {
-                    if (aktivRef.current !== index) setzeAktiv(index, false);
-                  }}
-                >
-                  <span className="tvfa__top">
-                    <Zeichen art={k.symbol} />
-                  </span>
-                  <span className="tvfa__label" data-tvfa-label>
-                    {k.titel}
-                  </span>
-                  <span className="tvfa__stand" data-tvfa-stand>
-                    {k.zustand}
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-    </main>
+      <ul className="tvfa__row" role="list">
+        {karten.map((k, index) => {
+          const istAktiv = index === aktiv;
+          return (
+            <li key={k.slug} className={istAktiv ? "tvfa__item is-active" : "tvfa__item"}>
+              <Link
+                ref={(el) => {
+                  refs.current[index] = el;
+                }}
+                href={k.href}
+                className={istAktiv ? "tvfa__card is-active" : "tvfa__card"}
+                data-tvfa-card={k.slug}
+                data-active={istAktiv ? "true" : "false"}
+                aria-current={istAktiv ? "true" : undefined}
+                onFocus={() => {
+                  if (aktivRef.current !== index) setzeAktiv(index, false);
+                }}
+              >
+                <span className="tvfa__top">
+                  <Zeichen art={k.symbol} />
+                </span>
+                <span className="tvfa__label" data-tvfa-label>
+                  {k.titel}
+                </span>
+                <span className="tvfa__stand" data-tvfa-stand>
+                  {k.zustand}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </TvKeyart>
   );
 }

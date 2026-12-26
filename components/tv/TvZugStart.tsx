@@ -1,18 +1,14 @@
 "use client";
 
 /**
- * TV-Seite Wochenzug (/tv/zug): eigenes Keyart als Vollbild, gleicher Kopf wie
- * der Start (Wortzeichen, Uhr), links Titel, Messingstrich, Status und ein
- * ruhiges Feld mit der wichtigsten Zahl. Unten die vorhandenen Einträge der
- * Seite: die Personen des Wochenzugs aus `loadZugView`, je Karte mit eigenem
- * Zeichen (nach Gerätedienst), Name und Zustand. Pfeiltasten wechseln mit
- * Umlauf, OK/Enter öffnet die Ziehung, Zurück (Esc/Backspace) führt zum
- * vorherigen Ort oder zum Start. Kein Scrollen, keine Tastaturhinweise, kein
- * Leuchtschein. Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad.
+ * TV-Seite Wochenzug (/tv/zug): Keyart, Kopf, Datum, Titelblock und Rückweg
+ * kommen aus der gemeinsamen Hülle TvKeyart (klassische Keyart-Maße). Die
+ * Seite liefert nur Bild, Texte und die Karten der Personen des Wochenzugs.
+ * Pfeiltasten wechseln mit Umlauf, OK/Enter öffnet die Ziehung.
  */
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import TvKeyart from "@/components/tv/TvKeyart";
 import "./tv-zug-start.css";
 
 export interface ZugStartKarte {
@@ -24,14 +20,6 @@ export interface ZugStartKarte {
 }
 
 const BG = "/art/keyart/start/zug-detail.jpg";
-
-function uhrzeit(): string {
-  return new Intl.DateTimeFormat("de-DE", {
-    timeZone: "Europe/Berlin",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date());
-}
 
 /** Eigene Messingzeichen je Gerätedienst; reine Linien, keine Fremdquelle. */
 function Zeichen({ art }: { art: ZugStartKarte["symbol"] }) {
@@ -83,18 +71,9 @@ export default function TvZugStart({
   feld: string;
   karten: ZugStartKarte[];
 }) {
-  const router = useRouter();
   const [aktiv, setAktiv] = useState(0);
-  const [uhr, setUhr] = useState("--:--");
   const refs = useRef<Array<HTMLAnchorElement | null>>([]);
   const aktivRef = useRef(0);
-
-  useEffect(() => {
-    const tick = () => setUhr(uhrzeit());
-    tick();
-    const id = window.setInterval(tick, 10_000);
-    return () => window.clearInterval(id);
-  }, []);
 
   useEffect(() => {
     aktivRef.current = aktiv;
@@ -116,43 +95,6 @@ export default function TvZugStart({
     [karten.length],
   );
 
-  /**
-   * Zurück über TvBackMemory: zum vorherigen TV-Ort, wenn gerade ein Wechsel
-   * innerhalb der App gemerkt wurde; sonst ruhig zum Start. So bleibt der
-   * Ausgang am TV immer offen.
-   */
-  const zurueck = useCallback(() => {
-    let vorherFrisch = false;
-    let ziel = "";
-    try {
-      const roh = sessionStorage.getItem("tv:zurueck");
-      if (roh) {
-        const gemerkt = JSON.parse(roh) as { pfad?: string; ts?: number };
-        vorherFrisch =
-          typeof gemerkt.pfad === "string" &&
-          gemerkt.pfad !== window.location.pathname &&
-          typeof gemerkt.ts === "number" &&
-          Date.now() - gemerkt.ts < 15_000;
-        if (typeof gemerkt.pfad === "string") ziel = gemerkt.pfad;
-        sessionStorage.removeItem("tv:zurueck");
-      }
-    } catch {
-      vorherFrisch = false;
-    }
-    if (vorherFrisch && ziel && window.history.length > 1) {
-      // Eigener Rückweg: TvBackMemory überspringt den Popstate, damit ein
-      // erneutes Öffnen danach wieder sauber zurückführen kann.
-      try {
-        sessionStorage.setItem("tv:zurueck:skip", ziel);
-      } catch {
-        /* Ohne Speicher bleibt der ruhige Rückfall auf /tv. */
-      }
-      router.back();
-    } else {
-      router.push("/tv");
-    }
-  }, [router]);
-
   function beiTaste(event: KeyboardEvent<HTMLElement>) {
     if (event.key === "ArrowRight" || event.key === "ArrowDown") {
       event.preventDefault();
@@ -160,80 +102,54 @@ export default function TvZugStart({
     } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
       event.preventDefault();
       setzeAktiv(aktivRef.current - 1, true);
-    } else if (event.key === "Escape" || event.key === "Backspace") {
-      event.preventDefault();
-      zurueck();
     }
   }
 
   return (
-    <main
-      className="tvzu"
-      data-tvzu-root
-      data-tvzu-active={karten[aktiv]?.slug ?? ""}
-      aria-label="Wochenzug am TV"
+    <TvKeyart
+      page="zug-start"
+      klassisch
+      bg={BG}
+      titel={titel}
+      status={status}
+      feld={feld}
+      aktiv={karten[aktiv]?.slug ?? ""}
+      ariaLabel="Wochenzug am TV"
+      stageLabel="Personen"
       onKeyDown={beiTaste}
     >
-      <div className="tvzu__backdrop" aria-hidden="true">
-        <img className="tvzu__bgimg" src={BG} alt="" decoding="async" />
-        <div className="tvzu__scrim" />
-      </div>
-
-      <header className="tvzu__head">
-        <Link href="/tv" className="tvzu__brand" data-tvzu-home aria-label="HausBoard Start">
-          <span className="tvzu__mark" aria-hidden="true" />
-          <span className="tvzu__word">HAUSBOARD</span>
-        </Link>
-        <time className="tvzu__clock" dateTime={uhr} aria-label={`Uhrzeit ${uhr}`}>
-          {uhr}
-        </time>
-      </header>
-
-      <section className="tvzu__hero" aria-live="polite">
-        <h1 className="tvzu__title">{titel}</h1>
-        <span className="tvzu__rule" aria-hidden="true" />
-        <p className="tvzu__status" data-tvzu-status>
-          {status}
-        </p>
-        <p className="tvzu__pill" data-tvzu-field>
-          {feld}
-        </p>
-      </section>
-
-      <nav className="tvzu__stage" aria-label="Personen">
-        <ul className="tvzu__row" role="list">
-          {karten.map((k, index) => {
-            const istAktiv = index === aktiv;
-            return (
-              <li key={k.slug} className={istAktiv ? "tvzu__item is-active" : "tvzu__item"}>
-                <Link
-                  ref={(el) => {
-                    refs.current[index] = el;
-                  }}
-                  href={k.href}
-                  className={istAktiv ? "tvzu__card is-active" : "tvzu__card"}
-                  data-tvzu-card={k.slug}
-                  data-active={istAktiv ? "true" : "false"}
-                  aria-current={istAktiv ? "true" : undefined}
-                  onFocus={() => {
-                    if (aktivRef.current !== index) setzeAktiv(index, false);
-                  }}
-                >
-                  <span className="tvzu__top">
-                    <Zeichen art={k.symbol} />
-                  </span>
-                  <span className="tvzu__label" data-tvzu-label>
-                    {k.titel}
-                  </span>
-                  <span className="tvzu__stand" data-tvzu-stand>
-                    {k.zustand}
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-    </main>
+      <ul className="tvzu__row" role="list">
+        {karten.map((k, index) => {
+          const istAktiv = index === aktiv;
+          return (
+            <li key={k.slug} className={istAktiv ? "tvzu__item is-active" : "tvzu__item"}>
+              <Link
+                ref={(el) => {
+                  refs.current[index] = el;
+                }}
+                href={k.href}
+                className={istAktiv ? "tvzu__card is-active" : "tvzu__card"}
+                data-tvzu-card={k.slug}
+                data-active={istAktiv ? "true" : "false"}
+                aria-current={istAktiv ? "true" : undefined}
+                onFocus={() => {
+                  if (aktivRef.current !== index) setzeAktiv(index, false);
+                }}
+              >
+                <span className="tvzu__top">
+                  <Zeichen art={k.symbol} />
+                </span>
+                <span className="tvzu__label" data-tvzu-label>
+                  {k.titel}
+                </span>
+                <span className="tvzu__stand" data-tvzu-stand>
+                  {k.zustand}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </TvKeyart>
   );
 }

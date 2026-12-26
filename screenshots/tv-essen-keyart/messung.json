@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T14:38:37.658Z",
+  "generatedAt": "2026-12-26T00:42:50.806Z",
   "base": "http://127.0.0.1:3017",
   "breiten": [
     {
@@ -24,7 +24,7 @@
             "Koch-Duell"
           ],
           "notes": [
-            "0 von 7",
+            "2 von 7",
             "25 Taler",
             "80 Taler",
             "Alle Gerichte",
@@ -49,9 +49,9 @@
           "activeCount": 1,
           "focused": "alltag",
           "title": "Essen",
-          "status": "Noch 7 Züge für diese Woche.",
-          "field": "Nächste Kiste in 3 Tagen",
-          "clock": "15:38",
+          "status": "Diese Woche 2 Gerichte aufgedeckt.",
+          "field": "Nächste Kiste in 2 Tagen",
+          "clock": "01:42",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/essen.jpg",
@@ -97,7 +97,7 @@
           "boxShadow": "none",
           "kbd": 0,
           "minFont": 28,
-          "minFontText": "0 von 7",
+          "minFontText": "2 von 7",
           "textInfo": [
             {
               "text": "HAUSBOARD",
@@ -106,10 +106,16 @@
               "contrast": 16.95
             },
             {
-              "text": "15:38",
+              "text": "01:42",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Essen",
@@ -118,13 +124,13 @@
               "contrast": 16.95
             },
             {
-              "text": "Noch 7 Züge für diese Woche.",
+              "text": "Diese Woche 2 Gerichte aufge",
               "px": 36,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Nächste Kiste in 3 Tagen",
+              "text": "Nächste Kiste in 2 Tagen",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -136,7 +142,7 @@
               "contrast": 8.04
             },
             {
-              "text": "0 von 7",
+              "text": "2 von 7",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -228,7 +234,7 @@
             "Koch-Duell"
           ],
           "notes": [
-            "0 von 7",
+            "2 von 7",
             "25 Taler",
             "80 Taler",
             "Alle Gerichte",
@@ -253,9 +259,9 @@
           "activeCount": 1,
           "focused": "feierabend",
           "title": "Essen",
-          "status": "Noch 7 Züge für diese Woche.",
-          "field": "Nächste Kiste in 3 Tagen",
-          "clock": "15:38",
+          "status": "Diese Woche 2 Gerichte aufgedeckt.",
+          "field": "Nächste Kiste in 2 Tagen",
+          "clock": "01:42",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/essen.jpg",
@@ -301,7 +307,7 @@
           "boxShadow": "none",
           "kbd": 0,
           "minFont": 28,
-          "minFontText": "0 von 7",
+          "minFontText": "2 von 7",
           "textInfo": [
             {
               "text": "HAUSBOARD",
@@ -310,10 +316,16 @@
               "contrast": 16.95
             },
             {
-              "text": "15:38",
+              "text": "01:42",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Essen",
@@ -322,13 +334,13 @@
               "contrast": 16.95
             },
             {
-              "text": "Noch 7 Züge für diese Woche.",
+              "text": "Diese Woche 2 Gerichte aufge",
               "px": 36,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Nächste Kiste in 3 Tagen",
+              "text": "Nächste Kiste in 2 Tagen",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -340,7 +352,7 @@
               "contrast": 7.61
             },
             {
-              "text": "0 von 7",
+              "text": "2 von 7",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -432,7 +444,7 @@
             "Koch-Duell"
           ],
           "notes": [
-            "0 von 7",
+            "2 von 7",
             "25 Taler",
             "80 Taler",
             "Alle Gerichte",
@@ -457,9 +469,9 @@
           "activeCount": 1,
           "focused": "festtag",
           "title": "Essen",
-          "status": "Noch 7 Züge für diese Woche.",
-          "field": "Nächste Kiste in 3 Tagen",
-          "clock": "15:38",
+          "status": "Diese Woche 2 Gerichte aufgedeckt.",
+          "field": "Nächste Kiste in 2 Tagen",
+          "clock": "01:42",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/essen.jpg",
@@ -505,7 +517,7 @@
           "boxShadow": "none",
           "kbd": 0,
           "minFont": 28,
-          "minFontText": "0 von 7",
+          "minFontText": "2 von 7",
           "textInfo": [
             {
               "text": "HAUSBOARD",
@@ -514,10 +526,16 @@
               "contrast": 16.95
             },
             {
-              "text": "15:38",
+              "text": "01:42",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Essen",
@@ -526,13 +544,13 @@
               "contrast": 16.95
             },
             {
-              "text": "Noch 7 Züge für diese Woche.",
+              "text": "Diese Woche 2 Gerichte aufge",
               "px": 36,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Nächste Kiste in 3 Tagen",
+              "text": "Nächste Kiste in 2 Tagen",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -544,7 +562,7 @@
               "contrast": 7.61
             },
             {
-              "text": "0 von 7",
+              "text": "2 von 7",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -636,7 +654,7 @@
             "Koch-Duell"
           ],
           "notes": [
-            "0 von 7",
+            "2 von 7",
             "25 Taler",
             "80 Taler",
             "Alle Gerichte",
@@ -661,9 +679,9 @@
           "activeCount": 1,
           "focused": "sammlung",
           "title": "Essen",
-          "status": "Noch 7 Züge für diese Woche.",
-          "field": "Nächste Kiste in 3 Tagen",
-          "clock": "15:38",
+          "status": "Diese Woche 2 Gerichte aufgedeckt.",
+          "field": "Nächste Kiste in 2 Tagen",
+          "clock": "01:42",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/essen.jpg",
@@ -709,7 +727,7 @@
           "boxShadow": "none",
           "kbd": 0,
           "minFont": 28,
-          "minFontText": "0 von 7",
+          "minFontText": "2 von 7",
           "textInfo": [
             {
               "text": "HAUSBOARD",
@@ -718,10 +736,16 @@
               "contrast": 16.95
             },
             {
-              "text": "15:38",
+              "text": "01:42",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Essen",
@@ -730,13 +754,13 @@
               "contrast": 16.95
             },
             {
-              "text": "Noch 7 Züge für diese Woche.",
+              "text": "Diese Woche 2 Gerichte aufge",
               "px": 36,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Nächste Kiste in 3 Tagen",
+              "text": "Nächste Kiste in 2 Tagen",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -748,7 +772,7 @@
               "contrast": 7.61
             },
             {
-              "text": "0 von 7",
+              "text": "2 von 7",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -840,7 +864,7 @@
             "Koch-Duell"
           ],
           "notes": [
-            "0 von 7",
+            "2 von 7",
             "25 Taler",
             "80 Taler",
             "Alle Gerichte",
@@ -865,9 +889,9 @@
           "activeCount": 1,
           "focused": "duell",
           "title": "Essen",
-          "status": "Noch 7 Züge für diese Woche.",
-          "field": "Nächste Kiste in 3 Tagen",
-          "clock": "15:38",
+          "status": "Diese Woche 2 Gerichte aufgedeckt.",
+          "field": "Nächste Kiste in 2 Tagen",
+          "clock": "01:42",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/essen.jpg",
@@ -913,7 +937,7 @@
           "boxShadow": "none",
           "kbd": 0,
           "minFont": 28,
-          "minFontText": "0 von 7",
+          "minFontText": "2 von 7",
           "textInfo": [
             {
               "text": "HAUSBOARD",
@@ -922,10 +946,16 @@
               "contrast": 16.95
             },
             {
-              "text": "15:38",
+              "text": "01:42",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Essen",
@@ -934,13 +964,13 @@
               "contrast": 16.95
             },
             {
-              "text": "Noch 7 Züge für diese Woche.",
+              "text": "Diese Woche 2 Gerichte aufge",
               "px": 36,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Nächste Kiste in 3 Tagen",
+              "text": "Nächste Kiste in 2 Tagen",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -952,7 +982,7 @@
               "contrast": 7.61
             },
             {
-              "text": "0 von 7",
+              "text": "2 von 7",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1058,7 +1088,7 @@
       },
       "werte": {
         "kartenTexte": [
-          "Alltag · 0 von 7",
+          "Alltag · 2 von 7",
           "Feierabend · 25 Taler",
           "Festtag · 80 Taler",
           "Sammlung · Alle Gerichte",
@@ -1084,7 +1114,7 @@
         "inaktiveBreite": 328,
         "skala": 1.079,
         "minSchrift": 28,
-        "minSchriftText": "0 von 7",
+        "minSchriftText": "2 von 7",
         "minZiel": {
           "w": 328,
           "h": 56
@@ -1105,10 +1135,10 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "15:38",
+          "uhr": "01:42",
           "titel": "Essen",
-          "status": "Noch 7 Züge für diese Woche.",
-          "feld": "Nächste Kiste in 3 Tagen"
+          "status": "Diese Woche 2 Gerichte aufgedeckt.",
+          "feld": "Nächste Kiste in 2 Tagen"
         },
         "fokus": {
           "outline": "none",
@@ -1126,7 +1156,7 @@
             "erwartet": "alltag",
             "aktiv": "alltag",
             "titel": "Essen",
-            "feld": "Nächste Kiste in 3 Tagen",
+            "feld": "Nächste Kiste in 2 Tagen",
             "ok": true
           },
           {
@@ -1134,7 +1164,7 @@
             "erwartet": "feierabend",
             "aktiv": "feierabend",
             "titel": "Essen",
-            "feld": "Nächste Kiste in 3 Tagen",
+            "feld": "Nächste Kiste in 2 Tagen",
             "ok": true
           },
           {
@@ -1142,7 +1172,7 @@
             "erwartet": "festtag",
             "aktiv": "festtag",
             "titel": "Essen",
-            "feld": "Nächste Kiste in 3 Tagen",
+            "feld": "Nächste Kiste in 2 Tagen",
             "ok": true
           },
           {
@@ -1150,7 +1180,7 @@
             "erwartet": "sammlung",
             "aktiv": "sammlung",
             "titel": "Essen",
-            "feld": "Nächste Kiste in 3 Tagen",
+            "feld": "Nächste Kiste in 2 Tagen",
             "ok": true
           },
           {
@@ -1158,7 +1188,7 @@
             "erwartet": "duell",
             "aktiv": "duell",
             "titel": "Essen",
-            "feld": "Nächste Kiste in 3 Tagen",
+            "feld": "Nächste Kiste in 2 Tagen",
             "ok": true
           }
         ],
@@ -1204,7 +1234,7 @@
             "Koch-Duell"
           ],
           "notes": [
-            "0 von 7",
+            "2 von 7",
             "25 Taler",
             "80 Taler",
             "Alle Gerichte",
@@ -1229,9 +1259,9 @@
           "activeCount": 1,
           "focused": "alltag",
           "title": "Essen",
-          "status": "Noch 7 Züge für diese Woche.",
-          "field": "Nächste Kiste in 3 Tagen",
-          "clock": "15:38",
+          "status": "Diese Woche 2 Gerichte aufgedeckt.",
+          "field": "Nächste Kiste in 2 Tagen",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/essen.jpg",
@@ -1286,10 +1316,16 @@
               "contrast": 16.95
             },
             {
-              "text": "15:38",
+              "text": "01:43",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Essen",
@@ -1298,13 +1334,13 @@
               "contrast": 16.95
             },
             {
-              "text": "Noch 7 Züge für diese Woche.",
+              "text": "Diese Woche 2 Gerichte aufge",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Nächste Kiste in 3 Tagen",
+              "text": "Nächste Kiste in 2 Tagen",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1316,7 +1352,7 @@
               "contrast": 8.04
             },
             {
-              "text": "0 von 7",
+              "text": "2 von 7",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1408,7 +1444,7 @@
             "Koch-Duell"
           ],
           "notes": [
-            "0 von 7",
+            "2 von 7",
             "25 Taler",
             "80 Taler",
             "Alle Gerichte",
@@ -1433,9 +1469,9 @@
           "activeCount": 1,
           "focused": "feierabend",
           "title": "Essen",
-          "status": "Noch 7 Züge für diese Woche.",
-          "field": "Nächste Kiste in 3 Tagen",
-          "clock": "15:38",
+          "status": "Diese Woche 2 Gerichte aufgedeckt.",
+          "field": "Nächste Kiste in 2 Tagen",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/essen.jpg",
@@ -1490,10 +1526,16 @@
               "contrast": 16.95
             },
             {
-              "text": "15:38",
+              "text": "01:43",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Essen",
@@ -1502,13 +1544,13 @@
               "contrast": 16.95
             },
             {
-              "text": "Noch 7 Züge für diese Woche.",
+              "text": "Diese Woche 2 Gerichte aufge",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Nächste Kiste in 3 Tagen",
+              "text": "Nächste Kiste in 2 Tagen",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1520,7 +1562,7 @@
               "contrast": 7.61
             },
             {
-              "text": "0 von 7",
+              "text": "2 von 7",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1612,7 +1654,7 @@
             "Koch-Duell"
           ],
           "notes": [
-            "0 von 7",
+            "2 von 7",
             "25 Taler",
             "80 Taler",
             "Alle Gerichte",
@@ -1637,9 +1679,9 @@
           "activeCount": 1,
           "focused": "festtag",
           "title": "Essen",
-          "status": "Noch 7 Züge für diese Woche.",
-          "field": "Nächste Kiste in 3 Tagen",
-          "clock": "15:38",
+          "status": "Diese Woche 2 Gerichte aufgedeckt.",
+          "field": "Nächste Kiste in 2 Tagen",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/essen.jpg",
@@ -1694,10 +1736,16 @@
               "contrast": 16.95
             },
             {
-              "text": "15:38",
+              "text": "01:43",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Essen",
@@ -1706,13 +1754,13 @@
               "contrast": 16.95
             },
             {
-              "text": "Noch 7 Züge für diese Woche.",
+              "text": "Diese Woche 2 Gerichte aufge",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Nächste Kiste in 3 Tagen",
+              "text": "Nächste Kiste in 2 Tagen",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1724,7 +1772,7 @@
               "contrast": 7.61
             },
             {
-              "text": "0 von 7",
+              "text": "2 von 7",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1816,7 +1864,7 @@
             "Koch-Duell"
           ],
           "notes": [
-            "0 von 7",
+            "2 von 7",
             "25 Taler",
             "80 Taler",
             "Alle Gerichte",
@@ -1841,9 +1889,9 @@
           "activeCount": 1,
           "focused": "sammlung",
           "title": "Essen",
-          "status": "Noch 7 Züge für diese Woche.",
-          "field": "Nächste Kiste in 3 Tagen",
-          "clock": "15:38",
+          "status": "Diese Woche 2 Gerichte aufgedeckt.",
+          "field": "Nächste Kiste in 2 Tagen",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/essen.jpg",
@@ -1898,10 +1946,16 @@
               "contrast": 16.95
             },
             {
-              "text": "15:38",
+              "text": "01:43",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Essen",
@@ -1910,13 +1964,13 @@
               "contrast": 16.95
             },
             {
-              "text": "Noch 7 Züge für diese Woche.",
+              "text": "Diese Woche 2 Gerichte aufge",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Nächste Kiste in 3 Tagen",
+              "text": "Nächste Kiste in 2 Tagen",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1928,7 +1982,7 @@
               "contrast": 7.61
             },
             {
-              "text": "0 von 7",
+              "text": "2 von 7",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -2020,7 +2074,7 @@
             "Koch-Duell"
           ],
           "notes": [
-            "0 von 7",
+            "2 von 7",
             "25 Taler",
             "80 Taler",
             "Alle Gerichte",
@@ -2045,9 +2099,9 @@
           "activeCount": 1,
           "focused": "duell",
           "title": "Essen",
-          "status": "Noch 7 Züge für diese Woche.",
-          "field": "Nächste Kiste in 3 Tagen",
-          "clock": "15:38",
+          "status": "Diese Woche 2 Gerichte aufgedeckt.",
+          "field": "Nächste Kiste in 2 Tagen",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/essen.jpg",
@@ -2102,10 +2156,16 @@
               "contrast": 16.95
             },
             {
-              "text": "15:38",
+              "text": "01:43",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Essen",
@@ -2114,13 +2174,13 @@
               "contrast": 16.95
             },
             {
-              "text": "Noch 7 Züge für diese Woche.",
+              "text": "Diese Woche 2 Gerichte aufge",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Nächste Kiste in 3 Tagen",
+              "text": "Nächste Kiste in 2 Tagen",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -2132,7 +2192,7 @@
               "contrast": 7.61
             },
             {
-              "text": "0 von 7",
+              "text": "2 von 7",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -2238,7 +2298,7 @@
       },
       "werte": {
         "kartenTexte": [
-          "Alltag · 0 von 7",
+          "Alltag · 2 von 7",
           "Feierabend · 25 Taler",
           "Festtag · 80 Taler",
           "Sammlung · Alle Gerichte",
@@ -2285,10 +2345,10 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "15:38",
+          "uhr": "01:43",
           "titel": "Essen",
-          "status": "Noch 7 Züge für diese Woche.",
-          "feld": "Nächste Kiste in 3 Tagen"
+          "status": "Diese Woche 2 Gerichte aufgedeckt.",
+          "feld": "Nächste Kiste in 2 Tagen"
         },
         "fokus": {
           "outline": "none",
@@ -2306,7 +2366,7 @@
             "erwartet": "alltag",
             "aktiv": "alltag",
             "titel": "Essen",
-            "feld": "Nächste Kiste in 3 Tagen",
+            "feld": "Nächste Kiste in 2 Tagen",
             "ok": true
           },
           {
@@ -2314,7 +2374,7 @@
             "erwartet": "feierabend",
             "aktiv": "feierabend",
             "titel": "Essen",
-            "feld": "Nächste Kiste in 3 Tagen",
+            "feld": "Nächste Kiste in 2 Tagen",
             "ok": true
           },
           {
@@ -2322,7 +2382,7 @@
             "erwartet": "festtag",
             "aktiv": "festtag",
             "titel": "Essen",
-            "feld": "Nächste Kiste in 3 Tagen",
+            "feld": "Nächste Kiste in 2 Tagen",
             "ok": true
           },
           {
@@ -2330,7 +2390,7 @@
             "erwartet": "sammlung",
             "aktiv": "sammlung",
             "titel": "Essen",
-            "feld": "Nächste Kiste in 3 Tagen",
+            "feld": "Nächste Kiste in 2 Tagen",
             "ok": true
           },
           {
@@ -2338,7 +2398,7 @@
             "erwartet": "duell",
             "aktiv": "duell",
             "titel": "Essen",
-            "feld": "Nächste Kiste in 3 Tagen",
+            "feld": "Nächste Kiste in 2 Tagen",
             "ok": true
           }
         ],

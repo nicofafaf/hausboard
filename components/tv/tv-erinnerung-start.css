@@ -1,204 +1,19 @@
 /*
- * TV-Seite Sonntag (/tv/sonntag): Keyart als Vollbild, gleicher Kopf und
- * Titelblock wie der Start, unten Sonntagsritual (Abschluss, Rückblick, Budget, Ausblick) als Karten mit
- * eigenem Zeichen, Name und Zustand.
- * Ruhig, kein Scrollen. Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad
- * (Tönungen nur als Alpha). Text ab 28 px, Ziele ab 56 px, Kontrast ab 4,5:1,
- * kein Leuchtschein.
+ * TV-Seite Erinnerung (/tv/erinnerung): Hülle (Kopf, Datum, Titelblock, Bühne)
+ * kommt aus TvKeyart (klassisch). Hier nur die Seiteneigenheiten, die
+ * Erinnerungskarten und der ruhige Leer-Satz. Farben nur #0b0d10, #c9a227,
+ * #f2efe9, #9aa3ad (Tönungen nur als Alpha).
  */
 
-.tver {
-  --tver-bg: #0b0d10;
-  --tver-brass: #c9a227;
-  --tver-light: #f2efe9;
-  --tver-muted: #9aa3ad;
-  --tver-pad: clamp(40px, 4.4vw, 88px);
-  --tver-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --tver-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia,
-    "Liberation Serif", "DejaVu Serif", "Times New Roman", serif;
-
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  margin: 0;
-  padding: 0 var(--tver-pad) clamp(24px, 4vh, 52px);
-  overflow: hidden;
-  background: var(--tver-bg);
-  color: var(--tver-light);
-  font-family: "Inter Tight", var(--font-head, "Inter Tight"), "Inter", ui-sans-serif, system-ui, sans-serif;
-  font-size: 28px;
-  line-height: 1.2;
-  -webkit-font-smoothing: antialiased;
-}
-
-.tver *,
-.tver *::before,
-.tver *::after {
-  box-sizing: border-box;
-}
-
-/* ---------- Hintergrund: Sonntagmorgen am Fenster ------- */
-
-.tver__backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-  background: var(--tver-bg);
-}
-
-.tver__bgimg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-}
-
-/* Links und unten dunkel, leichte Vignette, warmer Messington rechts. */
-.tver__scrim {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, rgba(11, 13, 16, 0.91) 0%, rgba(11, 13, 16, 0.84) 28%, rgba(11, 13, 16, 0.5) 54%, rgba(11, 13, 16, 0.08) 82%),
-    linear-gradient(0deg, rgba(11, 13, 16, 0.96) 0%, rgba(11, 13, 16, 0.78) 24%, rgba(11, 13, 16, 0.24) 48%, rgba(11, 13, 16, 0) 68%),
-    radial-gradient(120% 120% at 50% 42%, rgba(11, 13, 16, 0) 42%, rgba(11, 13, 16, 0.66) 100%),
-    radial-gradient(60% 80% at 86% 34%, rgba(201, 162, 39, 0.22) 0%, rgba(201, 162, 39, 0) 68%);
-}
-
-/* ---------- Kopf: Wortzeichen links, Uhr rechts --------------------------- */
-
-.tver__head {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  min-height: clamp(76px, 9vh, 108px);
-}
-
-.tver__brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 20px;
-  min-height: 56px;
-  color: var(--tver-light);
-  text-decoration: none;
-  outline: none;
-}
-
-.tver__brand:focus,
-.tver__brand:focus-visible {
-  outline: none;
-  box-shadow: none;
-}
-
-.tver__mark {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  flex: 0 0 auto;
-  border-radius: 2px;
-  background: var(--tver-brass);
-  transform: rotate(45deg);
-}
-
-.tver__word {
-  font-family: var(--tver-serif);
-  font-size: clamp(28px, 2vw, 36px);
-  font-weight: 500;
-  letter-spacing: 0.34em;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.tver__clock {
-  color: var(--tver-light);
-  font-family: var(--tver-serif);
-  font-size: clamp(32px, 2.4vw, 44px);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-}
-
-/* ---------- Titelblock links oben ----------------------------------------- */
-
-.tver__hero {
-  position: relative;
-  z-index: 2;
-  align-self: start;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+.tvka[data-tvka-page="erinnerung-start"] .tvka__hero {
   max-width: min(52rem, 66vw);
-  padding-top: clamp(8px, 2.4vh, 32px);
-  color: var(--tver-light);
 }
 
-.tver__title {
-  margin: 0;
-  color: var(--tver-light);
-  font-family: var(--tver-serif);
-  font-size: clamp(72px, 7.4vw, 140px);
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  line-height: 1;
+.tvka[data-tvka-page="erinnerung-start"] .tvka__title {
   white-space: nowrap;
 }
 
-.tver__rule {
-  display: block;
-  width: clamp(64px, 5.6vw, 96px);
-  height: 3px;
-  margin: clamp(14px, 2.2vh, 26px) 0 clamp(14px, 2.2vh, 24px);
-  border-radius: 2px;
-  background: var(--tver-brass);
-}
-
-.tver__status {
-  margin: 0;
-  color: var(--tver-light);
-  font-size: clamp(28px, 1.9vw, 36px);
-  font-weight: 400;
-  line-height: 1.3;
-}
-
-.tver__pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 58px;
-  margin: clamp(16px, 2.4vh, 28px) 0 0;
-  padding: 0 clamp(24px, 2vw, 36px);
-  border: 1px solid rgba(201, 162, 39, 0.72);
-  border-radius: 999px;
-  background: rgba(201, 162, 39, 0.05);
-  color: var(--tver-light);
-  font-size: clamp(28px, 1.7vw, 32px);
-  font-weight: 400;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-/* ---------- Unten: die Schritte als Karten -------------------------------- */
-
-.tver__stage {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: flex-end;
-  min-height: 0;
-  padding-top: clamp(16px, 3vh, 36px);
-}
+/* ---------- Unten: die Erinnerungen als Karten ---------------------------- */
 
 /* Erinnerungen nebeneinander; jede Karte gleich breit, ruhig begrenzt. */
 .tver__row {
@@ -231,17 +46,17 @@
   border: 2px solid rgba(154, 163, 173, 0.22);
   border-radius: 16px;
   background: rgba(11, 13, 16, 0.84);
-  color: var(--tver-muted);
+  color: var(--ka-muted);
   text-decoration: none;
   outline: none;
   transform-origin: center bottom;
-  transition: border-color 220ms var(--tver-ease), transform 260ms var(--tver-ease);
+  transition: border-color 220ms var(--ka-ease), transform 260ms var(--ka-ease);
 }
 
 /* Kein globaler Leuchtschein: Fokus zeigt sich über Größe, Messingkante,
    Messingzeichen und Messingnamen. */
-.tver a.tver__card:focus,
-.tver a.tver__card:focus-visible {
+.tvka[data-tvka-page="erinnerung-start"] a.tver__card:focus,
+.tvka[data-tvka-page="erinnerung-start"] a.tver__card:focus-visible {
   outline: none !important;
   box-shadow: none !important;
 }
@@ -258,50 +73,50 @@
   width: 48px;
   height: 48px;
   flex: 0 0 auto;
-  color: var(--tver-muted);
-  transition: color 220ms var(--tver-ease);
+  color: var(--ka-muted);
+  transition: color 220ms var(--ka-ease);
 }
 
 .tver__label {
   display: block;
   padding-top: clamp(10px, 1.4vh, 16px);
-  color: var(--tver-muted);
-  font-family: var(--tver-serif);
+  color: var(--ka-muted);
+  font-family: var(--ka-serif);
   font-size: clamp(28px, 2vw, 38px);
   font-weight: 500;
   line-height: 1.15;
   letter-spacing: 0.01em;
   white-space: nowrap;
-  transition: color 220ms var(--tver-ease);
+  transition: color 220ms var(--ka-ease);
 }
 
 .tver__stand {
   display: block;
   margin-top: auto;
   padding-top: clamp(10px, 1.4vh, 16px);
-  color: var(--tver-muted);
+  color: var(--ka-muted);
   font-size: 28px;
   font-weight: 400;
   line-height: 1.24;
   overflow-wrap: anywhere;
-  transition: color 220ms var(--tver-ease);
+  transition: color 220ms var(--ka-ease);
 }
 
 .tver__card.is-active {
-  border-color: var(--tver-brass);
+  border-color: var(--ka-brass);
   transform: translateY(-10px) scale(1.08);
 }
 
 .tver__card.is-active .tver__symbol {
-  color: var(--tver-brass);
+  color: var(--ka-brass);
 }
 
 .tver__card.is-active .tver__label {
-  color: var(--tver-brass);
+  color: var(--ka-brass);
 }
 
 .tver__card.is-active .tver__stand {
-  color: var(--tver-light);
+  color: var(--ka-light);
 }
 
 /* ---------- Reduzierte Bewegung ------------------------------------------- */
@@ -316,7 +131,7 @@
 }
 
 /* Leer: ein ruhiger, klarer Satz statt Karten. */
-.tver__stage--leer {
+.tvka[data-tvka-klassisch="true"] .tvka__stage.tver__stage--leer {
   align-items: center;
 }
 
@@ -327,7 +142,7 @@
   border: 1px solid rgba(201, 162, 39, 0.5);
   border-radius: 18px;
   background: rgba(11, 13, 16, 0.74);
-  color: var(--tver-light);
+  color: var(--ka-light);
   font-size: clamp(30px, 2.3vw, 40px);
   line-height: 1.28;
 }

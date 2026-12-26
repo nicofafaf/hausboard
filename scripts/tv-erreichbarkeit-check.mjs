@@ -84,7 +84,7 @@ try {
     }
     await page.keyboard.press("Enter");
     await page.waitForURL((u) => u.pathname === "/tv/uebersicht", { timeout: 15000 });
-    await page.waitForSelector("[data-tvt-root] [data-tvt-card]", { timeout: 30000 });
+    await page.waitForSelector("[data-tvka-root][data-tvka-page=uebersicht] [data-tvt-card]", { timeout: 30000 });
     await page
       .waitForFunction(() => !!document.activeElement?.getAttribute?.("data-tvt-card"), null, { timeout: 10000 })
       .catch(() => {});
@@ -135,7 +135,7 @@ try {
       } catch {
         zurueckPfad = new URL(page.url()).pathname;
       }
-      await page.waitForSelector("[data-tvt-root] [data-tvt-card]", { timeout: 15000 }).catch(() => {});
+      await page.waitForSelector("[data-tvka-root][data-tvka-page=uebersicht] [data-tvt-card]", { timeout: 15000 }).catch(() => {});
       await page.waitForFunction(() => !!document.activeElement?.getAttribute?.("data-tvt-card"), null, { timeout: 8000 }).catch(() => {});
       await page.waitForTimeout(450);
       const nach = await aktiv(page);
@@ -177,7 +177,7 @@ try {
       await page.keyboard.press("Backspace");
       await page.waitForURL((u) => u.pathname === "/tv/uebersicht", { timeout: 15000 }).catch(() => {});
       backspacePfad = new URL(page.url()).pathname;
-      await page.waitForSelector("[data-tvt-root] [data-tvt-card]", { timeout: 15000 }).catch(() => {});
+      await page.waitForSelector("[data-tvka-root][data-tvka-page=uebersicht] [data-tvt-card]", { timeout: 15000 }).catch(() => {});
       await page.waitForTimeout(500);
     }
     if (backspacePfad !== "/tv/uebersicht") {
@@ -200,18 +200,18 @@ try {
       await page.waitForTimeout(250);
       await page.keyboard.press("Enter");
       await page.waitForURL((u) => u.pathname === "/tv/rueckblick", { timeout: 15000 });
-      await page.waitForSelector("[data-tvrb-root]", { timeout: 20000 });
+      await page.waitForSelector("[data-tvka-root][data-tvka-page=rueckblick]", { timeout: 20000 });
       await page.waitForTimeout(800);
       const info = await page.evaluate(() => {
-        const root = document.querySelector("[data-tvrb-root]");
-        const img = root?.querySelector(".tvrb__bgimg");
+        const root = document.querySelector("[data-tvka-root][data-tvka-page=rueckblick]");
+        const img = root?.querySelector(".tvka__bgimg");
         return {
           bild: img?.getAttribute("src") ?? null,
           bildGeladen: !!img && img.complete && img.naturalWidth > 0,
-          titel: root?.querySelector(".tvrb__title")?.textContent ?? null,
+          titel: root?.querySelector(".tvka__title")?.textContent ?? null,
           karten: root?.querySelectorAll("[data-tvrb-card]").length ?? 0,
-          status: root?.querySelector("[data-tvrb-status]")?.textContent ?? null,
-          feld: root?.querySelector("[data-tvrb-field]")?.textContent ?? null,
+          status: root?.querySelector("[data-tvka-status]")?.textContent ?? null,
+          feld: root?.querySelector("[data-tvka-field]")?.textContent ?? null,
           scrollH: document.documentElement.scrollHeight,
           innerH: innerHeight,
         };
@@ -230,7 +230,7 @@ try {
       await page.waitForTimeout(250);
       await page.keyboard.press("Enter");
       await page.waitForURL((u) => u.pathname === "/tv/rueckblick", { timeout: 15000 }).catch(() => {});
-      await page.waitForSelector("[data-tvrb-root]", { timeout: 20000 }).catch(() => {});
+      await page.waitForSelector("[data-tvka-root][data-tvka-page=rueckblick]", { timeout: 20000 }).catch(() => {});
       await page.waitForTimeout(700);
       await page.keyboard.press("Backspace");
       await page.waitForURL((u) => u.pathname === "/tv/spiele", { timeout: 15000 }).catch(() => {});

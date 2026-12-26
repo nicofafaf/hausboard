@@ -31,7 +31,7 @@ const fail = (key, detail) => {
 };
 
 const measure = () => {
-  const root = document.querySelector("[data-tvh-root]");
+  const root = document.querySelector("[data-tvka-root]");
   if (!root) return { missing: true, text: document.body.innerText.slice(0, 200) };
   const parseRGB = (s) => (s.match(/[\d.]+/g) ?? []).map(Number);
   const palette = [
@@ -73,7 +73,7 @@ const measure = () => {
   const other = cards.find((c) => c !== active);
   const otherImg = other?.querySelector(".tvh__img");
   const otherFrame = other?.querySelector(".tvh__frame");
-  const bgImg = root.querySelector(".tvh__bgimg");
+  const bgImg = root.querySelector(".tvka__bgimg");
 
   let minFont = 999;
   let minFontText = "";
@@ -124,7 +124,7 @@ const measure = () => {
   const cut = [];
   for (const el of root.querySelectorAll("*")) {
     if (!visible(el)) continue;
-    if (el.closest(".tvh__backdrop")) continue;
+    if (el.closest(".tvka__backdrop")) continue;
     const r = el.getBoundingClientRect();
     if (r.left < -0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) {
       cut.push({ cls: String(el.className || el.tagName).slice(0, 40), ...rect(el) });
@@ -142,7 +142,7 @@ const measure = () => {
   const activeR = active ? rect(active) : null;
   const frameR = activeFrame ? rect(activeFrame) : null;
   const bgR = bgImg ? rect(bgImg) : null;
-  const rule = root.querySelector(".tvh__rule");
+  const rule = root.querySelector(".tvka__rule");
   const ruleCs = rule ? getComputedStyle(rule) : null;
 
   return {
@@ -156,13 +156,13 @@ const measure = () => {
     activeSlug: active ? active.getAttribute("data-tvh-card") : null,
     activeCount: root.querySelectorAll(".tvh__card.is-active").length,
     focused: document.activeElement?.getAttribute?.("data-tvh-card") ?? null,
-    title: root.querySelector(".tvh__title")?.textContent ?? null,
-    status: root.querySelector(".tvh__status")?.textContent ?? null,
-    field: root.querySelector("[data-tvh-field]")?.textContent ?? null,
+    title: root.querySelector(".tvka__title")?.textContent ?? null,
+    status: root.querySelector(".tvka__status")?.textContent ?? null,
+    field: root.querySelector("[data-tvka-field]")?.textContent ?? null,
     total: root.querySelector("[data-tvh-total]")?.textContent ?? null,
-    clock: root.querySelector(".tvh__clock")?.textContent ?? null,
-    wordmark: root.querySelector(".tvh__word")?.textContent ?? null,
-    homeHref: root.querySelector("[data-tvh-home]")?.getAttribute("href") ?? null,
+    clock: root.querySelector(".tvka__clock")?.textContent ?? null,
+    wordmark: root.querySelector(".tvka__word")?.textContent ?? null,
+    homeHref: root.querySelector("[data-tvka-home]")?.getAttribute("href") ?? null,
     bgSrc: bgImg?.getAttribute("src") ?? null,
     bgRect: bgR,
     rule: ruleCs ? { w: Math.round(rule.getBoundingClientRect().width), h: Math.round(rule.getBoundingClientRect().height), bg: ruleCs.backgroundColor } : null,
@@ -225,11 +225,11 @@ try {
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     const res = await page.goto(`${BASE}/tv/haus`, { waitUntil: "domcontentloaded" });
-    await page.waitForSelector("[data-tvh-root]", { timeout: 30000 });
+    await page.waitForSelector("[data-tvka-root]", { timeout: 30000 });
     await page
       .waitForFunction(
         () => {
-          const root = document.querySelector("[data-tvh-root]");
+          const root = document.querySelector("[data-tvka-root]");
           return !!root && [...root.querySelectorAll("img")].every((img) => img.complete && img.naturalWidth > 0);
         },
         null,
@@ -365,7 +365,7 @@ try {
     });
     const rmPage = await rmCtx.newPage();
     await rmPage.goto(`${BASE}/tv/haus`, { waitUntil: "domcontentloaded" });
-    await rmPage.waitForSelector("[data-tvh-root]", { timeout: 30000 });
+    await rmPage.waitForSelector("[data-tvka-root]", { timeout: 30000 });
     await rmPage.waitForTimeout(300);
     const rm = await rmPage.evaluate(() => {
       const card = document.querySelector(".tvh__card.is-active");
@@ -389,7 +389,7 @@ try {
     }
     const page2 = await ctx.newPage();
     await page2.goto(`${BASE}/tv/haus`, { waitUntil: "domcontentloaded" });
-    await page2.waitForSelector("[data-tvh-root]", { timeout: 30000 });
+    await page2.waitForSelector("[data-tvka-root]", { timeout: 30000 });
     await page2.waitForFunction(() => !!document.activeElement?.getAttribute?.("data-tvh-card"), null, { timeout: 10000 }).catch(() => {});
     await page2.waitForTimeout(400);
     await page2.keyboard.press("Backspace");
@@ -414,7 +414,7 @@ try {
     try {
       const p = await c.newPage();
       await p.goto(`${BASE}/tv/haus`, { waitUntil: "domcontentloaded" });
-      await p.waitForSelector("[data-tvh-root]", { timeout: 30000 });
+      await p.waitForSelector("[data-tvka-root]", { timeout: 30000 });
       await p.waitForFunction(() => document.activeElement?.getAttribute?.("data-tvh-card") === "kueche", null, { timeout: 10000 }).catch(() => {});
       await p.waitForTimeout(500);
       const before = await p.evaluate(() => document.activeElement?.getAttribute?.("data-tvh-card") ?? "");

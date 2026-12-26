@@ -48,7 +48,7 @@ const istHeller = (aktiv, inaktiv) => {
 };
 
 const measure = () => {
-  const root = document.querySelector("[data-tvt-root]");
+  const root = document.querySelector("[data-tvka-root]");
   if (!root) return { missing: true, text: document.body.innerText.slice(0, 200) };
   const parseRGB = (s) => (s.match(/[\d.]+/g) ?? []).map(Number);
   const palette = [
@@ -94,7 +94,7 @@ const measure = () => {
   const activeSymbol = active?.querySelector(".tvt__gsymbol");
   const otherSymbol = other?.querySelector(".tvt__gsymbol");
   const otherFrame = other?.querySelector(".tvt__frame");
-  const bgImg = root.querySelector(".tvt__bgimg");
+  const bgImg = root.querySelector(".tvka__bgimg");
 
   let minFont = 999;
   let minFontText = "";
@@ -145,7 +145,7 @@ const measure = () => {
   const cut = [];
   for (const el of root.querySelectorAll("*")) {
     if (!visible(el)) continue;
-    if (el.closest(".tvt__backdrop")) continue;
+    if (el.closest(".tvka__backdrop")) continue;
     const r = el.getBoundingClientRect();
     if (r.left < -0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) {
       cut.push({ cls: String(el.className || el.tagName).slice(0, 40), ...rect(el) });
@@ -168,12 +168,12 @@ const measure = () => {
   // und Versatz nach oben) über der vorigen Reihe, nichts unten angeschnitten.
   const rowEls = [...root.querySelectorAll(".tvt__row")];
   const rowRects = rowEls.map((el) => rect(el));
-  const pillEl = root.querySelector(".tvt__pill");
+  const pillEl = root.querySelector(".tvka__pill");
   const pillRect = pillEl ? rect(pillEl) : null;
   const activeRow = active ? rowEls.indexOf(rowOf(active)) : -1;
-  const vorgaengerUnten = activeRow === 1 ? rowRects[0].b : pillRect ? pillRect.b : null;
+  const vorgaengerUnten = activeRow === 1 ? (rowRects[0]?.b ?? null) : (pillRect?.b ?? null);
   const geometrie =
-    pillRect && activeR && rowRects.length === 2
+    pillRect && activeR && rowRects.length === 2 && rowRects[0] && rowRects[1] && typeof vorgaengerUnten === "number"
       ? {
           pillUnten: pillRect.b,
           reihe1Oben: rowRects[0].y,
@@ -193,7 +193,7 @@ const measure = () => {
       : { ok: false };
   const zeichenRahmen = rowEls.flatMap((row) => [...row.querySelectorAll(".tvt__frame--zeichen")]).map((el) => rect(el));
   const bildRahmen = rowEls.flatMap((row) => [...row.querySelectorAll(".tvt__frame:not(.tvt__frame--zeichen)")]).map((el) => rect(el));
-  const rule = root.querySelector(".tvt__rule");
+  const rule = root.querySelector(".tvka__rule");
   const ruleCs = rule ? getComputedStyle(rule) : null;
 
   return {
@@ -212,13 +212,13 @@ const measure = () => {
     activeSlug: active ? active.getAttribute("data-tvt-card") : null,
     activeCount: root.querySelectorAll(".tvt__card.is-active").length,
     focused: document.activeElement?.getAttribute?.("data-tvt-card") ?? null,
-    title: root.querySelector(".tvt__title")?.textContent ?? null,
-    status: root.querySelector(".tvt__status")?.textContent ?? null,
-    field: root.querySelector("[data-tvt-field]")?.textContent ?? null,
+    title: root.querySelector(".tvka__title")?.textContent ?? null,
+    status: root.querySelector(".tvka__status")?.textContent ?? null,
+    field: root.querySelector("[data-tvka-field]")?.textContent ?? null,
     total: root.querySelector("[data-tvt-total]")?.textContent ?? null,
-    clock: root.querySelector(".tvt__clock")?.textContent ?? null,
-    wordmark: root.querySelector(".tvt__word")?.textContent ?? null,
-    homeHref: root.querySelector("[data-tvt-home]")?.getAttribute("href") ?? null,
+    clock: root.querySelector(".tvka__clock")?.textContent ?? null,
+    wordmark: root.querySelector(".tvka__word")?.textContent ?? null,
+    homeHref: root.querySelector("[data-tvka-home]")?.getAttribute("href") ?? null,
     bgSrc: bgImg?.getAttribute("src") ?? null,
     bgRect: bgR,
     rule: ruleCs ? { w: Math.round(rule.getBoundingClientRect().width), h: Math.round(rule.getBoundingClientRect().height), bg: ruleCs.backgroundColor } : null,
@@ -283,11 +283,11 @@ try {
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     const res = await page.goto(`${BASE}/tv/uebersicht`, { waitUntil: "domcontentloaded" });
-    await page.waitForSelector("[data-tvt-root]", { timeout: 30000 });
+    await page.waitForSelector("[data-tvka-root]", { timeout: 30000 });
     await page
       .waitForFunction(
         () => {
-          const root = document.querySelector("[data-tvt-root]");
+          const root = document.querySelector("[data-tvka-root]");
           return !!root && [...root.querySelectorAll("img")].every((img) => img.complete && img.naturalWidth > 0);
         },
         null,
@@ -310,12 +310,19 @@ try {
     // Alle fünf Karten per Pfeiltaste, je Karte messen und Screenshot.
     const schritte = [];
     for (let i = 0; i < KARTEN.length; i++) {
+      const k = KARTEN[i];
       if (i > 0) {
         await page.keyboard.press("ArrowRight");
-        await page.waitForTimeout(350);
+        await page
+          .waitForFunction(
+            (slug) => document.querySelector(".tvt__card.is-active")?.getAttribute("data-tvt-card") === slug,
+            k.slug,
+            { timeout: 5000 },
+          )
+          .catch(() => {});
+        await page.waitForTimeout(500);
       }
       const s = await page.evaluate(measure);
-      const k = KARTEN[i];
       const istZeichen = s.frameKinds[i] === "zeichen";
       schritte.push({
         taste: i === 0 ? "Start" : "ArrowRight",
@@ -325,7 +332,7 @@ try {
         feld: s.field,
         art: istZeichen ? "zeichen" : "bild",
         groesser: s.activeWidth >= s.inactiveWidth * 1.07 && s.activeWidth <= s.inactiveWidth * 1.09,
-        hoeher: s.activeRect.y < s.inactiveRect.y,
+        hoeher: !!s.activeRect && !!s.inactiveRect && s.activeRect.y < s.inactiveRect.y,
         rahmen: s.activeFrameBorder === "rgb(201, 162, 39)" && s.activeFrameBorderW === "2px",
         name: s.activeLabelColor === "rgb(201, 162, 39)" && s.inactiveLabelColor === "rgb(154, 163, 173)",
         zeichenMessing: istZeichen ? s.activeSymbolColor === "rgb(201, 162, 39)" && s.inactiveSymbolColor === "rgb(154, 163, 173)" : true,
@@ -337,6 +344,8 @@ try {
           s.imagesLoaded &&
           s.activeWidth >= s.inactiveWidth * 1.07 &&
           s.activeWidth <= s.inactiveWidth * 1.09 &&
+          !!s.activeRect &&
+          !!s.inactiveRect &&
           s.activeRect.y < s.inactiveRect.y &&
           s.activeFrameBorder === "rgb(201, 162, 39)" &&
           s.activeFrameBorderW === "2px" &&
@@ -389,7 +398,7 @@ try {
       hintergrundDeckt: m.bgSrc === BG && m.bgRect?.x === 0 && m.bgRect?.y === 0 && m.bgRect?.w === m.innerW && m.bgRect?.h === m.innerH,
       einFokus: m.activeCount === 1 && m.focused === m.activeSlug,
       aktiveGroesser: m.activeWidth >= m.inactiveWidth * 1.07 && m.activeWidth <= m.inactiveWidth * 1.09,
-      aktiveHoeher: m.activeRect.y < m.inactiveRect.y,
+      aktiveHoeher: !!m.activeRect && !!m.inactiveRect && m.activeRect.y < m.inactiveRect.y,
       karten16zu9: m.bildFrames16zu9 && m.symbolFramesQuadrat,
       messingrand2: m.activeFrameBorder === "rgb(201, 162, 39)" && m.activeFrameBorderW === "2px",
       messingname: m.activeLabelColor === "rgb(201, 162, 39)" && m.inactiveLabelColor === "rgb(154, 163, 173)",
@@ -419,7 +428,7 @@ try {
     }
     eintrag.checks = check;
     eintrag.werte = {
-      karten: m.cards,
+      karten: m.slugs,
       kartenTexte: m.titles.map((t, i) => `${t} · ${m.notes[i]}`),
       geometrie: m.geometrie,
       aktiveKarte: m.activeRect,
@@ -454,7 +463,7 @@ try {
     });
     const rmPage = await rmCtx.newPage();
     await rmPage.goto(`${BASE}/tv/uebersicht`, { waitUntil: "domcontentloaded" });
-    await rmPage.waitForSelector("[data-tvt-root]", { timeout: 30000 });
+    await rmPage.waitForSelector("[data-tvka-root]", { timeout: 30000 });
     await rmPage.waitForTimeout(300);
     const rm = await rmPage.evaluate(() => {
       const card = document.querySelector(".tvt__card.is-active");
@@ -478,7 +487,7 @@ try {
     }
     const page2 = await ctx.newPage();
     await page2.goto(`${BASE}/tv/uebersicht`, { waitUntil: "domcontentloaded" });
-    await page2.waitForSelector("[data-tvt-root]", { timeout: 30000 });
+    await page2.waitForSelector("[data-tvka-root]", { timeout: 30000 });
     await page2.waitForFunction(() => !!document.activeElement?.getAttribute?.("data-tvt-card"), null, { timeout: 10000 }).catch(() => {});
     await page2.waitForTimeout(400);
     await page2.keyboard.press("Backspace");
@@ -503,7 +512,7 @@ try {
     try {
       const p = await c.newPage();
       await p.goto(`${BASE}/tv/uebersicht`, { waitUntil: "domcontentloaded" });
-      await p.waitForSelector("[data-tvt-root]", { timeout: 30000 });
+      await p.waitForSelector("[data-tvka-root]", { timeout: 30000 });
       await p.waitForFunction(() => document.activeElement?.getAttribute?.("data-tvt-card") === "fernbedienung", null, { timeout: 10000 }).catch(() => {});
       await p.waitForTimeout(500);
       const before = await p.evaluate(() => document.activeElement?.getAttribute?.("data-tvt-card") ?? "");

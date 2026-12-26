@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T21:19:20.238Z",
+  "generatedAt": "2026-12-26T00:45:30.591Z",
   "base": "http://127.0.0.1:3017",
   "breiten": [
     {
@@ -103,7 +103,7 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 382,
+            "pillUnten": 414,
             "reihe1Oben": 616,
             "reihe1Unten": 890,
             "reihe2Oben": 918,
@@ -111,7 +111,7 @@
             "aktiveReihe": 0,
             "aktiveOben": 584,
             "aktiveUnten": 880,
-            "luft": 202,
+            "luft": 170,
             "ok": true
           },
           "imagesLoaded": true,
@@ -122,7 +122,7 @@
           "status": "Nächste Abholung: Papier heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "22:19",
+          "clock": "01:45",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -179,10 +179,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:45",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "TV",
@@ -452,7 +458,7 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 382,
+            "pillUnten": 414,
             "reihe1Oben": 616,
             "reihe1Unten": 890,
             "reihe2Oben": 918,
@@ -460,7 +466,7 @@
             "aktiveReihe": 0,
             "aktiveOben": 584,
             "aktiveUnten": 880,
-            "luft": 202,
+            "luft": 170,
             "ok": true
           },
           "imagesLoaded": true,
@@ -471,7 +477,7 @@
           "status": "Nächste Abholung: Papier heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "22:19",
+          "clock": "01:45",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -511,8 +517,8 @@
           "activeFrameBorderW": "2px",
           "activeLabelColor": "rgb(201, 162, 39)",
           "inactiveLabelColor": "rgb(154, 163, 173)",
-          "activeImgFilter": "saturate(0.949976) brightness(0.99998)",
-          "inactiveImgFilter": "saturate(0.300024) brightness(0.46002)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
           "activeSymbolColor": null,
           "inactiveSymbolColor": null,
           "outlineStyle": "none",
@@ -528,10 +534,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:45",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "TV",
@@ -801,7 +813,7 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 382,
+            "pillUnten": 414,
             "reihe1Oben": 616,
             "reihe1Unten": 890,
             "reihe2Oben": 918,
@@ -809,7 +821,7 @@
             "aktiveReihe": 0,
             "aktiveOben": 584,
             "aktiveUnten": 880,
-            "luft": 202,
+            "luft": 170,
             "ok": true
           },
           "imagesLoaded": true,
@@ -820,7 +832,7 @@
           "status": "Nächste Abholung: Papier heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "22:19",
+          "clock": "01:45",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -877,10 +889,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:45",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "TV",
@@ -1150,7 +1168,7 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 382,
+            "pillUnten": 414,
             "reihe1Oben": 616,
             "reihe1Unten": 890,
             "reihe2Oben": 918,
@@ -1158,7 +1176,7 @@
             "aktiveReihe": 0,
             "aktiveOben": 584,
             "aktiveUnten": 880,
-            "luft": 202,
+            "luft": 170,
             "ok": true
           },
           "imagesLoaded": true,
@@ -1169,7 +1187,7 @@
           "status": "Nächste Abholung: Papier heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "22:19",
+          "clock": "01:45",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -1226,10 +1244,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:45",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "TV",
@@ -1499,7 +1523,7 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 382,
+            "pillUnten": 414,
             "reihe1Oben": 616,
             "reihe1Unten": 890,
             "reihe2Oben": 918,
@@ -1507,7 +1531,7 @@
             "aktiveReihe": 0,
             "aktiveOben": 584,
             "aktiveUnten": 880,
-            "luft": 202,
+            "luft": 170,
             "ok": true
           },
           "imagesLoaded": true,
@@ -1518,7 +1542,7 @@
           "status": "Nächste Abholung: Papier heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "22:19",
+          "clock": "01:45",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -1575,10 +1599,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:45",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "TV",
@@ -1848,7 +1878,7 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 382,
+            "pillUnten": 414,
             "reihe1Oben": 616,
             "reihe1Unten": 890,
             "reihe2Oben": 918,
@@ -1867,7 +1897,7 @@
           "status": "Nächste Abholung: Papier heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "22:19",
+          "clock": "01:45",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -1924,10 +1954,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:45",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "TV",
@@ -2197,7 +2233,7 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 382,
+            "pillUnten": 414,
             "reihe1Oben": 616,
             "reihe1Unten": 890,
             "reihe2Oben": 918,
@@ -2216,7 +2252,7 @@
           "status": "Nächste Abholung: Papier heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "22:19",
+          "clock": "01:45",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -2273,10 +2309,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:45",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "TV",
@@ -2546,7 +2588,7 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 382,
+            "pillUnten": 414,
             "reihe1Oben": 616,
             "reihe1Unten": 890,
             "reihe2Oben": 918,
@@ -2565,7 +2607,7 @@
           "status": "Nächste Abholung: Papier heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "22:19",
+          "clock": "01:45",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -2622,10 +2664,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:45",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "TV",
@@ -2895,7 +2943,7 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 382,
+            "pillUnten": 414,
             "reihe1Oben": 616,
             "reihe1Unten": 890,
             "reihe2Oben": 918,
@@ -2914,7 +2962,7 @@
           "status": "Nächste Abholung: Papier heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "22:19",
+          "clock": "01:45",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -2971,10 +3019,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:45",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "TV",
@@ -3244,7 +3298,7 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 382,
+            "pillUnten": 414,
             "reihe1Oben": 616,
             "reihe1Unten": 890,
             "reihe2Oben": 918,
@@ -3263,7 +3317,7 @@
           "status": "Nächste Abholung: Papier heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "22:19",
+          "clock": "01:45",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -3320,10 +3374,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:45",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "TV",
@@ -3593,7 +3653,7 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 382,
+            "pillUnten": 414,
             "reihe1Oben": 616,
             "reihe1Unten": 890,
             "reihe2Oben": 918,
@@ -3612,7 +3672,7 @@
           "status": "Nächste Abholung: Papier heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "22:19",
+          "clock": "01:45",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -3669,10 +3729,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:45",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "TV",
@@ -3878,6 +3944,19 @@
         "keinScrollen": true
       },
       "werte": {
+        "karten": [
+          "fernbedienung",
+          "familieparty",
+          "raeume",
+          "ruhebildschirm",
+          "muell",
+          "sonntag",
+          "erinnerung",
+          "pack",
+          "zug",
+          "budget",
+          "chronik"
+        ],
         "kartenTexte": [
           "Fernbedienung · Gekoppelt",
           "FamilieParty · Startet am Handy",
@@ -3892,7 +3971,7 @@
           "Chronik · 5 Einträge"
         ],
         "geometrie": {
-          "pillUnten": 382,
+          "pillUnten": 414,
           "reihe1Oben": 616,
           "reihe1Unten": 890,
           "reihe2Oben": 918,
@@ -3900,7 +3979,7 @@
           "aktiveReihe": 0,
           "aktiveOben": 584,
           "aktiveUnten": 880,
-          "luft": 202,
+          "luft": 170,
           "ok": true
         },
         "aktiveKarte": {
@@ -3944,7 +4023,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "22:19",
+          "uhr": "01:45",
           "titel": "TV",
           "status": "Nächste Abholung: Papier heute.",
           "feld": "28 Aufgaben offen"
@@ -4157,7 +4236,7 @@
         "card": "1e-05s"
       },
       "rest": {
-        "clock": "22:19",
+        "clock": "01:45",
         "esc": "/tv",
         "ok": true,
         "ziel": "/tv"
@@ -4264,7 +4343,7 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 291,
+            "pillUnten": 319,
             "reihe1Oben": 349,
             "reihe1Unten": 549,
             "reihe2Oben": 575,
@@ -4272,7 +4351,7 @@
             "aktiveReihe": 0,
             "aktiveOben": 323,
             "aktiveUnten": 539,
-            "luft": 32,
+            "luft": 4,
             "ok": true
           },
           "imagesLoaded": true,
@@ -4283,7 +4362,7 @@
           "status": "Nächste Abholung: Papier heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "22:19",
+          "clock": "01:45",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -4340,10 +4419,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:45",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "TV",
@@ -4613,7 +4698,7 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 291,
+            "pillUnten": 319,
             "reihe1Oben": 349,
             "reihe1Unten": 549,
             "reihe2Oben": 575,
@@ -4621,7 +4706,7 @@
             "aktiveReihe": 0,
             "aktiveOben": 323,
             "aktiveUnten": 539,
-            "luft": 32,
+            "luft": 4,
             "ok": true
           },
           "imagesLoaded": true,
@@ -4632,7 +4717,7 @@
           "status": "Nächste Abholung: Papier heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "22:19",
+          "clock": "01:45",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -4689,10 +4774,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:45",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "TV",
@@ -4962,7 +5053,7 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 291,
+            "pillUnten": 319,
             "reihe1Oben": 349,
             "reihe1Unten": 549,
             "reihe2Oben": 575,
@@ -4970,7 +5061,7 @@
             "aktiveReihe": 0,
             "aktiveOben": 323,
             "aktiveUnten": 539,
-            "luft": 32,
+            "luft": 4,
             "ok": true
           },
           "imagesLoaded": true,
@@ -4981,7 +5072,7 @@
           "status": "Nächste Abholung: Papier heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "22:19",
+          "clock": "01:45",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -5038,10 +5129,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:45",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "TV",
@@ -5311,7 +5408,7 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 291,
+            "pillUnten": 319,
             "reihe1Oben": 349,
             "reihe1Unten": 549,
             "reihe2Oben": 575,
@@ -5319,7 +5416,7 @@
             "aktiveReihe": 0,
             "aktiveOben": 323,
             "aktiveUnten": 539,
-            "luft": 32,
+            "luft": 4,
             "ok": true
           },
           "imagesLoaded": true,
@@ -5330,7 +5427,7 @@
           "status": "Nächste Abholung: Papier heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "22:19",
+          "clock": "01:45",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -5387,10 +5484,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:45",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "TV",
@@ -5660,7 +5763,7 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 291,
+            "pillUnten": 319,
             "reihe1Oben": 349,
             "reihe1Unten": 549,
             "reihe2Oben": 575,
@@ -5668,7 +5771,7 @@
             "aktiveReihe": 0,
             "aktiveOben": 323,
             "aktiveUnten": 539,
-            "luft": 32,
+            "luft": 4,
             "ok": true
           },
           "imagesLoaded": true,
@@ -5679,7 +5782,7 @@
           "status": "Nächste Abholung: Papier heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "22:19",
+          "clock": "01:45",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -5736,10 +5839,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:45",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "TV",
@@ -6009,7 +6118,7 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 291,
+            "pillUnten": 319,
             "reihe1Oben": 349,
             "reihe1Unten": 549,
             "reihe2Oben": 575,
@@ -6028,7 +6137,7 @@
           "status": "Nächste Abholung: Papier heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "22:19",
+          "clock": "01:45",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -6085,10 +6194,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:45",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "TV",
@@ -6358,7 +6473,7 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 291,
+            "pillUnten": 319,
             "reihe1Oben": 349,
             "reihe1Unten": 549,
             "reihe2Oben": 575,
@@ -6377,7 +6492,7 @@
           "status": "Nächste Abholung: Papier heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "22:19",
+          "clock": "01:45",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -6434,10 +6549,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:45",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "TV",
@@ -6707,7 +6828,7 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 291,
+            "pillUnten": 319,
             "reihe1Oben": 349,
             "reihe1Unten": 549,
             "reihe2Oben": 575,
@@ -6726,7 +6847,7 @@
           "status": "Nächste Abholung: Papier heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "22:19",
+          "clock": "01:45",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -6783,10 +6904,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:45",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "TV",
@@ -7056,7 +7183,7 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 291,
+            "pillUnten": 319,
             "reihe1Oben": 349,
             "reihe1Unten": 549,
             "reihe2Oben": 575,
@@ -7075,7 +7202,7 @@
           "status": "Nächste Abholung: Papier heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "22:19",
+          "clock": "01:45",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -7132,10 +7259,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:45",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "TV",
@@ -7405,7 +7538,7 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 291,
+            "pillUnten": 319,
             "reihe1Oben": 349,
             "reihe1Unten": 549,
             "reihe2Oben": 575,
@@ -7424,7 +7557,7 @@
           "status": "Nächste Abholung: Papier heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "22:19",
+          "clock": "01:45",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -7481,10 +7614,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:45",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "TV",
@@ -7754,7 +7893,7 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 291,
+            "pillUnten": 319,
             "reihe1Oben": 349,
             "reihe1Unten": 549,
             "reihe2Oben": 575,
@@ -7773,7 +7912,7 @@
           "status": "Nächste Abholung: Papier heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "22:19",
+          "clock": "01:45",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -7830,10 +7969,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:45",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "TV",
@@ -8039,6 +8184,19 @@
         "keinScrollen": true
       },
       "werte": {
+        "karten": [
+          "fernbedienung",
+          "familieparty",
+          "raeume",
+          "ruhebildschirm",
+          "muell",
+          "sonntag",
+          "erinnerung",
+          "pack",
+          "zug",
+          "budget",
+          "chronik"
+        ],
         "kartenTexte": [
           "Fernbedienung · Gekoppelt",
           "FamilieParty · Startet am Handy",
@@ -8053,7 +8211,7 @@
           "Chronik · 5 Einträge"
         ],
         "geometrie": {
-          "pillUnten": 291,
+          "pillUnten": 319,
           "reihe1Oben": 349,
           "reihe1Unten": 549,
           "reihe2Oben": 575,
@@ -8061,7 +8219,7 @@
           "aktiveReihe": 0,
           "aktiveOben": 323,
           "aktiveUnten": 539,
-          "luft": 32,
+          "luft": 4,
           "ok": true
         },
         "aktiveKarte": {
@@ -8105,7 +8263,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "22:19",
+          "uhr": "01:45",
           "titel": "TV",
           "status": "Nächste Abholung: Papier heute.",
           "feld": "28 Aufgaben offen"
@@ -8318,7 +8476,7 @@
         "card": "1e-05s"
       },
       "rest": {
-        "clock": "22:19",
+        "clock": "01:46",
         "esc": "/tv",
         "ok": true,
         "ziel": "/tv"

@@ -1,0 +1,2530 @@
+{
+  "generatedAt": "2026-12-26T00:50:36.107Z",
+  "base": "http://127.0.0.1:3017",
+  "breiten": [
+    {
+      "viewport": "1280x720",
+      "ok": true,
+      "seiten": [
+        {
+          "id": "start",
+          "pfad": "/tv",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "spiele",
+              "fokus": "spiele",
+              "titel": "Spiele",
+              "status": "Eine Runde ist offen.",
+              "feld": "Runde offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "heute",
+              "fokus": "heute",
+              "titel": "Heute",
+              "status": "Der Tag ist geordnet.",
+              "feld": "2 Aufgaben offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "essen",
+              "fokus": "essen",
+              "titel": "Essen",
+              "status": "Wochenplan und Einkauf.",
+              "feld": "Einkauf offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "haus",
+              "fokus": "haus",
+              "titel": "Haus",
+              "status": "Räume, Müll und Aufgaben.",
+              "feld": "Müll ansteht",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "tv",
+              "fokus": "tv",
+              "titel": "TV",
+              "status": "Fernsehen und Bild spiegeln.",
+              "feld": "Fernseher bereit",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:50",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "TV",
+            "strich": true,
+            "status": "Fernsehen und Bild spiegeln.",
+            "feld": "Fernseher bereit",
+            "buehne": true,
+            "home": "/tv/koppeln",
+            "karten": 5,
+            "aktiveKarte": "tv",
+            "pillUnten": 391,
+            "kartenOben": 504,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1280x720"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "tv",
+            "href": "/tv/uebersicht",
+            "ziel": "/tv/uebersicht",
+            "ok": true
+          }
+        },
+        {
+          "id": "essen",
+          "pfad": "/tv/essen",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "feierabend",
+              "fokus": "feierabend",
+              "titel": "Essen",
+              "status": "Diese Woche 2 Gerichte aufgedeckt.",
+              "feld": "Nächste Kiste in 2 Tagen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "festtag",
+              "fokus": "festtag",
+              "titel": "Essen",
+              "status": "Diese Woche 2 Gerichte aufgedeckt.",
+              "feld": "Nächste Kiste in 2 Tagen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "sammlung",
+              "fokus": "sammlung",
+              "titel": "Essen",
+              "status": "Diese Woche 2 Gerichte aufgedeckt.",
+              "feld": "Nächste Kiste in 2 Tagen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "duell",
+              "fokus": "duell",
+              "titel": "Essen",
+              "status": "Diese Woche 2 Gerichte aufgedeckt.",
+              "feld": "Nächste Kiste in 2 Tagen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "alltag",
+              "fokus": "alltag",
+              "titel": "Essen",
+              "status": "Diese Woche 2 Gerichte aufgedeckt.",
+              "feld": "Nächste Kiste in 2 Tagen",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:50",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "Essen",
+            "strich": true,
+            "status": "Diese Woche 2 Gerichte aufgedeckt.",
+            "feld": "Nächste Kiste in 2 Tagen",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 5,
+            "aktiveKarte": "alltag",
+            "pillUnten": 345,
+            "kartenOben": 465,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1280x720"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "alltag",
+            "href": "/tv/essen/alltag",
+            "ziel": "/tv/essen/alltag",
+            "ok": true
+          }
+        },
+        {
+          "id": "haus",
+          "pfad": "/tv/haus",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "wohnzimmer",
+              "fokus": "wohnzimmer",
+              "titel": "Haus",
+              "status": "In diesen Räumen sind 19 Aufgaben offen.",
+              "feld": "5 Räume",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "bad",
+              "fokus": "bad",
+              "titel": "Haus",
+              "status": "In diesen Räumen sind 19 Aufgaben offen.",
+              "feld": "5 Räume",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "flur",
+              "fokus": "flur",
+              "titel": "Haus",
+              "status": "In diesen Räumen sind 19 Aufgaben offen.",
+              "feld": "5 Räume",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "terrasse",
+              "fokus": "terrasse",
+              "titel": "Haus",
+              "status": "In diesen Räumen sind 19 Aufgaben offen.",
+              "feld": "5 Räume",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "kueche",
+              "fokus": "kueche",
+              "titel": "Haus",
+              "status": "In diesen Räumen sind 19 Aufgaben offen.",
+              "feld": "5 Räume",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:50",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "Haus",
+            "strich": true,
+            "status": "In diesen Räumen sind 19 Aufgaben offen.",
+            "feld": "5 Räume",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 5,
+            "aktiveKarte": "kueche",
+            "pillUnten": 385,
+            "kartenOben": 465,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1280x720"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "kueche",
+            "href": "/haus/kueche",
+            "ziel": "/haus/kueche",
+            "ok": true
+          }
+        },
+        {
+          "id": "uebersicht",
+          "pfad": "/tv/uebersicht",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "familieparty",
+              "fokus": "familieparty",
+              "titel": "TV",
+              "status": "Nächste Abholung: Papier heute.",
+              "feld": "28 Aufgaben offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "raeume",
+              "fokus": "raeume",
+              "titel": "TV",
+              "status": "Nächste Abholung: Papier heute.",
+              "feld": "28 Aufgaben offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "ruhebildschirm",
+              "fokus": "ruhebildschirm",
+              "titel": "TV",
+              "status": "Nächste Abholung: Papier heute.",
+              "feld": "28 Aufgaben offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "muell",
+              "fokus": "muell",
+              "titel": "TV",
+              "status": "Nächste Abholung: Papier heute.",
+              "feld": "28 Aufgaben offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "sonntag",
+              "fokus": "sonntag",
+              "titel": "TV",
+              "status": "Nächste Abholung: Papier heute.",
+              "feld": "28 Aufgaben offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "erinnerung",
+              "fokus": "erinnerung",
+              "titel": "TV",
+              "status": "Nächste Abholung: Papier heute.",
+              "feld": "28 Aufgaben offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "pack",
+              "fokus": "pack",
+              "titel": "TV",
+              "status": "Nächste Abholung: Papier heute.",
+              "feld": "28 Aufgaben offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "zug",
+              "fokus": "zug",
+              "titel": "TV",
+              "status": "Nächste Abholung: Papier heute.",
+              "feld": "28 Aufgaben offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "budget",
+              "fokus": "budget",
+              "titel": "TV",
+              "status": "Nächste Abholung: Papier heute.",
+              "feld": "28 Aufgaben offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "chronik",
+              "fokus": "chronik",
+              "titel": "TV",
+              "status": "Nächste Abholung: Papier heute.",
+              "feld": "28 Aufgaben offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "fernbedienung",
+              "fokus": "fernbedienung",
+              "titel": "TV",
+              "status": "Nächste Abholung: Papier heute.",
+              "feld": "28 Aufgaben offen",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:50",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "TV",
+            "strich": true,
+            "status": "Nächste Abholung: Papier heute.",
+            "feld": "28 Aufgaben offen",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 11,
+            "aktiveKarte": "fernbedienung",
+            "pillUnten": 319,
+            "kartenOben": 323,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1280x720"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "fernbedienung",
+            "href": "/tv/koppeln",
+            "ziel": "/tv/koppeln",
+            "ok": true
+          }
+        },
+        {
+          "id": "spiele",
+          "pfad": "/tv/spiele",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "kistenstaffel",
+              "fokus": "kistenstaffel",
+              "titel": "Spiele",
+              "status": "FamilieParty, Kistenstaffel und Rückblick.",
+              "feld": "3 Spiele",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "rueckblick",
+              "fokus": "rueckblick",
+              "titel": "Spiele",
+              "status": "FamilieParty, Kistenstaffel und Rückblick.",
+              "feld": "3 Spiele",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "familieparty",
+              "fokus": "familieparty",
+              "titel": "Spiele",
+              "status": "FamilieParty, Kistenstaffel und Rückblick.",
+              "feld": "3 Spiele",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:50",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "Spiele",
+            "strich": true,
+            "status": "FamilieParty, Kistenstaffel und Rückblick.",
+            "feld": "3 Spiele",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 3,
+            "aktiveKarte": "familieparty",
+            "pillUnten": 345,
+            "kartenOben": 373,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1280x720"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "familieparty",
+            "href": "/tv/familieparty",
+            "ziel": "/tv/familieparty",
+            "ok": true
+          }
+        },
+        {
+          "id": "chronik",
+          "pfad": "/tv/chronik",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "test-chronik-2",
+              "fokus": "test-chronik-2",
+              "titel": "Chronik",
+              "status": "Diese Woche 3 Einträge.",
+              "feld": "5 Einträge",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "test-chronik-3",
+              "fokus": "test-chronik-3",
+              "titel": "Chronik",
+              "status": "Diese Woche 3 Einträge.",
+              "feld": "5 Einträge",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "test-chronik-4",
+              "fokus": "test-chronik-4",
+              "titel": "Chronik",
+              "status": "Diese Woche 3 Einträge.",
+              "feld": "5 Einträge",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "test-chronik-1",
+              "fokus": "test-chronik-1",
+              "titel": "Chronik",
+              "status": "Diese Woche 3 Einträge.",
+              "feld": "5 Einträge",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:50",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "Chronik",
+            "strich": true,
+            "status": "Diese Woche 3 Einträge.",
+            "feld": "5 Einträge",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 4,
+            "aktiveKarte": "test-chronik-1",
+            "pillUnten": 345,
+            "kartenOben": 395,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1280x720"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "test-chronik-1",
+            "href": "/tv/kisten",
+            "ziel": "/tv/kisten",
+            "ok": true
+          }
+        },
+        {
+          "id": "muell",
+          "pfad": "/tv/muell",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "gelb",
+              "fokus": "gelb",
+              "titel": "Müll",
+              "status": "Nächste Abholung: Restmüll, Samstag.",
+              "feld": "Heute",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "papier",
+              "fokus": "papier",
+              "titel": "Müll",
+              "status": "Nächste Abholung: Restmüll, Samstag.",
+              "feld": "Heute",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "bio",
+              "fokus": "bio",
+              "titel": "Müll",
+              "status": "Nächste Abholung: Restmüll, Samstag.",
+              "feld": "Heute",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "rest",
+              "fokus": "rest",
+              "titel": "Müll",
+              "status": "Nächste Abholung: Restmüll, Samstag.",
+              "feld": "Heute",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:50",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "Müll",
+            "strich": true,
+            "status": "Nächste Abholung: Restmüll, Samstag.",
+            "feld": "Heute",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 4,
+            "aktiveKarte": "rest",
+            "pillUnten": 345,
+            "kartenOben": 397,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1280x720"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "rest",
+            "href": "/tv/buehne",
+            "ziel": "/tv/buehne",
+            "ok": true
+          }
+        },
+        {
+          "id": "budget",
+          "pfad": "/tv/budget",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "gespart",
+              "fokus": "gespart",
+              "titel": "Budget",
+              "status": "Noch 37,70 € vom Wochenbudget übrig.",
+              "feld": "112,30 € ausgegeben",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "wochenbudget",
+              "fokus": "wochenbudget",
+              "titel": "Budget",
+              "status": "Noch 37,70 € vom Wochenbudget übrig.",
+              "feld": "112,30 € ausgegeben",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "rueckblick",
+              "fokus": "rueckblick",
+              "titel": "Budget",
+              "status": "Noch 37,70 € vom Wochenbudget übrig.",
+              "feld": "112,30 € ausgegeben",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "ausgegeben",
+              "fokus": "ausgegeben",
+              "titel": "Budget",
+              "status": "Noch 37,70 € vom Wochenbudget übrig.",
+              "feld": "112,30 € ausgegeben",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:50",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "Budget",
+            "strich": true,
+            "status": "Noch 37,70 € vom Wochenbudget übrig.",
+            "feld": "112,30 € ausgegeben",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 4,
+            "aktiveKarte": "ausgegeben",
+            "pillUnten": 345,
+            "kartenOben": 418,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1280x720"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "ausgegeben",
+            "href": "/tv/buehne",
+            "ziel": "/tv/buehne",
+            "ok": true
+          }
+        },
+        {
+          "id": "kisten",
+          "pfad": "/tv/kisten",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "alltag",
+              "fokus": "alltag",
+              "titel": "Kistenstaffel",
+              "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+              "feld": "100 Taler",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "feierabend",
+              "fokus": "feierabend",
+              "titel": "Kistenstaffel",
+              "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+              "feld": "100 Taler",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "festtag",
+              "fokus": "festtag",
+              "titel": "Kistenstaffel",
+              "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+              "feld": "100 Taler",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "gold",
+              "fokus": "gold",
+              "titel": "Kistenstaffel",
+              "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+              "feld": "100 Taler",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "regenbogen",
+              "fokus": "regenbogen",
+              "titel": "Kistenstaffel",
+              "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+              "feld": "100 Taler",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "mythic",
+              "fokus": "mythic",
+              "titel": "Kistenstaffel",
+              "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+              "feld": "100 Taler",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "nachttisch",
+              "fokus": "nachttisch",
+              "titel": "Kistenstaffel",
+              "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+              "feld": "100 Taler",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:51",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "Kistenstaffel",
+            "strich": true,
+            "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+            "feld": "100 Taler",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 7,
+            "aktiveKarte": "nachttisch",
+            "pillUnten": 331,
+            "kartenOben": 422,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1280x720"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "nachttisch",
+            "href": "/tv/buehne",
+            "ziel": "/tv/buehne",
+            "ok": true
+          }
+        },
+        {
+          "id": "familieparty",
+          "pfad": "/tv/familieparty",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "uebung",
+              "fokus": "uebung",
+              "titel": "FamilieParty",
+              "status": "Gerade spielt niemand.",
+              "feld": "Keine Partie",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "sofort",
+              "fokus": "sofort",
+              "titel": "FamilieParty",
+              "status": "Gerade spielt niemand.",
+              "feld": "Keine Partie",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "wo",
+              "fokus": "wo",
+              "titel": "FamilieParty",
+              "status": "Gerade spielt niemand.",
+              "feld": "Keine Partie",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "partie",
+              "fokus": "partie",
+              "titel": "FamilieParty",
+              "status": "Gerade spielt niemand.",
+              "feld": "Keine Partie",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:51",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "FamilieParty",
+            "strich": true,
+            "status": "Gerade spielt niemand.",
+            "feld": "Keine Partie",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 4,
+            "aktiveKarte": "partie",
+            "pillUnten": 345,
+            "kartenOben": 426,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1280x720"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "partie",
+            "href": "/familieparty#fp-start",
+            "ziel": "/familieparty",
+            "ok": true
+          }
+        },
+        {
+          "id": "buehne",
+          "pfad": "/tv/buehne",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "essen",
+              "fokus": "essen",
+              "titel": "Bühne",
+              "status": "Die Bühne steht auf Übersicht.",
+              "feld": "6 Bereiche",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "haus",
+              "fokus": "haus",
+              "titel": "Bühne",
+              "status": "Die Bühne steht auf Übersicht.",
+              "feld": "6 Bereiche",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "tv",
+              "fokus": "tv",
+              "titel": "Bühne",
+              "status": "Die Bühne steht auf Übersicht.",
+              "feld": "6 Bereiche",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "spiele",
+              "fokus": "spiele",
+              "titel": "Bühne",
+              "status": "Die Bühne steht auf Übersicht.",
+              "feld": "6 Bereiche",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "uebersicht",
+              "fokus": "uebersicht",
+              "titel": "Bühne",
+              "status": "Die Bühne steht auf Übersicht.",
+              "feld": "6 Bereiche",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "heute",
+              "fokus": "heute",
+              "titel": "Bühne",
+              "status": "Die Bühne steht auf Übersicht.",
+              "feld": "6 Bereiche",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:51",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "Bühne",
+            "strich": true,
+            "status": "Die Bühne steht auf Übersicht.",
+            "feld": "6 Bereiche",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 6,
+            "aktiveKarte": "heute",
+            "pillUnten": 345,
+            "kartenOben": 463,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1280x720"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "heute",
+            "href": "/tv",
+            "ziel": "/tv",
+            "ok": true
+          }
+        },
+        {
+          "id": "zug",
+          "pfad": "/tv/zug",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "selina",
+              "fokus": "selina",
+              "titel": "Wochenzug",
+              "status": "KW 52 · Noch kein Zug · Spülmaschine: Nico, Waschmaschine: Selina.",
+              "feld": "3 Personen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "lukas",
+              "fokus": "lukas",
+              "titel": "Wochenzug",
+              "status": "KW 52 · Noch kein Zug · Spülmaschine: Nico, Waschmaschine: Selina.",
+              "feld": "3 Personen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "nico",
+              "fokus": "nico",
+              "titel": "Wochenzug",
+              "status": "KW 52 · Noch kein Zug · Spülmaschine: Nico, Waschmaschine: Selina.",
+              "feld": "3 Personen",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:51",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "Wochenzug",
+            "strich": true,
+            "status": "KW 52 · Noch kein Zug · Spülmaschine: Nico, Waschmaschine: Selina.",
+            "feld": "3 Personen",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 3,
+            "aktiveKarte": "nico",
+            "pillUnten": 381,
+            "kartenOben": 452,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1280x720"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "nico",
+            "href": "/tv/zug/ziehen",
+            "ziel": "/tv/zug/ziehen",
+            "ok": true
+          }
+        },
+        {
+          "id": "sonntag",
+          "pfad": "/tv/sonntag",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "rueckblick",
+              "fokus": "rueckblick",
+              "titel": "Sonntag",
+              "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
+              "feld": "0 Taler gutgeschrieben",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "budget",
+              "fokus": "budget",
+              "titel": "Sonntag",
+              "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
+              "feld": "0 Taler gutgeschrieben",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "ausblick",
+              "fokus": "ausblick",
+              "titel": "Sonntag",
+              "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
+              "feld": "0 Taler gutgeschrieben",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "abschluss",
+              "fokus": "abschluss",
+              "titel": "Sonntag",
+              "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
+              "feld": "0 Taler gutgeschrieben",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:51",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "Sonntag",
+            "strich": true,
+            "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
+            "feld": "0 Taler gutgeschrieben",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 4,
+            "aktiveKarte": "abschluss",
+            "pillUnten": 345,
+            "kartenOben": 415,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1280x720"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "abschluss",
+            "href": "/tv/sonntag/ritual?schritt=0",
+            "ziel": "/tv/sonntag/ritual",
+            "ok": true
+          }
+        },
+        {
+          "id": "erinnerung",
+          "pfad": "/tv/erinnerung",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "bio-2026-12-27",
+              "fokus": "bio-2026-12-27",
+              "titel": "Erinnerung",
+              "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
+              "feld": "3 offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "rest-2026-12-27",
+              "fokus": "rest-2026-12-27",
+              "titel": "Erinnerung",
+              "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
+              "feld": "3 offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "schadstoff-2027-01-02",
+              "fokus": "schadstoff-2027-01-02",
+              "titel": "Erinnerung",
+              "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
+              "feld": "3 offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "papier-2026-12-26",
+              "fokus": "papier-2026-12-26",
+              "titel": "Erinnerung",
+              "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
+              "feld": "3 offen",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:51",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "Erinnerung",
+            "strich": true,
+            "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
+            "feld": "3 offen",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 4,
+            "aktiveKarte": "papier-2026-12-26",
+            "pillUnten": 381,
+            "kartenOben": 415,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1280x720"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "papier-2026-12-26",
+            "href": "/tv/erinnerung/abend",
+            "ziel": "/tv/erinnerung/abend",
+            "ok": true
+          }
+        },
+        {
+          "id": "pack",
+          "pfad": "/tv/pack",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "tag-1",
+              "fokus": "tag-1",
+              "titel": "Pack",
+              "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+              "feld": "5 verdeckt",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "tag-2",
+              "fokus": "tag-2",
+              "titel": "Pack",
+              "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+              "feld": "5 verdeckt",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "tag-3",
+              "fokus": "tag-3",
+              "titel": "Pack",
+              "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+              "feld": "5 verdeckt",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "tag-4",
+              "fokus": "tag-4",
+              "titel": "Pack",
+              "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+              "feld": "5 verdeckt",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "tag-5",
+              "fokus": "tag-5",
+              "titel": "Pack",
+              "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+              "feld": "5 verdeckt",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "tag-6",
+              "fokus": "tag-6",
+              "titel": "Pack",
+              "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+              "feld": "5 verdeckt",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "tag-0",
+              "fokus": "tag-0",
+              "titel": "Pack",
+              "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+              "feld": "5 verdeckt",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:51",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "Pack",
+            "strich": true,
+            "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+            "feld": "5 verdeckt",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 7,
+            "aktiveKarte": "tag-0",
+            "pillUnten": 312,
+            "kartenOben": 323,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1280x720"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "tag-0",
+            "href": "/tv/essen/alltag",
+            "ziel": "/tv/essen/alltag",
+            "ok": true
+          }
+        },
+        {
+          "id": "rueckblick",
+          "pfad": "/tv/rueckblick",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "offen",
+              "fokus": "offen",
+              "titel": "Rückblick",
+              "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
+              "feld": "0 Punkte",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "fazit",
+              "fokus": "fazit",
+              "titel": "Rückblick",
+              "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
+              "feld": "0 Punkte",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "punkte",
+              "fokus": "punkte",
+              "titel": "Rückblick",
+              "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
+              "feld": "0 Punkte",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:51",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "Rückblick",
+            "strich": true,
+            "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
+            "feld": "0 Punkte",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 3,
+            "aktiveKarte": "punkte",
+            "pillUnten": 362,
+            "kartenOben": 490,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1280x720"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "punkte",
+            "href": "/tv/buehne",
+            "ziel": "/tv/buehne",
+            "ok": true
+          }
+        }
+      ]
+    },
+    {
+      "viewport": "1920x1080",
+      "ok": true,
+      "seiten": [
+        {
+          "id": "start",
+          "pfad": "/tv",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "spiele",
+              "fokus": "spiele",
+              "titel": "Spiele",
+              "status": "Eine Runde ist offen.",
+              "feld": "Runde offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "heute",
+              "fokus": "heute",
+              "titel": "Heute",
+              "status": "Der Tag ist geordnet.",
+              "feld": "2 Aufgaben offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "essen",
+              "fokus": "essen",
+              "titel": "Essen",
+              "status": "Wochenplan und Einkauf.",
+              "feld": "Einkauf offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "haus",
+              "fokus": "haus",
+              "titel": "Haus",
+              "status": "Räume, Müll und Aufgaben.",
+              "feld": "Müll ansteht",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "tv",
+              "fokus": "tv",
+              "titel": "TV",
+              "status": "Fernsehen und Bild spiegeln.",
+              "feld": "Fernseher bereit",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:51",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "TV",
+            "strich": true,
+            "status": "Fernsehen und Bild spiegeln.",
+            "feld": "Fernseher bereit",
+            "buehne": true,
+            "home": "/tv/koppeln",
+            "karten": 5,
+            "aktiveKarte": "tv",
+            "pillUnten": 517,
+            "kartenOben": 769,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1920x1080"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "tv",
+            "href": "/tv/uebersicht",
+            "ziel": "/tv/uebersicht",
+            "ok": true
+          }
+        },
+        {
+          "id": "essen",
+          "pfad": "/tv/essen",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "feierabend",
+              "fokus": "feierabend",
+              "titel": "Essen",
+              "status": "Diese Woche 2 Gerichte aufgedeckt.",
+              "feld": "Nächste Kiste in 2 Tagen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "festtag",
+              "fokus": "festtag",
+              "titel": "Essen",
+              "status": "Diese Woche 2 Gerichte aufgedeckt.",
+              "feld": "Nächste Kiste in 2 Tagen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "sammlung",
+              "fokus": "sammlung",
+              "titel": "Essen",
+              "status": "Diese Woche 2 Gerichte aufgedeckt.",
+              "feld": "Nächste Kiste in 2 Tagen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "duell",
+              "fokus": "duell",
+              "titel": "Essen",
+              "status": "Diese Woche 2 Gerichte aufgedeckt.",
+              "feld": "Nächste Kiste in 2 Tagen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "alltag",
+              "fokus": "alltag",
+              "titel": "Essen",
+              "status": "Diese Woche 2 Gerichte aufgedeckt.",
+              "feld": "Nächste Kiste in 2 Tagen",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:51",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "Essen",
+            "strich": true,
+            "status": "Diese Woche 2 Gerichte aufgedeckt.",
+            "feld": "Nächste Kiste in 2 Tagen",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 5,
+            "aktiveKarte": "alltag",
+            "pillUnten": 450,
+            "kartenOben": 731,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1920x1080"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "alltag",
+            "href": "/tv/essen/alltag",
+            "ziel": "/tv/essen/alltag",
+            "ok": true
+          }
+        },
+        {
+          "id": "haus",
+          "pfad": "/tv/haus",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "wohnzimmer",
+              "fokus": "wohnzimmer",
+              "titel": "Haus",
+              "status": "In diesen Räumen sind 19 Aufgaben offen.",
+              "feld": "5 Räume",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "bad",
+              "fokus": "bad",
+              "titel": "Haus",
+              "status": "In diesen Räumen sind 19 Aufgaben offen.",
+              "feld": "5 Räume",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "flur",
+              "fokus": "flur",
+              "titel": "Haus",
+              "status": "In diesen Räumen sind 19 Aufgaben offen.",
+              "feld": "5 Räume",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "terrasse",
+              "fokus": "terrasse",
+              "titel": "Haus",
+              "status": "In diesen Räumen sind 19 Aufgaben offen.",
+              "feld": "5 Räume",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "kueche",
+              "fokus": "kueche",
+              "titel": "Haus",
+              "status": "In diesen Räumen sind 19 Aufgaben offen.",
+              "feld": "5 Räume",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:51",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "Haus",
+            "strich": true,
+            "status": "In diesen Räumen sind 19 Aufgaben offen.",
+            "feld": "5 Räume",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 5,
+            "aktiveKarte": "kueche",
+            "pillUnten": 496,
+            "kartenOben": 731,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1920x1080"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "kueche",
+            "href": "/haus/kueche",
+            "ziel": "/haus/kueche",
+            "ok": true
+          }
+        },
+        {
+          "id": "uebersicht",
+          "pfad": "/tv/uebersicht",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "familieparty",
+              "fokus": "familieparty",
+              "titel": "TV",
+              "status": "Nächste Abholung: Papier heute.",
+              "feld": "28 Aufgaben offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "raeume",
+              "fokus": "raeume",
+              "titel": "TV",
+              "status": "Nächste Abholung: Papier heute.",
+              "feld": "28 Aufgaben offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "ruhebildschirm",
+              "fokus": "ruhebildschirm",
+              "titel": "TV",
+              "status": "Nächste Abholung: Papier heute.",
+              "feld": "28 Aufgaben offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "muell",
+              "fokus": "muell",
+              "titel": "TV",
+              "status": "Nächste Abholung: Papier heute.",
+              "feld": "28 Aufgaben offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "sonntag",
+              "fokus": "sonntag",
+              "titel": "TV",
+              "status": "Nächste Abholung: Papier heute.",
+              "feld": "28 Aufgaben offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "erinnerung",
+              "fokus": "erinnerung",
+              "titel": "TV",
+              "status": "Nächste Abholung: Papier heute.",
+              "feld": "28 Aufgaben offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "pack",
+              "fokus": "pack",
+              "titel": "TV",
+              "status": "Nächste Abholung: Papier heute.",
+              "feld": "28 Aufgaben offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "zug",
+              "fokus": "zug",
+              "titel": "TV",
+              "status": "Nächste Abholung: Papier heute.",
+              "feld": "28 Aufgaben offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "budget",
+              "fokus": "budget",
+              "titel": "TV",
+              "status": "Nächste Abholung: Papier heute.",
+              "feld": "28 Aufgaben offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "chronik",
+              "fokus": "chronik",
+              "titel": "TV",
+              "status": "Nächste Abholung: Papier heute.",
+              "feld": "28 Aufgaben offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "fernbedienung",
+              "fokus": "fernbedienung",
+              "titel": "TV",
+              "status": "Nächste Abholung: Papier heute.",
+              "feld": "28 Aufgaben offen",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:51",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "TV",
+            "strich": true,
+            "status": "Nächste Abholung: Papier heute.",
+            "feld": "28 Aufgaben offen",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 11,
+            "aktiveKarte": "fernbedienung",
+            "pillUnten": 414,
+            "kartenOben": 584,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1920x1080"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "fernbedienung",
+            "href": "/tv/koppeln",
+            "ziel": "/tv/koppeln",
+            "ok": true
+          }
+        },
+        {
+          "id": "spiele",
+          "pfad": "/tv/spiele",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "kistenstaffel",
+              "fokus": "kistenstaffel",
+              "titel": "Spiele",
+              "status": "FamilieParty, Kistenstaffel und Rückblick.",
+              "feld": "3 Spiele",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "rueckblick",
+              "fokus": "rueckblick",
+              "titel": "Spiele",
+              "status": "FamilieParty, Kistenstaffel und Rückblick.",
+              "feld": "3 Spiele",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "familieparty",
+              "fokus": "familieparty",
+              "titel": "Spiele",
+              "status": "FamilieParty, Kistenstaffel und Rückblick.",
+              "feld": "3 Spiele",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:51",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "Spiele",
+            "strich": true,
+            "status": "FamilieParty, Kistenstaffel und Rückblick.",
+            "feld": "3 Spiele",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 3,
+            "aktiveKarte": "familieparty",
+            "pillUnten": 450,
+            "kartenOben": 592,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1920x1080"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "familieparty",
+            "href": "/tv/familieparty",
+            "ziel": "/tv/familieparty",
+            "ok": true
+          }
+        },
+        {
+          "id": "chronik",
+          "pfad": "/tv/chronik",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "test-chronik-2",
+              "fokus": "test-chronik-2",
+              "titel": "Chronik",
+              "status": "Diese Woche 3 Einträge.",
+              "feld": "5 Einträge",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "test-chronik-3",
+              "fokus": "test-chronik-3",
+              "titel": "Chronik",
+              "status": "Diese Woche 3 Einträge.",
+              "feld": "5 Einträge",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "test-chronik-4",
+              "fokus": "test-chronik-4",
+              "titel": "Chronik",
+              "status": "Diese Woche 3 Einträge.",
+              "feld": "5 Einträge",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "test-chronik-1",
+              "fokus": "test-chronik-1",
+              "titel": "Chronik",
+              "status": "Diese Woche 3 Einträge.",
+              "feld": "5 Einträge",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:51",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "Chronik",
+            "strich": true,
+            "status": "Diese Woche 3 Einträge.",
+            "feld": "5 Einträge",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 4,
+            "aktiveKarte": "test-chronik-1",
+            "pillUnten": 450,
+            "kartenOben": 732,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1920x1080"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "test-chronik-1",
+            "href": "/tv/kisten",
+            "ziel": "/tv/kisten",
+            "ok": true
+          }
+        },
+        {
+          "id": "muell",
+          "pfad": "/tv/muell",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "gelb",
+              "fokus": "gelb",
+              "titel": "Müll",
+              "status": "Nächste Abholung: Restmüll, Samstag.",
+              "feld": "Heute",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "papier",
+              "fokus": "papier",
+              "titel": "Müll",
+              "status": "Nächste Abholung: Restmüll, Samstag.",
+              "feld": "Heute",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "bio",
+              "fokus": "bio",
+              "titel": "Müll",
+              "status": "Nächste Abholung: Restmüll, Samstag.",
+              "feld": "Heute",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "rest",
+              "fokus": "rest",
+              "titel": "Müll",
+              "status": "Nächste Abholung: Restmüll, Samstag.",
+              "feld": "Heute",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:51",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "Müll",
+            "strich": true,
+            "status": "Nächste Abholung: Restmüll, Samstag.",
+            "feld": "Heute",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 4,
+            "aktiveKarte": "rest",
+            "pillUnten": 450,
+            "kartenOben": 647,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1920x1080"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "rest",
+            "href": "/tv/buehne",
+            "ziel": "/tv/buehne",
+            "ok": true
+          }
+        },
+        {
+          "id": "budget",
+          "pfad": "/tv/budget",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "gespart",
+              "fokus": "gespart",
+              "titel": "Budget",
+              "status": "Noch 37,70 € vom Wochenbudget übrig.",
+              "feld": "112,30 € ausgegeben",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "wochenbudget",
+              "fokus": "wochenbudget",
+              "titel": "Budget",
+              "status": "Noch 37,70 € vom Wochenbudget übrig.",
+              "feld": "112,30 € ausgegeben",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "rueckblick",
+              "fokus": "rueckblick",
+              "titel": "Budget",
+              "status": "Noch 37,70 € vom Wochenbudget übrig.",
+              "feld": "112,30 € ausgegeben",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "ausgegeben",
+              "fokus": "ausgegeben",
+              "titel": "Budget",
+              "status": "Noch 37,70 € vom Wochenbudget übrig.",
+              "feld": "112,30 € ausgegeben",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:51",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "Budget",
+            "strich": true,
+            "status": "Noch 37,70 € vom Wochenbudget übrig.",
+            "feld": "112,30 € ausgegeben",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 4,
+            "aktiveKarte": "ausgegeben",
+            "pillUnten": 450,
+            "kartenOben": 758,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1920x1080"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "ausgegeben",
+            "href": "/tv/buehne",
+            "ziel": "/tv/buehne",
+            "ok": true
+          }
+        },
+        {
+          "id": "kisten",
+          "pfad": "/tv/kisten",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "alltag",
+              "fokus": "alltag",
+              "titel": "Kistenstaffel",
+              "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+              "feld": "100 Taler",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "feierabend",
+              "fokus": "feierabend",
+              "titel": "Kistenstaffel",
+              "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+              "feld": "100 Taler",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "festtag",
+              "fokus": "festtag",
+              "titel": "Kistenstaffel",
+              "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+              "feld": "100 Taler",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "gold",
+              "fokus": "gold",
+              "titel": "Kistenstaffel",
+              "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+              "feld": "100 Taler",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "regenbogen",
+              "fokus": "regenbogen",
+              "titel": "Kistenstaffel",
+              "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+              "feld": "100 Taler",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "mythic",
+              "fokus": "mythic",
+              "titel": "Kistenstaffel",
+              "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+              "feld": "100 Taler",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "nachttisch",
+              "fokus": "nachttisch",
+              "titel": "Kistenstaffel",
+              "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+              "feld": "100 Taler",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:51",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "Kistenstaffel",
+            "strich": true,
+            "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+            "feld": "100 Taler",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 7,
+            "aktiveKarte": "nachttisch",
+            "pillUnten": 429,
+            "kartenOben": 724,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1920x1080"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "nachttisch",
+            "href": "/tv/buehne",
+            "ziel": "/tv/buehne",
+            "ok": true
+          }
+        },
+        {
+          "id": "familieparty",
+          "pfad": "/tv/familieparty",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "uebung",
+              "fokus": "uebung",
+              "titel": "FamilieParty",
+              "status": "Gerade spielt niemand.",
+              "feld": "Keine Partie",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "sofort",
+              "fokus": "sofort",
+              "titel": "FamilieParty",
+              "status": "Gerade spielt niemand.",
+              "feld": "Keine Partie",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "wo",
+              "fokus": "wo",
+              "titel": "FamilieParty",
+              "status": "Gerade spielt niemand.",
+              "feld": "Keine Partie",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "partie",
+              "fokus": "partie",
+              "titel": "FamilieParty",
+              "status": "Gerade spielt niemand.",
+              "feld": "Keine Partie",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:51",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "FamilieParty",
+            "strich": true,
+            "status": "Gerade spielt niemand.",
+            "feld": "Keine Partie",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 4,
+            "aktiveKarte": "partie",
+            "pillUnten": 450,
+            "kartenOben": 780,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1920x1080"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "partie",
+            "href": "/familieparty#fp-start",
+            "ziel": "/familieparty",
+            "ok": true
+          }
+        },
+        {
+          "id": "buehne",
+          "pfad": "/tv/buehne",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "essen",
+              "fokus": "essen",
+              "titel": "Bühne",
+              "status": "Die Bühne steht auf Übersicht.",
+              "feld": "6 Bereiche",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "haus",
+              "fokus": "haus",
+              "titel": "Bühne",
+              "status": "Die Bühne steht auf Übersicht.",
+              "feld": "6 Bereiche",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "tv",
+              "fokus": "tv",
+              "titel": "Bühne",
+              "status": "Die Bühne steht auf Übersicht.",
+              "feld": "6 Bereiche",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "spiele",
+              "fokus": "spiele",
+              "titel": "Bühne",
+              "status": "Die Bühne steht auf Übersicht.",
+              "feld": "6 Bereiche",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "uebersicht",
+              "fokus": "uebersicht",
+              "titel": "Bühne",
+              "status": "Die Bühne steht auf Übersicht.",
+              "feld": "6 Bereiche",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "heute",
+              "fokus": "heute",
+              "titel": "Bühne",
+              "status": "Die Bühne steht auf Übersicht.",
+              "feld": "6 Bereiche",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:51",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "Bühne",
+            "strich": true,
+            "status": "Die Bühne steht auf Übersicht.",
+            "feld": "6 Bereiche",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 6,
+            "aktiveKarte": "heute",
+            "pillUnten": 450,
+            "kartenOben": 817,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1920x1080"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "heute",
+            "href": "/tv",
+            "ziel": "/tv",
+            "ok": true
+          }
+        },
+        {
+          "id": "zug",
+          "pfad": "/tv/zug",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "selina",
+              "fokus": "selina",
+              "titel": "Wochenzug",
+              "status": "KW 52 · Noch kein Zug · Spülmaschine: Nico, Waschmaschine: Selina.",
+              "feld": "3 Personen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "lukas",
+              "fokus": "lukas",
+              "titel": "Wochenzug",
+              "status": "KW 52 · Noch kein Zug · Spülmaschine: Nico, Waschmaschine: Selina.",
+              "feld": "3 Personen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "nico",
+              "fokus": "nico",
+              "titel": "Wochenzug",
+              "status": "KW 52 · Noch kein Zug · Spülmaschine: Nico, Waschmaschine: Selina.",
+              "feld": "3 Personen",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:52",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "Wochenzug",
+            "strich": true,
+            "status": "KW 52 · Noch kein Zug · Spülmaschine: Nico, Waschmaschine: Selina.",
+            "feld": "3 Personen",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 3,
+            "aktiveKarte": "nico",
+            "pillUnten": 497,
+            "kartenOben": 793,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1920x1080"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "nico",
+            "href": "/tv/zug/ziehen",
+            "ziel": "/tv/zug/ziehen",
+            "ok": true
+          }
+        },
+        {
+          "id": "sonntag",
+          "pfad": "/tv/sonntag",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "rueckblick",
+              "fokus": "rueckblick",
+              "titel": "Sonntag",
+              "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
+              "feld": "0 Taler gutgeschrieben",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "budget",
+              "fokus": "budget",
+              "titel": "Sonntag",
+              "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
+              "feld": "0 Taler gutgeschrieben",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "ausblick",
+              "fokus": "ausblick",
+              "titel": "Sonntag",
+              "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
+              "feld": "0 Taler gutgeschrieben",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "abschluss",
+              "fokus": "abschluss",
+              "titel": "Sonntag",
+              "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
+              "feld": "0 Taler gutgeschrieben",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:52",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "Sonntag",
+            "strich": true,
+            "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
+            "feld": "0 Taler gutgeschrieben",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 4,
+            "aktiveKarte": "abschluss",
+            "pillUnten": 497,
+            "kartenOben": 718,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1920x1080"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "abschluss",
+            "href": "/tv/sonntag/ritual?schritt=0",
+            "ziel": "/tv/sonntag/ritual",
+            "ok": true
+          }
+        },
+        {
+          "id": "erinnerung",
+          "pfad": "/tv/erinnerung",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "bio-2026-12-27",
+              "fokus": "bio-2026-12-27",
+              "titel": "Erinnerung",
+              "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
+              "feld": "3 offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "rest-2026-12-27",
+              "fokus": "rest-2026-12-27",
+              "titel": "Erinnerung",
+              "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
+              "feld": "3 offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "schadstoff-2027-01-02",
+              "fokus": "schadstoff-2027-01-02",
+              "titel": "Erinnerung",
+              "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
+              "feld": "3 offen",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "papier-2026-12-26",
+              "fokus": "papier-2026-12-26",
+              "titel": "Erinnerung",
+              "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
+              "feld": "3 offen",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:52",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "Erinnerung",
+            "strich": true,
+            "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
+            "feld": "3 offen",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 4,
+            "aktiveKarte": "papier-2026-12-26",
+            "pillUnten": 497,
+            "kartenOben": 755,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1920x1080"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "papier-2026-12-26",
+            "href": "/tv/erinnerung/abend",
+            "ziel": "/tv/erinnerung/abend",
+            "ok": true
+          }
+        },
+        {
+          "id": "pack",
+          "pfad": "/tv/pack",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "tag-1",
+              "fokus": "tag-1",
+              "titel": "Pack",
+              "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+              "feld": "5 verdeckt",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "tag-2",
+              "fokus": "tag-2",
+              "titel": "Pack",
+              "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+              "feld": "5 verdeckt",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "tag-3",
+              "fokus": "tag-3",
+              "titel": "Pack",
+              "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+              "feld": "5 verdeckt",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "tag-4",
+              "fokus": "tag-4",
+              "titel": "Pack",
+              "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+              "feld": "5 verdeckt",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "tag-5",
+              "fokus": "tag-5",
+              "titel": "Pack",
+              "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+              "feld": "5 verdeckt",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "tag-6",
+              "fokus": "tag-6",
+              "titel": "Pack",
+              "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+              "feld": "5 verdeckt",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "tag-0",
+              "fokus": "tag-0",
+              "titel": "Pack",
+              "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+              "feld": "5 verdeckt",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:52",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "Pack",
+            "strich": true,
+            "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+            "feld": "5 verdeckt",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 7,
+            "aktiveKarte": "tag-0",
+            "pillUnten": 449,
+            "kartenOben": 644,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1920x1080"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "tag-0",
+            "href": "/tv/essen/alltag",
+            "ziel": "/tv/essen/alltag",
+            "ok": true
+          }
+        },
+        {
+          "id": "rueckblick",
+          "pfad": "/tv/rueckblick",
+          "ok": true,
+          "schritte": [
+            {
+              "taste": "ArrowRight",
+              "aktiv": "offen",
+              "fokus": "offen",
+              "titel": "Rückblick",
+              "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
+              "feld": "0 Punkte",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "fazit",
+              "fokus": "fazit",
+              "titel": "Rückblick",
+              "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
+              "feld": "0 Punkte",
+              "ok": true
+            },
+            {
+              "taste": "ArrowRight",
+              "aktiv": "punkte",
+              "fokus": "punkte",
+              "titel": "Rückblick",
+              "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
+              "feld": "0 Punkte",
+              "ok": true
+            }
+          ],
+          "werte": {
+            "klassisch": true,
+            "marke": true,
+            "wort": "HAUSBOARD",
+            "uhr": "01:52",
+            "datum": "Samstag, 26. Dezember",
+            "titel": "Rückblick",
+            "strich": true,
+            "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
+            "feld": "0 Punkte",
+            "buehne": true,
+            "home": "/tv",
+            "karten": 3,
+            "aktiveKarte": "punkte",
+            "pillUnten": 476,
+            "kartenOben": 793,
+            "frei": true,
+            "keinScrollen": true,
+            "innen": "1920x1080"
+          },
+          "shell": true,
+          "enter": {
+            "slug": "punkte",
+            "href": "/tv/buehne",
+            "ziel": "/tv/buehne",
+            "ok": true
+          }
+        }
+      ]
+    }
+  ],
+  "ok": true,
+  "failures": []
+}

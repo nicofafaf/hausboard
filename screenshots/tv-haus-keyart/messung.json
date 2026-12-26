@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T15:02:05.787Z",
+  "generatedAt": "2026-12-26T00:43:25.784Z",
   "base": "http://127.0.0.1:3017",
   "breiten": [
     {
@@ -52,7 +52,7 @@
           "status": "In diesen Räumen sind 19 Aufgaben offen.",
           "field": "5 Räume",
           "total": "Im ganzen Haus 28.",
-          "clock": "16:02",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/haus-detail.jpg",
@@ -107,10 +107,16 @@
               "contrast": 16.95
             },
             {
-              "text": "16:02",
+              "text": "01:43",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Haus",
@@ -263,7 +269,7 @@
           "status": "In diesen Räumen sind 19 Aufgaben offen.",
           "field": "5 Räume",
           "total": "Im ganzen Haus 28.",
-          "clock": "16:02",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/haus-detail.jpg",
@@ -303,8 +309,8 @@
           "activeFrameBorderW": "2px",
           "activeLabelColor": "rgb(201, 162, 39)",
           "inactiveLabelColor": "rgb(154, 163, 173)",
-          "activeImgFilter": "saturate(0.95) brightness(1)",
-          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "activeImgFilter": "saturate(0.949976) brightness(0.99998)",
+          "inactiveImgFilter": "saturate(0.300024) brightness(0.46002)",
           "outlineStyle": "none",
           "boxShadow": "none",
           "kbd": 0,
@@ -318,10 +324,16 @@
               "contrast": 16.95
             },
             {
-              "text": "16:02",
+              "text": "01:43",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Haus",
@@ -474,7 +486,7 @@
           "status": "In diesen Räumen sind 19 Aufgaben offen.",
           "field": "5 Räume",
           "total": "Im ganzen Haus 28.",
-          "clock": "16:02",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/haus-detail.jpg",
@@ -529,10 +541,16 @@
               "contrast": 16.95
             },
             {
-              "text": "16:02",
+              "text": "01:43",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Haus",
@@ -685,7 +703,7 @@
           "status": "In diesen Räumen sind 19 Aufgaben offen.",
           "field": "5 Räume",
           "total": "Im ganzen Haus 28.",
-          "clock": "16:02",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/haus-detail.jpg",
@@ -740,10 +758,16 @@
               "contrast": 16.95
             },
             {
-              "text": "16:02",
+              "text": "01:43",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Haus",
@@ -896,7 +920,7 @@
           "status": "In diesen Räumen sind 19 Aufgaben offen.",
           "field": "5 Räume",
           "total": "Im ganzen Haus 28.",
-          "clock": "16:02",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/haus-detail.jpg",
@@ -951,10 +975,16 @@
               "contrast": 16.95
             },
             {
-              "text": "16:02",
+              "text": "01:43",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Haus",
@@ -1142,7 +1172,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "16:02",
+          "uhr": "01:43",
           "titel": "Haus",
           "status": "In diesen Räumen sind 19 Aufgaben offen.",
           "feld": "5 Räume"
@@ -1269,7 +1299,7 @@
           "status": "In diesen Räumen sind 19 Aufgaben offen.",
           "field": "5 Räume",
           "total": "Im ganzen Haus 28.",
-          "clock": "16:02",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/haus-detail.jpg",
@@ -1324,10 +1354,16 @@
               "contrast": 16.95
             },
             {
-              "text": "16:02",
+              "text": "01:43",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Haus",
@@ -1480,7 +1516,7 @@
           "status": "In diesen Räumen sind 19 Aufgaben offen.",
           "field": "5 Räume",
           "total": "Im ganzen Haus 28.",
-          "clock": "16:02",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/haus-detail.jpg",
@@ -1535,10 +1571,16 @@
               "contrast": 16.95
             },
             {
-              "text": "16:02",
+              "text": "01:43",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Haus",
@@ -1691,7 +1733,7 @@
           "status": "In diesen Räumen sind 19 Aufgaben offen.",
           "field": "5 Räume",
           "total": "Im ganzen Haus 28.",
-          "clock": "16:02",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/haus-detail.jpg",
@@ -1746,10 +1788,16 @@
               "contrast": 16.95
             },
             {
-              "text": "16:02",
+              "text": "01:43",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Haus",
@@ -1902,7 +1950,7 @@
           "status": "In diesen Räumen sind 19 Aufgaben offen.",
           "field": "5 Räume",
           "total": "Im ganzen Haus 28.",
-          "clock": "16:02",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/haus-detail.jpg",
@@ -1957,10 +2005,16 @@
               "contrast": 16.95
             },
             {
-              "text": "16:02",
+              "text": "01:43",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Haus",
@@ -2113,7 +2167,7 @@
           "status": "In diesen Räumen sind 19 Aufgaben offen.",
           "field": "5 Räume",
           "total": "Im ganzen Haus 28.",
-          "clock": "16:02",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/haus-detail.jpg",
@@ -2168,10 +2222,16 @@
               "contrast": 16.95
             },
             {
-              "text": "16:02",
+              "text": "01:43",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Haus",
@@ -2359,7 +2419,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "16:02",
+          "uhr": "01:43",
           "titel": "Haus",
           "status": "In diesen Räumen sind 19 Aufgaben offen.",
           "feld": "5 Räume"

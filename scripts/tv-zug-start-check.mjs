@@ -36,7 +36,7 @@ const fail = (key, detail) => {
 };
 
 const measure = () => {
-  const root = document.querySelector("[data-tvzu-root]");
+  const root = document.querySelector("[data-tvka-root]");
   if (!root) return { missing: true, text: document.body.innerText.slice(0, 200) };
   const parseRGB = (s) => (s.match(/[\d.]+/g) ?? []).map(Number);
   const palette = [
@@ -75,7 +75,7 @@ const measure = () => {
   const activeStand = active?.querySelector(".tvzu__stand");
   const activeSymbol = active?.querySelector(".tvzu__symbol");
   const other = cards.find((c) => c !== active);
-  const bgImg = root.querySelector(".tvzu__bgimg");
+  const bgImg = root.querySelector(".tvka__bgimg");
 
   let minFont = 999;
   let minFontText = "";
@@ -126,7 +126,7 @@ const measure = () => {
   const cut = [];
   for (const el of root.querySelectorAll("*")) {
     if (!visible(el)) continue;
-    if (el.closest(".tvzu__backdrop")) continue;
+    if (el.closest(".tvka__backdrop")) continue;
     const r = el.getBoundingClientRect();
     if (r.left < -0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) {
       cut.push({ cls: String(el.className || el.tagName).slice(0, 40), ...rect(el) });
@@ -148,7 +148,7 @@ const measure = () => {
   }
   const activeR = active ? rect(active) : null;
   const bgR = bgImg ? rect(bgImg) : null;
-  const rule = root.querySelector(".tvzu__rule");
+  const rule = root.querySelector(".tvka__rule");
   const ruleCs = rule ? getComputedStyle(rule) : null;
 
   return {
@@ -162,12 +162,12 @@ const measure = () => {
     activeSlug: active ? active.getAttribute("data-tvzu-card") : null,
     activeCount: root.querySelectorAll(".tvzu__card.is-active").length,
     focused: document.activeElement?.getAttribute?.("data-tvzu-card") ?? null,
-    title: root.querySelector(".tvzu__title")?.textContent ?? null,
-    status: root.querySelector("[data-tvzu-status]")?.textContent ?? null,
-    field: root.querySelector("[data-tvzu-field]")?.textContent ?? null,
-    clock: root.querySelector(".tvzu__clock")?.textContent ?? null,
-    wordmark: root.querySelector(".tvzu__word")?.textContent ?? null,
-    homeHref: root.querySelector("[data-tvzu-home]")?.getAttribute("href") ?? null,
+    title: root.querySelector(".tvka__title")?.textContent ?? null,
+    status: root.querySelector("[data-tvka-status]")?.textContent ?? null,
+    field: root.querySelector("[data-tvka-field]")?.textContent ?? null,
+    clock: root.querySelector(".tvka__clock")?.textContent ?? null,
+    wordmark: root.querySelector(".tvka__word")?.textContent ?? null,
+    homeHref: root.querySelector("[data-tvka-home]")?.getAttribute("href") ?? null,
     bgSrc: bgImg?.getAttribute("src") ?? null,
     bgRect: bgR,
     rule: ruleCs ? { w: Math.round(rule.getBoundingClientRect().width), h: Math.round(rule.getBoundingClientRect().height), bg: ruleCs.backgroundColor } : null,
@@ -239,11 +239,11 @@ try {
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     const res = await page.goto(`${BASE}/tv/zug`, { waitUntil: "domcontentloaded" });
-    await page.waitForSelector("[data-tvzu-root]", { timeout: 30000 });
+    await page.waitForSelector("[data-tvka-root]", { timeout: 30000 });
     await page
       .waitForFunction(
         () => {
-          const root = document.querySelector("[data-tvzu-root]");
+          const root = document.querySelector("[data-tvka-root]");
           return !!root && [...root.querySelectorAll("img")].every((img) => img.complete && img.naturalWidth > 0);
         },
         null,
@@ -382,7 +382,7 @@ try {
     });
     const rmPage = await rmCtx.newPage();
     await rmPage.goto(`${BASE}/tv/zug`, { waitUntil: "domcontentloaded" });
-    await rmPage.waitForSelector("[data-tvzu-root]", { timeout: 30000 });
+    await rmPage.waitForSelector("[data-tvka-root]", { timeout: 30000 });
     await rmPage.waitForTimeout(300);
     const rm = await rmPage.evaluate(() => {
       const card = document.querySelector(".tvzu__card.is-active");
@@ -406,7 +406,7 @@ try {
     }
     const page2 = await ctx.newPage();
     await page2.goto(`${BASE}/tv/zug`, { waitUntil: "domcontentloaded" });
-    await page2.waitForSelector("[data-tvzu-root]", { timeout: 30000 });
+    await page2.waitForSelector("[data-tvka-root]", { timeout: 30000 });
     await page2.waitForFunction(() => !!document.activeElement?.getAttribute?.("data-tvzu-card"), null, { timeout: 10000 }).catch(() => {});
     await page2.waitForTimeout(400);
     await page2.keyboard.press("Backspace");
@@ -429,18 +429,18 @@ try {
     try {
       const pb = await ctx.newPage();
       await pb.goto(`${BASE}/tv/buehne`, { waitUntil: "domcontentloaded" });
-      await pb.waitForSelector("[data-tvbh-root]", { timeout: 30000 });
+      await pb.waitForSelector("[data-tvka-root]", { timeout: 30000 });
       // Ruhiger Ausgangspunkt: Bühne steht auf Heute, dann neu laden, damit
       // die Seite diesen Stand als Basis liest.
       await remoteKey(pb, "heute");
       await pb.waitForTimeout(500);
       await pb.reload({ waitUntil: "domcontentloaded" });
-      await pb.waitForSelector("[data-tvbh-root]", { timeout: 30000 });
+      await pb.waitForSelector("[data-tvka-root]", { timeout: 30000 });
       await pb.waitForTimeout(700);
       const keyStatus = await remoteKey(pb, "zug");
       if (keyStatus !== 200) throw new Error(`Bereichsbefehl Status ${keyStatus}`);
       await pb.waitForURL((u) => u.pathname === "/tv/zug", { timeout: 15000 });
-      await pb.waitForSelector("[data-tvzu-root]", { timeout: 30000 });
+      await pb.waitForSelector("[data-tvka-root]", { timeout: 30000 });
       await pb.waitForFunction(() => !!document.activeElement?.getAttribute?.("data-tvzu-card"), null, { timeout: 10000 }).catch(() => {});
       await pb.waitForTimeout(400);
       await pb.keyboard.press("Escape");
@@ -451,7 +451,7 @@ try {
         vorher = new URL(pb.url()).pathname;
       }
       // Bühnenstand wieder auf Heute setzen, damit nichts liegen bleibt.
-      await pb.waitForSelector("[data-tvbh-root]", { timeout: 15000 }).catch(() => {});
+      await pb.waitForSelector("[data-tvka-root]", { timeout: 15000 }).catch(() => {});
       await pb.waitForTimeout(300);
       await remoteKey(pb, "heute").catch(() => {});
     } catch (error) {
@@ -471,7 +471,7 @@ try {
     try {
       const p = await c.newPage();
       await p.goto(`${BASE}/tv/zug`, { waitUntil: "domcontentloaded" });
-      await p.waitForSelector("[data-tvzu-root]", { timeout: 30000 });
+      await p.waitForSelector("[data-tvka-root]", { timeout: 30000 });
       await p.waitForFunction(() => document.activeElement?.getAttribute?.("data-tvzu-card") === "nico", null, { timeout: 10000 }).catch(() => {});
       await p.waitForTimeout(500);
       const before = await p.evaluate(() => document.activeElement?.getAttribute?.("data-tvzu-card") ?? "");

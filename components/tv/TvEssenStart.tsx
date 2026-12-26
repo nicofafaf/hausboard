@@ -1,16 +1,14 @@
 "use client";
 
 /**
- * TV-Seite Essen (/tv/essen): eigenes Keyart als Vollbild, gleicher Kopf wie
- * der Start (Wortzeichen, Uhr), links Titel, Messingstrich, Status und ein
- * ruhiges Feld mit der wichtigsten Zahl. Unten fünf Karten mit eigenen Bildern.
- * Pfeiltasten wechseln mit Umlauf, OK/Enter öffnet, Zurück (Esc/Backspace)
- * führt zum Start. Kein Scrollen, keine Tastaturhinweise, kein Leuchtschein.
- * Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad.
+ * TV-Seite Essen (/tv/essen): Keyart, Kopf, Datum, Titelblock und Rückweg
+ * kommen aus der gemeinsamen Hülle TvKeyart (klassische Keyart-Maße). Die
+ * Seite liefert nur Bild, Texte und die fünf Karten mit eigenen Bildern.
+ * Pfeiltasten wechseln mit Umlauf, OK/Enter öffnet, Zurück führt zum Start.
  */
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import TvKeyart from "@/components/tv/TvKeyart";
 import "./tv-essen-start.css";
 
 export interface EssenKarte {
@@ -23,14 +21,6 @@ export interface EssenKarte {
 
 const BG = "/art/keyart/start/essen.jpg";
 
-function uhrzeit(): string {
-  return new Intl.DateTimeFormat("de-DE", {
-    timeZone: "Europe/Berlin",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date());
-}
-
 export default function TvEssenStart({
   titel,
   status,
@@ -42,18 +32,9 @@ export default function TvEssenStart({
   feld: string;
   karten: EssenKarte[];
 }) {
-  const router = useRouter();
   const [aktiv, setAktiv] = useState(0);
-  const [uhr, setUhr] = useState("--:--");
   const refs = useRef<Array<HTMLAnchorElement | null>>([]);
   const aktivRef = useRef(0);
-
-  useEffect(() => {
-    const tick = () => setUhr(uhrzeit());
-    tick();
-    const id = window.setInterval(tick, 10_000);
-    return () => window.clearInterval(id);
-  }, []);
 
   useEffect(() => {
     aktivRef.current = aktiv;
@@ -82,82 +63,58 @@ export default function TvEssenStart({
     } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
       event.preventDefault();
       setzeAktiv(aktivRef.current - 1, true);
-    } else if (event.key === "Escape" || event.key === "Backspace") {
-      event.preventDefault();
-      router.push("/tv");
     }
   }
 
   return (
-    <main
-      className="tve"
-      data-tve-root
-      data-tve-active={karten[aktiv]?.slug ?? ""}
-      aria-label="Essen am TV"
+    <TvKeyart
+      page="essen"
+      klassisch
+      bg={BG}
+      titel={titel}
+      status={status}
+      feld={feld}
+      aktiv={karten[aktiv]?.slug ?? ""}
+      ariaLabel="Essen am TV"
+      stageLabel="Essen"
       onKeyDown={beiTaste}
     >
-      <div className="tve__backdrop" aria-hidden="true">
-        <img className="tve__bgimg" src={BG} alt="" decoding="async" />
-        <div className="tve__scrim" />
-      </div>
-
-      <header className="tve__head">
-        <Link href="/tv" className="tve__brand" data-tve-home aria-label="HausBoard Start">
-          <span className="tve__mark" aria-hidden="true" />
-          <span className="tve__word">HAUSBOARD</span>
-        </Link>
-        <time className="tve__clock" dateTime={uhr} aria-label={`Uhrzeit ${uhr}`}>
-          {uhr}
-        </time>
-      </header>
-
-      <section className="tve__hero" aria-live="polite">
-        <h1 className="tve__title">{titel}</h1>
-        <span className="tve__rule" aria-hidden="true" />
-        <p className="tve__status">{status}</p>
-        <p className="tve__pill" data-tve-field>
-          {feld}
-        </p>
-      </section>
-
-      <nav className="tve__stage" aria-label="Essen">
-        <ul className="tve__row" role="list">
-          {karten.map((k, index) => {
-            const istAktiv = index === aktiv;
-            return (
-              <li key={k.slug} className={istAktiv ? "tve__item is-active" : "tve__item"}>
-                <Link
-                  ref={(el) => {
-                    refs.current[index] = el;
-                  }}
-                  href={k.href}
-                  className={istAktiv ? "tve__card is-active" : "tve__card"}
-                  data-tve-card={k.slug}
-                  data-active={istAktiv ? "true" : "false"}
-                  aria-current={istAktiv ? "true" : undefined}
-                  onFocus={() => {
-                    if (aktivRef.current !== index) setzeAktiv(index, false);
-                  }}
-                >
-                  <span className="tve__frame">
-                    <img
-                      className="tve__img"
-                      src={k.art}
-                      width={880}
-                      height={495}
-                      alt=""
-                      loading="eager"
-                      decoding="async"
-                    />
-                  </span>
-                  <span className="tve__label">{k.titel}</span>
-                  <span className="tve__note">{k.text}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-    </main>
+      <ul className="tve__row" role="list">
+        {karten.map((k, index) => {
+          const istAktiv = index === aktiv;
+          return (
+            <li key={k.slug} className={istAktiv ? "tve__item is-active" : "tve__item"}>
+              <Link
+                ref={(el) => {
+                  refs.current[index] = el;
+                }}
+                href={k.href}
+                className={istAktiv ? "tve__card is-active" : "tve__card"}
+                data-tve-card={k.slug}
+                data-active={istAktiv ? "true" : "false"}
+                aria-current={istAktiv ? "true" : undefined}
+                onFocus={() => {
+                  if (aktivRef.current !== index) setzeAktiv(index, false);
+                }}
+              >
+                <span className="tve__frame">
+                  <img
+                    className="tve__img"
+                    src={k.art}
+                    width={880}
+                    height={495}
+                    alt=""
+                    loading="eager"
+                    decoding="async"
+                  />
+                </span>
+                <span className="tve__label">{k.titel}</span>
+                <span className="tve__note">{k.text}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </TvKeyart>
   );
 }

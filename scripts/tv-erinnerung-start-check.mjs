@@ -20,11 +20,25 @@ const BASE = process.env.BASE ?? "http://127.0.0.1:3017";
 const TV_STATE = process.env.TV_STATE ?? "/tmp/tv-state.json";
 const OUT = path.join(process.cwd(), "screenshots", "tv-erinnerung-keyart");
 
+// Prüfstand richtet sich nach dem heutigen Tag in Berlin (Müllplan: Papier
+// heute, Bio/Rest morgen, Schadstoffe in einer Woche).
+const HEUTE = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
+const tagPlus = (iso, tage) => {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + tage);
+  return d.toISOString().slice(0, 10);
+};
+const MORGEN = tagPlus(HEUTE, 1);
+const IN_WOCHE = tagPlus(HEUTE, 7);
+const PAPPSLUG = `papier-${HEUTE}`;
+const BIOSLUG = `bio-${MORGEN}`;
+const RESTSLUG = `rest-${MORGEN}`;
+const SCHADSLUG = `schadstoff-${IN_WOCHE}`;
 const KARTEN = [
-  { slug: "papier-2026-12-25", titel: "Papier & Karton" },
-  { slug: "bio-2026-12-26", titel: "Bioabfall" },
-  { slug: "rest-2026-12-26", titel: "Restmüll" },
-  { slug: "schadstoff-2027-01-01", titel: "Schadstoffe" },
+  { slug: PAPPSLUG, titel: "Papier & Karton" },
+  { slug: BIOSLUG, titel: "Bioabfall" },
+  { slug: RESTSLUG, titel: "Restmüll" },
+  { slug: SCHADSLUG, titel: "Schadstoffe" },
 ];
 const BG = "/art/keyart/start/erinnerung-detail.jpg";
 const ZIELE = [
@@ -48,7 +62,7 @@ const fail = (key, detail) => {
 };
 
 const measure = () => {
-  const root = document.querySelector("[data-tver-root]");
+  const root = document.querySelector("[data-tvka-root]");
   if (!root) return { missing: true, text: document.body.innerText.slice(0, 200) };
   const parseRGB = (s) => (s.match(/[\d.]+/g) ?? []).map(Number);
   const palette = [
@@ -87,7 +101,7 @@ const measure = () => {
   const activeStand = active?.querySelector(".tver__stand");
   const activeSymbol = active?.querySelector(".tver__symbol");
   const other = cards.find((c) => c !== active);
-  const bgImg = root.querySelector(".tver__bgimg");
+  const bgImg = root.querySelector(".tvka__bgimg");
 
   let minFont = 999;
   let minFontText = "";
@@ -138,7 +152,7 @@ const measure = () => {
   const cut = [];
   for (const el of root.querySelectorAll("*")) {
     if (!visible(el)) continue;
-    if (el.closest(".tver__backdrop")) continue;
+    if (el.closest(".tvka__backdrop")) continue;
     const r = el.getBoundingClientRect();
     if (r.left < -0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) {
       cut.push({ cls: String(el.className || el.tagName).slice(0, 40), ...rect(el) });
@@ -160,7 +174,7 @@ const measure = () => {
   }
   const activeR = active ? rect(active) : null;
   const bgR = bgImg ? rect(bgImg) : null;
-  const rule = root.querySelector(".tver__rule");
+  const rule = root.querySelector(".tvka__rule");
   const ruleCs = rule ? getComputedStyle(rule) : null;
 
   return {
@@ -174,12 +188,12 @@ const measure = () => {
     activeSlug: active ? active.getAttribute("data-tver-card") : null,
     activeCount: root.querySelectorAll(".tver__card.is-active").length,
     focused: document.activeElement?.getAttribute?.("data-tver-card") ?? null,
-    title: root.querySelector(".tver__title")?.textContent ?? null,
-    status: root.querySelector("[data-tver-status]")?.textContent ?? null,
-    field: root.querySelector("[data-tver-field]")?.textContent ?? null,
-    clock: root.querySelector(".tver__clock")?.textContent ?? null,
-    wordmark: root.querySelector(".tver__word")?.textContent ?? null,
-    homeHref: root.querySelector("[data-tver-home]")?.getAttribute("href") ?? null,
+    title: root.querySelector(".tvka__title")?.textContent ?? null,
+    status: root.querySelector("[data-tvka-status]")?.textContent ?? null,
+    field: root.querySelector("[data-tvka-field]")?.textContent ?? null,
+    clock: root.querySelector(".tvka__clock")?.textContent ?? null,
+    wordmark: root.querySelector(".tvka__word")?.textContent ?? null,
+    homeHref: root.querySelector("[data-tvka-home]")?.getAttribute("href") ?? null,
     bgSrc: bgImg?.getAttribute("src") ?? null,
     bgRect: bgR,
     rule: ruleCs ? { w: Math.round(rule.getBoundingClientRect().width), h: Math.round(rule.getBoundingClientRect().height), bg: ruleCs.backgroundColor } : null,
@@ -242,11 +256,11 @@ try {
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     const res = await page.goto(`${BASE}/tv/erinnerung`, { waitUntil: "domcontentloaded" });
-    await page.waitForSelector("[data-tver-root]", { timeout: 30000 });
+    await page.waitForSelector("[data-tvka-root]", { timeout: 30000 });
     await page
       .waitForFunction(
         () => {
-          const root = document.querySelector("[data-tver-root]");
+          const root = document.querySelector("[data-tvka-root]");
           return !!root && [...root.querySelectorAll("img")].every((img) => img.complete && img.naturalWidth > 0);
         },
         null,
@@ -300,7 +314,7 @@ try {
     await page.waitForTimeout(400);
     const runter = await page.evaluate(() => document.querySelector(".tver__card.is-active")?.getAttribute("data-tver-card"));
     const tastaturOk =
-      schritte.every((s) => s.ok) && wrapRechts === "papier-2026-12-25" && wrapLinks === "schadstoff-2027-01-01" && hoch === "rest-2026-12-26" && runter === "schadstoff-2027-01-01";
+      schritte.every((s) => s.ok) && wrapRechts === PAPPSLUG && wrapLinks === SCHADSLUG && hoch === RESTSLUG && runter === SCHADSLUG;
     eintrag.tastatur = { schritte, wrapRechts, wrapLinks, hoch, runter, ok: tastaturOk };
 
     const check = {
@@ -382,7 +396,7 @@ try {
     });
     const rmPage = await rmCtx.newPage();
     await rmPage.goto(`${BASE}/tv/erinnerung`, { waitUntil: "domcontentloaded" });
-    await rmPage.waitForSelector("[data-tver-root]", { timeout: 30000 });
+    await rmPage.waitForSelector("[data-tvka-root]", { timeout: 30000 });
     await rmPage.waitForTimeout(300);
     const rm = await rmPage.evaluate(() => {
       const card = document.querySelector(".tver__card.is-active");
@@ -406,7 +420,7 @@ try {
     }
     const page2 = await ctx.newPage();
     await page2.goto(`${BASE}/tv/erinnerung`, { waitUntil: "domcontentloaded" });
-    await page2.waitForSelector("[data-tver-root]", { timeout: 30000 });
+    await page2.waitForSelector("[data-tvka-root]", { timeout: 30000 });
     await page2.waitForFunction(() => !!document.activeElement?.getAttribute?.("data-tver-card"), null, { timeout: 10000 }).catch(() => {});
     await page2.waitForTimeout(400);
     await page2.keyboard.press("Backspace");
@@ -432,17 +446,17 @@ try {
     try {
       const p = await c.newPage();
       await p.goto(`${BASE}/tv/erinnerung`, { waitUntil: "domcontentloaded" });
-      await p.waitForSelector("[data-tver-root]", { timeout: 30000 });
-      await p.waitForFunction(() => document.activeElement?.getAttribute?.("data-tver-card") === "papier-2026-12-25", null, { timeout: 10000 }).catch(() => {});
+      await p.waitForSelector("[data-tvka-root]", { timeout: 30000 });
+      await p.waitForFunction(() => document.activeElement?.getAttribute?.("data-tver-card") === PAPPSLUG, null, { timeout: 10000 }).catch(() => {});
       await p.waitForTimeout(500);
       const before = await p.evaluate(() => document.activeElement?.getAttribute?.("data-tver-card") ?? "");
       await p.keyboard.press("Enter");
       await p.waitForURL((u) => u.pathname === "/tv/erinnerung/abend", { timeout: 15000 });
-      await p.waitForSelector(".tvw", { timeout: 15000 });
+      await p.waitForSelector('[data-tvka-root][data-tvka-page=abend]', { timeout: 15000 });
       enterZiel = `${before}:${new URL(p.url()).pathname}`;
       // Browser-Zurück räumt den TvBackMemory-Merker auf: Escape führt danach zu /tv.
       await p.goBack({ waitUntil: "domcontentloaded" });
-      await p.waitForSelector("[data-tver-root]", { timeout: 30000 });
+      await p.waitForSelector("[data-tvka-root]", { timeout: 30000 });
       await p.waitForFunction(() => !!document.activeElement?.getAttribute?.("data-tver-card"), null, { timeout: 10000 }).catch(() => {});
       await p.waitForTimeout(500);
       await p.keyboard.press("Escape");
@@ -459,7 +473,7 @@ try {
     eintrag.enter = {
       ziel: "/tv/erinnerung/abend",
       ist: enterZiel,
-      ok: enterZiel === "papier-2026-12-25:/tv/erinnerung/abend",
+      ok: enterZiel === `${PAPPSLUG}:/tv/erinnerung/abend`,
     };
     if (!eintrag.enter.ok) {
       eintrag.ok = false;

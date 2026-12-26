@@ -63,7 +63,7 @@ const fail = (key, detail) => {
 };
 
 const measure = () => {
-  const root = document.querySelector("[data-tvs-root]");
+  const root = document.querySelector("[data-tvka-root]");
   if (!root) return { missing: true, text: document.body.innerText.slice(0, 200) };
   const parseRGB = (s) => (s.match(/[\d.]+/g) ?? []).map(Number);
   const palette = [
@@ -105,7 +105,7 @@ const measure = () => {
   const other = cards.find((c) => c !== active);
   const otherImg = other?.querySelector(".tvs__img");
   const otherFrame = other?.querySelector(".tvs__frame");
-  const activeBg = root.querySelector('[data-tvs-bg="true"]');
+  const activeBg = root.querySelector('[data-tvka-bg="true"]');
   const bgImg = activeBg?.querySelector("img");
 
   let minFont = 999;
@@ -157,7 +157,7 @@ const measure = () => {
   const cut = [];
   for (const el of root.querySelectorAll("*")) {
     if (!visible(el)) continue;
-    if (el.closest(".tvs__backdrop")) continue;
+    if (el.closest(".tvka__backdrop")) continue;
     const r = el.getBoundingClientRect();
     if (r.left < -0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) {
       cut.push({ cls: String(el.className || el.tagName).slice(0, 40), ...rect(el) });
@@ -175,16 +175,16 @@ const measure = () => {
     activeSlug: active ? active.getAttribute("data-tvs-card") : null,
     activeCount: root.querySelectorAll(".tvs__card.is-active").length,
     focused: document.activeElement?.getAttribute?.("data-tvs-card") ?? null,
-    title: root.querySelector("[data-tvs-title]")?.textContent ?? null,
-    status: root.querySelector("[data-tvs-status]")?.textContent ?? null,
-    pill: root.querySelector("[data-tvs-pill]")?.textContent ?? null,
-    clock: root.querySelector(".tvs__clock")?.textContent ?? null,
-    wordmark: root.querySelector(".tvs__word")?.textContent ?? null,
-    date: root.querySelector(".tvs__date")?.textContent ?? null,
+    title: root.querySelector("[data-tvka-title]")?.textContent ?? null,
+    status: root.querySelector("[data-tvka-status]")?.textContent ?? null,
+    pill: root.querySelector("[data-tvka-field]")?.textContent ?? null,
+    clock: root.querySelector(".tvka__clock")?.textContent ?? null,
+    wordmark: root.querySelector(".tvka__word")?.textContent ?? null,
+    date: root.querySelector(".tvka__date")?.textContent ?? null,
     bgSrc: bgImg?.getAttribute("src") ?? null,
     bgOpacity: activeBg ? getComputedStyle(activeBg).opacity : null,
-    bgRects: [...root.querySelectorAll(".tvs__bg")].map((b) => ({
-      slug: b.getAttribute("data-tvs-bg-card"),
+    bgRects: [...root.querySelectorAll(".tvka__bg")].map((b) => ({
+      slug: b.getAttribute("data-tvka-bg-card"),
       opacity: getComputedStyle(b).opacity,
     })),
     bgRect: bgR,
@@ -250,11 +250,11 @@ try {
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     const res = await page.goto(`${BASE}/tv`, { waitUntil: "domcontentloaded" });
-    await page.waitForSelector("[data-tvs-root]", { timeout: 30000 });
+    await page.waitForSelector("[data-tvka-root]", { timeout: 30000 });
     await page
       .waitForFunction(
         () => {
-          const root = document.querySelector("[data-tvs-root]");
+          const root = document.querySelector("[data-tvka-root]");
           return !!root && [...root.querySelectorAll("img")].every((img) => img.complete && img.naturalWidth > 0);
         },
         null,
@@ -409,11 +409,11 @@ try {
     });
     const rmPage = await rmCtx.newPage();
     await rmPage.goto(`${BASE}/tv`, { waitUntil: "domcontentloaded" });
-    await rmPage.waitForSelector("[data-tvs-root]", { timeout: 30000 });
+    await rmPage.waitForSelector("[data-tvka-root]", { timeout: 30000 });
     await rmPage.waitForTimeout(300);
     const rm = await rmPage.evaluate(() => {
       const card = document.querySelector(".tvs__card.is-active");
-      const bg = document.querySelector(".tvs__bg.is-active");
+      const bg = document.querySelector(".tvka__bg.is-active");
       return {
         card: card ? getComputedStyle(card).transitionDuration : null,
         bg: bg ? getComputedStyle(bg).transitionDuration : null,
@@ -437,7 +437,7 @@ try {
     try {
       const p = await c.newPage();
       await p.goto(`${BASE}/tv`, { waitUntil: "domcontentloaded" });
-      await p.waitForSelector("[data-tvs-root]", { timeout: 30000 });
+      await p.waitForSelector("[data-tvka-root]", { timeout: 30000 });
       await p.waitForFunction(() => !!document.activeElement?.getAttribute?.("data-tvs-card"), null, { timeout: 10000 }).catch(() => {});
       await p.waitForTimeout(800);
       enterKarte = await p.evaluate(() => document.activeElement?.getAttribute?.("data-tvs-card") ?? "");

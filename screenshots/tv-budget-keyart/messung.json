@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T16:21:42.649Z",
+  "generatedAt": "2026-12-26T00:41:38.973Z",
   "base": "http://127.0.0.1:3017",
   "breiten": [
     {
@@ -58,7 +58,7 @@
           "title": "Budget",
           "status": "Noch 37,70 € vom Wochenbudget übrig.",
           "field": "112,30 € ausgegeben",
-          "clock": "17:21",
+          "clock": "01:41",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/budget-detail.jpg",
@@ -116,10 +116,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:21",
+              "text": "01:41",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Budget",
@@ -308,7 +314,7 @@
           "title": "Budget",
           "status": "Noch 37,70 € vom Wochenbudget übrig.",
           "field": "112,30 € ausgegeben",
-          "clock": "17:21",
+          "clock": "01:41",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/budget-detail.jpg",
@@ -366,10 +372,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:21",
+              "text": "01:41",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Budget",
@@ -558,7 +570,7 @@
           "title": "Budget",
           "status": "Noch 37,70 € vom Wochenbudget übrig.",
           "field": "112,30 € ausgegeben",
-          "clock": "17:21",
+          "clock": "01:41",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/budget-detail.jpg",
@@ -616,10 +628,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:21",
+              "text": "01:41",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Budget",
@@ -808,7 +826,7 @@
           "title": "Budget",
           "status": "Noch 37,70 € vom Wochenbudget übrig.",
           "field": "112,30 € ausgegeben",
-          "clock": "17:21",
+          "clock": "01:41",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/budget-detail.jpg",
@@ -866,10 +884,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:21",
+              "text": "01:41",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Budget",
@@ -1089,7 +1113,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "17:21",
+          "uhr": "01:41",
           "titel": "Budget",
           "status": "Noch 37,70 € vom Wochenbudget übrig.",
           "feld": "112,30 € ausgegeben"
@@ -1215,7 +1239,7 @@
           "title": "Budget",
           "status": "Noch 37,70 € vom Wochenbudget übrig.",
           "field": "112,30 € ausgegeben",
-          "clock": "17:21",
+          "clock": "01:41",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/budget-detail.jpg",
@@ -1273,10 +1297,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:21",
+              "text": "01:41",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Budget",
@@ -1465,7 +1495,7 @@
           "title": "Budget",
           "status": "Noch 37,70 € vom Wochenbudget übrig.",
           "field": "112,30 € ausgegeben",
-          "clock": "17:21",
+          "clock": "01:41",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/budget-detail.jpg",
@@ -1523,10 +1553,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:21",
+              "text": "01:41",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Budget",
@@ -1715,7 +1751,7 @@
           "title": "Budget",
           "status": "Noch 37,70 € vom Wochenbudget übrig.",
           "field": "112,30 € ausgegeben",
-          "clock": "17:21",
+          "clock": "01:41",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/budget-detail.jpg",
@@ -1773,10 +1809,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:21",
+              "text": "01:41",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Budget",
@@ -1965,7 +2007,7 @@
           "title": "Budget",
           "status": "Noch 37,70 € vom Wochenbudget übrig.",
           "field": "112,30 € ausgegeben",
-          "clock": "17:21",
+          "clock": "01:41",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/budget-detail.jpg",
@@ -2023,10 +2065,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:21",
+              "text": "01:41",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Budget",
@@ -2246,7 +2294,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "17:21",
+          "uhr": "01:41",
           "titel": "Budget",
           "status": "Noch 37,70 € vom Wochenbudget übrig.",
           "feld": "112,30 € ausgegeben"

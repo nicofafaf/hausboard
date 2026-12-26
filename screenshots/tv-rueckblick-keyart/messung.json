@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T21:19:20.297Z",
+  "generatedAt": "2026-12-26T00:44:40.505Z",
   "base": "http://127.0.0.1:3017",
   "breiten": [
     {
@@ -41,7 +41,7 @@
           "title": "Rückblick",
           "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
           "field": "0 Punkte",
-          "clock": "22:19",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/rueckblick-detail.jpg",
@@ -96,10 +96,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:44",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Rückblick",
@@ -211,7 +217,7 @@
           "title": "Rückblick",
           "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
           "field": "0 Punkte",
-          "clock": "22:19",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/rueckblick-detail.jpg",
@@ -266,10 +272,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:44",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Rückblick",
@@ -381,7 +393,7 @@
           "title": "Rückblick",
           "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
           "field": "0 Punkte",
-          "clock": "22:19",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/rueckblick-detail.jpg",
@@ -436,10 +448,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:44",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Rückblick",
@@ -595,7 +613,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "22:19",
+          "uhr": "01:44",
           "titel": "Rückblick",
           "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
           "feld": "0 Punkte"
@@ -700,7 +718,7 @@
           "title": "Rückblick",
           "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
           "field": "0 Punkte",
-          "clock": "22:19",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/rueckblick-detail.jpg",
@@ -755,10 +773,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:44",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Rückblick",
@@ -870,7 +894,7 @@
           "title": "Rückblick",
           "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
           "field": "0 Punkte",
-          "clock": "22:19",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/rueckblick-detail.jpg",
@@ -925,10 +949,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:44",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Rückblick",
@@ -1040,7 +1070,7 @@
           "title": "Rückblick",
           "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
           "field": "0 Punkte",
-          "clock": "22:19",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/rueckblick-detail.jpg",
@@ -1095,10 +1125,16 @@
               "contrast": 16.95
             },
             {
-              "text": "22:19",
+              "text": "01:44",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Rückblick",
@@ -1254,7 +1290,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "22:19",
+          "uhr": "01:44",
           "titel": "Rückblick",
           "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
           "feld": "0 Punkte"

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T14:38:15.653Z",
+  "generatedAt": "2026-12-26T00:46:24.774Z",
   "base": "http://127.0.0.1:3017",
   "breiten": [
     {
@@ -29,9 +29,9 @@
           "title": "Heute",
           "status": "Der Tag ist geordnet.",
           "pill": "2 Aufgaben offen",
-          "clock": "15:38",
+          "clock": "01:46",
           "wordmark": "HAUSBOARD",
-          "date": "Freitag, 25. Dezember",
+          "date": "Samstag, 26. Dezember",
           "bgSrc": "/art/keyart/start/heute.jpg",
           "bgOpacity": "1",
           "bgRects": [
@@ -95,9 +95,9 @@
           "boxShadow": "none",
           "activeCardTransition": "0.22s, 0.26s",
           "kbd": 0,
-          "navLinks": 5,
+          "navLinks": 0,
           "minFont": 32,
-          "minFontText": "Freitag, 25. Dezember",
+          "minFontText": "Samstag, 26. Dezember",
           "textInfo": [
             {
               "text": "HAUSBOARD",
@@ -106,13 +106,13 @@
               "contrast": 16.95
             },
             {
-              "text": "15:38",
+              "text": "01:46",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Freitag, 25. Dezember",
+              "text": "Samstag, 26. Dezember",
               "px": 32,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -209,9 +209,9 @@
           "title": "Essen",
           "status": "Wochenplan und Einkauf.",
           "pill": "Einkauf offen",
-          "clock": "15:38",
+          "clock": "01:46",
           "wordmark": "HAUSBOARD",
-          "date": "Freitag, 25. Dezember",
+          "date": "Samstag, 26. Dezember",
           "bgSrc": "/art/keyart/start/essen.jpg",
           "bgOpacity": "1",
           "bgRects": [
@@ -275,9 +275,9 @@
           "boxShadow": "none",
           "activeCardTransition": "0.22s, 0.26s",
           "kbd": 0,
-          "navLinks": 5,
+          "navLinks": 0,
           "minFont": 32,
-          "minFontText": "Freitag, 25. Dezember",
+          "minFontText": "Samstag, 26. Dezember",
           "textInfo": [
             {
               "text": "HAUSBOARD",
@@ -286,13 +286,13 @@
               "contrast": 16.95
             },
             {
-              "text": "15:38",
+              "text": "01:46",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Freitag, 25. Dezember",
+              "text": "Samstag, 26. Dezember",
               "px": 32,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -389,9 +389,9 @@
           "title": "Haus",
           "status": "Räume, Müll und Aufgaben.",
           "pill": "Müll ansteht",
-          "clock": "15:38",
+          "clock": "01:46",
           "wordmark": "HAUSBOARD",
-          "date": "Freitag, 25. Dezember",
+          "date": "Samstag, 26. Dezember",
           "bgSrc": "/art/keyart/start/haus.jpg",
           "bgOpacity": "1",
           "bgRects": [
@@ -455,9 +455,9 @@
           "boxShadow": "none",
           "activeCardTransition": "0.22s, 0.26s",
           "kbd": 0,
-          "navLinks": 5,
+          "navLinks": 0,
           "minFont": 32,
-          "minFontText": "Freitag, 25. Dezember",
+          "minFontText": "Samstag, 26. Dezember",
           "textInfo": [
             {
               "text": "HAUSBOARD",
@@ -466,13 +466,13 @@
               "contrast": 16.95
             },
             {
-              "text": "15:38",
+              "text": "01:46",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Freitag, 25. Dezember",
+              "text": "Samstag, 26. Dezember",
               "px": 32,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -569,9 +569,9 @@
           "title": "TV",
           "status": "Fernsehen und Bild spiegeln.",
           "pill": "Fernseher bereit",
-          "clock": "15:38",
+          "clock": "01:46",
           "wordmark": "HAUSBOARD",
-          "date": "Freitag, 25. Dezember",
+          "date": "Samstag, 26. Dezember",
           "bgSrc": "/art/keyart/start/tv.jpg",
           "bgOpacity": "1",
           "bgRects": [
@@ -635,9 +635,9 @@
           "boxShadow": "none",
           "activeCardTransition": "0.22s, 0.26s",
           "kbd": 0,
-          "navLinks": 5,
+          "navLinks": 0,
           "minFont": 32,
-          "minFontText": "Freitag, 25. Dezember",
+          "minFontText": "Samstag, 26. Dezember",
           "textInfo": [
             {
               "text": "HAUSBOARD",
@@ -646,13 +646,13 @@
               "contrast": 16.95
             },
             {
-              "text": "15:38",
+              "text": "01:46",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Freitag, 25. Dezember",
+              "text": "Samstag, 26. Dezember",
               "px": 32,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -749,9 +749,9 @@
           "title": "Spiele",
           "status": "Eine Runde ist offen.",
           "pill": "Runde offen",
-          "clock": "15:38",
+          "clock": "01:46",
           "wordmark": "HAUSBOARD",
-          "date": "Freitag, 25. Dezember",
+          "date": "Samstag, 26. Dezember",
           "bgSrc": "/art/keyart/start/spiele.jpg",
           "bgOpacity": "1",
           "bgRects": [
@@ -815,9 +815,9 @@
           "boxShadow": "none",
           "activeCardTransition": "0.22s, 0.26s",
           "kbd": 0,
-          "navLinks": 5,
+          "navLinks": 0,
           "minFont": 32,
-          "minFontText": "Freitag, 25. Dezember",
+          "minFontText": "Samstag, 26. Dezember",
           "textInfo": [
             {
               "text": "HAUSBOARD",
@@ -826,13 +826,13 @@
               "contrast": 16.95
             },
             {
-              "text": "15:38",
+              "text": "01:46",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Freitag, 25. Dezember",
+              "text": "Samstag, 26. Dezember",
               "px": 32,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -936,19 +936,19 @@
       },
       "werte": {
         "aktiveKarte": {
-          "x": 1495,
+          "x": 71,
           "y": 769,
           "w": 354,
           "h": 258,
-          "r": 1849,
+          "r": 425,
           "b": 1027
         },
         "inaktiveKarte": {
-          "x": 84,
+          "x": 440,
           "y": 798,
           "w": 328,
           "h": 239,
-          "r": 412,
+          "r": 768,
           "b": 1037
         },
         "aktiveBreite": 354,
@@ -956,7 +956,7 @@
         "skala": 1.079,
         "frameVerhaeltnis": 1.779,
         "minSchrift": 32,
-        "minSchriftText": "Freitag, 25. Dezember",
+        "minSchriftText": "Samstag, 26. Dezember",
         "minZiel": {
           "w": 328,
           "h": 56
@@ -965,7 +965,7 @@
         "farben": [],
         "scroll": "doc 1920x1080 / view 1920x1080 · wurzel 1920x1080 / 1920x1080",
         "hintergrund": {
-          "src": "/art/keyart/start/spiele.jpg",
+          "src": "/art/keyart/start/heute.jpg",
           "rect": {
             "x": 0,
             "y": 0,
@@ -977,7 +977,7 @@
           "opacities": [
             {
               "slug": "heute",
-              "opacity": "0"
+              "opacity": "1"
             },
             {
               "slug": "essen",
@@ -993,7 +993,7 @@
             },
             {
               "slug": "spiele",
-              "opacity": "1"
+              "opacity": "0"
             }
           ]
         },
@@ -1007,8 +1007,8 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "15:38",
-          "datum": "Freitag, 25. Dezember"
+          "uhr": "01:46",
+          "datum": "Samstag, 26. Dezember"
         }
       },
       "tastatur": {
@@ -1108,9 +1108,9 @@
           "title": "Heute",
           "status": "Der Tag ist geordnet.",
           "pill": "2 Aufgaben offen",
-          "clock": "15:38",
+          "clock": "01:46",
           "wordmark": "HAUSBOARD",
-          "date": "Freitag, 25. Dezember",
+          "date": "Samstag, 26. Dezember",
           "bgSrc": "/art/keyart/start/heute.jpg",
           "bgOpacity": "1",
           "bgRects": [
@@ -1174,7 +1174,7 @@
           "boxShadow": "none",
           "activeCardTransition": "0.22s, 0.26s",
           "kbd": 0,
-          "navLinks": 5,
+          "navLinks": 0,
           "minFont": 28,
           "minFontText": "HAUSBOARD",
           "textInfo": [
@@ -1185,13 +1185,13 @@
               "contrast": 16.95
             },
             {
-              "text": "15:38",
+              "text": "01:46",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Freitag, 25. Dezember",
+              "text": "Samstag, 26. Dezember",
               "px": 28,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -1288,9 +1288,9 @@
           "title": "Essen",
           "status": "Wochenplan und Einkauf.",
           "pill": "Einkauf offen",
-          "clock": "15:38",
+          "clock": "01:46",
           "wordmark": "HAUSBOARD",
-          "date": "Freitag, 25. Dezember",
+          "date": "Samstag, 26. Dezember",
           "bgSrc": "/art/keyart/start/essen.jpg",
           "bgOpacity": "1",
           "bgRects": [
@@ -1354,7 +1354,7 @@
           "boxShadow": "none",
           "activeCardTransition": "0.22s, 0.26s",
           "kbd": 0,
-          "navLinks": 5,
+          "navLinks": 0,
           "minFont": 28,
           "minFontText": "HAUSBOARD",
           "textInfo": [
@@ -1365,13 +1365,13 @@
               "contrast": 16.95
             },
             {
-              "text": "15:38",
+              "text": "01:46",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Freitag, 25. Dezember",
+              "text": "Samstag, 26. Dezember",
               "px": 28,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -1468,9 +1468,9 @@
           "title": "Haus",
           "status": "Räume, Müll und Aufgaben.",
           "pill": "Müll ansteht",
-          "clock": "15:38",
+          "clock": "01:46",
           "wordmark": "HAUSBOARD",
-          "date": "Freitag, 25. Dezember",
+          "date": "Samstag, 26. Dezember",
           "bgSrc": "/art/keyart/start/haus.jpg",
           "bgOpacity": "1",
           "bgRects": [
@@ -1534,7 +1534,7 @@
           "boxShadow": "none",
           "activeCardTransition": "0.22s, 0.26s",
           "kbd": 0,
-          "navLinks": 5,
+          "navLinks": 0,
           "minFont": 28,
           "minFontText": "HAUSBOARD",
           "textInfo": [
@@ -1545,13 +1545,13 @@
               "contrast": 16.95
             },
             {
-              "text": "15:38",
+              "text": "01:46",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Freitag, 25. Dezember",
+              "text": "Samstag, 26. Dezember",
               "px": 28,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -1648,9 +1648,9 @@
           "title": "TV",
           "status": "Fernsehen und Bild spiegeln.",
           "pill": "Fernseher bereit",
-          "clock": "15:38",
+          "clock": "01:46",
           "wordmark": "HAUSBOARD",
-          "date": "Freitag, 25. Dezember",
+          "date": "Samstag, 26. Dezember",
           "bgSrc": "/art/keyart/start/tv.jpg",
           "bgOpacity": "1",
           "bgRects": [
@@ -1714,7 +1714,7 @@
           "boxShadow": "none",
           "activeCardTransition": "0.22s, 0.26s",
           "kbd": 0,
-          "navLinks": 5,
+          "navLinks": 0,
           "minFont": 28,
           "minFontText": "HAUSBOARD",
           "textInfo": [
@@ -1725,13 +1725,13 @@
               "contrast": 16.95
             },
             {
-              "text": "15:38",
+              "text": "01:46",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Freitag, 25. Dezember",
+              "text": "Samstag, 26. Dezember",
               "px": 28,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -1828,9 +1828,9 @@
           "title": "Spiele",
           "status": "Eine Runde ist offen.",
           "pill": "Runde offen",
-          "clock": "15:38",
+          "clock": "01:46",
           "wordmark": "HAUSBOARD",
-          "date": "Freitag, 25. Dezember",
+          "date": "Samstag, 26. Dezember",
           "bgSrc": "/art/keyart/start/spiele.jpg",
           "bgOpacity": "1",
           "bgRects": [
@@ -1894,7 +1894,7 @@
           "boxShadow": "none",
           "activeCardTransition": "0.22s, 0.26s",
           "kbd": 0,
-          "navLinks": 5,
+          "navLinks": 0,
           "minFont": 28,
           "minFontText": "HAUSBOARD",
           "textInfo": [
@@ -1905,13 +1905,13 @@
               "contrast": 16.95
             },
             {
-              "text": "15:38",
+              "text": "01:46",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Freitag, 25. Dezember",
+              "text": "Samstag, 26. Dezember",
               "px": 28,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -2086,8 +2086,8 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "15:38",
-          "datum": "Freitag, 25. Dezember"
+          "uhr": "01:46",
+          "datum": "Samstag, 26. Dezember"
         }
       },
       "tastatur": {

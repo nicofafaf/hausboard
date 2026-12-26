@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T18:55:37.351Z",
+  "generatedAt": "2026-12-26T00:43:08.941Z",
   "base": "http://127.0.0.1:3017",
   "breiten": [
     {
@@ -46,7 +46,7 @@
           "title": "FamilieParty",
           "status": "Gerade spielt niemand.",
           "field": "Keine Partie",
-          "clock": "19:55",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/familieparty-detail.jpg",
@@ -101,10 +101,16 @@
               "contrast": 16.95
             },
             {
-              "text": "19:55",
+              "text": "01:43",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "FamilieParty",
@@ -233,7 +239,7 @@
           "title": "FamilieParty",
           "status": "Gerade spielt niemand.",
           "field": "Keine Partie",
-          "clock": "19:55",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/familieparty-detail.jpg",
@@ -288,10 +294,16 @@
               "contrast": 16.95
             },
             {
-              "text": "19:55",
+              "text": "01:43",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "FamilieParty",
@@ -420,7 +432,7 @@
           "title": "FamilieParty",
           "status": "Gerade spielt niemand.",
           "field": "Keine Partie",
-          "clock": "19:55",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/familieparty-detail.jpg",
@@ -475,10 +487,16 @@
               "contrast": 16.95
             },
             {
-              "text": "19:55",
+              "text": "01:43",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "FamilieParty",
@@ -607,7 +625,7 @@
           "title": "FamilieParty",
           "status": "Gerade spielt niemand.",
           "field": "Keine Partie",
-          "clock": "19:55",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/familieparty-detail.jpg",
@@ -662,10 +680,16 @@
               "contrast": 16.95
             },
             {
-              "text": "19:55",
+              "text": "01:43",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "FamilieParty",
@@ -834,7 +858,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "19:55",
+          "uhr": "01:43",
           "titel": "FamilieParty",
           "status": "Gerade spielt niemand.",
           "feld": "Keine Partie"
@@ -947,7 +971,7 @@
           "title": "FamilieParty",
           "status": "Gerade spielt niemand.",
           "field": "Keine Partie",
-          "clock": "19:55",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/familieparty-detail.jpg",
@@ -1002,10 +1026,16 @@
               "contrast": 16.95
             },
             {
-              "text": "19:55",
+              "text": "01:43",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "FamilieParty",
@@ -1134,7 +1164,7 @@
           "title": "FamilieParty",
           "status": "Gerade spielt niemand.",
           "field": "Keine Partie",
-          "clock": "19:55",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/familieparty-detail.jpg",
@@ -1189,10 +1219,16 @@
               "contrast": 16.95
             },
             {
-              "text": "19:55",
+              "text": "01:43",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "FamilieParty",
@@ -1321,7 +1357,7 @@
           "title": "FamilieParty",
           "status": "Gerade spielt niemand.",
           "field": "Keine Partie",
-          "clock": "19:55",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/familieparty-detail.jpg",
@@ -1376,10 +1412,16 @@
               "contrast": 16.95
             },
             {
-              "text": "19:55",
+              "text": "01:43",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "FamilieParty",
@@ -1508,7 +1550,7 @@
           "title": "FamilieParty",
           "status": "Gerade spielt niemand.",
           "field": "Keine Partie",
-          "clock": "19:55",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/familieparty-detail.jpg",
@@ -1563,10 +1605,16 @@
               "contrast": 16.95
             },
             {
-              "text": "19:55",
+              "text": "01:43",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "FamilieParty",
@@ -1735,7 +1783,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "19:55",
+          "uhr": "01:43",
           "titel": "FamilieParty",
           "status": "Gerade spielt niemand.",
           "feld": "Keine Partie"

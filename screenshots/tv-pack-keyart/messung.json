@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T20:38:42.726Z",
+  "generatedAt": "2026-12-26T00:44:17.663Z",
   "base": "http://127.0.0.1:3017",
   "breiten": [
     {
@@ -56,13 +56,13 @@
           ],
           "pillRect": {
             "x": 84,
-            "y": 388,
+            "y": 391,
             "w": 222,
             "h": 58,
             "r": 306,
-            "b": 446
+            "b": 449
           },
-          "cardTopMin": 629,
+          "cardTopMin": 644,
           "bgLoaded": true,
           "activeSlug": "tag-0",
           "activeCount": 1,
@@ -70,7 +70,7 @@
           "title": "Pack",
           "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
           "field": "5 verdeckt",
-          "clock": "21:38",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/pack-detail.jpg",
@@ -91,19 +91,19 @@
           "inactiveWidth": 424,
           "activeRect": {
             "x": 67,
-            "y": 629,
+            "y": 644,
             "w": 458,
             "h": 203,
             "r": 526,
-            "b": 832
+            "b": 847
           },
           "inactiveRect": {
             "x": 527,
-            "y": 654,
+            "y": 669,
             "w": 424,
             "h": 188,
             "r": 951,
-            "b": 842
+            "b": 857
           },
           "activeBorder": "rgb(201, 162, 39)",
           "activeBorderW": "2px",
@@ -125,10 +125,16 @@
               "contrast": 16.95
             },
             {
-              "text": "21:38",
+              "text": "01:44",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Pack",
@@ -303,13 +309,13 @@
           ],
           "pillRect": {
             "x": 84,
-            "y": 388,
+            "y": 391,
             "w": 222,
             "h": 58,
             "r": 306,
-            "b": 446
+            "b": 449
           },
-          "cardTopMin": 629,
+          "cardTopMin": 644,
           "bgLoaded": true,
           "activeSlug": "tag-1",
           "activeCount": 1,
@@ -317,7 +323,7 @@
           "title": "Pack",
           "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
           "field": "5 verdeckt",
-          "clock": "21:38",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/pack-detail.jpg",
@@ -338,19 +344,19 @@
           "inactiveWidth": 424,
           "activeRect": {
             "x": 510,
-            "y": 629,
+            "y": 644,
             "w": 458,
             "h": 203,
             "r": 968,
-            "b": 832
+            "b": 847
           },
           "inactiveRect": {
             "x": 84,
-            "y": 654,
+            "y": 669,
             "w": 424,
             "h": 188,
             "r": 509,
-            "b": 842
+            "b": 857
           },
           "activeBorder": "rgb(201, 162, 39)",
           "activeBorderW": "2px",
@@ -372,10 +378,16 @@
               "contrast": 16.95
             },
             {
-              "text": "21:38",
+              "text": "01:44",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Pack",
@@ -550,13 +562,13 @@
           ],
           "pillRect": {
             "x": 84,
-            "y": 388,
+            "y": 391,
             "w": 222,
             "h": 58,
             "r": 306,
-            "b": 446
+            "b": 449
           },
-          "cardTopMin": 629,
+          "cardTopMin": 644,
           "bgLoaded": true,
           "activeSlug": "tag-2",
           "activeCount": 1,
@@ -564,7 +576,7 @@
           "title": "Pack",
           "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
           "field": "5 verdeckt",
-          "clock": "21:38",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/pack-detail.jpg",
@@ -585,19 +597,19 @@
           "inactiveWidth": 424,
           "activeRect": {
             "x": 952,
-            "y": 629,
+            "y": 644,
             "w": 458,
             "h": 203,
             "r": 1410,
-            "b": 832
+            "b": 847
           },
           "inactiveRect": {
             "x": 84,
-            "y": 654,
+            "y": 669,
             "w": 424,
             "h": 188,
             "r": 509,
-            "b": 842
+            "b": 857
           },
           "activeBorder": "rgb(201, 162, 39)",
           "activeBorderW": "2px",
@@ -619,10 +631,16 @@
               "contrast": 16.95
             },
             {
-              "text": "21:38",
+              "text": "01:44",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Pack",
@@ -797,13 +815,13 @@
           ],
           "pillRect": {
             "x": 84,
-            "y": 388,
+            "y": 391,
             "w": 222,
             "h": 58,
             "r": 306,
-            "b": 446
+            "b": 449
           },
-          "cardTopMin": 629,
+          "cardTopMin": 644,
           "bgLoaded": true,
           "activeSlug": "tag-3",
           "activeCount": 1,
@@ -811,7 +829,7 @@
           "title": "Pack",
           "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
           "field": "5 verdeckt",
-          "clock": "21:38",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/pack-detail.jpg",
@@ -832,19 +850,19 @@
           "inactiveWidth": 424,
           "activeRect": {
             "x": 1394,
-            "y": 629,
+            "y": 644,
             "w": 458,
             "h": 203,
             "r": 1853,
-            "b": 832
+            "b": 847
           },
           "inactiveRect": {
             "x": 84,
-            "y": 654,
+            "y": 669,
             "w": 424,
             "h": 188,
             "r": 509,
-            "b": 842
+            "b": 857
           },
           "activeBorder": "rgb(201, 162, 39)",
           "activeBorderW": "2px",
@@ -866,10 +884,16 @@
               "contrast": 16.95
             },
             {
-              "text": "21:38",
+              "text": "01:44",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Pack",
@@ -1044,13 +1068,13 @@
           ],
           "pillRect": {
             "x": 84,
-            "y": 388,
+            "y": 391,
             "w": 222,
             "h": 58,
             "r": 306,
-            "b": 446
+            "b": 449
           },
-          "cardTopMin": 654,
+          "cardTopMin": 669,
           "bgLoaded": true,
           "activeSlug": "tag-4",
           "activeCount": 1,
@@ -1058,7 +1082,7 @@
           "title": "Pack",
           "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
           "field": "5 verdeckt",
-          "clock": "21:38",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/pack-detail.jpg",
@@ -1079,19 +1103,19 @@
           "inactiveWidth": 424,
           "activeRect": {
             "x": 67,
-            "y": 835,
+            "y": 850,
             "w": 458,
             "h": 203,
             "r": 526,
-            "b": 1038
+            "b": 1053
           },
           "inactiveRect": {
             "x": 84,
-            "y": 654,
+            "y": 669,
             "w": 424,
             "h": 188,
             "r": 509,
-            "b": 842
+            "b": 857
           },
           "activeBorder": "rgb(201, 162, 39)",
           "activeBorderW": "2px",
@@ -1113,10 +1137,16 @@
               "contrast": 16.95
             },
             {
-              "text": "21:38",
+              "text": "01:44",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Pack",
@@ -1291,13 +1321,13 @@
           ],
           "pillRect": {
             "x": 84,
-            "y": 388,
+            "y": 391,
             "w": 222,
             "h": 58,
             "r": 306,
-            "b": 446
+            "b": 449
           },
-          "cardTopMin": 654,
+          "cardTopMin": 669,
           "bgLoaded": true,
           "activeSlug": "tag-5",
           "activeCount": 1,
@@ -1305,7 +1335,7 @@
           "title": "Pack",
           "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
           "field": "5 verdeckt",
-          "clock": "21:38",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/pack-detail.jpg",
@@ -1326,19 +1356,19 @@
           "inactiveWidth": 424,
           "activeRect": {
             "x": 510,
-            "y": 835,
+            "y": 850,
             "w": 458,
             "h": 203,
             "r": 968,
-            "b": 1038
+            "b": 1053
           },
           "inactiveRect": {
             "x": 84,
-            "y": 654,
+            "y": 669,
             "w": 424,
             "h": 188,
             "r": 509,
-            "b": 842
+            "b": 857
           },
           "activeBorder": "rgb(201, 162, 39)",
           "activeBorderW": "2px",
@@ -1360,10 +1390,16 @@
               "contrast": 16.95
             },
             {
-              "text": "21:38",
+              "text": "01:44",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Pack",
@@ -1538,13 +1574,13 @@
           ],
           "pillRect": {
             "x": 84,
-            "y": 388,
+            "y": 391,
             "w": 222,
             "h": 58,
             "r": 306,
-            "b": 446
+            "b": 449
           },
-          "cardTopMin": 654,
+          "cardTopMin": 669,
           "bgLoaded": true,
           "activeSlug": "tag-6",
           "activeCount": 1,
@@ -1552,7 +1588,7 @@
           "title": "Pack",
           "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
           "field": "5 verdeckt",
-          "clock": "21:38",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/pack-detail.jpg",
@@ -1573,19 +1609,19 @@
           "inactiveWidth": 424,
           "activeRect": {
             "x": 952,
-            "y": 835,
+            "y": 850,
             "w": 458,
             "h": 203,
             "r": 1410,
-            "b": 1038
+            "b": 1053
           },
           "inactiveRect": {
             "x": 84,
-            "y": 654,
+            "y": 669,
             "w": 424,
             "h": 188,
             "r": 509,
-            "b": 842
+            "b": 857
           },
           "activeBorder": "rgb(201, 162, 39)",
           "activeBorderW": "2px",
@@ -1607,10 +1643,16 @@
               "contrast": 16.95
             },
             {
-              "text": "21:38",
+              "text": "01:44",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Pack",
@@ -1780,19 +1822,19 @@
         ],
         "aktiveKarte": {
           "x": 67,
-          "y": 629,
+          "y": 644,
           "w": 458,
           "h": 203,
           "r": 526,
-          "b": 832
+          "b": 847
         },
         "inaktiveKarte": {
           "x": 527,
-          "y": 654,
+          "y": 669,
           "w": 424,
           "h": 188,
           "r": 951,
-          "b": 842
+          "b": 857
         },
         "aktiveBreite": 458,
         "inaktiveBreite": 424,
@@ -1819,7 +1861,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "21:38",
+          "uhr": "01:44",
           "titel": "Pack",
           "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
           "feld": "5 verdeckt"
@@ -1971,13 +2013,13 @@
           ],
           "pillRect": {
             "x": 56,
-            "y": 246,
+            "y": 254,
             "w": 180,
             "h": 58,
             "r": 237,
-            "b": 304
+            "b": 312
           },
-          "cardTopMin": 312,
+          "cardTopMin": 323,
           "bgLoaded": true,
           "activeSlug": "tag-0",
           "activeCount": 1,
@@ -1985,7 +2027,7 @@
           "title": "Pack",
           "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
           "field": "5 verdeckt",
-          "clock": "21:38",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/pack-detail.jpg",
@@ -2006,19 +2048,19 @@
           "inactiveWidth": 282,
           "activeRect": {
             "x": 45,
-            "y": 312,
+            "y": 323,
             "w": 305,
             "h": 207,
             "r": 350,
-            "b": 519
+            "b": 529
           },
           "inactiveRect": {
             "x": 351,
-            "y": 338,
+            "y": 348,
             "w": 282,
             "h": 191,
             "r": 634,
-            "b": 529
+            "b": 539
           },
           "activeBorder": "rgb(201, 162, 39)",
           "activeBorderW": "2px",
@@ -2040,10 +2082,16 @@
               "contrast": 16.95
             },
             {
-              "text": "21:38",
+              "text": "01:44",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Pack",
@@ -2218,13 +2266,13 @@
           ],
           "pillRect": {
             "x": 56,
-            "y": 246,
+            "y": 254,
             "w": 180,
             "h": 58,
             "r": 237,
-            "b": 304
+            "b": 312
           },
-          "cardTopMin": 312,
+          "cardTopMin": 323,
           "bgLoaded": true,
           "activeSlug": "tag-1",
           "activeCount": 1,
@@ -2232,7 +2280,7 @@
           "title": "Pack",
           "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
           "field": "5 verdeckt",
-          "clock": "21:38",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/pack-detail.jpg",
@@ -2253,19 +2301,19 @@
           "inactiveWidth": 282,
           "activeRect": {
             "x": 340,
-            "y": 312,
+            "y": 323,
             "w": 305,
             "h": 207,
             "r": 645,
-            "b": 519
+            "b": 529
           },
           "inactiveRect": {
             "x": 56,
-            "y": 338,
+            "y": 348,
             "w": 282,
             "h": 191,
             "r": 339,
-            "b": 529
+            "b": 539
           },
           "activeBorder": "rgb(201, 162, 39)",
           "activeBorderW": "2px",
@@ -2287,10 +2335,16 @@
               "contrast": 16.95
             },
             {
-              "text": "21:38",
+              "text": "01:44",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Pack",
@@ -2465,13 +2519,13 @@
           ],
           "pillRect": {
             "x": 56,
-            "y": 246,
+            "y": 254,
             "w": 180,
             "h": 58,
             "r": 237,
-            "b": 304
+            "b": 312
           },
-          "cardTopMin": 312,
+          "cardTopMin": 323,
           "bgLoaded": true,
           "activeSlug": "tag-2",
           "activeCount": 1,
@@ -2479,7 +2533,7 @@
           "title": "Pack",
           "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
           "field": "5 verdeckt",
-          "clock": "21:38",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/pack-detail.jpg",
@@ -2500,19 +2554,19 @@
           "inactiveWidth": 282,
           "activeRect": {
             "x": 635,
-            "y": 312,
+            "y": 323,
             "w": 305,
             "h": 207,
             "r": 940,
-            "b": 519
+            "b": 529
           },
           "inactiveRect": {
             "x": 56,
-            "y": 338,
+            "y": 348,
             "w": 282,
             "h": 191,
             "r": 339,
-            "b": 529
+            "b": 539
           },
           "activeBorder": "rgb(201, 162, 39)",
           "activeBorderW": "2px",
@@ -2534,10 +2588,16 @@
               "contrast": 16.95
             },
             {
-              "text": "21:38",
+              "text": "01:44",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Pack",
@@ -2712,13 +2772,13 @@
           ],
           "pillRect": {
             "x": 56,
-            "y": 246,
+            "y": 254,
             "w": 180,
             "h": 58,
             "r": 237,
-            "b": 304
+            "b": 312
           },
-          "cardTopMin": 312,
+          "cardTopMin": 323,
           "bgLoaded": true,
           "activeSlug": "tag-3",
           "activeCount": 1,
@@ -2726,7 +2786,7 @@
           "title": "Pack",
           "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
           "field": "5 verdeckt",
-          "clock": "21:38",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/pack-detail.jpg",
@@ -2747,19 +2807,19 @@
           "inactiveWidth": 282,
           "activeRect": {
             "x": 930,
-            "y": 312,
+            "y": 323,
             "w": 305,
             "h": 207,
             "r": 1235,
-            "b": 519
+            "b": 529
           },
           "inactiveRect": {
             "x": 56,
-            "y": 338,
+            "y": 348,
             "w": 282,
             "h": 191,
             "r": 339,
-            "b": 529
+            "b": 539
           },
           "activeBorder": "rgb(201, 162, 39)",
           "activeBorderW": "2px",
@@ -2781,10 +2841,16 @@
               "contrast": 16.95
             },
             {
-              "text": "21:38",
+              "text": "01:44",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Pack",
@@ -2959,13 +3025,13 @@
           ],
           "pillRect": {
             "x": 56,
-            "y": 246,
+            "y": 254,
             "w": 180,
             "h": 58,
             "r": 237,
-            "b": 304
+            "b": 312
           },
-          "cardTopMin": 338,
+          "cardTopMin": 348,
           "bgLoaded": true,
           "activeSlug": "tag-4",
           "activeCount": 1,
@@ -2973,7 +3039,7 @@
           "title": "Pack",
           "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
           "field": "5 verdeckt",
-          "clock": "21:38",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/pack-detail.jpg",
@@ -2994,19 +3060,19 @@
           "inactiveWidth": 282,
           "activeRect": {
             "x": 45,
-            "y": 519,
+            "y": 529,
             "w": 305,
             "h": 169,
             "r": 350,
-            "b": 688
+            "b": 698
           },
           "inactiveRect": {
             "x": 56,
-            "y": 338,
+            "y": 348,
             "w": 282,
             "h": 191,
             "r": 339,
-            "b": 529
+            "b": 539
           },
           "activeBorder": "rgb(201, 162, 39)",
           "activeBorderW": "2px",
@@ -3028,10 +3094,16 @@
               "contrast": 16.95
             },
             {
-              "text": "21:38",
+              "text": "01:44",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Pack",
@@ -3206,13 +3278,13 @@
           ],
           "pillRect": {
             "x": 56,
-            "y": 246,
+            "y": 254,
             "w": 180,
             "h": 58,
             "r": 237,
-            "b": 304
+            "b": 312
           },
-          "cardTopMin": 338,
+          "cardTopMin": 348,
           "bgLoaded": true,
           "activeSlug": "tag-5",
           "activeCount": 1,
@@ -3220,7 +3292,7 @@
           "title": "Pack",
           "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
           "field": "5 verdeckt",
-          "clock": "21:38",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/pack-detail.jpg",
@@ -3241,19 +3313,19 @@
           "inactiveWidth": 282,
           "activeRect": {
             "x": 340,
-            "y": 519,
+            "y": 529,
             "w": 305,
             "h": 169,
             "r": 645,
-            "b": 688
+            "b": 698
           },
           "inactiveRect": {
             "x": 56,
-            "y": 338,
+            "y": 348,
             "w": 282,
             "h": 191,
             "r": 339,
-            "b": 529
+            "b": 539
           },
           "activeBorder": "rgb(201, 162, 39)",
           "activeBorderW": "2px",
@@ -3275,10 +3347,16 @@
               "contrast": 16.95
             },
             {
-              "text": "21:38",
+              "text": "01:44",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Pack",
@@ -3453,13 +3531,13 @@
           ],
           "pillRect": {
             "x": 56,
-            "y": 246,
+            "y": 254,
             "w": 180,
             "h": 58,
             "r": 237,
-            "b": 304
+            "b": 312
           },
-          "cardTopMin": 338,
+          "cardTopMin": 348,
           "bgLoaded": true,
           "activeSlug": "tag-6",
           "activeCount": 1,
@@ -3467,7 +3545,7 @@
           "title": "Pack",
           "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
           "field": "5 verdeckt",
-          "clock": "21:38",
+          "clock": "01:44",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/pack-detail.jpg",
@@ -3488,19 +3566,19 @@
           "inactiveWidth": 282,
           "activeRect": {
             "x": 635,
-            "y": 519,
+            "y": 529,
             "w": 305,
             "h": 169,
             "r": 940,
-            "b": 688
+            "b": 698
           },
           "inactiveRect": {
             "x": 56,
-            "y": 338,
+            "y": 348,
             "w": 282,
             "h": 191,
             "r": 339,
-            "b": 529
+            "b": 539
           },
           "activeBorder": "rgb(201, 162, 39)",
           "activeBorderW": "2px",
@@ -3522,10 +3600,16 @@
               "contrast": 16.95
             },
             {
-              "text": "21:38",
+              "text": "01:44",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Pack",
@@ -3695,19 +3779,19 @@
         ],
         "aktiveKarte": {
           "x": 45,
-          "y": 312,
+          "y": 323,
           "w": 305,
           "h": 207,
           "r": 350,
-          "b": 519
+          "b": 529
         },
         "inaktiveKarte": {
           "x": 351,
-          "y": 338,
+          "y": 348,
           "w": 282,
           "h": 191,
           "r": 634,
-          "b": 529
+          "b": 539
         },
         "aktiveBreite": 305,
         "inaktiveBreite": 282,
@@ -3734,7 +3818,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "21:38",
+          "uhr": "01:44",
           "titel": "Pack",
           "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
           "feld": "5 verdeckt"

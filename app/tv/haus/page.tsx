@@ -7,19 +7,11 @@ import { getTvPageViewer } from "@/lib/auth";
 import { todayKey } from "@/lib/date";
 import { buildTaskViews } from "@/lib/haushalt/board";
 import { buildTvHouse } from "@/lib/haushalt/tvHouse";
+import { HAUS_RAEUME } from "@/lib/haushalt/hausRaeume";
 import { loadSnapshot } from "@/lib/repo";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Haus am TV · HausBoard" };
-
-/** Die Räume, die am TV als Karten erscheinen, mit eigenem Bild. */
-const RAEUME = [
-  { slug: "kueche", areaId: "kueche", titel: "Küche", art: "/art/keyart/start/haus/kueche.jpg" },
-  { slug: "wohnzimmer", areaId: "wohnzimmer", titel: "Wohnzimmer", art: "/art/keyart/start/haus/wohnzimmer.jpg" },
-  { slug: "bad", areaId: "bad_ug", titel: "Bad", art: "/art/keyart/start/haus/bad.jpg" },
-  { slug: "flur", areaId: "flur", titel: "Flur", art: "/art/keyart/start/haus/flur.jpg" },
-  { slug: "terrasse", areaId: "garten", titel: "Terrasse", art: "/art/keyart/start/haus/terrasse.jpg" },
-] as const;
 
 export default async function TvHausPage() {
   const viewer = await getTvPageViewer();
@@ -40,7 +32,7 @@ export default async function TvHausPage() {
         !task.completedInPeriod,
     ).length;
 
-  const karten: HausKarte[] = RAEUME.map((raum) => {
+  const karten: HausKarte[] = HAUS_RAEUME.map((raum) => {
     const offen = offenFuer(raum.areaId);
     return {
       slug: raum.slug,
@@ -52,7 +44,7 @@ export default async function TvHausPage() {
   });
 
   // Der Satz meint nur die Räume auf dem Schirm, damit er zu den Karten passt.
-  const offenAufDemSchirm = RAEUME.reduce((summe, raum) => summe + offenFuer(raum.areaId), 0);
+  const offenAufDemSchirm = HAUS_RAEUME.reduce((summe, raum) => summe + offenFuer(raum.areaId), 0);
   const status =
     offenAufDemSchirm === 0
       ? "In diesen Räumen sind keine Aufgaben offen."

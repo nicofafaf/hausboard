@@ -15,6 +15,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import TvKeyart from "@/components/tv/TvKeyart";
 import "./tv-uebersicht-start.css";
 
 export type UebersichtSymbol =
@@ -163,9 +164,6 @@ export default function TvUebersichtStart({
     } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
       event.preventDefault();
       setzeAktiv(aktivRef.current - 1, true);
-    } else if (event.key === "Escape" || event.key === "Backspace") {
-      event.preventDefault();
-      router.push("/tv");
     }
   }
 
@@ -183,7 +181,7 @@ export default function TvUebersichtStart({
     return (
       <main
         ref={restRef}
-        className="tvt tvt--rest"
+        className="tvt--rest"
         data-tvt-root
         data-tvt-rest
         tabIndex={-1}
@@ -215,103 +213,82 @@ export default function TvUebersichtStart({
   }
 
   return (
-    <main
-      className="tvt"
-      data-tvt-root
-      data-tvt-active={karten[aktiv]?.slug ?? ""}
-      aria-label="TV am Fernseher"
+    <TvKeyart
+      page="uebersicht"
+      klassisch
+      bg={BG}
+      titel={titel}
+      status={status}
+      feld={feld}
+      aktiv={karten[aktiv]?.slug ?? ""}
+      ariaLabel="TV am Fernseher"
+      stageLabel="TV-Bereiche"
       onKeyDown={beiTaste}
     >
-      <div className="tvt__backdrop" aria-hidden="true">
-        <img className="tvt__bgimg" src={BG} alt="" decoding="async" />
-        <div className="tvt__scrim" />
-      </div>
-
-      <header className="tvt__head">
-        <Link href="/tv" className="tvt__brand" data-tvt-home aria-label="HausBoard Start">
-          <span className="tvt__mark" aria-hidden="true" />
-          <span className="tvt__word">HAUSBOARD</span>
-        </Link>
-        <time className="tvt__clock" dateTime={uhr} aria-label={`Uhrzeit ${uhr}`}>
-          {uhr}
-        </time>
-      </header>
-
-      <section className="tvt__hero" aria-live="polite">
-        <h1 className="tvt__title">{titel}</h1>
-        <span className="tvt__rule" aria-hidden="true" />
-        <p className="tvt__status">{status}</p>
-        <p className="tvt__pill" data-tvt-field>
-          {feld}
-        </p>
-      </section>
-
-      <nav className="tvt__stage" aria-label="TV-Bereiche">
-        <ul className="tvt__row" role="list">
-          {karten.map((k, index) => ({ k, index })).filter(({ k }) => Boolean(k.art)).map(({ k, index }) => {
-            const istAktiv = index === aktiv;
-            return (
-              <li key={k.slug} className={istAktiv ? "tvt__item is-active" : "tvt__item"}>
-                <Link
-                  ref={(el) => {
-                    refs.current[index] = el;
-                  }}
-                  href={k.href}
-                  className={istAktiv ? "tvt__card is-active" : "tvt__card"}
-                  data-tvt-card={k.slug}
-                  data-active={istAktiv ? "true" : "false"}
-                  aria-current={istAktiv ? "true" : undefined}
-                  onFocus={() => {
-                    if (aktivRef.current !== index) setzeAktiv(index, false);
-                  }}
-                >
-                  <span className="tvt__frame">
-                    <img
-                      className="tvt__img"
-                      src={k.art}
-                      width={1392}
-                      height={752}
-                      alt=""
-                      loading="eager"
-                      decoding="async"
-                    />
-                  </span>
-                  <span className="tvt__label">{k.titel}</span>
-                  <span className="tvt__note">{k.text}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-        <ul className="tvt__row tvt__row--zeichen" role="list">
-          {karten.map((k, index) => ({ k, index })).filter(({ k }) => !k.art).map(({ k, index }) => {
-            const istAktiv = index === aktiv;
-            return (
-              <li key={k.slug} className={istAktiv ? "tvt__item is-active" : "tvt__item"}>
-                <Link
-                  ref={(el) => {
-                    refs.current[index] = el;
-                  }}
-                  href={k.href}
-                  className={istAktiv ? "tvt__card is-active" : "tvt__card"}
-                  data-tvt-card={k.slug}
-                  data-active={istAktiv ? "true" : "false"}
-                  aria-current={istAktiv ? "true" : undefined}
-                  onFocus={() => {
-                    if (aktivRef.current !== index) setzeAktiv(index, false);
-                  }}
-                >
-                  <span className="tvt__frame tvt__frame--zeichen">
-                    <Zeichen art={k.symbol ?? "sonntag"} />
-                  </span>
-                  <span className="tvt__label">{k.titel}</span>
-                  <span className="tvt__note">{k.text}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-    </main>
+      <ul className="tvt__row" role="list">
+        {karten.map((k, index) => ({ k, index })).filter(({ k }) => Boolean(k.art)).map(({ k, index }) => {
+          const istAktiv = index === aktiv;
+          return (
+            <li key={k.slug} className={istAktiv ? "tvt__item is-active" : "tvt__item"}>
+              <Link
+                ref={(el) => {
+                  refs.current[index] = el;
+                }}
+                href={k.href}
+                className={istAktiv ? "tvt__card is-active" : "tvt__card"}
+                data-tvt-card={k.slug}
+                data-active={istAktiv ? "true" : "false"}
+                aria-current={istAktiv ? "true" : undefined}
+                onFocus={() => {
+                  if (aktivRef.current !== index) setzeAktiv(index, false);
+                }}
+              >
+                <span className="tvt__frame">
+                  <img
+                    className="tvt__img"
+                    src={k.art}
+                    width={1392}
+                    height={752}
+                    alt=""
+                    loading="eager"
+                    decoding="async"
+                  />
+                </span>
+                <span className="tvt__label">{k.titel}</span>
+                <span className="tvt__note">{k.text}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      <ul className="tvt__row tvt__row--zeichen" role="list">
+        {karten.map((k, index) => ({ k, index })).filter(({ k }) => !k.art).map(({ k, index }) => {
+          const istAktiv = index === aktiv;
+          return (
+            <li key={k.slug} className={istAktiv ? "tvt__item is-active" : "tvt__item"}>
+              <Link
+                ref={(el) => {
+                  refs.current[index] = el;
+                }}
+                href={k.href}
+                className={istAktiv ? "tvt__card is-active" : "tvt__card"}
+                data-tvt-card={k.slug}
+                data-active={istAktiv ? "true" : "false"}
+                aria-current={istAktiv ? "true" : undefined}
+                onFocus={() => {
+                  if (aktivRef.current !== index) setzeAktiv(index, false);
+                }}
+              >
+                <span className="tvt__frame tvt__frame--zeichen">
+                  <Zeichen art={k.symbol ?? "sonntag"} />
+                </span>
+                <span className="tvt__label">{k.titel}</span>
+                <span className="tvt__note">{k.text}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </TvKeyart>
   );
 }

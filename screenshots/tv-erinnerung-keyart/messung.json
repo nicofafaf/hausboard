@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T20:12:56.687Z",
+  "generatedAt": "2026-12-26T00:42:33.975Z",
   "base": "http://127.0.0.1:3017",
   "breiten": [
     {
@@ -7,13 +7,13 @@
       "ok": true,
       "karten": [
         {
-          "slug": "papier-2026-12-25",
+          "slug": "papier-2026-12-26",
           "cardCount": 4,
           "slugs": [
-            "papier-2026-12-25",
-            "bio-2026-12-26",
-            "rest-2026-12-26",
-            "schadstoff-2027-01-01"
+            "papier-2026-12-26",
+            "bio-2026-12-27",
+            "rest-2026-12-27",
+            "schadstoff-2027-01-02"
           ],
           "titles": [
             "Papier & Karton",
@@ -40,13 +40,13 @@
             1
           ],
           "bgLoaded": true,
-          "activeSlug": "papier-2026-12-25",
+          "activeSlug": "papier-2026-12-26",
           "activeCount": 1,
-          "focused": "papier-2026-12-25",
+          "focused": "papier-2026-12-26",
           "title": "Erinnerung",
           "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
           "field": "3 offen",
-          "clock": "21:12",
+          "clock": "01:42",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/erinnerung-detail.jpg",
@@ -101,10 +101,16 @@
               "contrast": 16.95
             },
             {
-              "text": "21:12",
+              "text": "01:42",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Erinnerung",
@@ -194,13 +200,13 @@
           "innerH": 1080
         },
         {
-          "slug": "bio-2026-12-26",
+          "slug": "bio-2026-12-27",
           "cardCount": 4,
           "slugs": [
-            "papier-2026-12-25",
-            "bio-2026-12-26",
-            "rest-2026-12-26",
-            "schadstoff-2027-01-01"
+            "papier-2026-12-26",
+            "bio-2026-12-27",
+            "rest-2026-12-27",
+            "schadstoff-2027-01-02"
           ],
           "titles": [
             "Papier & Karton",
@@ -227,13 +233,13 @@
             1
           ],
           "bgLoaded": true,
-          "activeSlug": "bio-2026-12-26",
+          "activeSlug": "bio-2026-12-27",
           "activeCount": 1,
-          "focused": "bio-2026-12-26",
+          "focused": "bio-2026-12-27",
           "title": "Erinnerung",
           "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
           "field": "3 offen",
-          "clock": "21:12",
+          "clock": "01:42",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/erinnerung-detail.jpg",
@@ -288,10 +294,16 @@
               "contrast": 16.95
             },
             {
-              "text": "21:12",
+              "text": "01:42",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Erinnerung",
@@ -381,13 +393,13 @@
           "innerH": 1080
         },
         {
-          "slug": "rest-2026-12-26",
+          "slug": "rest-2026-12-27",
           "cardCount": 4,
           "slugs": [
-            "papier-2026-12-25",
-            "bio-2026-12-26",
-            "rest-2026-12-26",
-            "schadstoff-2027-01-01"
+            "papier-2026-12-26",
+            "bio-2026-12-27",
+            "rest-2026-12-27",
+            "schadstoff-2027-01-02"
           ],
           "titles": [
             "Papier & Karton",
@@ -414,13 +426,13 @@
             1
           ],
           "bgLoaded": true,
-          "activeSlug": "rest-2026-12-26",
+          "activeSlug": "rest-2026-12-27",
           "activeCount": 1,
-          "focused": "rest-2026-12-26",
+          "focused": "rest-2026-12-27",
           "title": "Erinnerung",
           "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
           "field": "3 offen",
-          "clock": "21:12",
+          "clock": "01:42",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/erinnerung-detail.jpg",
@@ -475,10 +487,16 @@
               "contrast": 16.95
             },
             {
-              "text": "21:12",
+              "text": "01:42",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Erinnerung",
@@ -568,13 +586,13 @@
           "innerH": 1080
         },
         {
-          "slug": "schadstoff-2027-01-01",
+          "slug": "schadstoff-2027-01-02",
           "cardCount": 4,
           "slugs": [
-            "papier-2026-12-25",
-            "bio-2026-12-26",
-            "rest-2026-12-26",
-            "schadstoff-2027-01-01"
+            "papier-2026-12-26",
+            "bio-2026-12-27",
+            "rest-2026-12-27",
+            "schadstoff-2027-01-02"
           ],
           "titles": [
             "Papier & Karton",
@@ -601,13 +619,13 @@
             1
           ],
           "bgLoaded": true,
-          "activeSlug": "schadstoff-2027-01-01",
+          "activeSlug": "schadstoff-2027-01-02",
           "activeCount": 1,
-          "focused": "schadstoff-2027-01-01",
+          "focused": "schadstoff-2027-01-02",
           "title": "Erinnerung",
           "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
           "field": "3 offen",
-          "clock": "21:12",
+          "clock": "01:42",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/erinnerung-detail.jpg",
@@ -662,10 +680,16 @@
               "contrast": 16.95
             },
             {
-              "text": "21:12",
+              "text": "01:42",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Erinnerung",
@@ -834,7 +858,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "21:12",
+          "uhr": "01:42",
           "titel": "Erinnerung",
           "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
           "feld": "3 offen"
@@ -852,46 +876,46 @@
         "schritte": [
           {
             "taste": "Start",
-            "erwartet": "papier-2026-12-25",
-            "aktiv": "papier-2026-12-25",
+            "erwartet": "papier-2026-12-26",
+            "aktiv": "papier-2026-12-26",
             "titel": "Erinnerung",
             "feld": "3 offen",
             "ok": true
           },
           {
             "taste": "ArrowRight",
-            "erwartet": "bio-2026-12-26",
-            "aktiv": "bio-2026-12-26",
+            "erwartet": "bio-2026-12-27",
+            "aktiv": "bio-2026-12-27",
             "titel": "Erinnerung",
             "feld": "3 offen",
             "ok": true
           },
           {
             "taste": "ArrowRight",
-            "erwartet": "rest-2026-12-26",
-            "aktiv": "rest-2026-12-26",
+            "erwartet": "rest-2026-12-27",
+            "aktiv": "rest-2026-12-27",
             "titel": "Erinnerung",
             "feld": "3 offen",
             "ok": true
           },
           {
             "taste": "ArrowRight",
-            "erwartet": "schadstoff-2027-01-01",
-            "aktiv": "schadstoff-2027-01-01",
+            "erwartet": "schadstoff-2027-01-02",
+            "aktiv": "schadstoff-2027-01-02",
             "titel": "Erinnerung",
             "feld": "3 offen",
             "ok": true
           }
         ],
-        "wrapRechts": "papier-2026-12-25",
-        "wrapLinks": "schadstoff-2027-01-01",
-        "hoch": "rest-2026-12-26",
-        "runter": "schadstoff-2027-01-01",
+        "wrapRechts": "papier-2026-12-26",
+        "wrapLinks": "schadstoff-2027-01-02",
+        "hoch": "rest-2026-12-27",
+        "runter": "schadstoff-2027-01-02",
         "ok": true
       },
       "enter": {
         "ziel": "/tv/erinnerung/abend",
-        "ist": "papier-2026-12-25:/tv/erinnerung/abend",
+        "ist": "papier-2026-12-26:/tv/erinnerung/abend",
         "ok": true
       },
       "zurueck": {
@@ -913,13 +937,13 @@
       "ok": true,
       "karten": [
         {
-          "slug": "papier-2026-12-25",
+          "slug": "papier-2026-12-26",
           "cardCount": 4,
           "slugs": [
-            "papier-2026-12-25",
-            "bio-2026-12-26",
-            "rest-2026-12-26",
-            "schadstoff-2027-01-01"
+            "papier-2026-12-26",
+            "bio-2026-12-27",
+            "rest-2026-12-27",
+            "schadstoff-2027-01-02"
           ],
           "titles": [
             "Papier & Karton",
@@ -946,13 +970,13 @@
             1
           ],
           "bgLoaded": true,
-          "activeSlug": "papier-2026-12-25",
+          "activeSlug": "papier-2026-12-26",
           "activeCount": 1,
-          "focused": "papier-2026-12-25",
+          "focused": "papier-2026-12-26",
           "title": "Erinnerung",
           "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
           "field": "3 offen",
-          "clock": "21:13",
+          "clock": "01:42",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/erinnerung-detail.jpg",
@@ -1007,10 +1031,16 @@
               "contrast": 16.95
             },
             {
-              "text": "21:13",
+              "text": "01:42",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Erinnerung",
@@ -1100,13 +1130,13 @@
           "innerH": 720
         },
         {
-          "slug": "bio-2026-12-26",
+          "slug": "bio-2026-12-27",
           "cardCount": 4,
           "slugs": [
-            "papier-2026-12-25",
-            "bio-2026-12-26",
-            "rest-2026-12-26",
-            "schadstoff-2027-01-01"
+            "papier-2026-12-26",
+            "bio-2026-12-27",
+            "rest-2026-12-27",
+            "schadstoff-2027-01-02"
           ],
           "titles": [
             "Papier & Karton",
@@ -1133,13 +1163,13 @@
             1
           ],
           "bgLoaded": true,
-          "activeSlug": "bio-2026-12-26",
+          "activeSlug": "bio-2026-12-27",
           "activeCount": 1,
-          "focused": "bio-2026-12-26",
+          "focused": "bio-2026-12-27",
           "title": "Erinnerung",
           "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
           "field": "3 offen",
-          "clock": "21:13",
+          "clock": "01:42",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/erinnerung-detail.jpg",
@@ -1194,10 +1224,16 @@
               "contrast": 16.95
             },
             {
-              "text": "21:13",
+              "text": "01:42",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Erinnerung",
@@ -1287,13 +1323,13 @@
           "innerH": 720
         },
         {
-          "slug": "rest-2026-12-26",
+          "slug": "rest-2026-12-27",
           "cardCount": 4,
           "slugs": [
-            "papier-2026-12-25",
-            "bio-2026-12-26",
-            "rest-2026-12-26",
-            "schadstoff-2027-01-01"
+            "papier-2026-12-26",
+            "bio-2026-12-27",
+            "rest-2026-12-27",
+            "schadstoff-2027-01-02"
           ],
           "titles": [
             "Papier & Karton",
@@ -1320,13 +1356,13 @@
             1
           ],
           "bgLoaded": true,
-          "activeSlug": "rest-2026-12-26",
+          "activeSlug": "rest-2026-12-27",
           "activeCount": 1,
-          "focused": "rest-2026-12-26",
+          "focused": "rest-2026-12-27",
           "title": "Erinnerung",
           "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
           "field": "3 offen",
-          "clock": "21:13",
+          "clock": "01:42",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/erinnerung-detail.jpg",
@@ -1381,10 +1417,16 @@
               "contrast": 16.95
             },
             {
-              "text": "21:13",
+              "text": "01:42",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Erinnerung",
@@ -1474,13 +1516,13 @@
           "innerH": 720
         },
         {
-          "slug": "schadstoff-2027-01-01",
+          "slug": "schadstoff-2027-01-02",
           "cardCount": 4,
           "slugs": [
-            "papier-2026-12-25",
-            "bio-2026-12-26",
-            "rest-2026-12-26",
-            "schadstoff-2027-01-01"
+            "papier-2026-12-26",
+            "bio-2026-12-27",
+            "rest-2026-12-27",
+            "schadstoff-2027-01-02"
           ],
           "titles": [
             "Papier & Karton",
@@ -1507,13 +1549,13 @@
             1
           ],
           "bgLoaded": true,
-          "activeSlug": "schadstoff-2027-01-01",
+          "activeSlug": "schadstoff-2027-01-02",
           "activeCount": 1,
-          "focused": "schadstoff-2027-01-01",
+          "focused": "schadstoff-2027-01-02",
           "title": "Erinnerung",
           "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
           "field": "3 offen",
-          "clock": "21:13",
+          "clock": "01:42",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/erinnerung-detail.jpg",
@@ -1568,10 +1610,16 @@
               "contrast": 16.95
             },
             {
-              "text": "21:13",
+              "text": "01:42",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Erinnerung",
@@ -1740,7 +1788,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "21:13",
+          "uhr": "01:42",
           "titel": "Erinnerung",
           "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
           "feld": "3 offen"
@@ -1758,46 +1806,46 @@
         "schritte": [
           {
             "taste": "Start",
-            "erwartet": "papier-2026-12-25",
-            "aktiv": "papier-2026-12-25",
+            "erwartet": "papier-2026-12-26",
+            "aktiv": "papier-2026-12-26",
             "titel": "Erinnerung",
             "feld": "3 offen",
             "ok": true
           },
           {
             "taste": "ArrowRight",
-            "erwartet": "bio-2026-12-26",
-            "aktiv": "bio-2026-12-26",
+            "erwartet": "bio-2026-12-27",
+            "aktiv": "bio-2026-12-27",
             "titel": "Erinnerung",
             "feld": "3 offen",
             "ok": true
           },
           {
             "taste": "ArrowRight",
-            "erwartet": "rest-2026-12-26",
-            "aktiv": "rest-2026-12-26",
+            "erwartet": "rest-2026-12-27",
+            "aktiv": "rest-2026-12-27",
             "titel": "Erinnerung",
             "feld": "3 offen",
             "ok": true
           },
           {
             "taste": "ArrowRight",
-            "erwartet": "schadstoff-2027-01-01",
-            "aktiv": "schadstoff-2027-01-01",
+            "erwartet": "schadstoff-2027-01-02",
+            "aktiv": "schadstoff-2027-01-02",
             "titel": "Erinnerung",
             "feld": "3 offen",
             "ok": true
           }
         ],
-        "wrapRechts": "papier-2026-12-25",
-        "wrapLinks": "schadstoff-2027-01-01",
-        "hoch": "rest-2026-12-26",
-        "runter": "schadstoff-2027-01-01",
+        "wrapRechts": "papier-2026-12-26",
+        "wrapLinks": "schadstoff-2027-01-02",
+        "hoch": "rest-2026-12-27",
+        "runter": "schadstoff-2027-01-02",
         "ok": true
       },
       "enter": {
         "ziel": "/tv/erinnerung/abend",
-        "ist": "papier-2026-12-25:/tv/erinnerung/abend",
+        "ist": "papier-2026-12-26:/tv/erinnerung/abend",
         "ok": true
       },
       "zurueck": {

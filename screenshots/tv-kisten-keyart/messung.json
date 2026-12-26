@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T16:44:16.172Z",
+  "generatedAt": "2026-12-26T00:43:42.444Z",
   "base": "http://127.0.0.1:3017",
   "breiten": [
     {
@@ -78,7 +78,7 @@
           "title": "Kistenstaffel",
           "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
           "field": "100 Taler",
-          "clock": "17:44",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/kisten-detail.jpg",
@@ -131,10 +131,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:44",
+              "text": "01:43",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Kistenstaffel",
@@ -319,7 +325,7 @@
           "title": "Kistenstaffel",
           "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
           "field": "100 Taler",
-          "clock": "17:44",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/kisten-detail.jpg",
@@ -372,10 +378,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:44",
+              "text": "01:43",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Kistenstaffel",
@@ -560,7 +572,7 @@
           "title": "Kistenstaffel",
           "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
           "field": "100 Taler",
-          "clock": "17:44",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/kisten-detail.jpg",
@@ -613,10 +625,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:44",
+              "text": "01:43",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Kistenstaffel",
@@ -801,7 +819,7 @@
           "title": "Kistenstaffel",
           "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
           "field": "100 Taler",
-          "clock": "17:44",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/kisten-detail.jpg",
@@ -854,10 +872,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:44",
+              "text": "01:43",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Kistenstaffel",
@@ -1042,7 +1066,7 @@
           "title": "Kistenstaffel",
           "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
           "field": "100 Taler",
-          "clock": "17:44",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/kisten-detail.jpg",
@@ -1095,10 +1119,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:44",
+              "text": "01:43",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Kistenstaffel",
@@ -1283,7 +1313,7 @@
           "title": "Kistenstaffel",
           "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
           "field": "100 Taler",
-          "clock": "17:44",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/kisten-detail.jpg",
@@ -1336,10 +1366,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:44",
+              "text": "01:43",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Kistenstaffel",
@@ -1524,7 +1560,7 @@
           "title": "Kistenstaffel",
           "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
           "field": "100 Taler",
-          "clock": "17:44",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/kisten-detail.jpg",
@@ -1577,10 +1613,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:44",
+              "text": "01:43",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Kistenstaffel",
@@ -1778,7 +1820,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "17:44",
+          "uhr": "01:43",
           "titel": "Kistenstaffel",
           "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
           "feld": "100 Taler"
@@ -1987,7 +2029,7 @@
           "title": "Kistenstaffel",
           "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
           "field": "100 Taler",
-          "clock": "17:44",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/kisten-detail.jpg",
@@ -2040,10 +2082,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:44",
+              "text": "01:43",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Kistenstaffel",
@@ -2228,7 +2276,7 @@
           "title": "Kistenstaffel",
           "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
           "field": "100 Taler",
-          "clock": "17:44",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/kisten-detail.jpg",
@@ -2281,10 +2329,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:44",
+              "text": "01:43",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Kistenstaffel",
@@ -2469,7 +2523,7 @@
           "title": "Kistenstaffel",
           "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
           "field": "100 Taler",
-          "clock": "17:44",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/kisten-detail.jpg",
@@ -2522,10 +2576,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:44",
+              "text": "01:43",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Kistenstaffel",
@@ -2710,7 +2770,7 @@
           "title": "Kistenstaffel",
           "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
           "field": "100 Taler",
-          "clock": "17:44",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/kisten-detail.jpg",
@@ -2763,10 +2823,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:44",
+              "text": "01:43",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Kistenstaffel",
@@ -2951,7 +3017,7 @@
           "title": "Kistenstaffel",
           "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
           "field": "100 Taler",
-          "clock": "17:44",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/kisten-detail.jpg",
@@ -3004,10 +3070,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:44",
+              "text": "01:43",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Kistenstaffel",
@@ -3192,7 +3264,7 @@
           "title": "Kistenstaffel",
           "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
           "field": "100 Taler",
-          "clock": "17:44",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/kisten-detail.jpg",
@@ -3245,10 +3317,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:44",
+              "text": "01:43",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Kistenstaffel",
@@ -3433,7 +3511,7 @@
           "title": "Kistenstaffel",
           "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
           "field": "100 Taler",
-          "clock": "17:44",
+          "clock": "01:43",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/kisten-detail.jpg",
@@ -3486,10 +3564,16 @@
               "contrast": 16.95
             },
             {
-              "text": "17:44",
+              "text": "01:43",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
+            },
+            {
+              "text": "Samstag, 26. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
             },
             {
               "text": "Kistenstaffel",
@@ -3687,7 +3771,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "17:44",
+          "uhr": "01:43",
           "titel": "Kistenstaffel",
           "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
           "feld": "100 Taler"

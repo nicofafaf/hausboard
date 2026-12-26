@@ -73,6 +73,15 @@ export function datumKurzJetzt(): string {
   return `${weekday}, ${dayMonth}`;
 }
 
+export function datumLangJetzt(): string {
+  return new Intl.DateTimeFormat("de-DE", {
+    timeZone: "Europe/Berlin",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(new Date());
+}
+
 export interface TvKeyartProps {
   /** Kennung der Seite, z. B. "box", "sammlung", "duell", "zug", "sonntag", "abend". */
   page: string;
@@ -84,8 +93,20 @@ export interface TvKeyartProps {
   feld: string;
   /** Vollflächiges Keyart (vorhandenes Bild der Mutterseite). */
   bg: string;
+  /**
+   * Mehrere Keyart-Ebenen mit weichem Wechsel (nur Startseite): jede Ebene
+   * wird als eigenes Bild gestapelt, die aktive liegt oben.
+   */
+  bgs?: Array<{ src: string; slug?: string; aktiv?: boolean }>;
+  /** Große klassische Keyart-Seiten mit weiterem Rand und großer Serifenschrift. */
+  klassisch?: boolean;
+  /** Ziel der Marke oben links (Standard /tv; Startseite /tv/koppeln). */
+  homeHref?: string;
+  homeLabel?: string;
   /** Datenkennung der aktiven Karte für Prüfungen. */
   aktiv?: string;
+  /** Zusätzliche Zeile zwischen Status und Feld (z. B. Haus-Gesamtzahl). */
+  extra?: ReactNode;
   ariaLabel: string;
   stageLabel?: string;
   stageClass?: string;
@@ -103,7 +124,12 @@ export default function TvKeyart({
   status,
   feld,
   bg,
+  bgs,
+  klassisch = false,
+  homeHref = "/tv",
+  homeLabel = "HausBoard Start",
   aktiv = "",
+  extra,
   ariaLabel,
   stageLabel,
   stageClass,
@@ -118,12 +144,34 @@ export default function TvKeyart({
   useEffect(() => {
     const tick = () => {
       setUhr(uhrzeitJetzt());
-      setDatum(datumKurzJetzt());
+      setDatum(klassisch ? datumLangJetzt() : datumKurzJetzt());
     };
     tick();
     const id = window.setInterval(tick, 10_000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [klassisch]);
+
+  // Rückweg auch dann, wenn kein Inhalt den Fokus hält (z. B. Leerzustand).
+  useEffect(() => {
+    const beiFensterTaste = (event: globalThis.KeyboardEvent) => {
+      if (event.defaultPrevented) return;
+      if (event.key !== "Escape" && event.key !== "Backspace") return;
+      const el = event.target as HTMLElement | null;
+      if (
+        el &&
+        (el.tagName === "INPUT" ||
+          el.tagName === "TEXTAREA" ||
+          el.tagName === "SELECT" ||
+          el.isContentEditable)
+      ) {
+        return;
+      }
+      event.preventDefault();
+      zurueck();
+    };
+    window.addEventListener("keydown", beiFensterTaste);
+    return () => window.removeEventListener("keydown", beiFensterTaste);
+  }, [zurueck]);
 
   function beiTaste(event: KeyboardEvent<HTMLElement>) {
     onKeyDown?.(event);
@@ -142,16 +190,30 @@ export default function TvKeyart({
       data-tvka-root
       data-tvka-page={page}
       data-tvka-active={aktiv}
+      data-tvka-klassisch={klassisch ? "true" : undefined}
       aria-label={ariaLabel}
       onKeyDown={beiTaste}
     >
       <div className="tvka__backdrop" aria-hidden="true">
-        <img className="tvka__bgimg" src={bg} alt="" decoding="async" loading="eager" />
+        {bgs && bgs.length > 0 ? (
+          bgs.map((ebene, index) => (
+            <div
+              key={`${ebene.slug ?? ebene.src}-${index}`}
+              className={ebene.aktiv ? "tvka__bg is-active" : "tvka__bg"}
+              data-tvka-bg={ebene.aktiv ? "true" : undefined}
+              data-tvka-bg-card={ebene.slug ?? ebene.src}
+            >
+              <img className="tvka__bgimg" src={ebene.src} alt="" decoding="async" />
+            </div>
+          ))
+        ) : (
+          <img className="tvka__bgimg" src={bg} alt="" decoding="async" loading="eager" />
+        )}
         <div className="tvka__scrim" />
       </div>
 
       <header className="tvka__head">
-        <Link href="/tv" className="tvka__brand" data-tvka-home aria-label="HausBoard Start">
+        <Link href={homeHref} className="tvka__brand" data-tvka-home aria-label={homeLabel}>
           <span className="tvka__mark" aria-hidden="true" />
           <span className="tvka__word">HAUSBOARD</span>
         </Link>
@@ -164,11 +226,14 @@ export default function TvKeyart({
         <p className="tvka__date" data-tvka-date>
           {datum}
         </p>
-        <h1 className="tvka__title">{titel}</h1>
+        <h1 className="tvka__title" data-tvka-title>
+          {titel}
+        </h1>
         <span className="tvka__rule" aria-hidden="true" />
         <p className="tvka__status" data-tvka-status>
           {status}
         </p>
+        {extra}
         <p className="tvka__pill" data-tvka-field>
           {feld}
         </p>
