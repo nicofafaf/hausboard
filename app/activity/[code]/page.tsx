@@ -56,13 +56,12 @@ export default async function ActivityRoomPage({
       return (
         <div className="act-page">
           <main className="act-hand">
-            <h1 className="act-hand__title">Runde läuft schon</h1>
+            <h1 className="act-hand__title">Runde beendet</h1>
             <p className="act-hand__hint">
-              {joined.error ?? "Die Runde läuft bereits."} Du kannst in der nächsten Lobby
-              einsteigen. Die Gastgeber-Person eröffnet dann eine neue Partie.
+              {joined.error ?? "Die Runde ist vorbei."} Am Fernseher beginnt die nächste Runde.
             </p>
-            <Link href="/activity" className="act-hand__primary">
-              Zurück zu Activity
+            <Link href="/verbinden" className="act-hand__primary">
+              Neuen Code eingeben
             </Link>
           </main>
         </div>

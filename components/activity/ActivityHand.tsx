@@ -103,9 +103,16 @@ export default function ActivityHand({
       ? Math.max(0, Math.ceil((current.nextAt - serverNow) / 1000))
       : null;
 
+  const lobbySeconds =
+    current.phase === "lobby" && current.nextAt !== null
+      ? Math.max(0, Math.ceil((current.nextAt - serverNow) / 1000))
+      : null;
+
   const title =
     current.phase === "lobby"
-      ? "Team wählen"
+      ? lobbySeconds !== null
+        ? "Gleich geht's los"
+        : "Bereit"
       : current.phase === "spiel"
         ? current.term && me?.isPresenter
           ? "Dein Begriff"
@@ -125,163 +132,33 @@ export default function ActivityHand({
             {me ? `${me.name}${myTeam ? ` · ${myTeam.name}` : " · noch kein Team"}` : "Dabei"}
           </p>
         </div>
-        <p className="act-hand__code" aria-label={`Raumcode ${current.code}`}>
-          <span>Raum</span> <strong>{current.code}</strong>
-        </p>
       </header>
 
       <h1 className="act-hand__title">{title}</h1>
 
       {current.phase === "lobby" ? (
-        <>
-          <section className="act-hand__block" aria-labelledby="act-team-title">
-            <h2 className="act-hand__h2" id="act-team-title">
-              Dein Team
-            </h2>
-            <div className="act-hand__teams" role="group" aria-label="Team wählen">
-              {current.teams.map((team) => {
-                const members = current.players.filter((player) => player.teamId === team.id);
-                const mine = me?.teamId === team.id;
-                return (
-                  <button
-                    key={team.id}
-                    type="button"
-                    className={mine ? "act-hand__team is-mine" : "act-hand__team"}
-                    aria-pressed={mine}
-                    disabled={pending}
-                    onClick={() => void call({ action: "team", teamId: team.id })}
-                  >
-                    <span className="act-hand__teamname">{team.name}</span>
-                    <span className="act-hand__members">
-                      {members.length === 0
-                        ? "Noch niemand"
-                        : members.map((player) => player.name).join(", ")}
-                    </span>
-                    {mine ? <span className="act-hand__badge">Dein Team</span> : null}
-                  </button>
-                );
-              })}
-            </div>
-            {isHost && current.teams.length < 4 ? (
-              <button
-                type="button"
-                className="act-hand__ghost"
-                disabled={pending}
-                onClick={() => void call({ action: "addTeam" })}
-              >
-                Team dazu
-              </button>
-            ) : null}
-          </section>
-
-          <section className="act-hand__block" aria-labelledby="act-rounds-title">
-            <h2 className="act-hand__h2" id="act-rounds-title">
-              Runden
-            </h2>
-            <p className="act-hand__hint">
-              Jede Runde: ein Zug pro Team, 60 Sekunden je Zug.
-            </p>
-            {isHost ? (
-              <div className="act-hand__rounds" role="group" aria-label="Runden wählen">
-                {[1, 2, 3].map((rounds) => {
-                  const active = current.totalRounds === rounds;
-                  return (
-                    <button
-                      key={rounds}
-                      type="button"
-                      className={active ? "act-hand__round is-active" : "act-hand__round"}
-                      aria-pressed={active}
-                      disabled={pending}
-                      onClick={() => void call({ action: "rounds", rounds })}
-                    >
-                      {rounds}
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="act-hand__value">
-                {current.totalRounds} {current.totalRounds === 1 ? "Runde" : "Runden"}
-              </p>
-            )}
-          </section>
-
-          {isHost ? (
-            <section className="act-hand__block" aria-labelledby="act-names-title">
-              <h2 className="act-hand__h2" id="act-names-title">
-                Teamnamen
-              </h2>
-              <ul className="act-hand__names">
-                {current.teams.map((team) => (
-                  <li key={team.id}>
-                    <form
-                      className="act-hand__rename"
-                      onSubmit={(event) => {
-                        event.preventDefault();
-                        const value = String(
-                          new FormData(event.currentTarget).get("name") ?? "",
-                        );
-                        void call({ action: "rename", teamId: team.id, name: value });
-                      }}
-                    >
-                      <label className="act-hand__label" htmlFor={`act-name-${team.id}`}>
-                        {team.name}
-                      </label>
-                      <div className="act-hand__rename-row">
-                        <input
-                          id={`act-name-${team.id}`}
-                          name="name"
-                          key={`${team.id}-${team.name}`}
-                          defaultValue={team.name}
-                          maxLength={24}
-                          autoComplete="off"
-                          className="act-hand__input"
-                        />
-                        <button type="submit" className="act-hand__ghost" disabled={pending}>
-                          Speichern
-                        </button>
-                      </div>
-                    </form>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-
-          <section className="act-hand__block">
-            {isHost ? (
-              <>
-                <button
-                  type="button"
-                  className="act-hand__primary"
-                  disabled={pending || !current.canStart}
-                  onClick={() => void call({ action: "start" })}
-                >
-                  Partie starten
-                </button>
-                {!current.canStart ? (
-                  <p className="act-hand__hint">
-                    Beide Teams brauchen mindestens eine Person. Wähle oben dein Team, die
-                    anderen machen es am eigenen Handy.
-                  </p>
-                ) : (
-                  <p className="act-hand__hint">
-                    Der Fernseher zeigt dann Timer, Kategorie und Punkte.
-                  </p>
-                )}
-              </>
-            ) : (
-              <p className="act-hand__hint">
-                {current.canStart
-                  ? "Alle sind bereit. Die Gastgeber-Person startet die Partie."
-                  : "Sobald beide Teams besetzt sind, kann die Gastgeber-Person starten."}
-              </p>
-            )}
-            <p className="act-hand__hint">
-              Am Fernseher <strong>/tv/activity</strong> öffnen. Der Raumcode steht dort groß.
-            </p>
-          </section>
-        </>
+        <section className="act-hand__block" aria-live="polite" data-act-waiting>
+          <p className="act-hand__value">
+            {lobbySeconds !== null
+              ? `Gleich geht es los · in ${lobbySeconds} s`
+              : "Warte auf die nächste Person."}
+          </p>
+          <ul className="act-hand__scores">
+            {current.teams.map((team) => {
+              const members = current.players.filter((player) => player.teamId === team.id);
+              return (
+                <li key={team.id} className={me?.teamId === team.id ? "is-last" : undefined}>
+                  <span>{team.name}</span>
+                  <span>
+                    {members.length === 0
+                      ? "Noch niemand"
+                      : members.map((player) => player.name).join(", ")}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       ) : null}
 
       {current.phase === "spiel" ? (
@@ -426,13 +303,10 @@ export default function ActivityHand({
               disabled={pending}
               onClick={() => void call({ action: "reset" })}
             >
-              Neue Partie
+              Neue Runde
             </button>
           ) : (
-            <p className="act-hand__hint">
-              Die Gastgeber-Person startet eine neue Partie. Team und Punkte bleiben bis dahin
-              stehen.
-            </p>
+            <p className="act-hand__hint">Eine neue Runde beginnt am Fernseher.</p>
           )}
         </section>
       ) : null}

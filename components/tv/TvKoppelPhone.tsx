@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import TvClock from "@/components/tv/TvClock";
 import CodeEntry from "@/components/ui/CodeEntry";
 import { PAIR_CODE_LENGTH, normalizePairCode } from "@/lib/tv/remote";
@@ -24,6 +24,7 @@ export default function TvKoppelPhone({
   const [code, setCode] = useState(normalizePairCode(initialCode));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const autoTried = useRef(false);
 
   const valid = code.length === PAIR_CODE_LENGTH;
 
@@ -54,6 +55,14 @@ export default function TvKoppelPhone({
       setBusy(false);
     }
   };
+
+  // Alte Direktlinks mit fertigem Code: ohne zweiten Tipp direkt koppeln.
+  useEffect(() => {
+    if (step !== "confirm" || !valid || autoTried.current) return;
+    autoTried.current = true;
+    void confirm();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, valid]);
 
   const codeField = (
     <label className="koppel__field">

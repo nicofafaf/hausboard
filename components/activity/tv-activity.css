@@ -233,6 +233,32 @@
   color: var(--ka-brass);
 }
 
+.act-tv__newround {
+  align-self: flex-start;
+  min-height: 56px;
+  min-width: 56px;
+  margin-top: clamp(12px, 2vh, 24px);
+  padding: 0 32px;
+  border: 2px solid var(--ka-brass);
+  border-radius: 999px;
+  background: var(--ka-brass);
+  color: #0b0d10;
+  font-family: inherit;
+  font-size: 28px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.act-tv__newround:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.act-tv__newround:focus-visible {
+  outline: 3px solid var(--ka-light);
+  outline-offset: 3px;
+}
+
 /* ---------- Zwischenstand -------------------------------------------------- */
 
 .act-tv--ende {

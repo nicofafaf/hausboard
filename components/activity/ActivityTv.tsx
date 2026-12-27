@@ -45,6 +45,7 @@ export default function ActivityTv({
   initial: PublicActivityState | null;
 }) {
   const { room } = useLatestActivityRoom(initial ? code : null, initial);
+  const [newRoundBusy, setNewRoundBusy] = useState(false);
   const live = useServerClock(room?.now ?? 0);
   const now = live ?? room?.now ?? Date.now();
   const teams = room?.teams ?? [];
@@ -58,6 +59,10 @@ export default function ActivityTv({
       : null;
   const breakSeconds =
     room && room.phase === "zug_ende" && room.nextAt !== null
+      ? Math.max(0, Math.ceil((room.nextAt - now) / 1000))
+      : null;
+  const lobbySeconds =
+    room && room.phase === "lobby" && room.nextAt !== null
       ? Math.max(0, Math.ceil((room.nextAt - now) / 1000))
       : null;
   const timerPercent =
@@ -85,9 +90,11 @@ export default function ActivityTv({
   }, [wakeKey]);
 
   const status = !room
-    ? "Startet am Handy."
+    ? "Gleich geht es los."
     : room.phase === "lobby"
-      ? "Am Handy beitreten und Teams wählen."
+      ? lobbySeconds !== null
+        ? `Gleich geht es los · in ${lobbySeconds} s.`
+        : "Code am Handy eingeben und mitspielen."
       : room.phase === "spiel"
         ? `${currentTeam?.name ?? "Team"} ist dran.`
         : room.phase === "zug_ende"
@@ -118,9 +125,7 @@ export default function ActivityTv({
     >
       {!room ? (
         <div className="act-tv act-tv--leer" data-act-tv-phase="leer">
-          <p className="act-tv__leer-text">
-            Eröffne Activity am Handy. Der Code zum Verbinden erscheint dann hier.
-          </p>
+          <p className="act-tv__leer-text">Code am Handy eingeben und mitspielen.</p>
           <p className="act-tv__leer-teams">Team Messing · Team Licht</p>
         </div>
       ) : null}
@@ -128,9 +133,14 @@ export default function ActivityTv({
       {room && room.phase === "lobby" ? (
         <div className="act-tv act-tv--lobby" data-act-tv-phase="lobby">
           <div className="act-tv__lobby-teams">
-            <p className="act-tv__kicker">
-              {room.players.length} {room.players.length === 1 ? "Person" : "Personen"} ·{" "}
-              {room.totalRounds} {room.totalRounds === 1 ? "Runde" : "Runden"}
+            <p className="act-tv__kicker" data-act-tv-lobby-status>
+              {lobbySeconds !== null
+                ? `Gleich geht es los · in ${lobbySeconds} s`
+                : `${room.players.length} ${
+                    room.players.length === 1 ? "Person" : "Personen"
+                  } · ${room.totalRounds} ${
+                    room.totalRounds === 1 ? "Runde" : "Runden"
+                  }`}
             </p>
             <ul className="act-tv__lobby-list">
               {teams.map((team) => {
@@ -269,6 +279,24 @@ export default function ActivityTv({
                   </li>
                 ))}
             </ul>
+            <button
+              type="button"
+              className="act-tv__newround"
+              data-act-tv-newround
+              disabled={newRoundBusy}
+              onClick={() => {
+                if (newRoundBusy) return;
+                setNewRoundBusy(true);
+                void fetch("/api/activity/new", { method: "POST", cache: "no-store" })
+                  .then((res) => {
+                    if (res.ok) window.location.reload();
+                    else setNewRoundBusy(false);
+                  })
+                  .catch(() => setNewRoundBusy(false));
+              }}
+            >
+              {newRoundBusy ? "Öffne …" : "Neue Runde"}
+            </button>
           </div>
         </div>
       ) : null}

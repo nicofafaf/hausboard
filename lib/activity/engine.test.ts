@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  ACTIVITY_AUTOSTART_MS,
   ACTIVITY_BREAK_MS,
   ACTIVITY_DEFAULT_TEAMS,
   ACTIVITY_TURN_MS,
@@ -66,12 +67,19 @@ describe("Activity: Lobby und Teams", () => {
     expect(activityCanStart(room)).toBe(false);
   });
 
-  it("braucht beide Teams besetzt, bevor gestartet werden darf", () => {
+  it("füllt Teams automatisch und startet nach dem Countdown von selbst", () => {
     let room = createActivityRoom(HOST, "1234", T0);
-    room = joinActivity(room, SELINA, T0);
     expect(activityCanStart(room)).toBe(false);
-    room = setActivityTeam(room, SELINA.id, "t2", T0);
+    expect(() => startActivity(room, HOST.id, T0, seeded(), TERMS)).toThrow();
+    // Das zweite Handy landet automatisch im anderen Team.
+    room = joinActivity(room, SELINA, T0);
+    expect(room.players.find((player) => player.id === SELINA.id)?.teamId).toBe("t2");
     expect(activityCanStart(room)).toBe(true);
+    expect(room.nextAt).toBe(T0 + ACTIVITY_AUTOSTART_MS);
+    expect(advanceActivity(room, room.nextAt! - 1).phase).toBe("lobby");
+    const started = advanceActivity(room, room.nextAt!);
+    expect(started.phase).toBe("spiel");
+    expect(started.teamId).toBe("t1");
     expect(() => startActivity(room, SELINA.id, T0, seeded(), TERMS)).toThrow();
   });
 
@@ -88,11 +96,12 @@ describe("Activity: Lobby und Teams", () => {
     expect(() => renameActivityTeam(room, HOST.id, "t1", "   ", T0)).toThrow();
   });
 
-  it("lässt nach dem Start niemanden mehr neu beitreten", () => {
+  it("lässt ein weiteres Handy auch in der laufenden Runde ins kleinste Team", () => {
     const room = startedRoom();
-    expect(() => joinActivity(room, LUKAS, T0 + 2000)).toThrow();
-    // Wer schon dabei ist, bleibt dabei.
-    expect(joinActivity(room, SELINA, T0 + 2000).players).toHaveLength(2);
+    const joined = joinActivity(room, LUKAS, T0 + 2000);
+    expect(joined.players.find((player) => player.id === LUKAS.id)?.teamId).toBe("t1");
+    // Wer schon dabei ist, bleibt dabei und wird nicht doppelt eingetragen.
+    expect(joinActivity(joined, SELINA, T0 + 2000).players).toHaveLength(3);
   });
 });
 

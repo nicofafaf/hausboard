@@ -60,34 +60,8 @@ export default async function RoomPage({
   const paramsName = (await searchParams).name?.trim().slice(0, 20);
   const existing = room.players.find((player) => player.id === meId);
 
-  if (!existing && guest && !paramsName) {
-    return (
-      <DetailPage
-        title="Spiele"
-        context={<p className="stage__day">{GAMES[game].title}</p>}
-        nav={AREA_NAV}
-        activeHref="/bereich/spiele"
-        back={{ href: "/bereich/spiele", label: "Spiele" }}
-      >
-        <section className="hero">
-          <p className="eyebrow">{GAMES[game].title}</p>
-          <h1 className="hero__title">Wie heißt du?</h1>
-        </section>
-        <form method="get" className="joinform">
-          <input
-            name="name"
-            maxLength={20}
-            defaultValue="Gast"
-            aria-label="Name für die Runde"
-            required
-          />
-          <PrimaerKnopf type="submit">Mitspielen</PrimaerKnopf>
-        </form>
-      </DetailPage>
-    );
-  }
-
   if (!existing) {
+    // Kein Namensformular: bekannte Personen spielen unter ihrem Namen, Gäste still als Gast.
     const name = guest ? paramsName || "Gast" : viewer.name;
     // Die gespeicherte Figur zieht mit aufs Spielbrett.
     const person = viewer.kind === "family" ? await loadPerson(viewer.personId) : null;

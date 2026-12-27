@@ -127,6 +127,38 @@ export function openActivityRoom(host: NewActivityPlayer): ActivityRoom {
   return store(createActivityRoom(host, code, Date.now()));
 }
 
+/**
+ * Der Fernseher eröffnet die Runde selbst: leere Lobby ohne Handy, der Code
+ * steht sofort am TV. Die ersten Handys füllen die Teams und starten die
+ * Partie nach kurzem Countdown von selbst.
+ */
+export function openTvActivityRoom(tvId: string): ActivityRoom {
+  let code = newActivityCode();
+  let guard = 0;
+  while (rooms.has(code) && guard < 100) {
+    code = newActivityCode();
+    guard += 1;
+  }
+  const now = Date.now();
+  // Eine neue Runde beendet die alte: deren Code verfällt, der neue gilt.
+  for (const [key, previous] of [...rooms.entries()]) {
+    if (previous.phase === "ergebnis") continue;
+    clearTimer(key);
+    const ended: ActivityRoom = {
+      ...previous,
+      phase: "ergebnis",
+      finished: true,
+      nextAt: null,
+      turnEndsAt: null,
+      updatedAt: now,
+    };
+    rooms.set(key, ended);
+    publish(key);
+  }
+  const room = createActivityRoom({ id: `tv:${tvId}`, name: "TV", guest: false }, code, now);
+  return store({ ...room, players: [], hostId: `tv:${tvId}`, updatedAt: now });
+}
+
 /** So lange bleibt ein beendetes Ergebnis noch als Siegesbild am TV stehen. */
 export const ACTIVITY_RESULT_VISIBLE_MS = 10 * 60_000;
 

@@ -5,7 +5,7 @@ import TvPagePresence from "@/components/tv/TvPagePresence";
 import { canSeeTv } from "@/lib/access";
 import { getTvPageViewer } from "@/lib/auth";
 import { publicActivity } from "@/lib/activity/engine";
-import { getActivityRoom, latestActivityRoom } from "@/lib/activity/runtime";
+import { getActivityRoom, latestActivityRoom, openTvActivityRoom } from "@/lib/activity/runtime";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Activity · TV · HausBoard" };
@@ -27,13 +27,21 @@ export default async function TvActivityPage({
 
   const params = await searchParams;
   const requested = (params.code ?? "").replace(/\D/g, "").slice(0, 4);
-  const room = (requested ? getActivityRoom(requested) : null) ?? latestActivityRoom();
+  // Der Fernseher öffnet die Runde selbst: Der Code steht sofort groß mit QR.
+  const room =
+    (requested ? getActivityRoom(requested) : null) ??
+    latestActivityRoom() ??
+    openTvActivityRoom(viewer.personId);
   const hint =
-    room && room.phase === "spiel"
+    room.phase === "spiel"
       ? "Runde läuft"
-      : room && room.phase === "lobby"
-        ? "Lobby offen"
-        : "Startet am Handy";
+      : room.phase === "lobby"
+        ? room.nextAt !== null
+          ? "Gleich geht's los"
+          : "Code steht bereit"
+        : room.phase === "zug_ende"
+          ? "Zwischenstand"
+          : "Endstand";
 
   return (
     <>

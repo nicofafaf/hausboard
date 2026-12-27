@@ -44,7 +44,7 @@ export default async function GameInfoPage({
       <div className="gamecard__actions">
         {guest ? (
           <p className="panel__hint">
-            Gäste können mitspielen, aber keine Runde eröffnen. Frag nach dem Raumcode am TV.
+            Gäste können mitspielen, aber keine Runde eröffnen.
           </p>
         ) : game === "familieparty" ? (
           <PrimaerKnopf href="/familieparty">
@@ -64,8 +64,8 @@ export default async function GameInfoPage({
         <h2 className="panel__title"><Icon name="list" size={20} /> Ablauf</h2>
         <ol className="gameflow">
           <li>Eine Person eröffnet die Runde am Handy.</li>
-          <li>Der Raumcode steht am TV, alle anderen öffnen ihn am Handy.</li>
-          <li>Lobby – dann startet die Gastgeber-Person die Runde.</li>
+          <li>Alle anderen geben den Code am Handy ein und spielen mit.</li>
+          <li>Die Runde startet von selbst, sobald genug Personen dabei sind.</li>
           <li>Auswertung am TV, „Nochmal“ am Handy.</li>
         </ol>
         <ul className="gamecard__rules">

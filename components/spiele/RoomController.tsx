@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import {
   familiepartyLobbyPracticeAction,
   familiepartyLobbyRaceAction,
@@ -9,7 +10,6 @@ import {
   quizAnswerAction,
   reactionPressAction,
   restartGameRoomAction,
-  startGameRoomAction,
   werAnswerAction,
   werAskAction,
   werGuessAction,
@@ -21,7 +21,6 @@ import { GAMES } from "@/lib/games/types";
 import { useRoom } from "./useRoom";
 import FamiliePartyPad from "../familieparty/FamiliePartyPad";
 import WoLiegtWasPad from "../welt/WoLiegtWasPad";
-import JoinQr from "@/components/ui/JoinQr";
 
 interface RoomControllerProps {
   code: string;
@@ -47,8 +46,17 @@ export default function RoomController({
   joinPath,
 }: RoomControllerProps) {
   const room = useRoom(code, "play", initial);
+  const [now, setNow] = useState(() => room.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 500);
+    return () => window.clearInterval(timer);
+  }, []);
   const me = room.players.find((player) => player.id === meId) ?? null;
   const isHost = room.hostId === meId;
+  const lobbySeconds =
+    room.phase === "lobby" && room.players.length >= 2 && room.nextAt !== null
+      ? Math.max(0, Math.ceil((room.nextAt - now) / 1000))
+      : null;
 
   if (!me) {
     return (
@@ -86,18 +94,10 @@ export default function RoomController({
                       : `Runde ${room.round}`}
           </h1>
         </div>
-        <p className="gamepad__room">
-          Raum <strong>{room.code}</strong>
-        </p>
       </header>
 
       {room.phase === "lobby" ? (
         <div className="gamepad__lobby">
-          {isGuest ? (
-            <div className="gamepad__qr">
-              <JoinQr code={room.code} size={132} />
-            </div>
-          ) : null}
           <ul className="gamepad__players">
             {room.players.map((player) => (
               <li key={player.id}>
@@ -115,31 +115,14 @@ export default function RoomController({
               {room.familieparty.lastRoundDouble ? " · letzte Runde doppelt" : ""}
             </p>
           ) : null}
-          {isHost ? (
-            <form action={startGameRoomAction} className="gamepad__startform">
-              <input type="hidden" name="code" value={code} />
-              <PrimaerKnopf
-                type="submit"
-
-                disabled={
-                  (room.game === "familieparty" || room.game === "woliegtwas") &&
-                  room.players.length < 2
-                }
-              >
-                Runde starten
-              </PrimaerKnopf>
-              {room.game === "familieparty" && room.players.length < 2 ? (
-                <p className="gamepad__hint">FamilieParty braucht mindestens zwei Personen.</p>
-              ) : null}
-              {room.game === "woliegtwas" ? (
-                <p className="gamepad__hint">
-                  Zwei Orte, je 25 Sekunden. Am TV läuft die Karte, hier setzt du deine Fahne.
-                  {room.players.length < 2 ? " Mindestens zwei Personen." : ""}
-                </p>
-              ) : null}
-            </form>
+          {lobbySeconds !== null ? (
+            <p className="gamepad__hint" role="status" data-game-countdown>
+              Gleich geht es los · in {lobbySeconds} s
+            </p>
           ) : (
-            <p className="gamepad__hint">Warte auf {room.players[0]?.name ?? "die Gastgeber-Person"} …</p>
+            <p className="gamepad__hint" role="status">
+              Warte auf die nächste Person.
+            </p>
           )}
           {isHost &&
           room.game === "familieparty" &&

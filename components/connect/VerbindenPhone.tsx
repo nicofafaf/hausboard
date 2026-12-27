@@ -165,7 +165,10 @@ export default function VerbindenPhone({
               aria-label={`Code am TV, ${code.length} von ${CONNECT_CODE_LENGTH} Ziffern`}
               onChange={(event) => {
                 setError(null);
-                setCode(normalizeConnectCode(event.target.value));
+                const next = normalizeConnectCode(event.target.value);
+                setCode(next);
+                // Vier Ziffern: sofort verbinden, ohne zusätzlichen Tipp.
+                if (next.length === CONNECT_CODE_LENGTH) void submit(next);
               }}
             />
           </label>

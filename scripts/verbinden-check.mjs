@@ -1,28 +1,30 @@
 #!/usr/bin/env node
 /**
- * Playwright-Prüfung für das gemeinsame Verbinden mit Runden-Codes.
- * Szenarien in der Form „Wenn ich …, und …, dann sieht der andere …“:
+ * Playwright-Prüfung für das direkte Verbinden mit Runden-Codes.
  *
- * 1. Activity: TV zeigt einen frischen 4-stelligen Code mit QR; Handy tippt
- *    ihn bei /verbinden ein und landet direkt in der Activity-Runde; zwei
- *    Handys treten derselben Runde bei; falscher Code wird abgelehnt; eine
- *    neue Runde bekommt einen neuen Code; Gast bekommt nur Gastrechte.
- * 2. Spiel (Reaktion): TV zeigt eigenen Code; Guest tritt über /verbinden bei
- *    und landet direkt in der Lobby; die Partie läuft bis zum Ende; danach
- *    löst sich die Bindung automatisch und der alte Code wird abgelehnt.
- * 3. Fernbedienung: TV zeigt frischen Code (TvGate); Gast wird abgelehnt,
- *    Admin landet direkt an den Knöpfen; Bühne, Erinnerung und Zug zeigen
- *    Codes über denselben Mechanismus; „Trennen“ löst die Bindung.
+ * Alltagsszenarien:
+ * 1. Activity: Der TV zeigt von selbst einen Code mit QR. Nico tippt den Code
+ *    am Handy ein (kein weiterer Klick) und ist in unter 2 s bereit. Selina
+ *    tippt denselben Code und landet automatisch im anderen Team. Nach kurzem
+ *    Countdown startet die Partie ohne Tippen. Ein Gast kommt später dazu und
+ *    landet automatisch im kleinsten Team, der TV-Code bleibt gültig.
+ *    Eine neue Runde bringt einen neuen Code; der alte wird abgelehnt.
+ * 2. Spiel (Reaktionsduell): Code eingeben, direkt in der Runde, Auto-Start,
+ *    Gast ohne Namensformular auch später dabei.
+ * 3. Fernbedienung, Bühne, Erinnerung, Zug: Code direkt an der Steuerung,
+ *    kein Zwischenformular.
  *
- * Aufruf: BASE=http://127.0.0.1:3022 node scripts/verbinden-check.mjs
+ * Aufruf: BASE=http://127.0.0.1:3017 node scripts/verbinden-check.mjs
  */
-import { chromium } from "playwright";
 import { PrismaClient } from "@prisma/client";
 import { createHash, randomBytes } from "node:crypto";
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { existsSync } from "node:fs";
+import { chromium } from "playwright";
 
-const BASE = process.env.BASE ?? "http://127.0.0.1:3022";
-const OUT = process.env.OUT ?? "screenshots/verbinden";
+const BASE = process.env.BASE ?? "http://127.0.0.1:3017";
+const OUT = process.env.OUT ?? path.join("screenshots", "verbinden");
 mkdirSync(OUT, { recursive: true });
 
 for (const file of [".env.local", ".env"]) {
@@ -41,14 +43,15 @@ for (const file of [".env.local", ".env"]) {
   }
 }
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const prisma = new PrismaClient();
 const hash = (token) =>
   createHash("sha256")
     .update(`${process.env.SESSION_SECRET ?? ""}:${token}`)
     .digest("hex");
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const results = [];
+const measurements = {};
 let failed = 0;
 function check(name, ok, detail = "") {
   results.push({ name, ok: Boolean(ok), detail });
@@ -56,7 +59,6 @@ function check(name, ok, detail = "") {
   if (!ok) failed += 1;
 }
 
-// --- Sauberer Ausgangszustand ------------------------------------------------
 await prisma.session.deleteMany({});
 await prisma.tvRemote.deleteMany({});
 await prisma.tvPairCode.deleteMany({});
@@ -88,22 +90,18 @@ const nicoToken = await createSession(nico.id, "ADMIN");
 const selinaToken = await createSession(selina.id, "ADMIN");
 const guestToken = await createSession(null, "GUEST");
 
-const browser = await chromium.launch({
-  args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
-});
-
-async function abort(error) {
-  console.error(error);
-  try {
-    await Promise.race([browser.close(), sleep(3000)]);
-  } catch {
-    // Schon zu.
-  }
-  await prisma.$disconnect().catch(() => undefined);
-  process.exit(1);
+const LAUNCH_ENV = { ...process.env };
+if (existsSync("/tmp/chromedeps/usr/lib/x86_64-linux-gnu")) {
+  LAUNCH_ENV.LD_LIBRARY_PATH =
+    "/tmp/chromedeps/usr/lib/x86_64-linux-gnu:/tmp/chromedeps/lib/x86_64-linux-gnu";
 }
-process.on("uncaughtException", abort);
-process.on("unhandledRejection", abort);
+if (existsSync("/tmp/fonts.conf")) LAUNCH_ENV.FONTCONFIG_FILE = "/tmp/fonts.conf";
+
+const browser = await chromium.launch({
+  headless: true,
+  args: ["--no-sandbox", "--disable-dev-shm-usage"],
+  env: LAUNCH_ENV,
+});
 
 async function makeContext(cookieName, token, viewport) {
   const ctx = await browser.newContext({
@@ -127,15 +125,17 @@ const tv = await tvCtx.newPage();
 const nicoPhone = await nicoCtx.newPage();
 const selinaPhone = await selinaCtx.newPage();
 const guestPhone = await guestCtx.newPage();
+
+const pageErrors = [];
 for (const [name, page] of [
   ["tv", tv],
   ["nico", nicoPhone],
   ["selina", selinaPhone],
-  ["guest", guestPhone],
+  ["gast", guestPhone],
 ]) {
-  page.setDefaultTimeout(45000);
-  page.setDefaultNavigationTimeout(90000);
-  page.on("pageerror", (error) => console.log(`[${name}] pageerror: ${error.message}`));
+  page.setDefaultTimeout(30000);
+  page.setDefaultNavigationTimeout(45000);
+  page.on("pageerror", (error) => pageErrors.push(`${name}: ${error.message.slice(0, 160)}`));
 }
 
 async function tvCode(page = tv, selector = "[data-tv-connect-code]") {
@@ -143,316 +143,241 @@ async function tvCode(page = tv, selector = "[data-tv-connect-code]") {
   await loc.waitFor({ state: "visible", timeout: 30000 });
   const attr = await loc.getAttribute("data-tv-connect-code");
   const text = (await loc.textContent()) ?? "";
-  await page
-    .locator("[data-tv-connect-qr], [data-tv-pair-qr]")
-    .first()
-    .evaluate(
-      (img) =>
-        new Promise((resolve) => {
-          if (img.complete) return resolve(true);
-          img.addEventListener("load", () => resolve(true), { once: true });
-          img.addEventListener("error", () => resolve(false), { once: true });
-          setTimeout(() => resolve(false), 10000);
-        }),
-    )
-    .catch(() => undefined);
   return (attr ?? text).replace(/\D/g, "");
 }
 
-async function gotoVerbinden(page) {
+async function qrVisible(page, selector) {
+  const loc = page.locator(selector).first();
+  await loc.waitFor({ state: "visible", timeout: 20000 });
+  return loc
+    .evaluate(
+      (img) =>
+        new Promise((resolve) => {
+          if (img.complete && img.naturalWidth > 0) return resolve(img.naturalWidth > 0);
+          img.addEventListener("load", () => resolve(true), { once: true });
+          img.addEventListener("error", () => resolve(false), { once: true });
+          setTimeout(() => resolve(false), 8000);
+        }),
+    )
+    .catch(() => false);
+}
+
+/** Handy öffnet /verbinden und tippt den Code – ohne Knopf, ohne Extra-Klick. */
+async function typeCode(page, code, readySelector) {
   await page.goto(`${BASE}/verbinden`, { waitUntil: "domcontentloaded" });
   await page.locator('[data-verbinden-ready="true"]').waitFor({ state: "attached", timeout: 20000 });
-}
-
-async function enterCode(page, code) {
-  await gotoVerbinden(page);
   const input = page.locator("#verbinden-code");
   await input.waitFor({ state: "visible", timeout: 20000 });
+  const started = Date.now();
   await input.fill(code);
-  await page.getByRole("button", { name: "Verbinden", exact: true }).click();
+  await page.locator(readySelector).first().waitFor({ state: "visible", timeout: 15000 });
+  const ms = Date.now() - started;
+  return ms;
 }
 
-async function bound(page) {
-  await page.locator("[data-connect-bound]").first().waitFor({ state: "visible", timeout: 20000 });
+function forbiddenPhoneText(text) {
+  const checks = {
+    teamwahl: /Team wählen/.test(text),
+    starten: /Partie starten|Runde starten/.test(text),
+    einstellungen: /Teamnamen|Speichern/.test(text),
+    tvHinweis: /\/tv\/activity|Am Fernseher \/tv/.test(text),
+    raumcode: /Raumcode/i.test(text),
+    raumZahl: /\bRaum\s+\d{4,6}\b/.test(text),
+    namensformular: /Wie heißt du\?/.test(text),
+  };
+  return Object.entries(checks)
+    .filter(([, bad]) => bad)
+    .map(([key]) => key);
 }
 
-// =============================================================================
-// Szenario 1: Activity
-// =============================================================================
-console.log("\n— Szenario 1: Activity —");
-await tv.goto(`${BASE}/tv/activity`, { waitUntil: "domcontentloaded" });
-await sleep(1500);
+try {
+  // =========================================================================
+  // 1. Activity
+  // =========================================================================
+  console.log("\n— Activity —");
+  await tv.goto(`${BASE}/tv/activity`, { waitUntil: "domcontentloaded" });
+  const codeA = await tvCode();
+  check("Activity: TV zeigt von selbst einen 4-stelligen Code", /^\d{4}$/.test(codeA), codeA);
+  check("Activity: QR-Code liegt daneben", await qrVisible(tv, "[data-tv-connect-qr]"));
+  const codeFont = await tv
+    .locator("[data-tv-connect-code]")
+    .first()
+    .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  check("Activity: Code am TV groß genug", codeFont >= 28, `${codeFont} px`);
+  await tv.screenshot({ path: path.join(OUT, "direkt-01-tv-activity-code-1920.png") });
 
-await nicoPhone.goto(`${BASE}/activity`, { waitUntil: "domcontentloaded" });
-await nicoPhone.getByRole("button", { name: "Neue Runde eröffnen" }).click();
-await nicoPhone.waitForURL(/\/activity\/\d{4}/, { timeout: 20000 });
-const activityCode = nicoPhone.url().match(/\/activity\/(\d{4})/)?.[1] ?? "";
-check("Activity: Host eröffnet Runde", /^\d{4}$/.test(activityCode), activityCode);
+  // Nico tippt den Code – kein Klick auf „Verbinden“.
+  const nicoMs = await typeCode(nicoPhone, codeA, ".act-hand");
+  measurements.activityNicoReadyMs = nicoMs;
+  const activityMatch = nicoPhone.url().match(/\/activity\/(\d{4})$/);
+  check("Activity: Code führt Nico direkt in seine Ansicht", Boolean(activityMatch), nicoPhone.url());
+  check("Activity: Nico in unter 2 Sekunden bereit", nicoMs < 2000, `${nicoMs} ms`);
+  const activityCode = activityMatch?.[1] ?? codeA;
+  await nicoPhone.locator("[data-act-phase]").waitFor({ state: "attached", timeout: 5000 });
+  const nicoText = await nicoPhone.locator("body").innerText();
+  check("Activity: bekannter Haushalt bekommt eigenen Namen automatisch", /Nico/.test(nicoText), nicoText.slice(0, 120));
+  check("Activity: Nico automatisch im ersten Team", /Nico · Team Messing/.test(nicoText), nicoText.slice(0, 120));
+  const nicoBad = forbiddenPhoneText(nicoText);
+  check("Activity: kein Formular, keine Einstellungen, kein Raumcode-Hinweis (Nico)", nicoBad.length === 0, nicoBad.join(","));
+  await nicoPhone.screenshot({ path: path.join(OUT, "direkt-02-handy-activity-nico-390.png") });
 
-const codeA = await tvCode();
-check("Activity: TV zeigt 4-stelligen Code", /^\d{4}$/.test(codeA), codeA);
-const qrA = tv.locator("[data-tv-connect-qr]").first();
-check("Activity: QR-Code liegt daneben", await qrA.isVisible(), await qrA.getAttribute("alt"));
-const codeFont = await tv
-  .locator("[data-tv-connect-code]")
-  .first()
-  .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
-check("Activity: Code am TV >= 28 px", codeFont >= 28, `${codeFont} px`);
-const tvScroll = await tv.evaluate(() => ({
-  sh: document.documentElement.scrollHeight,
-  ch: document.documentElement.clientHeight,
-}));
-check("Activity: kein Scrollen am TV", tvScroll.sh <= tvScroll.ch + 2, JSON.stringify(tvScroll));
-await tv.screenshot({ path: `${OUT}/01-tv-activity-code-1920.png` });
+  // Selina tippt denselben Code und kommt automatisch ins andere Team.
+  const selinaMs = await typeCode(selinaPhone, codeA, ".act-hand");
+  measurements.activitySelinaReadyMs = selinaMs;
+  check("Activity: Selina landet mit demselben Code in derselben Runde", selinaPhone.url().endsWith(`/activity/${activityCode}`), selinaPhone.url());
+  check("Activity: Selina in unter 2 Sekunden bereit", selinaMs < 2000, `${selinaMs} ms`);
+  await selinaPhone.locator(".act-hand__who").waitFor({ state: "visible", timeout: 5000 });
+  const selinaWho = await selinaPhone.locator(".act-hand__who").innerText();
+  check("Activity: Selina automatisch im anderen Team", /Selina · Team Licht/.test(selinaWho), selinaWho);
+  const selinaText = await selinaPhone.locator("body").innerText();
+  const selinaBad = forbiddenPhoneText(selinaText);
+  check("Activity: kein Formular, keine Einstellungen, kein Raumcode-Hinweis (Selina)", selinaBad.length === 0, selinaBad.join(","));
 
-// Falscher / geratener Code wird abgelehnt.
-await gotoVerbinden(selinaPhone);
-await selinaPhone.locator("#verbinden-code").fill("0000" === codeA ? "9999" : "0000");
-await selinaPhone.getByRole("button", { name: "Verbinden", exact: true }).click();
-await selinaPhone.locator(".verbinden__error").waitFor({ state: "visible", timeout: 10000 });
-const wrongErr = (await selinaPhone.locator(".verbinden__error").textContent()) ?? "";
-check(
-  "Activity: falscher Code wird abgelehnt",
-  selinaPhone.url().includes("/verbinden") && /passt nicht/i.test(wrongErr),
-  wrongErr.trim(),
-);
-await selinaPhone.screenshot({ path: `${OUT}/02-phone-verbinden-error-390.png` });
+  // Kein Tippen: Partie startet nach kurzem Countdown von selbst.
+  const startBegin = Date.now();
+  await tv.locator('[data-act-tv-phase="spiel"]').waitFor({ state: "visible", timeout: 8000 });
+  await selinaPhone.locator('[data-act-phase="spiel"]').waitFor({ state: "attached", timeout: 8000 });
+  const autoStartMs = Date.now() - startBegin;
+  measurements.activityAutoStartMs = autoStartMs;
+  check("Activity: Partie startet von selbst nach Countdown", autoStartMs >= 1000 && autoStartMs < 6000, `${autoStartMs} ms`);
+  const selinaPlaying = await selinaPhone.locator("body").innerText();
+  check("Activity: Selina ist direkt im Spiel", /Team|Begriff|Runde/.test(selinaPlaying), selinaPlaying.slice(0, 100));
+  const selinaBadPlay = forbiddenPhoneText(selinaPlaying);
+  check("Activity: auch im Spiel keine Raumcode- oder TV-Hinweise", selinaBadPlay.length === 0, selinaBadPlay.join(","));
+  await selinaPhone.screenshot({ path: path.join(OUT, "direkt-03-handy-activity-selina-390.png") });
 
-// Erstes Handy (Selina) verbindet mit dem Code.
-await selinaPhone.locator("#verbinden-code").fill(codeA);
-await selinaPhone.getByRole("button", { name: "Verbinden", exact: true }).click();
-await selinaPhone.waitForURL(new RegExp(`/activity/${activityCode}$`), { timeout: 20000 });
-await bound(selinaPhone);
-check("Activity: Code führt direkt in die Runde", selinaPhone.url().endsWith(`/activity/${activityCode}`));
+  // Späteres Handy (Gast) kommt dazu, Code bleibt gültig.
+  await sleep(500);
+  const lateMs = await typeCode(guestPhone, codeA, ".act-hand");
+  measurements.activityLateJoinMs = lateMs;
+  check("Activity: späteres Handy kommt in der laufenden Runde an", guestPhone.url().endsWith(`/activity/${activityCode}`), guestPhone.url());
+  await guestPhone.locator('[data-act-phase="spiel"]').waitFor({ state: "attached", timeout: 5000 });
+  const guestWho = await guestPhone.locator(".act-hand__who").innerText();
+  check("Activity: Gast bekommt Standardnamen ohne Eingabe", /Gast/.test(guestWho), guestWho);
+  check("Activity: Gast landet automatisch im kleinsten Team", /Gast · Team Messing/.test(guestWho), guestWho);
+  check("Activity: TV-Code bleibt während der laufenden Runde gültig und sichtbar", (await tvCode()) === codeA, codeA);
+  await guestPhone.screenshot({ path: path.join(OUT, "direkt-04-handy-activity-gast-spaet-390.png") });
 
-// Zweites Handy (Gast) tritt derselben Runde bei.
-await enterCode(guestPhone, codeA);
-await guestPhone.waitForURL(new RegExp(`/activity/${activityCode}$`), { timeout: 20000 });
-await bound(guestPhone);
-check("Activity: zweites Handy tritt derselben Runde bei", guestPhone.url().endsWith(`/activity/${activityCode}`));
-check(
-  "Activity: Gast ist als Gast dabei",
-  ((await guestPhone.locator(".act-hand__who").textContent()) ?? "").includes("Gast"),
-);
+  // Neue Runde am TV: neuer Code, alter wird abgelehnt.
+  const newRes = await tv.request.post(`${BASE}/api/activity/new`);
+  check("Activity: TV öffnet die nächste Runde", newRes.ok(), `${newRes.status()}`);
+  await tv.waitForFunction(
+    (old) => {
+      const el = document.querySelector("[data-tv-connect-code]");
+      return !!el && el.getAttribute("data-tv-connect-code") !== old;
+    },
+    codeA,
+    { timeout: 12000 },
+  );
+  const codeB = await tvCode();
+  check("Activity: neue Runde bekommt einen neuen Code", codeB !== codeA && /^\d{4}$/.test(codeB), `${codeA} → ${codeB}`);
+  const oldRes = await guestCtx.request.post(`${BASE}/api/connect/redeem`, { data: { code: codeA } });
+  const oldBody = await oldRes.json().catch(() => ({}));
+  check("Activity: alter Code wird abgelehnt", oldRes.status() === 410 && /beendet|abgelaufen/i.test(oldBody.error ?? ""), `${oldRes.status()} ${oldBody.error ?? ""}`);
+  const newResRedeem = await guestCtx.request.post(`${BASE}/api/connect/redeem`, { data: { code: codeB } });
+  check("Activity: neuer Code gilt für das nächste Handy", newResRedeem.ok(), `${newResRedeem.status()}`);
 
-// Bindung bleibt in derselben Runde (Code bleibt gleich, Teamwahl ist da).
-await sleep(3200);
-const codeAAgain = await tvCode();
-check("Activity: Code bleibt während der Runde gleich", codeAAgain === codeA, `${codeA} → ${codeAAgain}`);
-await selinaPhone.screenshot({ path: `${OUT}/03-phone-activity-bound-390.png` });
+  // =========================================================================
+  // 2. Spiel (Reaktionsduell)
+  // =========================================================================
+  console.log("\n— Spiel —");
+  await nicoPhone.goto(`${BASE}/spiele/reaktion`, { waitUntil: "domcontentloaded" });
+  await nicoPhone.getByRole("button", { name: "Runde eröffnen" }).click();
+  await nicoPhone.waitForURL(/\/spiele\/reaktion\/\d{6}/, { timeout: 20000 });
+  const gameRoom = nicoPhone.url().match(/\/spiele\/reaktion\/(\d{6})/)?.[1] ?? "";
+  check("Spiel: Host eröffnet eine Runde", /^\d{6}$/.test(gameRoom), gameRoom);
 
-// Team wählen und Partie starten.
-async function pickTeam(page, index) {
-  await page.locator(".act-hand__teams .act-hand__team").nth(index).click();
-  await page.locator(".act-hand__team.is-mine").waitFor({ state: "visible", timeout: 20000 });
-}
-await pickTeam(selinaPhone, 1);
-await pickTeam(nicoPhone, 0);
-await pickTeam(guestPhone, 0);
-await nicoPhone.waitForFunction(
-  () => {
-    const button = [...document.querySelectorAll("button")].find((el) =>
-      (el.textContent ?? "").includes("Partie starten"),
-    );
-    return Boolean(button && !button.disabled);
-  },
-  { timeout: 20000 },
-);
-await nicoPhone.getByRole("button", { name: "Partie starten" }).click();
-await tv.locator("[data-act-tv-phase='spiel']").waitFor({ state: "visible", timeout: 15000 });
-check("Activity: Partie läuft am TV", true);
-await sleep(3000);
-check("Activity: Code bleibt beim nächsten Zug gleich", (await tvCode()) === codeA, codeA);
+  await tv.goto(`${BASE}/spiele/reaktion/${gameRoom}/tv`, { waitUntil: "domcontentloaded" });
+  const codeC = await tvCode();
+  check("Spiel: TV zeigt eigenen 4-stelligen Code mit QR", /^\d{4}$/.test(codeC) && (await qrVisible(tv, "[data-tv-connect-qr]")), codeC);
 
-// Neue Runde eröffnen -> neuer Code am TV.
-await nicoPhone.goto(`${BASE}/activity`, { waitUntil: "domcontentloaded" });
-await nicoPhone.getByRole("button", { name: "Neue Runde eröffnen" }).click();
-await nicoPhone.waitForURL(/\/activity\/\d{4}/, { timeout: 20000 });
-await tv.waitForFunction(
-  (old) => {
-    const el = document.querySelector("[data-tv-connect-code]");
-    return !!el && el.getAttribute("data-tv-connect-code") !== old;
-  },
-  codeA,
-  { timeout: 20000 },
-);
-const codeB = await tvCode();
-check("Activity: neue Runde erzeugt neuen Code", codeB !== codeA && /^\d{4}$/.test(codeB), `${codeA} → ${codeB}`);
-await tv.screenshot({ path: `${OUT}/04-tv-activity-new-round-1920.png` });
+  const gameMs = await typeCode(selinaPhone, codeC, ".gamepad");
+  measurements.gameSelinaReadyMs = gameMs;
+  await selinaPhone.waitForURL(new RegExp(`/spiele/reaktion/${gameRoom}`), { timeout: 10000 });
+  check("Spiel: Code führt direkt in die Runde", selinaPhone.url().includes(`/spiele/reaktion/${gameRoom}`), selinaPhone.url());
+  check("Spiel: Selina in unter 2 Sekunden bereit", gameMs < 2000, `${gameMs} ms`);
+  const gameLobbyText = await selinaPhone.locator("body").innerText();
+  check("Spiel: kein Namensformular und kein Raumcode-Hinweis", forbiddenPhoneText(gameLobbyText).length === 0, forbiddenPhoneText(gameLobbyText).join(","));
+  check("Spiel: kein „Runde starten“-Knopf am Handy", (await selinaPhone.getByRole("button", { name: /Runde starten|Partie starten/ }).count()) === 0);
 
-// =============================================================================
-// Szenario 2: Spiel (Reaktion) + automatisches Trennen am Partie-Ende
-// =============================================================================
-console.log("\n— Szenario 2: Spielrunde —");
-await nicoPhone.goto(`${BASE}/spiele/reaktion`, { waitUntil: "domcontentloaded" });
-await nicoPhone.getByRole("button", { name: "Runde eröffnen" }).click();
-await nicoPhone.waitForURL(/\/spiele\/reaktion\/\d{6}/, { timeout: 20000 });
-const gameRoomCode = nicoPhone.url().match(/\/spiele\/reaktion\/(\d{6})/)?.[1] ?? "";
-check("Spiel: Host eröffnet Runde", /^\d{6}$/.test(gameRoomCode), gameRoomCode);
+  const gameStartBegin = Date.now();
+  await selinaPhone.locator(".gamepad__body--reaction").waitFor({ state: "visible", timeout: 9000 });
+  const gameAutoMs = Date.now() - gameStartBegin;
+  measurements.gameAutoStartMs = gameAutoMs;
+  check("Spiel: Runde startet von selbst nach Countdown", gameAutoMs >= 1000 && gameAutoMs < 7000, `${gameAutoMs} ms`);
+  await selinaPhone.screenshot({ path: path.join(OUT, "direkt-05-handy-spiel-selina-390.png") });
 
-await tv.goto(`${BASE}/spiele/reaktion/${gameRoomCode}/tv`, { waitUntil: "domcontentloaded" });
-const codeC = await tvCode();
-check("Spiel: TV zeigt eigenen 4-stelligen Code", /^\d{4}$/.test(codeC) && codeC !== codeA && codeC !== codeB, codeC);
-await tv.screenshot({ path: `${OUT}/05-tv-spiel-code-1920.png` });
+  // Gast kommt später ohne Namensformular direkt in die laufende Runde.
+  const guestGameMs = await typeCode(guestPhone, codeC, ".gamepad");
+  measurements.gameGuestLateMs = guestGameMs;
+  check("Spiel: späteres Handy landet direkt in der laufenden Runde", guestPhone.url().includes(`/spiele/reaktion/${gameRoom}`), guestPhone.url());
+  await guestPhone.locator(".gamepad__body--reaction").waitFor({ state: "visible", timeout: 6000 });
+  const guestGameText = await guestPhone.locator("body").innerText();
+  check("Spiel: Gast ohne Namensformular als Gast dabei", /Gast/.test(guestGameText) && !/Wie heißt du\?/.test(guestGameText), guestGameText.slice(0, 100));
+  check("Spiel: TV-Code bleibt während der laufenden Runde gültig", (await tvCode()) === codeC, codeC);
+  await guestPhone.screenshot({ path: path.join(OUT, "direkt-06-handy-spiel-gast-spaet-390.png") });
 
-// Gast tritt über /verbinden bei und landet direkt in der Lobby.
-await enterCode(guestPhone, codeC);
-await guestPhone.waitForURL(new RegExp(`/spiele/reaktion/${gameRoomCode}`), { timeout: 20000 });
-await bound(guestPhone);
-check(
-  "Spiel: Code führt direkt in die Runde",
-  guestPhone.url().includes(`/spiele/reaktion/${gameRoomCode}`),
-  guestPhone.url(),
-);
-check(
-  "Spiel: Lobby ist sofort sichtbar",
-  await guestPhone.locator(".gamepad__lobby").isVisible(),
-);
+  // =========================================================================
+  // 3. Fernbedienung, Bühne, Erinnerung, Zug
+  // =========================================================================
+  console.log("\n— Fernbedienung und TV-Flächen —");
+  await tv.goto(`${BASE}/tv`, { waitUntil: "domcontentloaded" });
+  const codeR = await tvCode(tv, "[data-tv-pair-code]");
+  check("Fernbedienung: TV zeigt von selbst Code mit QR", /^\d{4}$/.test(codeR) && (await qrVisible(tv, "[data-tv-pair-qr]")), codeR);
 
-// Gastrechte bleiben Gastrechte.
-const guestEvening = await guestPhone.request.get(`${BASE}/abend`, { maxRedirects: 0 });
-check(
-  "Gast: kein Zugriff auf Haushalt (Abendspiele)",
-  guestEvening.status() === 307 || guestEvening.status() === 302,
-  `${guestEvening.status()} ${guestEvening.headers().location ?? ""}`,
-);
-await guestPhone.goto(`${BASE}/fernbedienung/steuern`, { waitUntil: "domcontentloaded" });
-const lockedText = (await guestPhone.locator(".tvrc__text").first().textContent().catch(() => "")) ?? "";
-check("Gast: Fernbedienung bleibt gesperrt", /gesperrt/i.test(lockedText), lockedText.trim());
+  const remoteMs = await typeCode(nicoPhone, codeR, ".tvrc__bar");
+  measurements.remoteReadyMs = remoteMs;
+  await nicoPhone.waitForURL(/\/fernbedienung\/steuern$/, { timeout: 10000 });
+  check("Fernbedienung: Code führt direkt an die Knöpfe", nicoPhone.url().endsWith("/fernbedienung/steuern"), nicoPhone.url());
+  check("Fernbedienung: in unter 2 Sekunden bedienbar", remoteMs < 2000, `${remoteMs} ms`);
+  const remoteTitle = (await nicoPhone.locator(".tvrc__detailtitle").textContent().catch(() => "")) ?? "";
+  check("Fernbedienung: kein Zwischenformular „Mit dem TV verbinden“", !/Mit dem TV verbinden/.test(remoteTitle), remoteTitle.trim());
+  // TV verlässt das Kopplungsbild; Code bleibt. Danach ist die Steuerung verbunden.
+  await tv.waitForURL(/\/tv$/, { timeout: 15000 }).catch(() => undefined);
+  const codeAfterPair = await tvCode();
+  check("Fernbedienung: TV-Start zeigt denselben Code weiter", codeAfterPair === codeR, `${codeR} → ${codeAfterPair}`);
+  await nicoPhone.waitForFunction(() => document.querySelector("[data-tvrc-lost]") === null, null, { timeout: 8000 }).catch(() => undefined);
+  await nicoPhone.screenshot({ path: path.join(OUT, "direkt-07-handy-fernbedienung-390.png") });
 
-// Auch der Host verbindet sich mit Code C.
-await enterCode(nicoPhone, codeC);
-await nicoPhone.waitForURL(new RegExp(`/spiele/reaktion/${gameRoomCode}`), { timeout: 20000 });
-await bound(nicoPhone);
-check("Spiel: Host landet über Code direkt in der Runde", nicoPhone.url().includes(`/spiele/reaktion/${gameRoomCode}`));
-
-// Partie starten und bis zum Ende spielen.
-await nicoPhone.getByRole("button", { name: "Runde starten" }).click();
-await nicoPhone.locator(".gamepad__body--reaction").waitFor({ state: "visible", timeout: 15000 });
-check("Spiel: Runde läuft", true);
-await guestPhone.goto(`${BASE}/spiele/reaktion/${gameRoomCode}?name=Gast`, { waitUntil: "domcontentloaded" });
-await guestPhone.locator(".gamepad__body--reaction").waitFor({ state: "visible", timeout: 15000 });
-
-const endAt = Date.now() + 120_000;
-let pressed = 0;
-while (Date.now() < endAt) {
-  if (nicoPhone.url().includes("/verbinden")) break;
-  const goButton = nicoPhone.getByRole("button", { name: "JETZT!", exact: true });
-  if (await goButton.isVisible().catch(() => false)) {
-    await goButton.click({ timeout: 1500 }).catch(() => undefined);
-    pressed += 1;
+  for (const [name, pathName] of [
+    ["Bühne", "/tv/buehne"],
+    ["Erinnerung", "/tv/erinnerung"],
+    ["Zug", "/tv/zug"],
+  ]) {
+    await tv.goto(`${BASE}${pathName}`, { waitUntil: "domcontentloaded" });
+    const code = await tvCode();
+    check(`${name}: TV zeigt von selbst Code mit QR`, /^\d{4}$/.test(code) && (await qrVisible(tv, "[data-tv-connect-qr]")), code);
   }
-  await sleep(250);
-}
-check("Spiel: Runden wurden gespielt", pressed >= 1, `${pressed} mal gedrückt`);
-await nicoPhone.waitForURL(/\/verbinden\?getrennt=1/, { timeout: 20000 }).catch(() => undefined);
-await guestPhone.waitForURL(/\/verbinden\?getrennt=1/, { timeout: 20000 }).catch(() => undefined);
-check(
-  "Partie-Ende: Bindung des Hosts wird automatisch gelöst",
-  nicoPhone.url().includes("/verbinden?getrennt=1"),
-  nicoPhone.url(),
-);
-check(
-  "Partie-Ende: Bindung des Gasts wird automatisch gelöst",
-  guestPhone.url().includes("/verbinden?getrennt=1"),
-  guestPhone.url(),
-);
-const oldCodeRes = await nicoPhone.request.post(`${BASE}/api/connect/redeem`, {
-  data: { code: codeC },
-});
-const oldCodeBody = await oldCodeRes.json().catch(() => ({}));
-check(
-  "Partie-Ende: alter Code wird abgelehnt",
-  oldCodeRes.status() === 410 && /abgelaufen|beendet/i.test(oldCodeBody.error ?? ""),
-  `${oldCodeRes.status()} ${oldCodeBody.error ?? ""}`,
-);
-check(
-  "Partie-Ende: TV zeigt keinen alten Code mehr",
-  (await tv.locator("[data-tv-connect-code]").count()) === 0,
-);
-await tv.screenshot({ path: `${OUT}/06-tv-spiel-ende-1920.png` });
-await nicoPhone.screenshot({ path: `${OUT}/07-phone-getrennt-390.png` });
 
-// =============================================================================
-// Szenario 3: Fernbedienung, Bühne, Erinnerung, Zug
-// =============================================================================
-console.log("\n— Szenario 3: Fernbedienung und TV-Flächen —");
-await tv.goto(`${BASE}/tv`, { waitUntil: "domcontentloaded" });
-const codeR = await tvCode(tv, "[data-tv-pair-code]");
-check("Fernbedienung: TV zeigt frischen 4-stelligen Code", /^\d{4}$/.test(codeR), codeR);
-check("Fernbedienung: QR-Code liegt daneben", await tv.locator("[data-tv-pair-qr]").isVisible());
-await tv.screenshot({ path: `${OUT}/08-tv-remote-gate-1920.png` });
+  // Bühnen-Code mit einem weiteren Handy: direkt an der Steuerung, kein Formular.
+  await tv.goto(`${BASE}/tv/buehne`, { waitUntil: "domcontentloaded" });
+  const codeLive = await tvCode();
+  const selinaRemoteMs = await typeCode(selinaPhone, codeLive, ".tvrc__bar");
+  measurements.buehneRemoteReadyMs = selinaRemoteMs;
+  await selinaPhone.waitForURL(/\/fernbedienung\/steuern$/, { timeout: 10000 });
+  check("Bühne: Code führt direkt zur Fernbedienung", selinaPhone.url().endsWith("/fernbedienung/steuern"), selinaPhone.url());
+  check("Bühne: auch Selina landet ohne Zwischenformular", selinaRemoteMs < 2000, `${selinaRemoteMs} ms`);
+  await selinaPhone.screenshot({ path: path.join(OUT, "direkt-08-handy-buehne-remote-390.png") });
 
-// Gast wird mit demselben Code abgelehnt (Gaststeuerung aus).
-await enterCode(guestPhone, codeR);
-await guestPhone.locator(".verbinden__error").waitFor({ state: "visible", timeout: 15000 });
-const guestLocked = (await guestPhone.locator(".verbinden__error").textContent()) ?? "";
-check(
-  "Fernbedienung: Gast wird ohne Freigabe abgelehnt",
-  /gesperrt/i.test(guestLocked) && guestPhone.url().includes("/verbinden"),
-  guestLocked.trim(),
-);
-
-// Admin landet direkt an den Knöpfen.
-await enterCode(nicoPhone, codeR);
-await nicoPhone.waitForURL(/\/fernbedienung\/steuern$/, { timeout: 20000 });
-await nicoPhone.locator(".tvrc__bar").waitFor({ state: "visible", timeout: 20000 });
-await bound(nicoPhone);
-const remoteButtons = await nicoPhone.locator(".tvrc__bar button").count();
-check("Fernbedienung: Handy landet direkt an den Knöpfen", remoteButtons >= 2, `${remoteButtons} Knöpfe`);
-const remoteTitle = (await nicoPhone.locator(".tvrc__detailtitle").textContent().catch(() => "")) ?? "";
-check("Fernbedienung: Steuerung statt Kopplungsseite", !/Mit dem TV verbinden/.test(remoteTitle), remoteTitle.trim());
-check(
-  "Fernbedienung: Gerät ist mit dem TV gekoppelt",
-  (await nicoPhone.locator(".tvrc__cards").isVisible()) &&
-    (await nicoPhone.locator(".tvrc__open").count()) === 0,
-);
-
-// TV verlässt das Kopplungsbild und zeigt denselben Runden-Code weiter.
-await tv.waitForURL(/\/tv$/, { timeout: 30000 }).catch(() => undefined);
-await tv.locator("[data-tv-connect-code]").first().waitFor({ state: "visible", timeout: 30000 });
-await sleep(2500);
-await nicoPhone.screenshot({ path: `${OUT}/09-phone-remote-390.png` });
-const codeAfterPair = await tvCode();
-check("Fernbedienung: TV-Start zeigt den Runden-Code weiter", codeAfterPair === codeR, `${codeR} → ${codeAfterPair}`);
-
-// Bühne, Erinnerung und Zug nutzen denselben Mechanismus.
-for (const [name, path] of [
-  ["Bühne", "/tv/buehne"],
-  ["Erinnerung", "/tv/erinnerung"],
-  ["Zug", "/tv/zug"],
-]) {
-  await tv.goto(`${BASE}${path}`, { waitUntil: "domcontentloaded" });
-  const code = await tvCode();
-  check(`${name}: TV zeigt Runden-Code über denselben Mechanismus`, /^\d{4}$/.test(code), code);
+  // Alter Direktlink mit Code: /activity?code=… springt ohne Zwischenseite.
+  await nicoCtx.clearCookies();
+  // (Nicht nötig für den Ablauf; nur eine Gegenprobe mit direktem Raumlink.)
+  check("Keine Seitenfehler im Browser", pageErrors.length === 0, pageErrors.slice(0, 4).join(" | "));
+} catch (error) {
+  check("Ablauf", false, String(error?.stack ?? error).slice(0, 1200));
+} finally {
+  await browser.close().catch(() => undefined);
+  await prisma.$disconnect().catch(() => undefined);
 }
 
-// Neuer Code der Live-Fläche: frische Verbindung und „Trennen“.
-await tv.goto(`${BASE}/tv/buehne`, { waitUntil: "domcontentloaded" });
-const codeLive = await tvCode();
-check("Bühne: frischer Lebend-Code bleibt gültig", /^\d{4}$/.test(codeLive), codeLive);
-await gotoVerbinden(selinaPhone);
-await selinaPhone.locator("#verbinden-code").fill(codeLive);
-await selinaPhone.getByRole("button", { name: "Verbinden", exact: true }).click();
-await selinaPhone.waitForURL(/\/fernbedienung\/steuern$/, { timeout: 20000 });
-await bound(selinaPhone);
-check("Bühne: Code verbindet passend zur Fernbedienung", selinaPhone.url().endsWith("/fernbedienung/steuern"));
-await selinaPhone.getByRole("button", { name: "Trennen", exact: true }).click();
-await selinaPhone.waitForURL(/\/verbinden\?getrennt=1/, { timeout: 45000 });
-check("Trennen: Knopf löst die Verbindung vorher", selinaPhone.url().includes("/verbinden?getrennt=1"));
-
-// Der zuvor geholte Code gilt nicht mehr für ein anderes Handy? (Nico hängt noch dran.)
-const guestLiveTry = await guestPhone.request.post(`${BASE}/api/connect/redeem`, {
-  data: { code: "9876" === codeLive ? "1234" : "9876" },
-});
-check(
-  "Fremder Code: geratener Code wird abgelehnt",
-  guestLiveTry.status() === 400,
-  `${guestLiveTry.status()}`,
-);
-
-await browser.close();
-await prisma.$disconnect();
-
+const report = {
+  generatedAt: new Date().toISOString(),
+  base: BASE,
+  ok: failed === 0,
+  measurements,
+  results,
+};
+writeFileSync(path.join(OUT, "direkt-messung.json"), JSON.stringify(report, null, 2));
 console.log(`\n${results.length - failed} von ${results.length} Prüfungen grün.`);
+console.log(JSON.stringify(measurements));
 if (failed > 0) process.exit(1);

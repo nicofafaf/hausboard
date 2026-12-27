@@ -28,5 +28,9 @@ export function resolveJoinCode(
   }
   if (room.finished || room.phase === "ergebnis") return { kind: "finished" };
   if (room.phase === "lobby") return { kind: "full" };
+  // Einfache Spiele nehmen ein späteres Handy auch in der laufenden Runde auf.
+  if (room.game !== "familieparty" && room.players.length < 8) {
+    return { kind: "redirect", href: `/spiele/${room.game}/${code}` };
+  }
   return { kind: "running" };
 }

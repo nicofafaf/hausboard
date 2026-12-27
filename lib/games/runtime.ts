@@ -4,6 +4,7 @@
  * verschwindet mit dem Prozess oder nach zwei Stunden ohne Aktivität.
  */
 import {
+  MAX_PLAYERS,
   advance,
   createRoom,
   isRoomExpired,
@@ -26,6 +27,43 @@ const globalForGames = globalThis as unknown as {
 const rooms = (globalForGames.hbRooms ??= new Map<string, Room>());
 const listeners = (globalForGames.hbRoomListeners ??= new Map<string, Set<() => void>>());
 const timers = (globalForGames.hbRoomTimers ??= new Map<string, ReturnType<typeof setTimeout>>());
+
+/** Kurzer Countdown, sobald genug Personen verbunden sind. */
+export const GAME_AUTOSTART_MS = 3_000;
+
+function lobbyPractice(room: Room): boolean {
+  return room.game === "familieparty" && Boolean((room as { familieparty?: { minigame?: unknown } }).familieparty?.minigame);
+}
+
+/** Lobby mit genug Personen bekommt einen Countdown; sonst bleibt sie ruhig. */
+function withLobbyCountdown(room: Room, now: number): Room {
+  if (room.phase !== "lobby" || room.finished || lobbyPractice(room)) return room;
+  if (room.players.length >= 2) {
+    if (room.nextAt !== null) return room;
+    return { ...room, nextAt: now + GAME_AUTOSTART_MS, updatedAt: now };
+  }
+  return room.nextAt === null ? room : { ...room, nextAt: null, updatedAt: now };
+}
+
+/** Ein Serverschritt: Countdown prüfen, selbst starten oder zeitgesteuert weiter. */
+function tickRoom(room: Room, now: number): Room {
+  const current = withLobbyCountdown(room, now);
+  if (
+    current.phase === "lobby" &&
+    !current.finished &&
+    !lobbyPractice(current) &&
+    current.players.length >= 2 &&
+    current.nextAt !== null &&
+    now >= current.nextAt
+  ) {
+    try {
+      return startRoom(current, current.hostId, now);
+    } catch {
+      return { ...current, nextAt: null, updatedAt: now };
+    }
+  }
+  return advance(current, now);
+}
 
 function publish(code: string): void {
   const set = listeners.get(code);
@@ -86,7 +124,7 @@ function schedule(room: Room): void {
   const timer = setTimeout(() => {
     const current = rooms.get(room.code);
     if (!current) return;
-    const next = advance(current, Date.now());
+    const next = tickRoom(current, Date.now());
     if (next !== current) {
       auditMinigameGummiband(current, next);
       rooms.set(next.code, next);
@@ -99,10 +137,11 @@ function schedule(room: Room): void {
 }
 
 function store(room: Room): Room {
-  rooms.set(room.code, room);
-  schedule(room);
-  publish(room.code);
-  return room;
+  const next = withLobbyCountdown(room, Date.now());
+  rooms.set(next.code, next);
+  schedule(next);
+  publish(next.code);
+  return next;
 }
 
 export function getRoom(code: string): Room | null {
@@ -113,7 +152,7 @@ export function getRoom(code: string): Room | null {
     clearTimer(code);
     return null;
   }
-  const advanced = advance(room, Date.now());
+  const advanced = tickRoom(room, Date.now());
   if (advanced !== room) {
     auditMinigameGummiband(room, advanced);
     rooms.set(advanced.code, advanced);
@@ -148,6 +187,39 @@ export function openRoom(
 export function addPlayer(code: string, player: NewPlayer): Room | null {
   const room = getRoom(code);
   if (!room) return null;
+  const existing = room.players.some((entry) => entry.id === player.id);
+  // Ohne Zwischenformular: In einer laufenden einfachen Runde steigt ein
+  // späteres Handy still mit ein. FamilieParty bleibt außen vor (eigene Sitzplätze).
+  if (
+    !existing &&
+    room.phase !== "lobby" &&
+    !room.finished &&
+    room.phase !== "ergebnis" &&
+    room.game !== "familieparty" &&
+    room.players.length < MAX_PLAYERS
+  ) {
+    const now = Date.now();
+    const next = structuredClone(room) as Room;
+    next.players = [
+      ...next.players,
+      {
+        id: player.id,
+        name: player.name,
+        guest: player.guest,
+        avatarSeed: player.avatarSeed ?? null,
+        avatarStyles: player.avatarStyles ?? null,
+      },
+    ];
+    if (next.game === "quiz") next.scores = { ...next.scores, [player.id]: 0 };
+    if (next.game === "reaktion") next.wins = { ...next.wins, [player.id]: 0 };
+    if (next.game === "woliegtwas") {
+      next.scores = { ...next.scores, [player.id]: 0 };
+      next.coins = { ...next.coins, [player.id]: 0 };
+    }
+    next.updatedAt = now;
+    next.log = [...next.log.slice(-5), { at: now, text: `${player.name} ist dabei.` }];
+    return store(next);
+  }
   const joined = joinRoom(room, player);
   return store(joined);
 }

@@ -25,6 +25,8 @@ export type ActivityPhase = "lobby" | "spiel" | "zug_ende" | "ergebnis";
 
 export const ACTIVITY_TURN_MS = 60_000;
 export const ACTIVITY_BREAK_MS = 12_000;
+/** Kurzer Countdown, sobald genug Personen und Teams verbunden sind. */
+export const ACTIVITY_AUTOSTART_MS = 3_000;
 export const ACTIVITY_TTL_MS = 2 * 60 * 60_000;
 export const ACTIVITY_OFFLINE_MS = 12_000;
 export const ACTIVITY_MIN_PLAYERS = 2;
@@ -117,6 +119,20 @@ function makeTeam(index: number, name: string): ActivityTeam {
   return { id: `t${index + 1}`, name, score: 0 };
 }
 
+/** Kleinstes Team (bei Gleichstand das erste) – dorthin tritt ein Handy automatisch bei. */
+function smallestTeamId(room: ActivityRoom): string | null {
+  let best: ActivityTeam | null = null;
+  let bestCount = Number.POSITIVE_INFINITY;
+  for (const team of room.teams) {
+    const count = room.players.filter((player) => player.teamId === team.id).length;
+    if (count < bestCount) {
+      best = team;
+      bestCount = count;
+    }
+  }
+  return best?.id ?? null;
+}
+
 export function activityCanStart(room: ActivityRoom): boolean {
   if (room.phase !== "lobby") return false;
   if (room.players.length < ACTIVITY_MIN_PLAYERS) return false;
@@ -176,7 +192,12 @@ export function activityPlayer(room: ActivityRoom, playerId: string): ActivityPl
   return room.players.find((player) => player.id === playerId);
 }
 
-/** Beitritt nur in der Lobby. Wer schon drin ist, bleibt drin (auch nach Neuladen). */
+/**
+ * Beitritt ohne Formular: Wer schon drin ist, bleibt drin (auch nach Neuladen).
+ * Neue Handys kommen auch in einer laufenden Runde dazu und landen automatisch
+ * im kleinsten Team. Sind genug Personen und beide Teams besetzt, beginnt der
+ * kurze Countdown für den selbsttätigen Start.
+ */
 export function joinActivity(
   room: ActivityRoom,
   player: NewActivityPlayer,
@@ -186,9 +207,9 @@ export function joinActivity(
   if (existing) {
     return touchActivity(room, player.id, now);
   }
-  if (room.phase !== "lobby") throw new Error("Die Runde läuft schon.");
+  if (room.phase === "ergebnis" || room.finished) throw new Error("Die Partie ist beendet.");
   if (room.players.length >= ACTIVITY_MAX_PLAYERS) throw new Error("Die Runde ist voll.");
-  return {
+  const joined: ActivityRoom = {
     ...room,
     players: [
       ...room.players,
@@ -196,13 +217,17 @@ export function joinActivity(
         id: player.id,
         name: clampPlayerName(player.name),
         guest: player.guest,
-        teamId: null,
+        teamId: smallestTeamId(room),
         joinedAt: now,
         lastSeenAt: now,
       },
     ],
     updatedAt: now,
   };
+  if (joined.phase === "lobby" && activityCanStart(joined) && joined.nextAt === null) {
+    return { ...joined, nextAt: now + ACTIVITY_AUTOSTART_MS };
+  }
+  return joined;
 }
 
 export function touchActivity(room: ActivityRoom, playerId: string, now: number): ActivityRoom {
@@ -316,18 +341,12 @@ function startTurn(room: ActivityRoom, now: number): ActivityRoom {
 }
 
 /** Startet die Partie: Deck mischen, Punkte auf null, Team 1 beginnt. */
-export function startActivity(
+function beginActivity(
   room: ActivityRoom,
-  actorId: string,
-  now: number = Date.now(),
-  random: () => number = Math.random,
-  terms: readonly ActivityTerm[] = ACTIVITY_TERMS,
+  now: number,
+  random: () => number,
+  terms: readonly ActivityTerm[],
 ): ActivityRoom {
-  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person startet die Partie.");
-  if (room.phase !== "lobby") throw new Error("Die Partie läuft schon.");
-  if (!activityCanStart(room)) {
-    throw new Error("Beide Teams brauchen mindestens eine Person.");
-  }
   const totalTurns = room.teams.length * room.totalRounds;
   const firstTeam = room.teams[0]!;
   const prepared: ActivityRoom = {
@@ -350,8 +369,35 @@ export function startActivity(
     results: [],
     winnerIds: [],
     finished: false,
+    nextAt: null,
   };
   return startTurn(prepared, now);
+}
+
+export function startActivity(
+  room: ActivityRoom,
+  actorId: string,
+  now: number = Date.now(),
+  random: () => number = Math.random,
+  terms: readonly ActivityTerm[] = ACTIVITY_TERMS,
+): ActivityRoom {
+  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person startet die Partie.");
+  if (room.phase !== "lobby") throw new Error("Die Partie läuft schon.");
+  if (!activityCanStart(room)) {
+    throw new Error("Beide Teams brauchen mindestens eine Person.");
+  }
+  return beginActivity(room, now, random, terms);
+}
+
+/** Startet von selbst, sobald Countdown und Bedingungen stimmen – ohne Tippen. */
+export function autoStartActivity(
+  room: ActivityRoom,
+  now: number = Date.now(),
+  random: () => number = Math.random,
+  terms: readonly ActivityTerm[] = ACTIVITY_TERMS,
+): ActivityRoom {
+  if (room.phase !== "lobby" || !activityCanStart(room)) return room;
+  return beginActivity(room, now, random, terms);
 }
 
 function endTurn(room: ActivityRoom, now: number): ActivityRoom {
@@ -420,8 +466,18 @@ function beginNextTurn(room: ActivityRoom, now: number): ActivityRoom {
   );
 }
 
-/** Zeitgesteuerte Übergänge: Zuguhr abgelaufen → Zwischenstand → nächstes Team. */
+/** Zeitgesteuerte Übergänge: Countdown in der Lobby, Zuguhr, Zwischenstand. */
 export function advanceActivity(room: ActivityRoom, now: number = Date.now()): ActivityRoom {
+  if (room.phase === "lobby") {
+    if (!activityCanStart(room)) {
+      return room.nextAt === null ? room : { ...room, nextAt: null, updatedAt: now };
+    }
+    if (room.nextAt === null) {
+      return { ...room, nextAt: now + ACTIVITY_AUTOSTART_MS, updatedAt: now };
+    }
+    if (now >= room.nextAt) return autoStartActivity(room, now);
+    return room;
+  }
   if (room.phase === "spiel" && room.turnEndsAt !== null && now >= room.turnEndsAt) {
     return endTurn(room, now);
   }
@@ -550,6 +606,7 @@ export function isActivityExpired(room: ActivityRoom, now: number = Date.now()):
 
 /** Nächster Zeitpunkt, zu dem der Server von selbst weiterschalten muss. */
 export function activityDueAt(room: ActivityRoom): number | null {
+  if (room.phase === "lobby") return activityCanStart(room) ? room.nextAt : null;
   if (room.phase === "spiel") return room.turnEndsAt;
   if (room.phase === "zug_ende") return room.nextAt;
   return null;
