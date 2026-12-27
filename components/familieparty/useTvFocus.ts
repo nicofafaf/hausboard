@@ -13,9 +13,11 @@ const FOCUSABLE =
  */
 export function useTvFocus(ref: RefObject<HTMLElement | null>): void {
   useEffect(() => {
-    const root = ref.current;
-    if (!root) return;
     const onKey = (event: KeyboardEvent) => {
+      // Die Wurzel erst bei der Taste auflösen: Kinder können nach dem Effekt
+      // eingehängt werden (etwa Keyart-Hüllen mit verzögertem Inhalt).
+      const root = ref.current;
+      if (!root) return;
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
       const active = document.activeElement as HTMLElement | null;
       const inside = Boolean(active && root.contains(active));

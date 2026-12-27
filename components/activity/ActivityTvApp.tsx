@@ -1,0 +1,231 @@
+"use client";
+
+/**
+ * Activity am TV: Hauptmenü, offene Lobby und laufende Partie in einem Ablauf.
+ * Der Fernseher bleibt am selben Ort (/tv/activity); der Stand kommt vom
+ * Server (/api/lobby/state, /api/lobby/control). Den Begriff bekommt der TV
+ * nie – die Bühne (ActivityTv) zeigt nur Kategorie, Zeit und Punkte.
+ */
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useTvFocus } from "@/components/familieparty/useTvFocus";
+import type { LobbyView } from "@/lib/lobby/kinds";
+import ActivityLobby from "./ActivityLobby";
+import ActivityMainMenu from "./ActivityMainMenu";
+import ActivityTv from "./ActivityTv";
+import "./activity-menu.css";
+
+const POLL_MS = 800;
+
+interface StateResponse {
+  lobby?: LobbyView | null;
+  version?: string;
+}
+
+function asActivityLobby(value: LobbyView | null | undefined): LobbyView | null {
+  return value && value.kind === "activity" ? value : null;
+}
+
+function ActivityStage({
+  lobby,
+  control,
+  busy,
+  error,
+}: {
+  lobby: LobbyView;
+  control: (action: string, extra?: Record<string, unknown>) => Promise<boolean>;
+  busy: boolean;
+  error: string | null;
+}) {
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  useTvFocus(rootRef);
+  const phase = lobby.activity?.phase ?? "lobby";
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key !== "OK") return;
+      const active = document.activeElement as HTMLElement | null;
+      if (
+        active &&
+        rootRef.current?.contains(active) &&
+        (active.tagName === "BUTTON" || active.tagName === "A")
+      ) {
+        event.preventDefault();
+        active.click();
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, []);
+
+  return (
+    <div className="act-stage" ref={rootRef} data-act-stage={phase}>
+      <ActivityTv code={lobby.code} initial={lobby.activity} />
+      <div className="act-stage__bar" role="group" aria-label="Partie leiten">
+        {phase === "ergebnis" ? (
+          <button
+            type="button"
+            className="act-stage__btn act-stage__btn--primary"
+            data-act-stage-action="newRound"
+            disabled={busy}
+            onClick={() => void control("newRound")}
+          >
+            Neue Runde
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="act-stage__btn"
+            data-act-stage-action="end"
+            disabled={busy}
+            onClick={() => void control("end")}
+          >
+            Ende
+          </button>
+        )}
+        <button
+          type="button"
+          className="act-stage__btn"
+          data-act-stage-action="close"
+          disabled={busy}
+          onClick={() => void control("close")}
+        >
+          Lobby schließen
+        </button>
+      </div>
+      {error ? (
+        <p className="act-stage__error" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export default function ActivityTvApp({
+  initialLobby,
+  initialVersion,
+}: {
+  initialLobby: LobbyView | null;
+  initialVersion: string;
+}) {
+  const [lobby, setLobby] = useState<LobbyView | null>(() => asActivityLobby(initialLobby));
+  const [version] = useState(initialVersion);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const openingRef = useRef(false);
+
+  // Der Ruhebildschirm soll das Menü stehen lassen, solange Activity offen ist.
+  useEffect(() => {
+    const wake = () => window.dispatchEvent(new Event("tv-activity"));
+    wake();
+    window.addEventListener("keydown", wake);
+    const id = window.setInterval(wake, 45_000);
+    return () => {
+      window.removeEventListener("keydown", wake);
+      window.clearInterval(id);
+    };
+  }, []);
+
+  const load = useCallback(async () => {
+    try {
+      const res = await fetch("/api/lobby/state", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = (await res.json()) as StateResponse;
+      const next = asActivityLobby(data.lobby);
+      setLobby((previous) => {
+        if (!next && !previous) return previous;
+        if (next && previous && next.code === previous.code) return next;
+        return next;
+      });
+      if (next) setError(null);
+    } catch {
+      // Kein Netz: der nächste Takt versucht es erneut.
+    }
+  }, []);
+
+  useEffect(() => {
+    const id = window.setInterval(() => void load(), POLL_MS);
+    return () => window.clearInterval(id);
+  }, [load]);
+
+  const startNew = useCallback(async () => {
+    if (openingRef.current) return;
+    openingRef.current = true;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/lobby/open", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ kind: "activity" }),
+        cache: "no-store",
+      });
+      const data = (await res.json().catch(() => null)) as {
+        lobby?: LobbyView;
+        error?: string | null;
+      } | null;
+      if (res.ok && data?.lobby) {
+        setLobby(asActivityLobby(data.lobby));
+      } else {
+        setError(data?.error ?? "Die Lobby ließ sich nicht öffnen.");
+      }
+    } catch {
+      setError("Keine Verbindung.");
+    } finally {
+      openingRef.current = false;
+      setBusy(false);
+    }
+  }, []);
+
+  const control = useCallback(
+    async (action: string, extra: Record<string, unknown> = {}): Promise<boolean> => {
+      if (!lobby || busy) return false;
+      setBusy(true);
+      setError(null);
+      try {
+        const res = await fetch("/api/lobby/control", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ code: lobby.code, action, ...extra }),
+          cache: "no-store",
+        });
+        const data = (await res.json().catch(() => null)) as {
+          ok?: boolean;
+          error?: string | null;
+          lobby?: LobbyView | null;
+        } | null;
+        if (!res.ok || !data?.ok) {
+          setError(data?.error ?? "Das hat nicht geklappt.");
+          return false;
+        }
+        if (data.lobby !== undefined) {
+          setLobby(asActivityLobby(data.lobby));
+        } else {
+          await load();
+        }
+        return true;
+      } catch {
+        setError("Keine Verbindung.");
+        return false;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [busy, load, lobby],
+  );
+
+  const activity = lobby?.activity ?? null;
+
+  if (!lobby || !activity) {
+    return <ActivityMainMenu onStart={() => void startNew()} busy={busy} error={error} />;
+  }
+
+  if (activity.phase === "lobby") {
+    return (
+      <ActivityLobby lobby={lobby} control={control} busy={busy} error={error} />
+    );
+  }
+
+  return <ActivityStage lobby={lobby} control={control} busy={busy} error={error} />;
+}
