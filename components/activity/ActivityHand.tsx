@@ -93,6 +93,32 @@ export default function ActivityHand({
     void call({ action: "claim" });
   }, [call, current.phase, current.presenter, current.term, inCurrentTeam, pending, turnKey]);
 
+  // Zuschauer: kein Begriff, keine Punkte, kein Team – nur die ruhige Rolle.
+  if (!me) {
+    return (
+      <main className="act-hand" data-act-spectator data-act-phase="zuschauer">
+        <header className="act-hand__head">
+          <div>
+            <p className="act-hand__eyebrow">Activity</p>
+            <p className="act-hand__who">Zuschauer</p>
+          </div>
+        </header>
+        <h1 className="act-hand__title">Du schaust zu</h1>
+        <section className="act-hand__block" aria-live="polite">
+          <p className="act-hand__value">Dein Platz ist am TV. Der Fernseher schaltet dich wieder als Spieler ein.</p>
+        </section>
+        {error ? (
+          <p className="act-hand__error" role="alert">
+            {error}
+          </p>
+        ) : null}
+        <p className="act-hand__version" data-app-version>
+          {APP_VERSION_LABEL}
+        </p>
+      </main>
+    );
+  }
+
   const currentTeam = current.teams.find((team) => team.id === current.teamId) ?? null;
   const nextTeam = current.teams.find((team) => team.id === current.nextTeamId) ?? null;
   const myTeam = current.teams.find((team) => team.id === me?.teamId) ?? null;

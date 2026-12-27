@@ -160,7 +160,7 @@
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, clamp(330px, 28vw, 600px)) minmax(0, 1fr);
+  grid-template-columns: minmax(0, clamp(352px, 29vw, 600px)) minmax(0, 1fr);
   gap: clamp(16px, 2vw, 40px);
   align-items: stretch;
 }
@@ -276,14 +276,46 @@
   overflow: hidden;
 }
 
-.lobbytv__device {
+.lobbytv__devnav {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 56px;
-  padding: 0 4px 0 12px;
+  gap: 6px;
+}
+
+.lobbytv__device {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px 6px 5px;
   border: 1px solid rgba(201, 162, 39, 0.32);
   border-radius: 12px;
+}
+
+.lobbytv__device.is-editing {
+  border-color: rgba(201, 162, 39, 0.7);
+  background: rgba(201, 162, 39, 0.06);
+}
+
+.lobbytv__devtop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 28px;
+}
+
+.lobbytv__devactions,
+.lobbytv__deviceform {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.lobbytv__devactions {
+  flex-direction: row;
+  align-items: center;
 }
 
 .lobbytv__dot {
@@ -345,6 +377,24 @@
 
 .lobbytv__kick:hover {
   border-color: #c9a227;
+}
+
+.lobbytv__devactions .lobbytv__btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 6px;
+}
+
+.lobbytv__devactions .lobbytv__kick {
+  flex: 1.1 1 auto;
+  padding: 0 6px;
+  border: 1px solid rgba(242, 239, 233, 0.28);
+  border-radius: 12px;
+  background: transparent;
+  color: #f2efe9;
+  font-family: inherit;
+  font-size: 28px;
+  font-weight: 500;
 }
 
 .lobbytv__btn {
@@ -724,6 +774,24 @@
 
   .lobbytv__devices {
     gap: 3px;
+  }
+
+  .lobbytv__device {
+    gap: 2px;
+    padding: 3px 5px 4px;
+  }
+
+  .lobbytv__qr {
+    width: clamp(84px, 13vh, 220px);
+    height: clamp(84px, 13vh, 220px);
+  }
+
+  .lobbytv__path {
+    margin-top: 2px;
+  }
+
+  .lobbytv__devices-block {
+    margin-top: 6px;
   }
 }
 

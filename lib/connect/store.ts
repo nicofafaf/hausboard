@@ -27,6 +27,10 @@ const globalForConnect = globalThis as unknown as {
 
 export interface ConnectBinding {
   token: string;
+  /** Öffentliche Geräte-Kennung für den TV – nicht das Token. */
+  id?: string;
+  /** Kennung des Handys/Tabs, damit zwei Geräte im selben Profil getrennt bleiben. */
+  deviceId?: string | null;
   sessionId: string;
   identityKey: string;
   viewerRole: string;
@@ -289,20 +293,35 @@ export function touchSession(session: ConnectSession, now: number = Date.now(), 
 export function bindSession(
   session: ConnectSession,
   identity: { identityKey: string; viewerRole: string; name: string },
-  options: { remoteId?: string | null; now?: number; role?: ConnectRole } = {},
+  options: {
+    remoteId?: string | null;
+    now?: number;
+    role?: ConnectRole;
+    deviceId?: string | null;
+    replaceToken?: string | null;
+  } = {},
 ): ConnectBinding {
   ensureHydrated();
   const now = options.now ?? Date.now();
-  // Dasselbe Handy bindet sich neu: die alte Bindung dieser Person fällt weg.
-  for (const [token, binding] of session.bindings) {
-    if (binding.identityKey === identity.identityKey) {
-      session.bindings.delete(token);
-      bindings.delete(token);
+  // Dasselbe Handy (Tab) bindet sich neu: nur seine eigene alte Bindung fällt
+  // weg. Andere Handys derselben Person oder desselben Browserprofils bleiben.
+  const replace = options.replaceToken ? session.bindings.get(options.replaceToken) : undefined;
+  if (replace && replace.identityKey === identity.identityKey) {
+    session.bindings.delete(replace.token);
+    bindings.delete(replace.token);
+  } else if (options.deviceId) {
+    for (const [token, binding] of session.bindings) {
+      if (binding.identityKey === identity.identityKey && binding.deviceId === options.deviceId) {
+        session.bindings.delete(token);
+        bindings.delete(token);
+      }
     }
   }
   const token = randomBytes(24).toString("base64url");
   const binding: ConnectBinding = {
     token,
+    id: randomBytes(6).toString("base64url"),
+    deviceId: options.deviceId ?? null,
     sessionId: session.id,
     identityKey: identity.identityKey,
     viewerRole: identity.viewerRole,
@@ -314,6 +333,31 @@ export function bindSession(
   };
   session.bindings.set(token, binding);
   bindings.set(token, binding);
+  persistConnect(true);
+  return binding;
+}
+
+/** Öffentliche Kennung eines Geräts für den TV (auch für alte Einträge ohne id). */
+export function bindingDeviceId(binding: ConnectBinding): string {
+  return binding.id ?? `${binding.identityKey}:${binding.createdAt}`;
+}
+
+/** Name am TV ändern – die Bindung trägt den Namen weiter. */
+export function renameBinding(token: string, name: string): ConnectBinding | null {
+  ensureHydrated();
+  const binding = bindings.get(token);
+  if (!binding || binding.releasedAt !== null) return null;
+  binding.name = name;
+  persistConnect(true);
+  return binding;
+}
+
+/** Recht eines Geräts umschalten (nur Rollen, die zur Lobby passen). */
+export function setBindingRole(token: string, role: ConnectRole): ConnectBinding | null {
+  ensureHydrated();
+  const binding = bindings.get(token);
+  if (!binding || binding.releasedAt !== null) return null;
+  binding.role = role;
   persistConnect(true);
   return binding;
 }

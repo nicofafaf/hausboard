@@ -176,6 +176,13 @@ async function typeCode(page, code, readySelector) {
   await input.waitFor({ state: "visible", timeout: 20000 });
   const started = Date.now();
   await input.fill(code);
+  // Gäste ohne Familiencode wählen einmal ihren Namen – hier still „Gast“.
+  const showedName = await page
+    .locator("[data-verbinden-name-step]")
+    .waitFor({ state: "visible", timeout: 1000 })
+    .then(() => true)
+    .catch(() => false);
+  if (showedName) await page.locator("[data-verbinden-name-submit]").click();
   await page.locator(readySelector).first().waitFor({ state: "visible", timeout: 15000 });
   return Date.now() - started;
 }
@@ -335,11 +342,16 @@ try {
   check("TV: „Lobby schließen“ führt zurück zu „Lobby öffnen“", /Lobby öffnen/i.test(closedTvText));
   await tv.screenshot({ path: path.join(OUT, "10-tv-lobby-geschlossen-1920.png") });
 
-  await nicoPhone.waitForURL(/\/verbinden\?getrennt=1/, { timeout: 12000 }).catch(() => undefined);
-  check("Handy: Lobby schließen trennt das Handy", nicoPhone.url().includes("/verbinden?getrennt=1"), nicoPhone.url());
+  await nicoPhone.waitForURL(/\/verbinden\?(beendet|getrennt)=1/, { timeout: 12000 }).catch(() => undefined);
+  const beendetNotice = await nicoPhone.locator("[data-verbinden-notice]").innerText().catch(() => "");
+  check(
+    "Handy: Lobby schließen führt mit ruhigem Hinweis zurück",
+    nicoPhone.url().includes("/verbinden?beendet=1") && /Die Lobby ist beendet\./.test(beendetNotice),
+    `${nicoPhone.url()} · ${beendetNotice}`,
+  );
   await nicoPhone.screenshot({ path: path.join(OUT, "11-handy-getrennt-390.png") });
-  await selinaPhone.waitForURL(/\/verbinden\?getrennt=1/, { timeout: 12000 }).catch(() => undefined);
-  check("Handy 2: ebenfalls getrennt", selinaPhone.url().includes("/verbinden?getrennt=1"), selinaPhone.url());
+  await selinaPhone.waitForURL(/\/verbinden\?(beendet|getrennt)=1/, { timeout: 12000 }).catch(() => undefined);
+  check("Handy 2: ebenfalls getrennt", selinaPhone.url().includes("/verbinden?beendet=1"), selinaPhone.url());
 
   const oldRes = await guestCtx.request.post(`${BASE}/api/connect/redeem`, { data: { code } });
   const oldBody = await oldRes.json().catch(() => ({}));

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import GuestHome from "@/components/guest/GuestHome";
+import LobbyResumeGate from "@/components/connect/LobbyResumeGate";
 import Welcome from "@/components/ui/Welcome";
 import HandyStart from "@/components/start/HandyStart";
 import DesktopStart from "@/components/start/DesktopStart";
@@ -32,9 +33,26 @@ export default async function TodayStartPage({
     const params = await searchParams;
     return <Welcome message={loginMessageForError(params.fehler)} />;
   }
-  if (viewer.kind === "guest") redirect("/bereich/spiele");
+  // Kurzlebige Lobby-Gäste (ohne Familiencode) sehen nur ihre Rolle: zurück
+  // zur Lobby bzw. zum Codefeld. Gäste mit Familien-Gastcode behalten ihren Start.
+  if (viewer.kind === "guest") {
+    if (!viewer.hasGuestCode) redirect("/verbinden");
+    return (
+      <>
+        <LobbyResumeGate />
+        <GuestHome name="Gast" photo={null} />
+      </>
+    );
+  }
   if (viewer.role === "TV") redirect("/tv");
-  if (viewer.role === "GUEST") return <GuestHome name={viewer.name} photo={viewer.photo} />;
+  if (viewer.role === "GUEST") {
+    return (
+      <>
+        <LobbyResumeGate />
+        <GuestHome name={viewer.name} photo={viewer.photo} />
+      </>
+    );
+  }
 
   const dayKey = todayKey();
   await settlePendingCompletions();
@@ -84,6 +102,7 @@ export default async function TodayStartPage({
   // den Rechner-Aufbau. Die Umschaltung macht das CSS.
   return (
     <>
+      <LobbyResumeGate />
       <DesktopStart dateLabel={dateLabel} status={status} field={field} />
       <HandyStart dateLabel={dateLabel} status={status} field={field} feldHref="/tag" />
     </>

@@ -22,12 +22,22 @@ import {
   type LobbyKind,
   type LobbyView,
 } from "@/lib/lobby/kinds";
+import type { ConnectRole } from "@/lib/connect/code";
 import { APP_VERSION_LABEL } from "@/lib/version";
 import "./lobby-tv.css";
 
 const POLL_MS = 1000;
 /** Teams je Seite: zwei Spalten, drei Reihen – passt ohne Scrollen in 1280×720. */
 const TEAM_PAGE_SIZE = 6;
+/** Geräte je Seite: vier Zeilen mit Name, Team/Recht und Aktionen – passt in 720 px. */
+const DEVICE_PAGE_SIZE = 4;
+
+const ROLE_TITLE: Record<ConnectRole, string> = {
+  activity: "Spieler",
+  spieler: "Spieler",
+  zuschauer: "Zuschauer",
+  fernbedienung: "Fernbedienung",
+};
 
 interface StateResponse {
   lobby?: LobbyView | null;
@@ -62,6 +72,10 @@ export default function LobbyTv({
   const [editName, setEditName] = useState("");
   const [confirmTeamId, setConfirmTeamId] = useState<string | null>(null);
   const [teamPage, setTeamPage] = useState(0);
+  const [devicePage, setDevicePage] = useState(0);
+  const [editingDeviceId, setEditingDeviceId] = useState<string | null>(null);
+  const [editDeviceName, setEditDeviceName] = useState("");
+  const deviceInputRef = useRef<HTMLInputElement | null>(null);
   const autoDone = useRef(false);
   const openingRef = useRef(false);
   const rootRef = useRef<HTMLElement | null>(null);
@@ -175,6 +189,9 @@ export default function LobbyTv({
     setEditName("");
     setConfirmTeamId(null);
     setTeamPage(0);
+    setDevicePage(0);
+    setEditingDeviceId(null);
+    setEditDeviceName("");
     setError(null);
   }, [code, kind]);
 
@@ -272,12 +289,11 @@ export default function LobbyTv({
 
   // Eingabe beim Umbenennen: Fokus in das Feld, Auswahl markieren.
   useEffect(() => {
-    if (!editingTeamId) return;
-    const input = renameInputRef.current;
+    const input = editingTeamId ? renameInputRef.current : editingDeviceId ? deviceInputRef.current : null;
     if (!input) return;
     input.focus({ preventScroll: true });
     input.select();
-  }, [editingTeamId]);
+  }, [editingTeamId, editingDeviceId]);
 
   // Spiel startet: der TV geht mit zur Bühne.
   useEffect(() => {
@@ -294,6 +310,22 @@ export default function LobbyTv({
   const pageCount = Math.max(1, Math.ceil(teams.length / TEAM_PAGE_SIZE));
   const safePage = Math.min(Math.max(0, teamPage), pageCount - 1);
   const pageTeams = teams.slice(safePage * TEAM_PAGE_SIZE, safePage * TEAM_PAGE_SIZE + TEAM_PAGE_SIZE);
+  const devices = lobby?.devices ?? [];
+  const devicePageCount = Math.max(1, Math.ceil(devices.length / DEVICE_PAGE_SIZE));
+  const safeDevicePage = Math.min(Math.max(0, devicePage), devicePageCount - 1);
+  const pageDevices = devices.slice(
+    safeDevicePage * DEVICE_PAGE_SIZE,
+    safeDevicePage * DEVICE_PAGE_SIZE + DEVICE_PAGE_SIZE,
+  );
+  const lobbyRolesList: ConnectRole[] = lobby?.roles ?? [];
+
+  // Eine Eingabe zu einem verschwundenen Gerät schließen.
+  useEffect(() => {
+    if (editingDeviceId && !devices.some((device) => device.id === editingDeviceId)) {
+      setEditingDeviceId(null);
+      setEditDeviceName("");
+    }
+  }, [devices, editingDeviceId]);
 
   // Eine Eingabe oder Rückfrage zu einem verschwundenen Team schließen.
   useEffect(() => {
@@ -338,6 +370,34 @@ export default function LobbyTv({
   const deleteTeam = async (teamId: string) => {
     const ok = await control("deleteTeam", { teamId });
     if (ok) setConfirmTeamId(null);
+  };
+
+  const startDeviceRename = (deviceId: string, name: string) => {
+    setEditingTeamId(null);
+    setEditName("");
+    setEditingDeviceId(deviceId);
+    setEditDeviceName(name);
+  };
+
+  const submitDeviceRename = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!editingDeviceId) return;
+    const name = editDeviceName.replace(/\s+/g, " ").trim();
+    if (!name) {
+      setError("Der Name fehlt.");
+      return;
+    }
+    const ok = await control("rename", { device: editingDeviceId, name });
+    if (ok) {
+      setEditingDeviceId(null);
+      setEditDeviceName("");
+    }
+  };
+
+  const nextRoleFor = (role: ConnectRole): ConnectRole | null => {
+    if (lobbyRolesList.length < 2) return null;
+    const index = lobbyRolesList.indexOf(role);
+    return lobbyRolesList[(index + 1) % lobbyRolesList.length] ?? null;
   };
 
   if (!lobby) {
@@ -499,43 +559,167 @@ export default function LobbyTv({
           <div className="lobbytv__devices-block">
             <div className="lobbytv__sidehead">
               <h2 className="lobbytv__h2">Verbunden</h2>
-              <span className="lobbytv__count" data-lobby-count>
-                {lobby.devices.length}
-              </span>
+              <div className="lobbytv__devnav">
+                {devicePageCount > 1 ? (
+                  <>
+                    <button
+                      type="button"
+                      className="lobbytv__btn lobbytv__btn--small"
+                      data-device-page="prev"
+                      data-lobby-focus
+                      disabled={busy || safeDevicePage === 0}
+                      aria-label="Vorige Geräte"
+                      onClick={() => setDevicePage(safeDevicePage - 1)}
+                    >
+                      Zurück
+                    </button>
+                    <span className="lobbytv__pageno" data-device-page-no>
+                      {safeDevicePage + 1} / {devicePageCount}
+                    </span>
+                    <button
+                      type="button"
+                      className="lobbytv__btn lobbytv__btn--small"
+                      data-device-page="next"
+                      data-lobby-focus
+                      disabled={busy || safeDevicePage >= devicePageCount - 1}
+                      aria-label="Weitere Geräte"
+                      onClick={() => setDevicePage(safeDevicePage + 1)}
+                    >
+                      Weiter
+                    </button>
+                  </>
+                ) : null}
+                <span className="lobbytv__count" data-lobby-count>
+                  {devices.length}
+                </span>
+              </div>
             </div>
-            {lobby.devices.length === 0 ? (
+            {devices.length === 0 ? (
               <p className="lobbytv__empty" data-lobby-empty>
                 Noch niemand
               </p>
             ) : (
               <ul className="lobbytv__devices" data-lobby-devices>
-                {lobby.devices.map((device) => (
-                  <li
-                    key={device.id}
-                    className="lobbytv__device"
-                    data-lobby-device={device.id}
-                    data-lobby-team={device.teamName ?? undefined}
-                  >
-                    <span
-                      className="lobbytv__dot"
-                      data-online={device.online ? "true" : "false"}
-                      aria-hidden="true"
-                    />
-                    <span className="lobbytv__devname">{device.name}</span>
-                    <span className="lobbytv__devmeta">{device.teamName ?? device.roleLabel}</span>
-                    <button
-                      type="button"
-                      className="lobbytv__kick"
-                      data-lobby-kick={device.id}
-                      data-lobby-focus
-                      disabled={busy}
-                      aria-label={`${device.name} trennen`}
-                      onClick={() => void control("kick", { device: device.id })}
+                {pageDevices.map((device) => {
+                  const editing = editingDeviceId === device.id;
+                  const switchRole = nextRoleFor(device.role);
+                  return (
+                    <li
+                      key={device.id}
+                      className={`lobbytv__device${editing ? " is-editing" : ""}`}
+                      data-lobby-device={device.id}
+                      data-lobby-team={device.teamName ?? undefined}
+                      data-lobby-role={device.role}
                     >
-                      Trennen
-                    </button>
-                  </li>
-                ))}
+                      {editing ? (
+                        <form
+                          className="lobbytv__deviceform"
+                          onSubmit={(event) => void submitDeviceRename(event)}
+                        >
+                          <label className="lobbytv__sr" htmlFor={`device-name-${device.id}`}>
+                            Name
+                          </label>
+                          <input
+                            id={`device-name-${device.id}`}
+                            ref={deviceInputRef}
+                            className="lobbytv__teaminput"
+                            data-device-input={device.id}
+                            data-lobby-focus
+                            value={editDeviceName}
+                            maxLength={20}
+                            autoComplete="off"
+                            aria-label={`Neuer Name für ${device.name}`}
+                            onChange={(event) => setEditDeviceName(event.target.value)}
+                            onKeyDown={(event) => {
+                              if (event.key === "Escape") {
+                                event.preventDefault();
+                                event.stopPropagation();
+                                setEditingDeviceId(null);
+                                setEditDeviceName("");
+                              }
+                            }}
+                          />
+                          <div className="lobbytv__devactions">
+                            <button
+                              type="submit"
+                              className="lobbytv__btn lobbytv__btn--primary lobbytv__btn--small"
+                              data-device-save={device.id}
+                              data-lobby-focus
+                              disabled={busy}
+                            >
+                              Speichern
+                            </button>
+                            <button
+                              type="button"
+                              className="lobbytv__btn lobbytv__btn--small"
+                              data-device-cancel={device.id}
+                              data-lobby-focus
+                              disabled={busy}
+                              onClick={() => {
+                                setEditingDeviceId(null);
+                                setEditDeviceName("");
+                              }}
+                            >
+                              Abbrechen
+                            </button>
+                          </div>
+                        </form>
+                      ) : (
+                        <>
+                          <div className="lobbytv__devtop">
+                            <span
+                              className="lobbytv__dot"
+                              data-online={device.online ? "true" : "false"}
+                              aria-hidden="true"
+                            />
+                            <span className="lobbytv__devname">{device.name}</span>
+                            <span className="lobbytv__devmeta">
+                              {device.teamName ?? device.roleLabel}
+                            </span>
+                          </div>
+                          <div className="lobbytv__devactions">
+                            <button
+                              type="button"
+                              className="lobbytv__btn lobbytv__btn--small"
+                              data-device-rename={device.id}
+                              data-lobby-focus
+                              disabled={busy}
+                              aria-label={`${device.name} umbenennen`}
+                              onClick={() => startDeviceRename(device.id, device.name)}
+                            >
+                              Name
+                            </button>
+                            {switchRole ? (
+                              <button
+                                type="button"
+                                className="lobbytv__btn lobbytv__btn--small lobbytv__rolebtn"
+                                data-device-role={device.id}
+                                data-device-role-current={device.role}
+                                data-lobby-focus
+                                disabled={busy}
+                                aria-label={`Recht von ${device.name}: ${ROLE_TITLE[device.role]}. Wechseln zu ${ROLE_TITLE[switchRole]}.`}
+                                onClick={() => void control("role", { device: device.id, role: switchRole })}
+                              >
+                                {ROLE_TITLE[device.role]}
+                              </button>
+                            ) : null}
+                            <button
+                              type="button"
+                              className="lobbytv__btn lobbytv__btn--small lobbytv__kick"
+                              data-lobby-kick={device.id}
+                              data-lobby-focus
+                              disabled={busy}
+                              aria-label={`${device.name} trennen`}
+                              onClick={() => void control("kick", { device: device.id })}
+                            >
+                              Trennen
+                            </button>
+                          </div>
+                        </>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>

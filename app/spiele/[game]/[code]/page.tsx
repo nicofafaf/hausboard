@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import DetailPage from "@/components/shell/DetailPage";
 import { Icon, Karte, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
@@ -13,6 +13,8 @@ import { clearGuestAvatarAction } from "@/lib/avatarActions";
 import { getViewer } from "@/lib/auth";
 import { loadPerson } from "@/lib/repo";
 import { addPlayer, getRoom } from "@/lib/games/runtime";
+import { CONNECT_COOKIE } from "@/lib/connect/code";
+import { getBindingRecord } from "@/lib/connect/store";
 import { publicRoom } from "@/lib/games/engine";
 import { GAMES, isGameId } from "@/lib/games/types";
 
@@ -59,10 +61,15 @@ export default async function RoomPage({
   const guest = viewer.kind === "guest";
   const paramsName = (await searchParams).name?.trim().slice(0, 20);
   const existing = room.players.find((player) => player.id === meId);
+  // Name, Team und Recht kommen aus der Lobby-Bindung dieses Handys.
+  const token = (await cookies()).get(CONNECT_COOKIE)?.value ?? null;
+  const binding = token ? getBindingRecord(token) : null;
+  const lobbyBinding = binding && binding.releasedAt === null && binding.identityKey === meId ? binding : null;
+  const spectator = lobbyBinding?.role === "zuschauer";
 
-  if (!existing) {
-    // Kein Namensformular: bekannte Personen spielen unter ihrem Namen, Gäste still als Gast.
-    const name = guest ? paramsName || "Gast" : viewer.name;
+  if (!existing && !spectator) {
+    // Kein Namensformular: bekannter Name aus der Lobby, sonst der eigene bzw. „Gast“.
+    const name = lobbyBinding?.name || (guest ? paramsName || "Gast" : viewer.name);
     // Die gespeicherte Figur zieht mit aufs Spielbrett.
     const person = viewer.kind === "family" ? await loadPerson(viewer.personId) : null;
     try {
@@ -177,8 +184,6 @@ export default async function RoomPage({
         code={code}
         initial={publicRoom(current, "play", Date.now(), meId)}
         meId={meId}
-        isGuest={guest}
-        tvPath={`/spiele/${current.game}/${code}/tv`}
         joinPath={`/spiele/${current.game}/${code}`}
       />
       <ConnectBoundBar />

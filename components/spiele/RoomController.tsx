@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   familiepartyLobbyPracticeAction,
@@ -26,8 +25,6 @@ interface RoomControllerProps {
   code: string;
   initial: PublicRoom;
   meId: string;
-  isGuest: boolean;
-  tvPath: string;
   joinPath: string;
 }
 
@@ -41,8 +38,6 @@ export default function RoomController({
   code,
   initial,
   meId,
-  isGuest,
-  tvPath,
   joinPath,
 }: RoomControllerProps) {
   const room = useRoom(code, "play", initial);
@@ -169,7 +164,6 @@ export default function RoomController({
               </p>
             </form>
           ) : null}
-          <a className="hb-btn hb-btn--secondary" href={tvPath} target="_blank" rel="noreferrer">TV-Ansicht öffnen</a>
         </div>
       ) : null}
 
@@ -195,11 +189,6 @@ export default function RoomController({
         <WoLiegtWasPad code={code} initial={room} meId={meId} isHost={isHost} />
       ) : null}
 
-      <footer className="gamepad__foot">
-        <span>{isGuest ? "Gastmodus" : "Spielpunkte zählen nicht für den Haushalt"}</span>
-        <Link href="/verbinden">Verbinden</Link>
-        <Link href="/bereich/spiele">Spiele-Hub</Link>
-      </footer>
     </section>
   );
 }

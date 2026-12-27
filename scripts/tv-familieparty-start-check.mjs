@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * TV-Seite FamilieParty (/tv/familieparty): Keyart als Vollbild, gleicher Kopf,
- * Titelblock links, unten die vorhandenen Einträge (FamilieParty, Übungsrunde,
- * Sofortspiel, Wo liegt was?) als Karten mit eigenem Zeichen, Name und Zustand.
+ * Titelblock links, unten die vorhandenen Einträge (FamilieParty → neue Lobby,
+ * Übungsrunde, Sofortspiel, Wo liegt was?) als Karten mit Zeichen, Name, Zustand.
  * Prüft bei 1920 × 1080 und 1280 × 720 Pfeiltasten mit Umlauf, Zurück
  * (Esc/Backspace), Enter, Schrift, Ziele, Kontrast, Überlauf und
  * prefers-reduced-motion; legt Screenshots + Messwerte unter
@@ -24,7 +24,8 @@ const KARTEN = [
   { slug: "wo", titel: "Wo liegt was?" },
 ];
 const BG = "/art/keyart/start/familieparty-detail.jpg";
-const ZIEL_PARTIE = /^(\/familieparty#fp-start|\/tv\/familieparty\?code=\d{4,6})$/;
+// Neue Lobby: Die erste Karte öffnet den Lobby-Bildschirm mit Code und QR.
+const ZIEL_PARTIE = /^\/tv\/lobby\?kind=spiel$/;
 const ZIELE = [
   ZIEL_PARTIE,
   /^\/familieparty#fp-uebung$/,
@@ -32,7 +33,7 @@ const ZIELE = [
   /^\/wo-liegt-was$/,
 ];
 const ZUSTAENDE = [
-  /^(Bereit · 2 bis 4 Spieler · 15 bis 120 Minuten|(Lobby|Runde \d+) · Code \d{4,6})$/,
+  /^Lobby öffnen · Code und QR am TV$/,
   /^\d+ Minispiele · 20 Minuten · ohne Einsatz$/,
   /^Ein Minispiel · ohne Brett und ohne Taler$/,
   /^Einzelspiel · ohne Raum und Code$/,

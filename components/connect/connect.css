@@ -305,6 +305,51 @@
   font-size: 16px;
 }
 
+.verbinden__notice {
+  margin: 4px 0 18px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--vb-muted);
+  color: var(--vb-light);
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.verbinden__nameinput {
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-indent: 0;
+}
+
+.verbinden__suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.verbinden__chip {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid rgba(242, 239, 233, 0.24);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--vb-light);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.verbinden__chip.is-active {
+  border-color: var(--vb-brass);
+  color: var(--vb-brass);
+}
+
+.verbinden__chip:focus-visible {
+  outline: 2px solid var(--vb-light);
+  outline-offset: 2px;
+}
+
 .verbinden__version {
   margin: 48px 0 0;
   color: var(--vb-muted);

@@ -144,6 +144,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
         role: "GUEST",
         expiresAt: session.expiresAt.getTime(),
         sessionId: session.id,
+        hasGuestCode: false,
       };
     } else {
       return null;
@@ -153,6 +154,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
       role: "GUEST",
       expiresAt: session.expiresAt.getTime(),
       sessionId: session.id,
+      hasGuestCode: Boolean(session.guestCodeId),
     };
   }
 

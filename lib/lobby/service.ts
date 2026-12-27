@@ -12,6 +12,7 @@ import {
   type PublicActivityState,
 } from "@/lib/activity/engine";
 import {
+  addActivityPlayer,
   addActivityTeamInRoom,
   closeActivityRoom,
   deleteActivityTeamInRoom,
@@ -20,6 +21,7 @@ import {
   latestActivityRoom,
   openTvActivityRoom,
   removeActivityPlayerFromRoom,
+  renameActivityPlayerInRoom,
   renameActivityTeamInRoom,
   setActivityRoundsInRoom,
   setActivityTurnMsInRoom,
@@ -34,6 +36,7 @@ import {
 } from "@/lib/connect/code";
 import {
   allocateConnectCode,
+  bindingDeviceId,
   cleanupSessions,
   endSession,
   getSessionByCode,
@@ -41,6 +44,9 @@ import {
   issueSession,
   listSessionBindings,
   releaseBinding,
+  renameBinding,
+  setBindingRole,
+  type ConnectBinding,
   type ConnectSession,
 } from "@/lib/connect/store";
 import { GAMES, isGameId } from "@/lib/games/types";
@@ -69,6 +75,22 @@ const ROLE_LABEL: Record<ConnectRole, string> = {
   zuschauer: "Zuschauer",
   fernbedienung: "Fernbedienung",
 };
+
+/** Welche Rechte passen zu dieser Lobby? Nur diese lassen sich am TV umschalten. */
+export function lobbyRoles(session: ConnectSession): ConnectRole[] {
+  if (session.kind === "activity") return ["activity", "zuschauer"];
+  if (session.kind === "spiel") return ["spieler"];
+  return ["fernbedienung"];
+}
+
+function findBinding(session: ConnectSession, deviceId: string): ConnectBinding | undefined {
+  return listSessionBindings(session.id).find((entry) => bindingDeviceId(entry) === deviceId);
+}
+
+function cleanDisplayName(raw: unknown): string {
+  const text = typeof raw === "string" ? raw.replace(/\s+/g, " ").trim().slice(0, 20) : "";
+  return text;
+}
 
 function lobbyKey(kind: LobbyKind, tvId: string): string {
   return `lobby:${kind}:${tvId}`;
@@ -129,11 +151,16 @@ function viewSession(session: ConnectSession, tvId: string): LobbyView | null {
   const bindings = listSessionBindings(session.id);
   const devices: LobbyDeviceView[] = [];
   for (const binding of bindings) {
-    const player = activity?.players.find((entry) => entry.id === binding.identityKey) ?? null;
+    // Zuschauer sind kein Spieler – auch wenn ein zweites Handy derselben
+    // Person noch als Spieler verbunden ist.
+    const player =
+      session.kind === "activity" && binding.role === "activity"
+        ? (activity?.players.find((entry) => entry.id === binding.identityKey) ?? null)
+        : null;
     const team = player && activity ? activity.teams.find((entry) => entry.id === player.teamId) ?? null : null;
-    const online = player ? player.online : now - binding.createdAt < 15_000;
+    const online = player ? player.online : now - Math.max(binding.createdAt, session.lastSeenAt) < 15_000;
     devices.push({
-      id: binding.identityKey,
+      id: bindingDeviceId(binding),
       name: binding.name,
       role: binding.role,
       roleLabel: ROLE_LABEL[binding.role],
@@ -156,6 +183,7 @@ function viewSession(session: ConnectSession, tvId: string): LobbyView | null {
     createdAt: session.createdAt,
     expiresAt: session.expiresAt,
     devices,
+    roles: lobbyRoles(session),
     activity,
     rounds: ACTIVITY_ROUND_OPTIONS,
     turnOptions: ACTIVITY_TURN_OPTIONS,
@@ -317,6 +345,7 @@ export interface LobbyControlInput {
   device?: unknown;
   teamId?: unknown;
   name?: unknown;
+  role?: unknown;
 }
 
 export function controlLobby(input: LobbyControlInput): { ok: boolean; error: string | null; lobby?: LobbyView | null } {
@@ -333,12 +362,70 @@ export function controlLobby(input: LobbyControlInput): { ok: boolean; error: st
 
   if (input.action === "kick") {
     const device = typeof input.device === "string" ? input.device : "";
-    const binding = listSessionBindings(session.id).find((entry) => entry.identityKey === device);
+    const binding = findBinding(session, device);
     if (!binding) return { ok: false, error: "Das Gerät ist nicht mehr verbunden." };
     releaseBinding(binding.token);
     if (binding.remoteId) void revokeRemoteDevice(binding.remoteId);
     if (session.kind === "activity" && session.roomCode) {
-      removeActivityPlayerFromRoom(session.roomCode, binding.identityKey);
+      // Ein zweiter Tab derselben Person bleibt Spieler, bis auch er getrennt ist.
+      const stillBound = listSessionBindings(session.id).some(
+        (entry) => entry.identityKey === binding.identityKey,
+      );
+      if (!stillBound) removeActivityPlayerFromRoom(session.roomCode, binding.identityKey);
+    }
+    return { ok: true, error: null, lobby: currentLobby(input.tvId) };
+  }
+
+  if (input.action === "rename") {
+    const device = typeof input.device === "string" ? input.device : "";
+    const binding = findBinding(session, device);
+    if (!binding) return { ok: false, error: "Das Gerät ist nicht mehr verbunden." };
+    const name = cleanDisplayName(input.name);
+    if (!name) return { ok: false, error: "Der Name fehlt." };
+    renameBinding(binding.token, name);
+    if (session.kind === "activity" && session.roomCode) {
+      renameActivityPlayerInRoom(session.roomCode, binding.identityKey, name);
+    }
+    return { ok: true, error: null, lobby: currentLobby(input.tvId) };
+  }
+
+  if (input.action === "role") {
+    const allowed = lobbyRoles(session);
+    const nextRole = typeof input.role === "string" ? (input.role as ConnectRole) : null;
+    if (!nextRole || !allowed.includes(nextRole)) {
+      return { ok: false, error: "Diese Rolle passt nicht zur Lobby." };
+    }
+    const device = typeof input.device === "string" ? input.device : "";
+    const binding = findBinding(session, device);
+    if (!binding) return { ok: false, error: "Das Gerät ist nicht mehr verbunden." };
+    if (binding.role === nextRole) return { ok: true, error: null, lobby: currentLobby(input.tvId) };
+
+    if (session.kind === "activity" && session.roomCode) {
+      const roomCode = session.roomCode;
+      if (nextRole === "zuschauer") {
+        setBindingRole(binding.token, "zuschauer");
+        // Erst wenn kein Handy dieser Person mehr spielt, verlässt sie die Runde.
+        const stillPlaying = listSessionBindings(session.id).some(
+          (entry) => entry.identityKey === binding.identityKey && entry.role === "activity",
+        );
+        if (!stillPlaying) removeActivityPlayerFromRoom(roomCode, binding.identityKey);
+      } else {
+        const room = getActivityRoom(roomCode);
+        if (!room || room.closed || room.phase === "ergebnis") {
+          return { ok: false, error: "Die Lobby ist beendet." };
+        }
+        const joined = addActivityPlayer(roomCode, {
+          id: binding.identityKey,
+          name: binding.name,
+          guest: binding.viewerRole === "GUEST",
+        });
+        if (!joined.room || joined.room.closed || joined.error) {
+          return { ok: false, error: joined.error ?? "Die Lobby ist beendet." };
+        }
+        setBindingRole(binding.token, nextRole);
+      }
+    } else {
+      setBindingRole(binding.token, nextRole);
     }
     return { ok: true, error: null, lobby: currentLobby(input.tvId) };
   }

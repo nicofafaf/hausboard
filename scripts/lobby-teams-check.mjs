@@ -147,6 +147,13 @@ async function typeCode(page, code, readySelector) {
   const input = page.locator("#verbinden-code");
   await input.waitFor({ state: "visible", timeout: 20000 });
   await input.fill(code);
+  // Gäste ohne Familiencode wählen einmal ihren Namen – hier still „Gast“.
+  const showedName = await page
+    .locator("[data-verbinden-name-step]")
+    .waitFor({ state: "visible", timeout: 1000 })
+    .then(() => true)
+    .catch(() => false);
+  if (showedName) await page.locator("[data-verbinden-name-submit]").click();
   await page.locator(readySelector).first().waitFor({ state: "visible", timeout: 15000 });
 }
 
@@ -367,7 +374,7 @@ try {
   const selinaAfter = stateAfterDelete?.lobby?.devices?.find((d) => d.name === "Selina");
   check(
     "TV: Team gelöscht, 5 Teams bleiben, Selina bleibt verbunden und ist in Team Messing",
-    tiles.length === 5 && !tiles.some((t) => t.name === "Die Maler") && selinaAfter?.teamName === "Team Messing" && selinaAfter?.id === stateAfterDelete?.lobby?.activity?.players?.find((p) => p.name === "Selina")?.id,
+    tiles.length === 5 && !tiles.some((t) => t.name === "Die Maler") && selinaAfter?.teamName === "Team Messing" && stateAfterDelete?.lobby?.activity?.players?.some((p) => p.name === "Selina" && p.teamId === selinaAfter?.teamId),
     `Teams: ${tiles.map((t) => t.name).join(", ")} · Selina → ${selinaAfter?.teamName}`,
   );
   check(

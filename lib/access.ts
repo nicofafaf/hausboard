@@ -46,6 +46,8 @@ export type GuestViewer = {
   expiresAt: number;
   /** Stabile Kennung der Gast-Sitzung – Grundlage für den Spieler im Raum. */
   sessionId: string;
+  /** Nur Gäste mit Familien-Gastcode; kurzlebige Lobby-Gäste sehen nur ihre Rolle. */
+  hasGuestCode?: boolean;
 };
 
 export type Viewer = FamilyViewer | GuestViewer;

@@ -1,9 +1,11 @@
 import { cookies, headers } from "next/headers";
-import { getViewer } from "@/lib/auth";
+import { createEphemeralGuestSession, getViewer } from "@/lib/auth";
+import type { Viewer } from "@/lib/access";
 import {
   CONNECT_COOKIE,
   CONNECT_COOKIE_MAX_AGE,
   CONNECT_ERROR_TEXT,
+  CONNECT_CODE_TTL_MS,
   type ConnectErrorReason,
 } from "@/lib/connect/code";
 import { redeemConnectCode } from "@/lib/connect/server";
@@ -18,24 +20,43 @@ const ERROR_KEY: Record<ConnectErrorReason, keyof typeof CONNECT_ERROR_TEXT> = {
   unauthenticated: "unauthenticated",
 };
 
-/** Das Handy tippt den Runden-Code ein und landet direkt am richtigen Ziel. */
+function shortToken(value: unknown): string | null {
+  return typeof value === "string" && value.length >= 6 && value.length <= 120 ? value : null;
+}
+
+/**
+ * Das Handy tippt den Runden-Code ein und landet direkt am richtigen Ziel.
+ * Ohne Anmeldung wird eine kurzlebige Gast-Sitzung angelegt: Gäste ohne
+ * Familiencode kommen so direkt in die Lobby und sehen nur ihre Rolle.
+ */
 export async function POST(request: Request) {
-  const viewer = await getViewer();
+  let viewer: Viewer | null = await getViewer();
   if (!viewer) {
-    return Response.json(
-      { error: CONNECT_ERROR_TEXT.unauthenticated, reason: "unauthenticated" },
-      { status: 401 },
-    );
+    const ttl = CONNECT_CODE_TTL_MS;
+    const sessionId = await createEphemeralGuestSession(ttl);
+    viewer = { kind: "guest", role: "GUEST", expiresAt: Date.now() + ttl, sessionId };
   }
-  const body = (await request.json().catch(() => null)) as { code?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as {
+    code?: unknown;
+    name?: unknown;
+    deviceId?: unknown;
+    replaceToken?: unknown;
+  } | null;
   const code = typeof body?.code === "string" ? body.code : "";
   const userAgent = (await headers()).get("user-agent") ?? undefined;
-  const result = await redeemConnectCode({ viewer, rawCode: code, deviceName: userAgent });
+  const result = await redeemConnectCode({
+    viewer,
+    rawCode: code,
+    deviceName: userAgent,
+    guestName: typeof body?.name === "string" ? body.name : null,
+    deviceId: shortToken(body?.deviceId),
+    replaceToken: shortToken(body?.replaceToken),
+  });
 
   if (!result.ok) {
     return Response.json(
       { error: CONNECT_ERROR_TEXT[ERROR_KEY[result.reason]], reason: result.reason },
-      { status: result.status },
+      { status: result.status, headers: { "Cache-Control": "no-store" } },
     );
   }
 
@@ -57,6 +78,7 @@ export async function POST(request: Request) {
       role: result.role,
       target: result.target,
       roomCode: result.roomCode,
+      bindingToken: result.bindingToken,
     },
     { headers: { "Cache-Control": "no-store" } },
   );

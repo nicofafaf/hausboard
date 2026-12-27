@@ -45,6 +45,7 @@ const nextConfig: NextConfig = {
       { key: "Pragma", value: "no-cache" },
     ];
     return [
+      { source: "/sw.js", headers: noStore },
       { source: "/verbinden", headers: noStore },
       { source: "/activity", headers: noStore },
       { source: "/activity/:path*", headers: noStore },

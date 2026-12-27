@@ -1,5 +1,5 @@
 /* HausBoard-Service-Worker: macht die App installierbar und bereitet Push vor. */
-const CACHE_NAME = "hausboard-shell-v1";
+const CACHE_NAME = "hausboard-shell-v2";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -15,10 +15,30 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-/* Kein Offline-Caching: Die App rechnet serverseitig, ein alter Stand wäre
-   schlimmer als eine ehrliche Netzwerkfehlermeldung. Der Handler hält die
-   Installation kompatibel und dient später als Andockpunkt für Push. */
-self.addEventListener("fetch", () => {});
+/* Kein Caching: Die App rechnet serverseitig, ein alter Stand wäre schlimmer
+   als eine ehrliche Netzwerkfehlermeldung. Activity, Lobby, Verbinden und alle
+   APIs gehen immer direkt ins Netz – nie aus einem Cache. */
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  if (request.method !== "GET") return;
+  let url;
+  try {
+    url = new URL(request.url);
+  } catch {
+    return;
+  }
+  if (url.origin !== self.location.origin) return;
+  const fresh =
+    url.pathname === "/verbinden" ||
+    url.pathname.startsWith("/activity") ||
+    url.pathname.startsWith("/tv/lobby") ||
+    url.pathname.startsWith("/tv/activity") ||
+    url.pathname.startsWith("/spiele/") ||
+    url.pathname.startsWith("/api/");
+  if (fresh) {
+    event.respondWith(fetch(request, { cache: "no-store" }));
+  }
+});
 
 self.addEventListener("push", (event) => {
   let payload = {};

@@ -1,17 +1,17 @@
 {
-  "generatedAt": "2026-12-27T18:26:26.293Z",
+  "generatedAt": "2026-12-27T19:05:10.715Z",
   "base": "http://127.0.0.1:3018",
   "ok": true,
   "measurements": {
-    "nicoReadyMs": 116,
-    "selinaReadyMs": 101,
-    "autoStartMs": 2794
+    "nicoReadyMs": 1014,
+    "selinaReadyMs": 1016,
+    "autoStartMs": 2782
   },
   "results": [
     {
       "name": "TV: klarer Weg „Lobby öffnen“",
       "ok": true,
-      "detail": "HAUSBOARD  v2026-12-27.2  Lobby öffnen Activity Spiel Bühne Fernbedienung Erinne"
+      "detail": "HAUSBOARD  v2026-12-27.3  Lobby öffnen Activity Spiel Bühne Fernbedienung Erinne"
     },
     {
       "name": "TV: Ziel activity wählbar",
@@ -51,7 +51,7 @@
     {
       "name": "TV: sichtbare Versionskennung",
       "ok": true,
-      "detail": "v2026-12-27.2"
+      "detail": "v2026-12-27.3"
     },
     {
       "name": "TV: Ziele >= 56 px",
@@ -66,7 +66,7 @@
     {
       "name": "TV: Code erscheint vierstellig",
       "ok": true,
-      "detail": "9685"
+      "detail": "9119"
     },
     {
       "name": "TV: QR-Code liegt daneben",
@@ -106,7 +106,7 @@
     {
       "name": "Handy: sichtbare Versionskennung",
       "ok": true,
-      "detail": "v2026-12-27.2"
+      "detail": "v2026-12-27.3"
     },
     {
       "name": "Handy: Codefeld groß (Text >= 16, Ziel >= 44)",
@@ -116,12 +116,12 @@
     {
       "name": "Handy 1: Code eingeben, ohne Klick drin",
       "ok": true,
-      "detail": "http://127.0.0.1:3018/activity/9685 · 116 ms"
+      "detail": "http://127.0.0.1:3018/activity/9119 · 1014 ms"
     },
     {
       "name": "Handy 1: Nico automatisch in Team Messing",
       "ok": true,
-      "detail": "ACTIVITY  Nico · Team Messing  Bereit  Dein Team: Team Messing  Team"
+      "detail": "ACTIVITY  Nico · Team Messing  Bereit  Dein Team: Team Messing  Team  Verbunden · Activity  Trennen"
     },
     {
       "name": "Handy 1: kein alter Lobby-Text",
@@ -131,17 +131,17 @@
     {
       "name": "Handy 2: Selina direkt drin",
       "ok": true,
-      "detail": "http://127.0.0.1:3018/activity/9685"
+      "detail": "http://127.0.0.1:3018/activity/9119"
     },
     {
       "name": "Handy 2: automatisch im anderen Team (Team Licht)",
       "ok": true,
-      "detail": "ACTIVITY  Selina · Team Licht  Gleich geht's los  Gleich geht es los · in 3 s  Team"
+      "detail": "ACTIVITY  Selina · Team Licht  Gleich geht's los  Gleich geht es los · in 3 s  Team  Verbunden · Act"
     },
     {
       "name": "TV: beide Personen mit Team sichtbar",
       "ok": true,
-      "detail": "Nico | Team Messing | Trennen | Selina | Team Licht | Trennen"
+      "detail": "Nico | Team Messing | Name | Spieler | Trennen | Selina | Team Licht | Name | Spieler | Trennen"
     },
     {
       "name": "TV: Countdown vor dem Start sichtbar",
@@ -156,12 +156,12 @@
     {
       "name": "TV: Partie startet von selbst nach ~3 s",
       "ok": true,
-      "detail": "2794 ms"
+      "detail": "2782 ms"
     },
     {
       "name": "TV: Lobby-Code bleibt in der Runde gültig",
       "ok": true,
-      "detail": "9685"
+      "detail": "9119"
     },
     {
       "name": "Handy 3: kommt mitten in der Runde dazu",
@@ -171,7 +171,7 @@
     {
       "name": "Handy 4 (Gast): kommt später dazu, stiller Name Gast",
       "ok": true,
-      "detail": "92 ms"
+      "detail": "110 ms"
     },
     {
       "name": "TV: 4 Geräte verbunden, Teams verteilt",
@@ -181,7 +181,7 @@
     {
       "name": "Handy: Neuladen bleibt verbunden (kein Sprung zu /verbinden)",
       "ok": true,
-      "detail": "http://127.0.0.1:3018/activity/9685 · ACTIVITY  Nico · Team Messing  Dein Begriff  BESCHREIBEN  We"
+      "detail": "http://127.0.0.1:3018/activity/9119 · ACTIVITY  Nico · Team Messing  Dein Begriff  ZEICHNEN  Brot "
     },
     {
       "name": "Cache: /verbinden no-store",
@@ -201,7 +201,7 @@
     {
       "name": "TV: „Trennen“ pro Gerät löst die Bindung",
       "ok": true,
-      "detail": "http://127.0.0.1:3018/verbinden?getrennt=1 · kick 200 {\"ok\":true,\"error\":null,\"lobby\":{\"code\":\"9685\",\"kind\":\"activity\",\"title\":\"Activity\",\"status\":\"open\",\"sessionId\":\"6-lObfa · danach Nico,Selina,Lukas"
+      "detail": "http://127.0.0.1:3018/verbinden?getrennt=1 · kick 200 {\"ok\":true,\"error\":null,\"lobby\":{\"code\":\"9119\",\"kind\":\"activity\",\"title\":\"Activity\",\"status\":\"open\",\"sessionId\":\"CTmR1zK · danach Nico,Selina,Lukas"
     },
     {
       "name": "TV: „Lobby schließen“ führt zurück zu „Lobby öffnen“",
@@ -209,14 +209,14 @@
       "detail": ""
     },
     {
-      "name": "Handy: Lobby schließen trennt das Handy",
+      "name": "Handy: Lobby schließen führt mit ruhigem Hinweis zurück",
       "ok": true,
-      "detail": "http://127.0.0.1:3018/verbinden?getrennt=1"
+      "detail": "http://127.0.0.1:3018/verbinden?beendet=1 · Die Lobby ist beendet."
     },
     {
       "name": "Handy 2: ebenfalls getrennt",
       "ok": true,
-      "detail": "http://127.0.0.1:3018/verbinden?getrennt=1"
+      "detail": "http://127.0.0.1:3018/verbinden?beendet=1"
     },
     {
       "name": "Alter Code wird abgelehnt",
@@ -231,37 +231,37 @@
     {
       "name": "Lobby Bühne: Code mit QR",
       "ok": true,
-      "detail": "8375"
+      "detail": "2364"
     },
     {
       "name": "Lobby Bühne: Code führt direkt an die Fernbedienung",
       "ok": true,
-      "detail": "http://127.0.0.1:3018/fernbedienung/steuern · 154 ms"
+      "detail": "http://127.0.0.1:3018/fernbedienung/steuern · 1010 ms"
     },
     {
       "name": "Lobby Bühne: Gerät mit Name am TV sichtbar",
       "ok": true,
-      "detail": "Nico | Fernbedienung | Trennen"
+      "detail": "Nico | Fernbedienung | Name | Trennen"
     },
     {
       "name": "Lobby Erinnerung: Code mit QR",
       "ok": true,
-      "detail": "6500"
+      "detail": "4193"
     },
     {
       "name": "Lobby Zug: Code mit QR",
       "ok": true,
-      "detail": "2719"
+      "detail": "9618"
     },
     {
       "name": "Lobby Fernbedienung: Code mit QR",
       "ok": true,
-      "detail": "1714"
+      "detail": "7087"
     },
     {
       "name": "Lobby Spiel: Code mit QR",
       "ok": true,
-      "detail": "0894"
+      "detail": "0710"
     },
     {
       "name": "Keine Seitenfehler im Browser",

@@ -292,6 +292,23 @@ export function joinActivity(
   return syncLobbyCountdown(joined, now);
 }
 
+/** Der TV ändert den Namen eines Handys; die Person bleibt im selben Team. */
+export function renameActivityPlayer(
+  room: ActivityRoom,
+  playerId: string,
+  name: string,
+  now: number = Date.now(),
+): ActivityRoom {
+  if (!activityPlayer(room, playerId)) return room;
+  const clean = clampPlayerName(name);
+  if (!clean) throw new Error("Der Name fehlt.");
+  return {
+    ...room,
+    players: room.players.map((player) => (player.id === playerId ? { ...player, name: clean } : player)),
+    updatedAt: now,
+  };
+}
+
 export function touchActivity(room: ActivityRoom, playerId: string, now: number): ActivityRoom {
   if (!activityPlayer(room, playerId)) return room;
   return {

@@ -9,6 +9,8 @@
 
 export const CONNECT_CODE_LENGTH = 4;
 export const CONNECT_COOKIE = "hausboard_connect";
+/** Jedes Handy führt sein eigenes Bindungstoken mit; das Cookie bleibt als Rückfallweg. */
+export const CONNECT_TOKEN_HEADER = "x-hb-connect-token";
 
 /** So lange lebt ein Runden-Code höchstens (die Runde endet meist früher). */
 export const CONNECT_CODE_TTL_MS = 6 * 60 * 60 * 1000;

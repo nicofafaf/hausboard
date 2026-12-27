@@ -3,7 +3,7 @@
     {
       "name": "TV: Activity-Lobby offen mit Code",
       "ok": true,
-      "detail": "5391"
+      "detail": "8128"
     },
     {
       "name": "TV: Start mit 2 Teams, je Kachel Name, Farbe, Plätze",
@@ -23,7 +23,7 @@
     {
       "name": "TV: Verbundene mit Name und Team sichtbar",
       "ok": true,
-      "detail": "Nico | Team Messing | Trennen | Selina | Team Licht | Trennen | Lukas | Team 3 | Trennen | Gast | Team 4 | Trennen"
+      "detail": "Nico | Team Messing | Name | Spieler | Trennen | Selina | Team Licht | Name | Spieler | Trennen | Lukas | Team 3 | Name | Spieler | Trennen "
     },
     {
       "name": "Handy: Knopf „Team“ ist zugeklappt",
@@ -103,7 +103,7 @@
     {
       "name": "Handy: Selina ist nicht getrennt (bleibt in der Runde)",
       "ok": true,
-      "detail": "http://127.0.0.1:3018/activity/5391"
+      "detail": "http://127.0.0.1:3018/activity/8128"
     },
     {
       "name": "TV: Text >= 28 px",
@@ -158,22 +158,22 @@
     {
       "name": "TV FamilieParty: Lobby mit Code und QR",
       "ok": true,
-      "detail": "8018"
+      "detail": "9739"
     },
     {
       "name": "Handy FamilieParty: Verbinden statt alter Team-/Startwahl",
       "ok": true,
-      "detail": "· FamilieParty |  | Spiele |  | Verbinden |  | 18:25 |  | NEUE PARTIE |  | Code vom Fernseher | Verbinden"
+      "detail": "· FamilieParty |  | Spiele |  | Verbinden |  | 19:04 |  | NEUE PARTIE |  | Code vom Fernseher | Verbinden"
     },
     {
       "name": "Handy FamilieParty: Code führt direkt in den Raum",
       "ok": true,
-      "detail": "http://127.0.0.1:3018/spiele/familieparty/462428 · · SPIELE  FamilieParty  Verbinden  18:25  ‹ Spiele  Figuren "
+      "detail": "http://127.0.0.1:3018/spiele/familieparty/245939 · · SPIELE  FamilieParty  Verbinden  19:04  ‹ Spiele  Figuren "
     },
     {
       "name": "TV FamilieParty: startet über die neue Lobby und zeigt die Bühne",
       "ok": true,
-      "detail": "4003 ms · Treffer: keine ·  Menü  RUNDE 1 VON 7  Nico ist dran  Diese Runde zählt: Schlüssel, Position und Taler.   DANACH: FIG"
+      "detail": "4126 ms · Treffer: keine ·  Menü  RUNDE 1 VON 7  Nico ist dran  Diese Runde zählt: Schlüssel, Position und Taler.   DANACH: FIG"
     },
     {
       "name": "Alter FamilieParty-Weg /familieparty/spiel ist weg (kein Startformular)",
@@ -192,7 +192,7 @@
     }
   ],
   "measurements": {
-    "familiepartyStartMs": 4003
+    "familiepartyStartMs": 4126
   },
   "failed": 0,
   "total": 38

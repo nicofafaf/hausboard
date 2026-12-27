@@ -52,6 +52,8 @@ export interface LobbyView {
   createdAt: number;
   expiresAt: number;
   devices: LobbyDeviceView[];
+  /** Rollen, die zu dieser Lobby passen (am TV pro Gerät umschaltbar). */
+  roles: ConnectRole[];
   activity: PublicActivityState | null;
   rounds: readonly number[];
   turnOptions: readonly number[];

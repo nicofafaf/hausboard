@@ -3929,26 +3929,6 @@ body {
   color: var(--muted);
 }
 
-.gamepad__foot {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: var(--type-text);
-}
-
-.gamepad__foot a {
-  /* Fingerziel statt Textzeile: am Handy mindestens 44 px hoch. */
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding-inline: 4px;
-  color: var(--accent);
-}
-
 .reaction-btn {
   width: 100%;
   min-height: clamp(180px, 34vh, 300px);

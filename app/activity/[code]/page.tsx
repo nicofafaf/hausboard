@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { forbidden } from "next/navigation";
 import ActivityHand from "@/components/activity/ActivityHand";
 import ConnectBoundBar from "@/components/connect/ConnectBoundBar";
@@ -11,6 +12,8 @@ import {
   getActivityRoom,
   touchActivityPlayer,
 } from "@/lib/activity/runtime";
+import { CONNECT_COOKIE } from "@/lib/connect/code";
+import { getBindingRecord } from "@/lib/connect/store";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Activity · HausBoard" };
@@ -30,6 +33,13 @@ export default async function ActivityRoomPage({
   const meId = activityPlayerIdForViewer(viewer);
   const name = activityNameForViewer(viewer);
   const guest = viewer.kind !== "family";
+  // Am TV als Zuschauer eingestellt? Dann bleibt das Handy draußen – auch
+  // nach dem Neuladen der Seite.
+  const token = (await cookies()).get(CONNECT_COOKIE)?.value ?? null;
+  const binding = token ? getBindingRecord(token) : null;
+  const spectator = Boolean(
+    binding && binding.releasedAt === null && binding.identityKey === meId && binding.role === "zuschauer",
+  );
   let room = code.length === 4 ? getActivityRoom(code) : null;
 
   if (!room || !meId || room.closed) {
@@ -46,7 +56,7 @@ export default async function ActivityRoomPage({
     );
   }
 
-  if (!room.players.some((player) => player.id === meId)) {
+  if (!spectator && !room.players.some((player) => player.id === meId)) {
     const joined = addActivityPlayer(code, { id: meId, name, guest });
     if (joined.room && joined.room.players.some((player) => player.id === meId)) {
       room = joined.room;
@@ -67,7 +77,7 @@ export default async function ActivityRoomPage({
     }
   }
 
-  touchActivityPlayer(code, meId);
+  if (!spectator) touchActivityPlayer(code, meId);
   const fresh = getActivityRoom(code) ?? room;
 
   return (

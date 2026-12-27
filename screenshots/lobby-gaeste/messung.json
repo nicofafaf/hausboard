@@ -1,0 +1,169 @@
+{
+  "checks": [
+    {
+      "name": "TV: Activity-Lobby offen mit Code",
+      "ok": true,
+      "detail": "1768"
+    },
+    {
+      "name": "Gast: /verbinden zeigt das Codefeld, keine Familien-Anmeldung",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Gast: einmalige Namensfrage (großes Feld)",
+      "ok": true,
+      "detail": "Dein Name · 76 px · 32 px"
+    },
+    {
+      "name": "Gast: Vorschläge aus der Familie plus „Gast“",
+      "ok": true,
+      "detail": "Nico, Selina, Lukas, Gast"
+    },
+    {
+      "name": "Gast: Namensvorschlag als Ziel >= 44 px",
+      "ok": true,
+      "detail": "48 px"
+    },
+    {
+      "name": "Gast: nach dem Namen direkt in der Activity-Lobby",
+      "ok": true,
+      "detail": "http://127.0.0.1:3018/activity/1768 · ACTIVITY  Anna · Team Messing  Bereit  Dein Team: Team Messi"
+    },
+    {
+      "name": "TV: Gastname „Anna“ steht in der Geräteliste",
+      "ok": true,
+      "detail": "[[\"Anna\",\"Team Messing\",\"activity\"]]"
+    },
+    {
+      "name": "TV: Name steht in der Team-Kachel",
+      "ok": true,
+      "detail": "Team Messing |  | 1 Platz |  | Anna |  | Name | Team löschen |  | Team Licht |  | 0 Plätze |  | Noch niemand |  | Name |"
+    },
+    {
+      "name": "Gast: App neu öffnen landet ohne Code direkt in der Lobby",
+      "ok": true,
+      "detail": "http://127.0.0.1:3018/activity/1768"
+    },
+    {
+      "name": "TV: Name geändert → Team-Kachel und Liste zeigen „Mira“",
+      "ok": true,
+      "detail": "Mira"
+    },
+    {
+      "name": "Handy: neuer Name kommt am Handy an",
+      "ok": true,
+      "detail": "ACTIVITY  Mira · Team Messing  Bereit  Dein Team: Team Messi"
+    },
+    {
+      "name": "TV: Recht umgeschaltet auf Zuschauer",
+      "ok": true,
+      "detail": "activity → zuschauer · Team null"
+    },
+    {
+      "name": "TV: Rechte-Übersicht zeigt „Zuschauer“, Person verlässt die Team-Kachel",
+      "ok": true,
+      "detail": "Mira | Zuschauer | Name | Zuschauer | Trennen"
+    },
+    {
+      "name": "Handy: Zuschauer-Ansicht „Du schaust zu“",
+      "ok": true,
+      "detail": "ACTIVITY  Zuschauer  Du schaust zu  Dein Platz ist am TV. Der Fernsehe"
+    },
+    {
+      "name": "Handy: Zuschauer bleibt auch nach Neuladen Zuschauer",
+      "ok": true,
+      "detail": "http://127.0.0.1:3018/activity/1768"
+    },
+    {
+      "name": "TV: Recht zurück auf Spieler → Handy spielt wieder mit",
+      "ok": true,
+      "detail": "activity · Team Messing"
+    },
+    {
+      "name": "Profil: zweites Handy (zweiter Tab) verbindet ohne neue Namensfrage",
+      "ok": true,
+      "detail": "2 Geräte · Mira, Mira"
+    },
+    {
+      "name": "TV 1280×720 mit zwei Geräten: kein Scrollen",
+      "ok": true,
+      "detail": "{\"innerHeight\":720,\"innerWidth\":1280,\"docScroll\":0,\"docWidth\":0,\"mainOverflow\":0,\"mainBottom\":708}"
+    },
+    {
+      "name": "TV 1280×720: Text >= 28 px, Ziele >= 56 px",
+      "ok": true,
+      "detail": "28 px / 56 px"
+    },
+    {
+      "name": "Trennen führt zurück zum Codefeld mit ruhigem Hinweis",
+      "ok": true,
+      "detail": "http://127.0.0.1:3018/verbinden?getrennt=1 · Die Verbindung wurde gelöst."
+    },
+    {
+      "name": "Profil: Trennen des einen Handys wirft das andere nicht raus",
+      "ok": true,
+      "detail": "1 Geräte · B http://127.0.0.1:3018/activity/1768"
+    },
+    {
+      "name": "Profil: zweites Handy bleibt nach Neuladen in der Lobby",
+      "ok": true,
+      "detail": "http://127.0.0.1:3018/activity/1768"
+    },
+    {
+      "name": "Trennen löscht das gemerkte Merkmal (keine Bindung, keine Tokens)",
+      "ok": true,
+      "detail": "Geräte 0 · Tokens []"
+    },
+    {
+      "name": "Lobby zu → /verbinden mit ruhigem Hinweis „Die Lobby ist beendet.“",
+      "ok": true,
+      "detail": "http://127.0.0.1:3018/verbinden?beendet=1 · Die Lobby ist beendet. · Fehler 0"
+    },
+    {
+      "name": "Lobby zu: erneutes Öffnen bleibt auf /verbinden (Merkmal vergessen)",
+      "ok": true,
+      "detail": "http://127.0.0.1:3018/verbinden · Tokens []"
+    },
+    {
+      "name": "Gast: /haus, /bereich/spiele, /verwalten, /einstellungen führen zum Codefeld",
+      "ok": true,
+      "detail": "/haus→/verbinden, /bereich/spiele→/verbinden, /verwalten→/verbinden, /einstellungen→/verbinden"
+    },
+    {
+      "name": "Familie: /verbinden fragt nicht nach dem Namen",
+      "ok": true,
+      "detail": "http://127.0.0.1:3018/activity/0775"
+    },
+    {
+      "name": "Familie: App neu öffnen (Start „/“) führt zurück in die Lobby",
+      "ok": true,
+      "detail": "http://127.0.0.1:3018/activity/0775"
+    },
+    {
+      "name": "Sichtbare Version ist der neue Stand",
+      "ok": true,
+      "detail": "v2026-12-27.3 (erwartet v2026-12-27.3)"
+    },
+    {
+      "name": "Service Worker: alter Cache wird gelöscht, /verbinden kommt nie aus dem Cache",
+      "ok": true,
+      "detail": "vorher [\"hausboard-shell-v1\"] · nachher [] · Version v2026-12-27.3"
+    },
+    {
+      "name": "Service Worker: neue Fassung (v2) und no-store für /verbinden & /sw.js",
+      "ok": true,
+      "detail": "sw no-store, max-age=0, must-revalidate · verbinden no-store, max-age=0, must-revalidate"
+    },
+    {
+      "name": "Keine JS-Fehler in den geprüften Seiten",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "measurements": {
+    "namePromptMs": 13
+  },
+  "failed": 0,
+  "total": 32
+}

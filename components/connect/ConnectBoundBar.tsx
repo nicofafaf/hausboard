@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { CONNECT_TOKEN_HEADER } from "@/lib/connect/code";
+import { forgetToken, readTabToken } from "@/lib/connect/device";
 import "./connect.css";
 
 const POLL_MS = 1500;
@@ -8,15 +10,17 @@ const POLL_MS = 1500;
 interface BindingResponse {
   bound?: boolean;
   ended?: boolean;
+  reason?: string | null;
   title?: string;
   href?: string;
+  name?: string;
 }
 
 /**
  * Leiste für ein verbundenes Handy: zeigt die Bindung und einen Knopf zum
  * Trennen. Endet die Partie, löst sich die Verbindung von selbst – das Handy
- * landet wieder im Verbinden-Bereich. Ohne Bindung (alte direkte Links) bleibt
- * alles unverändert.
+ * landet wieder im Verbinden-Bereich. Jedes Handy führt sein eigenes Token
+ * mit, damit sich zwei Geräte im selben Profil nicht gegenseitig trennen.
  */
 export default function ConnectBoundBar() {
   const [binding, setBinding] = useState<{ title: string; href: string } | null>(null);
@@ -29,15 +33,22 @@ export default function ConnectBoundBar() {
     const load = async () => {
       if (inflight || leaving.current) return;
       inflight = true;
+      const token = readTabToken();
       try {
-        const res = await fetch("/api/connect/binding", { cache: "no-store" });
+        const res = await fetch("/api/connect/binding", {
+          cache: "no-store",
+          headers: token ? { [CONNECT_TOKEN_HEADER]: token } : undefined,
+        });
         if (!alive) return;
         if (!res.ok) return;
         const data = (await res.json()) as BindingResponse;
         if (!alive || leaving.current) return;
         if (data.ended) {
           leaving.current = true;
-          window.location.assign("/verbinden?getrennt=1");
+          forgetToken(token);
+          window.location.assign(
+            data.reason === "released" ? "/verbinden?getrennt=1" : "/verbinden?beendet=1",
+          );
           return;
         }
         if (data.bound && data.title && data.href) {
@@ -64,11 +75,17 @@ export default function ConnectBoundBar() {
   const unbind = async () => {
     if (busy) return;
     setBusy(true);
+    const token = readTabToken();
     try {
-      await fetch("/api/connect/unbind", { method: "POST", cache: "no-store" });
+      await fetch("/api/connect/unbind", {
+        method: "POST",
+        cache: "no-store",
+        headers: token ? { [CONNECT_TOKEN_HEADER]: token } : undefined,
+      });
     } catch {
       // Auch ohne Netz den Bereich öffnen; die Bindung verfällt mit der Runde.
     }
+    forgetToken(token);
     leaving.current = true;
     window.location.assign("/verbinden?getrennt=1");
   };

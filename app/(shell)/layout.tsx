@@ -7,6 +7,8 @@ import TvLiveBanner from "@/components/tv/TvLiveBanner";
 export default async function ShellLayout({ children }: { children: ReactNode }) {
   const viewer = await getViewer();
   if (viewer?.kind === "family" && viewer.role === "TV") redirect("/tv");
+  // Gäste ohne Familiencode sehen keine Haushalt- oder Admin-Seiten.
+  if (viewer?.kind === "guest" && !viewer.hasGuestCode) redirect("/verbinden");
   return (
     <div className="areashell">
       <TvLiveBanner />

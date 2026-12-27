@@ -22,6 +22,7 @@ export async function POST(request: Request) {
     device?: unknown;
     teamId?: unknown;
     name?: unknown;
+    role?: unknown;
   } | null;
   const code = typeof body?.code === "string" ? body.code.replace(/\D/g, "").slice(0, 4) : "";
   const action = typeof body?.action === "string" ? body.action : "";
@@ -37,6 +38,7 @@ export async function POST(request: Request) {
     device: body?.device,
     teamId: body?.teamId,
     name: body?.name,
+    role: body?.role,
   });
   return Response.json(result, { status: result.ok ? 200 : 409, headers: NO_STORE });
 }

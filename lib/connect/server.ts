@@ -3,7 +3,12 @@
  * die Bindung lösen. Rechte bleiben bei der bestehenden Anmeldung: die
  * TV-Rolle darf Codes ausgeben, Gäste bekommen nur Gastrechte.
  */
-import { addActivityPlayer, getActivityRoom, latestActivityRoom } from "@/lib/activity/runtime";
+import {
+  addActivityPlayer,
+  getActivityRoom,
+  latestActivityRoom,
+  removeActivityPlayerFromRoom,
+} from "@/lib/activity/runtime";
 import { getRoom, latestOpenRoom } from "@/lib/games/runtime";
 import { GAMES, isGameId } from "@/lib/games/types";
 import type { Viewer } from "@/lib/access";
@@ -31,6 +36,7 @@ import {
   getSessionByCode,
   getSessionByKey,
   issueSession,
+  listSessionBindings,
   releaseBinding,
   touchSession,
   type ConnectBinding,
@@ -234,7 +240,7 @@ export type RedeemConnectResult =
     }
   | { ok: false; status: number; reason: ConnectErrorReason };
 
-function identityForViewer(viewer: Viewer): {
+function identityForViewer(viewer: Viewer, guestName?: string): {
   identityKey: string;
   viewerRole: string;
   name: string;
@@ -248,12 +254,19 @@ function identityForViewer(viewer: Viewer): {
       remote: { personId: viewer.personId, name: viewer.name, role: viewer.role },
     };
   }
+  // Gäste ohne Familiencode geben sich einmal selbst einen Namen.
+  const name = cleanGuestName(guestName);
   return {
     identityKey: `g:${viewer.sessionId}`,
     viewerRole: "GUEST",
-    name: "Gast",
-    remote: { personId: null, name: "Gast", role: "GUEST" },
+    name,
+    remote: { personId: null, name, role: "GUEST" },
   };
+}
+
+export function cleanGuestName(raw: unknown): string {
+  const text = typeof raw === "string" ? raw.replace(/\s+/g, " ").trim().slice(0, 20) : "";
+  return text || "Gast";
 }
 
 /**
@@ -264,6 +277,9 @@ export async function redeemConnectCode(options: {
   viewer: Viewer;
   rawCode: string;
   deviceName?: string;
+  deviceId?: string | null;
+  replaceToken?: string | null;
+  guestName?: string | null;
   now?: number;
 }): Promise<RedeemConnectResult> {
   const now = options.now ?? Date.now();
@@ -294,7 +310,7 @@ export async function redeemConnectCode(options: {
     return { ok: false, status: 410, reason: live };
   }
 
-  const identity = identityForViewer(viewer);
+  const identity = identityForViewer(viewer, options.guestName ?? undefined);
   if (session.kind === "remote") {
     const guestControl = await readGuestControl();
     const access = connectAccess("remote", identity.viewerRole, guestControl);
@@ -319,9 +335,9 @@ export async function redeemConnectCode(options: {
     remoteId = device.id;
   }
 
-  // Activity: Das Handy tritt sofort bei – Team, Name und Gerät stehen am TV,
-  // noch bevor die Seite lädt. Neuladen ändert nichts (idempotent).
-  if (session.kind === "activity" && session.roomCode) {
+  // Activity: Das Handy tritt nur als Spieler bei – Zuschauer bleiben draußen.
+  // Team, Name und Gerät stehen am TV, noch bevor die Seite lädt.
+  if (session.kind === "activity" && session.roomCode && role === "activity") {
     const joined = addActivityPlayer(session.roomCode, {
       id: identity.identityKey,
       name: identity.name,
@@ -332,14 +348,28 @@ export async function redeemConnectCode(options: {
     }
   }
 
+  // Ein zweites Handy derselben Person übernimmt den Namen, der am TV steht
+  // (z. B. nach dem Umbenennen) – der Spieler behält seinen Namen.
+  const roomAfterJoin =
+    session.kind === "activity" && session.roomCode ? getActivityRoom(session.roomCode) : null;
+  const playerAfterJoin = roomAfterJoin?.players.find((entry) => entry.id === identity.identityKey);
+  const bindingName =
+    session.kind === "activity" && playerAfterJoin ? playerAfterJoin.name : identity.name;
+
   const binding = bindSession(
     session,
     {
       identityKey: identity.identityKey,
       viewerRole: identity.viewerRole,
-      name: identity.name,
+      name: bindingName,
     },
-    { remoteId, role, now },
+    {
+      remoteId,
+      role,
+      now,
+      deviceId: options.deviceId ?? null,
+      replaceToken: options.replaceToken ?? null,
+    },
   );
 
   return {
@@ -386,7 +416,9 @@ export async function resolveBinding(
   const session = getSession(binding.sessionId);
   if (binding.releasedAt !== null) {
     if (binding.remoteId) await revokeRemoteDevice(binding.remoteId);
-    return { state: "ended", reason: session?.endedReason ?? "ended" };
+    // „Trennen“ bei laufender Lobby ist etwas anderes als eine beendete Lobby.
+    const reason = session && session.endedAt === null ? "released" : (session?.endedReason ?? "ended");
+    return { state: "ended", reason };
   }
   if (!session) {
     if (binding.remoteId) await revokeRemoteDevice(binding.remoteId);
@@ -421,6 +453,15 @@ export async function disconnectBinding(
   const released = releaseBinding(token, now);
   if (!released) return { wasBound: false, remoteId: null, sessionEnded: false };
   if (released.binding.remoteId) await revokeRemoteDevice(released.binding.remoteId);
+  // Activity: Die Person verlässt die Runde nur, wenn kein weiteres Handy
+  // derselben Person (z. B. zweiter Tab im selben Profil) mehr verbunden ist.
+  const session = getSession(released.binding.sessionId);
+  if (session && session.kind === "activity" && session.roomCode) {
+    const stillBound = listSessionBindings(session.id).some(
+      (entry) => entry.identityKey === released.binding.identityKey,
+    );
+    if (!stillBound) removeActivityPlayerFromRoom(session.roomCode, released.binding.identityKey);
+  }
   return {
     wasBound: true,
     remoteId: released.binding.remoteId,

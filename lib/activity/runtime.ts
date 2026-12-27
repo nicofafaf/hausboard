@@ -17,6 +17,7 @@ import {
   nextActivityTurn,
   publicActivity,
   removeActivityPlayer,
+  renameActivityPlayer,
   renameActivityTeam,
   resetActivity,
   setActivityRounds,
@@ -292,6 +293,14 @@ export function addActivityPlayer(
   } catch (error) {
     return { room, error: error instanceof Error ? error.message : "Beitritt nicht möglich." };
   }
+}
+
+export function renameActivityPlayerInRoom(
+  code: string,
+  playerId: string,
+  name: string,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => renameActivityPlayer(room, playerId, name, now));
 }
 
 export function touchActivityPlayer(code: string, playerId: string): void {

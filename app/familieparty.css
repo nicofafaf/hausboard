@@ -2281,7 +2281,6 @@
 
   /* Die Aufgabe nutzt die volle Höhe; Kopf, Fuß und Navigation kommen danach zurück. */
   body.r-fp-minigame .gamepad__head,
-  body.r-fp-minigame .gamepad__foot,
   body.r-fp-minigame .area-rail--shell,
   body.r-fp-minigame .stage__bar {
     display: none;
