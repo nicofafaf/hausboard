@@ -7,6 +7,13 @@ import { isExpired, TV_SESSION_MS, type FamilyViewer } from "../access";
 
 export const TV_COOKIE = "hausboard_tv";
 
+/**
+ * Der Wohnzimmer-Bildschirm öffnet ohne Anmeldung. Ohne Geräte-Cookie und ohne
+ * TV-Rolle gilt dieser feste TV-Zugang: er bedient nur TV-Flächen, nie
+ * Haushalt, Verwaltung oder persönliche Bereiche.
+ */
+export const ANONYMOUS_TV_ID = "tv:offen";
+
 /** Cookie nur für den Server; im Browser nie lesbar. */
 export const TV_COOKIE_OPTIONS = {
   httpOnly: true,
@@ -30,6 +37,23 @@ export type TvDeviceSession = {
  * gebunden ist und noch nicht abgelaufen ist. Es ergibt ausschließlich einen
  * TV-Viewer: kein Admin, kein Haushalt, keine persönlichen Aufgaben.
  */
+/** Reiner TV-Zugang für normale Browser ohne Anmeldung. */
+export function anonymousTvViewer(): FamilyViewer {
+  return {
+    kind: "family",
+    personId: ANONYMOUS_TV_ID,
+    name: "TV",
+    role: "TV",
+    adult: false,
+    canConfirm: false,
+    earnsPoints: false,
+    getsReminders: false,
+    expiresAt: null,
+    photo: null,
+    soundOn: false,
+  };
+}
+
 export function tvViewerFor(
   session: TvDeviceSession,
   now: number = Date.now(),

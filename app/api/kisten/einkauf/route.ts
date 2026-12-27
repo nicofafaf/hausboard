@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { revalidatePath } from "next/cache";
 import type { FamilyViewer, Viewer } from "@/lib/access";
-import { getTvPageViewer } from "@/lib/auth";
+import { getTvPageViewer, getViewer } from "@/lib/auth";
 import { publishChange } from "@/lib/events";
 import { KistenError, addMissingIngredients } from "@/lib/kisten/store";
 
@@ -19,7 +19,7 @@ function allowed(viewer: Viewer | null): viewer is FamilyViewer {
 
 /** Setzt die fehlenden Zutaten eines gezogenen Gerichts auf die Einkaufsliste. */
 export async function POST(request: NextRequest) {
-  const viewer = await getTvPageViewer();
+  const viewer = (await getViewer()) ?? (await getTvPageViewer());
   if (!allowed(viewer)) {
     return NextResponse.json({ error: "Dafür fehlt dir die Berechtigung. Melde dich mit einer berechtigten Person an." }, { status: 403, headers: noStore });
   }

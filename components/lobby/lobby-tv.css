@@ -182,8 +182,8 @@
 
 .lobbytv__qr {
   display: block;
-  width: clamp(96px, 16vh, 220px);
-  height: clamp(96px, 16vh, 220px);
+  width: clamp(96px, min(16vh, 9vw), 220px);
+  height: clamp(96px, min(16vh, 9vw), 220px);
   flex: none;
   border-radius: 10px;
   background: #f2efe9;
@@ -197,7 +197,7 @@
   color: #c9a227;
   font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia,
     "Liberation Serif", "DejaVu Serif", "Times New Roman", serif;
-  font-size: clamp(60px, 12vh, 140px);
+  font-size: clamp(54px, min(12vh, 6.8vw), 140px);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 0.95;

@@ -1,0 +1,108 @@
+{
+  "generatedAt": "2026-12-27T20:59:06.452Z",
+  "ok": true,
+  "checks": [
+    {
+      "name": "Desktop 1440×900 ohne Login: /tv/lobby öffnet (Status 200)",
+      "ok": true,
+      "detail": "http://127.0.0.1:3018/tv/lobby"
+    },
+    {
+      "name": "Desktop: keine „kein Zugang“-Seite",
+      "ok": true,
+      "detail": "HAUSBOARD · Lobby  v2026-12-27.4  Activity  9820  VERBINDEN  Verbunden 0  Noch n"
+    },
+    {
+      "name": "Desktop: Lobby zeigt Code und QR",
+      "ok": true,
+      "detail": "9820 · activity"
+    },
+    {
+      "name": "Desktop 1440×900: Code und QR stehen ganz im Bild (nicht abgeschnitten)",
+      "ok": true,
+      "detail": "{\"right\":447.96875,\"wrapRight\":452.140625,\"joinRight\":452.140625,\"scrollW\":264,\"clientW\":264}"
+    },
+    {
+      "name": "TV: /tv öffnet ohne Code mit „Lobby öffnen“",
+      "ok": true,
+      "detail": "/tv/lobby"
+    },
+    {
+      "name": "TV: /tv/koppeln öffnet ohne „kein Zugang“ und zeigt Code",
+      "ok": true,
+      "detail": "9046"
+    },
+    {
+      "name": "TV: /tv/activity führt zur offenen Activity-Lobby",
+      "ok": true,
+      "detail": "http://127.0.0.1:3018/tv/lobby?kind=activity"
+    },
+    {
+      "name": "TV: /tv/familieparty öffnet ohne „kein Zugang“",
+      "ok": true,
+      "detail": "http://127.0.0.1:3018/tv/familieparty"
+    },
+    {
+      "name": "Familien-Browser: /tv/lobby zeigt Lobby statt „kein Zugang“",
+      "ok": true,
+      "detail": "9820 · HAUSBOARD · Lobby  v2026-12-27.4  Activity  9820  VERBINDEN "
+    },
+    {
+      "name": "Handy: /verbinden mit Code fragt Gast nach dem Namen",
+      "ok": true,
+      "detail": "Nico, Selina, Lukas, Gast"
+    },
+    {
+      "name": "Gast ohne Anmeldung: kommt mit Code und Name in die Lobby",
+      "ok": true,
+      "detail": "http://127.0.0.1:3018/activity/9820 · ACTIVITY  Gast · Team Messing  Bereit  Dein Team: Team Messi"
+    },
+    {
+      "name": "TV: Gast-Gerät erscheint in der Lobby",
+      "ok": true,
+      "detail": "Gast | Team Messing | Name | Spieler | Trennen"
+    },
+    {
+      "name": "Ohne Login: /verwalten bleibt zu (Anmeldung statt Verwaltung)",
+      "ok": true,
+      "detail": "/ · Wer bist du?  Wähle dein Gesicht. Danach kommt dein Code.  Nico Selina Lukas"
+    },
+    {
+      "name": "Ohne Login: /einstellungen bleibt zu",
+      "ok": true,
+      "detail": "/"
+    },
+    {
+      "name": "Gast ohne Anmeldung: /verwalten bleibt zu",
+      "ok": true,
+      "detail": "/activity/9820 · ACTIVITY  Gast · Team Messing  Bereit  Dein Team: Team Messi"
+    },
+    {
+      "name": "Familie (kein Admin): /verwalten bleibt zu",
+      "ok": true,
+      "detail": "/ · Willkommen zu Hause.  Ab jetzt findest du hier, was heute ansteht, wer dran ist und was di"
+    },
+    {
+      "name": "Familie: /tv/lobby öffnet mit Code und QR",
+      "ok": true,
+      "detail": "http://127.0.0.1:3018/tv/lobby"
+    },
+    {
+      "name": "Fernbedienung: Anmeldung mit Code 22012 klappt",
+      "ok": true,
+      "detail": "/willkommen · Schritt 1 von 3 · Name  Name Gesicht Farbe Wie heißt du? Dei"
+    },
+    {
+      "name": "Fernbedienung: /fernbedienung/steuern öffnet (keine „kein Zugang“-Seite)",
+      "ok": true,
+      "detail": "/fernbedienung/steuern · Mit dem TV verbinden  Dieses Handy ist noch nicht gekoppelt."
+    },
+    {
+      "name": "Keine JS-Fehler in den geprüften Seiten",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "failed": 0,
+  "total": 20
+}

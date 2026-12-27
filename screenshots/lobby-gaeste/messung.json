@@ -3,7 +3,7 @@
     {
       "name": "TV: Activity-Lobby offen mit Code",
       "ok": true,
-      "detail": "1768"
+      "detail": "4242"
     },
     {
       "name": "Gast: /verbinden zeigt das Codefeld, keine Familien-Anmeldung",
@@ -28,7 +28,7 @@
     {
       "name": "Gast: nach dem Namen direkt in der Activity-Lobby",
       "ok": true,
-      "detail": "http://127.0.0.1:3018/activity/1768 · ACTIVITY  Anna · Team Messing  Bereit  Dein Team: Team Messi"
+      "detail": "http://127.0.0.1:3018/activity/4242 · ACTIVITY  Anna · Team Messing  Bereit  Dein Team: Team Messi"
     },
     {
       "name": "TV: Gastname „Anna“ steht in der Geräteliste",
@@ -43,7 +43,7 @@
     {
       "name": "Gast: App neu öffnen landet ohne Code direkt in der Lobby",
       "ok": true,
-      "detail": "http://127.0.0.1:3018/activity/1768"
+      "detail": "http://127.0.0.1:3018/activity/4242"
     },
     {
       "name": "TV: Name geändert → Team-Kachel und Liste zeigen „Mira“",
@@ -73,7 +73,7 @@
     {
       "name": "Handy: Zuschauer bleibt auch nach Neuladen Zuschauer",
       "ok": true,
-      "detail": "http://127.0.0.1:3018/activity/1768"
+      "detail": "http://127.0.0.1:3018/activity/4242"
     },
     {
       "name": "TV: Recht zurück auf Spieler → Handy spielt wieder mit",
@@ -103,12 +103,12 @@
     {
       "name": "Profil: Trennen des einen Handys wirft das andere nicht raus",
       "ok": true,
-      "detail": "1 Geräte · B http://127.0.0.1:3018/activity/1768"
+      "detail": "1 Geräte · B http://127.0.0.1:3018/activity/4242"
     },
     {
       "name": "Profil: zweites Handy bleibt nach Neuladen in der Lobby",
       "ok": true,
-      "detail": "http://127.0.0.1:3018/activity/1768"
+      "detail": "http://127.0.0.1:3018/activity/4242"
     },
     {
       "name": "Trennen löscht das gemerkte Merkmal (keine Bindung, keine Tokens)",
@@ -133,22 +133,22 @@
     {
       "name": "Familie: /verbinden fragt nicht nach dem Namen",
       "ok": true,
-      "detail": "http://127.0.0.1:3018/activity/0775"
+      "detail": "http://127.0.0.1:3018/activity/0125"
     },
     {
       "name": "Familie: App neu öffnen (Start „/“) führt zurück in die Lobby",
       "ok": true,
-      "detail": "http://127.0.0.1:3018/activity/0775"
+      "detail": "http://127.0.0.1:3018/activity/0125"
     },
     {
       "name": "Sichtbare Version ist der neue Stand",
       "ok": true,
-      "detail": "v2026-12-27.3 (erwartet v2026-12-27.3)"
+      "detail": "v2026-12-27.4 (erwartet v2026-12-27.4)"
     },
     {
       "name": "Service Worker: alter Cache wird gelöscht, /verbinden kommt nie aus dem Cache",
       "ok": true,
-      "detail": "vorher [\"hausboard-shell-v1\"] · nachher [] · Version v2026-12-27.3"
+      "detail": "vorher [\"hausboard-shell-v1\"] · nachher [] · Version v2026-12-27.4"
     },
     {
       "name": "Service Worker: neue Fassung (v2) und no-store für /verbinden & /sw.js",
@@ -162,7 +162,7 @@
     }
   ],
   "measurements": {
-    "namePromptMs": 13
+    "namePromptMs": 28
   },
   "failed": 0,
   "total": 32

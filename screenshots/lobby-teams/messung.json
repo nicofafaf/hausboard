@@ -3,7 +3,7 @@
     {
       "name": "TV: Activity-Lobby offen mit Code",
       "ok": true,
-      "detail": "8128"
+      "detail": "1140"
     },
     {
       "name": "TV: Start mit 2 Teams, je Kachel Name, Farbe, Plätze",
@@ -103,7 +103,7 @@
     {
       "name": "Handy: Selina ist nicht getrennt (bleibt in der Runde)",
       "ok": true,
-      "detail": "http://127.0.0.1:3018/activity/8128"
+      "detail": "http://127.0.0.1:3018/activity/1140"
     },
     {
       "name": "TV: Text >= 28 px",
@@ -158,22 +158,22 @@
     {
       "name": "TV FamilieParty: Lobby mit Code und QR",
       "ok": true,
-      "detail": "9739"
+      "detail": "0281"
     },
     {
       "name": "Handy FamilieParty: Verbinden statt alter Team-/Startwahl",
       "ok": true,
-      "detail": "· FamilieParty |  | Spiele |  | Verbinden |  | 19:04 |  | NEUE PARTIE |  | Code vom Fernseher | Verbinden"
+      "detail": "· FamilieParty |  | Spiele |  | Verbinden |  | 20:54 |  | NEUE PARTIE |  | Code vom Fernseher | Verbinden"
     },
     {
       "name": "Handy FamilieParty: Code führt direkt in den Raum",
       "ok": true,
-      "detail": "http://127.0.0.1:3018/spiele/familieparty/245939 · · SPIELE  FamilieParty  Verbinden  19:04  ‹ Spiele  Figuren "
+      "detail": "http://127.0.0.1:3018/spiele/familieparty/041659 · · SPIELE  FamilieParty  Verbinden  20:54  ‹ Spiele  Figuren "
     },
     {
       "name": "TV FamilieParty: startet über die neue Lobby und zeigt die Bühne",
       "ok": true,
-      "detail": "4126 ms · Treffer: keine ·  Menü  RUNDE 1 VON 7  Nico ist dran  Diese Runde zählt: Schlüssel, Position und Taler.   DANACH: FIG"
+      "detail": "3676 ms · Treffer: keine ·  Menü   DANACH: FIGUR ZIEHT  Nico würfelt am Handy  Runde 1 von 7  Nico 10 Taler 0 Schlüssel 0 Stern"
     },
     {
       "name": "Alter FamilieParty-Weg /familieparty/spiel ist weg (kein Startformular)",
@@ -192,7 +192,7 @@
     }
   ],
   "measurements": {
-    "familiepartyStartMs": 4126
+    "familiepartyStartMs": 3676
   },
   "failed": 0,
   "total": 38
