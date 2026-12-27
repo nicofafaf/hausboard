@@ -170,8 +170,17 @@ Erlaubt sind nur:
 4. **Bestandsfotos** nur mit Quelle, Lizenz und Urheber in den jeweiligen
    Daten (`data/wo-liegt-was/places.json`, `data/familieparty/orts_fotos.json`).
    Neue Fotos nur mit belegter Lizenz und Nachweis.
+5. **KI-Keyart** (Nico hat das am 2026-12-25 ausdrücklich freigegeben): Keyart
+   und Hintergrundkunst dürfen mit KI erzeugt werden, wenn jede Datei in
+   `docs/asset-herkunft.md` steht: Name und SHA-256, Datum der Freigabe, Dienst
+   oder Vorgang, Prompt-Kurzfassung und Bearbeitung. KI-Keyart ist nur für
+   Fernseher- und Bereichs-Hintergründe erlaubt, **nicht** für die 30
+   FamilieParty-Spielkarten, **nicht** für UI-Symbole und **nicht** für
+   Personen- oder Ortsfotos. Vor dem Einchecken wird das Bild angesehen: keine
+   fremden Marken, keine echten Personen, keine Schrift im Bild, Farben aus der
+   Palette. Hotlinks sind verboten, die Dateien liegen lokal im Repo.
 
-Generierte Bilder sind nur interne Vorlagen. Sie werden nie im öffentlichen
-Repo abgelegt, nicht als Keyart, nicht als Karte und nicht als Symbol. Keine
-Hotlinks, keine externen URLs in Oberfläche oder Doku. Jedes neue Asset bekommt
-vor dem Einchecken einen Prüfeintrag mit Namen, Format, Quelle und Runde.
+Alle übrigen generierten Bilder ohne Eintrag und Freigabe sind interne
+Vorlagen und werden nicht im öffentlichen Repo abgelegt. Jedes neue Asset
+bekommt vor dem Einchecken einen Prüfeintrag mit Namen, Format, Quelle und
+Runde.

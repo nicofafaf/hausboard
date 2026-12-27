@@ -16,6 +16,7 @@ import {
   type MuellRhythmusAngabe,
   type MuellTermin,
 } from "./karte";
+import { expandMuell } from "./eineQuelle";
 
 export interface MuellTerminRow extends MuellTermin {
   id: string;
@@ -50,17 +51,32 @@ function cleanCycles(
     }));
 }
 
-/** Müllkarte für /tag, /haus, /tv/muell und /sonntag. */
+/**
+ * Müllkarte für /tag, /haus, /tv/muell und /sonntag. Einzige Quelle sind
+ * `WasteAppointment` und `WasteCycle`. Ausnahmen (`WasteException`) werden
+ * genauso angewendet wie auf /muell: eine verschobene Tonne steht am neuen Tag,
+ * eine ausgefallene fehlt.
+ */
 export async function loadMuellKarte(dayKey: DayKey = todayKey()): Promise<MuellKarteView> {
-  const [appointments, cycles] = await Promise.all([
+  const [appointments, cycles, exceptionRows] = await Promise.all([
     prisma.wasteAppointment.findMany({ select: { kind: true, date: true } }),
     prisma.wasteCycle.findMany({ select: { kind: true, rhythm: true, startOn: true } }),
+    prisma.wasteException.findMany({ select: { kind: true, date: true, movedTo: true } }),
   ]);
-  return buildMuellKarte({
+  const exceptions = exceptionRows.filter(
+    (row) => isMuellArt(row.kind) && (row.movedTo === null || isRealDayKey(row.movedTo)),
+  );
+  const expanded = expandMuell({
     appointments: cleanAppointments(appointments),
     cycles: cleanCycles(cycles),
+    exceptions: exceptions.map((row) => ({
+      kind: row.kind as MuellTermin["kind"],
+      date: row.date as DayKey,
+      movedTo: row.movedTo as DayKey | null,
+    })),
     dayKey,
   });
+  return buildMuellKarte({ appointments: expanded, cycles: [], dayKey });
 }
 
 /** Alles für den Admin-Bereich: Termine, Rhythmen und die aktuelle Karte. */

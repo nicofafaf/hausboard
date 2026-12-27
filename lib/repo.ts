@@ -14,13 +14,17 @@ import { isSpecialDayKind, type SpecialDayRecord } from "./tage/days";
 import {
   isWasteKind,
   isWasteRhythm,
-  parseWasteTerms,
   type WasteConfirmationView,
   type WasteExceptionView,
   type WasteKind,
   type WasteScheduleView,
   type WasteTerm,
 } from "./haushalt/waste";
+import { buildLegacySchedules, MUELL_KINDS } from "./muell/eineQuelle";
+import type { MuellRhythmusAngabe, MuellTermin } from "./muell/karte";
+
+/** Müllarten der Müllkarte – nur diese übernimmt eine externe Terminquelle. */
+const MUELL_ART_KEYS = new Set<string>(MUELL_KINDS);
 import type {
   AreaType,
   CompletionRecord,
@@ -1041,81 +1045,87 @@ export async function findPushSubscriptionByEndpoint(endpoint: string) {
 
 // --- Müllplan ---------------------------------------------------------------
 
+/**
+ * Eine Müllquelle: Gelesen wird nur noch `WasteAppointment` + `WasteCycle`.
+ * Die alte Tabelle `WasteSchedule` bleibt als Archiv liegen und wird nicht
+ * mehr gelesen. Ausnahmen wendet `wasteOccurrences` an, wie bisher.
+ */
 export async function listWasteSchedules(): Promise<WasteScheduleView[]> {
-  const rows = await prisma.wasteSchedule.findMany();
-  return rows.flatMap((row) => {
-    if (!isWasteKind(row.kind) || !isWasteRhythm(row.rhythm)) return [];
-    return [
-      {
-        kind: row.kind,
-        rhythm: row.rhythm,
-        startOn: row.startOn,
-        note: row.note,
-        source: row.source === "API" ? "API" : "MANUAL",
-        terms: parseWasteTerms(row.termsJson),
-      },
-    ];
+  const dayKey = todayKey();
+  const [appointments, cycles] = await Promise.all([
+    prisma.wasteAppointment.findMany({ select: { kind: true, date: true } }),
+    prisma.wasteCycle.findMany({ select: { kind: true, rhythm: true, startOn: true } }),
+  ]);
+  return buildLegacySchedules({
+    appointments: appointments.map((row) => ({ kind: row.kind, date: row.date }) as MuellTermin),
+    cycles: cycles.map((row) => ({
+      kind: row.kind,
+      rhythm: row.rhythm,
+      startOn: row.startOn,
+    }) as MuellRhythmusAngabe),
+    dayKey,
   });
 }
 
 /**
- * Speichert einen Rhythmus. Eine Änderung von Hand ersetzt echte Termine:
- * Die Zeile wird wieder MANUAL, sonst würden importierte Daten die Eingabe
- * still überschreiben.
+ * Speichert einen Rhythmus in der neuen Quelle: als `WasteCycle` oder, bei
+ * „einmalig“, als einzelner Termin. Die alte Tabelle bleibt unberührt.
  */
 export async function saveWasteSchedule(input: WasteScheduleView) {
-  return prisma.wasteSchedule.upsert({
+  if (input.rhythm === "once") {
+    await prisma.wasteCycle.deleteMany({ where: { kind: input.kind } });
+    if (isDayKey(input.startOn)) {
+      await prisma.wasteAppointment.upsert({
+        where: { kind_date: { kind: input.kind, date: input.startOn } },
+        update: {},
+        create: { kind: input.kind, date: input.startOn },
+      });
+    }
+    return;
+  }
+  if (!isWasteRhythm(input.rhythm)) return;
+  await prisma.wasteCycle.upsert({
     where: { kind: input.kind },
-    update: {
-      rhythm: input.rhythm,
-      startOn: input.startOn,
-      note: input.note,
-      source: "MANUAL",
-      termsJson: null,
-    },
-    create: {
-      kind: input.kind,
-      rhythm: input.rhythm,
-      startOn: input.startOn,
-      note: input.note,
-      source: "MANUAL",
-      termsJson: null,
-    },
+    update: { rhythm: input.rhythm, startOn: input.startOn },
+    create: { kind: input.kind, rhythm: input.rhythm, startOn: input.startOn },
   });
 }
 
 export async function deleteWasteSchedule(kind: WasteKind) {
-  await prisma.wasteSchedule.deleteMany({ where: { kind } });
+  await prisma.$transaction([
+    prisma.wasteCycle.deleteMany({ where: { kind } }),
+    prisma.wasteAppointment.deleteMany({ where: { kind } }),
+  ]);
 }
 
 /**
- * Übernimmt echte Termine einer Quelle. Die Zeile wird API-Daten: es gilt die
- * Terminliste, kein gerechneter Rhythmus. Termine von Hand werden ersetzt,
- * weil die Quelle für den Haushalt die bessere Auskunft ist.
+ * Übernimmt echte Termine einer Quelle in die neue Quelle: Sie ersetzen die
+ * eingetragenen Termine und den Rhythmus dieser Müllart. Arten, die die
+ * Müllkarte nicht kennt (Schadstoff, Sonstiges), werden nicht übernommen.
  */
 export async function saveWasteSourceTerms(
   groups: { kind: WasteKind; terms: WasteTerm[] }[],
   meta: { note: string },
 ) {
   const statements = groups.flatMap((group) => {
-    const terms = group.terms.filter((term) => isDayKey(term.date));
-    const startOn = terms.find((term) => term.active !== false)?.date ?? terms[0]?.date;
-    if (!startOn) return [];
-    const data = {
-      source: "API",
-      termsJson: JSON.stringify(terms),
-      startOn,
-      note: meta.note,
-    };
+    if (!MUELL_ART_KEYS.has(group.kind)) return [];
+    const dates = [
+      ...new Set(
+        group.terms.filter((term) => term.active !== false && isDayKey(term.date)).map((term) => term.date),
+      ),
+    ].sort();
+    if (dates.length === 0) return [];
     return [
-      prisma.wasteSchedule.upsert({
-        where: { kind: group.kind },
-        update: data,
-        create: { kind: group.kind, rhythm: "once", ...data },
+      prisma.wasteAppointment.deleteMany({ where: { kind: group.kind } }),
+      prisma.wasteAppointment.createMany({
+        data: dates.map((date) => ({ kind: group.kind, date })),
+        skipDuplicates: true,
       }),
+      prisma.wasteCycle.deleteMany({ where: { kind: group.kind } }),
     ];
   });
 
+  void meta;
   if (statements.length > 0) await prisma.$transaction(statements);
 }
 
@@ -1347,7 +1357,7 @@ export async function loadBackupData(): Promise<BackupData> {
     prisma.taskCompletion.findMany({ orderBy: [{ completedOn: "asc" }, { createdAt: "asc" }] }),
     prisma.onUseRequest.findMany({ orderBy: { createdAt: "asc" } }),
     prisma.shoppingItem.findMany({ orderBy: { createdAt: "asc" } }),
-    prisma.wasteSchedule.findMany({ orderBy: { kind: "asc" } }),
+    listWasteSchedules(),
     prisma.wasteConfirmation.findMany({ orderBy: [{ date: "asc" }, { kind: "asc" }] }),
     prisma.wasteException.findMany({ orderBy: [{ date: "asc" }, { kind: "asc" }] }),
   ]);

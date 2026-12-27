@@ -1,19 +1,62 @@
 # Ton-Herkunft (AUDIO_CREDITS)
 
 HausBoard nutzt **keine fremden Aufnahmen und keine Audiodateien**. Alle Töne
-werden zur Laufzeit mit der Web-Audio-Schnittstelle des Browsers erzeugt
-(`lib/sound/tones.ts`): leise Sinus- und Dreieckstöne für Erledigt, Blatt
-öffnen/schließen, Fehler und TV-Wechsel.
+werden zur Laufzeit mit der Web-Audio-Schnittstelle des Browsers erzeugt.
+Es gibt zwei Sätze:
 
-| Signal | Erzeugung | Herkunft / Lizenz |
+- **HausBoard Klang-Satz** (13 Signale) in `lib/audio/toene.ts` – der aktive
+  Satz für Handy, TV und Spiele. Genutzt über `useHausAudio` und
+  `lib/kisten/klang.ts`.
+- **Alte fünf Namen** in `lib/sound/tones.ts` – bleiben als Aliase gültig und
+  zeigen auf den HausBoard Klang-Satz (siehe unten).
+
+Alle Signale sind eigene Kompositionen dieses Projekts, keine Fremdaufnahme,
+und stehen wie der Quellcode unter **CC0 1.0** (keine Namensnennung nötig).
+Regeln: höchstens 400 ms je Signal, Gain höchstens 0,055, Sinus und Dreieck,
+keine schrillen Rechtecke, Ton nur nach einer echten Geste, Schalter „Töne“
+unabhängig von reduzierter Bewegung.
+
+## HausBoard Klang-Satz (`lib/audio/toene.ts`)
+
+| Signal | Anzeige-Label | Welle | Gain | Töne (Hz, Start s, Dauer ms) | Rauschen (Start s, Dauer ms, Hz von→bis, Gain) |
+| --- | --- | --- | ---: | --- | --- |
+| `aufgabe` | Aufgabe abgehakt | Sinus | 0,045 | 523 @ 0,00 (110), 659 @ 0,10 (130) | – |
+| `punkte` | Taler und Punkte gutgeschrieben | Sinus | 0,042 | 784 @ 0,00 (90), 988 @ 0,08 (120), 1175 @ 0,16 (110) | – |
+| `kiste` | Kiste geöffnet | Dreieck | 0,045 | 196 @ 0,00 (120), 294 @ 0,09 (140), 392 @ 0,19 (160) | 0,03 (130), 900→320 Hz, Gain 0,024 |
+| `fehler` | Fehler oder Warnung | Dreieck | 0,040 | 220 @ 0,00 (150), 185 @ 0,14 (180) | – |
+| `spielerwechsel` | Spielerwechsel | Sinus | 0,035 | 440 @ 0,00 (100), 554 @ 0,10 (120) | – |
+| `rundeStart` | Runde startet | Dreieck | 0,045 | 330 @ 0,00 (90), 440 @ 0,09 (110), 550 @ 0,19 (150) | – |
+| `rundeEnde` | Runde endet | Sinus | 0,040 | 660 @ 0,00 (120), 495 @ 0,11 (150), 392 @ 0,24 (150) | – |
+| `aufdecken` | Kiste oder Pack aufgedeckt | Dreieck | 0,040 | 262 @ 0,00 (90), 523 @ 0,08 (180) | 0,00 (180), 2400→700 Hz, Gain 0,022 |
+| `intro` | HausBoard-Intro beim Start | Sinus | 0,042 | 262 @ 0,00 (160), 392 @ 0,14 (180), 523 @ 0,25 (140) | – |
+| `richtig` | Richtig im Minispiel | Sinus | 0,045 | 659 @ 0,00 (90), 880 @ 0,08 (140) | – |
+| `falsch` | Falsch im Minispiel | Dreieck | 0,040 | 277 @ 0,00 (130), 208 @ 0,12 (170) | – |
+| `ticken` | Countdown-Ticken | Dreieck | 0,032 | 880 @ 0,00 (60) | – |
+| `sieg` | Sieg | Sinus | 0,050 | 523 @ 0,00 (110), 659 @ 0,09 (120), 784 @ 0,19 (150), 1047 @ 0,30 (100) | – |
+
+Quelle und Lizenz für alle 13: eigene Komposition in `lib/audio/toene.ts`,
+CC0 1.0. Keine Fremdaufnahme.
+
+## Alte fünf Namen (`lib/sound/tones.ts`)
+
+Die alten Namen sind keine eigenen Klänge mehr, sondern Aliase auf den
+HausBoard Klang-Satz:
+
+| Alter Name | Zeigt auf | Frühere eigene Komposition (weiterhin Projekt, CC0 1.0) |
 | --- | --- | --- |
-| `done` | Web Audio, zwei aufsteigende Sinustöne (660 → 880 Hz), 0,05 Gain | Eigene Komposition dieses Projekts, keine Fremdaufnahme; freigegeben wie der Quellcode (CC0 1.0) |
-| `sheetOpen` | Web Audio, Sinuston 520 Hz, 0,04 Gain | Eigene Komposition, CC0 1.0 |
-| `sheetClose` | Web Audio, Sinuston 420 Hz, 0,035 Gain | Eigene Komposition, CC0 1.0 |
-| `error` | Web Audio, zwei fallende Dreieckstöne (300 → 240 Hz), 0,04 Gain | Eigene Komposition, CC0 1.0 |
-| `tvSwitch` | Web Audio, Sinuston 740 Hz, 0,03 Gain | Eigene Komposition, CC0 1.0 |
-| Kistenklänge | Web Audio, `lib/kisten/klang.ts` | Eigene Komposition, CC0 1.0 |
+| `done` | `aufgabe` | Sinus 660 → 880 Hz, Gain 0,05 |
+| `sheetOpen` | `ticken` | Sinus 520 Hz, Gain 0,04 |
+| `sheetClose` | `ticken` | Sinus 420 Hz, Gain 0,035 |
+| `error` | `fehler` | Dreieck 300 → 240 Hz, Gain 0,04 |
+| `tvSwitch` | `spielerwechsel` | Sinus 740 Hz, Gain 0,03 |
 
-Es sind keine CC-BY-Fremdwerke enthalten. Neue Töne dürfen nur als eigene
-Web-Audio-Signale oder als CC0-/CC-BY-Aufnahme mit Eintrag in dieser Datei
-hinzukommen.
+## Kistenstaffel (`lib/kisten/klang.ts`)
+
+Kein eigener Klang: `playChestSound` spielt `kiste` (Öffnen) und `ticken`
+(Stopp, leiser), `playReelPulse` spielt `ticken`. Alles über `lib/audio/toene.ts`.
+
+## Regeln für neue Töne
+
+Neue Töne dürfen nur als eigene Web-Audio-Signale (hier gelistet) oder als
+CC0-Aufnahme mit Eintrag in dieser Datei hinzukommen. Keine CC-BY-NC-Werke,
+keine fremden Aufnahmen ohne Eintrag.

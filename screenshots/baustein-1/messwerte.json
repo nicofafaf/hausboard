@@ -1,0 +1,67 @@
+{
+  "schritte": {
+    "rest /tag": {
+      "rest": true,
+      "heute": true,
+      "snippet": "Sonntag, 27.12. Hallo Nico. Heute sind 16 Aufgaben offen. 0 Punkte · 100 Taler Garten / Stellplatz / Vorgarten 5 Punkte Große Küchenreinigung 5 Punkte Flur & Treppenhaus 3 Punkte Noch 13 weitere Aufga"
+    },
+    "rest /woche": {
+      "rest": true,
+      "heute": true,
+      "snippet": "· WOCHE 21.12.2026 – 27.12.2026 Verbinden 21:19 ‹ Zurück WOCHE 2026-W52 Noch keine Punkte Diese Woche ist noch nichts erledigt. Erledige eine Aufgabe, dann erscheinen hier Punkte. Wochenfortschritt: 0"
+    },
+    "rest /muell": {
+      "rest": true,
+      "heute": true,
+      "snippet": "Müllplan · HausBoard (function l(a){if(\"undefined\"==typeof document)return;let b=document.body,c=document.documentElement;if(!b||!c)return;let d=(a||\"/\").replace(/\\/+$/,\"\")||\"/\";for(let a of[\"r-eh\",\"r"
+    },
+    "rest /tv/muell": {
+      "rest": true,
+      "heute": true,
+      "snippet": "Sonntag, 27. Dezember Nächste Abholung: Restmüll, Sonntag. Heute Sonntag Heute Kein Termin Kein Termin Kein Termin Verbinden"
+    },
+    "gelb /tag": {
+      "gelb": true,
+      "heute": true,
+      "altWeg": true,
+      "snippet": "Sonntag, 27.12. Hallo Nico. Heute sind 16 Aufgaben offen. 0 Punkte · 100 Taler Garten / Stellplatz / Vorgarten 5 Punkte Große Küchenreinigung 5 Punkte Flur & Treppenhaus 3 Punkte Noch 13 weitere Aufga"
+    },
+    "gelb /woche": {
+      "gelb": true,
+      "heute": true,
+      "altWeg": true,
+      "snippet": "TV LÄUFT Müllkarte Pfeile, OK und Bereiche am Handy TV steuern · WOCHE 21.12.2026 – 27.12.2026 Verbinden 21:19 ‹ Zurück WOCHE 2026-W52 Noch keine Punkte Diese Woche ist noch nichts erledigt. Erledige "
+    },
+    "gelb /muell": {
+      "gelb": true,
+      "heute": true,
+      "altWeg": true,
+      "snippet": "Müllplan · HausBoard (function l(a){if(\"undefined\"==typeof document)return;let b=document.body,c=document.documentElement;if(!b||!c)return;let d=(a||\"/\").replace(/\\/+$/,\"\")||\"/\";for(let a of[\"r-eh\",\"r"
+    },
+    "gelb /tv/muell": {
+      "gelb": true,
+      "heute": true,
+      "altWeg": true,
+      "snippet": "Sonntag, 27. Dezember Nächste Abholung: Gelber Sack, Sonntag. Heute Kein Termin Sonntag Heute Kein Termin Kein Termin Verbinden"
+    }
+  },
+  "fehler": [],
+  "tvGate": {
+    "status": 200,
+    "cookie": [
+      "hausboard_tv"
+    ]
+  },
+  "afterAdd": {
+    "/tag": "Sonntag, 27.12. Hallo Nico. Heute sind 16 Aufgaben offen. 0 Punkte · 100 Taler Garten / Stellplatz / Vorgarten 5 Punkte Große Küchenreinigung 5 Punkte Flur & Treppenhaus 3 Punkte Noch 13 weitere Aufgaben in der Woche. +5 Punkte Gerät diese Woche: Spülmaschine Heute · Restmüll",
+    "/woche": "· WOCHE 21.12.2026 – 27.12.2026 Verbinden 21:19 ‹ Zurück WOCHE 2026-W52 Noch keine Punkte Diese Woche ist noch nichts erledigt. Erledige eine Aufgabe, dann erscheinen hier Punkte. Wochenfortschritt: 0 von 42 Aufgaben erledigt 0 % Diese Woche dran: Nico Geräte-Rotation KW 52 · 3-Wochen-Takt SPÜLMASCHINE N Nico WASCHMASCHINE S Selina FREI L Lukas · frei Wochenzug KW 52 · noch nicht gezogen Zug öffnen Noch kein Zug für diese Woche. Öffne den Zug, um die Aufgaben fair zu ziehen. Kein Push eingerichtet. Richte Push in den Einstellungen ein, wenn du erinnert werden willst. Einstellungen Wochenplan 42 offen · 0 erledigt Nico 16 offen · 38 Punkte offen · 0 erledigt Garten / Stellplatz / Vorgarten Terrasse / Garten · 5 Punkte Offen Große Küchenreinigung Küche · 5 Punkte Offen Flur & Treppenhaus Flur / Haustür · 3 Punkte Offen Gäste-WC EG & UG komplett Gäste-WC EG · 3 Punkte Offen Gästezimmer Gästezimmer · 3 Punkte Offen Große Wohnzimmerreinigung Wohnzimmer · 3 Punkte Offen Hobbyraum Hobbyraum · 3 Punkte Offen Bad komplett Bad Selina & Nico · 2 Punkte Offen Bett neu beziehen Schlafzimmer Selina & Nico · 2 Punkte Offen Flur: aufräumen, Staubsaugen, Bodenwischen Flur / Haustür · 2 Punkte Offen",
+    "/muell": "Müllplan · HausBoard (function l(a){if(\"undefined\"==typeof document)return;let b=document.body,c=document.documentElement;if(!b||!c)return;let d=(a||\"/\").replace(/\\/+$/,\"\")||\"/\";for(let a of[\"r-eh\",\"r-budgt\",\"r-budgtrev\",\"r-essen\",\"r-samtv\",\"r-kkp\",\"r-duell\",\"r-snt\",\"r-h3d\",\"r-hausd\",\"r-chronik\",\"r-tag\",\"r-mtv\",\"r-tvzug\",\"r-wtv\",\"r-packtv\",\"r-packs\",\"r-welttv\",\"r-weltpage\",\"r-fpmenu\",\"r-spiel\",\"r-fptv\",\"r-abend\",\"r-verwalten\",\"r-einstellungen\",\"r-areapage\",\"r-stage\",\"r-tvr\",\"r-start\",\"r-mehr\",\"r-spiele\",\"r-solo\",\"r-brett\"])b.classList.remove(a),c.classList.remove(a);let e=a=>{b.classList.add(a),(\"r-spiel\"===a||\"r-fptv\"===a)&&c.classList.add(a)},f=\"/essen\"===d||0===d.indexOf(\"/essen/\");\"/essen\"===d&&e(\"r-eh\"),\"/essen/budget\"===d&&e(\"r-budgt\"),\"/essen/rueckblick\"===d&&e(\"r-budgtrev\"),f&&e(\"r-essen\"),\"/essen/sammlung\"===d&&e(\"r-samtv\"),\"/essen/kisten\"===d&&e(\"r-kkp\"),\"/essen/duell\"===d&&e(\"r-duell\"),\"/sonntag\"===d&&e(\"r-snt\"),\"/haus/3d\"===d&&e(\"r-h3d\"),\"/haus\"===d&&e(\"r-hausd\"),\"/chronik\"===d&&e(\"r-chronik\"),\"/tag\"===d&&e(\"r-tag\"),\"/tv/muell\"===d&&e(\"r-mtv\"),\"/tv/zug\"===d&&e(\"r-tvzug\"),(\"/woche\"===d||\"/tv/woche\"===d)&&e(\"r-wtv\"),(\"/tv/pack\"===d||\"/packs/tv\"===d)&&e(\"r-packtv\"),(\"/pack",
+    "/tv/muell": "Sonntag, 27. Dezember Nächste Abholung: Restmüll, Sonntag. Heute Sonntag Heute Kein Termin Kein Termin Kein Termin Verbinden"
+  },
+  "afterChange": {
+    "/tag": "Sonntag, 27.12. Hallo Nico. Heute sind 16 Aufgaben offen. 0 Punkte · 100 Taler Garten / Stellplatz / Vorgarten 5 Punkte Große Küchenreinigung 5 Punkte Flur & Treppenhaus 3 Punkte Noch 13 weitere Aufgaben in der Woche. +5 Punkte Gerät diese Woche: Spülmaschine Heute · Gelber Sack",
+    "/woche": "TV LÄUFT Müllkarte Pfeile, OK und Bereiche am Handy TV steuern · WOCHE 21.12.2026 – 27.12.2026 Verbinden 21:19 ‹ Zurück WOCHE 2026-W52 Noch keine Punkte Diese Woche ist noch nichts erledigt. Erledige eine Aufgabe, dann erscheinen hier Punkte. Wochenfortschritt: 0 von 42 Aufgaben erledigt 0 % Diese Woche dran: Nico Geräte-Rotation KW 52 · 3-Wochen-Takt SPÜLMASCHINE N Nico WASCHMASCHINE S Selina FREI L Lukas · frei Wochenzug KW 52 · noch nicht gezogen Zug öffnen Noch kein Zug für diese Woche. Öffne den Zug, um die Aufgaben fair zu ziehen. Kein Push eingerichtet. Richte Push in den Einstellungen ein, wenn du erinnert werden willst. Einstellungen Wochenplan 42 offen · 0 erledigt Nico 16 offen · 38 Punkte offen · 0 erledigt Garten / Stellplatz / Vorgarten Terrasse / Garten · 5 Punkte Offen Große Küchenreinigung Küche · 5 Punkte Offen Flur & Treppenhaus Flur / Haustür · 3 Punkte Offen Gäste-WC EG & UG komplett Gäste-WC EG · 3 Punkte Offen Gästezimmer Gästezimmer · 3 Punkte Offen Große Wohnzimmerreinigung Wohnzimmer · 3 Punkte Offen Hobbyraum Hobbyraum · 3 Punkte Offen Bad komplett Bad Selina & Nico · 2 Punkte Offen Bett neu beziehen Schlafzimmer Selina & Nico · 2 Punkte Offen Flur: aufrä",
+    "/muell": "Müllplan · HausBoard (function l(a){if(\"undefined\"==typeof document)return;let b=document.body,c=document.documentElement;if(!b||!c)return;let d=(a||\"/\").replace(/\\/+$/,\"\")||\"/\";for(let a of[\"r-eh\",\"r-budgt\",\"r-budgtrev\",\"r-essen\",\"r-samtv\",\"r-kkp\",\"r-duell\",\"r-snt\",\"r-h3d\",\"r-hausd\",\"r-chronik\",\"r-tag\",\"r-mtv\",\"r-tvzug\",\"r-wtv\",\"r-packtv\",\"r-packs\",\"r-welttv\",\"r-weltpage\",\"r-fpmenu\",\"r-spiel\",\"r-fptv\",\"r-abend\",\"r-verwalten\",\"r-einstellungen\",\"r-areapage\",\"r-stage\",\"r-tvr\",\"r-start\",\"r-mehr\",\"r-spiele\",\"r-solo\",\"r-brett\"])b.classList.remove(a),c.classList.remove(a);let e=a=>{b.classList.add(a),(\"r-spiel\"===a||\"r-fptv\"===a)&&c.classList.add(a)},f=\"/essen\"===d||0===d.indexOf(\"/essen/\");\"/essen\"===d&&e(\"r-eh\"),\"/essen/budget\"===d&&e(\"r-budgt\"),\"/essen/rueckblick\"===d&&e(\"r-budgtrev\"),f&&e(\"r-essen\"),\"/essen/sammlung\"===d&&e(\"r-samtv\"),\"/essen/kisten\"===d&&e(\"r-kkp\"),\"/essen/duell\"===d&&e(\"r-duell\"),\"/sonntag\"===d&&e(\"r-snt\"),\"/haus/3d\"===d&&e(\"r-h3d\"),\"/haus\"===d&&e(\"r-hausd\"),\"/chronik\"===d&&e(\"r-chronik\"),\"/tag\"===d&&e(\"r-tag\"),\"/tv/muell\"===d&&e(\"r-mtv\"),\"/tv/zug\"===d&&e(\"r-tvzug\"),(\"/woche\"===d||\"/tv/woche\"===d)&&e(\"r-wtv\"),(\"/tv/pack\"===d||\"/packs/tv\"===d)&&e(\"r-packtv\"),(\"/pack",
+    "/tv/muell": "Sonntag, 27. Dezember Nächste Abholung: Gelber Sack, Sonntag. Heute Kein Termin Sonntag Heute Kein Termin Kein Termin Verbinden"
+  }
+}
