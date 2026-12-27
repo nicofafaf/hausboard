@@ -10,7 +10,7 @@ Karteikarte, Stoppuhr und Punktezettel. Gezeichnet und geraten wird auf Papier.
 
 | Stelle | Inhalt |
 | --- | --- |
-| `data/activity.json` | 487 Begriffe auf Deutsch (zeichnen 80 leicht / 80 schwer, pantomime 82 / 81, beschreiben 81 / 83), keine Marken, keine Abstrakta |
+| `data/activity.json` | 912 Begriffe auf Deutsch (zeichnen 152 leicht / 152 schwer, pantomime 152 / 152, beschreiben 152 / 152), keine Marken, keine Abstrakta |
 | `lib/activity/pool.ts` | Kategorien, Labels, Hinweise, `activityDeck` (mischt, dedupliziert über Kategorien, gibt jeden Begriff nur einmal je Partie) |
 | `lib/activity/engine.ts` | Regeln: Teams, Züge, Timer, Punkte, Runden, Sieg; `publicActivity` gibt den Begriff nie an den TV weiter |
 | `lib/activity/runtime.ts` | Räume im Speicher, Timer, Abos (SSE), jüngster Raum für den TV, Sichtbarkeit des Ergebnisses (10 Min.) |

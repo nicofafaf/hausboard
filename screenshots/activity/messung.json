@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T22:15:24.438Z",
+  "generatedAt": "2026-12-27T00:07:44.343Z",
   "base": "http://127.0.0.1:3017",
   "ok": true,
   "failures": [],
@@ -24,7 +24,7 @@
     },
     {
       "schritt": "beitritt",
-      "code": "6942",
+      "code": "1722",
       "team": "Team Licht"
     },
     {
@@ -89,181 +89,181 @@
     {
       "label": "zug1",
       "kanal": "tv1920",
-      "term": "Zeigen",
+      "term": "Geige",
       "sichtbar": false
     },
     {
       "label": "zug1",
       "kanal": "tv1280",
-      "term": "Zeigen",
+      "term": "Geige",
       "sichtbar": false
     },
     {
       "label": "zug1",
       "kanal": "anderes-handy",
-      "term": "Zeigen",
+      "term": "Geige",
       "sichtbar": false
     },
     {
       "label": "zug1",
       "kanal": "api-tv",
-      "term": "Zeigen",
+      "term": "Geige",
       "sichtbar": false
     },
     {
       "label": "zug1",
       "kanal": "api-anderes-handy",
-      "term": "Zeigen",
+      "term": "Geige",
       "sichtbar": false
     },
     {
       "label": "zug1-nach-richtig1",
       "kanal": "tv1920",
-      "term": "Schleuse",
+      "term": "Kescher",
       "sichtbar": false
     },
     {
       "label": "zug1-nach-richtig1",
       "kanal": "tv1280",
-      "term": "Schleuse",
+      "term": "Kescher",
       "sichtbar": false
     },
     {
       "label": "zug1-nach-richtig1",
       "kanal": "anderes-handy",
-      "term": "Schleuse",
+      "term": "Kescher",
       "sichtbar": false
     },
     {
       "label": "zug1-nach-richtig1",
       "kanal": "api-tv",
-      "term": "Schleuse",
+      "term": "Kescher",
       "sichtbar": false
     },
     {
       "label": "zug1-nach-richtig1",
       "kanal": "api-anderes-handy",
-      "term": "Schleuse",
+      "term": "Kescher",
       "sichtbar": false
     },
     {
       "label": "zug1-nach-weiter",
       "kanal": "tv1920",
-      "term": "Metzgerei",
+      "term": "Teller",
       "sichtbar": false
     },
     {
       "label": "zug1-nach-weiter",
       "kanal": "tv1280",
-      "term": "Metzgerei",
+      "term": "Teller",
       "sichtbar": false
     },
     {
       "label": "zug1-nach-weiter",
       "kanal": "anderes-handy",
-      "term": "Metzgerei",
+      "term": "Teller",
       "sichtbar": false
     },
     {
       "label": "zug1-nach-weiter",
       "kanal": "api-tv",
-      "term": "Metzgerei",
+      "term": "Teller",
       "sichtbar": false
     },
     {
       "label": "zug1-nach-weiter",
       "kanal": "api-anderes-handy",
-      "term": "Metzgerei",
+      "term": "Teller",
       "sichtbar": false
     },
     {
       "label": "zug2",
       "kanal": "tv1920",
-      "term": "Rakete",
+      "term": "Specht",
       "sichtbar": false
     },
     {
       "label": "zug2",
       "kanal": "tv1280",
-      "term": "Rakete",
+      "term": "Specht",
       "sichtbar": false
     },
     {
       "label": "zug2",
       "kanal": "anderes-handy",
-      "term": "Rakete",
+      "term": "Specht",
       "sichtbar": false
     },
     {
       "label": "zug2",
       "kanal": "api-tv",
-      "term": "Rakete",
+      "term": "Specht",
       "sichtbar": false
     },
     {
       "label": "zug2",
       "kanal": "api-anderes-handy",
-      "term": "Rakete",
+      "term": "Specht",
       "sichtbar": false
     },
     {
       "label": "zug3",
       "kanal": "tv1920",
-      "term": "Seilbahn",
+      "term": "Postamt",
       "sichtbar": false
     },
     {
       "label": "zug3",
       "kanal": "tv1280",
-      "term": "Seilbahn",
+      "term": "Postamt",
       "sichtbar": false
     },
     {
       "label": "zug3",
       "kanal": "anderes-handy",
-      "term": "Seilbahn",
+      "term": "Postamt",
       "sichtbar": false
     },
     {
       "label": "zug3",
       "kanal": "api-tv",
-      "term": "Seilbahn",
+      "term": "Postamt",
       "sichtbar": false
     },
     {
       "label": "zug3",
       "kanal": "api-anderes-handy",
-      "term": "Seilbahn",
+      "term": "Postamt",
       "sichtbar": false
     },
     {
       "label": "zug4",
       "kanal": "tv1920",
-      "term": "Kompass",
+      "term": "Fechter",
       "sichtbar": false
     },
     {
       "label": "zug4",
       "kanal": "tv1280",
-      "term": "Kompass",
+      "term": "Fechter",
       "sichtbar": false
     },
     {
       "label": "zug4",
       "kanal": "anderes-handy",
-      "term": "Kompass",
+      "term": "Fechter",
       "sichtbar": false
     },
     {
       "label": "zug4",
       "kanal": "api-tv",
-      "term": "Kompass",
+      "term": "Fechter",
       "sichtbar": false
     },
     {
       "label": "zug4",
       "kanal": "api-anderes-handy",
-      "term": "Kompass",
+      "term": "Fechter",
       "sichtbar": false
     }
   ],
@@ -568,5 +568,5 @@
       }
     }
   },
-  "code": "6942"
+  "code": "1722"
 }

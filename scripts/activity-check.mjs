@@ -469,23 +469,37 @@ try {
   const tvScore = async (teamId) => Number((await tv1920.locator(`[data-act-tv-score="${teamId}"] .act-tv__score-value`).innerText()).trim());
   // Im Dev-Server kann eine Aktion einmal mit 500 enden, wenn Next eine Route
   // neu übersetzt (das trifft auch bestehende Routen wie /api/tv/buehne). Dann
-  // bleibt der Begriff stehen und ein zweiter Tipp holt ihn.
+  // bleibt der Begriff stehen und ein zweiter Tipp holt ihn. Bei Richtig zählt
+  // vorher der Spielstand: Hat der Klick schon gepunktet und nur die Anzeige
+  // hinkt nach, wird NICHT noch einmal geklickt (sonst doppelter Punkt).
+  const scoreSum = async () => (await tvScore("t1")) + (await tvScore("t2"));
+  const waitTermChanged = (phone, old, timeout) =>
+    phone
+      .waitForFunction(
+        (prev) => {
+          const el = document.querySelector("[data-act-term]");
+          return !!el && el.textContent.trim() !== prev;
+        },
+        old,
+        { timeout },
+      )
+      .then(() => true)
+      .catch(() => false);
   const clickAndNextTerm = async (phone, buttonName, currentTerm) => {
-    for (let attempt = 0; attempt < 3; attempt += 1) {
+    const isRichtig = String(buttonName).includes("Richtig");
+    let clicked = false;
+    let sumBefore = 0;
+    for (let attempt = 0; attempt < 4; attempt += 1) {
       if ((await phone.locator("[data-act-term]").count()) === 0) break;
-      await phone.getByRole("button", { name: buttonName }).click({ timeout: 5000 }).catch(() => {});
-      const changed = await phone
-        .waitForFunction(
-          (old) => {
-            const el = document.querySelector("[data-act-term]");
-            return !!el && el.textContent.trim() !== old;
-          },
-          currentTerm,
-          { timeout: 6000 },
-        )
-        .then(() => true)
-        .catch(() => false);
+      const alreadyScored = isRichtig && clicked && (await scoreSum()) > sumBefore;
+      if (!alreadyScored) {
+        if (isRichtig) sumBefore = await scoreSum();
+        clicked = true;
+        await phone.getByRole("button", { name: buttonName }).click({ timeout: 5000 }).catch(() => {});
+      }
+      const changed = await waitTermChanged(phone, currentTerm, alreadyScored ? 12000 : 6000);
       if (changed) return (await phone.locator("[data-act-term]").innerText()).trim();
+      if (isRichtig && (await scoreSum()) <= sumBefore) clicked = false;
     }
     throw new Error(`Begriff wechselte nach ${buttonName} nicht (${currentTerm}).`);
   };
