@@ -10,6 +10,7 @@ import {
   answerActivity,
   claimActivityPresenter,
   createActivityRoom,
+  deleteActivityTeam,
   endActivityGame,
   isActivityExpired,
   joinActivity,
@@ -24,10 +25,11 @@ import {
   startActivity,
   touchActivity,
 } from "./engine";
-import type {
-  ActivityRoom,
-  NewActivityPlayer,
-  PublicActivityState,
+import {
+  ACTIVITY_TEAM_COLOR_KEYS,
+  type ActivityRoom,
+  type NewActivityPlayer,
+  type PublicActivityState,
 } from "./engine";
 import { loadJson, saveJson, scheduleJson } from "@/lib/runtime/persist";
 
@@ -67,9 +69,15 @@ function ensureHydrated(): void {
     if (!room || typeof room.code !== "string" || !Array.isArray(room.players)) continue;
     if (isActivityExpired(room, now)) continue;
     // Ältere Stände kennen neue Felder noch nicht: ruhig ergänzen.
+    const teams = room.teams.map((team, index) => ({
+      ...team,
+      color: team.color ?? ACTIVITY_TEAM_COLOR_KEYS[index % ACTIVITY_TEAM_COLOR_KEYS.length]!,
+    }));
     const restored: ActivityRoom = {
       ...room,
+      teams,
       closed: room.closed === true,
+      hold: room.hold === true,
       turnMs: typeof room.turnMs === "number" && room.turnMs > 0 ? room.turnMs : 60_000,
     };
     rooms.set(restored.code, restored);
@@ -308,7 +316,7 @@ function apply(
     const now = Date.now();
     const next = change(room, now);
     if (next === room) return { room, error: null };
-    return { room: store(next), error: null };
+    return { room: store(next, true), error: null };
   } catch (error) {
     return { room, error: error instanceof Error ? error.message : "Das hat nicht geklappt." };
   }
@@ -336,6 +344,14 @@ export function addActivityTeamInRoom(
   actorId: string,
 ): { room: ActivityRoom | null; error: string | null } {
   return apply(code, (room, now) => addActivityTeam(room, actorId, now));
+}
+
+export function deleteActivityTeamInRoom(
+  code: string,
+  actorId: string,
+  teamId: string,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => deleteActivityTeam(room, actorId, teamId, now));
 }
 
 export function setActivityRoundsInRoom(

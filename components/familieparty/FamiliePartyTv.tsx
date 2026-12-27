@@ -1448,12 +1448,6 @@ export default function FamiliePartyTv({
             <p>
               Runde <strong>{Math.min(fp.round, fp.totalRounds)}</strong> von {fp.totalRounds}
             </p>
-            <p>Raum {room.code}</p>
-            <p className="fp-tv__watch">
-              <Link href={fp.spectatorPath}>
-                Zuschauer-Code <strong>{fp.spectatorCode}</strong>
-              </Link>
-            </p>
             {fp.round >= fp.totalRounds ? (
               <span className="fp-badge fp-badge--letzte">Letzte Runde</span>
             ) : null}

@@ -3,18 +3,23 @@ import { forbidden, redirect } from "next/navigation";
 import TvPagePresence from "@/components/tv/TvPagePresence";
 import TvFamiliePartyStart, { type FamiliePartyKarte } from "@/components/tv/TvFamiliePartyStart";
 import FamiliePartyStage from "@/components/familieparty/stage/FamiliePartyStage";
-import { runningRooms, getRoom } from "@/lib/games/runtime";
+import { getRoom } from "@/lib/games/runtime";
 import { publicRoom } from "@/lib/games/engine";
 import { creditPartyTaler } from "@/lib/familieparty/taler";
-import { brettTiles, type BrettTile } from "@/lib/familieparty/brettTiles";
+import { brettTiles } from "@/lib/familieparty/brettTiles";
 import { familyMinigameCatalog } from "@/lib/familieparty/minigames/framework";
 import { canSeeTv } from "@/lib/access";
 import { getTvPageViewer, getViewer } from "@/lib/auth";
+import { currentLobby } from "@/lib/lobby/service";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "FamilieParty · TV · HausBoard" };
 
-/** FamilieParty am TV: laufende Runde als Bühne, sonst Keyart mit den vorhandenen Einträgen. */
+/**
+ * FamilieParty am TV: laufende Runde als Bühne, sonst Keyart. Die Partie
+ * beginnt über die neue Lobby (/tv/lobby?kind=spiel): Code und QR stehen dort,
+ * die Personen treten am Handy bei. Eine offene Lobby führt zum Lobby-Bildschirm.
+ */
 export default async function TvFamiliePartyPage({
   searchParams,
 }: {
@@ -29,6 +34,10 @@ export default async function TvFamiliePartyPage({
   const requestedRoom = requested ? getRoom(requested) : null;
 
   if (requestedRoom && requestedRoom.game === "familieparty") {
+    // Offene FamilienParty-Lobby: der Lobby-Bildschirm zeigt Code, QR und Geräte.
+    if (requestedRoom.phase === "lobby" && !requestedRoom.finished) {
+      redirect("/tv/lobby?kind=spiel");
+    }
     await creditPartyTaler(requestedRoom);
     const viewer = await getViewer();
     return (
@@ -43,51 +52,38 @@ export default async function TvFamiliePartyPage({
     );
   }
 
-  const now = Date.now();
-  const running = runningRooms(now, "familieparty")[0] ?? null;
-  const runningRoom = running ? getRoom(running.code) : null;
-  const active =
-    running && runningRoom && runningRoom.phase !== "lobby" && !runningRoom.finished ? running : null;
-  const spieler = active && runningRoom ? runningRoom.players.length : 0;
+  // Neue Lobby: offene FamilienParty-Runde des TVs führt zur Lobby, eine
+  // laufende Runde direkt auf die Bühne.
+  const lobby = currentLobby(tvViewer.personId);
+  if (lobby && lobby.kind === "spiel" && lobby.game) {
+    if (lobby.game.phase === "lobby") redirect("/tv/lobby?kind=spiel");
+    if (lobby.game.phase !== "ergebnis") redirect(`/tv/familieparty?code=${lobby.game.code}`);
+  }
 
-  const status = active
-    ? `FamilieParty läuft · Runde ${active.round} von ${active.totalRounds}.`
-    : "Gerade spielt niemand.";
-  // Das ruhige Feld zeigt die wichtigste Zahl: die Spieler der laufenden Runde.
-  const feld = active ? `${spieler} Spieler` : "Keine Partie";
-
-  // Die vorhandenen Einträge der Seite: Name und Zustand kommen aus brettTiles.
-  const tiles = brettTiles({
-    running:
-      active && runningRoom
-        ? { code: active.code, round: active.round, phase: runningRoom.phase }
-        : null,
-    minigameCount: familyMinigameCatalog().length,
-  });
-
-  const hrefs: Record<BrettTile["id"], string> = {
-    partie: active ? `/tv/familieparty?code=${active.code}` : "/familieparty#fp-start",
+  const tiles = brettTiles({ running: null, minigameCount: familyMinigameCatalog().length });
+  const hrefs: Record<string, string> = {
+    partie: "/tv/lobby?kind=spiel",
     uebung: "/familieparty#fp-uebung",
     sofort: "/familieparty/spiel/sofort",
     wo: "/wo-liegt-was",
   };
-
   const karten: FamiliePartyKarte[] = tiles.map((tile) => ({
     slug: tile.id,
     titel: tile.name,
-    zustand: tile.state,
-    href: hrefs[tile.id],
+    zustand: tile.id === "partie" ? "Lobby öffnen · Code und QR am TV" : tile.state,
+    href: hrefs[tile.id] ?? "/tv/lobby?kind=spiel",
     symbol: tile.id,
   }));
 
   return (
     <>
-      <TvPagePresence
-        stage="spiele"
-        title="FamilieParty"
-        hint={active ? "Partie läuft" : "Startet am Handy"}
+      <TvPagePresence stage="spiele" title="FamilieParty" hint="Lobby öffnen" />
+      <TvFamiliePartyStart
+        titel="FamilieParty"
+        status="Neue Partie über die Lobby öffnen."
+        feld="Neue Lobby"
+        karten={karten}
       />
-      <TvFamiliePartyStart titel="FamilieParty" status={status} feld={feld} karten={karten} />
     </>
   );
 }

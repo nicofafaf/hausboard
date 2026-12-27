@@ -12,12 +12,15 @@ import {
   type PublicActivityState,
 } from "@/lib/activity/engine";
 import {
+  addActivityTeamInRoom,
   closeActivityRoom,
+  deleteActivityTeamInRoom,
   endActivityGameInRoom,
   getActivityRoom,
   latestActivityRoom,
   openTvActivityRoom,
   removeActivityPlayerFromRoom,
+  renameActivityTeamInRoom,
   setActivityRoundsInRoom,
   setActivityTurnMsInRoom,
   startActivityRoom,
@@ -114,7 +117,11 @@ function viewSession(session: ConnectSession, tvId: string): LobbyView | null {
       code: room.code,
       title: GAMES[room.game].title,
       href: `/spiele/${room.game}/${room.code}`,
-      tvHref: `/spiele/${room.game}/${room.code}/tv`,
+      tvHref:
+        room.game === "familieparty"
+          ? `/tv/familieparty?code=${room.code}`
+          : `/spiele/${room.game}/${room.code}/tv`,
+      phase: room.phase,
     };
   }
 
@@ -234,7 +241,12 @@ export function openLobby(tvId: string, kind: LobbyKind, game?: string | null): 
     const room =
       existing && existing.hostId === actor
         ? existing
-        : openRoom(wantedGame, host, wantedGame === "familieparty" ? { maxPlayers: 6 } : {});
+        : openRoom(
+            wantedGame,
+            host,
+            // FamilieParty am TV: der Fernseher ist Gastgeber, aber kein Spieler.
+            wantedGame === "familieparty" ? { maxPlayers: 6, hostPlayer: false } : {},
+          );
     const session = issueSession({
       key: lobbyKey("spiel", tvId),
       kind: "spiel",
@@ -303,6 +315,8 @@ export interface LobbyControlInput {
   rounds?: unknown;
   turnMs?: unknown;
   device?: unknown;
+  teamId?: unknown;
+  name?: unknown;
 }
 
 export function controlLobby(input: LobbyControlInput): { ok: boolean; error: string | null; lobby?: LobbyView | null } {
@@ -340,6 +354,24 @@ export function controlLobby(input: LobbyControlInput): { ok: boolean; error: st
         break;
       case "turnMs":
         result = setActivityTurnMsInRoom(roomCode, actor, Number(input.turnMs));
+        break;
+      case "addTeam":
+        result = addActivityTeamInRoom(roomCode, actor);
+        break;
+      case "renameTeam":
+        result = renameActivityTeamInRoom(
+          roomCode,
+          actor,
+          typeof input.teamId === "string" ? input.teamId : "",
+          typeof input.name === "string" ? input.name : "",
+        );
+        break;
+      case "deleteTeam":
+        result = deleteActivityTeamInRoom(
+          roomCode,
+          actor,
+          typeof input.teamId === "string" ? input.teamId : "",
+        );
         break;
       case "start":
         result = startActivityRoom(roomCode, actor);

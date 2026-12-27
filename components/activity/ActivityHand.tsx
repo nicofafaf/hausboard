@@ -6,7 +6,7 @@
  * Timer, Kategorie, Runde und Punkte und leitet die Lobby.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { PublicActivityState } from "@/lib/activity/engine";
+import { ACTIVITY_TEAM_COLOR, type PublicActivityState } from "@/lib/activity/engine";
 import { ACTIVITY_CATEGORY_HINT, ACTIVITY_CATEGORY_LABEL } from "@/lib/activity/pool";
 import { APP_VERSION_LABEL } from "@/lib/version";
 import { useActivityRoom } from "./useActivityRoom";
@@ -96,7 +96,6 @@ export default function ActivityHand({
   const currentTeam = current.teams.find((team) => team.id === current.teamId) ?? null;
   const nextTeam = current.teams.find((team) => team.id === current.nextTeamId) ?? null;
   const myTeam = current.teams.find((team) => team.id === me?.teamId) ?? null;
-  const isHost = current.hostId === meId;
   const breakSeconds =
     current.phase === "zug_ende" && current.nextAt !== null
       ? Math.max(0, Math.ceil((current.nextAt - serverNow) / 1000))
@@ -247,16 +246,6 @@ export default function ActivityHand({
               {breakSeconds !== null ? ` · in ${breakSeconds} s` : ""}
             </p>
           ) : null}
-          {isHost ? (
-            <button
-              type="button"
-              className="act-hand__primary"
-              disabled={pending}
-              onClick={() => void call({ action: "next" })}
-            >
-              Weiter
-            </button>
-          ) : null}
         </section>
       ) : null}
 
@@ -280,18 +269,7 @@ export default function ActivityHand({
                 </li>
               ))}
           </ul>
-          {isHost ? (
-            <button
-              type="button"
-              className="act-hand__primary"
-              disabled={pending}
-              onClick={() => void call({ action: "reset" })}
-            >
-              Neue Runde
-            </button>
-          ) : (
-            <p className="act-hand__hint">Eine neue Runde beginnt am Fernseher.</p>
-          )}
+          <p className="act-hand__hint">Eine neue Runde beginnt am Fernseher.</p>
         </section>
       ) : null}
 
@@ -301,12 +279,41 @@ export default function ActivityHand({
         </p>
       ) : null}
 
-      <details className="act-hand__options" data-act-options>
-        <summary className="act-hand__options-summary">Optionen</summary>
+      <details className="act-hand__options act-hand__teamswitch" data-act-team-switch>
+        <summary className="act-hand__options-summary">Team</summary>
         <div className="act-hand__options-body">
-          <p className="act-hand__hint">
-            {me ? `${me.name}${myTeam ? ` · ${myTeam.name}` : ""}` : "Dabei"}
+          <p className="act-hand__hint" data-act-team-label>
+            {me ? `${me.name}${myTeam ? ` · ${myTeam.name}` : " · noch kein Team"}` : "Dabei"}
           </p>
+          <div className="act-hand__teamlist" role="group" aria-label="Team wählen">
+            {current.teams.map((team) => {
+              const mine = me?.teamId === team.id;
+              return (
+                <button
+                  key={team.id}
+                  type="button"
+                  className="act-hand__teamoption"
+                  data-act-team-option={team.id}
+                  aria-pressed={mine}
+                  disabled={pending || current.phase !== "lobby"}
+                  onClick={() => void call({ action: "team", teamId: team.id })}
+                >
+                  <span
+                    className="act-hand__teamswatch"
+                    style={{ background: ACTIVITY_TEAM_COLOR[team.color] ?? ACTIVITY_TEAM_COLOR.messing }}
+                    aria-hidden="true"
+                  />
+                  <span className="act-hand__teamoptionname">{team.name}</span>
+                  <span className="act-hand__teamoptionmark" aria-hidden="true">
+                    {mine ? "Gewählt" : ""}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {current.phase !== "lobby" ? (
+            <p className="act-hand__hint">Teamwechsel geht nur in der Lobby.</p>
+          ) : null}
           <p className="act-hand__hint act-hand__version" data-app-version>
             {APP_VERSION_LABEL}
           </p>

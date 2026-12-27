@@ -83,7 +83,7 @@ describe("Activity: Lobby und Teams", () => {
     expect(() => startActivity(room, SELINA.id, T0, seeded(), TERMS)).toThrow();
   });
 
-  it("erlaubt Teamnamen frei zu wählen und weitere Teams bis vier", () => {
+  it("erlaubt Teamnamen frei zu wählen und beliebig viele weitere Teams", () => {
     let room = createActivityRoom(HOST, "1234", T0);
     room = renameActivityTeam(room, HOST.id, "t1", "  Die  Maler  ", T0);
     expect(room.teams[0]!.name).toBe("Die Maler");
@@ -91,7 +91,12 @@ describe("Activity: Lobby und Teams", () => {
     room = addActivityTeam(room, HOST.id, T0);
     expect(room.teams).toHaveLength(4);
     expect(room.totalTurns).toBe(4 * room.totalRounds);
-    expect(() => addActivityTeam(room, HOST.id, T0)).toThrow();
+    for (let index = 5; index <= 8; index += 1) {
+      room = addActivityTeam(room, HOST.id, T0);
+      expect(room.teams.at(-1)!.name).toBe(`Team ${index}`);
+    }
+    expect(room.teams).toHaveLength(8);
+    expect(room.totalTurns).toBe(8 * room.totalRounds);
     expect(() => renameActivityTeam(room, SELINA.id, "t1", "Fremd", T0)).toThrow();
     expect(() => renameActivityTeam(room, HOST.id, "t1", "   ", T0)).toThrow();
   });

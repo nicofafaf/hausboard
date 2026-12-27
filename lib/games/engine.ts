@@ -171,6 +171,8 @@ export interface CreateRoomOptions {
   /** FamilieParty: 2 bis 4 Plätze, schon beim Eröffnen gewählt. */
   maxPlayers?: number;
   familieparty?: FamiliePartyCreateOptions;
+  /** Der Fernseher öffnet die Runde als Gastgeber, spielt aber nicht mit. */
+  hostPlayer?: boolean;
 }
 
 /** Neue Runde: Gäste dürfen keine eigene Runde eröffnen. */
@@ -186,15 +188,18 @@ export function createRoom(
     ...options.familieparty,
     maxPlayers: options.maxPlayers ?? options.familieparty?.maxPlayers,
   });
-  const players: GamePlayer[] = [
-    {
-      id: host.id,
-      name: host.name,
-      guest: false,
-      avatarSeed: host.avatarSeed ?? null,
-      avatarStyles: host.avatarStyles ?? null,
-    },
-  ];
+  const players: GamePlayer[] =
+    options.hostPlayer === false
+      ? []
+      : [
+          {
+            id: host.id,
+            name: host.name,
+            guest: false,
+            avatarSeed: host.avatarSeed ?? null,
+            avatarStyles: host.avatarStyles ?? null,
+          },
+        ];
   const base = {
     code,
     hostId: host.id,

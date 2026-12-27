@@ -14,23 +14,11 @@ import {
   stageSceneFromParam,
   type StageScene,
 } from "@/lib/familieparty/stage-scenes";
-import {
-  createFamiliePartyStageAction,
-  startFamiliePartyStageAction,
-} from "@/lib/gameActions";
 import { useRoom } from "@/components/spiele/useRoom";
 import FamiliePartyTv from "@/components/familieparty/FamiliePartyTv";
 import FamiliePartyPad from "@/components/familieparty/FamiliePartyPad";
-import FpFigur from "@/components/familieparty/FpFigur";
 import { BrandCorner } from "@/components/brand";
 import styles from "./FamiliePartyStage.module.css";
-
-type Setup = {
-  mode: "family" | "duel" | "city" | "guests";
-  durationMin: 15 | 20 | 30;
-  maxPlayers: 2 | 3 | 4 | 5 | 6;
-  practice: boolean;
-};
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -119,30 +107,17 @@ export default function FamiliePartyStage({
   const fullscreen = useFullscreen();
   const [scene, setScene] = useState<StageScene>(initialRoom ? "raum" : "start");
   const [fading, setFading] = useState(false);
-  const [setup, setSetup] = useState<Setup>({
-    mode: "family",
-    durationMin: 20,
-    maxPlayers: 4,
-    practice: false,
-  });
   const [room, setRoom] = useState<PublicRoom | null>(initialRoom);
   // Runde BB: der Kindteil hört die Änderungen des Raums mit. Ohne das blieb
   // data-live nach dem Start auf false und das Handy zeigte den TV-Rahmen.
   const [liveNow, setLiveNow] = useState(Boolean(initialRoom && initialRoom.phase !== "lobby"));
   const [code, setCode] = useState<string | null>(initialCode);
-  const [notice, setNotice] = useState<string | null>(null);
   const sceneRef = useRef(scene);
   const transitionTimer = useRef<number | null>(null);
 
   useEffect(() => {
     sceneRef.current = scene;
   }, [scene]);
-
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("uebung") === "1") {
-      setSetup((current) => ({ ...current, practice: true }));
-    }
-  }, []);
 
   useEffect(() => {
     // Ein Eintrag gehört der Bühne. Zurück landet auf der Bühne, nicht auf
@@ -164,15 +139,8 @@ export default function FamiliePartyStage({
     return () => window.removeEventListener("popstate", onPop);
   }, [initialRoom]);
 
-  useEffect(() => {
-    if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(null), 4_500);
-    return () => window.clearTimeout(timer);
-  }, [notice]);
-
   const go = (next: StageScene, nextCode: string | null = code) => {
     if (next === sceneRef.current) return;
-    setNotice(null);
     const update = () => {
       sceneRef.current = next;
       setScene(next);
@@ -200,18 +168,8 @@ export default function FamiliePartyStage({
     [],
   );
 
-  const enterRoom = (nextRoom: PublicRoom) => {
-    setRoom(nextRoom);
-    setCode(nextRoom.code);
-    go("raum", nextRoom.code);
-  };
-
-  const openMode = (practice: boolean) => {
-    setSetup((current) => ({ ...current, practice }));
-    go("modus");
-  };
-
   const inRoom = scene === "raum" && code && room;
+  const lobbyHref = view === "tv" ? "/tv/lobby?kind=spiel" : "/verbinden";
   const live = Boolean(inRoom && room && (liveNow || room.phase !== "lobby"));
 
   return (
@@ -247,29 +205,10 @@ export default function FamiliePartyStage({
         {scene === "start" ? (
           <StartScene
             viewerName={viewerName}
-            onStart={() => openMode(false)}
-            onPractice={() => openMode(true)}
+            view={view}
+            lobbyHref={lobbyHref}
             onSingle={() => go("einzelspiel")}
             onSettings={() => go("einstellungen")}
-          />
-        ) : null}
-
-        {scene === "modus" ? (
-          <ModeScene
-            setup={setup}
-            setSetup={setSetup}
-            onBack={() => go("start")}
-            onContinue={() => go("charaktere")}
-          />
-        ) : null}
-
-        {scene === "charaktere" ? (
-          <CharaktereScene
-            setup={setup}
-            viewerName={viewerName}
-            viewerGuest={viewerGuest}
-            onBack={() => go("modus")}
-            onCreated={enterRoom}
           />
         ) : null}
 
@@ -282,8 +221,6 @@ export default function FamiliePartyStage({
             viewerId={viewerId}
             viewerName={viewerName}
             onLive={setLiveNow}
-            onBack={() => go("charaktere")}
-            onNotice={setNotice}
           />
         ) : null}
 
@@ -327,16 +264,6 @@ export default function FamiliePartyStage({
         </button>
       </div>
 
-      {notice ? (
-        <p className={styles.notice} role="status">
-          {notice}
-        </p>
-      ) : null}
-      {!inRoom ? (
-        <p className={styles.roomTag}>
-          Neckarsulm · Raum FamilieParty · Code {code ?? "—"}
-        </p>
-      ) : null}
       {fullscreen.error ? (
         <p className={styles.hint} role="status">
           {fullscreen.error}
@@ -349,14 +276,14 @@ export default function FamiliePartyStage({
 
 function StartScene({
   viewerName,
-  onStart,
-  onPractice,
+  view,
+  lobbyHref,
   onSingle,
   onSettings,
 }: {
   viewerName: string | null;
-  onStart: () => void;
-  onPractice: () => void;
+  view: "play" | "tv";
+  lobbyHref: string;
   onSingle: () => void;
   onSettings: () => void;
 }) {
@@ -371,14 +298,14 @@ function StartScene({
         {viewerName ? ` Willkommen, ${viewerName}.` : ""}
       </p>
       <div className={styles.startGrid}>
-        <button type="button" className={styles.bigButton} onClick={onStart} autoFocus>
+        <Link className={styles.bigButton} href={lobbyHref} data-fp-lobby-open>
           <strong>Partie starten</strong>
-          <small>Modus, Dauer, Charaktere</small>
-        </button>
-        <button type="button" className={styles.bigButton} onClick={onPractice}>
+          <small>{view === "tv" ? "Lobby öffnen" : "Code vom TV eingeben"}</small>
+        </Link>
+        <Link className={styles.bigButton} href="/familieparty#fp-uebung">
           <strong>Übungsrunde</strong>
           <small>Ohne Einsatz probieren</small>
-        </button>
+        </Link>
         <button type="button" className={styles.bigButton} onClick={onSingle}>
           <strong>Einzelspiel</strong>
           <small>Wo liegt was?</small>
@@ -396,175 +323,6 @@ function StartScene({
   );
 }
 
-function ModeScene({
-  setup,
-  setSetup,
-  onBack,
-  onContinue,
-}: {
-  setup: Setup;
-  setSetup: React.Dispatch<React.SetStateAction<Setup>>;
-  onBack: () => void;
-  onContinue: () => void;
-}) {
-  return (
-    <section className={styles.panel} aria-labelledby="fp-stage-mode">
-      <div className={styles.panelHead}>
-        <div>
-          <p className={styles.kicker}>{setup.practice ? "Übungsrunde" : "Neue Partie"}</p>
-          <h2 id="fp-stage-mode">Wie spielt ihr?</h2>
-        </div>
-        <span className={styles.panelStep}>01 / 02</span>
-      </div>
-
-      <div className={styles.modes} role="group" aria-label="Modus">
-        {[
-          { id: "family", title: "FamilieParty", hint: "Stadtkarte und Laterne" },
-          { id: "duel", title: "Duell", hint: "Zwei Personen, ein Weg" },
-          { id: "city", title: "Stadtrunde", hint: "Die Karte im Mittelpunkt" },
-          { id: "guests", title: "Gästeabend", hint: "Gäste spielen mit" },
-        ].map((entry) => (
-          <button
-            key={entry.id}
-            type="button"
-            className={`${styles.mode}${setup.mode === entry.id ? ` ${styles.modeActive}` : ""}`}
-            aria-pressed={setup.mode === entry.id}
-            onClick={() => setSetup((current) => ({ ...current, mode: entry.id as Setup["mode"] }))}
-          >
-            <strong>{entry.title}</strong>
-            <small>{entry.hint}</small>
-          </button>
-        ))}
-      </div>
-
-      <div className={styles.choices}>
-        <div>
-          <p className={styles.choiceLabel}>Dauer</p>
-          <div className={styles.chips}>
-            {[15, 20, 30].map((minutes) => (
-              <button
-                key={minutes}
-                type="button"
-                className={`${styles.chip}${setup.durationMin === minutes ? ` ${styles.chipActive}` : ""}`}
-                aria-pressed={setup.durationMin === minutes}
-                onClick={() => setSetup((current) => ({ ...current, durationMin: minutes as Setup["durationMin"] }))}
-              >
-                {minutes} Min.
-              </button>
-            ))}
-          </div>
-        </div>
-        <div>
-          <p className={styles.choiceLabel}>Plätze</p>
-          <div className={styles.chips}>
-            {[2, 3, 4, 5, 6].map((count) => (
-              <button
-                key={count}
-                type="button"
-                className={`${styles.chip}${setup.maxPlayers === count ? ` ${styles.chipActive}` : ""}`}
-                aria-pressed={setup.maxPlayers === count}
-                onClick={() => setSetup((current) => ({ ...current, maxPlayers: count as Setup["maxPlayers"] }))}
-              >
-                {count}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className={styles.actions}>
-        <button type="button" className={styles.quietButton} onClick={onBack}>
-          Zurück
-        </button>
-        <button type="button" className={styles.primaryButton} onClick={onContinue}>
-          Weiter zu den Charakteren
-        </button>
-      </div>
-    </section>
-  );
-}
-
-function CharaktereScene({
-  setup,
-  viewerName,
-  viewerGuest,
-  onBack,
-  onCreated,
-}: {
-  setup: Setup;
-  viewerName: string | null;
-  viewerGuest: boolean;
-  onBack: () => void;
-  onCreated: (room: PublicRoom) => void;
-}) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const seats = Array.from({ length: setup.maxPlayers }, (_, index) => index);
-  const name = viewerName ?? "Gast";
-
-  const create = async () => {
-    if (viewerGuest) {
-      setError("Gäste eröffnen keine Runde. Tritt mit einem Code bei.");
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    try {
-      const result = await createFamiliePartyStageAction({
-        mode: setup.mode,
-        durationMin: setup.durationMin,
-        maxPlayers: setup.maxPlayers,
-      });
-      if (!result.ok) {
-        setError(result.error);
-        return;
-      }
-      onCreated(result.initial);
-    } catch {
-      setError("Der Raum lässt sich gerade nicht öffnen.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <section className={styles.panel} aria-labelledby="fp-stage-characters">
-      <div className={styles.panelHead}>
-        <div>
-          <p className={styles.kicker}>Charaktere</p>
-          <h2 id="fp-stage-characters">Wer sitzt mit am Tisch?</h2>
-        </div>
-        <span className={styles.panelStep}>02 / 02</span>
-      </div>
-      <ul className={styles.seats} aria-label="Plätze">
-        {seats.map((seat) => {
-          const mine = seat === 0;
-          return (
-            <li key={seat} className={mine ? `${styles.seat} ${styles.seatMine}` : styles.seat}>
-              <span className={styles.seatAvatar} aria-hidden>
-                {mine ? name.slice(0, 1).toUpperCase() : "·"}
-              </span>
-              <span>
-                <strong>{mine ? name : `Platz ${seat + 1}`}</strong>
-                <small>{mine ? "Gastgeber-Person" : "frei"}</small>
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-      {error ? <p className={styles.error} role="alert">{error}</p> : null}
-      <div className={styles.actions}>
-        <button type="button" className={styles.quietButton} onClick={onBack}>
-          Zurück
-        </button>
-        <button type="button" className={styles.primaryButton} onClick={create} disabled={busy}>
-          {busy ? "Raum öffnet …" : setup.practice ? "Übungsrunde öffnen" : "Raum öffnen"}
-        </button>
-      </div>
-    </section>
-  );
-}
-
 function StageRoom({
   code,
   initial,
@@ -572,8 +330,6 @@ function StageRoom({
   viewerId,
   viewerName,
   onLive,
-  onBack,
-  onNotice,
 }: {
   code: string;
   initial: PublicRoom;
@@ -581,12 +337,8 @@ function StageRoom({
   viewerId: string | null;
   viewerName: string | null;
   onLive?: (live: boolean) => void;
-  onBack: () => void;
-  onNotice: (text: string | null) => void;
 }) {
   const room = useRoom(code, view, initial);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const meId =
     viewerId ?? room.players.find((player) => player.name === viewerName)?.id ?? null;
 
@@ -624,60 +376,15 @@ function StageRoom({
     );
   }
 
-  const start = async () => {
-    setBusy(true);
-    setError(null);
-    onNotice(null);
-    try {
-      const result = await startFamiliePartyStageAction(code);
-      if (!result.ok) setError(result.error ?? "Die Partie kann noch nicht starten.");
-    } catch {
-      setError("Die Partie kann noch nicht starten.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
   return (
-    <section className={styles.panel} aria-labelledby="fp-stage-room">
-      <div className={styles.panelHead}>
-        <div>
-          <p className={styles.kicker}>Raum geöffnet</p>
-          <h2 id="fp-stage-room">Mitspielen</h2>
-        </div>
-        <span className={styles.panelStep}>
-          {room.players.length} / {room.familieparty?.maxPlayers ?? 6}
-        </span>
-      </div>
-      <p className={styles.roomCode}>{code}</p>
-      <ul className={styles.roomPlayers} aria-label="Personen im Raum">
-        {room.players.map((player) => (
-          <li key={player.id}>
-            <FpFigur name={player.name} seed={player.id} size={22} />
-            <span>{player.name}</span>
-            <small>{player.id === room.hostId ? "Gastgeber" : "dabei"}</small>
-          </li>
-        ))}
-        {Array.from({ length: Math.max(0, (room.familieparty?.maxPlayers ?? 6) - room.players.length) }).map((_, index) => (
-          <li key={`frei-${index}`} className={styles.freeSeat}>
-            <span>Frei</span>
-            <small>wartet</small>
-          </li>
-        ))}
-      </ul>
-      {error ? <p className={styles.error} role="alert">{error}</p> : null}
+    <section className={styles.panel} aria-labelledby="fp-stage-wait">
+      <p className={styles.kicker}>Lobby</p>
+      <h2 id="fp-stage-wait">Die Lobby ist am Fernseher.</h2>
+      <p className={styles.leadSmall}>Tritt mit dem Code vom TV bei.</p>
       <div className={styles.actions}>
-        <button type="button" className={styles.quietButton} onClick={onBack}>
-          Zurück
-        </button>
-        <button
-          type="button"
-          className={styles.primaryButton}
-          onClick={start}
-          disabled={busy || room.players.length < 2}
-        >
-          {busy ? "Startet …" : room.players.length < 2 ? "Warte auf die zweite Person" : "Partie starten"}
-        </button>
+        <Link className={styles.primaryButton} href="/verbinden">
+          Verbinden
+        </Link>
       </div>
     </section>
   );

@@ -21,11 +21,8 @@ function configFor(pathname: string, search: string): HostConfig | null {
   // Die Lobby zeigt Code und QR selbst.
   if (pathname.startsWith("/tv/lobby")) return null;
   if (pathname.startsWith("/tv/activity")) return null;
-  if (pathname.startsWith("/tv/familieparty")) {
-    const code = new URLSearchParams(search).get("code") ?? "";
-    const roomCode = /^\d{6}$/.test(code) ? code : null;
-    return { context: "spiel", game: "familieparty", roomCode };
-  }
+  // FamilieParty verbindet über die neue Lobby (Code + QR dort).
+  if (pathname.startsWith("/tv/familieparty")) return null;
   if (pathname.startsWith("/tv/spiele")) return { context: "auto" };
   if (pathname.startsWith("/tv/buehne")) return { context: "buehne" };
   if (pathname.startsWith("/tv/erinnerung")) return { context: "erinnerung" };

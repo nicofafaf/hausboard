@@ -2,15 +2,9 @@ import { getViewer } from "@/lib/auth";
 import { activityPlayerIdForViewer } from "@/lib/activity/server";
 import { publicActivity } from "@/lib/activity/engine";
 import {
-  addActivityTeamInRoom,
   answerActivityRoom,
   claimActivityPresenterInRoom,
-  nextActivityTurnInRoom,
-  renameActivityTeamInRoom,
-  resetActivityRoom,
-  setActivityRoundsInRoom,
   setActivityTeamInRoom,
-  startActivityRoom,
   touchActivityPlayer,
 } from "@/lib/activity/runtime";
 
@@ -20,16 +14,14 @@ interface ActionBody {
   action?: unknown;
   teamId?: unknown;
   name?: unknown;
-  rounds?: unknown;
   force?: unknown;
   outcome?: unknown;
   termId?: unknown;
 }
 
 /**
- * Eine Aktion des Handys (nie des TVs). Die Person kommt aus der Sitzung;
- * der Server prüft jede Rolle: Gastgeber-Person für Start/Teams/Runden/Weiter,
- * nur die darstellende Person für Richtig/Weiter, nur das aktive Team fürs Ziehen.
+ * Eine Aktion des Handys (nie des TVs): Team wechseln, Begriff holen, Richtig
+ * oder Weiter. Start, Runden, Zugzeit und Teams verwaltet allein der TV.
  */
 export async function POST(request: Request, { params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
@@ -48,7 +40,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
   const action = typeof body.action === "string" ? body.action : "";
   touchActivityPlayer(code, meId);
 
-  const respond = (result: { room: ReturnType<typeof startActivityRoom>["room"]; error: string | null }) => {
+  const respond = (result: { room: ReturnType<typeof setActivityTeamInRoom>["room"]; error: string | null }) => {
     if (!result.room) {
       return Response.json(
         { ok: false, error: result.error ?? "Den Raum gibt es nicht mehr." },
@@ -70,21 +62,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
       return respond(
         setActivityTeamInRoom(code, meId, typeof body.teamId === "string" ? body.teamId : ""),
       );
-    case "rename":
-      return respond(
-        renameActivityTeamInRoom(
-          code,
-          meId,
-          typeof body.teamId === "string" ? body.teamId : "",
-          typeof body.name === "string" ? body.name : "",
-        ),
-      );
-    case "addTeam":
-      return respond(addActivityTeamInRoom(code, meId));
-    case "rounds":
-      return respond(setActivityRoundsInRoom(code, meId, Number(body.rounds)));
-    case "start":
-      return respond(startActivityRoom(code, meId));
     case "claim":
       return respond(claimActivityPresenterInRoom(code, meId, body.force === true));
     case "answer": {
@@ -94,10 +71,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
         answerActivityRoom(code, meId, outcome, typeof body.termId === "string" ? body.termId : undefined),
       );
     }
-    case "next":
-      return respond(nextActivityTurnInRoom(code, meId));
-    case "reset":
-      return respond(resetActivityRoom(code, meId));
     default:
       return Response.json({ error: "Unbekannte Aktion." }, { status: 400 });
   }

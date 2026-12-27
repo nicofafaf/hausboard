@@ -55,6 +55,6 @@ export interface LobbyView {
   activity: PublicActivityState | null;
   rounds: readonly number[];
   turnOptions: readonly number[];
-  game: { code: string; title: string; href: string; tvHref: string } | null;
+  game: { code: string; title: string; href: string; tvHref: string; phase: string } | null;
   version: string;
 }

@@ -1,0 +1,199 @@
+{
+  "checks": [
+    {
+      "name": "TV: Activity-Lobby offen mit Code",
+      "ok": true,
+      "detail": "5391"
+    },
+    {
+      "name": "TV: Start mit 2 Teams, je Kachel Name, Farbe, Plätze",
+      "ok": true,
+      "detail": "[[\"Team Messing\",\"messing\"],[\"Team Licht\",\"licht\"]]"
+    },
+    {
+      "name": "TV: + Team fügt Team 3 bis Team 6 hinzu (6 Teams)",
+      "ok": true,
+      "detail": "Team Messing, Team Licht, Team 3, Team 4, Team 5, Team 6"
+    },
+    {
+      "name": "TV: nach Team-Verwaltung wartet der Start auf den TV (kein Auto-Start)",
+      "ok": true,
+      "detail": "Teams bereit · Start am TV"
+    },
+    {
+      "name": "TV: Verbundene mit Name und Team sichtbar",
+      "ok": true,
+      "detail": "Nico | Team Messing | Trennen | Selina | Team Licht | Trennen | Lukas | Team 3 | Trennen | Gast | Team 4 | Trennen"
+    },
+    {
+      "name": "Handy: Knopf „Team“ ist zugeklappt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Handy: Teamliste zeigt alle 6 Teams",
+      "ok": true,
+      "detail": "Team Messing\nGewählt, Team Licht, Team 3, Team 4, Team 5, Team 6"
+    },
+    {
+      "name": "Handy: Text >= 16 px, Ziele >= 44 px",
+      "ok": true,
+      "detail": "16 px"
+    },
+    {
+      "name": "Handy: Team-Ziele >= 44 px, Text >= 16 px",
+      "ok": true,
+      "detail": "48 px · 16 px"
+    },
+    {
+      "name": "Handy: ein Tipp wechselt Nico in Team 5",
+      "ok": true,
+      "detail": "Team 5"
+    },
+    {
+      "name": "TV: Platzanzahl je Team stimmt (Team 5: Nico, Team 6: Selina)",
+      "ok": true,
+      "detail": "Team Messing=0 Team Licht=0 Team 3=1 Team 4=1 Team 5=1 Team 6=1"
+    },
+    {
+      "name": "TV: Umbenennen direkt in der Kachel, großes Feld mit Fokus",
+      "ok": true,
+      "detail": "Fokus true · 56 px · 28 px"
+    },
+    {
+      "name": "TV: Team umbenannt in „Die Maler“",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Handy: neuer Teamname erscheint in der Teamliste",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "TV 1920×1080: 6 Teams und 4 Geräte ohne Scrollen",
+      "ok": true,
+      "detail": "{\"innerHeight\":1080,\"innerWidth\":1920,\"docScroll\":0,\"docWidth\":0,\"mainOverflow\":0,\"mainBottom\":1056.25}"
+    },
+    {
+      "name": "TV 1280×720: 6 Teams und 4 Geräte ohne Scrollen",
+      "ok": true,
+      "detail": "{\"innerHeight\":720,\"innerWidth\":1280,\"docScroll\":0,\"docWidth\":0,\"mainOverflow\":0,\"mainBottom\":708}"
+    },
+    {
+      "name": "TV: Sicherheitsabfrage vor dem Löschen nennt Team und Personen",
+      "ok": true,
+      "detail": "Die Maler löschen? | Selina kommt in ein freies Team. |  | Ja, löschen | Abbrechen"
+    },
+    {
+      "name": "TV: Ziele >= 56 px",
+      "ok": true,
+      "detail": "56 px"
+    },
+    {
+      "name": "TV: Team gelöscht, 5 Teams bleiben, Selina bleibt verbunden und ist in Team Messing",
+      "ok": true,
+      "detail": "Teams: Team Messing, Team Licht, Team 3, Team 4, Team 5 · Selina → Team Messing"
+    },
+    {
+      "name": "TV: Kachel Team Messing zeigt Selina und 1 Platz",
+      "ok": true,
+      "detail": "{\"id\":\"t1\",\"name\":\"Team Messing\",\"color\":\"messing\",\"count\":1,\"title\":\"Team Messing\",\"countText\":\"1 Platz\",\"members\":\"Selina\"}"
+    },
+    {
+      "name": "Handy: Selina ist nicht getrennt (bleibt in der Runde)",
+      "ok": true,
+      "detail": "http://127.0.0.1:3018/activity/5391"
+    },
+    {
+      "name": "TV: Text >= 28 px",
+      "ok": true,
+      "detail": "28 px"
+    },
+    {
+      "name": "TV: Fokusziele >= 56 px",
+      "ok": true,
+      "detail": "56 px"
+    },
+    {
+      "name": "TV: Pfeiltasten erreichen die Ziele",
+      "ok": true,
+      "detail": "close → 60 → 90 → t4 → addTeam"
+    },
+    {
+      "name": "TV: Fokus klar sichtbar in Messing",
+      "ok": true,
+      "detail": "rgb(201, 162, 39) · 3px"
+    },
+    {
+      "name": "TV: „+ Team“ ist mit Pfeiltasten erreichbar",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "TV: OK auf „+ Team“ legt wieder ein Team an (Seite 2)",
+      "ok": true,
+      "detail": "Team Messing, Team Licht, Team 3, Team 4, Team 5, Team 6"
+    },
+    {
+      "name": "TV: weiteres Team heißt Team 7 (unbegrenzt, Seite 2 zeigt beide)",
+      "ok": true,
+      "detail": "Team Messing, Team Licht, Team 3, Team 4, Team 5, Team 6, Team 7"
+    },
+    {
+      "name": "TV: Blättern zu Seite 2/2 ohne Scrollen",
+      "ok": true,
+      "detail": "2 / 2"
+    },
+    {
+      "name": "TV FamilieParty: erste Kachel führt in die neue Lobby",
+      "ok": true,
+      "detail": "/tv/lobby?kind=spiel"
+    },
+    {
+      "name": "TV FamilieParty: kein alter Start-Weg mehr",
+      "ok": true,
+      "detail": "HAUSBOARD --:--  FamilieParty  Neue Partie über die Lobby öffnen.  Neue Lobby  F"
+    },
+    {
+      "name": "TV FamilieParty: Lobby mit Code und QR",
+      "ok": true,
+      "detail": "8018"
+    },
+    {
+      "name": "Handy FamilieParty: Verbinden statt alter Team-/Startwahl",
+      "ok": true,
+      "detail": "· FamilieParty |  | Spiele |  | Verbinden |  | 18:25 |  | NEUE PARTIE |  | Code vom Fernseher | Verbinden"
+    },
+    {
+      "name": "Handy FamilieParty: Code führt direkt in den Raum",
+      "ok": true,
+      "detail": "http://127.0.0.1:3018/spiele/familieparty/462428 · · SPIELE  FamilieParty  Verbinden  18:25  ‹ Spiele  Figuren "
+    },
+    {
+      "name": "TV FamilieParty: startet über die neue Lobby und zeigt die Bühne",
+      "ok": true,
+      "detail": "4003 ms · Treffer: keine ·  Menü  RUNDE 1 VON 7  Nico ist dran  Diese Runde zählt: Schlüssel, Position und Taler.   DANACH: FIG"
+    },
+    {
+      "name": "Alter FamilieParty-Weg /familieparty/spiel ist weg (kein Startformular)",
+      "ok": true,
+      "detail": "/familieparty"
+    },
+    {
+      "name": "Alter FamilieParty-Weg /familieparty/spiel/tv ist weg (kein Startformular)",
+      "ok": true,
+      "detail": "/tv/familieparty"
+    },
+    {
+      "name": "Keine JS-Fehler in den geprüften Seiten",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "measurements": {
+    "familiepartyStartMs": 4003
+  },
+  "failed": 0,
+  "total": 38
+}

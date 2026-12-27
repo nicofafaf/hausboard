@@ -3,7 +3,7 @@
  * `lib/spielewelt/engine.ts`.
  *
  * Regeln:
- * - Zwei bis vier Teams (Standard: Team Messing, Team Licht).
+ * - Beliebig viele Teams (Standard: Team Messing, Team Licht).
  * - Ein Zug gehört einem Team und dauert 60 Sekunden. Der Server hält die Zeit.
  * - Zu Beginn des Zuges zieht der Server einen Begriff aus dem gemischten Deck
  *   (jeder Begriff höchstens einmal pro Partie). Die Kategorie steht am TV, der
@@ -31,7 +31,14 @@ export const ACTIVITY_TTL_MS = 2 * 60 * 60_000;
 export const ACTIVITY_OFFLINE_MS = 12_000;
 export const ACTIVITY_MIN_PLAYERS = 2;
 export const ACTIVITY_MAX_PLAYERS = 16;
-export const ACTIVITY_MAX_TEAMS = 4;
+export const ACTIVITY_TEAM_COLOR_KEYS = ["messing", "licht", "grau"] as const;
+export type ActivityTeamColor = (typeof ACTIVITY_TEAM_COLOR_KEYS)[number];
+/** Teamfarben bleiben in der HausBoard-Palette: Messing, warmes Licht, Sekundärgrau. */
+export const ACTIVITY_TEAM_COLOR: Record<ActivityTeamColor, string> = {
+  messing: "#c9a227",
+  licht: "#f2efe9",
+  grau: "#9aa3ad",
+};
 export const ACTIVITY_ROUND_OPTIONS = [1, 2, 3] as const;
 export const ACTIVITY_DEFAULT_ROUNDS = 2;
 /** Wählbare Zugzeit am TV in Sekunden. */
@@ -44,6 +51,7 @@ export interface ActivityTeam {
   id: string;
   name: string;
   score: number;
+  color: ActivityTeamColor;
 }
 
 export interface ActivityPlayer {
@@ -102,6 +110,8 @@ export interface ActivityRoom {
   closed: boolean;
   /** Zugzeit in Millisekunden (Standard 60 s, am TV wählbar). */
   turnMs: number;
+  /** Der TV verwaltet gerade die Teams: kein selbsttätiger Start, der TV drückt Start. */
+  hold: boolean;
   createdAt: number;
   updatedAt: number;
 }
@@ -122,7 +132,48 @@ function clampTeamName(name: string): string {
 }
 
 function makeTeam(index: number, name: string): ActivityTeam {
-  return { id: `t${index + 1}`, name, score: 0 };
+  return {
+    id: `t${index + 1}`,
+    name,
+    score: 0,
+    color: ACTIVITY_TEAM_COLOR_KEYS[index % ACTIVITY_TEAM_COLOR_KEYS.length]!,
+  };
+}
+
+/** Nächste freie Teamfarbe nach der Zahl der vorhandenen Teams. */
+function nextTeamColor(room: ActivityRoom): ActivityTeamColor {
+  return ACTIVITY_TEAM_COLOR_KEYS[room.teams.length % ACTIVITY_TEAM_COLOR_KEYS.length]!;
+}
+
+/** Nächste freie laufende Nummer für eine Team-Kennung (t1, t2, …). */
+function nextTeamNumber(room: ActivityRoom): number {
+  let max = 0;
+  for (const team of room.teams) {
+    const match = /^t(\d+)$/.exec(team.id);
+    if (match) max = Math.max(max, Number(match[1]));
+  }
+  return max + 1;
+}
+
+/** „Team 3“, „Team 4“, … – die erste Zahl, die noch kein Team trägt. */
+function nextTeamName(room: ActivityRoom): string {
+  const names = new Set(room.teams.map((team) => team.name));
+  let number = room.teams.length + 1;
+  while (names.has(`Team ${number}`)) number += 1;
+  return `Team ${number}`;
+}
+
+/** Start-Countdown an die Lage anpassen: zwei besetzte Teams starten, sonst warten. */
+function syncLobbyCountdown(room: ActivityRoom, now: number): ActivityRoom {
+  if (room.phase !== "lobby") return room;
+  const can = activityCanStart(room) && !room.hold;
+  if (can && room.nextAt === null) {
+    return { ...room, nextAt: now + ACTIVITY_AUTOSTART_MS, updatedAt: now };
+  }
+  if (!can && room.nextAt !== null) {
+    return { ...room, nextAt: null, updatedAt: now };
+  }
+  return room;
 }
 
 /** Kleinstes Team (bei Gleichstand das erste) – dorthin tritt ein Handy automatisch bei. */
@@ -146,7 +197,11 @@ export function activityCanStart(room: ActivityRoom): boolean {
   if (!room.players.every((player) => player.teamId && room.teams.some((t) => t.id === player.teamId))) {
     return false;
   }
-  return room.teams.every((team) => room.players.some((player) => player.teamId === team.id));
+  // Leere Teams halten den Start nicht auf: zwei besetzte Teams genügen.
+  const occupied = room.teams.filter((team) =>
+    room.players.some((player) => player.teamId === team.id),
+  );
+  return occupied.length >= 2;
 }
 
 export function createActivityRoom(
@@ -191,6 +246,7 @@ export function createActivityRoom(
     finished: false,
     closed: false,
     turnMs: ACTIVITY_TURN_MS,
+    hold: false,
     createdAt: now,
     updatedAt: now,
   };
@@ -233,10 +289,7 @@ export function joinActivity(
     ],
     updatedAt: now,
   };
-  if (joined.phase === "lobby" && activityCanStart(joined) && joined.nextAt === null) {
-    return { ...joined, nextAt: now + ACTIVITY_AUTOSTART_MS };
-  }
-  return joined;
+  return syncLobbyCountdown(joined, now);
 }
 
 export function touchActivity(room: ActivityRoom, playerId: string, now: number): ActivityRoom {
@@ -258,13 +311,16 @@ export function setActivityTeam(
   if (room.phase !== "lobby") throw new Error("Das Team lässt sich nur in der Lobby wechseln.");
   if (!activityPlayer(room, playerId)) throw new Error("Du bist nicht in dieser Runde.");
   if (!room.teams.some((team) => team.id === teamId)) throw new Error("Das Team gibt es nicht.");
-  return {
-    ...room,
-    players: room.players.map((player) =>
-      player.id === playerId ? { ...player, teamId, lastSeenAt: now } : player,
-    ),
-    updatedAt: now,
-  };
+  return syncLobbyCountdown(
+    {
+      ...room,
+      players: room.players.map((player) =>
+        player.id === playerId ? { ...player, teamId, lastSeenAt: now } : player,
+      ),
+      updatedAt: now,
+    },
+    now,
+  );
 }
 
 export function renameActivityTeam(
@@ -282,6 +338,8 @@ export function renameActivityTeam(
   return {
     ...room,
     teams: room.teams.map((team) => (team.id === teamId ? { ...team, name: clean } : team)),
+    hold: true,
+    nextAt: null,
     updatedAt: now,
   };
 }
@@ -293,14 +351,61 @@ export function addActivityTeam(
 ): ActivityRoom {
   if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person fügt Teams hinzu.");
   if (room.phase !== "lobby") throw new Error("Teams lassen sich nur in der Lobby hinzufügen.");
-  if (room.teams.length >= ACTIVITY_MAX_TEAMS) throw new Error("Mehr als vier Teams gehen nicht.");
-  const index = room.teams.length;
-  const name = ACTIVITY_EXTRA_TEAMS[index] ?? `Team ${index + 1}`;
-  const teams = [...room.teams, makeTeam(index, name)];
+  const number = nextTeamNumber(room);
+  const team: ActivityTeam = {
+    id: `t${number}`,
+    name: nextTeamName(room),
+    score: 0,
+    color: nextTeamColor(room),
+  };
+  const teams = [...room.teams, team];
   return {
     ...room,
     teams,
     totalTurns: teams.length * room.totalRounds,
+    hold: true,
+    nextAt: null,
+    updatedAt: now,
+  };
+}
+
+/**
+ * Team löschen: niemand wird getrennt. Die Personen aus dem Team landen im
+ * kleinsten verbleibenden Team. Mindestens zwei Teams bleiben.
+ */
+export function deleteActivityTeam(
+  room: ActivityRoom,
+  actorId: string,
+  teamId: string,
+  now: number = Date.now(),
+): ActivityRoom {
+  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person löscht Teams.");
+  if (room.phase !== "lobby") throw new Error("Teams lassen sich nur in der Lobby löschen.");
+  if (!room.teams.some((team) => team.id === teamId)) throw new Error("Das Team gibt es nicht.");
+  if (room.teams.length <= 2) throw new Error("Mindestens zwei Teams bleiben.");
+  const remaining = room.teams.filter((team) => team.id !== teamId);
+  const counts = new Map(
+    remaining.map((team) => [
+      team.id,
+      room.players.filter((player) => player.teamId === team.id).length,
+    ]),
+  );
+  const players = room.players.map((player) => {
+    if (player.teamId !== teamId) return player;
+    let best = remaining[0]!;
+    for (const team of remaining) {
+      if ((counts.get(team.id) ?? 0) < (counts.get(best.id) ?? 0)) best = team;
+    }
+    counts.set(best.id, (counts.get(best.id) ?? 0) + 1);
+    return { ...player, teamId: best.id, lastSeenAt: now };
+  });
+  return {
+    ...room,
+    teams: remaining,
+    players,
+    totalTurns: remaining.length * room.totalRounds,
+    hold: true,
+    nextAt: null,
     updatedAt: now,
   };
 }
@@ -421,11 +526,16 @@ function beginActivity(
   random: () => number,
   terms: readonly ActivityTerm[],
 ): ActivityRoom {
-  const totalTurns = room.teams.length * room.totalRounds;
-  const firstTeam = room.teams[0]!;
+  // Leere Teams verschwinden beim Start von selbst; mindestens zwei Teams bleiben.
+  const occupied = room.teams.filter((team) =>
+    room.players.some((player) => player.teamId === team.id),
+  );
+  const activeTeams = occupied.length >= 2 ? occupied : room.teams.slice(0, 2);
+  const totalTurns = activeTeams.length * room.totalRounds;
+  const firstTeam = activeTeams[0]!;
   const prepared: ActivityRoom = {
     ...room,
-    teams: room.teams.map((team) => ({ ...team, score: 0 })),
+    teams: activeTeams.map((team) => ({ ...team, score: 0 })),
     phase: "spiel",
     round: 1,
     turnIndex: 0,
@@ -444,6 +554,7 @@ function beginActivity(
     winnerIds: [],
     finished: false,
     closed: false,
+    hold: false,
     nextAt: null,
   };
   return startTurn(prepared, now);
@@ -544,7 +655,7 @@ function beginNextTurn(room: ActivityRoom, now: number): ActivityRoom {
 /** Zeitgesteuerte Übergänge: Countdown in der Lobby, Zuguhr, Zwischenstand. */
 export function advanceActivity(room: ActivityRoom, now: number = Date.now()): ActivityRoom {
   if (room.phase === "lobby") {
-    if (!activityCanStart(room)) {
+    if (!activityCanStart(room) || room.hold) {
       return room.nextAt === null ? room : { ...room, nextAt: null, updatedAt: now };
     }
     if (room.nextAt === null) {
@@ -670,6 +781,7 @@ export function resetActivity(
     winnerIds: [],
     finished: false,
     closed: false,
+    hold: false,
     phaseAt: now,
     nextAt: null,
     updatedAt: now,
@@ -693,6 +805,7 @@ export interface PublicActivityTeam {
   id: string;
   name: string;
   score: number;
+  color: ActivityTeamColor;
 }
 
 export interface PublicActivityPlayer {
@@ -735,6 +848,8 @@ export interface PublicActivityState {
   deckRemaining: number;
   turnMs: number;
   closed: boolean;
+  /** TV verwaltet die Teams: Start nur von Hand. */
+  hold: boolean;
   me: {
     id: string;
     name: string;
@@ -776,7 +891,12 @@ export function publicActivity(
     hostId: room.hostId,
     teamId: room.teamId,
     nextTeamId,
-    teams: room.teams.map((team) => ({ id: team.id, name: team.name, score: team.score })),
+    teams: room.teams.map((team) => ({
+      id: team.id,
+      name: team.name,
+      score: team.score,
+      color: team.color ?? "messing",
+    })),
     players: room.players.map((player) => ({
       id: player.id,
       name: player.name,
@@ -799,6 +919,7 @@ export function publicActivity(
     deckRemaining: Math.max(0, room.deck.length - room.deckIndex),
     turnMs: room.turnMs,
     closed: room.closed,
+    hold: room.hold === true,
     me: me
       ? {
           id: me.id,
