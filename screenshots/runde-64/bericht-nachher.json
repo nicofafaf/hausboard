@@ -1,0 +1,89 @@
+{
+  "label": "nachher",
+  "base": "http://127.0.0.1:3016",
+  "generatedAt": "2026-12-27T16:55:33.593Z",
+  "szeneA": {
+    "viewport": "1280x720",
+    "readyMs": 1808,
+    "dom": {
+      "fallback": "3d",
+      "ready": "1",
+      "profile": "tv",
+      "triangles": 60814,
+      "drawCalls": 32,
+      "quality": 0,
+      "canvas": [
+        296,
+        168
+      ]
+    },
+    "glbs": [
+      {
+        "pfad": "/assets/familieparty3d/finale-schleuse-horkheim-lod.glb",
+        "transferBytes": 39454,
+        "decodedBytes": 63756,
+        "ms": 16.3
+      },
+      {
+        "pfad": "/assets/familieparty3d/taler-lod.glb",
+        "transferBytes": 38767,
+        "decodedBytes": 53708,
+        "ms": 22.2
+      }
+    ],
+    "decoder": [],
+    "transferBytes": 78221,
+    "decodedBytes": 117464,
+    "seen": [
+      {
+        "pfad": "/assets/familieparty3d/finale-schleuse-horkheim-lod.glb",
+        "status": 200,
+        "bytes": 63756
+      },
+      {
+        "pfad": "/assets/familieparty3d/taler-lod.glb",
+        "status": 200,
+        "bytes": 53708
+      }
+    ],
+    "canvasOk": true,
+    "errors": []
+  },
+  "szeneB": {
+    "clipsMs": 1197,
+    "clipCount": 43,
+    "hasWalk": true,
+    "hasCheer": true,
+    "canvases": 1,
+    "resources": [
+      {
+        "pfad": "/3d/anim/ual1.glb",
+        "transferBytes": 203979,
+        "decodedBytes": 687900,
+        "ms": 75.1
+      },
+      {
+        "pfad": "/3d/char/base_male.glb",
+        "transferBytes": 197741,
+        "decodedBytes": 240360,
+        "ms": 48.9
+      }
+    ],
+    "transferBytes": 401720,
+    "decodedBytes": 928260,
+    "seen": [
+      {
+        "pfad": "/3d/anim/ual1.glb",
+        "status": 200,
+        "bytes": 687900
+      },
+      {
+        "pfad": "/3d/char/base_male.glb",
+        "status": 200,
+        "bytes": 240360
+      }
+    ],
+    "errors": []
+  },
+  "failures": []
+}

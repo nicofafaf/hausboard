@@ -50,36 +50,41 @@ Datei gemessen, nicht aus den Generator-Konstanten.
 Beim Würfel reicht die Box 0,019 cm unter y = 0. Das kommt von den
 Augen-Inlays; der Körper steht auf y = 0.
 
-## Leichte Fassung fürs Handy (`-lod`)
+## Leichte Fassung (`-lod`)
 
-Erzeugt mit `gltf-transform` aus der jeweiligen `.glb`:
+Seit Runde 64 (27. Dezember 2026) mit **meshoptimizer / gltfpack** aus der
+jeweiligen `.glb` gebaut: `scripts/glb-meshopt.mjs` (natives gltfpack, damit
+WebP geht). Die vollen `.glb` bleiben unverändert die Quelle.
 
-1. Texturen als WebP (Qualität 80), Auflösung unverändert.
-2. Geometrie mit Draco komprimiert (`--encode-speed 5`).
+1. Geometrie vereinfacht: `-si 0.06` für Modelle über 5.000 Dreiecke, `-si 0.5`
+   über 1.000, kleinere bleiben wie sie sind (`-sp` erlaubt Vereinfachen über
+   Attributkanten hinweg).
+2. Texturen als WebP, längste Kante höchstens 160 px (`-tl 160`, `-tq 8`).
+3. Attribute quantisiert (`-vp 12 -vn 7 -vt 10 -vc 8`), Bitstrom mit `-cc`
+   komprimiert.
 
-Die Texturen sind in allen Assets schon 384 × 384 Pixel, also unter dem
-Ziel von 1024. Eine Verkleinerung auf 1024 war deshalb nicht nötig und
-hätte die Dateien nur größer gemacht.
+| Datei | Größe | Dreiecke vorher (Draco) | Dreiecke jetzt |
+| --- | --- | --- | --- |
+| `taler-lod.glb` | 0,05 MB | 69.400 | 4.224 |
+| `taler-stapel-lod.glb` | 0,05 MB | 70.170 | 3.385 |
+| `wuerfel-lod.glb` | 0,03 MB | 30.204 | 3.712 |
+| `schluessel-lod.glb` | 0,03 MB | 16.896 | 1.892 |
+| `tile-normal-lod.glb` | 0,02 MB | 9.796 | 793 |
+| `finale-schleuse-horkheim-lod.glb` | 0,06 MB | 25.274 | 4.234 |
 
-| Datei | Größe | Dreiecke |
-| --- | --- | --- |
-| `taler-lod.glb` | 0,20 MB | 69.400 |
-| `taler-stapel-lod.glb` | 0,15 MB | 70.170 |
-| `wuerfel-lod.glb` | 0,15 MB | 30.204 |
-| `schluessel-lod.glb` | 0,08 MB | 16.896 |
-| `tile-normal-lod.glb` | 0,05 MB | 9.796 |
-| `finale-schleuse-horkheim-lod.glb` | 0,13 MB | 25.274 |
+Alle 28 LOD-Dateien zusammen: 1.174.396 → 510.356 Byte (−57 %). Die übrigen
+Tabellen in dieser Datei nennen bei „LOD-Größe“ noch die Werte der ersten
+Lieferung (Draco); die aktuellen Zahlen gibt `node scripts/glb-meshopt.mjs
+--probe` aus.
 
-Alle sechs liegen unter dem Ziel von 800 KB pro Datei.
+Die LOD-Dateien brauchen drei glTF-Erweiterungen:
 
-Die Geometrie ist dieselbe, nicht vereinfacht. Nur beim Taler (−42) und
-beim Taler-Stapel (−36) hat der Draco-Encoder entartete Dreiecke
-weggeworfen. Alle anderen Dateien haben exakt die gleiche Dreieckszahl.
-
-Die LOD-Dateien brauchen zwei glTF-Erweiterungen:
-
-- `KHR_draco_mesh_compression` – drei.js braucht dafür den Draco-Decoder.
+- `EXT_meshopt_compression` – drei.js dekodiert das mit `MeshoptDecoder`
+  (liegt in drei selbst, kein WASM-Download).
+- `KHR_mesh_quantization` – quantisierte Attribute, die drei ebenfalls dekodiert.
 - `EXT_texture_webp` – jeder aktuelle Browser kann WebP lesen.
+
+Draco und `public/vendor/draco/` werden vom Brett nicht mehr geladen.
 
 ## Welle 1: Figuren-Sockel und zwei Wegweiser
 
@@ -102,7 +107,7 @@ Generator-Seiten.
 
 Beide Schilder tragen keine Schrift. Die Tafel ist dunkles Teal, Pfosten und
 Relief sind Messing. Die LOD-Fassungen entstehen mit demselben Aufruf wie bei
-den ersten sechs Assets (WebP, dann Draco) und liegen bei 0,02 MB.
+den ersten sechs Assets (WebP, dann meshopt) und liegen bei 0,02 MB.
 
 ## Welle 2: die fünf Viertel-Kacheln
 
@@ -137,7 +142,7 @@ Motiv je Kachel:
   Wehr mit fallendem Wasser.
 
 Die LOD-Fassungen dieser Welle werden zusätzlich vereinfacht (glTF-Transform
-`simplify`, Verhältnis 0,45 bis 0,5), danach WebP und Draco. Sie haben
+`simplify`, Verhältnis 0,45 bis 0,5), danach WebP und meshopt. Sie haben
 deshalb weniger Dreiecke als die volle Fassung, aber dieselbe Grundfläche
 und Höhe.
 

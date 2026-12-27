@@ -1,0 +1,117 @@
+{
+  "label": "vorher",
+  "base": "http://127.0.0.1:3015",
+  "generatedAt": "2026-12-27T17:09:39.200Z",
+  "szeneA": {
+    "viewport": "1280x720",
+    "readyMs": 1135,
+    "dom": {
+      "fallback": "3d",
+      "ready": "1",
+      "profile": "tv",
+      "triangles": 60814,
+      "drawCalls": 32,
+      "quality": 0,
+      "canvas": [
+        296,
+        168
+      ]
+    },
+    "glbs": [
+      {
+        "pfad": "/assets/familieparty3d/finale-schleuse-horkheim-lod.glb",
+        "transferBytes": 90207,
+        "decodedBytes": 132872,
+        "ms": 17.9
+      },
+      {
+        "pfad": "/assets/familieparty3d/taler-lod.glb",
+        "transferBytes": 140887,
+        "decodedBytes": 200712,
+        "ms": 15.3
+      }
+    ],
+    "decoder": [
+      {
+        "pfad": "/vendor/draco/draco_wasm_wrapper.js",
+        "transferBytes": 12203,
+        "decodedBytes": 58763,
+        "ms": 4.4
+      },
+      {
+        "pfad": "/vendor/draco/draco_decoder.wasm",
+        "transferBytes": 88936,
+        "decodedBytes": 285747,
+        "ms": 22
+      }
+    ],
+    "transferBytes": 332233,
+    "decodedBytes": 678094,
+    "seen": [
+      {
+        "pfad": "/vendor/draco/draco_wasm_wrapper.js",
+        "status": 200,
+        "bytes": 58763
+      },
+      {
+        "pfad": "/vendor/draco/draco_decoder.wasm",
+        "status": 200,
+        "bytes": 285747
+      },
+      {
+        "pfad": "/assets/familieparty3d/finale-schleuse-horkheim-lod.glb",
+        "status": 200,
+        "bytes": 132872
+      },
+      {
+        "pfad": "/assets/familieparty3d/taler-lod.glb",
+        "status": 200,
+        "bytes": 200712
+      }
+    ],
+    "canvasOk": true,
+    "errors": []
+  },
+  "szeneB": {
+    "clipsMs": 669,
+    "clipCount": 43,
+    "hasWalk": true,
+    "hasCheer": true,
+    "canvases": 1,
+    "resources": [
+      {
+        "pfad": "/3d/anim/ual1.glb",
+        "transferBytes": 328059,
+        "decodedBytes": 1939172,
+        "ms": 85.4
+      },
+      {
+        "pfad": "/3d/char/base_male.glb",
+        "transferBytes": 197741,
+        "decodedBytes": 240360,
+        "ms": 18.9
+      }
+    ],
+    "transferBytes": 525800,
+    "decodedBytes": 2179532,
+    "seen": [
+      {
+        "pfad": "/3d/anim/ual1.glb",
+        "status": 200,
+        "bytes": 1939172
+      },
+      {
+        "pfad": "/3d/char/base_male.glb",
+        "status": 200,
+        "bytes": 240360
+      }
+    ],
+    "errors": []
+  },
+  "failures": [
+    {
+      "key": "A-390x844",
+      "detail": "Error: page.setViewportSize: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /workspace/homes/9d9c8fb3f36d5da117d636b5/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell --disable-field-trial-config --disable-background-ne"
+    }
+  ]
+}

@@ -9,7 +9,8 @@
  * - gültiger GLB-Container (glTF 2)
  * - Generator-Seite vorhanden
  * - PBR-Materialien mit Metall/Rauheit (Textur oder Faktoren)
- * - passende -lod.glb mit WebP und Draco, nicht mehr Dreiecken und gleicher Box
+ * - passende -lod.glb mit EXT_meshopt_compression und WebP (wo Texturen liegen),
+ *   nicht mehr Dreiecken und gleicher Box (in Weltmaßen)
  * - die Pflichtdateien der Welle F (Fluss, Ufer, Weg, zwei Brücken, zwei Schilder)
  */
 import { readdirSync, readFileSync, existsSync } from "node:fs";
@@ -73,14 +74,65 @@ function stats(json) {
           ? json.accessors?.[primitive.indices]
           : json.accessors?.[primitive.attributes?.POSITION];
       if (indexAccessor) triangles += indexAccessor.count / 3;
-      const position = json.accessors?.[primitive.attributes?.POSITION];
-      if (position?.min && position?.max) {
-        for (let i = 0; i < 3; i += 1) {
-          min[i] = Math.min(min[i], position.min[i]);
-          max[i] = Math.max(max[i], position.max[i]);
-        }
+    }
+  }
+  // Box in Weltmaßen: quantisierte Meshes (KHR_mesh_quantization) tragen ihre
+  // Lage und Größe im Knoten (Scale/Translation), nicht in den Accessoren.
+  const identity = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  const multiply = (a, b) => {
+    const r = new Array(16).fill(0);
+    for (let c = 0; c < 4; c += 1)
+      for (let row = 0; row < 4; row += 1)
+        for (let k = 0; k < 4; k += 1) r[c * 4 + row] += a[k * 4 + row] * b[c * 4 + k];
+    return r;
+  };
+  const local = (node) => {
+    if (node.matrix) return node.matrix;
+    const t = node.translation ?? [0, 0, 0];
+    const q = node.rotation ?? [0, 0, 0, 1];
+    const s = node.scale ?? [1, 1, 1];
+    const [x, y, z, w] = q;
+    const x2 = x + x, y2 = y + y, z2 = z + z;
+    const xx = x * x2, xy = x * y2, xz = x * z2, yy = y * y2, yz = y * z2, zz = z * z2;
+    const wx = w * x2, wy = w * y2, wz = w * z2;
+    return [
+      (1 - (yy + zz)) * s[0], (xy + wz) * s[0], (xz - wy) * s[0], 0,
+      (xy - wz) * s[1], (1 - (xx + zz)) * s[1], (yz + wx) * s[1], 0,
+      (xz + wy) * s[2], (yz - wx) * s[2], (1 - (xx + yy)) * s[2], 0,
+      t[0], t[1], t[2], 1,
+    ];
+  };
+  const apply = (m, p) => [
+    m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12],
+    m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13],
+    m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14],
+  ];
+  const visit = (index, parent) => {
+    const node = json.nodes?.[index];
+    if (!node) return;
+    const matrix = multiply(parent, local(node));
+    if (node.mesh !== undefined) {
+      for (const primitive of json.meshes[node.mesh].primitives ?? []) {
+        const position = json.accessors?.[primitive.attributes?.POSITION];
+        if (!position?.min || !position?.max) continue;
+        for (const x of [position.min[0], position.max[0]])
+          for (const y of [position.min[1], position.max[1]])
+            for (const z of [position.min[2], position.max[2]]) {
+              const p = apply(matrix, [x, y, z]);
+              for (let i = 0; i < 3; i += 1) {
+                min[i] = Math.min(min[i], p[i]);
+                max[i] = Math.max(max[i], p[i]);
+              }
+            }
       }
     }
+    for (const child of node.children ?? []) visit(child, matrix);
+  };
+  const scene = json.scenes?.[json.scene ?? 0];
+  for (const root of scene?.nodes ?? []) visit(root, identity);
+  if (!Number.isFinite(min[0])) {
+    min.fill(0);
+    max.fill(0);
   }
   return {
     triangles: Math.round(triangles),
@@ -137,9 +189,15 @@ for (const name of files) {
     const lod = parseGlb(lodPath);
     const lodStats = stats(lod.json);
     const extensions = new Set(lod.json.extensionsUsed ?? []);
-    if (!extensions.has("EXT_texture_webp")) errors.push(`${slug}-lod: EXT_texture_webp fehlt`);
-    if (!extensions.has("KHR_draco_mesh_compression")) {
-      errors.push(`${slug}-lod: KHR_draco_mesh_compression fehlt`);
+    if (!extensions.has("EXT_meshopt_compression")) {
+      errors.push(`${slug}-lod: EXT_meshopt_compression fehlt`);
+    }
+    const images = lod.json.images ?? [];
+    if (images.length > 0) {
+      if (!extensions.has("EXT_texture_webp")) errors.push(`${slug}-lod: EXT_texture_webp fehlt`);
+      if (images.some((image) => image.mimeType !== "image/webp")) {
+        errors.push(`${slug}-lod: Textur ist nicht WebP`);
+      }
     }
     if (lodStats.triangles > fullStats.triangles) {
       errors.push(`${slug}-lod: ${lodStats.triangles} Dreiecke > ${fullStats.triangles}`);

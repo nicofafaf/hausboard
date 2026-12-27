@@ -264,3 +264,43 @@ Durch die neuen Bilder ersetzt und aus dem Repo entfernt:
 ### Prüfung
 
 `scripts/keyart-karten-check.mjs` prüft die geänderten Seiten per Playwright (Screenshots und Messwerte unter `screenshots/keyart-karten/`): eingebundene Keyarts und Kartenmotive, Dateigrößen (1920 × 1080 bzw. 768 × 1024), Schrift ab 28 px am TV und ab 16 px sonst, Kontrast ab 4,5:1, kein Scrollen am TV, nichts angeschnitten, alle Bilder geladen. Dazu die Galerie `/dev/kunst` mit allen 27 neuen Bildern (26 aus der Keyart-Runde und das Activity-Motiv).
+
+## Runde 64: 3D-Modelle neu gepackt (meshoptimizer/gltfpack)
+
+Kein neues Fremdmaterial. Alle Dateien sind eigener Bestand bzw. bereits oben
+dokumentierte Quellen (Figuren: Synty Universal Base Characters, eigene
+GLBs: Generator-Seiten) und wurden nur mit gltfpack neu gepackt (Geometrie
+vereinfacht, Attribute quantisiert, WebP). Herkunft der vollen Modelle siehe
+`public/assets/familieparty3d/README.md` und `docs/ASSETS.md`.
+
+| Datei | SHA-256 |
+| --- | --- |
+| `public/3d/anim/ual1.glb` | `080d0cdf0d7c77b838889c0d6aacfd852c9862889f2ecbe2b3961fc3c2f70e77` |
+| `public/assets/familieparty3d/bruecke-neckarsteg-lod.glb` | `bc09468bf26bb784f6917fe9192d6312583b6c396711a0c6c61635de64c64b7e` |
+| `public/assets/familieparty3d/bruecke-wartberg-lod.glb` | `96ec759518fec9df8d2763db6b34cf8c4a6300e94ed7f5ce46abe5f0f43e4386` |
+| `public/assets/familieparty3d/figuren-sockel-lod.glb` | `2ee8f019588bc03a9eef931d8e0e8728a04c4cdc6c34312d8e7624c45b8b6238` |
+| `public/assets/familieparty3d/finale-schleuse-horkheim-lod.glb` | `5f6a021056c3e823196453f817a91b104a1eb109d78dd64832ba7d76c5358bae` |
+| `public/assets/familieparty3d/fluss-lod.glb` | `0e0cee294fe1ce7284c765bcb30a7524ef96427df1b1b2a15c1d37ea01b0fad4` |
+| `public/assets/familieparty3d/schild-neckarsteg-lod.glb` | `f043fca16289dbe2c41888188bb1800dd52ed67ff385f77823bb2375cd5ad423` |
+| `public/assets/familieparty3d/schild-wartberg-lod.glb` | `376de64ee371d484659f77640e3fec1d0000c831fc42225bd418c88e745666b2` |
+| `public/assets/familieparty3d/schluessel-lod.glb` | `dd3e5eed7e69b7bcc95dc95e54a63a0c81dd23badc33b4a38604bef70b44ebe8` |
+| `public/assets/familieparty3d/shop-tresen-weindorf-lod.glb` | `d7e4ad16cc449b6269edb4917fe3955f506071433c00eb33ddff7f480dd58b0b` |
+| `public/assets/familieparty3d/sockel-01-lod.glb` | `22e73689748afad3603743902e9aa32bf35529687131fad8d8e162f723dc32a2` |
+| `public/assets/familieparty3d/sockel-02-lod.glb` | `fa5dfc58bdc0b716ad1892100e249a9f33a6bdc98145a39b4d6dd3f2536b110a` |
+| `public/assets/familieparty3d/sockel-03-lod.glb` | `742d4043a0cd17c71607d21fbc6e577d34be6bc75b049aa35dc61dd936803ab3` |
+| `public/assets/familieparty3d/sockel-04-lod.glb` | `a61e925df45e3bc4a37d449742f94f2fe9bf0cec869c0244e30b7926252b1993` |
+| `public/assets/familieparty3d/sockel-05-lod.glb` | `749a1b350073258257e325f8456b6daf158ec6f82155e63b6edf6b435baa17f1` |
+| `public/assets/familieparty3d/sockel-06-lod.glb` | `43701a7422f4690e5eea27f4f7ce7fe27a71100e75079d4bde884c09c3ec3bd2` |
+| `public/assets/familieparty3d/sockel-07-lod.glb` | `6974da65bd0e26584a8e6b0132a32514ab18822907e83ac172b2c1112803b690` |
+| `public/assets/familieparty3d/sockel-08-lod.glb` | `29611a18c8e62f4d659dd2b124abbfec44dddd40b01ffc4d07325d0ec5664d24` |
+| `public/assets/familieparty3d/taler-lod.glb` | `e7cb472bcd9cefa10703f7ce144cd736fd72d1b716779daafad3d68cc80041e4` |
+| `public/assets/familieparty3d/taler-stapel-lod.glb` | `acbc4af79a6f6c0cde775951a3a90a5abc73e0132918f19c4bbaf68aef01b0b1` |
+| `public/assets/familieparty3d/tile-normal-lod.glb` | `f1b515a81ae3d07b921a2ea53fcc74f1fb23631200757e8aaa664046c67d241e` |
+| `public/assets/familieparty3d/ufer-lod.glb` | `92eef1b0bffd383c5bfc74b8a11e49f032215b990f656ea980355b8ff25875df` |
+| `public/assets/familieparty3d/viertel-boeckingen-lod.glb` | `38d893afd34bdc0ebf318f6ddb0eaf42600b7e039e42468b9d8b6e88e5c46234` |
+| `public/assets/familieparty3d/viertel-heilbronn-lod.glb` | `298a1c71cad2a6a73018a79e17c268481cd276d93642c1c9308d2b0a2e30509b` |
+| `public/assets/familieparty3d/viertel-horkheim-lod.glb` | `adf17190d5037ee1fcc285932ea1635f022214f7bb9501f24152a0a1d5fec47a` |
+| `public/assets/familieparty3d/viertel-neckarsulm-mitte-lod.glb` | `3a727d994ea2374ea6529cd2dec0b0671c7ab6cf1cae2401f909e48d35fef2f5` |
+| `public/assets/familieparty3d/viertel-neckarsulm-sued-lod.glb` | `0ec69b6bb070b183649a081ae927055569be3b5bf57a1de9dcd05e79045676b1` |
+| `public/assets/familieparty3d/weg-lod.glb` | `324a954d3488600637c795e873af91f3b95da85b20e95929e6a6928a123a2592` |
+| `public/assets/familieparty3d/wuerfel-lod.glb` | `a8dc5ca5403bcf9d400579c9bb7aec82e98f7279e82b4be435d116343fbce76c` |
