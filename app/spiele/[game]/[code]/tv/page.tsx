@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import RoomTv from "@/components/spiele/RoomTv";
+import TvConnectStrip from "@/components/connect/TvConnectStrip";
 import { publicRoom } from "@/lib/games/engine";
 import { getRoom } from "@/lib/games/runtime";
 import { isGameId } from "@/lib/games/types";
@@ -32,5 +33,10 @@ export default async function RoomTvPage({
   }
   if (room.game !== game) redirect(`/spiele/${room.game}/${code}/tv`);
 
-  return <RoomTv code={code} initial={publicRoom(room, "tv")} debug={debug} />;
+  return (
+    <>
+      <RoomTv code={code} initial={publicRoom(room, "tv")} debug={debug} />
+      <TvConnectStrip context="spiel" roomCode={code} game={game} />
+    </>
+  );
 }

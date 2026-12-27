@@ -6,13 +6,11 @@ import "./tvpair.css";
 
 type GateState = "loading" | "code" | "offline" | "no-code" | "forbidden";
 
-const REFRESH_BEFORE_EXPIRY_MS = 15_000;
-
 /**
- * Koppeln am Fernseher: groß ein QR-Code, daneben der kurze Code. Nichts
- * anderes steht auf dem Bildschirm. Der Code gilt fünf Minuten; danach holt
- * der Fernseher von selbst einen neuen. Sobald ein Handy bestätigt, ist der
- * TV angemeldet und die Startseite erscheint.
+ * Koppeln am Fernseher: groß ein QR-Code, daneben der kurze Runden-Code.
+ * Der TV holt sich den Code über den gemeinsamen Verbinden-Mechanismus
+ * (/verbinden?code=…). Sobald ein Handy bestätigt, ist der TV angemeldet
+ * und die Startseite erscheint.
  */
 export default function TvGate({ allowPaired = false }: { allowPaired?: boolean }) {
   const [gate, setGate] = useState<GateState>("loading");
@@ -21,7 +19,7 @@ export default function TvGate({ allowPaired = false }: { allowPaired?: boolean 
   const [attempt, setAttempt] = useState(0);
   const loadingRef = useRef(false);
   const baselineRef = useRef<number | null>(allowPaired ? null : 0);
-  const codeTimerRef = useRef<number | null>(null);
+  const sessionIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     setOrigin(window.location.origin);
@@ -34,9 +32,14 @@ export default function TvGate({ allowPaired = false }: { allowPaired?: boolean 
       if (loadingRef.current) return;
       loadingRef.current = true;
       try {
-        const res = await fetch("/api/tv/gate", { method: "POST", cache: "no-store" });
+        const res = await fetch("/api/connect/issue", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ context: "remote" }),
+          cache: "no-store",
+        });
         if (!alive) return;
-        if (res.status === 403) {
+        if (res.status === 401 || res.status === 403) {
           setGate("forbidden");
           return;
         }
@@ -45,27 +48,28 @@ export default function TvGate({ allowPaired = false }: { allowPaired?: boolean 
           return;
         }
         const data = (await res.json()) as {
+          active?: boolean;
+          ended?: boolean;
           code?: string;
-          expiresAt?: number;
-          paired?: boolean;
-          pairedCount?: number;
+          slab?: string;
+          sessionId?: string;
+          boundCount?: number;
         };
         if (!alive) return;
-        const count = typeof data.pairedCount === "number" ? data.pairedCount : 0;
-        if (!allowPaired && (data.paired === true || count > 0)) {
+        const count = typeof data.boundCount === "number" ? data.boundCount : 0;
+        if (!allowPaired && count > 0) {
           window.location.replace("/tv");
           return;
         }
         if (baselineRef.current === null) baselineRef.current = count;
-        if (data.code) {
+        if (allowPaired && count !== (baselineRef.current ?? 0)) {
+          window.location.replace("/tv");
+          return;
+        }
+        if (data.active && data.code && data.sessionId) {
+          sessionIdRef.current = data.sessionId;
           setCode(data.code);
           setGate("code");
-          if (codeTimerRef.current) window.clearTimeout(codeTimerRef.current);
-          const wait = Math.max(
-            5_000,
-            (data.expiresAt ?? Date.now() + 300_000) - Date.now() - REFRESH_BEFORE_EXPIRY_MS,
-          );
-          codeTimerRef.current = window.setTimeout(() => void loadCode(), wait);
         } else {
           setGate("no-code");
         }
@@ -78,26 +82,29 @@ export default function TvGate({ allowPaired = false }: { allowPaired?: boolean 
 
     const pollStatus = async () => {
       if (loadingRef.current) return;
+      const sessionId = sessionIdRef.current;
+      if (!sessionId) return;
       try {
-        const res = await fetch("/api/tv/remote/pair?status=1", { cache: "no-store" });
+        const res = await fetch(`/api/connect/status?sessionId=${encodeURIComponent(sessionId)}`, {
+          cache: "no-store",
+        });
         if (!res.ok || !alive) return;
         const data = (await res.json()) as {
-          paired?: boolean;
-          pairedCount?: number;
-          pairCodeActive?: boolean;
+          active?: boolean;
+          boundCount?: number;
         };
         if (!alive) return;
-        const count = typeof data.pairedCount === "number" ? data.pairedCount : null;
-        if (!allowPaired && data.paired) {
+        const count = typeof data.boundCount === "number" ? data.boundCount : 0;
+        if (!allowPaired && count > 0) {
           window.location.replace("/tv");
           return;
         }
-        if (allowPaired && count !== null && baselineRef.current !== null && count !== baselineRef.current) {
+        if (allowPaired && count !== (baselineRef.current ?? 0)) {
           window.location.replace("/tv");
           return;
         }
-        // Code verbraucht oder abgelaufen: still einen frischen holen.
-        if (data.pairCodeActive === false) void loadCode();
+        // Code verfallen oder Runde vorbei: still einen frischen holen.
+        if (data.active === false) void loadCode();
       } catch {
         // Kein Netz: nächster Versuch in 2 s.
       }
@@ -108,14 +115,13 @@ export default function TvGate({ allowPaired = false }: { allowPaired?: boolean 
     return () => {
       alive = false;
       window.clearInterval(id);
-      if (codeTimerRef.current) window.clearTimeout(codeTimerRef.current);
     };
   }, [allowPaired, attempt]);
 
-  const qrText = code && origin ? `${origin}/koppeln?code=${code}` : "";
+  const qrText = code && origin ? `${origin}/verbinden?code=${code}` : "";
 
   return (
-    <main className="tvpair" data-pair-state={gate} aria-label="Mit dem Handy koppeln">
+    <main className="tvpair" data-pair-state={gate} aria-label="Mit dem Handy verbinden">
       <div className="tvpair__bg" aria-hidden="true">
         <img
           className="tvpair__bgimg"
@@ -137,7 +143,7 @@ export default function TvGate({ allowPaired = false }: { allowPaired?: boolean 
       <section className="tvpair__stage">
         <div className="tvpair__hero">
           <p className="tvpair__kicker">Fernbedienung</p>
-          <h1 className="tvpair__title">Koppeln</h1>
+          <h1 className="tvpair__title">Verbinden</h1>
           <span className="tvpair__rule" aria-hidden="true" />
           <p className="tvpair__hint" data-tv-pair-hint>
             Code am Handy eingeben
@@ -153,11 +159,16 @@ export default function TvGate({ allowPaired = false }: { allowPaired?: boolean 
                   src={`/api/qr?text=${encodeURIComponent(qrText)}`}
                   width={440}
                   height={440}
-                  alt="QR-Code zum Koppeln"
+                  alt="QR-Code zum Verbinden"
                   data-tv-pair-qr
                 />
               ) : null}
-              <p className="tvpair__code" data-tv-pair-code aria-label={`Kopplungscode ${code}`}>
+              <p
+                className="tvpair__code"
+                data-tv-pair-code
+                data-tv-connect-code={code}
+                aria-label={`Verbindungscode ${code}`}
+              >
                 {code}
               </p>
             </>

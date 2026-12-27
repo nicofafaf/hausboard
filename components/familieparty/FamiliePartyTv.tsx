@@ -30,7 +30,6 @@ import RecordTone from "./RecordTone";
 import ZugSequenz from "./ZugSequenz";
 import BrettLive from "./brett3d/BrettLive";
 import FeedbackSchalter from "./FeedbackSchalter";
-import JoinQr from "@/components/ui/JoinQr";
 import { useFeedback } from "./useFeedback";
 import { spieleKlang, teppichHoehe } from "./klang-spiel";
 import { armHausAudio, spieleHausTon } from "@/lib/audio/toene";
@@ -1305,7 +1304,7 @@ export default function FamiliePartyTv({
       <main className="game-tv fp-tv fp-tv--lobby" ref={stageRef}>
         <header className="fp-tv__head">
           <p className="fp-tv__kicker">FamilieParty · Lobby</p>
-          <p className="game-tv__room">Raum {room.code}</p>
+          <p className="game-tv__room">Lobby</p>
         </header>
         <FeedbackSchalter
           ton={prefs.ton}
@@ -1320,11 +1319,6 @@ export default function FamiliePartyTv({
           <div className="fp-lobby__intro">
             <p className="fp-lobby__kicker">Neckarsulm · Heilbronn · Schleuse Horkheim</p>
             <h1>Mitspielen</h1>
-            <Karte as="div" className="fp-lobby__codebox">
-              <p className="fp-lobby__code">{room.code}</p>
-              <JoinQr code={room.code} size={150} className="fp-lobby__qr" />
-            </Karte>
-            <p className="fp-lobby__path">/spiele/familieparty/{room.code}</p>
             <p className="fp-lobby__meta">
               {fp.modeLabel} · {fp.durationMin} Minuten · {fp.totalRounds} Runden · bis{" "}
               {fp.maxPlayers} Spieler

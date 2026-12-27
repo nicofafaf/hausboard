@@ -191,6 +191,44 @@ export type PairResult =
   | { ok: true }
   | { ok: false; reason: "locked" | "invalid" | "expired" | "no-code" };
 
+type RemoteRowLike = { id: string };
+
+/**
+ * Legt das dauerhafte Gerät für dieses Handy an und setzt das Cookie. Der
+ * Aufrufer prüft die Rechte vorher (Kopplung oder Runden-Code).
+ */
+export async function createRemoteDevice(
+  identity: RemoteIdentity,
+  options: { deviceName?: string; now?: number } = {},
+): Promise<{ token: string; id: string }> {
+  const now = options.now ?? Date.now();
+  const token = randomBytes(32).toString("base64url");
+  const expiresAt = new Date(now + TV_REMOTE_MS);
+  const row = (await prisma.tvRemote.create({
+    data: {
+      tokenHash: tokenHash(token),
+      personId: identity.personId,
+      name: identity.name.slice(0, 60),
+      role: String(identity.role),
+      deviceName: options.deviceName?.slice(0, 80) ?? null,
+      expiresAt,
+    },
+  })) as RemoteRowLike;
+  const store = await cookies();
+  store.set(TV_REMOTE_COOKIE, token, {
+    ...TV_REMOTE_COOKIE_OPTIONS,
+    // Im lokalen HTTP-Betrieb muss das Cookie ankommen; live bleibt es secure.
+    secure: process.env.NODE_ENV === "production",
+    maxAge: TV_REMOTE_COOKIE_MAX_AGE,
+  });
+  return { token, id: row.id };
+}
+
+/** Beendet ein Fernbedienungs-Gerät, etwa wenn die Runde endet oder der Knopf trennt. */
+export async function revokeRemoteDevice(id: string): Promise<void> {
+  await prisma.tvRemote.deleteMany({ where: { id } }).catch(() => undefined);
+}
+
 /** Prüft den Code vom TV und legt das dauerhafte Gerät für dieses Handy an. */
 export async function pairRemoteDevice(
   identity: RemoteIdentity,
@@ -235,24 +273,7 @@ export async function pairRemoteDevice(
   });
   if (claim.count !== 1) return { ok: false, reason: "invalid" };
 
-  const token = randomBytes(32).toString("base64url");
-  const expiresAt = new Date(now + TV_REMOTE_MS);
-  await prisma.tvRemote.create({
-    data: {
-      tokenHash: tokenHash(token),
-      personId: identity.personId,
-      name: identity.name.slice(0, 60),
-      role: String(identity.role),
-      deviceName: options.deviceName?.slice(0, 80) ?? null,
-      expiresAt,
-    },
-  });
-
-  const store = await cookies();
-  store.set(TV_REMOTE_COOKIE, token, {
-    ...TV_REMOTE_COOKIE_OPTIONS,
-    maxAge: TV_REMOTE_COOKIE_MAX_AGE,
-  });
+  await createRemoteDevice(identity, { deviceName: options.deviceName, now });
   return { ok: true };
 }
 

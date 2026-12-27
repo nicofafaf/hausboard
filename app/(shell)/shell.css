@@ -8881,3 +8881,25 @@ body.r-stage .footer {
     align-items: center;
   }
 }
+
+/* „Verbinden“ ist auf jeder Bühne direkt erreichbar (Handy, >= 44 px). */
+.stage__connect {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  border-radius: 10px;
+  color: #f2efe9;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.stage__connect:hover,
+.stage__connect:focus-visible {
+  border-color: #c9a227;
+  outline: none;
+}

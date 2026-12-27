@@ -7,7 +7,6 @@ import { GAMES } from "@/lib/games/types";
 import { useRoom } from "./useRoom";
 import FamiliePartyTv from "../familieparty/FamiliePartyTv";
 import WoLiegtWasTv from "../welt/WoLiegtWasTv";
-import PinJoinQr from "../welt/PinJoinQr";
 
 const LETTERS = ["A", "B", "C", "D"];
 
@@ -51,7 +50,13 @@ function RoomTvContent({ code, initial }: { code: string; initial: PublicRoom })
       <header className="game-tv__head">
         <p className="game-tv__eyebrow"><Icon name="gamepad" size={28} variant="filled" /> {GAMES[room.game].title}</p>
         <p className="game-tv__room">
-          Raum <strong>{room.code}</strong>
+          {room.phase === "lobby" ? (
+            <strong>Lobby</strong>
+          ) : (
+            <>
+              Runde <strong>{room.round} von {room.totalRounds}</strong>
+            </>
+          )}
           {seconds !== null ? <span className="game-tv__timer"> · {seconds}s</span> : null}
         </p>
       </header>
@@ -63,11 +68,8 @@ function RoomTvContent({ code, initial }: { code: string; initial: PublicRoom })
       {room.phase === "lobby" ? (
         <Karte as="section" className="game-tv__lobby">
           <h1 className="game-tv__title">Mitspielen</h1>
-          <p className="game-tv__code">{room.code}</p>
-          <p className="game-tv__path">/spiele/{room.game}/{room.code}</p>
-          {room.game === "woliegtwas" ? <PinJoinQr code={room.code} /> : null}
           {room.players.length === 0 ? (
-            <Leer title="Noch niemand dabei." text="Tritt mit dem Code oben am Handy bei." symbol="user" />
+            <Leer title="Noch niemand dabei." text="Tritt mit dem Code am TV bei." symbol="user" />
           ) : (
             <ul className="game-tv__players">
               {room.players.map((player) => (

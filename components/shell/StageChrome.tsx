@@ -28,6 +28,10 @@ export function StageHead({
         <span className="stage__brandtitle"><span aria-hidden>·</span> {title}</span>
       </p>
       <div className="stage__context">{context}</div>
+      <Link className="stage__connect" href="/verbinden" aria-label="Verbinden">
+        <Icon name="link" size={18} />
+        <span>Verbinden</span>
+      </Link>
       <StageClock />
     </header>
   );

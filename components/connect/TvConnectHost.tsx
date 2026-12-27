@@ -1,0 +1,54 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import TvConnectStrip from "./TvConnectStrip";
+import type { ConnectContext } from "@/lib/connect/code";
+
+interface HostConfig {
+  context: ConnectContext;
+  roomCode?: string | null;
+  game?: string | null;
+}
+
+/**
+ * Ein gemeinsamer Ort für den Runden-Code am TV: entscheidet anhand der
+ * TV-Seite, was gerade läuft (Activity, Spielrunde, Fernbedienung, Bühne,
+ * Erinnerung, Zug). Die Seite selbst muss nichts weiter tun.
+ */
+function configFor(pathname: string, search: string): HostConfig | null {
+  if (pathname === "/tv" || pathname.startsWith("/tv/koppeln")) return null;
+  if (pathname.startsWith("/tv/activity")) return { context: "activity" };
+  if (pathname.startsWith("/tv/familieparty")) {
+    const code = new URLSearchParams(search).get("code") ?? "";
+    const roomCode = /^\d{6}$/.test(code) ? code : null;
+    return { context: "spiel", game: "familieparty", roomCode };
+  }
+  if (pathname.startsWith("/tv/spiele")) return { context: "auto" };
+  if (pathname.startsWith("/tv/buehne")) return { context: "buehne" };
+  if (pathname.startsWith("/tv/erinnerung")) return { context: "erinnerung" };
+  if (pathname.startsWith("/tv/zug")) return { context: "zug" };
+  if (pathname.startsWith("/tv/")) return { context: "live" };
+  return null;
+}
+
+export default function TvConnectHost() {
+  const pathname = usePathname() ?? "";
+  const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    setSearch(window.location.search);
+  }, [pathname]);
+
+  const config = configFor(pathname, search);
+  if (!config) return null;
+  return (
+    <TvConnectStrip
+      key={`${config.context}:${config.roomCode ?? ""}:${config.game ?? ""}`}
+      context={config.context}
+      roomCode={config.roomCode}
+      game={config.game}
+      inMain
+    />
+  );
+}

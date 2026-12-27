@@ -221,6 +221,24 @@ export function runningRooms(
   return running.sort((a, b) => a.code.localeCompare(b.code));
 }
 
+/**
+ * Jüngster offener Raum– auch eine Lobby zählt, solange sie nicht beendet
+ * ist. Für den Runden-Code am TV: die nächste Runde bekommt einen neuen Code.
+ */
+export function latestOpenRoom(
+  now: number = Date.now(),
+  game: GameId | null = null,
+): Room | null {
+  let best: Room | null = null;
+  for (const room of rooms.values()) {
+    if (game && room.game !== game) continue;
+    if (isRoomExpired(room, now)) continue;
+    if (room.finished || room.phase === "ergebnis") continue;
+    if (!best || room.createdAt >= best.createdAt) best = room;
+  }
+  return best;
+}
+
 /** Läuft gerade eine Runde? Lobby und beendete Runden zählen nicht. */
 export function hasRunningGame(now: number = Date.now()): boolean {
   for (const room of rooms.values()) {

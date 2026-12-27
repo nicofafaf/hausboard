@@ -62,9 +62,10 @@
 /* ---------- Lobby: Raumcode und Teams -------------------------------------- */
 
 .act-tv--lobby {
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: end;
   gap: clamp(28px, 4vw, 88px);
+  padding-right: min(34vw, 520px);
 }
 
 .act-tv__digits {

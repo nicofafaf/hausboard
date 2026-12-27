@@ -214,6 +214,7 @@ export default function RoomController({
 
       <footer className="gamepad__foot">
         <span>{isGuest ? "Gastmodus" : "Spielpunkte zählen nicht für den Haushalt"}</span>
+        <Link href="/verbinden">Verbinden</Link>
         <Link href="/bereich/spiele">Spiele-Hub</Link>
       </footer>
     </section>

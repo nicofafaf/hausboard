@@ -444,6 +444,9 @@ export default function ActivityHand({
       ) : null}
 
       <footer className="act-hand__foot">
+        <Link href="/verbinden" className="act-hand__link">
+          Verbinden
+        </Link>
         <Link href="/bereich/spiele" className="act-hand__link">
           Spiele-Hub
         </Link>

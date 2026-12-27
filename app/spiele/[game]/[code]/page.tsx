@@ -7,6 +7,7 @@ import AvatarFigure from "@/components/avatar/AvatarFigure";
 import { avatarWithStyles, resolveStyles } from "@/lib/characters/assets";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 import RoomController from "@/components/spiele/RoomController";
+import ConnectBoundBar from "@/components/connect/ConnectBoundBar";
 import Welcome from "@/components/ui/Welcome";
 import { clearGuestAvatarAction } from "@/lib/avatarActions";
 import { getViewer } from "@/lib/auth";
@@ -206,6 +207,7 @@ export default async function RoomPage({
         tvPath={`/spiele/${current.game}/${code}/tv`}
         joinPath={`/spiele/${current.game}/${code}`}
       />
+      <ConnectBoundBar />
     </DetailPage>
   );
 }

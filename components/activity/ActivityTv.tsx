@@ -99,7 +99,7 @@ export default function ActivityTv({
   const feld = !room
     ? "Keine Partie"
     : room.phase === "lobby"
-      ? `Code ${room.code}`
+      ? "Lobby"
       : room.phase === "spiel" || room.phase === "zug_ende"
         ? `Runde ${room.round} von ${room.totalRounds}`
         : "Endstand";
@@ -119,7 +119,7 @@ export default function ActivityTv({
       {!room ? (
         <div className="act-tv act-tv--leer" data-act-tv-phase="leer">
           <p className="act-tv__leer-text">
-            Eröffne Activity am Handy. Der Raumcode erscheint dann hier.
+            Eröffne Activity am Handy. Der Code zum Verbinden erscheint dann hier.
           </p>
           <p className="act-tv__leer-teams">Team Messing · Team Licht</p>
         </div>
@@ -127,13 +127,6 @@ export default function ActivityTv({
 
       {room && room.phase === "lobby" ? (
         <div className="act-tv act-tv--lobby" data-act-tv-phase="lobby">
-          <div className="act-tv__lobby-code">
-            <p className="act-tv__kicker">Raumcode</p>
-            <p className="act-tv__digits" data-act-tv-code aria-label={`Raumcode ${room.code}`}>
-              {room.code.split("").join(" ")}
-            </p>
-            <p className="act-tv__path">Am Handy: /activity</p>
-          </div>
           <div className="act-tv__lobby-teams">
             <p className="act-tv__kicker">
               {room.players.length} {room.players.length === 1 ? "Person" : "Personen"} ·{" "}

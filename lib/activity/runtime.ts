@@ -144,7 +144,7 @@ export function latestActivityRoom(): ActivityRoom | null {
     if (current.phase === "ergebnis" && now - current.updatedAt > ACTIVITY_RESULT_VISIBLE_MS) {
       continue;
     }
-    if (!best || current.updatedAt >= best.updatedAt) best = current;
+    if (!best || current.createdAt >= best.createdAt) best = current;
   }
   return best;
 }

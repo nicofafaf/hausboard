@@ -5,6 +5,7 @@ import TvPresencePing from "@/components/tv/TvPresencePing";
 import TvControllerNotice from "@/components/tv/TvControllerNotice";
 import TvRemoteBridge from "@/components/tv/TvRemoteBridge";
 import TvIdleRest from "@/components/tv/TvIdleRest";
+import TvConnectHost from "@/components/connect/TvConnectHost";
 import "./tv-base.css";
 import "./tv-wave-i.css";
 import "./tv-hb.css";
@@ -29,6 +30,7 @@ export default function TvLayout({ children }: { children: React.ReactNode }) {
           <TvKeys />
           <div className="tv-shell__main">
             {children}
+            <TvConnectHost />
             <TvControllerNotice />
           </div>
           <TvColorKeys />

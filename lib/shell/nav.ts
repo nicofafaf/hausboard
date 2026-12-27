@@ -24,6 +24,7 @@ const HOUSEHOLD_PRIMARY: NavItem[] = [
 ];
 
 const HOUSEHOLD_MORE: NavItem[] = [
+  { href: "/verbinden", label: "Verbinden", group: "more", icon: "link" },
   { href: "/woche", label: "Woche", group: "more", icon: "week" },
   { href: "/verlauf", label: "Verlauf", group: "more", icon: "book" },
   { href: "/einkauf", label: "Einkauf", group: "more", icon: "list" },
@@ -34,6 +35,7 @@ const HOUSEHOLD_MORE: NavItem[] = [
 // Der Admin richtet alles an einer Stelle ein: Personen, Räume, Aufgaben,
 // Zugang. „Personen“ und „Einrichten“ stehen deshalb nicht mehr daneben.
 const ADMIN_MORE: NavItem[] = [
+  { href: "/verbinden", label: "Verbinden", group: "more", icon: "link" },
   { href: "/woche", label: "Woche", group: "more", icon: "week" },
   { href: "/verlauf", label: "Verlauf", group: "more", icon: "book" },
   { href: "/einkauf", label: "Einkauf", group: "more", icon: "list" },
@@ -52,6 +54,7 @@ export const FRIEND_NAV: NavItem[] = [
   { href: "/haus", label: "Haus", icon: "home" },
   { href: "/fernbedienung", label: "TV", icon: "tv" },
   { href: "/bereich/spiele", label: "Spiele", icon: "gamepad" },
+  { href: "/verbinden", label: "Verbinden", group: "more", icon: "link" },
   { href: "/einkauf", label: "Einkauf", group: "more", icon: "list" },
   { href: "/muell", label: "Müll", group: "more", icon: "trash" },
   { href: "/kalender", label: "Tage", group: "more", icon: "calendar" },
@@ -64,6 +67,7 @@ export const GUEST_NAV: NavItem[] = [
   { href: "/haus", label: "Haus", icon: "home" },
   { href: "/fernbedienung", label: "TV", icon: "tv" },
   { href: "/bereich/spiele", label: "Spiele", icon: "gamepad" },
+  { href: "/verbinden", label: "Verbinden", group: "more", icon: "link" },
   { href: "/einkauf", label: "Einkauf", group: "more", icon: "list" },
   { href: "/muell", label: "Müll", group: "more", icon: "trash" },
   { href: "/kalender", label: "Tage", group: "more", icon: "calendar" },

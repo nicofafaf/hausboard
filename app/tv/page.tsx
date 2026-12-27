@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { forbidden } from "next/navigation";
 import TvStart from "@/components/buehne/TvStart";
 import TvGate from "@/components/tv/TvGate";
+import TvConnectStrip from "@/components/connect/TvConnectStrip";
 import Welcome from "@/components/ui/Welcome";
 import { countPairedRemotes } from "@/lib/tv/remoteServer";
 import { canSeeTv } from "@/lib/access";
@@ -26,5 +27,10 @@ export default async function TvPage() {
   if (viewer.role === "TV" && viewer.personId.startsWith("tv:") && (await countPairedRemotes()) === 0) {
     return <TvGate />;
   }
-  return <TvStart karten={KARTEN} />;
+  return (
+    <>
+      <TvStart karten={KARTEN} />
+      <TvConnectStrip context="remote" inMain />
+    </>
+  );
 }

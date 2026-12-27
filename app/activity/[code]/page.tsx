@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { forbidden } from "next/navigation";
 import ActivityHand from "@/components/activity/ActivityHand";
+import ConnectBoundBar from "@/components/connect/ConnectBoundBar";
 import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
 import { activityNameForViewer, activityPlayerIdForViewer } from "@/lib/activity/server";
@@ -79,6 +80,7 @@ export default async function ActivityRoomPage({
         initial={publicActivity(fresh, "play", Date.now(), meId)}
         meId={meId}
       />
+      <ConnectBoundBar />
     </div>
   );
 }

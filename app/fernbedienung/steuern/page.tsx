@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import TvRemote from "@/components/tv/TvRemote";
+import ConnectBoundBar from "@/components/connect/ConnectBoundBar";
 import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
 import {
@@ -46,12 +47,15 @@ export default async function SteuernPage() {
       };
 
   return (
-    <TvRemote
-      initial={{
-        name: identity.name,
-        isAdmin: identity.role === "ADMIN",
-        poll,
-      }}
-    />
+    <>
+      <TvRemote
+        initial={{
+          name: identity.name,
+          isAdmin: identity.role === "ADMIN",
+          poll,
+        }}
+      />
+      <ConnectBoundBar />
+    </>
   );
 }
