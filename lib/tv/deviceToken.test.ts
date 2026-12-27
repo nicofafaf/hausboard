@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { canSeeTv, isAdmin, isHousehold, TV_SESSION_MS } from "../access";
 import {
+  ANONYMOUS_TV_ID,
   TV_COOKIE,
   TV_COOKIE_MAX_AGE,
   TV_COOKIE_OPTIONS,
+  anonymousTvViewer,
   tvViewerFor,
 } from "./deviceToken";
 
@@ -48,5 +50,14 @@ describe("TV-Geräte-Token", () => {
   it("akzeptiert nur die Rolle TV und nur ohne Person", () => {
     expect(tvViewerFor(session({ role: "ADMIN" }))).toBeNull();
     expect(tvViewerFor(session({ role: "FAMILY", personId: "nico" }))).toBeNull();
+  });
+
+  it("gibt einem Browser ohne Anmeldung einen reinen TV-Zugang", () => {
+    const viewer = anonymousTvViewer();
+    expect(viewer.personId).toBe(ANONYMOUS_TV_ID);
+    expect(viewer.role).toBe("TV");
+    expect(canSeeTv(viewer)).toBe(true);
+    expect(isAdmin(viewer)).toBe(false);
+    expect(isHousehold(viewer)).toBe(false);
   });
 });

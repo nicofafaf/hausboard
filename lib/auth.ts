@@ -32,6 +32,7 @@ import {
 import { prisma } from "./db";
 import { tokenHash } from "./sessionToken";
 import { destroyTvDevice, getTvViewer } from "./tv/device";
+import { anonymousTvViewer } from "./tv/deviceToken";
 
 export const SESSION_COOKIE = "hausboard_session";
 
@@ -253,19 +254,22 @@ export async function requireFamily(): Promise<FamilyViewer> {
 
 /**
  * TV-Seiten: Ein gepaartes Gerät (`hausboard_tv`) zählt wie eine TV-Sitzung,
- * ohne PIN. Andere Rollen brauchen weiterhin ihre eigene Anmeldung.
+ * ohne PIN. Eine normale Anmeldung mit anderer Rolle wird auf den TV-Flächen
+ * nicht zur persönlichen Sitzung: dort gilt derselbe reine TV-Zugang wie für
+ * einen Browser ohne Anmeldung. So öffnet der TV-Bereich wie ein Fernseher im
+ * Wohnzimmer. Haushalt und Verwaltung prüfen weiterhin ihre eigenen Seiten.
  */
-export async function getTvPageViewer(): Promise<FamilyViewer | null> {
+export async function getTvPageViewer(): Promise<FamilyViewer> {
+  const tvViewer = await getTvViewer();
+  if (tvViewer) return tvViewer;
   const viewer = await getViewer();
-  if (viewer?.kind === "family") return viewer;
-  return getTvViewer();
+  if (viewer?.kind === "family" && viewer.role === "TV") return viewer;
+  return anonymousTvViewer();
 }
 
-/** TV-Seiten: ohne Sitzung zum Anmeldebild, sonst nur die TV-Rolle. */
+/** TV-Seiten: immer ein TV-Zugang, nie die „kein Zugang“-Seite. */
 export async function requireTvPage(): Promise<FamilyViewer> {
   const viewer = await getTvPageViewer();
-  if (!viewer) redirect("/tv");
-  if (viewer.kind !== "family") redirect("/tv");
   if (!canSeeTv(viewer)) forbidden();
   return viewer;
 }

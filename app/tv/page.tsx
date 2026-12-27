@@ -2,9 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { forbidden } from "next/navigation";
 import TvStart from "@/components/buehne/TvStart";
-import TvGate from "@/components/tv/TvGate";
 import Welcome from "@/components/ui/Welcome";
-import { countPairedRemotes } from "@/lib/tv/remoteServer";
 import { canSeeTv } from "@/lib/access";
 import { getTvPageViewer } from "@/lib/auth";
 import type { BuehneKarte } from "@/components/buehne/Buehne";
@@ -18,17 +16,13 @@ export const metadata: Metadata = { title: "TV · HausBoard" };
 const KARTEN: BuehneKarte[] = START_CARDS;
 
 /**
- * Runde 63: /tv ist die TV-Bühne. Ein frischer Fernseher ohne gekoppeltes
- * Handy sieht weiter zuerst den Kopplungscode (TvGate). Der klare Weg in jede
- * Runde ist „Lobby öffnen“: Code und QR an einer Stelle.
+ * /tv ist die TV-Bühne und öffnet wie ein Fernseher im Wohnzimmer: ohne
+ * Anmeldung und ohne Kopplungscode. Der klare Weg in jede Runde ist „Lobby
+ * öffnen“: Code und QR an einer Stelle. Koppeln liegt unter /tv/koppeln.
  */
 export default async function TvPage() {
   const viewer = await getTvPageViewer();
-  if (!viewer) return <Welcome message={null} tv pair />;
   if (!canSeeTv(viewer)) forbidden();
-  if (viewer.role === "TV" && viewer.personId.startsWith("tv:") && (await countPairedRemotes()) === 0) {
-    return <TvGate />;
-  }
   return (
     <>
       <TvStart karten={KARTEN} />

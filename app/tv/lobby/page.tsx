@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { forbidden, redirect } from "next/navigation";
 import LobbyTv from "@/components/lobby/LobbyTv";
-import { canSeeTv } from "@/lib/access";
 import { getTvPageViewer } from "@/lib/auth";
 import { currentLobby, isLobbyKind, type LobbyKind } from "@/lib/lobby/service";
+import { ANONYMOUS_TV_ID } from "@/lib/tv/deviceToken";
 import { APP_VERSION_LABEL } from "@/lib/version";
 
 export const dynamic = "force-dynamic";
@@ -21,15 +20,18 @@ export default async function TvLobbyPage({
   searchParams: Promise<{ kind?: string }>;
 }) {
   const viewer = await getTvPageViewer();
-  if (!viewer) redirect("/tv");
-  if (!canSeeTv(viewer)) forbidden();
-
   const params = await searchParams;
-  const autoKind: LobbyKind | null = isLobbyKind(params.kind) ? params.kind : null;
+  const lobby = currentLobby(viewer.personId);
+  const requestedKind: LobbyKind | null = isLobbyKind(params.kind) ? params.kind : null;
+  // Ein normaler Browser ohne TV-Gerät öffnet wie ein Fernseher im Wohnzimmer
+  // direkt eine Activity-Lobby mit Code und QR. Ein gekoppelter TV wählt wie
+  // bisher zuerst das Ziel.
+  const autoKind: LobbyKind | null =
+    requestedKind ?? (lobby === null && viewer.personId === ANONYMOUS_TV_ID ? "activity" : null);
 
   return (
     <LobbyTv
-      initialLobby={currentLobby(viewer.personId)}
+      initialLobby={lobby}
       initialVersion={APP_VERSION_LABEL}
       autoKind={autoKind}
     />

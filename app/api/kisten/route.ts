@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { FamilyViewer, Viewer } from "@/lib/access";
-import { getTvPageViewer } from "@/lib/auth";
+import { getTvPageViewer, getViewer } from "@/lib/auth";
 import { publishChange } from "@/lib/events";
 import { isChestId } from "@/lib/kisten/staffel";
 import { reelForKistenDraw } from "@/lib/kisten/reel";
@@ -22,7 +22,8 @@ function allowed(viewer: Viewer | null): viewer is FamilyViewer {
 
 /** Der TV liest den letzten Zug und die Historie; das Handy kann dasselbe. */
 export async function GET() {
-  const viewer = await getTvPageViewer();
+  // Handy mit persönlicher Sitzung zuerst, sonst der reine TV-Zugang.
+  const viewer = (await getViewer()) ?? (await getTvPageViewer());
   if (!allowed(viewer)) {
     return NextResponse.json({ error: "Dafür fehlt dir die Berechtigung. Melde dich mit einer berechtigten Person an." }, { status: 403, headers: noStore });
   }
@@ -42,7 +43,7 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const viewer = await getTvPageViewer();
+  const viewer = (await getViewer()) ?? (await getTvPageViewer());
   if (!allowed(viewer)) {
     return NextResponse.json({ error: "Dafür fehlt dir die Berechtigung. Melde dich mit einer berechtigten Person an." }, { status: 403, headers: noStore });
   }
