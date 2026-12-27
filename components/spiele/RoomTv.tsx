@@ -5,7 +5,7 @@ import { Icon, Karte, Leer } from "@/components/ui/hb";
 import type { PublicRoom } from "@/lib/games/engine";
 import { GAMES } from "@/lib/games/types";
 import { useRoom } from "./useRoom";
-import FamiliePartyTv from "../familieparty/FamiliePartyTv";
+import dynamic from "next/dynamic";
 import WoLiegtWasTv from "../welt/WoLiegtWasTv";
 
 const LETTERS = ["A", "B", "C", "D"];
@@ -24,6 +24,9 @@ function useSecondsLeft(nextAt: number | null): number | null {
   }, [nextAt]);
   return left;
 }
+
+// 3D-Brett nur für Familie Party laden; andere Spiele brauchen kein three.
+const FamiliePartyTv = dynamic(() => import("../familieparty/FamiliePartyTv"));
 
 export default function RoomTv({
   code,
