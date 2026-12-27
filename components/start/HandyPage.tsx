@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import TvClock from "@/components/tv/TvClock";
 import BottomNav from "@/components/shell/BottomNav";
 import { AREA_NAV } from "@/lib/shell/nav";
+import { heroBild } from "@/lib/bild/hero";
 import "./handy-start.css";
 import "./handy-page.css";
 
@@ -34,14 +35,20 @@ export default function HandyPage({
   bgPosition?: string;
   children: ReactNode;
 }) {
+  const bgBild = heroBild(bg);
   return (
     <main className="hstart hpage" data-hpage={seite} aria-label={ariaLabel}>
       <div className="hstart__backdrop" aria-hidden="true">
         <img
           className="hstart__bgimg hpage__bgimg"
-          src={bg}
+          src={bgBild.src}
+          srcSet={bgBild.srcSet}
+          sizes={bgBild.sizes}
+          width={bgBild.width}
+          height={bgBild.height}
           alt=""
           decoding="async"
+          fetchPriority="high"
           style={bgPosition ? { objectPosition: bgPosition } : undefined}
         />
         <div className="hstart__scrim hpage__scrim" />

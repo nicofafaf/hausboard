@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import TvClock from "@/components/tv/TvClock";
 import { AREAS } from "@/lib/shell/areas";
+import { heroBild } from "@/lib/bild/hero";
 import "./desktop-start.css";
 
 /** Die fünf Startkarten kommen aus dem Bereichsmodell in lib/shell/areas.ts. */
@@ -27,7 +28,7 @@ const KARTEN = [...AREAS]
     aktiv: index === 0,
   }));
 
-const BG = "/art/keyart/start/heute.jpg";
+const BG = heroBild("/art/keyart/start/heute.jpg");
 
 export default function DesktopStart({
   dateLabel,
@@ -112,7 +113,17 @@ export default function DesktopStart({
         </section>
 
         <div className="dstart__art">
-          <img className="dstart__bgimg" src={BG} alt="" decoding="async" />
+          <img
+            className="dstart__bgimg"
+            src={BG.src}
+            srcSet={BG.srcSet}
+            sizes={BG.sizes}
+            width={BG.width}
+            height={BG.height}
+            alt=""
+            decoding="async"
+            fetchPriority="high"
+          />
           <div className="dstart__artscrim" aria-hidden="true" />
         </div>
       </div>
@@ -146,7 +157,7 @@ export default function DesktopStart({
                       width={1392}
                       height={752}
                       alt=""
-                      loading="eager"
+                      loading={istAktiv ? "eager" : "lazy"}
                       decoding="async"
                     />
                     <span className="dstart__label">{area.titel}</span>

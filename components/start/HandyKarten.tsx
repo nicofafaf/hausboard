@@ -79,7 +79,7 @@ export default function HandyKarten({
                     width={1392}
                     height={752}
                     alt=""
-                    loading="eager"
+                    loading={istAktiv ? "eager" : "lazy"}
                     decoding="async"
                   />
                   <span className="hstart__label">{k.titel}</span>

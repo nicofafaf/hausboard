@@ -3,6 +3,7 @@ import TvClock from "@/components/tv/TvClock";
 import HandyStartNav from "@/components/start/HandyStartNav";
 import { AREAS, TV_ACTION } from "@/lib/shell/areas";
 import { Icon } from "@/components/ui/hb/Icon";
+import { heroBild } from "@/lib/bild/hero";
 import "./handy-start.css";
 
 /**
@@ -24,7 +25,7 @@ const KARTEN = [...AREAS]
     aktiv: index === 0,
   }));
 
-const BG = "/art/keyart/start/heute.jpg";
+const BG = heroBild("/art/keyart/start/heute.jpg");
 
 export default function HandyStart({
   dateLabel,
@@ -41,7 +42,17 @@ export default function HandyStart({
   return (
     <main className="hstart" data-hstart aria-label="HausBoard Start">
       <div className="hstart__backdrop" aria-hidden="true">
-        <img className="hstart__bgimg" src={BG} alt="" decoding="async" />
+        <img
+          className="hstart__bgimg"
+          src={BG.src}
+          srcSet={BG.srcSet}
+          sizes={BG.sizes}
+          width={BG.width}
+          height={BG.height}
+          alt=""
+          decoding="async"
+          fetchPriority="high"
+        />
         <div className="hstart__scrim" />
       </div>
 
@@ -93,7 +104,7 @@ export default function HandyStart({
                     width={1392}
                     height={752}
                     alt=""
-                    loading="eager"
+                    loading={area.aktiv ? "eager" : "lazy"}
                     decoding="async"
                   />
                   <span className="hstart__label">{area.titel}</span>
