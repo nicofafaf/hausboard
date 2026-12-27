@@ -153,11 +153,13 @@ export default function DesktopStart({
                   <span className="dstart__frame">
                     <img
                       className="dstart__img"
-                      src={area.art}
+                      src={heroBild(area.art).src}
+                      srcSet={heroBild(area.art).srcSet}
+                      sizes="(max-width: 780px) 50vw, 400px"
                       width={1392}
                       height={752}
                       alt=""
-                      loading={istAktiv ? "eager" : "lazy"}
+                      loading="lazy"
                       decoding="async"
                     />
                     <span className="dstart__label">{area.titel}</span>

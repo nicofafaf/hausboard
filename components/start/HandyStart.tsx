@@ -100,11 +100,13 @@ export default function HandyStart({
                 <span className="hstart__frame">
                   <img
                     className="hstart__img"
-                    src={area.art}
+                    src={heroBild(area.art).src}
+                    srcSet={heroBild(area.art).srcSet}
+                    sizes="(max-width: 780px) 50vw, 400px"
                     width={1392}
                     height={752}
                     alt=""
-                    loading={area.aktiv ? "eager" : "lazy"}
+                    loading="lazy"
                     decoding="async"
                   />
                   <span className="hstart__label">{area.titel}</span>
