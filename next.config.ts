@@ -37,6 +37,24 @@ const nextConfig: NextConfig = {
       { source: "/dev/artbibel", destination: "/dev/styleguide", permanent: false },
     ];
   },
+  // Lobby, Verbinden und Activity kommen nie aus einem Cache: sonst zeigt das
+  // Handy nach einem Update wieder eine alte Seite.
+  async headers() {
+    const noStore = [
+      { key: "Cache-Control", value: "no-store, max-age=0, must-revalidate" },
+      { key: "Pragma", value: "no-cache" },
+    ];
+    return [
+      { source: "/verbinden", headers: noStore },
+      { source: "/activity", headers: noStore },
+      { source: "/activity/:path*", headers: noStore },
+      { source: "/tv/lobby", headers: noStore },
+      { source: "/tv/activity", headers: noStore },
+      { source: "/api/lobby/:path*", headers: noStore },
+      { source: "/api/connect/:path*", headers: noStore },
+      { source: "/api/activity/:path*", headers: noStore },
+    ];
+  },
   allowedDevOrigins: ["*.agent37.app", "*.style.dev", "*.freebuff.site"],
   experimental: {
     // forbidden() liefert 403 aus Server Actions und Seiten.

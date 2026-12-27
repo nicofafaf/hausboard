@@ -299,6 +299,20 @@
   line-height: 1.4;
 }
 
+.verbinden__status {
+  margin: 4px 0 0;
+  color: var(--vb-brass);
+  font-size: 16px;
+}
+
+.verbinden__version {
+  margin: 48px 0 0;
+  color: var(--vb-muted);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
 .verbinden__bound {
   display: flex;
   align-items: center;

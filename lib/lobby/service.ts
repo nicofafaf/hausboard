@@ -1,0 +1,380 @@
+/**
+ * Die eine Lobby für alles: Activity, Spiel, Bühne, Fernbedienung, Erinnerung,
+ * Zug. Der Fernseher öffnet sie, bekommt einen vierstelligen Code mit QR und
+ * leitet die Runde. Das Handy tippt den Code auf /verbinden und ist sofort im
+ * passenden Ziel. Der Code bleibt gültig, solange die Lobby offen ist; eine
+ * neue Lobby oder „Lobby schließen“ macht ihn ungültig.
+ */
+import {
+  ACTIVITY_ROUND_OPTIONS,
+  ACTIVITY_TURN_OPTIONS,
+  publicActivity,
+  type PublicActivityState,
+} from "@/lib/activity/engine";
+import {
+  closeActivityRoom,
+  endActivityGameInRoom,
+  getActivityRoom,
+  latestActivityRoom,
+  openTvActivityRoom,
+  removeActivityPlayerFromRoom,
+  setActivityRoundsInRoom,
+  setActivityTurnMsInRoom,
+  startActivityRoom,
+} from "@/lib/activity/runtime";
+import {
+  CONNECT_CODE_TTL_MS,
+  CONNECT_TITLE,
+  isConnectContext,
+  type ConnectContext,
+  type ConnectRole,
+} from "@/lib/connect/code";
+import {
+  allocateConnectCode,
+  cleanupSessions,
+  endSession,
+  getSessionByCode,
+  getSessionByKey,
+  issueSession,
+  listSessionBindings,
+  releaseBinding,
+  type ConnectSession,
+} from "@/lib/connect/store";
+import { GAMES, isGameId } from "@/lib/games/types";
+import { getRoom, latestOpenRoom, openRoom, startGame } from "@/lib/games/runtime";
+import { revokeRemoteDevice } from "@/lib/tv/remoteServer";
+import { APP_VERSION_LABEL } from "@/lib/version";
+import {
+  isLobbyKind,
+  type LobbyDeviceView,
+  type LobbyKind,
+  type LobbyView,
+} from "./kinds";
+
+export {
+  LOBBY_KINDS,
+  LOBBY_KIND_LABEL,
+  isLobbyKind,
+  type LobbyKind,
+  type LobbyDeviceView,
+  type LobbyView,
+} from "./kinds";
+
+const ROLE_LABEL: Record<ConnectRole, string> = {
+  activity: "Spieler",
+  spieler: "Spieler",
+  zuschauer: "Zuschauer",
+  fernbedienung: "Fernbedienung",
+};
+
+function lobbyKey(kind: LobbyKind, tvId: string): string {
+  return `lobby:${kind}:${tvId}`;
+}
+
+export function activityActorId(tvId: string): string {
+  return `tv:${tvId}`;
+}
+
+function isDeliveredSession(session: ConnectSession | null): session is ConnectSession {
+  return Boolean(session && session.endedAt === null && session.expiresAt > Date.now());
+}
+
+/** Der TV steht noch an einer Fernbedienung: live halten und Geräte zurückgeben. */
+function revokeSessionDevices(session: ConnectSession): void {
+  for (const binding of listSessionBindings(session.id)) {
+    if (binding.remoteId) void revokeRemoteDevice(binding.remoteId);
+  }
+}
+
+function viewSession(session: ConnectSession, tvId: string): LobbyView | null {
+  if (!isDeliveredSession(session)) return null;
+  const kind: LobbyKind =
+    session.kind === "activity"
+      ? "activity"
+      : session.kind === "spiel"
+        ? "spiel"
+        : session.context === "remote"
+          ? "fernbedienung"
+          : (session.context as LobbyKind);
+  if (!isLobbyKind(kind)) return null;
+
+  let activity: PublicActivityState | null = null;
+  if (session.kind === "activity") {
+    const room = session.roomCode ? getActivityRoom(session.roomCode) : null;
+    if (!room || room.closed) return null;
+    if (room.phase === "ergebnis") return null;
+    activity = publicActivity(room, "tv", Date.now());
+  }
+
+  let game: LobbyView["game"] = null;
+  if (session.kind === "spiel" && session.roomCode) {
+    const room = getRoom(session.roomCode);
+    if (!room || room.finished || room.phase === "ergebnis") return null;
+    game = {
+      code: room.code,
+      title: GAMES[room.game].title,
+      href: `/spiele/${room.game}/${room.code}`,
+      tvHref: `/spiele/${room.game}/${room.code}/tv`,
+    };
+  }
+
+  const now = Date.now();
+  const bindings = listSessionBindings(session.id);
+  const devices: LobbyDeviceView[] = [];
+  for (const binding of bindings) {
+    const player = activity?.players.find((entry) => entry.id === binding.identityKey) ?? null;
+    const team = player && activity ? activity.teams.find((entry) => entry.id === player.teamId) ?? null : null;
+    const online = player ? player.online : now - binding.createdAt < 15_000;
+    devices.push({
+      id: binding.identityKey,
+      name: binding.name,
+      role: binding.role,
+      roleLabel: ROLE_LABEL[binding.role],
+      teamId: player?.teamId ?? null,
+      teamName: team?.name ?? null,
+      online,
+      isGuest: binding.viewerRole === "GUEST",
+    });
+  }
+
+  return {
+    code: session.code,
+    kind,
+    title: session.title,
+    status: "open",
+    sessionId: session.id,
+    target: session.target,
+    sessionKind: session.kind,
+    roomCode: session.roomCode,
+    createdAt: session.createdAt,
+    expiresAt: session.expiresAt,
+    devices,
+    activity,
+    rounds: ACTIVITY_ROUND_OPTIONS,
+    turnOptions: ACTIVITY_TURN_OPTIONS,
+    game,
+    version: APP_VERSION_LABEL,
+  };
+}
+
+/**
+ * Die laufende Lobby dieses Fernsehers – oder null. Eine offene Activity-Runde
+ * bekommt ihre Sitzung mit demselben Code, auch wenn sie anderswo entstand.
+ */
+export function currentLobby(tvId: string): LobbyView | null {
+  cleanupSessions();
+  const actor = activityActorId(tvId);
+
+  // Activity: der jüngste offene Raum am TV, Code = Raum-Code.
+  const room = latestActivityRoom();
+  if (room && !room.closed && room.phase !== "ergebnis" && room.hostId === actor) {
+    const existing = getSessionByKey(`activity:${room.code}`);
+    const session =
+      existing && existing.endedAt === null
+        ? existing
+        : issueSession({
+            key: `activity:${room.code}`,
+            code: room.code,
+            kind: "activity",
+            context: "activity",
+            title: "Activity",
+            roomCode: room.code,
+            target: `/activity/${room.code}`,
+            role: "activity",
+            tvId,
+            ttlMs: CONNECT_CODE_TTL_MS,
+          });
+    const view = viewSession(session, tvId);
+    if (view) return view;
+  }
+
+  for (const kind of ["spiel", "buehne", "fernbedienung", "erinnerung", "zug"] as const) {
+    const session = getSessionByKey(lobbyKey(kind, tvId));
+    if (!session) continue;
+    if (session.endedAt !== null || session.expiresAt <= Date.now()) {
+      if (session.endedAt === null) endSession(session, "expired");
+      continue;
+    }
+    const view = viewSession(session, tvId);
+    if (view) return view;
+    endSession(session, "ended");
+  }
+  return null;
+}
+
+/** Öffnet die Lobby für ein Ziel. Eine alte Lobby endet dabei samt Code. */
+export function openLobby(tvId: string, kind: LobbyKind, game?: string | null): LobbyView {
+  closeLobby(tvId);
+  const actor = activityActorId(tvId);
+
+  if (kind === "activity") {
+    // Erst den Code holen, dann den Raum mit genau diesem Code öffnen.
+    const wanted = allocateConnectCode();
+    const room = openTvActivityRoom(tvId, wanted);
+    const session = issueSession({
+      key: `activity:${room.code}`,
+      code: room.code,
+      kind: "activity",
+      context: "activity",
+      title: "Activity",
+      roomCode: room.code,
+      target: `/activity/${room.code}`,
+      role: "activity",
+      tvId,
+      ttlMs: CONNECT_CODE_TTL_MS,
+    });
+    const view = viewSession(session, tvId);
+    if (view) return view;
+  }
+
+  if (kind === "spiel") {
+    const wantedGame = game && isGameId(game) ? game : "familieparty";
+    const host = { id: actor, name: "TV", guest: false };
+    const existing = latestOpenRoom(Date.now(), wantedGame);
+    const room =
+      existing && existing.hostId === actor
+        ? existing
+        : openRoom(wantedGame, host, wantedGame === "familieparty" ? { maxPlayers: 6 } : {});
+    const session = issueSession({
+      key: lobbyKey("spiel", tvId),
+      kind: "spiel",
+      context: "spiel",
+      title: GAMES[room.game].title,
+      roomCode: room.code,
+      target: `/spiele/${room.game}/${room.code}`,
+      role: "spieler",
+      tvId,
+      ttlMs: CONNECT_CODE_TTL_MS,
+    });
+    const view = viewSession(session, tvId);
+    if (view) return view;
+  }
+
+  const context: ConnectContext = kind === "fernbedienung" ? "remote" : kind;
+  if (isConnectContext(context)) {
+    const session = issueSession({
+      key: lobbyKey(kind, tvId),
+      kind: "remote",
+      context,
+      title: CONNECT_TITLE[context],
+      target: "/fernbedienung/steuern",
+      role: "fernbedienung",
+      tvId,
+      ttlMs: CONNECT_CODE_TTL_MS,
+    });
+    const view = viewSession(session, tvId);
+    if (view) return view;
+  }
+  throw new Error("Diese Lobby lässt sich nicht öffnen.");
+}
+
+/** „Lobby schließen“: trennt alle Geräte und macht den Code ungültig. */
+export function closeLobby(tvId: string, code?: string | null): boolean {
+  let closed = false;
+  const now = Date.now();
+  const actor = activityActorId(tvId);
+
+  const room = latestActivityRoom();
+  if (room && !room.closed && (!code || room.code === code) && room.hostId === actor) {
+    const session = getSessionByKey(`activity:${room.code}`);
+    if (session && session.endedAt === null) {
+      revokeSessionDevices(session);
+      endSession(session, "ended", now);
+    }
+    closeActivityRoom(room.code);
+    closed = true;
+  }
+
+  for (const kind of ["spiel", "buehne", "fernbedienung", "erinnerung", "zug"] as const) {
+    const session = getSessionByKey(lobbyKey(kind, tvId));
+    if (!session || session.endedAt !== null) continue;
+    if (code && session.code !== code) continue;
+    revokeSessionDevices(session);
+    endSession(session, "ended", now);
+    closed = true;
+  }
+  return closed;
+}
+
+export interface LobbyControlInput {
+  tvId: string;
+  code: string;
+  action: string;
+  rounds?: unknown;
+  turnMs?: unknown;
+  device?: unknown;
+}
+
+export function controlLobby(input: LobbyControlInput): { ok: boolean; error: string | null; lobby?: LobbyView | null } {
+  const session = getSessionByCode(input.code);
+  if (!session || session.tvId !== input.tvId) {
+    return { ok: false, error: "Diese Lobby gehört nicht zu diesem Fernseher." };
+  }
+  if (session.endedAt !== null) return { ok: false, error: "Die Lobby ist geschlossen." };
+
+  if (input.action === "close") {
+    closeLobby(input.tvId, session.code);
+    return { ok: true, error: null, lobby: null };
+  }
+
+  if (input.action === "kick") {
+    const device = typeof input.device === "string" ? input.device : "";
+    const binding = listSessionBindings(session.id).find((entry) => entry.identityKey === device);
+    if (!binding) return { ok: false, error: "Das Gerät ist nicht mehr verbunden." };
+    releaseBinding(binding.token);
+    if (binding.remoteId) void revokeRemoteDevice(binding.remoteId);
+    if (session.kind === "activity" && session.roomCode) {
+      removeActivityPlayerFromRoom(session.roomCode, binding.identityKey);
+    }
+    return { ok: true, error: null, lobby: currentLobby(input.tvId) };
+  }
+
+  if (session.kind === "activity") {
+    const roomCode = session.roomCode;
+    if (!roomCode) return { ok: false, error: "Die Runde fehlt." };
+    const actor = activityActorId(input.tvId);
+    let result: { room: unknown; error: string | null };
+    switch (input.action) {
+      case "rounds":
+        result = setActivityRoundsInRoom(roomCode, actor, Number(input.rounds));
+        break;
+      case "turnMs":
+        result = setActivityTurnMsInRoom(roomCode, actor, Number(input.turnMs));
+        break;
+      case "start":
+        result = startActivityRoom(roomCode, actor);
+        break;
+      case "end":
+        result = endActivityGameInRoom(roomCode, actor);
+        break;
+      case "newRound": {
+        const fresh = openLobby(input.tvId, "activity");
+        return { ok: true, error: null, lobby: fresh };
+      }
+      default:
+        return { ok: false, error: "Diese Aktion kennt der TV nicht." };
+    }
+    return { ok: !result.error, error: result.error, lobby: currentLobby(input.tvId) };
+  }
+
+  if (session.kind === "spiel" && session.roomCode) {
+    const actor = activityActorId(input.tvId);
+    if (input.action === "start") {
+      try {
+        const room = getRoom(session.roomCode);
+        if (!room) return { ok: false, error: "Die Runde fehlt." };
+        if (room.hostId !== actor) return { ok: false, error: "Nur der Fernseher leitet die Lobby." };
+        const started = startGame(session.roomCode, actor);
+        return { ok: Boolean(started), error: started ? null : "Start nicht möglich.", lobby: currentLobby(input.tvId) };
+      } catch (error) {
+        return { ok: false, error: error instanceof Error ? error.message : "Start nicht möglich." };
+      }
+    }
+    if (input.action === "end") {
+      return { ok: true, error: null, lobby: currentLobby(input.tvId) };
+    }
+  }
+
+  return { ok: false, error: "Diese Aktion kennt der TV nicht." };
+}
+

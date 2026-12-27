@@ -34,6 +34,8 @@ export const ACTIVITY_MAX_PLAYERS = 16;
 export const ACTIVITY_MAX_TEAMS = 4;
 export const ACTIVITY_ROUND_OPTIONS = [1, 2, 3] as const;
 export const ACTIVITY_DEFAULT_ROUNDS = 2;
+/** Wählbare Zugzeit am TV in Sekunden. */
+export const ACTIVITY_TURN_OPTIONS = [30, 60, 90] as const;
 
 export const ACTIVITY_DEFAULT_TEAMS = ["Team Messing", "Team Licht"] as const;
 export const ACTIVITY_EXTRA_TEAMS = ["Team Feder", "Team Tinte"] as const;
@@ -96,6 +98,10 @@ export interface ActivityRoom {
   phaseAt: number;
   nextAt: number | null;
   finished: boolean;
+  /** Vom TV geschlossen: kein Beitritt mehr, Code verfällt. */
+  closed: boolean;
+  /** Zugzeit in Millisekunden (Standard 60 s, am TV wählbar). */
+  turnMs: number;
   createdAt: number;
   updatedAt: number;
 }
@@ -183,6 +189,8 @@ export function createActivityRoom(
     phaseAt: now,
     nextAt: null,
     finished: false,
+    closed: false,
+    turnMs: ACTIVITY_TURN_MS,
     createdAt: now,
     updatedAt: now,
   };
@@ -207,6 +215,7 @@ export function joinActivity(
   if (existing) {
     return touchActivity(room, player.id, now);
   }
+  if (room.closed) throw new Error("Die Lobby ist geschlossen.");
   if (room.phase === "ergebnis" || room.finished) throw new Error("Die Partie ist beendet.");
   if (room.players.length >= ACTIVITY_MAX_PLAYERS) throw new Error("Die Runde ist voll.");
   const joined: ActivityRoom = {
@@ -296,6 +305,71 @@ export function addActivityTeam(
   };
 }
 
+/** Zugzeit am TV wählen – nur die Gastgeber-Person, nur in der Lobby. */
+export function setActivityTurnMs(
+  room: ActivityRoom,
+  actorId: string,
+  seconds: number,
+  now: number = Date.now(),
+): ActivityRoom {
+  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person wählt die Zugzeit.");
+  if (room.phase !== "lobby") throw new Error("Die Zugzeit lässt sich nur in der Lobby wählen.");
+  if (!(ACTIVITY_TURN_OPTIONS as readonly number[]).includes(seconds)) {
+    throw new Error("30, 60 oder 90 Sekunden sind möglich.");
+  }
+  return { ...room, turnMs: seconds * 1000, updatedAt: now };
+}
+
+/**
+ * Ein Gerät trennen: die Person verlässt die Runde, ihr Platz wird frei.
+ * Zeigte sie gerade, übernimmt niemand – das nächste Handy des Teams zieht.
+ */
+export function removeActivityPlayer(
+  room: ActivityRoom,
+  playerId: string,
+  now: number = Date.now(),
+): ActivityRoom {
+  if (!activityPlayer(room, playerId)) return room;
+  const players = room.players.filter((player) => player.id !== playerId);
+  const next: ActivityRoom = {
+    ...room,
+    players,
+    presenterId: room.presenterId === playerId ? null : room.presenterId,
+    updatedAt: now,
+  };
+  if (next.phase === "lobby" && next.nextAt !== null && !activityCanStart(next)) {
+    return { ...next, nextAt: null };
+  }
+  return next;
+}
+
+/** Der TV beendet die Partie vorzeitig: Endstand statt Weiterlaufen. */
+export function endActivityGame(
+  room: ActivityRoom,
+  actorId: string,
+  now: number = Date.now(),
+): ActivityRoom {
+  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person beendet die Partie.");
+  if (room.phase === "ergebnis" || room.closed) return room;
+  const top = Math.max(0, ...room.teams.map((entry) => entry.score));
+  const winnerIds = top > 0 ? room.teams.filter((entry) => entry.score === top).map((entry) => entry.id) : [];
+  return {
+    ...room,
+    phase: "ergebnis",
+    finished: true,
+    term: null,
+    presenterId: null,
+    currentTurn: null,
+    turnEndsAt: null,
+    turnStartedAt: null,
+    termShownAt: null,
+    nextAt: null,
+    winnerIds,
+    phaseAt: now,
+    updatedAt: now,
+  };
+}
+
 export function setActivityRounds(
   room: ActivityRoom,
   actorId: string,
@@ -334,7 +408,7 @@ function startTurn(room: ActivityRoom, now: number): ActivityRoom {
     nextAt: null,
     turnStartedAt: now,
     termShownAt: now,
-    turnEndsAt: now + ACTIVITY_TURN_MS,
+    turnEndsAt: now + room.turnMs,
     currentTurn: { points: 0, terms: 0 },
     updatedAt: now,
   };
@@ -369,6 +443,7 @@ function beginActivity(
     results: [],
     winnerIds: [],
     finished: false,
+    closed: false,
     nextAt: null,
   };
   return startTurn(prepared, now);
@@ -594,6 +669,7 @@ export function resetActivity(
     results: [],
     winnerIds: [],
     finished: false,
+    closed: false,
     phaseAt: now,
     nextAt: null,
     updatedAt: now,
@@ -606,6 +682,7 @@ export function isActivityExpired(room: ActivityRoom, now: number = Date.now()):
 
 /** Nächster Zeitpunkt, zu dem der Server von selbst weiterschalten muss. */
 export function activityDueAt(room: ActivityRoom): number | null {
+  if (room.closed || room.finished) return null;
   if (room.phase === "lobby") return activityCanStart(room) ? room.nextAt : null;
   if (room.phase === "spiel") return room.turnEndsAt;
   if (room.phase === "zug_ende") return room.nextAt;
@@ -656,6 +733,8 @@ export interface PublicActivityState {
   tied: boolean;
   canStart: boolean;
   deckRemaining: number;
+  turnMs: number;
+  closed: boolean;
   me: {
     id: string;
     name: string;
@@ -718,6 +797,8 @@ export function publicActivity(
     tied: room.phase === "ergebnis" && winnerTeams.length !== 1,
     canStart: activityCanStart(room),
     deckRemaining: Math.max(0, room.deck.length - room.deckIndex),
+    turnMs: room.turnMs,
+    closed: room.closed,
     me: me
       ? {
           id: me.id,

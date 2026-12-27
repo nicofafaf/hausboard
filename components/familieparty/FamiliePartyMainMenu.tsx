@@ -29,10 +29,10 @@ interface MenuEntry {
 
 const ENTRIES: readonly MenuEntry[] = [
   {
-    href: "/familieparty#fp-start",
-    label: "Partie starten",
-    hint: "Modus, Dauer und Spielerzahl wählen",
-    ariaLabel: "Partie starten – Modus, Dauer und Spielerzahl wählen",
+    href: "/verbinden",
+    label: "Verbinden",
+    hint: "Code vom TV eingeben",
+    ariaLabel: "Verbinden – Code vom TV eingeben und direkt mitspielen",
   },
   {
     href: "/familieparty#fp-uebung",

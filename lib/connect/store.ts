@@ -13,6 +13,7 @@ import {
   type ConnectKind,
   type ConnectRole,
 } from "./code";
+import { loadJson, scheduleJson, saveJson } from "@/lib/runtime/persist";
 
 const globalForConnect = globalThis as unknown as {
   hbConnectSessions?: Map<string, ConnectSession>;
@@ -63,6 +64,64 @@ const endedCodes = (globalForConnect.hbConnectEndedCodes ??= new Map());
 const lastCodeByKey = (globalForConnect.hbConnectLastCodeByKey ??= new Map());
 const recentCodes = (globalForConnect.hbConnectRecentCodes ??= []);
 
+const STATE_FILE = "connect";
+let hydrated = false;
+
+interface SavedConnectState {
+  sessions: ConnectSession[];
+  bindings: ConnectBinding[];
+  endedCodes: Array<[string, { sessionId: string; endedAt: number; reason: string }]>;
+  lastCodeByKey: Array<[string, string]>;
+  recentCodes: string[];
+}
+
+function persistConnect(immediate = false): void {
+  const state: SavedConnectState = {
+    sessions: [...sessions.values()].map((session) => ({
+      ...session,
+      bindings: new Map(),
+    })),
+    bindings: [...bindings.values()],
+    endedCodes: [...endedCodes.entries()],
+    lastCodeByKey: [...lastCodeByKey.entries()],
+    recentCodes: [...recentCodes],
+  };
+  if (immediate) saveJson(STATE_FILE, state);
+  else scheduleJson(STATE_FILE, state);
+}
+
+function ensureHydrated(): void {
+  if (hydrated) return;
+  hydrated = true;
+  const saved = loadJson<SavedConnectState>(STATE_FILE);
+  if (!saved || !Array.isArray(saved.sessions)) return;
+  for (const raw of saved.sessions) {
+    if (!raw || typeof raw.id !== "string" || typeof raw.code !== "string") continue;
+    const session: ConnectSession = { ...raw, bindings: new Map() };
+    sessions.set(session.id, session);
+    if (session.endedAt === null) {
+      codeToSession.set(session.code, session.id);
+      keyToSession.set(session.key, session.id);
+    } else if (session.endedReason) {
+      endedCodes.set(session.code, {
+        sessionId: session.id,
+        endedAt: session.endedAt,
+        reason: session.endedReason,
+      });
+    }
+  }
+  for (const binding of saved.bindings ?? []) {
+    if (!binding || typeof binding.token !== "string") continue;
+    bindings.set(binding.token, binding);
+    if (binding.releasedAt === null) {
+      sessions.get(binding.sessionId)?.bindings.set(binding.token, binding);
+    }
+  }
+  for (const [code, entry] of saved.endedCodes ?? []) endedCodes.set(code, entry);
+  for (const [key, code] of saved.lastCodeByKey ?? []) lastCodeByKey.set(key, code);
+  for (const code of saved.recentCodes ?? []) recentCodes.push(code);
+}
+
 function randomSessionId(): string {
   return randomBytes(12).toString("base64url");
 }
@@ -95,6 +154,7 @@ function rememberRecent(code: string): void {
 
 /** Beendet eine Runde: der Code verfällt, die Bindungen werden gelöst. */
 export function endSession(session: ConnectSession, reason: string, now: number = Date.now()): void {
+  ensureHydrated();
   if (session.endedAt !== null) return;
   session.endedAt = now;
   session.endedReason = reason;
@@ -112,6 +172,7 @@ export function endSession(session: ConnectSession, reason: string, now: number 
     binding.releasedAt = binding.releasedAt ?? now;
   }
   session.bindings.clear();
+  persistConnect(true);
 }
 
 export interface IssueSessionInput {
@@ -123,6 +184,8 @@ export interface IssueSessionInput {
   target: string;
   role: ConnectRole;
   tvId: string;
+  /** Fester Vier-Ziffern-Code (die Lobby vergibt ihn), sonst ein frischer. */
+  code?: string;
   ttlMs?: number;
   now?: number;
 }
@@ -133,6 +196,7 @@ export interface IssueSessionInput {
  * Runde verfällt sofort.
  */
 export function issueSession(input: IssueSessionInput): ConnectSession {
+  ensureHydrated();
   const now = input.now ?? Date.now();
   const ttlMs = input.ttlMs ?? CONNECT_CODE_TTL_MS;
   const existingId = keyToSession.get(input.key);
@@ -151,7 +215,11 @@ export function issueSession(input: IssueSessionInput): ConnectSession {
   if (existing && existing.endedAt === null) {
     endSession(existing, "expired", now);
   }
-  const code = freshCode(input.key);
+  const fixed = input.code && isConnectCode(input.code) ? input.code : null;
+  const fixedBusy =
+    fixed !== null && (codeToSession.has(fixed) || (lastCodeByKey.get(input.key) === fixed && endedCodes.has(fixed)));
+  // Fester Wunschcode: frei oder aus derselben beendeten Runde – sonst frisch.
+  const code = fixed && !fixedBusy ? fixed : freshCode(input.key);
   const session: ConnectSession = {
     id: randomSessionId(),
     code,
@@ -176,19 +244,23 @@ export function issueSession(input: IssueSessionInput): ConnectSession {
   endedCodes.delete(code);
   lastCodeByKey.set(input.key, code);
   rememberRecent(code);
+  persistConnect(true);
   return session;
 }
 
 export function getSession(id: string): ConnectSession | null {
+  ensureHydrated();
   return sessions.get(id) ?? null;
 }
 
 export function getSessionByKey(key: string): ConnectSession | null {
+  ensureHydrated();
   const id = keyToSession.get(key);
   return id ? (sessions.get(id) ?? null) : null;
 }
 
 export function getSessionByCode(rawCode: string): ConnectSession | null {
+  ensureHydrated();
   const code = String(rawCode ?? "").replace(/\D/g, "").slice(0, CONNECT_CODE_LENGTH);
   const id = codeToSession.get(code);
   return id ? (sessions.get(id) ?? null) : null;
@@ -196,6 +268,7 @@ export function getSessionByCode(rawCode: string): ConnectSession | null {
 
 /** War dieser Code schon einmal gültig und ist verfallen? */
 export function endedCodeInfo(code: string): { endedAt: number; reason: string } | null {
+  ensureHydrated();
   const entry = endedCodes.get(code);
   if (!entry) return null;
   if (Date.now() - entry.endedAt > 12 * 60 * 60 * 1000) {
@@ -206,9 +279,11 @@ export function endedCodeInfo(code: string): { endedAt: number; reason: string }
 }
 
 export function touchSession(session: ConnectSession, now: number = Date.now(), ttlMs?: number): void {
+  ensureHydrated();
   if (session.endedAt !== null) return;
   session.lastSeenAt = now;
   if (ttlMs !== undefined) session.expiresAt = Math.max(session.expiresAt, now + ttlMs);
+  persistConnect();
 }
 
 export function bindSession(
@@ -216,6 +291,7 @@ export function bindSession(
   identity: { identityKey: string; viewerRole: string; name: string },
   options: { remoteId?: string | null; now?: number; role?: ConnectRole } = {},
 ): ConnectBinding {
+  ensureHydrated();
   const now = options.now ?? Date.now();
   // Dasselbe Handy bindet sich neu: die alte Bindung dieser Person fällt weg.
   for (const [token, binding] of session.bindings) {
@@ -238,10 +314,12 @@ export function bindSession(
   };
   session.bindings.set(token, binding);
   bindings.set(token, binding);
+  persistConnect(true);
   return binding;
 }
 
 export function getBinding(token: string): ConnectBinding | null {
+  ensureHydrated();
   const binding = bindings.get(token);
   if (!binding) return null;
   if (binding.releasedAt !== null) return null;
@@ -250,6 +328,7 @@ export function getBinding(token: string): ConnectBinding | null {
 
 /** Auch eine bereits gelöste Bindung – für die Antwort "Runde beendet". */
 export function getBindingRecord(token: string): ConnectBinding | null {
+  ensureHydrated();
   return bindings.get(token) ?? null;
 }
 
@@ -269,11 +348,13 @@ export function releaseBinding(
   token: string,
   now: number = Date.now(),
 ): { binding: ConnectBinding; sessionEnded: boolean } | null {
+  ensureHydrated();
   const binding = bindings.get(token);
   if (!binding) return null;
   const session = sessions.get(binding.sessionId) ?? null;
   binding.releasedAt = now;
-  bindings.delete(token);
+  // Der Eintrag bleibt als „gelöst“ auffindbar, damit das getrennte Handy
+  // beim nächsten Abruf erfährt, dass es nicht mehr verbunden ist.
   session?.bindings.delete(token);
   let sessionEnded = false;
   if (session && session.endedAt === null && session.kind === "remote") {
@@ -282,6 +363,7 @@ export function releaseBinding(
       sessionEnded = true;
     }
   }
+  persistConnect(true);
   return { binding, sessionEnded };
 }
 
@@ -289,16 +371,37 @@ export function sessionBindings(session: ConnectSession): ConnectBinding[] {
   return [...session.bindings.values()];
 }
 
+/** Alle Bindungen einer Runde – für die Geräteliste am TV. */
+export function listSessionBindings(sessionId: string): ConnectBinding[] {
+  ensureHydrated();
+  const out: ConnectBinding[] = [];
+  for (const binding of bindings.values()) {
+    if (binding.sessionId === sessionId && binding.releasedAt === null) out.push(binding);
+  }
+  return out;
+}
+
+/** Ein frischer Vier-Ziffern-Code, der nirgends gleichzeitig gilt. */
+export function allocateConnectCode(): string {
+  ensureHydrated();
+  cleanupSessions();
+  return freshCode("lobby");
+}
+
 /** Alte, längst beendete Sitzungen aus dem Speicher räumen. */
 export function cleanupSessions(now: number = Date.now()): void {
+  ensureHydrated();
+  let changed = false;
   for (const [id, session] of sessions) {
     const endedLongAgo = session.endedAt !== null && now - session.endedAt > 60 * 60 * 1000;
     const expiredLongAgo = session.expiresAt + 60 * 60 * 1000 < now;
     if (endedLongAgo || expiredLongAgo) {
       for (const binding of session.bindings.values()) bindings.delete(binding.token);
       sessions.delete(id);
+      changed = true;
     }
   }
+  if (changed) persistConnect();
 }
 
 /** Nur für Prüfungen: alle Spuren einer Sitzung entfernen. */
@@ -307,4 +410,5 @@ export function resetConnectStoreForTests(): void {
     prompt.clear();
   }
   recentCodes.length = 0;
+  hydrated = true;
 }

@@ -31,8 +31,8 @@ export default function JoinQr({
     setMatrix(null);
     setFailed(false);
     const joinUrl = code
-      ? `${window.location.origin}/spiele/beitreten?code=${encodeURIComponent(code)}`
-      : `${window.location.origin}/spiele/beitreten`;
+      ? `${window.location.origin}/verbinden?code=${encodeURIComponent(code)}`
+      : `${window.location.origin}/verbinden`;
     fetch(`/api/qr?format=json&text=${encodeURIComponent(joinUrl)}`)
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error("QR"))))
       .then((data: Matrix) => {

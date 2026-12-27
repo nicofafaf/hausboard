@@ -15,7 +15,7 @@ import {
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Activity · HausBoard" };
 
-/** Handy-Seite einer Activity-Runde: Beitritt, Teamwahl, Begriff, Punkte. */
+/** Handy-Seite einer Activity-Runde: direkt dabei, Begriff, Punkte. */
 export default async function ActivityRoomPage({
   params,
 }: {
@@ -32,16 +32,14 @@ export default async function ActivityRoomPage({
   const guest = viewer.kind !== "family";
   let room = code.length === 4 ? getActivityRoom(code) : null;
 
-  if (!room || !meId) {
+  if (!room || !meId || room.closed) {
     return (
       <div className="act-page">
         <main className="act-hand">
-          <h1 className="act-hand__title">Raum beendet</h1>
-          <p className="act-hand__hint">
-            Diesen Raum gibt es nicht mehr. Räume verschwinden nach zwei Stunden ohne Aktivität.
-          </p>
-          <Link href="/activity" className="act-hand__primary">
-            Neue Runde
+          <h1 className="act-hand__title">Lobby geschlossen</h1>
+          <p className="act-hand__hint">Der Code gilt nicht mehr.</p>
+          <Link href="/verbinden" className="act-hand__primary">
+            Neuen Code eingeben
           </Link>
         </main>
       </div>
@@ -58,7 +56,7 @@ export default async function ActivityRoomPage({
           <main className="act-hand">
             <h1 className="act-hand__title">Runde beendet</h1>
             <p className="act-hand__hint">
-              {joined.error ?? "Die Runde ist vorbei."} Am Fernseher beginnt die nächste Runde.
+              {joined.error ?? "Die Runde ist vorbei."} Der Fernseher zeigt den nächsten Code.
             </p>
             <Link href="/verbinden" className="act-hand__primary">
               Neuen Code eingeben

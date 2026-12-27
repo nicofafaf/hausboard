@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import TvClock from "@/components/tv/TvClock";
 import {
@@ -9,58 +8,35 @@ import {
   connectErrorReason,
   normalizeConnectCode,
 } from "@/lib/connect/code";
+import { APP_VERSION_LABEL } from "@/lib/version";
 import "./connect.css";
 
-interface BindingInfo {
-  bound: boolean;
-  title?: string;
-  href?: string;
-}
-
 /**
- * Der eine Verbinden-Bereich am Handy: großes Codefeld, ein Knopf, kein Menü.
- * Der Code bestimmt das Ziel und die Rolle; danach bleibt das Handy für die
- * ganze Runde dran. QR-Codes öffnen diese Seite mit ?code=… und verbinden
- * sofort. Ein Knopf trennt vorzeitig.
+ * Der eine Verbinden-Bereich am Handy: ein großes Codefeld, sonst nichts.
+ * Vier Ziffern genügen – der Code vom TV bestimmt das Ziel, danach ist das
+ * Handy sofort in der passenden Ansicht. QR-Codes öffnen diese Seite mit
+ * ?code=… und verbinden ohne Tippen.
  */
 export default function VerbindenPhone({
   initialCode,
   auto,
   disconnected,
-  viewerName,
 }: {
   initialCode: string;
   auto: boolean;
   disconnected: boolean;
-  viewerName: string;
 }) {
   const [code, setCode] = useState(normalizeConnectCode(initialCode));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(
     disconnected ? "Die Verbindung wurde gelöst." : null,
   );
-  const [binding, setBinding] = useState<BindingInfo>({ bound: false });
   const [ready, setReady] = useState(false);
   const autoDone = useRef(false);
 
   useEffect(() => {
     setReady(true);
   }, []);
-
-  const loadBinding = useCallback(async () => {
-    try {
-      const res = await fetch("/api/connect/binding", { cache: "no-store" });
-      if (!res.ok) return;
-      const data = (await res.json()) as BindingInfo;
-      setBinding({ bound: data.bound === true, title: data.title, href: data.href });
-    } catch {
-      // Kein Netz: der Bereich bleibt benutzbar.
-    }
-  }, []);
-
-  useEffect(() => {
-    void loadBinding();
-  }, [loadBinding]);
 
   const submit = useCallback(async (raw: string) => {
     if (busy) return;
@@ -109,19 +85,6 @@ export default function VerbindenPhone({
     void submit(initialCode);
   }, [auto, initialCode, submit]);
 
-  const unbind = async () => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      await fetch("/api/connect/unbind", { method: "POST", cache: "no-store" });
-    } catch {
-      // Trotzdem aufräumen; die Bindung endet spätestens mit der Runde.
-    }
-    setBusy(false);
-    setBinding({ bound: false });
-    setError("Die Verbindung wurde gelöst.");
-  };
-
   return (
     <main className="verbinden" data-verbinden-ready={ready ? "true" : "false"}>
       <div className="verbinden__inner">
@@ -134,7 +97,6 @@ export default function VerbindenPhone({
         </header>
 
         <section>
-          <p className="verbinden__kicker">{viewerName}</p>
           <h1 className="verbinden__title">Verbinden</h1>
           <span className="verbinden__rule" aria-hidden="true" />
         </section>
@@ -173,9 +135,11 @@ export default function VerbindenPhone({
             />
           </label>
 
-          <button type="submit" className="verbinden__go" disabled={busy}>
-            {busy ? "Verbinde …" : "Verbinden"}
-          </button>
+          {busy ? (
+            <p className="verbinden__status" role="status">
+              Verbinde …
+            </p>
+          ) : null}
 
           {error ? (
             <p className="verbinden__error" role="alert">
@@ -184,26 +148,9 @@ export default function VerbindenPhone({
           ) : null}
         </form>
 
-        {binding.bound && binding.href ? (
-          <section className="verbinden__bound" aria-label="Aktuelle Verbindung">
-            <p className="verbinden__boundtext">
-              Verbunden · <strong>{binding.title ?? "Runde"}</strong>
-            </p>
-            <div className="verbinden__actions">
-              <Link className="verbinden__link" href={binding.href}>
-                Öffnen
-              </Link>
-              <button
-                type="button"
-                className="verbinden__unbind"
-                disabled={busy}
-                onClick={() => void unbind()}
-              >
-                Trennen
-              </button>
-            </div>
-          </section>
-        ) : null}
+        <p className="verbinden__version" data-app-version>
+          {APP_VERSION_LABEL}
+        </p>
       </div>
     </main>
   );

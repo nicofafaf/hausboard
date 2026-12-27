@@ -15,7 +15,7 @@ import { useLatestActivityRoom } from "./useActivityRoom";
 import "./tv-activity.css";
 
 const BG = "/art/keyart/start/activity-detail.jpg";
-const TURN_SECONDS = 60;
+const DEFAULT_TURN_SECONDS = 60;
 
 // Vor dem ersten Bild im Browser gilt die Serverzeit aus dem Raum, damit die
 // Anzeige bei der Hydration nicht um eine Sekunde springt; danach tickt die Uhr.
@@ -49,6 +49,10 @@ export default function ActivityTv({
   const live = useServerClock(room?.now ?? 0);
   const now = live ?? room?.now ?? Date.now();
   const teams = room?.teams ?? [];
+  const TURN_SECONDS =
+    room && typeof room.turnMs === "number" && room.turnMs > 0
+      ? Math.max(1, Math.round(room.turnMs / 1000))
+      : DEFAULT_TURN_SECONDS;
   const currentTeam = room ? room.teams.find((team) => team.id === room.teamId) ?? null : null;
   const nextTeam = room ? room.teams.find((team) => team.id === room.nextTeamId) ?? null : null;
   const secondsLeft =

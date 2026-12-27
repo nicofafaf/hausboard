@@ -10,14 +10,17 @@ import {
   answerActivity,
   claimActivityPresenter,
   createActivityRoom,
+  endActivityGame,
   isActivityExpired,
   joinActivity,
   nextActivityTurn,
   publicActivity,
+  removeActivityPlayer,
   renameActivityTeam,
   resetActivity,
   setActivityRounds,
   setActivityTeam,
+  setActivityTurnMs,
   startActivity,
   touchActivity,
 } from "./engine";
@@ -26,6 +29,7 @@ import type {
   NewActivityPlayer,
   PublicActivityState,
 } from "./engine";
+import { loadJson, saveJson, scheduleJson } from "@/lib/runtime/persist";
 
 const globalForActivity = globalThis as unknown as {
   hbActivityRooms?: Map<string, ActivityRoom>;
@@ -36,6 +40,42 @@ const globalForActivity = globalThis as unknown as {
 const rooms = (globalForActivity.hbActivityRooms ??= new Map<string, ActivityRoom>());
 const listeners = (globalForActivity.hbActivityListeners ??= new Map<string, Set<() => void>>());
 const timers = (globalForActivity.hbActivityTimers ??= new Map<string, ReturnType<typeof setTimeout>>());
+
+const STATE_FILE = "activity";
+let hydrated = false;
+
+function snapshot(now: number = Date.now()): ActivityRoom[] {
+  // Beendete/geschlossene Räume nur kurz behalten; die Datei bleibt klein.
+  return [...rooms.values()].filter(
+    (room) => !room.closed || now - room.updatedAt < 30 * 60_000,
+  );
+}
+
+function persist(immediate = false): void {
+  const roomsNow = snapshot();
+  if (immediate) saveJson(STATE_FILE, roomsNow);
+  else scheduleJson(STATE_FILE, roomsNow);
+}
+
+function ensureHydrated(): void {
+  if (hydrated) return;
+  hydrated = true;
+  const saved = loadJson<ActivityRoom[]>(STATE_FILE);
+  if (!Array.isArray(saved)) return;
+  const now = Date.now();
+  for (const room of saved) {
+    if (!room || typeof room.code !== "string" || !Array.isArray(room.players)) continue;
+    if (isActivityExpired(room, now)) continue;
+    // Ältere Stände kennen neue Felder noch nicht: ruhig ergänzen.
+    const restored: ActivityRoom = {
+      ...room,
+      closed: room.closed === true,
+      turnMs: typeof room.turnMs === "number" && room.turnMs > 0 ? room.turnMs : 60_000,
+    };
+    rooms.set(restored.code, restored);
+    if (!restored.closed) schedule(restored);
+  }
+}
 
 function publish(code: string): void {
   const set = listeners.get(code);
@@ -75,9 +115,10 @@ function schedule(room: ActivityRoom): void {
   timers.set(room.code, timer);
 }
 
-function store(room: ActivityRoom): ActivityRoom {
+function store(room: ActivityRoom, immediate = false): ActivityRoom {
   rooms.set(room.code, room);
   schedule(room);
+  persist(immediate);
   publish(room.code);
   return room;
 }
@@ -87,11 +128,13 @@ function advanceAndStore(room: ActivityRoom, now: number): ActivityRoom {
   if (next === room) return room;
   rooms.set(next.code, next);
   schedule(next);
+  persist(true);
   publish(next.code);
   return next;
 }
 
 export function getActivityRoom(code: string): ActivityRoom | null {
+  ensureHydrated();
   const room = rooms.get(code);
   if (!room) return null;
   if (isActivityExpired(room, Date.now())) {
@@ -118,6 +161,7 @@ function newActivityCode(random: () => number = Math.random): string {
 }
 
 export function openActivityRoom(host: NewActivityPlayer): ActivityRoom {
+  ensureHydrated();
   let code = newActivityCode();
   let guard = 0;
   while (rooms.has(code) && guard < 100) {
@@ -132,22 +176,21 @@ export function openActivityRoom(host: NewActivityPlayer): ActivityRoom {
  * steht sofort am TV. Die ersten Handys füllen die Teams und starten die
  * Partie nach kurzem Countdown von selbst.
  */
-export function openTvActivityRoom(tvId: string): ActivityRoom {
-  let code = newActivityCode();
-  let guard = 0;
-  while (rooms.has(code) && guard < 100) {
-    code = newActivityCode();
-    guard += 1;
-  }
+export function openTvActivityRoom(tvId: string, forcedCode?: string): ActivityRoom {
+  ensureHydrated();
   const now = Date.now();
-  // Eine neue Runde beendet die alte: deren Code verfällt, der neue gilt.
+  // Eine neue Lobby beendet die alte: deren Code verfällt, der neue gilt.
   for (const [key, previous] of [...rooms.entries()]) {
-    if (previous.phase === "ergebnis") continue;
+    if (previous.closed) continue;
     clearTimer(key);
     const ended: ActivityRoom = {
       ...previous,
       phase: "ergebnis",
       finished: true,
+      closed: true,
+      term: null,
+      presenterId: null,
+      currentTurn: null,
       nextAt: null,
       turnEndsAt: null,
       updatedAt: now,
@@ -155,8 +198,36 @@ export function openTvActivityRoom(tvId: string): ActivityRoom {
     rooms.set(key, ended);
     publish(key);
   }
+  persist();
+  let code = forcedCode && /^\d{4}$/.test(forcedCode) && !rooms.has(forcedCode) ? forcedCode : newActivityCode();
+  let guard = 0;
+  while (rooms.has(code) && guard < 100) {
+    code = newActivityCode();
+    guard += 1;
+  }
   const room = createActivityRoom({ id: `tv:${tvId}`, name: "TV", guest: false }, code, now);
-  return store({ ...room, players: [], hostId: `tv:${tvId}`, updatedAt: now });
+  return store({ ...room, players: [], hostId: `tv:${tvId}`, updatedAt: now }, true);
+}
+
+/** Der TV schließt die Lobby: kein Beitritt mehr, der Code verfällt. */
+export function closeActivityRoom(code: string): ActivityRoom | null {
+  ensureHydrated();
+  const room = rooms.get(code);
+  if (!room) return null;
+  clearTimer(code);
+  const closed: ActivityRoom = {
+    ...room,
+    phase: "ergebnis",
+    finished: true,
+    closed: true,
+    term: null,
+    presenterId: null,
+    currentTurn: null,
+    nextAt: null,
+    turnEndsAt: null,
+    updatedAt: Date.now(),
+  };
+  return store(closed, true);
 }
 
 /** So lange bleibt ein beendetes Ergebnis noch als Siegesbild am TV stehen. */
@@ -164,6 +235,7 @@ export const ACTIVITY_RESULT_VISIBLE_MS = 10 * 60_000;
 
 /** Jüngster noch lebender Raum – der TV zeigt ihn, sobald das Handy ihn eröffnet hat. */
 export function latestActivityRoom(): ActivityRoom | null {
+  ensureHydrated();
   const now = Date.now();
   let best: ActivityRoom | null = null;
   for (const [code, room] of [...rooms.entries()]) {
@@ -173,6 +245,7 @@ export function latestActivityRoom(): ActivityRoom | null {
       continue;
     }
     const current = advanceAndStore(room, now);
+    if (current.closed) continue;
     if (current.phase === "ergebnis" && now - current.updatedAt > ACTIVITY_RESULT_VISIBLE_MS) {
       continue;
     }
@@ -183,6 +256,7 @@ export function latestActivityRoom(): ActivityRoom | null {
 
 /** Jüngster lebender Raum, in dem diese Person schon mitspielt (für „Weiter zur Runde“). */
 export function activityRoomForPlayer(playerId: string): ActivityRoom | null {
+  ensureHydrated();
   const now = Date.now();
   let best: ActivityRoom | null = null;
   for (const [code, room] of [...rooms.entries()]) {
@@ -191,6 +265,7 @@ export function activityRoomForPlayer(playerId: string): ActivityRoom | null {
       clearTimer(code);
       continue;
     }
+    if (room.closed) continue;
     if (!room.players.some((player) => player.id === playerId)) continue;
     const current = advanceAndStore(room, now);
     if (!best || current.updatedAt >= best.updatedAt) best = current;
@@ -205,17 +280,21 @@ export function addActivityPlayer(
   const room = getActivityRoom(code);
   if (!room) return { room: null, error: "Den Raum gibt es nicht mehr." };
   try {
-    return { room: store(joinActivity(room, player, Date.now())), error: null };
+    return { room: store(joinActivity(room, player, Date.now()), true), error: null };
   } catch (error) {
     return { room, error: error instanceof Error ? error.message : "Beitritt nicht möglich." };
   }
 }
 
 export function touchActivityPlayer(code: string, playerId: string): void {
+  ensureHydrated();
   const room = rooms.get(code);
   if (!room) return;
   const next = touchActivity(room, playerId, Date.now());
-  if (next !== room) rooms.set(code, next);
+  if (next !== room) {
+    rooms.set(code, next);
+    persist();
+  }
 }
 
 /** Führt eine Änderung aus und gibt den Fehlertext zurück, statt zu werfen. */
@@ -265,6 +344,28 @@ export function setActivityRoundsInRoom(
   rounds: number,
 ): { room: ActivityRoom | null; error: string | null } {
   return apply(code, (room, now) => setActivityRounds(room, actorId, rounds, now));
+}
+
+export function setActivityTurnMsInRoom(
+  code: string,
+  actorId: string,
+  seconds: number,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => setActivityTurnMs(room, actorId, seconds, now));
+}
+
+export function removeActivityPlayerFromRoom(
+  code: string,
+  playerId: string,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => removeActivityPlayer(room, playerId, now));
+}
+
+export function endActivityGameInRoom(
+  code: string,
+  actorId: string,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => endActivityGame(room, actorId, now));
 }
 
 export function startActivityRoom(

@@ -3,6 +3,14 @@ node_modules/
 out/
 build/
 prisma/dev.db
+
+# lokaler Lobby-/Raum-Zustand und Prüfprotokolle
+data/runtime/
+screenshots/lobby/restart-state.json
+.npm-ci.log
+.build-*.log
+.server-*.log
+.pw-install.log
 prisma/dev.db-journal
 prisma/dev.db-wal
 prisma/dev.db-shm

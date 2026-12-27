@@ -1,0 +1,36 @@
+/* Klarer Weg am TV: „Lobby öffnen“ – groß, ruhig, Messing auf Dunkel. */
+.tv-lobby-open {
+  position: fixed;
+  left: clamp(28px, 3.4vw, 68px);
+  bottom: clamp(96px, 11vh, 118px);
+  z-index: 140;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  padding: 0 32px;
+  border: 2px solid #c9a227;
+  border-radius: 14px;
+  background: #c9a227;
+  color: #0b0d10;
+  font-family: "Inter Tight", var(--font-body, "Inter", ui-sans-serif, system-ui, sans-serif);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  box-shadow: 0 12px 32px rgba(11, 13, 16, 0.55);
+}
+
+.tv-lobby-open:hover,
+.tv-lobby-open:focus-visible {
+  background: #f2efe9;
+  border-color: #f2efe9;
+  color: #0b0d10;
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tv-lobby-open {
+    transition: none !important;
+  }
+}

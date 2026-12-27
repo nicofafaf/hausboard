@@ -5,7 +5,11 @@ import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
 import { normalizeConnectCode } from "@/lib/connect/code";
 
+// Nie aus dem Next- oder Browser-Cache: eine alte Einrichtungsseite darf
+// nicht wieder auftauchen.
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
+export const fetchCache = "force-no-store";
 
 export const metadata: Metadata = { title: "Verbinden · HausBoard" };
 
@@ -26,17 +30,12 @@ export default async function VerbindenPage({
 
   const initialCode = normalizeConnectCode(params.code ?? "");
   const disconnected = params.getrennt === "1";
-  const name =
-    viewer.kind === "family"
-      ? `Angemeldet als ${viewer.name}`
-      : "Gast";
 
   return (
     <VerbindenPhone
       initialCode={initialCode}
       auto={initialCode.length === 4 && !disconnected}
       disconnected={disconnected}
-      viewerName={name}
     />
   );
 }

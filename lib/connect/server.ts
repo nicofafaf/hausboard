@@ -3,7 +3,7 @@
  * die Bindung lösen. Rechte bleiben bei der bestehenden Anmeldung: die
  * TV-Rolle darf Codes ausgeben, Gäste bekommen nur Gastrechte.
  */
-import { getActivityRoom, latestActivityRoom } from "@/lib/activity/runtime";
+import { addActivityPlayer, getActivityRoom, latestActivityRoom } from "@/lib/activity/runtime";
 import { getRoom, latestOpenRoom } from "@/lib/games/runtime";
 import { GAMES, isGameId } from "@/lib/games/types";
 import type { Viewer } from "@/lib/access";
@@ -76,7 +76,7 @@ function sessionLiveState(session: ConnectSession, now: number): LiveState {
   if (session.kind === "activity") {
     const room = session.roomCode ? getActivityRoom(session.roomCode) : null;
     if (!room) return "expired";
-    if (room.phase === "ergebnis") return "ended";
+    if (room.closed || room.phase === "ergebnis") return "ended";
     return "live";
   }
   if (session.kind === "spiel") {
@@ -114,7 +114,7 @@ function issueActivity(tvId: string, roomCode: string | null | undefined, now: n
   const room = roomCode && /^\d{4}$/.test(roomCode)
     ? getActivityRoom(roomCode)
     : latestActivityRoom();
-  if (!room || room.phase === "ergebnis") {
+  if (!room || room.closed || room.phase === "ergebnis") {
     // Die Runde ist vorbei: ihr Code verfällt, die nächste bekommt einen neuen.
     const key = room ? `activity:${room.code}` : roomCode ? `activity:${roomCode}` : null;
     const previous = key ? getSessionByKey(key) : null;
@@ -127,6 +127,8 @@ function issueActivity(tvId: string, roomCode: string | null | undefined, now: n
   }
   return issueSession({
     key: `activity:${room.code}`,
+    // Der Lobby-Code ist zugleich der Raum-Code: eine Ziffernfolge für alles.
+    code: room.code,
     kind: "activity",
     context: "activity",
     title: "Activity",
@@ -317,6 +319,19 @@ export async function redeemConnectCode(options: {
     remoteId = device.id;
   }
 
+  // Activity: Das Handy tritt sofort bei – Team, Name und Gerät stehen am TV,
+  // noch bevor die Seite lädt. Neuladen ändert nichts (idempotent).
+  if (session.kind === "activity" && session.roomCode) {
+    const joined = addActivityPlayer(session.roomCode, {
+      id: identity.identityKey,
+      name: identity.name,
+      guest: identity.viewerRole === "GUEST",
+    });
+    if (!joined.room || joined.room.closed || joined.error) {
+      return { ok: false, status: 410, reason: "ended" };
+    }
+  }
+
   const binding = bindSession(
     session,
     {
@@ -435,13 +450,4 @@ export function tvSessionStatus(
   };
 }
 
-/** Ein TV verlässt eine Fläche: nur die Verbindung für diese Fläche beenden. */
-export function endTvLiveSession(sessionId: string | null | undefined, tvId: string, now: number = Date.now()): boolean {
-  if (!sessionId) return false;
-  const session = getSession(sessionId);
-  if (!session || session.tvId !== tvId) return false;
-  if (session.kind !== "remote") return false;
-  endSession(session, "ended", now);
-  return true;
-}
 

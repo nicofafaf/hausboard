@@ -18,7 +18,9 @@ interface HostConfig {
  */
 function configFor(pathname: string, search: string): HostConfig | null {
   if (pathname === "/tv" || pathname.startsWith("/tv/koppeln")) return null;
-  if (pathname.startsWith("/tv/activity")) return { context: "activity" };
+  // Die Lobby zeigt Code und QR selbst.
+  if (pathname.startsWith("/tv/lobby")) return null;
+  if (pathname.startsWith("/tv/activity")) return null;
   if (pathname.startsWith("/tv/familieparty")) {
     const code = new URLSearchParams(search).get("code") ?? "";
     const roomCode = /^\d{6}$/.test(code) ? code : null;

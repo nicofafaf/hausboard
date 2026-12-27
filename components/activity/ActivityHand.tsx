@@ -1,15 +1,14 @@
 "use client";
 
 /**
- * Handy-Seite von Activity: Beitritt mit Teamwahl, Lobby (Teamnamen, Runden,
- * Start), Begriff nur für die darstellende Person mit Richtig/Weiter,
- * Zwischenstand und Ergebnis. Der TV zeigt daneben nur Timer, Kategorie,
- * Runde und Punkte.
+ * Handy-Seite von Activity: direkt dabei, ohne Einrichtung. Der Begriff steht
+ * nur auf dem Handy der darstellenden Person mit Richtig/Weiter. Der TV zeigt
+ * Timer, Kategorie, Runde und Punkte und leitet die Lobby.
  */
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PublicActivityState } from "@/lib/activity/engine";
 import { ACTIVITY_CATEGORY_HINT, ACTIVITY_CATEGORY_LABEL } from "@/lib/activity/pool";
+import { APP_VERSION_LABEL } from "@/lib/version";
 import { useActivityRoom } from "./useActivityRoom";
 
 function punktText(points: number): string {
@@ -141,23 +140,8 @@ export default function ActivityHand({
           <p className="act-hand__value">
             {lobbySeconds !== null
               ? `Gleich geht es los · in ${lobbySeconds} s`
-              : "Warte auf die nächste Person."}
+              : `Dein Team: ${myTeam?.name ?? "wird verteilt"}`}
           </p>
-          <ul className="act-hand__scores">
-            {current.teams.map((team) => {
-              const members = current.players.filter((player) => player.teamId === team.id);
-              return (
-                <li key={team.id} className={me?.teamId === team.id ? "is-last" : undefined}>
-                  <span>{team.name}</span>
-                  <span>
-                    {members.length === 0
-                      ? "Noch niemand"
-                      : members.map((player) => player.name).join(", ")}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
         </section>
       ) : null}
 
@@ -317,17 +301,17 @@ export default function ActivityHand({
         </p>
       ) : null}
 
-      <footer className="act-hand__foot">
-        <Link href="/verbinden" className="act-hand__link">
-          Verbinden
-        </Link>
-        <Link href="/bereich/spiele" className="act-hand__link">
-          Spiele-Hub
-        </Link>
-        <Link href="/activity" className="act-hand__link">
-          Activity
-        </Link>
-      </footer>
+      <details className="act-hand__options" data-act-options>
+        <summary className="act-hand__options-summary">Optionen</summary>
+        <div className="act-hand__options-body">
+          <p className="act-hand__hint">
+            {me ? `${me.name}${myTeam ? ` · ${myTeam.name}` : ""}` : "Dabei"}
+          </p>
+          <p className="act-hand__hint act-hand__version" data-app-version>
+            {APP_VERSION_LABEL}
+          </p>
+        </div>
+      </details>
     </main>
   );
 }
