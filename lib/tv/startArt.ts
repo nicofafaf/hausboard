@@ -1,7 +1,6 @@
 /**
  * Keyart, Status und Rundfeld für den ruhenden TV-Start (/tv).
- * Nur für den TV-Start; die allgemeinen Kartendaten in startCards.ts bleiben
- * unverändert, damit Fernbedienung und Handy dieselben Ziele behalten.
+ * Die Schlüssel sind die fünf Bereiche aus lib/shell/areas.ts.
  */
 import type { StartCardId } from "./startCards";
 
@@ -20,20 +19,20 @@ export const START_ART: Record<StartCardId, StartArt> = {
     status: "Der Tag ist geordnet.",
     feld: "2 Aufgaben offen",
   },
-  essen: {
+  alltag: {
+    art: "/art/keyart/start/haus.jpg",
+    status: "Woche, Müll und Einkauf.",
+    feld: "Müll ansteht",
+  },
+  kueche: {
     art: "/art/keyart/start/essen.jpg",
     status: "Wochenplan und Einkauf.",
     feld: "Einkauf offen",
   },
   haus: {
     art: "/art/keyart/start/haus.jpg",
-    status: "Räume, Müll und Aufgaben.",
-    feld: "Müll ansteht",
-  },
-  tv: {
-    art: "/art/keyart/start/tv.jpg",
-    status: "Fernsehen und Bild spiegeln.",
-    feld: "Fernseher bereit",
+    status: "Räume, Figuren und Chronik.",
+    feld: "Haus bereit",
   },
   spiele: {
     art: "/art/keyart/start/spiele.jpg",

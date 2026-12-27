@@ -13,23 +13,19 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import TvClock from "@/components/tv/TvClock";
+import { AREAS } from "@/lib/shell/areas";
 import "./desktop-start.css";
 
-interface DesktopArea {
-  slug: "heute" | "essen" | "haus" | "tv" | "spiele";
-  titel: string;
-  href: string;
-  art: string;
-  aktiv?: boolean;
-}
-
-const AREAS: DesktopArea[] = [
-  { slug: "heute", titel: "Start", href: "/", art: "/art/keyart/start/heute.jpg", aktiv: true },
-  { slug: "essen", titel: "Essen", href: "/essen", art: "/art/keyart/start/essen.jpg" },
-  { slug: "haus", titel: "Haus", href: "/haus", art: "/art/keyart/start/haus.jpg" },
-  { slug: "tv", titel: "TV", href: "/fernbedienung", art: "/art/keyart/start/tv.jpg" },
-  { slug: "spiele", titel: "Spiele", href: "/bereich/spiele", art: "/art/keyart/start/spiele.jpg" },
-];
+/** Die fünf Startkarten kommen aus dem Bereichsmodell in lib/shell/areas.ts. */
+const KARTEN = [...AREAS]
+  .sort((a, b) => a.order - b.order)
+  .map((area, index) => ({
+    slug: area.id,
+    titel: area.title,
+    href: area.href,
+    art: area.art,
+    aktiv: index === 0,
+  }));
 
 const BG = "/art/keyart/start/heute.jpg";
 
@@ -89,7 +85,7 @@ export default function DesktopStart({
     <main
       className="dstart"
       data-dstart
-      data-dstart-active={AREAS[aktiv].slug}
+      data-dstart-active={KARTEN[aktiv].slug}
       aria-label="HausBoard Start"
     >
       <div className="dstart__top">
@@ -123,7 +119,7 @@ export default function DesktopStart({
 
       <nav className="dstart__stage" aria-label="Bereiche">
         <ul className="dstart__row" role="list">
-          {AREAS.map((area, index) => {
+          {KARTEN.map((area, index) => {
             const istAktiv = index === aktiv;
             return (
               <li key={area.slug} className={istAktiv ? "dstart__item is-active" : "dstart__item"}>

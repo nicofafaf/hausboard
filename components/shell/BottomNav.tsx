@@ -3,22 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { moreNav, primaryNav, type NavItem } from "@/lib/shell/nav";
+import { moreNav, primaryNav, TV_ACTION, type NavItem } from "@/lib/shell/nav";
+import { areaForPath } from "@/lib/shell/areas";
 import InstallHint from "@/components/ui/InstallHint";
 import { Icon, iconForHref, type IconName } from "@/components/ui/hb/Icon";
+import DesktopRail from "./DesktopRail";
 
 function isActive(pathname: string, href: string): boolean {
-  if (href === "/") return pathname === "/";
-  if (href === "/bereich/spiele") {
-    return pathname === "/bereich/spiele" || pathname.startsWith("/spiele");
-  }
-  if (href === "/essen") {
-    return (
-      pathname === "/essen" ||
-      pathname.startsWith("/essen/") ||
-      pathname.startsWith("/packs")
-    );
-  }
+  const area = areaForPath(pathname);
+  if (area) return area.href === href;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -75,6 +68,11 @@ export default function BottomNav({
 
   return (
     <>
+      <DesktopRail />
+      <Link className="bottomnav__tv" href={TV_ACTION.href} aria-label={TV_ACTION.label}>
+        <Icon name={TV_ACTION.icon} size={20} />
+        <span>{TV_ACTION.label}</span>
+      </Link>
       <nav className="bottomnav" aria-label="Bereiche">
         {primary.map((item) => {
           const active = isActive(pathname, item.href) || item.href === activeHref;

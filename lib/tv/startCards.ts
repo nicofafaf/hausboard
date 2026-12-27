@@ -1,10 +1,13 @@
 /**
- * Die fünf Karten auf dem TV-Start (/tv) – an einer Stelle, damit Fernseher und
- * Handy dieselben Karten, Bilder und Ziele zeigen. Reine Daten, ohne DOM.
+ * Die fünf Karten auf dem TV-Start (/tv) und am Handy – abgeleitet aus dem
+ * Bereichsmodell in lib/shell/areas.ts. So zeigen Fernseher, Handy und
+ * Fernbedienung dieselben fünf Bereiche in derselben Reihenfolge.
+ * Reine Daten, ohne DOM.
  */
+import { AREAS, AREA_IDS, type AreaId } from "@/lib/shell/areas";
 
-export const START_CARD_IDS = ["heute", "essen", "haus", "tv", "spiele"] as const;
-export type StartCardId = (typeof START_CARD_IDS)[number];
+export const START_CARD_IDS = AREA_IDS;
+export type StartCardId = AreaId;
 
 export interface StartCardAction {
   label: string;
@@ -28,78 +31,19 @@ export interface StartCard {
   aktionen: StartCardAction[];
 }
 
-export const START_CARDS: StartCard[] = [
-  {
-    slug: "heute",
-    titel: "Heute",
-    hinweis: "Übersicht",
-    satz: "Was heute im Haus ansteht.",
-    href: "/tv/buehne",
-    art: "/art/keyart/start/heute.jpg",
-    bg: "/art/keyart/start/heute.jpg",
-    startArt: "/art/keyart/start/heute.jpg",
-    aktionen: [],
-  },
-  {
-    slug: "essen",
-    titel: "Essen",
-    hinweis: "Was es gibt",
-    satz: "Was es zu essen gibt und welche Kiste offen ist.",
-    href: "/tv/essen",
-    art: "/art/keyart/start/essen.jpg",
-    bg: "/art/keyart/start/essen.jpg",
-    startArt: "/art/keyart/start/essen.jpg",
-    aktionen: [
-      { label: "Kistenstaffel", href: "/tv/kisten" },
-      { label: "Koch-Duell", href: "/tv/essen/duell" },
-      { label: "Sammlung", href: "/tv/essen/sammlung" },
-    ],
-  },
-  {
-    slug: "haus",
-    titel: "Haus",
-    hinweis: "Was ansteht",
-    satz: "Was in den Räumen ansteht und offen ist.",
-    href: "/tv/haus",
-    art: "/art/keyart/start/haus.jpg",
-    bg: "/art/keyart/start/haus.jpg",
-    startArt: "/art/keyart/start/haus.jpg",
-    aktionen: [
-      { label: "Müll", href: "/tv/muell" },
-      { label: "Sonntag", href: "/tv/sonntag" },
-    ],
-  },
-  {
-    slug: "tv",
-    titel: "TV",
-    hinweis: "Steuern",
-    satz: "Alle Bereiche auf einem Bild.",
-    href: "/tv/uebersicht",
-    art: "/art/keyart/start/tv.jpg",
-    bg: "/art/keyart/start/tv.jpg",
-    startArt: "/art/keyart/start/tv.jpg",
-    aktionen: [
-      { label: "Budget", href: "/tv/budget" },
-      { label: "Chronik", href: "/tv/chronik" },
-      { label: "Rückblick", href: "/tv/rueckblick" },
-    ],
-  },
-  {
-    slug: "spiele",
-    titel: "Spiele",
-    hinweis: "Runde läuft",
-    satz: "FamilieParty, Kistenstaffel und Rückblick.",
-    href: "/tv/spiele",
-    art: "/art/keyart/start/spiele.jpg",
-    bg: "/art/keyart/start/spiele.jpg",
-    startArt: "/art/keyart/start/spiele.jpg",
-    aktionen: [
-      { label: "FamilieParty", href: "/tv/familieparty" },
-      { label: "Kistenstaffel", href: "/tv/kisten" },
-      { label: "Rückblick", href: "/tv/rueckblick" },
-    ],
-  },
-];
+export const START_CARDS: StartCard[] = [...AREAS]
+  .sort((a, b) => a.order - b.order)
+  .map((area) => ({
+    slug: area.id,
+    titel: area.title,
+    hinweis: area.hint,
+    satz: area.sentence,
+    href: area.tvHref,
+    art: area.art,
+    bg: area.art,
+    startArt: area.art,
+    aktionen: area.tvSubs.slice(0, 3).map((sub) => ({ label: sub.label, href: sub.href })),
+  }));
 
 /**
  * TV-Seiten, die das Handy im Spiegel und über Kartenaktionen öffnen darf.
@@ -120,6 +64,10 @@ export const TV_MIRROR_PATHS = [
   "/tv/chronik",
   "/tv/rueckblick",
   "/tv/familieparty",
+  "/tv/erinnerung",
+  "/tv/activity",
+  "/tv/zug",
+  "/tv/pack",
 ] as const;
 
 export function isTvMirrorPath(value: unknown): value is string {
@@ -150,13 +98,14 @@ export function startCardStage(card: StartCardId): "heute" | "essen" | "haus" | 
   switch (card) {
     case "heute":
       return "heute";
-    case "essen":
-      return "essen";
+    case "alltag":
     case "haus":
       return "haus";
-    case "tv":
-      return "uebersicht";
+    case "kueche":
+      return "essen";
     case "spiele":
       return "spiele";
+    default:
+      return "uebersicht";
   }
 }

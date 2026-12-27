@@ -2,7 +2,8 @@
  * Die Zustandszeile über jedem Bereich: eine Tatsache aus dem Haus,
  * keine Zierde. Fehlt die Tatsache, bleibt die Zeile weg.
  */
-import type { AreaId } from "./areas";
+/** Alte Konsolen-Bereiche für die Zustandszeile; unabhängig vom neuen Bereichsmodell. */
+export type FactArea = "heute" | "spiele" | "haushalt" | "muell" | "charaktere" | "einstellungen";
 
 export interface ShellFacts {
   /** Offene Aufgaben der Tagesansicht (buildTodayView.totalOpen). */
@@ -43,7 +44,7 @@ function tasks(count: number): string {
  * Eine Zeile je Bereich – oder null. Diese Funktion erfindet nichts:
  * jeder Text entsteht aus einem übergebenen Wert.
  */
-export function factFor(area: AreaId, facts: ShellFacts): string | null {
+export function factFor(area: FactArea, facts: ShellFacts): string | null {
   switch (area) {
     case "heute": {
       if (facts.openToday === null) return null;
@@ -77,8 +78,8 @@ export function factFor(area: AreaId, facts: ShellFacts): string | null {
 }
 
 /** Alle Zeilen auf einmal; null heißt: Zeile weglassen. */
-export function buildAreaFacts(facts: ShellFacts): Record<AreaId, string | null> {
-  const entries: AreaId[] = [
+export function buildAreaFacts(facts: ShellFacts): Record<FactArea, string | null> {
+  const entries: FactArea[] = [
     "heute",
     "spiele",
     "haushalt",
@@ -87,7 +88,7 @@ export function buildAreaFacts(facts: ShellFacts): Record<AreaId, string | null>
     "einstellungen",
   ];
   return Object.fromEntries(entries.map((id) => [id, factFor(id, facts)])) as Record<
-    AreaId,
+    FactArea,
     string | null
   >;
 }

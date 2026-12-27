@@ -1,0 +1,135 @@
+{
+  "fehler": [],
+  "schritte": {
+    "handy": {
+      "items": [
+        "Heute",
+        "Alltag",
+        "Küche",
+        "Spiele",
+        "Haus",
+        "Mehr"
+      ],
+      "orderOk": true,
+      "activeBefore": [
+        "Alltag"
+      ],
+      "minH": 71,
+      "minFont": 16,
+      "tvAktion": {
+        "visible": true,
+        "text": "TV steuern",
+        "href": "/fernbedienung",
+        "h": 48
+      },
+      "kueche": {
+        "urlAfter": "/essen",
+        "urlReload": "/essen",
+        "active": [
+          "Küche"
+        ],
+        "activeCurrent": [
+          "Küche"
+        ]
+      },
+      "tvZiel": {
+        "href": "/fernbedienung",
+        "status": 200
+      }
+    },
+    "desktop": {
+      "items": [
+        "Heute",
+        "Alltag",
+        "Küche",
+        "Spiele",
+        "Haus"
+      ],
+      "orderOk": true,
+      "activeBefore": [
+        "Alltag"
+      ],
+      "minH": 48,
+      "minFont": 17,
+      "railVisible": true,
+      "bottomVisible": false,
+      "kueche": {
+        "urlAfter": "/essen",
+        "urlReload": "/essen",
+        "active": [
+          "Küche"
+        ],
+        "current": [
+          "Küche"
+        ]
+      }
+    },
+    "tvGate": 200,
+    "tv": {
+      "items": [
+        "Heute",
+        "Alltag",
+        "Küche",
+        "Spiele",
+        "Haus"
+      ],
+      "orderOk": true,
+      "activeBefore": [
+        "Haus"
+      ],
+      "minH": 59,
+      "minFont": 28,
+      "action": [],
+      "colors": [
+        {
+          "text": "Heute",
+          "active": false,
+          "color": "rgba(242, 239, 233, 0.78)",
+          "contrast": 10.4
+        },
+        {
+          "text": "Alltag",
+          "active": false,
+          "color": "rgba(242, 239, 233, 0.78)",
+          "contrast": 10.4
+        },
+        {
+          "text": "Küche",
+          "active": false,
+          "color": "rgba(242, 239, 233, 0.78)",
+          "contrast": 10.4
+        },
+        {
+          "text": "Spiele",
+          "active": false,
+          "color": "rgba(242, 239, 233, 0.78)",
+          "contrast": 10.4
+        },
+        {
+          "text": "Haus",
+          "active": true,
+          "color": "rgb(242, 239, 233)",
+          "contrast": 16.95
+        }
+      ],
+      "barVisible": true,
+      "kueche": {
+        "urlAfter": "/tv/essen",
+        "urlReload": "/tv/essen",
+        "active": [
+          "Küche"
+        ],
+        "current": [
+          "Küche"
+        ]
+      }
+    },
+    "weiterleitungen": {
+      "/alltag": "/woche",
+      "/heute": "/",
+      "/packs": "/essen/kisten",
+      "/haushalt": "/haus",
+      "/rueckblick": "/verlauf"
+    }
+  }
+}

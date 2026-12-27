@@ -9,6 +9,7 @@
  */
 import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { AREAS, areaFor, type AreaId } from "@/lib/shell/areas";
 import "./buehne.css";
 
 export interface BuehneKarte {
@@ -27,29 +28,25 @@ export interface BuehneReihe {
   karten: BuehneKarte[];
 }
 
-export type Bereich = "heute" | "essen" | "haus" | "tv" | "spiele" | "mehr";
+/** Die Tabs kommen aus dem Bereichsmodell; „tv“ und „essen“ sind alte Namen. */
+export type Bereich = AreaId | "tv" | "essen" | "mehr";
 
-const BEREICHE: Array<{ key: Bereich; label: string; href: string }> = [
-  { key: "heute", label: "Heute", href: "/" },
-  { key: "essen", label: "Essen", href: "/essen" },
-  { key: "haus", label: "Haus", href: "/haus" },
-  { key: "tv", label: "TV", href: "/fernbedienung" },
-  { key: "spiele", label: "Spiele", href: "/bereich/spiele" },
-];
+const BEREICHE: Array<{ key: Bereich; label: string; href: string }> = [...AREAS]
+  .sort((a, b) => a.order - b.order)
+  .map((area) => ({ key: area.id as Bereich, label: area.title, href: area.href }));
 
 const MEHR_TAB = { key: "mehr" as Bereich, label: "Mehr", href: "/mehr" };
 
-const TITEL: Record<Bereich, string> = {
-  heute: "Start",
-  essen: "Essen",
-  haus: "Haus",
-  spiele: "Spiele",
-  tv: "TV",
-  mehr: "Mehr",
-};
+function titelFor(bereich: Bereich): string {
+  if (bereich === "mehr") return "Mehr";
+  if (bereich === "tv") return "TV";
+  if (bereich === "essen") return "Küche";
+  return areaFor(bereich).title;
+}
 
 export default function Buehne({ bereich, reihen }: { bereich: Bereich; reihen: BuehneReihe[] }) {
-  const tabs = bereich === "mehr" ? [...BEREICHE, MEHR_TAB] : BEREICHE;
+  const currentTab: Bereich = bereich === "essen" ? "kueche" : bereich;
+  const tabs = currentTab === "mehr" ? [...BEREICHE, MEHR_TAB] : BEREICHE;
   const alle = reihen.flatMap((reihe) => reihe.karten);
 
   // Index in der flachen Kartenliste; 0 ist die erste Karte.
@@ -139,10 +136,10 @@ export default function Buehne({ bereich, reihen }: { bereich: Bereich; reihen: 
       </div>
 
       <header className="bp__top">
-        <h1 className="bp__sr">{TITEL[bereich]}</h1>
+        <h1 className="bp__sr">{titelFor(bereich)}</h1>
         <nav className="bp__tabs" aria-label="Bereiche">
           {tabs.map((b) => {
-            const istCurrent = b.key === bereich;
+            const istCurrent = b.key === currentTab;
             return (
               <Link
                 key={b.href}

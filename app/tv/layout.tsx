@@ -1,4 +1,5 @@
 import TvColorKeys from "@/components/tv/TvColorKeys";
+import TvAreaBar from "@/components/tv/TvAreaBar";
 import TvBackMemory from "@/components/tv/TvBackMemory";
 import TvKeys from "@/components/tv/TvKeys";
 import TvPresencePing from "@/components/tv/TvPresencePing";
@@ -28,6 +29,7 @@ export default function TvLayout({ children }: { children: React.ReactNode }) {
         <div className="tv-shell tv-route">
           <TvBackMemory />
           <TvKeys />
+          <TvAreaBar />
           <div className="tv-shell__main">
             {children}
             <TvConnectHost />

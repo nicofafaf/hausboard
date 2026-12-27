@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { AREAS } from "./areas";
 import { EMPTY_FACTS, buildAreaFacts, factFor, wasteWhen, type ShellFacts } from "./facts";
 
 const facts = (overrides: Partial<ShellFacts> = {}): ShellFacts => ({
@@ -42,8 +41,9 @@ describe("Zustandszeile", () => {
   });
 
   it("lässt die Zeile weg, wenn keine Tatsache da ist", () => {
-    for (const area of AREAS) {
-      expect(factFor(area.id, EMPTY_FACTS)).toBeNull();
+    const areas = ["heute", "spiele", "haushalt", "muell", "charaktere", "einstellungen"] as const;
+    for (const area of areas) {
+      expect(factFor(area, EMPTY_FACTS)).toBeNull();
     }
     expect(factFor("einstellungen", facts())).toBeNull();
   });
@@ -59,7 +59,7 @@ describe("Zustandszeile", () => {
   it("deckt alle sechs Bereiche ab", () => {
     const lines = buildAreaFacts(facts());
     expect(Object.keys(lines)).toHaveLength(6);
-    expect(Object.keys(lines)).toEqual(AREAS.map((area) => area.id));
+    expect(Object.keys(lines)).toEqual(["heute", "spiele", "haushalt", "muell", "charaktere", "einstellungen"]);
   });
 
   it("formuliert Tage aus der Zahl", () => {

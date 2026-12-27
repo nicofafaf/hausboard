@@ -1,0 +1,43 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect } from "react";
+import { AREAS, areaForPath } from "@/lib/shell/areas";
+import "./tv-area-bar.css";
+
+/**
+ * Die TV-Leiste oben: dieselben fünf Bereiche in derselben Reihenfolge wie am
+ * Handy unten und am Rechner links. Text ab 28 px, Ziele ab 56 px. Die Aktion
+ * „TV steuern“ gibt es nur am Handy, nicht am Fernseher selbst.
+ */
+export default function TvAreaBar() {
+  const pathname = usePathname() ?? "/";
+  const activeArea = areaForPath(pathname);
+
+  useEffect(() => {
+    document.body.classList.add("has-tvbar");
+    return () => document.body.classList.remove("has-tvbar");
+  }, []);
+
+  return (
+    <nav className="tvbar" aria-label="Bereiche">
+      {[...AREAS]
+        .sort((a, b) => a.order - b.order)
+        .map((area) => {
+          const active = activeArea?.id === area.id;
+          return (
+            <Link
+              key={area.id}
+              href={area.tvHref}
+              data-area={area.id}
+              className={active ? "tvbar__item is-active" : "tvbar__item"}
+              aria-current={active ? "page" : undefined}
+            >
+              <span className="tvbar__label">{area.title}</span>
+            </Link>
+          );
+        })}
+    </nav>
+  );
+}

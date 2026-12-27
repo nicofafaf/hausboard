@@ -1,6 +1,8 @@
 import Link from "next/link";
 import TvClock from "@/components/tv/TvClock";
 import HandyStartNav from "@/components/start/HandyStartNav";
+import { AREAS, TV_ACTION } from "@/lib/shell/areas";
+import { Icon } from "@/components/ui/hb/Icon";
 import "./handy-start.css";
 
 /**
@@ -11,21 +13,16 @@ import "./handy-start.css";
  * mit denselben Keyarts wie am TV; ganz unten Zurück und Start.
  */
 
-interface HandyArea {
-  slug: "heute" | "essen" | "haus" | "tv" | "spiele";
-  titel: string;
-  href: string;
-  art: string;
-  aktiv?: boolean;
-}
-
-const AREAS: HandyArea[] = [
-  { slug: "heute", titel: "Start", href: "/", art: "/art/keyart/start/heute.jpg", aktiv: true },
-  { slug: "essen", titel: "Essen", href: "/essen", art: "/art/keyart/start/essen.jpg" },
-  { slug: "haus", titel: "Haus", href: "/haus", art: "/art/keyart/start/haus.jpg" },
-  { slug: "tv", titel: "TV", href: "/fernbedienung", art: "/art/keyart/start/tv.jpg" },
-  { slug: "spiele", titel: "Spiele", href: "/bereich/spiele", art: "/art/keyart/start/spiele.jpg" },
-];
+/** Die fünf Startkarten kommen aus dem Bereichsmodell in lib/shell/areas.ts. */
+const KARTEN = [...AREAS]
+  .sort((a, b) => a.order - b.order)
+  .map((area, index) => ({
+    slug: area.id,
+    titel: area.title,
+    href: area.href,
+    art: area.art,
+    aktiv: index === 0,
+  }));
 
 const BG = "/art/keyart/start/heute.jpg";
 
@@ -54,6 +51,10 @@ export default function HandyStart({
           <span className="hstart__word">HAUSBOARD</span>
         </p>
         <TvClock className="hstart__clock" />
+        <Link className="hstart__tvbtn" href={TV_ACTION.href} aria-label={TV_ACTION.label}>
+          <Icon name={TV_ACTION.icon} size={20} />
+          <span>{TV_ACTION.label}</span>
+        </Link>
       </header>
 
       <section className="hstart__hero">
@@ -76,7 +77,7 @@ export default function HandyStart({
 
       <nav className="hstart__stage" aria-label="Bereiche">
         <ul className="hstart__row" role="list">
-          {AREAS.map((area) => (
+          {KARTEN.map((area) => (
             <li key={area.slug} className={area.aktiv ? "hstart__item is-active" : "hstart__item"}>
               <Link
                 href={area.href}

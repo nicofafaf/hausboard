@@ -18,7 +18,7 @@ export interface BuehneStartKarte {
   titel: string;
   zustand: string;
   href: string;
-  symbol: "heute" | "essen" | "haus" | "tv" | "spiele" | "uebersicht";
+  symbol: "heute" | "essen" | "haus" | "tv" | "spiele" | "uebersicht" | "alltag" | "kueche";
 }
 
 const BG = "/art/keyart/start/buehne-detail.jpg";
@@ -36,6 +36,18 @@ function Zeichen({ art }: { art: BuehneStartKarte["symbol"] }) {
       strokeLinejoin="round"
       aria-hidden="true"
     >
+      {art === "alltag" ? (
+        <>
+          <rect x="8" y="10" width="32" height="30" rx="4" />
+          <path d="M8 19h32M16 6v8M32 6v8M15 28h6M27 28h6M15 34h6" />
+        </>
+      ) : null}
+      {art === "kueche" ? (
+        <>
+          <path d="M8 24h32a16 16 0 0 1-32 0Z" />
+          <path d="M6 24h36M20 10c0 3-2 3-2 6M28 10c0 3-2 3-2 6" />
+        </>
+      ) : null}
       {art === "heute" ? (
         <>
           <rect x="8" y="10" width="32" height="30" rx="4" />

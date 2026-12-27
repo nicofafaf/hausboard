@@ -87,8 +87,8 @@ describe("Bewegung", () => {
     expect(slideDuration(true)).toBe(0);
   });
 
-  it("kennt alle sechs Bereiche", () => {
-    expect(AREA_COUNT).toBe(6);
+  it("kennt alle fünf Bereiche", () => {
+    expect(AREA_COUNT).toBe(5);
   });
 });
 

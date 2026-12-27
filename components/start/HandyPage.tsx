@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import TvClock from "@/components/tv/TvClock";
-import HandyStartNav from "./HandyStartNav";
+import BottomNav from "@/components/shell/BottomNav";
+import { AREA_NAV } from "@/lib/shell/nav";
 import "./handy-start.css";
 import "./handy-page.css";
 
@@ -68,7 +69,7 @@ export default function HandyPage({
 
       {children}
 
-      <HandyStartNav />
+      <BottomNav items={AREA_NAV} activeHref={seite === "essen" ? "/essen" : seite === "haus" ? "/haus" : "/"} />
     </main>
   );
 }

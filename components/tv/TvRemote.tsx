@@ -60,11 +60,10 @@ interface GestureTrack {
 /** Welche Karte gehört zu einer TV-Seite? Damit bleibt der Spiegel auf der Karte. */
 function cardForStage(stage: string | undefined, focus: StartCardId): StartCardId {
   if (stage === "heute") return "heute";
-  if (stage === "essen") return "essen";
-  if (stage === "haus") return "haus";
-  if (stage === "haushalt" || stage === "haus3d" || stage === "muell" || stage === "tvmuell") return "haus";
+  if (stage === "essen" || stage === "budget" || stage === "kisten") return "kueche";
+  if (stage === "haus" || stage === "haus3d" || stage === "uebersicht" || stage === "chronik") return "haus";
+  if (stage === "haushalt" || stage === "muell" || stage === "tvmuell") return "alltag";
   if (stage === "spiele") return "spiele";
-  if (stage === "uebersicht" || stage === "budget" || stage === "chronik") return "tv";
   return focus;
 }
 

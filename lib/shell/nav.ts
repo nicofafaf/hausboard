@@ -1,6 +1,7 @@
-/** Die Navigation als reine Daten – Server und Bühne nutzen dieselbe Liste. */
+/** Die Navigation als reine Daten – abgeleitet aus dem Bereichsmodell in areas.ts. */
 import type { Role } from "@/lib/access";
 import type { IconName } from "@/components/ui/hb/Icon";
+import { AREAS, TV_ACTION, type AreaId } from "./areas";
 
 export interface NavItem {
   href: string;
@@ -9,19 +10,16 @@ export interface NavItem {
   group?: "more";
   /** Eigenes Symbol aus der HausBoard-Symbolfamilie. */
   icon: IconName;
+  /** Bereich aus areas.ts; nur die fünf Bereiche stehen in der Leiste. */
+  area?: AreaId;
 }
 
-/**
- * Fünf Ziele unten: Heute, Essen, Haus, Spiele, Mehr.
- * Alles Tägliche ist damit in einem Tipp erreichbar; der Rest liegt im Band.
- */
-const HOUSEHOLD_PRIMARY: NavItem[] = [
-  { href: "/", label: "Heute", icon: "sun" },
-  { href: "/essen", label: "Essen", icon: "plate" },
-  { href: "/haus", label: "Haus", icon: "home" },
-  { href: "/fernbedienung", label: "TV", icon: "tv" },
-  { href: "/bereich/spiele", label: "Spiele", icon: "gamepad" },
-];
+export { TV_ACTION };
+
+/** Genau die fünf Bereiche aus areas.ts, in derselben Reihenfolge wie dort. */
+export const AREA_ITEMS: NavItem[] = [...AREAS]
+  .sort((a, b) => a.order - b.order)
+  .map((area) => ({ href: area.href, label: area.title, icon: area.icon, area: area.id }));
 
 const HOUSEHOLD_MORE: NavItem[] = [
   { href: "/verbinden", label: "Verbinden", group: "more", icon: "link" },
@@ -32,28 +30,9 @@ const HOUSEHOLD_MORE: NavItem[] = [
   { href: "/verwalten", label: "Verwalten", group: "more", icon: "settings" },
 ];
 
-// Der Admin richtet alles an einer Stelle ein: Personen, Räume, Aufgaben,
-// Zugang. „Personen“ und „Einrichten“ stehen deshalb nicht mehr daneben.
-const ADMIN_MORE: NavItem[] = [
-  { href: "/verbinden", label: "Verbinden", group: "more", icon: "link" },
-  { href: "/woche", label: "Woche", group: "more", icon: "week" },
-  { href: "/verlauf", label: "Verlauf", group: "more", icon: "book" },
-  { href: "/einkauf", label: "Einkauf", group: "more", icon: "list" },
-  { href: "/muell", label: "Müll", group: "more", icon: "trash" },
-  { href: "/verwalten", label: "Verwalten", group: "more", icon: "settings" },
-];
+const ADMIN_MORE: NavItem[] = [...HOUSEHOLD_MORE];
 
-/** Familie: dieselben fünf Ziele, ohne Personen (nur Admin). */
-export const AREA_NAV: NavItem[] = [...HOUSEHOLD_PRIMARY, ...HOUSEHOLD_MORE];
-
-export const ADMIN_NAV: NavItem[] = [...HOUSEHOLD_PRIMARY, ...ADMIN_MORE];
-
-/** Freunde und Gäste: gemeinsame Bereiche, Termine, Einkauf lesen, Spiele. */
-export const FRIEND_NAV: NavItem[] = [
-  { href: "/", label: "Heute", icon: "sun" },
-  { href: "/haus", label: "Haus", icon: "home" },
-  { href: "/fernbedienung", label: "TV", icon: "tv" },
-  { href: "/bereich/spiele", label: "Spiele", icon: "gamepad" },
+const FRIEND_MORE: NavItem[] = [
   { href: "/verbinden", label: "Verbinden", group: "more", icon: "link" },
   { href: "/einkauf", label: "Einkauf", group: "more", icon: "list" },
   { href: "/muell", label: "Müll", group: "more", icon: "trash" },
@@ -62,17 +41,17 @@ export const FRIEND_NAV: NavItem[] = [
   { href: "/gast-info", label: "Haus-Info", group: "more", icon: "info" },
 ];
 
-export const GUEST_NAV: NavItem[] = [
-  { href: "/", label: "Start", icon: "sun" },
-  { href: "/haus", label: "Haus", icon: "home" },
-  { href: "/fernbedienung", label: "TV", icon: "tv" },
-  { href: "/bereich/spiele", label: "Spiele", icon: "gamepad" },
-  { href: "/verbinden", label: "Verbinden", group: "more", icon: "link" },
-  { href: "/einkauf", label: "Einkauf", group: "more", icon: "list" },
-  { href: "/muell", label: "Müll", group: "more", icon: "trash" },
-  { href: "/kalender", label: "Tage", group: "more", icon: "calendar" },
-  { href: "/gast-info", label: "Haus-Info", group: "more", icon: "info" },
-];
+const GUEST_MORE: NavItem[] = FRIEND_MORE.filter((item) => item.href !== "/essen/kisten");
+
+/** Familie: die fünf Bereiche plus „Mehr“. */
+export const AREA_NAV: NavItem[] = [...AREA_ITEMS, ...HOUSEHOLD_MORE];
+
+export const ADMIN_NAV: NavItem[] = [...AREA_ITEMS, ...ADMIN_MORE];
+
+/** Freunde und Gäste sehen dieselben fünf Bereiche; „Mehr“ ist kleiner. */
+export const FRIEND_NAV: NavItem[] = [...AREA_ITEMS, ...FRIEND_MORE];
+
+export const GUEST_NAV: NavItem[] = [...AREA_ITEMS, ...GUEST_MORE];
 
 export function navFor(role: Role | string | null): NavItem[] {
   if (role === null) return [];
@@ -83,12 +62,12 @@ export function navFor(role: Role | string | null): NavItem[] {
   return FRIEND_NAV;
 }
 
-/** Nur die vier festen Ziele unten; „Mehr" zeichnet die Leiste selbst. */
-export function primaryNav(items: NavItem[]): NavItem[] {
-  return items.filter((item) => item.group !== "more");
+/** Die fünf Bereiche in Leistenreihenfolge; jeder genau einmal. */
+export function primaryNav(_items?: NavItem[]): NavItem[] {
+  return AREA_ITEMS;
 }
 
-/** Die Einträge im Band hinter „Mehr". */
+/** Die Einträge im Band hinter „Mehr“. */
 export function moreNav(items: NavItem[]): NavItem[] {
   return items.filter((item) => item.group === "more");
 }

@@ -6,25 +6,29 @@ import { canSeeTv } from "@/lib/access";
 import { getTvPageViewer } from "@/lib/auth";
 import { runningRooms } from "@/lib/games/runtime";
 import { TV_STAGE_LABEL, readTvStage } from "@/lib/tv/buehne";
+import { AREAS } from "@/lib/shell/areas";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Bühne · TV · HausBoard" };
 
-/** Die vorhandenen Einträge der Seite: dieselben sechs Bereiche wie bisher. */
-const EINTRAEGE: BuehneStartKarte[] = [
-  { slug: "heute", titel: "Heute", zustand: "Start am TV", href: "/tv", symbol: "heute" },
-  { slug: "essen", titel: "Essen", zustand: "Was es gibt", href: "/tv/essen", symbol: "essen" },
-  { slug: "haus", titel: "Haus", zustand: "Was ansteht", href: "/tv/haus", symbol: "haus" },
-  { slug: "tv", titel: "TV", zustand: "Steuern", href: "/tv/uebersicht", symbol: "tv" },
-  { slug: "spiele", titel: "Spiele", zustand: "Runde läuft", href: "/tv/spiele", symbol: "spiele" },
-  {
-    slug: "uebersicht",
-    titel: "Übersicht",
-    zustand: "Alle Flächen",
-    href: "/tv/uebersicht",
-    symbol: "uebersicht",
-  },
-];
+/** Die fünf Bereiche aus lib/shell/areas.ts, für den TV mit eigenem Ziel. */
+const SYMBOL: Record<string, BuehneStartKarte["symbol"]> = {
+  heute: "heute",
+  alltag: "alltag",
+  kueche: "kueche",
+  spiele: "spiele",
+  haus: "haus",
+};
+
+const EINTRAEGE: BuehneStartKarte[] = [...AREAS]
+  .sort((a, b) => a.order - b.order)
+  .map((area) => ({
+    slug: area.id,
+    titel: area.title,
+    zustand: area.hint,
+    href: area.tvHref,
+    symbol: SYMBOL[area.id] ?? "haus",
+  }));
 
 /** Bühne am TV: Keyart, Kopf, Status und die sechs vorhandenen Einträge als Karten. */
 export default async function TvBuehnePage() {
