@@ -125,6 +125,7 @@ const MEASURE = () => {
   }
   const seiten = document.querySelector(".act-brett") ? document.querySelector(".act-brett") : document.scrollingElement;
   const card = document.querySelector("[data-act-tv-kartenruecken]");
+  const cardSvg = card?.querySelector("svg[data-kartenruecken-thema]");
   const textBox = document.querySelector(".act-brett__wurftext");
   const cr = card?.getBoundingClientRect();
   const tr = textBox?.getBoundingClientRect();
@@ -142,13 +143,12 @@ const MEASURE = () => {
     innerW: window.innerWidth,
     cardBack: card
       ? {
-          src: card.getAttribute("src"),
-          complete: card.complete,
-          naturalW: card.naturalWidth,
-          naturalH: card.naturalHeight,
+          thema: card.getAttribute("data-kartenruecken-thema"),
+          svgThema: cardSvg?.getAttribute("data-kartenruecken-thema") ?? null,
+          viewBox: cardSvg?.getAttribute("viewBox") ?? null,
           w: Math.round(cr.width),
           h: Math.round(cr.height),
-          visible: visible(card),
+          visible: visible(card) && Boolean(cardSvg),
         }
       : null,
     cardTextOverlap: overlap,
@@ -215,14 +215,16 @@ try {
   await a.locator("[data-act-risiko='3']").waitFor({ state: "visible", timeout: 10000 });
   await a.locator("[data-act-risiko='3']").click();
   await tv.waitForSelector("[data-act-tv-step='karte']", { timeout: 10000 });
-  await a.locator("[data-act-kartenruecken] img").waitFor({ state: "visible", timeout: 10000 });
+  await a.locator("[data-act-kartenruecken] svg[data-kartenruecken-thema]").waitFor({ state: "visible", timeout: 10000 });
 
   const tv1920 = await tv.evaluate(MEASURE);
   check(
-    "TV 1920: Kartenrücken geladen, Brett-Hintergrund gesetzt, Schrift >= 28 px, kein Scrollen/Überlappen",
-    tv1920.cardBack?.complete &&
-      tv1920.cardBack.naturalW === 880 &&
-      tv1920.cardBack.visible &&
+    "TV 1920: Themen-Kartenrücken sichtbar, Brett-Hintergrund gesetzt, Schrift >= 28 px, kein Scrollen/Überlappen",
+    tv1920.cardBack?.visible &&
+      tv1920.cardBack.thema &&
+      tv1920.cardBack.thema === tv1920.cardBack.svgThema &&
+      tv1920.cardBack.viewBox === "0 0 660 880" &&
+      tv1920.cardBack.w >= 60 &&
       tv1920.cardTextOverlap === false &&
       /board-topdown\.jpg/.test(tv1920.buehneBg) &&
       tv1920.minFont >= 28 &&
@@ -233,7 +235,8 @@ try {
   await tv.screenshot({ path: path.join(OUT, "01-karte-1920x1080.png") });
 
   const hand = await a.evaluate(() => {
-    const img = document.querySelector("[data-act-kartenruecken] img");
+    const wrap = document.querySelector("[data-act-kartenruecken]");
+    const img = wrap?.querySelector("svg[data-kartenruecken-thema]");
     const r = img?.getBoundingClientRect();
     const visible = (el) => {
       const b = el.getBoundingClientRect();
@@ -256,10 +259,9 @@ try {
       }
     }
     return {
-      src: img?.getAttribute("src") ?? "",
-      complete: img?.complete ?? false,
-      naturalW: img?.naturalWidth ?? 0,
-      naturalH: img?.naturalHeight ?? 0,
+      theme: img?.getAttribute("data-kartenruecken-thema") ?? "",
+      viewBox: img?.getAttribute("viewBox") ?? "",
+      wrapTheme: wrap?.getAttribute("data-kartenruecken-thema") ?? "",
       rect: r ? { w: Math.round(r.width), h: Math.round(r.height) } : null,
       minFont,
       minText,
@@ -270,10 +272,10 @@ try {
     };
   });
   check(
-    "Handy 390: card-back.jpg sichtbar, Schrift >= 16 px, kein Scrollen",
-    hand.src === "/assets/activity/card-back.jpg" &&
-      hand.complete &&
-      hand.naturalW === 880 &&
+    "Handy 390: Themen-Kartenrücken sichtbar, Schrift >= 16 px, kein Scrollen",
+    hand.theme === hand.wrapTheme &&
+      hand.theme.length > 0 &&
+      hand.viewBox === "0 0 660 880" &&
       (hand.rect?.w ?? 0) >= 48 &&
       hand.minFont >= 16 &&
       hand.scrollW <= hand.innerW &&
@@ -310,7 +312,11 @@ try {
     return {
       ansicht: buehne?.getAttribute("data-act-brett-ansicht") ?? "",
       holzBg: holz ? getComputedStyle(holz).backgroundImage : "",
-      cardBack: Boolean(card && card.complete && card.naturalWidth === 880),
+      cardBack: Boolean(
+        card?.querySelector("svg[data-kartenruecken-thema]") &&
+          card.getAttribute("data-kartenruecken-thema") ===
+            card.querySelector("svg[data-kartenruecken-thema]").getAttribute("data-kartenruecken-thema"),
+      ),
     };
   });
   check(

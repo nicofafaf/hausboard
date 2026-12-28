@@ -66,10 +66,38 @@ mitgeschickte Spieler-ID.
 4. Im Zug zeigt das Handy der darstellenden Person den Begriff. Alle anderen
    sehen nur, wer dran ist.
 
+## AAA-Feinschliff (Dezember 2026)
+
+- **Klassik-Vorauswahl:** Ab vier Personen in der Lobby wählt der Server
+  automatisch Klassik vor; bei zwei bis drei bleibt Würfel-Solo. Eine
+  ausdrückliche Wahl am TV (`modusGewaehlt`) überschreibt die Vorauswahl und
+  bleibt auch bei weiteren Beitritten gültig. Der Modus-Schalter bleibt sichtbar.
+- **Kamera:** In der 3D-Ebene zoomt die Szene beim Zug sanft auf das aktuelle
+  Feld (560 ms, nur `transform`, Ursprung auf dem Feld). Bei
+  `prefers-reduced-motion` gibt es keinen Zoom. Im 2D-Rückfall hebt stattdessen
+  eine kurze Opacity-/Scale-Animation das Feld hervor; reduziert bleibt es ruhig
+  markiert.
+- **Kontrollansicht Solo:** In Würfel-Solo blendet „Kontrollansicht“ am TV eine
+  ruhige Tafel ein: Stand jeder Figur (Feld, Punkte) und der nächste Schritt,
+  ohne Canvas, ohne Animation und ohne Ton (auch Timer-Ticks und Würfelsignal
+  schweigen). „Zurück“ führt zum Brett.
+- **Kategorie-Kartenrücken:** Sechs eigene SVG-Rücken (3:4, `viewBox 0 0 660 880`)
+  für Alltag, Wortspiel, Sport & Körper, Technik & IT, Filme & Serien, Reise &
+  Essen in `components/activity/ActivityKartenruecken.tsx`. TV und Handy zeigen
+  dasselbe Thema (`publicActivity.thema`), nie den Begriff. Begriffe aus dem
+  alten Pool bekommen deterministisch eines der sechs Themen.
+- **Messung:** `scripts/activity-fps-check.mjs` misst die Bildrate mit einem
+  `requestAnimationFrame`-Sampler (Median der Frame-Abstände) in 3D und 2D bei
+  1920×1080 und 1280×720 auf dem Brett und während des Zooms.
+
 ## Prüfen
 
 - `npx vitest run lib/activity` (Pool und Regeln)
 - `npx tsc --noEmit`
+- `scripts/activity-keyarts-check.mjs`, `scripts/activity-aaa-rest-check.mjs`
+  und `scripts/activity-fps-check.mjs` (Playwright, Server auf Port 3027 mit
+  `HAUSBOARD_TEST_WURF=6` für die fps-Messung; AAA zusätzlich mit
+  `HAUSBOARD_TEST_START_FELD="Nico=4,Selina=29,Lukas=29"`).
 - Gegen einen laufenden Dev-Server mit Datenbank:
   `BASE=http://127.0.0.1:3017 TV_STATE=/tmp/activity-tv-state.json ACTIVITY_PINS='{"nico":"22012","selina":"22811"}' node scripts/activity-check.mjs`
   (ca. 4–5 Minuten, schreibt `screenshots/activity/` und `messung.json`).
