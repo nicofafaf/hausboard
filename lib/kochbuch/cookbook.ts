@@ -126,7 +126,17 @@ export async function loadCookbook(input: {
 
   const [recipes, stock] = await Promise.all([
     prisma.recipe.findMany({
-      include: { ingredients: { orderBy: { sortOrder: "asc" } } },
+      select: {
+        id: true,
+        name: true,
+        group: true,
+        tags: true,
+        timeMinutes: true,
+        ingredients: {
+          orderBy: { sortOrder: "asc" },
+          select: { name: true, quantityText: true, amount: true, unit: true },
+        },
+      },
     }),
     loadStock(),
   ]);
