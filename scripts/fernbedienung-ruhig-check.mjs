@@ -107,6 +107,10 @@ try {
     phone.evaluate(() => document.querySelector("[data-tvrc]")?.getAttribute("data-tvrc-connection") ?? null);
 
   // ------------------------------------------------------------ sichtbar -----
+  // Kurz aufwärmen: die erste Abfrage nach dem Koppeln kann durch Seitenaufbau
+  // und erste Hydrierung später kommen. Sie wird nicht bewertet; gemessen wird
+  // erst der eingeschwungene 400-ms-Takt.
+  await waitFor(() => polls.length > 0, 3000, 50);
   await sleep(500);
   polls.length = 0;
   await sleep(2200);
