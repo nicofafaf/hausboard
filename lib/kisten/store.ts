@@ -412,22 +412,27 @@ export async function addMissingIngredients(input: {
     select: { name: true },
   });
   const known = new Set(existing.map((item) => normalizeIngredientKey(item.name)));
-  let added = 0;
+  const toCreate: {
+    name: string;
+    quantity: string | null;
+    category: string;
+    createdByPersonId: string | null;
+  }[] = [];
   for (const ingredient of missing) {
     const key = normalizeIngredientKey(ingredient.name);
     if (!key || known.has(key)) continue;
     known.add(key);
-    await prisma.shoppingItem.create({
-      data: {
-        name: ingredient.name.slice(0, 80),
-        quantity: ingredient.quantityText?.slice(0, 40) ?? null,
-        category: categoryForIngredient(ingredient.name),
-        createdByPersonId: input.personId,
-      },
+    toCreate.push({
+      name: ingredient.name.slice(0, 80),
+      quantity: ingredient.quantityText?.slice(0, 40) ?? null,
+      category: categoryForIngredient(ingredient.name),
+      createdByPersonId: input.personId,
     });
-    added += 1;
   }
-  return { added, total: missing.length };
+  if (toCreate.length > 0) {
+    await prisma.shoppingItem.createMany({ data: toCreate });
+  }
+  return { added: toCreate.length, total: missing.length };
 }
 
 export { classifyStage };

@@ -71,22 +71,27 @@ export async function addPackCardIngredientsAction(
     select: { name: true },
   });
   const known = new Set(existing.map((item) => normalizeIngredientKey(item.name)));
-  let added = 0;
-
+  const toCreate: {
+    name: string;
+    quantity: string | null;
+    category: string;
+    createdByPersonId: string;
+  }[] = [];
   for (const ingredient of recipe.ingredients) {
     const key = normalizeIngredientKey(ingredient.name);
     if (!key || known.has(key)) continue;
     known.add(key);
-    await prisma.shoppingItem.create({
-      data: {
-        name: ingredient.name.slice(0, 80),
-        quantity: ingredientQuantity(ingredient)?.slice(0, 40) ?? null,
-        category: categoryForIngredient(ingredient.name),
-        createdByPersonId: viewer.personId,
-      },
+    toCreate.push({
+      name: ingredient.name.slice(0, 80),
+      quantity: ingredientQuantity(ingredient)?.slice(0, 40) ?? null,
+      category: categoryForIngredient(ingredient.name),
+      createdByPersonId: viewer.personId,
     });
-    added += 1;
   }
+  if (toCreate.length > 0) {
+    await prisma.shoppingItem.createMany({ data: toCreate });
+  }
+  const added = toCreate.length;
 
   revalidatePath("/einkauf");
   revalidatePath("/essen");

@@ -94,6 +94,10 @@ vi.mock("../db", () => {
         state.shopping.push(data);
         return data;
       },
+      createMany: async ({ data }: any) => {
+        state.shopping.push(...data);
+        return { count: data.length };
+      },
     },
     $transaction: async (input: ((tx: any) => Promise<any>) | Promise<any>[]) =>
       typeof input === "function" ? input(fake) : Promise.all(input),
