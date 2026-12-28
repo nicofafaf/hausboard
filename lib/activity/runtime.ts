@@ -20,11 +20,12 @@ import {
   renameActivityPlayer,
   renameActivityTeam,
   resetActivity,
+  rollBoardActivity,
   setActivityFigur,
   setActivityRounds,
   setActivityTeam,
   setActivityTurnMs,
-  startActivity,
+  startBoardActivity,
   touchActivity,
 } from "./engine";
 import {
@@ -86,6 +87,10 @@ function ensureHydrated(): void {
       figur: isActivityFigur(player.figur) ? player.figur : activityFigurForIndex(index),
       farbe: isActivityFarbe(player.farbe) ? player.farbe : activityFarbeForIndex(index),
       bereit: player.bereit === true,
+      feld:
+        typeof player.feld === "number" && Number.isInteger(player.feld)
+          ? ((player.feld % 32) + 32) % 32
+          : 0,
     }));
     const restored: ActivityRoom = {
       ...room,
@@ -94,6 +99,10 @@ function ensureHydrated(): void {
       closed: room.closed === true,
       hold: room.hold === true,
       turnMs: typeof room.turnMs === "number" && room.turnMs > 0 ? room.turnMs : 60_000,
+      step: room.step ?? null,
+      die: typeof room.die === "number" ? room.die : null,
+      move: room.move ?? null,
+      turnPlayerId: typeof room.turnPlayerId === "string" ? room.turnPlayerId : null,
     };
     rooms.set(restored.code, restored);
     if (!restored.closed) schedule(restored);
@@ -423,7 +432,30 @@ export function startActivityRoom(
   code: string,
   actorId: string,
 ): { room: ActivityRoom | null; error: string | null } {
-  return apply(code, (room, now) => startActivity(room, actorId, now));
+  return apply(code, (room, now) => startBoardActivity(room, actorId, now));
+}
+
+/**
+ * Serverwurf für die Person, die dran ist. Der Testwert
+ * HAUSBOARD_TEST_WURF (1–6) ist nur für die automatisierte Prüfung da und im
+ * Betrieb leer; der Browser kann ihn nicht setzen.
+ */
+function wurfZufall(): () => number {
+  const raw = process.env.HAUSBOARD_TEST_WURF;
+  if (raw) {
+    const wert = Number(raw);
+    if (Number.isInteger(wert) && wert >= 1 && wert <= 6) {
+      return () => (wert - 0.5) / 6;
+    }
+  }
+  return Math.random;
+}
+
+export function rollBoardActivityRoom(
+  code: string,
+  playerId: string,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => rollBoardActivity(room, playerId, now, wurfZufall()));
 }
 
 export function claimActivityPresenterInRoom(

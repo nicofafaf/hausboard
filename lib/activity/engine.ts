@@ -28,8 +28,17 @@ import {
   type ActivityFarbe,
   type ActivityFigurKey,
 } from "./figuren";
+import {
+  ACTIVITY_FIELD_HOLD_MS,
+  ACTIVITY_MOVE_STEP_MS,
+  type ActivityMove,
+} from "./brett-bewegung";
+
+export type { ActivityMove } from "./brett-bewegung";
 
 export type ActivityPhase = "lobby" | "spiel" | "zug_ende" | "ergebnis";
+/** Schritt im Brettspiel (Baustein 4): würfeln, laufen, Feld zeigen. */
+export type ActivityStep = "wurf" | "laufen" | "feld";
 
 export const ACTIVITY_TURN_MS = 60_000;
 export const ACTIVITY_BREAK_MS = 12_000;
@@ -70,6 +79,8 @@ export interface ActivityPlayer {
   /** Gewählte Spielfigur (fester Avatar-Seed) und Farbe auf dem Brett. */
   figur: ActivityFigurKey;
   farbe: ActivityFarbe;
+  /** 0-basierter Stand auf dem Rundweg (0 = Start, 31 = Ziel). */
+  feld: number;
   /** Fertig gewählt: Figur und Farbe stehen, der Start darf kommen. */
   bereit: boolean;
   joinedAt: number;
@@ -125,6 +136,11 @@ export interface ActivityRoom {
   turnMs: number;
   /** Der TV verwaltet gerade die Teams: kein selbsttätiger Start, der TV drückt Start. */
   hold: boolean;
+  /** Brettrunde: Schritt, letzter Wurf, laufende Bewegung, wer dran ist. */
+  step: ActivityStep | null;
+  die: number | null;
+  move: ActivityMove | null;
+  turnPlayerId: string | null;
   createdAt: number;
   updatedAt: number;
 }
@@ -238,6 +254,7 @@ export function createActivityRoom(
         teamId: teams[0]!.id,
         figur: activityFigurForIndex(0),
         farbe: activityFarbeForIndex(0),
+        feld: 0,
         bereit: false,
         joinedAt: now,
         lastSeenAt: now,
@@ -266,6 +283,10 @@ export function createActivityRoom(
     closed: false,
     turnMs: ACTIVITY_TURN_MS,
     hold: false,
+    step: null,
+    die: null,
+    move: null,
+    turnPlayerId: null,
     createdAt: now,
     updatedAt: now,
   };
@@ -304,6 +325,7 @@ export function joinActivity(
         teamId: smallestTeamId(room),
         figur: activityFigurForIndex(room.players.length),
         farbe: activityFarbeForIndex(room.players.length),
+        feld: 0,
         // Wer während der Partie dazukommt, spielt sofort mit seiner Figur mit;
         // in der Lobby wählt die Person Figur und Farbe noch selbst.
         bereit: room.phase !== "lobby",
@@ -623,6 +645,10 @@ function beginActivity(
     closed: false,
     hold: false,
     nextAt: null,
+    step: null,
+    die: null,
+    move: null,
+    turnPlayerId: null,
   };
   return startTurn(prepared, now);
 }
@@ -719,8 +745,182 @@ function beginNextTurn(room: ActivityRoom, now: number): ActivityRoom {
   );
 }
 
-/** Zeitgesteuerte Übergänge: Countdown in der Lobby, Zuguhr, Zwischenstand. */
+/**
+ * Startet die Brettrunde (Baustein 4): Figuren stehen auf Start, die erste
+ * Person in Lobby-Reihenfolge ist dran und würfelt am Handy. Es gibt noch
+ * keine Begriffskarte; die Feldart wird nach dem Lauf gezeigt.
+ */
+export function startBoardActivity(
+  room: ActivityRoom,
+  actorId: string,
+  now: number = Date.now(),
+): ActivityRoom {
+  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person startet die Partie.");
+  if (room.phase !== "lobby") throw new Error("Die Partie läuft schon.");
+  if (!activityCanStart(room)) throw new Error("Beide Teams brauchen mindestens eine Person.");
+  const order = room.players;
+  const first = order[0];
+  if (!first) throw new Error("Es ist niemand in der Runde.");
+  const occupied = room.teams.filter((team) =>
+    room.players.some((player) => player.teamId === team.id),
+  );
+  const activeTeams = occupied.length >= 2 ? occupied : room.teams.slice(0, 2);
+  return {
+    ...room,
+    teams: activeTeams.map((team) => ({ ...team, score: 0 })),
+    players: order.map((player) => ({ ...player, feld: 0 })),
+    phase: "spiel",
+    step: "wurf",
+    die: null,
+    move: null,
+    turnPlayerId: first.id,
+    teamId: first.teamId,
+    deck: [],
+    deckIndex: 0,
+    term: null,
+    presenterId: null,
+    round: 1,
+    turnIndex: 0,
+    totalTurns: order.length * room.totalRounds,
+    turnStartedAt: null,
+    turnEndsAt: null,
+    termShownAt: null,
+    currentTurn: null,
+    lastTurn: null,
+    results: [],
+    winnerIds: [],
+    finished: false,
+    closed: false,
+    hold: false,
+    nextAt: null,
+    phaseAt: now,
+    updatedAt: now,
+  };
+}
+
+/**
+ * Der Server würfelt für die Person, die dran ist. Nur ihr Handy darf das;
+ * die Augenzahl kommt nie aus dem Browser. `random` ist nur für Tests da.
+ */
+export function rollBoardActivity(
+  room: ActivityRoom,
+  playerId: string,
+  now: number = Date.now(),
+  random: () => number = Math.random,
+): ActivityRoom {
+  if (room.phase !== "spiel" || room.step === null) {
+    throw new Error("Gerade läuft kein Brettzug.");
+  }
+  if (room.step !== "wurf") throw new Error("Es wird schon gewürfelt oder gelaufen.");
+  if (!room.turnPlayerId || room.turnPlayerId !== playerId) {
+    throw new Error("Du bist nicht dran.");
+  }
+  const player = activityPlayer(room, playerId);
+  if (!player) throw new Error("Du bist nicht in dieser Runde.");
+  const roh = Math.floor(random() * 6) + 1;
+  const die = Math.min(6, Math.max(1, Number.isFinite(roh) ? roh : 1));
+  const from = ((player.feld ?? 0) % 32 + 32) % 32;
+  const schritte = die;
+  const wrapped = ((from + schritte) % 32 + 32) % 32;
+  const move: ActivityMove = {
+    playerId,
+    from,
+    to: wrapped,
+    die,
+    startedAt: now,
+    endsAt: now + die * ACTIVITY_MOVE_STEP_MS,
+  };
+  return {
+    ...room,
+    step: "laufen",
+    die,
+    move,
+    nextAt: null,
+    turnStartedAt: now,
+    phaseAt: now,
+    updatedAt: now,
+  };
+}
+
+/** Nach der Ruhe auf dem Zielfeld: nächste Person in Lobby-Reihenfolge oder Ende. */
+function finishBoardTurn(room: ActivityRoom, now: number): ActivityRoom {
+  const order = room.players;
+  const currentIdx = order.findIndex((player) => player.id === room.turnPlayerId);
+  const nextIndex = room.turnIndex + 1;
+  if (order.length === 0 || currentIdx < 0 || nextIndex >= room.totalTurns) {
+    const top = Math.max(0, ...room.teams.map((team) => team.score));
+    const winnerIds =
+      top > 0 ? room.teams.filter((team) => team.score === top).map((team) => team.id) : [];
+    return {
+      ...room,
+      phase: "ergebnis",
+      finished: true,
+      step: null,
+      die: null,
+      move: null,
+      turnPlayerId: null,
+      teamId: null,
+      term: null,
+      presenterId: null,
+      currentTurn: null,
+      turnStartedAt: null,
+      turnEndsAt: null,
+      termShownAt: null,
+      nextAt: null,
+      winnerIds,
+      phaseAt: now,
+      updatedAt: now,
+    };
+  }
+  const nextPlayer = order[(currentIdx + 1) % order.length]!;
+  const round = Math.min(
+    room.totalRounds,
+    Math.floor(nextIndex / Math.max(1, order.length)) + 1,
+  );
+  return {
+    ...room,
+    phase: "spiel",
+    step: "wurf",
+    die: null,
+    move: null,
+    turnIndex: nextIndex,
+    round,
+    turnPlayerId: nextPlayer.id,
+    teamId: nextPlayer.teamId,
+    term: null,
+    presenterId: null,
+    currentTurn: null,
+    turnStartedAt: null,
+    turnEndsAt: null,
+    termShownAt: null,
+    nextAt: null,
+    phaseAt: now,
+    updatedAt: now,
+  };
+}
+
+/** Zeitgesteuerte Übergänge: Countdown in der Lobby, Brettlauf, Zuguhr, Zwischenstand. */
 export function advanceActivity(room: ActivityRoom, now: number = Date.now()): ActivityRoom {
+  if (room.phase === "spiel" && room.step !== null) {
+    if (room.step === "laufen" && room.move && now >= room.move.endsAt) {
+      const move = room.move;
+      const players = room.players.map((player) =>
+        player.id === move.playerId ? { ...player, feld: move.to } : player,
+      );
+      return {
+        ...room,
+        players,
+        step: "feld",
+        nextAt: move.endsAt + ACTIVITY_FIELD_HOLD_MS,
+        phaseAt: move.endsAt,
+        updatedAt: now,
+      };
+    }
+    if (room.step === "feld" && room.nextAt !== null && now >= room.nextAt) {
+      return finishBoardTurn(room, now);
+    }
+    return room;
+  }
   if (room.phase === "lobby") {
     if (!activityCanStart(room) || room.hold) {
       return room.nextAt === null ? room : { ...room, nextAt: null, updatedAt: now };
@@ -862,6 +1062,11 @@ export function isActivityExpired(room: ActivityRoom, now: number = Date.now()):
 /** Nächster Zeitpunkt, zu dem der Server von selbst weiterschalten muss. */
 export function activityDueAt(room: ActivityRoom): number | null {
   if (room.closed || room.finished) return null;
+  if (room.phase === "spiel" && room.step !== null) {
+    if (room.step === "laufen") return room.move?.endsAt ?? null;
+    if (room.step === "feld") return room.nextAt;
+    return null;
+  }
   if (room.phase === "lobby") return activityCanStart(room) ? room.nextAt : null;
   if (room.phase === "spiel") return room.turnEndsAt;
   if (room.phase === "zug_ende") return room.nextAt;
@@ -883,6 +1088,8 @@ export interface PublicActivityPlayer {
   figur: ActivityFigurKey;
   farbe: ActivityFarbe;
   bereit: boolean;
+  /** 0-basierter Stand auf dem Rundweg (0 = Start). */
+  feld: number;
 }
 
 export interface PublicActivityState {
@@ -920,6 +1127,12 @@ export interface PublicActivityState {
   closed: boolean;
   /** TV verwaltet die Teams: Start nur von Hand. */
   hold: boolean;
+  /** Brettrunde: Schritt, Wurf, laufende Bewegung und wer dran ist. */
+  step: ActivityStep | null;
+  die: number | null;
+  move: ActivityMove | null;
+  turnPlayerId: string | null;
+  nextPlayerId: string | null;
   me: {
     id: string;
     name: string;
@@ -927,8 +1140,11 @@ export interface PublicActivityState {
     figur: ActivityFigurKey;
     farbe: ActivityFarbe;
     bereit: boolean;
+    feld: number;
     isPresenter: boolean;
     inCurrentTeam: boolean;
+    /** In der Brettrunde: diese Person ist gerade am Zug. */
+    isTurn: boolean;
   } | null;
 }
 
@@ -946,6 +1162,15 @@ export function publicActivity(
     room.phase === "zug_ende" && room.results.length < room.totalTurns
       ? (room.teams[(room.turnIndex + 1) % room.teams.length]?.id ?? null)
       : null;
+  const istBrett = room.phase === "spiel" && room.step !== null;
+  let nextPlayerId: string | null = null;
+  if (istBrett && room.turnPlayerId) {
+    const order = room.players;
+    const idx = order.findIndex((player) => player.id === room.turnPlayerId);
+    if (idx >= 0 && room.turnIndex + 1 < room.totalTurns && order.length > 0) {
+      nextPlayerId = order[(idx + 1) % order.length]?.id ?? null;
+    }
+  }
   const category: ActivityCategory | null =
     room.phase === "spiel" ? (room.term?.category ?? null) : (room.lastTurn?.category ?? null);
   const topScore = Math.max(0, ...room.teams.map((team) => team.score));
@@ -978,6 +1203,7 @@ export function publicActivity(
       figur: player.figur,
       farbe: player.farbe,
       bereit: player.bereit === true,
+      feld: ((player.feld ?? 0) % 32 + 32) % 32,
     })),
     category,
     presenter: presenterPlayer ? { id: presenterPlayer.id, name: presenterPlayer.name } : null,
@@ -996,6 +1222,11 @@ export function publicActivity(
     turnMs: room.turnMs,
     closed: room.closed,
     hold: room.hold === true,
+    step: room.step ?? null,
+    die: room.die ?? null,
+    move: room.move ? { ...room.move } : null,
+    turnPlayerId: room.turnPlayerId ?? null,
+    nextPlayerId,
     me: me
       ? {
           id: me.id,
@@ -1004,8 +1235,10 @@ export function publicActivity(
           figur: me.figur,
           farbe: me.farbe,
           bereit: me.bereit === true,
+          feld: ((me.feld ?? 0) % 32 + 32) % 32,
           isPresenter: room.presenterId === me.id && room.phase === "spiel",
           inCurrentTeam: room.phase === "spiel" && me.teamId === room.teamId,
+          isTurn: istBrett && room.turnPlayerId === me.id,
         }
       : null,
   };
