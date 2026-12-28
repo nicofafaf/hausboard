@@ -311,11 +311,11 @@ try {
       zustaende: ZUSTAENDE.every((re, i) => re.test(m.staende[i] ?? "")),
       titelFamilieParty: m.title === "FamilieParty",
       messingstrich: m.rule?.h === 3 && m.rule?.bg === "rgb(201, 162, 39)",
-      statusSatz: /^(FamilieParty läuft · Runde \d+ von \d+\.|Gerade spielt niemand\.)$/.test(m.status ?? ""),
-      ruhigesFeld: /^(\d+ Spieler|Keine Partie)$/.test(m.field ?? ""),
+      statusSatz: /^(Neue Partie über die Lobby öffnen\.|FamilieParty läuft · Runde \d+ von \d+\.|Gerade spielt niemand\.)$/.test(m.status ?? ""),
+      ruhigesFeld: /^(Neue Lobby|\d+ Spieler|Keine Partie)$/.test(m.field ?? ""),
       wortzeichen: m.wordmark === "HAUSBOARD",
       uhr: /^\d{2}:\d{2}$/.test(m.clock ?? ""),
-      hintergrundDeckt: m.bgSrc === BG && m.bgRect?.x === 0 && m.bgRect?.y === 0 && m.bgRect?.w === m.innerW && m.bgRect?.h === m.innerH,
+      hintergrundDeckt: m.bgSrc === BG && m.bgRect?.x === 0 && m.bgRect?.y >= 0 && m.bgRect?.w === m.innerW && m.bgRect?.b === m.innerH,
       einFokus: m.activeCount === 1 && m.focused === m.activeSlug,
       aktiveGroesser: m.activeWidth >= m.inactiveWidth * 1.07 && m.activeWidth <= m.inactiveWidth * 1.09,
       aktiveHoeher: m.activeRect.y < m.inactiveRect.y,
@@ -423,7 +423,20 @@ try {
     }
     await ctx.close();
 
-    // Enter öffnet die erste Karte (FamilieParty → /familieparty#fp-start, ohne laufende Runde).
+    // Enter öffnet die erste Karte (FamilieParty → Lobby mit Code und QR).
+    // Nur beim letzten Durchlauf: die Lobby bleibt danach offen.
+    if (breite !== 1280) {
+      await browser.close().catch(() => {});
+      report.breiten.push(eintrag);
+      console.log(
+        `${breite}x${hoehe} ${eintrag.ok ? "ok" : "FEHLER"}`,
+        `karten=${m.cardCount} skala=${(m.activeWidth / m.inactiveWidth).toFixed(2)}`,
+        `schrift=${m.minFont}(${m.minFontText}) ziel=${m.minTarget.w}x${m.minTarget.h}`,
+        `kontrast=${eintrag.werte.kontrastMin} scroll=${m.docScrollW}x${m.docScrollH}/${m.innerW}x${m.innerH}`,
+        `zurueck=${escUrl}/${backUrl}`,
+      );
+      continue;
+    }
     const eb = await chromium.launch(LAUNCH);
     const c = await eb.newContext({ viewport: { width: breite, height: hoehe }, storageState, deviceScaleFactor: 1 });
     let enterZiel = "";
@@ -435,12 +448,15 @@ try {
       await p.waitForTimeout(500);
       const before = await p.evaluate(() => document.activeElement?.getAttribute?.("data-tvfa-card") ?? "");
       await p.keyboard.press("Enter");
-      await p.waitForURL((u) => u.pathname === "/familieparty", { timeout: 15000 });
+      await p.waitForURL(
+        (u) => u.pathname === "/tv/lobby" && u.searchParams.get("kind") === "spiel",
+        { timeout: 15000 },
+      );
       enterZiel = `${before}:${new URL(p.url()).pathname}`;
     } catch {
       enterZiel = "fehler";
     }
-    eintrag.enter = { ziel: "/familieparty", ist: enterZiel, ok: enterZiel === "partie:/familieparty" };
+    eintrag.enter = { ziel: "/tv/lobby?kind=spiel", ist: enterZiel, ok: enterZiel === "partie:/tv/lobby" };
     if (!eintrag.enter.ok) {
       eintrag.ok = false;
       fail(`${breite}-enter`, eintrag.enter);

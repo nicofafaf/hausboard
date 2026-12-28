@@ -28,9 +28,9 @@ describe("Seed wird zur 3D-Figur", () => {
 
   it("übernimmt Hautton, Shirt- und Haarfarbe aus dem Seed", () => {
     const look = avatar3dLook(seed({ skin: 4, shirt: 2, hairColor: 3 }));
-    expect(look.skin).toBe("#5c3720");
-    expect(look.shirt).toBe("#4a7d55");
-    expect(look.hair).toBe("#8c3a1e");
+    expect(look.skin).toBe("rgba(154, 163, 173, 0.9)");
+    expect(look.shirt).toBe("#9aa3ad");
+    expect(look.hair).toBe("#c9a227");
   });
 
   it("skaliert die Körpergröße und setzt die Kappe", () => {

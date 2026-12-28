@@ -28,8 +28,12 @@ export interface RecipeFit {
   note: string | null;
 }
 
+const FOOD_CACHE = new Map<string, string>();
+
 export function normalizeFood(value: string): string {
-  return normalizeIngredientKey(value)
+  const cached = FOOD_CACHE.get(value);
+  if (cached !== undefined) return cached;
+  const normalized = normalizeIngredientKey(value)
     .toLocaleLowerCase("de-DE")
     .replace(/ä/g, "ae")
     .replace(/ö/g, "oe")
@@ -37,6 +41,8 @@ export function normalizeFood(value: string): string {
     .replace(/ß/g, "ss")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
+  if (FOOD_CACHE.size < 20_000) FOOD_CACHE.set(value, normalized);
+  return normalized;
 }
 
 const VARIANT_CACHE = new Map<string, string[]>();

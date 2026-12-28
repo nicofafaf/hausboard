@@ -7,7 +7,7 @@ describe("Einstellungen: Familien-Codes", () => {
   it("zeigt Admins den direkten Weg nach Einrichten", () => {
     const html = renderToStaticMarkup(createElement(FamilyCodesPanel, { role: "ADMIN" }));
     expect(html).toContain("Familien-Codes ändern");
-    expect(html).toContain('href="/verwaltung#familien-codes"');
+    expect(html).toContain('href="/verwalten#familien-codes"');
     expect(html).toContain("Admin");
     expect(html).toContain("Familie");
   });

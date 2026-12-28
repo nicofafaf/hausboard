@@ -128,7 +128,18 @@ function costScore(cents: number | null): number {
  * Ordnet ein Gericht nur aus vorhandenen Feldern zu. Teure, lange und
  * festliche Gerichte steigen; schnelle, günstige Alltagsküche bleibt unten.
  */
+const STAGE_CACHE = new WeakMap<DrawRecipe, StageId>();
+const FIT_CACHE = new WeakMap<DrawRecipe, Map<string, ReturnType<typeof fitRecipe>>>();
+
 export function classifyStage(recipe: DrawRecipe): StageId {
+  const cached = STAGE_CACHE.get(recipe);
+  if (cached) return cached;
+  const computed = classifyStageUncached(recipe);
+  STAGE_CACHE.set(recipe, computed);
+  return computed;
+}
+
+function classifyStageUncached(recipe: DrawRecipe): StageId {
   const tags = recipe.tags.toLowerCase();
   const group = recipe.group.toLowerCase();
   let score = timeScore(recipe.timeMinutes) + costScore(recipe.costCents);
@@ -242,6 +253,10 @@ export function drawPack(
   for (const stage of STAGE_ORDER) {
     pools.set(stage, { strictFresh: [], strictOld: [], looseFresh: [], looseOld: [] });
   }
+  const fitKey =
+    people.length === 0
+      ? ""
+      : JSON.stringify(people.map((person) => [person.id, person.name, person.allergies, person.dislikes]));
 
   for (const recipe of recipes) {
     if (skip.has(recipe.id)) continue;
@@ -254,10 +269,21 @@ export function drawPack(
     ) {
       continue;
     }
-    const fit =
-      people.length === 0
-        ? EMPTY_FIT
-        : fitRecipe((recipe.ingredients ?? []).map((entry) => entry.name), people);
+    let fit: ReturnType<typeof fitRecipe> = EMPTY_FIT;
+    if (people.length > 0) {
+      let byPeople = FIT_CACHE.get(recipe);
+      if (!byPeople) {
+        byPeople = new Map();
+        FIT_CACHE.set(recipe, byPeople);
+      }
+      const cachedFit = byPeople.get(fitKey);
+      if (cachedFit) {
+        fit = cachedFit;
+      } else {
+        fit = fitRecipe((recipe.ingredients ?? []).map((entry) => entry.name), people);
+        byPeople.set(fitKey, fit);
+      }
+    }
     if (fit.allergyHits.length > 0) continue;
     const pool = pools.get(stage)!;
     const fresh = !history.has(recipe.id);

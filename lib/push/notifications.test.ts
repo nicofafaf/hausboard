@@ -73,7 +73,7 @@ describe("Push-Texte", () => {
       ["Morgen Gelbe Tonne", "/muell"],
       ["3 Aufgaben offen", "/meine"],
       ["Dein Wochenpack ist da", "/woche"],
-      ["Wochenrückblick ist da", "/rueckblick"],
+      ["Wochenrückblick ist da", "/verlauf"],
     ]);
     expect(drafts.every((draft) => draft.title === "HausBoard")).toBe(true);
   });

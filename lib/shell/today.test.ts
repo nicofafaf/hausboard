@@ -74,7 +74,7 @@ describe("Heute-Bühne", () => {
     expect(cards[0].title).toBe("Kühlschrank auswischen");
     expect(cards[0].status).toBe("Überfällig");
     expect(cards[0].shortStatus).toBe("Fällig");
-    expect(cards[0].href).toBe("/heute#aufgabe-alt");
+    expect(cards[0].href).toBe("/#aufgabe-alt");
     expect(cards).toHaveLength(5);
   });
 

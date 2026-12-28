@@ -66,26 +66,27 @@ describe("Komponenten-Bibliothek", () => {
     expect(success).toContain("Gespeichert.");
   });
 
-  it("zeichnet vierzig eigene Symbole in drei Varianten ohne Fremdquelle", () => {
-    expect(ICON_NAMES).toHaveLength(40);
-    expect(SYMBOL_NAMES).toHaveLength(40);
-    expect(new Set(ICON_NAMES).size).toBe(40);
-    expect(new Set(SYMBOL_NAMES).size).toBe(40);
+  it("zeichnet sechzig eigene Symbole in drei Varianten ohne Fremdquelle", () => {
+    expect(ICON_NAMES).toHaveLength(60);
+    expect(SYMBOL_NAMES).toHaveLength(60);
+    expect(new Set(ICON_NAMES).size).toBe(60);
+    expect(new Set(SYMBOL_NAMES).size).toBe(60);
     for (const name of ICON_NAMES) {
       expect(ICON_LABELS[name]).toBeTruthy();
       for (const variant of ["line", "filled", "small"] as const) {
         const svg = renderToStaticMarkup(createElement(Icon, { name, variant }));
         expect(svg).toContain('viewBox="0 0 24 24"');
-        expect(svg).toContain('stroke-width="2"');
+        expect(svg).toContain('stroke-width="1.75"');
         expect(svg).toContain(`data-icon="${name}"`);
         expect(svg).toContain(`data-variant="${variant}"`);
-        expect(svg).toContain('aria-hidden="true"');
+        expect(svg).toContain('role="img"');
+        expect(svg).toContain('aria-label=');
         expect(svg).not.toContain("http");
         expect(svg).not.toMatch(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
       }
       const small = renderToStaticMarkup(createElement(Icon, { name, variant: "small" }));
-      expect(small).toContain('width="14"');
-      expect(small).toContain('height="14"');
+      expect(small).toContain('width="20"');
+      expect(small).toContain('height="20"');
     }
     expect(renderToStaticMarkup(createElement(Symbol, { name: "home" }))).toContain("hb-icon--line");
   });
