@@ -37,6 +37,16 @@ export default function ActivityBrettSieg({
     ? (room.players.find((player) => player.id === room.winnerPlayerId) ?? null)
     : null;
   const rangliste = [...room.players].sort((a, b) => (b.punkte ?? 0) - (a.punkte ?? 0));
+  const nameFuer = (id: string | null | undefined): string =>
+    room.players.find((player) => player.id === id)?.name ?? "–";
+  const meistRichtigId = Object.entries(room.stats?.correctByPlayer ?? {}).sort(
+    (a, b) => b[1] - a[1],
+  )[0]?.[0];
+  const meistRichtig = meistRichtigId ? (room.stats?.correctByPlayer[meistRichtigId] ?? 0) : 0;
+  const schnellsteSek =
+    room.stats?.fastestTurnMs !== null && room.stats?.fastestTurnMs !== undefined
+      ? (room.stats.fastestTurnMs / 1000).toFixed(1).replace(".", ",")
+      : null;
 
   // Fokus liegt auf „Nochmal“; Links/Rechts wechselt, OK/Enter löst aus.
   useEffect(() => {
@@ -143,8 +153,8 @@ export default function ActivityBrettSieg({
         </section>
 
         <section className="act-brett__rangblock" aria-label="Punktestand">
-          <h3 className="act-brett__ranghead">Punktestand</h3>
-          <ol className="act-brett__rangliste" data-act-sieg-punkte>
+          <h3 className="act-brett__ranghead">Podium · Top 3</h3>
+          <ol className="act-brett__rangliste" data-act-sieg-punkte data-act-podium>
             {rangliste.map((player, index) => {
               const farbe = activityFarbeInfo(player.farbe);
               const istSieger = player.id === room.winnerPlayerId;
@@ -158,6 +168,7 @@ export default function ActivityBrettSieg({
                       : "act-brett__rang"
                   }
                   data-act-sieg-rang={index + 1}
+                  data-act-podium-platz={index < 3 ? index + 1 : undefined}
                   data-act-sieg-name={player.name}
                   data-act-sieg-figur={player.figur}
                   data-act-sieg-farbe={player.farbe}
@@ -175,6 +186,28 @@ export default function ActivityBrettSieg({
               );
             })}
           </ol>
+          <div className="act-brett__mvp" data-act-mvp aria-label="MVP">
+            <p>
+              <span>Meiste Richtige</span>
+              <strong>
+                {meistRichtigId ? `${nameFuer(meistRichtigId)} (${meistRichtig})` : "–"}
+              </strong>
+            </p>
+            <p>
+              <span>Schnellste Zeit</span>
+              <strong>
+                {schnellsteSek ? `${nameFuer(room.stats.fastestPlayerId)} (${schnellsteSek} s)` : "–"}
+              </strong>
+            </p>
+            <p>
+              <span>Höchstes Risiko</span>
+              <strong>
+                {room.stats?.highestRisk
+                  ? `${nameFuer(room.stats.highestRiskPlayerId)} (${room.stats.highestRisk})`
+                  : "–"}
+              </strong>
+            </p>
+          </div>
         </section>
       </main>
 

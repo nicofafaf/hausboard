@@ -25,8 +25,12 @@ import {
   renameActivityTeamInRoom,
   restartBoardActivityRoom,
   returnBoardActivityToLobbyRoom,
+  setActivityModusInRoom,
+  setActivityOffeneRundenInRoom,
   setActivityTurnMsInRoom,
+  setActivityZaehlungInRoom,
   startActivityRoom,
+  verstossActivityRoom,
 } from "@/lib/activity/runtime";
 import {
   CONNECT_CODE_TTL_MS,
@@ -349,6 +353,9 @@ export interface LobbyControlInput {
   name?: unknown;
   role?: unknown;
   outcome?: unknown;
+  modus?: unknown;
+  zaehlung?: unknown;
+  offenRunden?: unknown;
 }
 
 export function controlLobby(input: LobbyControlInput): { ok: boolean; error: string | null; lobby?: LobbyView | null } {
@@ -443,6 +450,24 @@ export function controlLobby(input: LobbyControlInput): { ok: boolean; error: st
         return { ok: false, error: "Activity spielt ohne Rundenlimit." };
       case "turnMs":
         result = setActivityTurnMsInRoom(roomCode, actor, Number(input.turnMs));
+        break;
+      case "modus":
+        if (input.modus !== "klassik" && input.modus !== "solo" && input.modus !== "blitz") {
+          return { ok: false, error: "Unbekannter Modus." };
+        }
+        result = setActivityModusInRoom(roomCode, actor, input.modus);
+        break;
+      case "zaehlung":
+        if (input.zaehlung !== "felder" && input.zaehlung !== "punkte") {
+          return { ok: false, error: "Unbekannte Zähl-Regel." };
+        }
+        result = setActivityZaehlungInRoom(roomCode, actor, input.zaehlung);
+        break;
+      case "offenRunden":
+        result = setActivityOffeneRundenInRoom(roomCode, actor, input.offenRunden === true);
+        break;
+      case "verstoss":
+        result = verstossActivityRoom(roomCode, actor);
         break;
       case "addTeam":
         result = addActivityTeamInRoom(roomCode, actor);

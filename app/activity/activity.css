@@ -659,3 +659,55 @@
     animation: none !important;
   }
 }
+
+/* ---------- Phase B: Risiko, Buzzer, Joker am Handy ----------------------- */
+.act-hand__tabu {
+  margin: 8px 0 0;
+  padding-left: 22px;
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.act-hand__joker {
+  margin-top: 8px;
+}
+
+.act-hand__buzzer {
+  min-height: 84px;
+  margin-top: 12px;
+  border: 3px solid #c9a227;
+  border-radius: 999px;
+  background: #c9a227;
+  color: #0b0d10;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.act-hand__buzzer:focus-visible {
+  outline: 3px solid #f2efe9;
+  outline-offset: 3px;
+}
+
+.act-hand__kartenruecken {
+  margin: 12px 0 0;
+  padding: 18px 14px;
+  border: 2px solid #c9a227;
+  border-radius: 14px;
+  color: #f2efe9;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(201, 162, 39, 0.28), transparent 55%),
+    #14171c;
+}
+
+.act-hand__kartenruecken--alltag { background-color: #1a1712; }
+.act-hand__kartenruecken--wortspiel { background-color: #171a1a; }
+.act-hand__kartenruecken--sport-koerper { background-color: #1d1814; }
+.act-hand__kartenruecken--technik-it { background-color: #14191c; }
+.act-hand__kartenruecken--filme-serien { background-color: #1c1519; }
+.act-hand__kartenruecken--reise-essen { background-color: #191a14; }

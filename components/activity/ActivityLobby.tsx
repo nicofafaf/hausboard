@@ -290,6 +290,76 @@ export default function ActivityLobby({
         <section className="act-lobby__steuer" aria-label="Partie leiten">
           <div className="act-lobby__sets">
             <div className="act-lobby__setrow">
+              <span className="act-lobby__label">Modus</span>
+              <div className="act-lobby__choices" role="group" aria-label="Modus">
+                {([
+                  ["klassik", "Klassik"],
+                  ["solo", "Solo"],
+                  ["blitz", "Blitz"],
+                ] as const).map(([modus, label]) => (
+                  <button
+                    key={modus}
+                    type="button"
+                    className="act-lobby__choice act-lobby__choice--text"
+                    data-act-mode={modus}
+                    aria-label={label}
+                    aria-pressed={activity.modus === modus}
+                    disabled={busy}
+                    onClick={() => void control("modus", { modus })}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className="act-lobby__modusinfo" data-act-mode-anzeige={activity.modus}>
+              {activity.modus === "klassik"
+                ? "Risiko 3/4/5 · Offenes Feld auf Rot"
+                : activity.modus === "blitz"
+                  ? "30 s · Doppel & Offenes Feld · Ziel Feld 16"
+                  : "Würfeln · Figur läuft · TV ist Jury"}
+            </p>
+            {activity.modus === "klassik" ? (
+              <div className="act-lobby__setrow">
+                <span className="act-lobby__label">Zählung</span>
+                <div className="act-lobby__choices" role="group" aria-label="Zähl-Regel">
+                  <button
+                    type="button"
+                    className="act-lobby__choice act-lobby__choice--text"
+                    data-act-zaehlung="felder"
+                    aria-pressed={activity.zaehlung === "felder"}
+                    disabled={busy}
+                    onClick={() => void control("zaehlung", { zaehlung: "felder" })}
+                  >
+                    Felder
+                  </button>
+                  <button
+                    type="button"
+                    className="act-lobby__choice act-lobby__choice--text"
+                    data-act-zaehlung="punkte"
+                    aria-pressed={activity.zaehlung === "punkte"}
+                    disabled={busy}
+                    onClick={() => void control("zaehlung", { zaehlung: "punkte" })}
+                  >
+                    Punkte
+                  </button>
+                </div>
+              </div>
+            ) : null}
+            <div className="act-lobby__setrow">
+              <span className="act-lobby__label">Offene Felder</span>
+              <button
+                type="button"
+                className="act-lobby__choice act-lobby__choice--text"
+                data-act-offen
+                aria-pressed={activity.offeneRunden}
+                disabled={busy}
+                onClick={() => void control("offenRunden", { offenRunden: !activity.offeneRunden })}
+              >
+                {activity.offeneRunden ? "An" : "Aus"}
+              </button>
+            </div>
+            <div className="act-lobby__setrow">
               <span className="act-lobby__label">Zeit</span>
               <div className="act-lobby__choices" role="group" aria-label="Zugzeit">
                 {lobby.turnOptions.map((seconds) => (
@@ -300,7 +370,7 @@ export default function ActivityLobby({
                     data-act-turn={seconds}
                     aria-label={`${seconds} Sekunden`}
                     aria-pressed={Math.round(activity.turnMs / 1000) === seconds}
-                    disabled={busy}
+                    disabled={busy || activity.modus === "blitz"}
                     onClick={() => void control("turnMs", { turnMs: seconds })}
                   >
                     {seconds}

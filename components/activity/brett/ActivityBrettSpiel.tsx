@@ -26,6 +26,9 @@ export default function ActivityBrettSpiel({
   onEnd,
   onClose,
   onWertung,
+  onVerstoss,
+  tonStumm = false,
+  onTonStumm,
   busy = false,
   error = null,
 }: {
@@ -34,6 +37,9 @@ export default function ActivityBrettSpiel({
   onEnd: () => void;
   onClose: () => void;
   onWertung: (outcome: "richtig" | "weiter") => void;
+  onVerstoss?: () => void;
+  tonStumm?: boolean;
+  onTonStumm?: () => void;
   busy?: boolean;
   error?: string | null;
 }) {
@@ -126,7 +132,30 @@ export default function ActivityBrettSpiel({
 
   const mitte = (
     <div className="act-brett__spielmitte" data-act-tv-spiel>
-      {step === "karte" ? (
+      {step === "risiko" ? (
+        <div
+          className="act-brett__wurfbox act-brett__wurfbox--risiko"
+          data-act-tv-step="risiko"
+        >
+          <p className="act-brett__wurfkicker">
+            Zug {room.turnIndex + 1} · Klassik
+          </p>
+          <p className="act-brett__frage" data-act-tv-risiko-frage>
+            Risiko wählen
+          </p>
+          <p className="act-brett__wurfstatus" data-act-tv-risiko-team>
+            {turnPlayer ? `${turnPlayer.name} wählt 3, 4 oder 5 am Handy.` : "Das Team wählt am Handy."}
+          </p>
+          <div className="act-brett__risikoleiste" aria-label="Risikostufen">
+            {[3, 4, 5].map((stufe) => (
+              <span key={stufe} className="act-brett__risikostufe">
+                <strong>{stufe}</strong>
+                <span>{stufe} Punkte · {stufe} Schritte</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      ) : step === "karte" ? (
         <div className="act-brett__wurfbox act-brett__wurfbox--karte">
           <p className="act-brett__wurfkicker">
             Zug {room.turnIndex + 1} · Karte
@@ -149,6 +178,21 @@ export default function ActivityBrettSpiel({
               >
                 {kategorieLabel ?? "Karte"}
               </p>
+              {room.modus === "klassik" && room.risiko ? (
+                <p className="act-brett__risiko-gross" data-act-tv-risiko={String(room.risiko)}>
+                  Risiko {room.risiko}
+                </p>
+              ) : null}
+              {room.offeneRunde ? (
+                <p className="act-brett__wurfstatus" data-act-tv-offen>
+                  Offenes Feld · alle anderen Teams buzzern
+                </p>
+              ) : null}
+              {room.buzzer ? (
+                <p className="act-brett__wurfstatus" data-act-tv-buzzer>
+                  {room.buzzer.playerName} buzzert zuerst!
+                </p>
+              ) : null}
               <p
                 className="act-brett__feldart"
                 data-act-tv-feldart={feldLabel ?? ""}
@@ -156,7 +200,7 @@ export default function ActivityBrettSpiel({
               >
                 Feldart: <strong>{feldLabel ?? "Feld"}</strong>
               </p>
-              {room.termPunkte > 1 ? (
+              {room.termPunkte > 1 && room.modus !== "klassik" ? (
                 <p className="act-brett__wurfstatus" data-act-tv-doppel>
                   Doppel · {room.termPunkte} Punkte für den Begriff.
                 </p>
@@ -192,8 +236,22 @@ export default function ActivityBrettSpiel({
               <p className="act-brett__wurfstatus" data-act-tv-turn>
                 {turnPlayer?.name}
                 {kategorieLabel ? ` · ${kategorieLabel}` : ""}
-                {room.termPunkte > 1 ? ` · ${room.termPunkte} Punkte` : ""}
+                {room.modus === "klassik" && room.risiko
+                  ? ` · Risiko ${room.risiko}`
+                  : room.termPunkte > 1
+                    ? ` · ${room.termPunkte} Punkte`
+                    : ""}
               </p>
+              {room.modus === "klassik" && room.risiko ? (
+                <p className="act-brett__risiko-gross" data-act-tv-risiko={String(room.risiko)}>
+                  Risiko {room.risiko}
+                </p>
+              ) : null}
+              {room.offeneRunde && room.buzzer ? (
+                <p className="act-brett__wurfstatus" data-act-tv-buzzer>
+                  {room.buzzer.playerName} buzzert zuerst!
+                </p>
+              ) : null}
               <div
                 className="act-brett__antworten"
                 ref={antwortRef}
@@ -217,6 +275,15 @@ export default function ActivityBrettSpiel({
                   onClick={() => onWertung("weiter")}
                 >
                   Weiter
+                </button>
+                <button
+                  type="button"
+                  className="act-brett__antwort act-brett__antwort--verstoss"
+                  data-act-tv-verstoss
+                  disabled={busy}
+                  onClick={() => onVerstoss?.()}
+                >
+                  Verstoß
                 </button>
               </div>
               <p
@@ -368,7 +435,13 @@ export default function ActivityBrettSpiel({
       <header className="act-brett__kopf">
         <div className="act-brett__kopftext">
           <h2>Activity</h2>
-          <p>Spielbrett</p>
+          <p data-act-tv-modus>
+            {room.modus === "klassik"
+              ? "Klassik"
+              : room.modus === "blitz"
+                ? `Blitz-Party · Ziel Feld ${room.zielIndex + 1}`
+                : "Würfel-Solo"}
+          </p>
         </div>
         {error ? (
           <p className="act-brett__fehler" role="alert">
@@ -376,6 +449,16 @@ export default function ActivityBrettSpiel({
           </p>
         ) : null}
         <div className="act-brett__kopfaktionen">
+          <button
+            type="button"
+            className="act-brett__close act-mute"
+            data-act-mute
+            aria-pressed={tonStumm}
+            aria-label={tonStumm ? "Ton einschalten" : "Ton stummschalten"}
+            onClick={() => onTonStumm?.()}
+          >
+            {tonStumm ? "Ton aus" : "Ton an"}
+          </button>
           <button
             type="button"
             className="act-brett__close"

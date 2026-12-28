@@ -8,8 +8,10 @@ import {
   addActivityTeam,
   advanceActivity,
   answerActivity,
+  buzzActivity,
   claimActivityPresenter,
   createActivityRoom,
+  jokerActivity,
   deleteActivityTeam,
   endActivityGame,
   finishBoardCard,
@@ -26,15 +28,23 @@ import {
   returnBoardToLobby,
   rollBoardActivity,
   setActivityFigur,
+  setActivityModus,
+  setActivityOffeneRunden,
   setActivityRounds,
   setActivityTeam,
   setActivityTurnMs,
+  setActivityZaehlung,
   startBoardActivity,
   touchActivity,
+  verstossActivity,
+  waehleRisiko,
 } from "./engine";
 import {
   ACTIVITY_TEAM_COLOR_KEYS,
+  type ActivityModus,
+  type ActivityRisiko,
   type ActivityRoom,
+  type ActivityZaehlung,
   type NewActivityPlayer,
   type PublicActivityState,
 } from "./engine";
@@ -116,6 +126,23 @@ function ensureHydrated(): void {
           ? room.termPunkte
           : 0,
       event: room.event ?? null,
+      modus: room.modus === "solo" || room.modus === "blitz" ? room.modus : "klassik",
+      zaehlung: room.zaehlung === "punkte" ? "punkte" : "felder",
+      offeneRunden: room.offeneRunden !== false,
+      risiko: room.risiko === 3 || room.risiko === 4 || room.risiko === 5 ? room.risiko : null,
+      offeneRunde: room.offeneRunde === true,
+      buzzer: room.buzzer ?? null,
+      buzzerSperreBis: typeof room.buzzerSperreBis === "number" ? room.buzzerSperreBis : null,
+      verstoesse: Array.isArray(room.verstoesse) ? room.verstoesse : [],
+      jokerUsedBy: Array.isArray(room.jokerUsedBy) ? room.jokerUsedBy : [],
+      usedIds: Array.isArray(room.usedIds) ? room.usedIds : [],
+      stats: room.stats ?? {
+        correctByPlayer: {},
+        fastestTurnMs: null,
+        fastestPlayerId: null,
+        highestRisk: 0,
+        highestRiskPlayerId: null,
+      },
       winnerPlayerId:
         typeof room.winnerPlayerId === "string" && players.some((player) => player.id === room.winnerPlayerId)
           ? room.winnerPlayerId
@@ -437,6 +464,59 @@ export function setActivityTurnMsInRoom(
   return apply(code, (room, now) => setActivityTurnMs(room, actorId, seconds, now));
 }
 
+export function setActivityModusInRoom(
+  code: string,
+  actorId: string,
+  modus: ActivityModus,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => setActivityModus(room, actorId, modus, now));
+}
+
+export function setActivityZaehlungInRoom(
+  code: string,
+  actorId: string,
+  zaehlung: ActivityZaehlung,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => setActivityZaehlung(room, actorId, zaehlung, now));
+}
+
+export function setActivityOffeneRundenInRoom(
+  code: string,
+  actorId: string,
+  enabled: boolean,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => setActivityOffeneRunden(room, actorId, enabled, now));
+}
+
+export function waehleRisikoInRoom(
+  code: string,
+  playerId: string,
+  risiko: number,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => waehleRisiko(room, playerId, risiko, now));
+}
+
+export function buzzActivityRoom(
+  code: string,
+  playerId: string,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => buzzActivity(room, playerId, now));
+}
+
+export function jokerActivityRoom(
+  code: string,
+  playerId: string,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => jokerActivity(room, playerId, now));
+}
+
+export function verstossActivityRoom(
+  code: string,
+  actorId: string,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => verstossActivity(room, actorId, now));
+}
+
 export function removeActivityPlayerFromRoom(
   code: string,
   playerId: string,
@@ -470,14 +550,18 @@ function testKartenMs(): number | null {
  * (0-basierter Index, 27 = Feld 28). Im Betrieb leer; der Browser kann den
  * Wert nicht setzen. Nach „Nochmal“ gilt wieder Start für alle.
  */
-function testStartFeld(): { name: string; feld: number } | null {
+function testStartFelder(): Array<{ name: string; feld: number }> {
   const raw = process.env.HAUSBOARD_TEST_START_FELD;
-  if (!raw) return null;
-  const match = /^([^=]{1,24})=([0-9]{1,2})$/.exec(raw.trim());
-  if (!match) return null;
-  const feld = Number(match[2]);
-  if (!Number.isInteger(feld) || feld < 0 || feld > 31) return null;
-  return { name: match[1]!.trim(), feld };
+  if (!raw) return [];
+  const out: Array<{ name: string; feld: number }> = [];
+  for (const part of raw.split(",")) {
+    const match = /^([^=]{1,24})=([0-9]{1,2})$/.exec(part.trim());
+    if (!match) continue;
+    const feld = Number(match[2]);
+    if (!Number.isInteger(feld) || feld < 0 || feld > 31) continue;
+    out.push({ name: match[1]!.trim(), feld });
+  }
+  return out;
 }
 
 export function startActivityRoom(
@@ -486,13 +570,14 @@ export function startActivityRoom(
 ): { room: ActivityRoom | null; error: string | null } {
   return apply(code, (room, now) => {
     let started = startBoardActivity(room, actorId, now);
-    const startFeld = testStartFeld();
-    if (startFeld) {
+    const startFelder = testStartFelder();
+    if (startFelder.length > 0) {
       started = {
         ...started,
-        players: started.players.map((player) =>
-          player.name === startFeld.name ? { ...player, feld: startFeld.feld } : player,
-        ),
+        players: started.players.map((player) => {
+          const treffer = startFelder.find((entry) => entry.name === player.name);
+          return treffer ? { ...player, feld: treffer.feld } : player;
+        }),
       };
     }
     const override = testKartenMs();

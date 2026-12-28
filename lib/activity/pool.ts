@@ -17,6 +17,12 @@ export interface ActivityTerm {
   term: string;
   category: ActivityCategory;
   difficulty: ActivityDifficulty;
+  /** Themenkategorie der Bibliothek (für Kartenrücken/Solo-Filter). */
+  thema?: string;
+  /** Stufe 3/4/5 der Bibliothek (= Risiko im Klassik-Modus). */
+  stufe?: 3 | 4 | 5;
+  /** Tabu-Hinweise für die Beschreiben-Kontrolle. */
+  tabuHints?: string[];
 }
 
 export const ACTIVITY_CATEGORIES: readonly ActivityCategory[] = [
