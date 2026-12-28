@@ -61,7 +61,7 @@ Nachtrag 28.12.2026: `20261228120000_waste_schedule_archiv` benennt die alte
 Tabelle in `WasteScheduleArchiv` um und entfernt das Prisma-Modell. Die App,
 das Admin-Formular, der Abfall-Import (`scripts/abfall-import.mjs`), der
 QA-Leerstand und das JSON-Backup kennen nur noch `WasteAppointment` und
-`WasteCycle`. `migrate deploy` aus einer leeren Datenbank läuft mit allen 44
+`WasteCycle`. `migrate deploy` aus einer leeren Datenbank läuft mit allen 43
 Migrationen durch.
 
 ## Prüfung (27.12.2026, lokaler Produktions-Build, eigene Postgres)
