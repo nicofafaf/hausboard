@@ -268,3 +268,11 @@ body :is(.tv-root, .tvb, .tvzug, .tvu, .chrontv, .budtv, .tvrev, .kkv, .etv, .tv
 .kkv__top {
   border-color: var(--tv-hairline);
 }
+
+/* Ein Fokusstil für alle TV-Seiten: Messing-Fokusrahmen, nie Blau. */
+html body .tv-shell :where(a[href], button, input, select, summary, textarea, [tabindex]):focus-visible,
+html body .tv-shell .tv-color-focus:focus,
+html body .tv-shell [tabindex="-1"]:focus:not(:focus-visible) {
+  outline: 3px solid #c9a227 !important;
+  outline-offset: 3px !important;
+}

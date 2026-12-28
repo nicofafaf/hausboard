@@ -1,375 +1,199 @@
-import { Aufgabenzeile, Erfolg, Fortschritt, Icon, Karte, Leer, PrimaerKnopf, SekundaerKnopf, Zahlenanzeige } from "@/components/ui/hb";
-import Link from "next/link";
-import DetailPage from "@/components/shell/DetailPage";
-import WeekTv from "@/components/week/WeekTv";
-import WeekViewSwitch from "@/components/week/WeekViewSwitch";
-import WeekMeals from "@/components/wochenpack/WeekMeals";
-import WeekReviewPanel from "@/components/week/WeekReviewPanel";
-import { AREA_NAV } from "@/lib/shell/nav";
-import { buildTaskViews, buildWeekView } from "@/lib/haushalt/board";
-import { buildFourWeeks, buildWeekReview } from "@/lib/haushalt/weekReview";
-import { addDays, endOfIsoWeek, startOfIsoWeek, todayKey, weekKeyOf, weekdayShort } from "@/lib/date";
-import { buildLoadBalance } from "@/lib/load";
-import { buildWeekRanking, winnerNames } from "@/lib/haushalt/weekRanking";
-import {
-  listJokersBetween,
-  listWasteConfirmations,
-  listWasteExceptions,
-  listWasteSchedules,
-  countPushSubscriptions,
-  loadHistoryEntries,
-  loadSnapshot,
-} from "@/lib/repo";
-import { getWeekPack } from "@/lib/wochenpack/store";
-import "../../wochenpack.css";
-import "./woche.css";
-import { wastePickupsBetween } from "@/lib/haushalt/waste";
-import { ensureWasteTerms } from "@/lib/haushalt/wasteSync";
+import type { Metadata } from "next";
+import TvRuheShell from "@/components/tv/TvRuheShell";
 import { requireHouseholdPage } from "@/lib/auth";
-import { rotationState } from "@/lib/haushalt/rotation";
+import {
+  addDays,
+  formatLongDate,
+  isoWeekNumber,
+  startOfIsoWeek,
+  todayKey,
+  weekKeyOf,
+  weekdayShort,
+  type DayKey,
+} from "@/lib/date";
+import { loadSnapshot } from "@/lib/repo";
+import { buildWeekView } from "@/lib/haushalt/board";
 import { deviceRotationForWeek } from "@/lib/haushalt/deviceRotation";
-import DeviceRotation from "@/components/haushalt/DeviceRotation";
-import { residents } from "@/lib/haushalt/residents";
-import WochenzugPanel from "@/components/zug/WochenzugPanel";
-import { buildZugView, drawAssigneeMap } from "@/lib/zug/view";
+import { drawAssigneeMap } from "@/lib/zug/view";
 import { readWeekDrawState } from "@/lib/zug/server";
+import "./woche.css";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Woche · HausBoard" };
 
-export default async function WeekPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ zutaten?: string }>;
-}) {
-  const viewer = await requireHouseholdPage();
-  const viewerId = viewer.personId;
-  const params = await searchParams;
+const TASK_LIMIT = 5;
+
+interface WeekColumn {
+  key: string;
+  label: string;
+  tasks: Array<{
+    id: string;
+    title: string;
+    overdue: boolean;
+    done: boolean;
+  }>;
+  more: number;
+  openCount: number;
+  duty: string;
+  free: boolean;
+  pool: boolean;
+}
+
+function moreLabel(count: number): string {
+  return count === 1 ? "und 1 weitere" : `und ${count} weitere`;
+}
+
+/**
+ * Woche als ruhige TV-Seite: oben der Kalenderstreifen mit heute in Messing,
+ * darunter ein Raster je Person. Jede Spalte nennt ihre Pflicht aus der
+ * Rotation (Spülmaschine, Waschmaschine) oder zeigt „Diese Woche frei“.
+ */
+export default async function WeekPage() {
+  await requireHouseholdPage();
   const dayKey = todayKey();
-  const mealPack = await getWeekPack(weekKeyOf(dayKey));
-  const pushCount = await countPushSubscriptions(viewerId);
-  await ensureWasteTerms({ today: dayKey });
   const snapshot = await loadSnapshot(dayKey);
   const weekKey = weekKeyOf(dayKey);
   const drawState = await readWeekDrawState(weekKey);
   const drawAssignees = drawAssigneeMap(drawState.record);
   const view = buildWeekView(snapshot, drawAssignees);
-  const people = residents(snapshot.people);
-  const zugView = buildZugView({
-    dayKey,
-    people: snapshot.people,
-    draw: drawState.record,
-    runsUsed: drawState.runsUsed,
-  });
-  const entries = await loadHistoryEntries({
-    personId: null,
-    from: addDays(startOfIsoWeek(dayKey), -27),
-    viewerId,
-    limit: 2000,
-  });
-  const review = buildWeekReview(entries, people, buildTaskViews(snapshot, drawAssignees), dayKey);
-  const fourWeeks = buildFourWeeks(entries, people, dayKey);
-  const balance = buildLoadBalance(entries, people, dayKey);
-  const weekStart = startOfIsoWeek(dayKey);
-  const weekEnd = endOfIsoWeek(dayKey);
-  const ranking = buildWeekRanking(
-    people,
-    snapshot.completions,
-    await listJokersBetween(weekStart, weekEnd),
-    dayKey,
-  );
-  const noWeekPoints = ranking.rows.every((row) => row.points === 0 && row.done === 0);
-  const wasteWeek = wastePickupsBetween(
-    await listWasteSchedules(),
-    weekStart,
-    weekEnd,
-    dayKey,
-    await listWasteConfirmations(weekStart, weekEnd),
-    await listWasteExceptions(),
-  );
+  const rotation = deviceRotationForWeek(dayKey);
 
-  const rotation = rotationState(dayKey, snapshot.people, snapshot.pauses);
-  const deviceRotation = deviceRotationForWeek(dayKey);
+  const start = startOfIsoWeek(dayKey);
+  const days: DayKey[] = Array.from({ length: 7 }, (_, index) => addDays(start, index));
 
-  const normal = (
-    <DetailPage
+  const dutyFor = (personId: string | null): { duty: string; free: boolean } => {
+    if (!personId) return { duty: "", free: false };
+    if (personId === rotation.free.personId) return { duty: "Diese Woche frei", free: true };
+    const duties = rotation.entries
+      .filter((entry) => entry.personId === personId)
+      .map((entry) => entry.dutyName);
+    return { duty: duties.join(" · "), free: false };
+  };
+
+  const columns: WeekColumn[] = view.groups
+    .filter((group) => group.key !== "shared" || group.tasks.length > 0)
+    .map((group) => {
+      const shown = group.tasks.slice(0, TASK_LIMIT);
+      const { duty, free } = dutyFor(group.personId);
+      return {
+        key: group.key,
+        label: group.label,
+        tasks: shown.map((task) => ({
+          id: task.id,
+          title: task.title,
+          overdue: task.overdue,
+          done: !task.due || task.completedInPeriod,
+        })),
+        more: Math.max(0, group.tasks.length - shown.length),
+        openCount: group.openCount,
+        duty,
+        free,
+        pool: group.key === "shared",
+      };
+    });
+
+  return (
+    <TvRuheShell
+      page="woche"
       title="Woche"
-      icon="week"
-      context={<p className="stage__day">{view.rangeLabel}</p>}
-      nav={AREA_NAV}
-      activeHref="/woche"
-      back={{ href: "/" }}
-      bg="/art/keyart/start/woche-detail.jpg"
-      bgPosition="66% center"
+      dateLabel={formatLongDate(dayKey)}
+      meta={`KW ${isoWeekNumber(dayKey)} · ${view.rangeLabel}`}
     >
-      <Karte as="section" className="weekwin">
-        <p className="eyebrow">Woche {ranking.weekKey}</p>
-        <h1 className="weekwin__name"><Icon name="week" size={28} /> {noWeekPoints ? "Noch keine Punkte" : winnerNames(ranking.winners)}</h1>
-        {noWeekPoints ? (
-          <p className="weekwin__meta">Diese Woche ist noch nichts erledigt. Erledige eine Aufgabe, dann erscheinen hier Punkte.</p>
-        ) : (
-          <div className="weekwin__meta weekwin__stats">
-            <Zahlenanzeige value={ranking.winners[0]?.points ?? 0} unit="Punkte" size="mobile" className="weekwin__zahl" />
-            <span>{ranking.winners[0]?.done ?? 0} erledigt{ranking.tie ? " · Gleichstand" : ""}</span>
-          </div>
-        )}
-        <Fortschritt
-          value={view.totalDone}
-          max={Math.max(1, view.totalDone + view.totalOpen)}
-          label={`Wochenfortschritt: ${view.totalDone} von ${view.totalDone + view.totalOpen} Aufgaben erledigt`}
-          className="weekwin__progress"
-        />
-        <p className="weekwin__rotation">
-          Diese Woche dran: {rotation.assignee?.name ?? "niemand"}
-          {rotation.assignee && rotation.nominal && rotation.assignee.id !== rotation.nominal.id
-            ? ` (vertritt ${rotation.nominal.name})`
-            : ""}
-        </p>
-        {noWeekPoints ? null : (
-          <ol className="weekrank">
-            {ranking.rows.map((row, index) => (
-              <li
-                key={row.personId}
-                className={row.points === ranking.winners[0]?.points && row.points > 0 ? "weekrank__row is-leading" : "weekrank__row"}
-              >
-                <span className="weekrank__place">{index + 1}</span>
-                <span className="weekrank__name">{row.name}</span>
-                <span className="weekrank__points"><Zahlenanzeige value={row.points} unit="Punkte" size="mobile" /></span>
-                <span className="weekrank__meta">
-                  {row.done} erledigt · {row.confirmed} bestätigt
-                  {row.jokers > 0 ? ` · ${row.jokers === 1 ? "1 Joker" : `${row.jokers} Joker`}` : ""}
-                </span>
-              </li>
-            ))}
-          </ol>
-        )}
-      </Karte>
-
-      <DeviceRotation rotation={deviceRotation} />
-
-      <WochenzugPanel view={zugView} />
-
-      {params.zutaten ? (
-        <Erfolg
-          title={`${params.zutaten} Zutaten in die Einkaufsliste.`}
-          action={<SekundaerKnopf href="/einkauf">Ansehen</SekundaerKnopf>}
-        />
-      ) : null}
-
-      {pushCount === 0 ? (
-        <Leer
-          title="Kein Push eingerichtet."
-          text="Richte Push in den Einstellungen ein, wenn du erinnert werden willst."
-          action={<SekundaerKnopf href="/einstellungen">Einstellungen</SekundaerKnopf>}
-          symbol="bell"
-        />
-      ) : null}
-
-      <section className="weekplan" aria-labelledby="weekplan-title">
-        <header className="weekplan__head">
-          <h2 className="weekplan__title" id="weekplan-title"><Icon name="calendar" size={22} /> Wochenplan</h2>
-          <span className="weekplan__meta">
-            {view.totalOpen} offen · {view.totalDone} erledigt
-          </span>
-        </header>
-        {view.groups.map((group) => (
-          <Karte as="section" key={group.key} className="weekplan__group">
-            <header className="weekplan__grouphead">
-              <h3>{group.label}</h3>
-              <span>
-                {group.openCount} offen · {group.openPoints} Punkte offen · {group.doneCount} erledigt
-              </span>
-            </header>
-            {group.tasks.length === 0 ? (
-              <Leer
-                title="Keine Aufgaben in dieser Gruppe."
-                text="In dieser Gruppe ist für den Zeitraum nichts geplant."
-                symbol="list"
-              />
-            ) : (
-              <ul className="weekplan__list">
-                {group.tasks.map((task) => (
-                  <li key={task.id}>
-                    <Link href={`/haus/${task.areaId}`} className="weekplan__row">
-                      <Aufgabenzeile
-                        title={task.title}
-                        meta={`${task.areaName} · ${task.points} ${task.points === 1 ? "Punkt" : "Punkte"}`}
-                        status={task.completedInPeriod ? "erledigt" : task.overdue ? "ueberfaellig" : "offen"}
-                        action={<Icon name="chevron-right" size={18} />}
-                      />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Karte>
-        ))}
-      </section>
-
-      {mealPack?.lockedAt ? (
-        <WeekMeals pack={mealPack} />
-      ) : (
-        <Karte as="section" className="wmeals">
-          <div className="review__head">
-            <h2 className="panel__title"><Icon name="plate" size={20} /> Essen diese Woche</h2>
-            <Link className="review__label" href="/woche/pack">
-              {mealPack ? "Pack festlegen" : "Wochenpack öffnen"}
-            </Link>
-          </div>
-          <Leer
-            title={mealPack ? "Das Pack liegt bereit." : "Noch kein Essen im Wochenpack."}
-            text={
-              mealPack
-                ? "Leg das Pack fest, dann erscheinen hier die Gerichte für die Woche."
-                : "Zieh ein Wochenpack für diese Woche oder leg die Gerichte selbst fest."
-            }
-            symbol="plate"
-            action={
-              <PrimaerKnopf href="/woche/pack">
-                {mealPack ? "Pack festlegen" : "Wochenpack öffnen"}
-              </PrimaerKnopf>
-            }
-          />
-        </Karte>
-      )}
-
-      {wasteWeek.length > 0 ? (
-        <Karte as="section" className="waste-weekbar">
-          <div className="review__head">
-            <h2 className="panel__title"><Icon name="trash" size={20} /> Müll diese Woche</h2>
-            <span className="review__label">
-              {wasteWeek.length === 1 ? "1 Termin" : `${wasteWeek.length} Termine`}
-            </span>
-          </div>
-          <ul className="waste-weekbar__list">
-            {wasteWeek.map((pickup) => (
-              <li
-                key={`${pickup.kind}-${pickup.date}`}
-                className={`waste-tone--${pickup.tone}${
-                  pickup.date === dayKey || pickup.daysUntil === 1 ? " is-soon" : ""
-                }`}
-              >
-                <span className="waste-weekbar__day">
-                  {weekdayShort(pickup.date)} {pickup.date.slice(8, 10)}.
-                </span>
-                <span className="waste-badge">{pickup.label}</span>
-                {pickup.movedFrom ? (
-                  <span className="waste-weekbar__note">verschoben</span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </Karte>
-      ) : null}
-
-      {balance.totalCount > 0 ? (
-        <Karte as="section" className="load">
-          <div className="review__head">
-            <h2 className="panel__title"><Icon name="trophy" size={20} /> Gemeinsame Last</h2>
-            <span className="review__label">letzte {balance.weeks} Wochen</span>
-          </div>
-          <p className="review__message">{balance.message}</p>
-          <ul className="load__list">
-            {balance.people.map((person) => (
-              <li key={person.personId} className="load__row">
-                <div className="load__head">
-                  <span>{person.name}</span>
-                  <span className="load__meta">
-                    {person.count} erledigt{person.points > 0 ? ` · ${person.points} Punkte` : ""}
+      <section className="rhp__stage" aria-label="Wochenplan">
+        <div className="rhp__weekbar">
+          <ol className="rhp__weekstrip" aria-label="Diese Woche" data-woche-strip>
+            {days.map((key) => {
+              const today = key === dayKey;
+              return (
+                <li
+                  key={key}
+                  className={today ? "rhp__day is-today" : "rhp__day"}
+                  data-woche-heute={today ? "true" : undefined}
+                  data-woche-tag={key}
+                  aria-current={today ? "date" : undefined}
+                  title={formatLongDate(key)}
+                >
+                  <span className="rhp__dayname">{today ? "Heute" : weekdayShort(key)}</span>
+                  <span className="rhp__daynum">
+                    {key.slice(8, 10)}.{key.slice(5, 7)}.
                   </span>
-                </div>
-                <Fortschritt value={Math.round(person.share * 100)} label={person.name} />
-              </li>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+
+        {columns.length === 0 ? (
+          <p className="rhp__empty">Nichts steht an.</p>
+        ) : (
+          <div
+            className="rhp__week"
+            data-woche-grid
+            style={{ ["--rhp-cols" as string]: String(columns.length) }}
+          >
+            {columns.map((column) => (
+              <article
+                key={column.key}
+                className={column.free ? "rhp__col is-free" : "rhp__col"}
+                data-woche-person={column.key}
+                data-woche-name={column.label}
+                data-woche-frei={column.free ? "true" : undefined}
+                data-pool={column.pool ? "true" : undefined}
+              >
+                <header className="rhp__colhead">
+                  <h2 className="rhp__colname">{column.label}</h2>
+                  {column.pool ? (
+                    <p className="rhp__duty">
+                      {column.openCount === 1 ? "1 offen" : `${column.openCount} offen`}
+                    </p>
+                  ) : column.duty ? (
+                    <p className={column.free ? "rhp__duty is-free" : "rhp__duty"} data-woche-dienst>
+                      {column.duty}
+                    </p>
+                  ) : null}
+                </header>
+
+                {column.tasks.length > 0 ? (
+                  <ul className="rhp__tasks">
+                    {column.tasks.map((task) => (
+                      <li
+                        key={task.id}
+                        className={
+                          task.overdue
+                            ? "rhp__task is-overdue"
+                            : task.done
+                              ? "rhp__task is-done"
+                              : "rhp__task"
+                        }
+                        data-woche-task={task.id}
+                        data-overdue={task.overdue ? "true" : undefined}
+                        aria-label={task.overdue ? `${task.title}, überfällig` : task.title}
+                      >
+                        {task.overdue ? (
+                          <span className="rhp__flag" aria-hidden="true">
+                            !
+                          </span>
+                        ) : null}
+                        <span className="rhp__tasktitle" title={task.title}>
+                          {task.title}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="rhp__calm">Nichts offen.</p>
+                )}
+
+                {column.more > 0 ? (
+                  <p className="rhp__more" data-woche-more>
+                    {moreLabel(column.more)}
+                  </p>
+                ) : null}
+              </article>
             ))}
-          </ul>
-        </Karte>
-      ) : null}
-
-      <WeekReviewPanel review={review} weeks={fourWeeks} />
-
-      <p className="weekplan__more">
-        <SekundaerKnopf href="/verlauf">Rückblick öffnen</SekundaerKnopf>
-      </p>
-    </DetailPage>
+          </div>
+        )}
+      </section>
+    </TvRuheShell>
   );
-
-  const tv = (
-    <WeekTv
-      bg="/art/keyart/start/woche-detail.jpg"
-      bgPosition="66% center"
-      view={{
-        rangeLabel: view.rangeLabel,
-        winner: winnerNames(ranking.winners),
-        headline: noWeekPoints
-          ? null
-          : `${ranking.winners[0]?.points ?? 0} Punkte · ${ranking.winners[0]?.done ?? 0} erledigt${
-              ranking.tie ? " · Gleichstand" : ""
-            }`,
-        meal: mealPack
-          ? mealPack.lockedAt
-            ? "Festgelegt."
-            : `${mealPack.revealedCount} von ${mealPack.cards.length} Gerichten.`
-          : "Noch kein Pack gezogen.",
-        ranking: ranking.rows.map((row) => ({
-          personId: row.personId,
-          name: row.name,
-          points: row.points,
-          done: row.done,
-          confirmed: row.confirmed,
-          jokers: row.jokers,
-        })),
-        groups: view.groups.map((group) => ({
-          label: group.label,
-          openCount: group.openCount,
-          doneCount: group.doneCount,
-          openPoints: group.openPoints,
-        })),
-        totalOpen: view.totalOpen,
-        totalDone: view.totalDone,
-        deviceRotation: {
-          weekNumber: deviceRotation.weekNumber,
-          entries: deviceRotation.entries.map((entry) => ({
-            dutyId: entry.dutyId,
-            dutyName: entry.dutyName,
-            personName: entry.personName,
-          })),
-          free: deviceRotation.free.personName,
-        },
-        waste: wasteWeek.map((pickup) => ({
-          date: pickup.date,
-          day: weekdayShort(pickup.date),
-          label: pickup.label,
-        })),
-        balance: {
-          message: balance.message,
-          weeks: balance.weeks,
-          people: balance.people.map((person) => ({
-            personId: person.personId,
-            name: person.name,
-            count: person.count,
-            share: person.share,
-          })),
-        },
-        zug: {
-          weekNumber: zugView.weekNumber,
-          drawId: zugView.drawId,
-          run: zugView.run,
-          people: zugView.people.map((person) => ({
-            personId: person.personId,
-            name: person.name,
-            points: person.points,
-            duty: person.duty,
-            hasDuty: person.hasDuty,
-            tasks: person.tasks.map((task) => ({
-              taskId: task.taskId,
-              title: task.title,
-              points: task.points,
-              scope: task.scope,
-            })),
-          })),
-        },
-      }}
-    />
-  );
-
-  return <WeekViewSwitch normal={normal} tv={tv} />;
 }

@@ -41,10 +41,13 @@
   color: #f2efe9;
 }
 
+.tvbar__item:focus,
 .tvbar__item:focus-visible,
+.tvbar__remote:focus,
 .tvbar__remote:focus-visible {
   outline: 3px solid #c9a227;
   outline-offset: 3px;
+  box-shadow: none !important;
 }
 
 .tvbar__remote {

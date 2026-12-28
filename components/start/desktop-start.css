@@ -283,7 +283,8 @@
   /* Kein Leuchtschein: der Fokus ist die helle Karte mit Messingkante. */
   .dstart a.dstart__card:focus,
   .dstart a.dstart__card:focus-visible {
-    outline: none !important;
+    outline: 3px solid var(--ds-brass) !important;
+    outline-offset: 3px !important;
     box-shadow: none !important;
   }
 

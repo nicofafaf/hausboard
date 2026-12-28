@@ -287,7 +287,7 @@
 }
 
 .tvka-btn.tvka-btn--primary:focus-visible {
-  outline-color: var(--ka-light) !important;
+  outline-color: var(--ka-brass) !important;
 }
 
 /* Karten im Goldfokus: 2-px-Messingkante, leicht größer, aktive Schrift in
@@ -319,7 +319,8 @@
 .tvka button.tvka-card:focus,
 .tvka button.tvka-card:focus-visible,
 .tvka .tvka-card:focus-visible {
-  outline: none !important;
+  outline: 3px solid var(--ka-brass) !important;
+  outline-offset: 3px !important;
   box-shadow: none !important;
 }
 

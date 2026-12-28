@@ -305,7 +305,8 @@
 /* Kein Leuchtschein: der Fokus ist die große helle Karte selbst. */
 .hstart a.hstart__card:focus,
 .hstart a.hstart__card:focus-visible {
-  outline: none !important;
+  outline: 3px solid var(--hs-brass) !important;
+  outline-offset: 3px !important;
   box-shadow: none !important;
 }
 
