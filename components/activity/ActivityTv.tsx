@@ -53,6 +53,7 @@ export default function ActivityTv({
   initial,
   onEnd,
   onClose,
+  onWertung,
   busy = false,
   error = null,
 }: {
@@ -60,6 +61,7 @@ export default function ActivityTv({
   initial: PublicActivityState | null;
   onEnd?: () => void;
   onClose?: () => void;
+  onWertung?: (outcome: "richtig" | "weiter") => void;
   busy?: boolean;
   error?: string | null;
 }) {
@@ -115,7 +117,9 @@ export default function ActivityTv({
         room.die,
         room.turnPlayerId,
         room.move?.endsAt,
-        ...room.players.map((player) => `${player.id}:${player.feld}`),
+        room.termPunkte,
+        room.event?.text,
+        ...room.players.map((player) => `${player.id}:${player.feld}:${player.punkte}`),
       ].join("|")
     : "";
   useEffect(() => {
@@ -157,6 +161,7 @@ export default function ActivityTv({
         now={spielNow}
         onEnd={() => onEnd?.()}
         onClose={() => onClose?.()}
+        onWertung={(outcome) => onWertung?.(outcome)}
         busy={busy}
         error={error}
       />,

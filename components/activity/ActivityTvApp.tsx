@@ -30,11 +30,13 @@ function ActivityStage({
   control,
   busy,
   error,
+  onWertung,
 }: {
   lobby: LobbyView;
   control: (action: string, extra?: Record<string, unknown>) => Promise<boolean>;
   busy: boolean;
   error: string | null;
+  onWertung: (outcome: "richtig" | "weiter") => void;
 }) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   useTvFocus(rootRef);
@@ -65,6 +67,7 @@ function ActivityStage({
         initial={lobby.activity}
         onEnd={() => void control("end")}
         onClose={() => void control("close")}
+        onWertung={onWertung}
         busy={busy}
         error={error}
       />
@@ -247,5 +250,13 @@ export default function ActivityTvApp({
     );
   }
 
-  return <ActivityStage lobby={lobby} control={control} busy={busy} error={error} />;
+  return (
+    <ActivityStage
+      lobby={lobby}
+      control={control}
+      busy={busy}
+      error={error}
+      onWertung={(outcome) => void control("wertung", { outcome })}
+    />
+  );
 }

@@ -599,6 +599,104 @@
   }
 }
 
+/* ---------- Karte, Wertung und Sonderfeld (Baustein 5) -------------------- */
+
+.act-brett__kategorie {
+  margin: 0;
+  color: #c9a227;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia,
+    "Liberation Serif", "DejaVu Serif", "Times New Roman", serif;
+  font-size: clamp(40px, 5.4vh, 64px);
+  font-weight: 500;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.act-brett__die--timer,
+.act-brett__die--feld {
+  background: rgba(11, 13, 16, 0.97);
+  font-size: clamp(40px, 7vh, 72px);
+  font-variant-numeric: tabular-nums;
+}
+
+.act-brett__die--timer {
+  color: #c9a227;
+}
+
+.act-brett__die--feld {
+  color: #f2efe9;
+}
+
+.act-brett__frage {
+  margin: 0;
+  color: #f2efe9;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia,
+    "Liberation Serif", "DejaVu Serif", "Times New Roman", serif;
+  font-size: clamp(44px, 6vh, 72px);
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.act-brett__ereignis {
+  margin: 0;
+  color: #f2efe9;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia,
+    "Liberation Serif", "DejaVu Serif", "Times New Roman", serif;
+  font-size: clamp(36px, 4.8vh, 54px);
+  font-weight: 500;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.act-brett__antworten {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(12px, 1.6vw, 24px);
+  margin-top: 6px;
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+}
+
+.act-brett__antwort {
+  min-width: clamp(190px, 18vw, 260px);
+  min-height: 64px;
+  padding: 0 28px;
+  border: 2px solid #c9a227;
+  border-radius: 999px;
+  background: rgba(11, 13, 16, 0.9);
+  color: #f2efe9;
+  font: inherit;
+  font-size: clamp(28px, 3.2vh, 34px);
+  font-weight: 500;
+  line-height: 1.1;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.act-brett__antwort--richtig {
+  background: #c9a227;
+  color: #0b0d10;
+}
+
+.act-brett__antwort:focus-visible {
+  outline: 3px solid #f2efe9;
+  outline-offset: 3px;
+}
+
+.act-brett__antwort:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.act-brett__startpunkte {
+  margin-left: 4px;
+  color: #c9a227;
+  font-size: 28px;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .act-brett *,
   .act-brett *::before,

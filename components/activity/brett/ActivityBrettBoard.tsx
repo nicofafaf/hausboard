@@ -23,6 +23,7 @@ export interface ActivityBrettSpieler {
   bereit?: boolean;
   /** 0-basierter Stand auf dem Rundweg (0 = Start). */
   feld?: number;
+  punkte?: number;
 }
 
 export default function ActivityBrettBoard({

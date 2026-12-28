@@ -1,11 +1,13 @@
 "use client";
 
 /**
- * Die Brettrunde am TV (Baustein 4): 32 Felder, Würfel groß und ruhig,
- * Figuren laufen nach Serverzeit Feld für Feld, das Zielfeld ist markiert
- * und die Feldart steht da, bevor die nächste Person drankommt. Die Kamera
- * folgt der laufenden Figur nur dezent. Läuft auch ohne WebGL als 2D-Brett.
+ * Die Brettrunde am TV (Baustein 4/5): 32 Felder, Würfel groß und ruhig,
+ * Figuren laufen nach Serverzeit Feld für Feld. Nach dem Lauf entscheidet die
+ * Feldart: Karte am Handy der Person am Zug (TV zeigt nur Kategorie, Feldart
+ * und Timer), kurze Sonderfeld-Ansage oder direkt weiter. Bei „Richtig?“ wählt
+ * der TV zwischen Richtig und Weiter. Läuft auch ohne WebGL als 2D-Brett.
  */
+import { useEffect, useRef } from "react";
 import ActivityBrettLive from "./ActivityBrettLive";
 import { BrettFigur } from "./BrettSymbole";
 import {
@@ -13,6 +15,7 @@ import {
   activityFeldTyp,
 } from "@/lib/activity/brett";
 import { activityMoveFeld } from "@/lib/activity/brett-bewegung";
+import { ACTIVITY_CATEGORY_LABEL } from "@/lib/activity/pool";
 import type { ActivityBrettSpieler } from "./ActivityBrettBoard";
 import type { PublicActivityState } from "@/lib/activity/engine";
 import "./activity-brett.css";
@@ -22,6 +25,7 @@ export default function ActivityBrettSpiel({
   now,
   onEnd,
   onClose,
+  onWertung,
   busy = false,
   error = null,
 }: {
@@ -29,10 +33,12 @@ export default function ActivityBrettSpiel({
   now: number;
   onEnd: () => void;
   onClose: () => void;
+  onWertung: (outcome: "richtig" | "weiter") => void;
   busy?: boolean;
   error?: string | null;
 }) {
   const step = room.step ?? "wurf";
+  const antwortRef = useRef<HTMLDivElement | null>(null);
   const spieler: ActivityBrettSpieler[] = room.players.map((player) => {
     let feld = player.feld;
     if (step === "laufen" && room.move && room.move.playerId === player.id) {
@@ -45,6 +51,7 @@ export default function ActivityBrettSpiel({
       figur: player.figur,
       bereit: player.bereit,
       feld,
+      punkte: player.punkte ?? 0,
     };
   });
   const turnPlayer = spieler.find((person) => person.id === room.turnPlayerId) ?? null;
@@ -52,80 +59,270 @@ export default function ActivityBrettSpiel({
     ? spieler.find((person) => person.id === room.nextPlayerId) ?? null
     : null;
   const zielFeld =
-    step === "laufen" && room.move
+    (step === "laufen" || step === "feld" || step === "karte" || step === "wertung") &&
+    room.move
       ? room.move.to
-      : step === "feld" && room.move
-        ? room.move.to
-        : null;
+      : null;
   const zielLabel = zielFeld !== null ? ACTIVITY_FELD_LABEL[activityFeldTyp(zielFeld)] : null;
+  const feldLabel = room.feldart
+    ? ACTIVITY_FELD_LABEL[room.feldart]
+    : zielLabel;
+  const kategorieLabel = room.category ? ACTIVITY_CATEGORY_LABEL[room.category] : null;
   const fokusFeld = turnPlayer
     ? step === "laufen" && room.move
       ? activityMoveFeld(room.move, now)
-      : step === "feld" && room.move
+      : (step === "feld" || step === "karte" || step === "wertung") && room.move
         ? room.move.to
         : turnPlayer.feld ?? 0
     : null;
   const die = room.die;
   const dieText = die === null || step === "wurf" ? "–" : String(die);
+  const timerSekunden =
+    step === "karte" && room.endsAt !== null
+      ? Math.max(0, Math.ceil((room.endsAt - now) / 1000))
+      : 0;
+
+  // Die Antwortknöpfe liegen im Portal außerhalb des TV-Fokusrahmens. Damit
+  // die Fernbedienung sie erreicht, bekommt „Richtig“ den Startfokus und
+  // Links/Rechts wechselt; OK/Enter löst den Knopf aus.
+  useEffect(() => {
+    if (step !== "wertung") return;
+    const buttons = () => [
+      ...(antwortRef.current?.querySelectorAll<HTMLButtonElement>("[data-act-tv-answer]") ?? []),
+    ];
+    buttons()[0]?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (
+        event.key === "ArrowLeft" ||
+        event.key === "ArrowRight" ||
+        event.key === "ArrowUp" ||
+        event.key === "ArrowDown"
+      ) {
+        const list = buttons();
+        if (list.length === 0) return;
+        const index = list.indexOf(document.activeElement as HTMLButtonElement);
+        const next = list[index <= 0 ? 1 : 0] ?? list[0];
+        next?.focus();
+        event.preventDefault();
+        return;
+      }
+      if (event.key === "Enter" || event.key === "OK") {
+        const active = document.activeElement as HTMLElement | null;
+        if (
+          active &&
+          antwortRef.current?.contains(active) &&
+          active.tagName === "BUTTON" &&
+          !(active as HTMLButtonElement).disabled
+        ) {
+          event.preventDefault();
+          (active as HTMLButtonElement).click();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [step, busy]);
 
   const mitte = (
     <div className="act-brett__spielmitte" data-act-tv-spiel>
-      <div className="act-brett__wurfbox">
-        <p className="act-brett__wurfkicker">
-          Runde {room.round} von {room.totalRounds} · Zug {room.turnIndex + 1} von{" "}
-          {room.totalTurns}
-        </p>
-        <div className="act-brett__wurfzeile">
-          <div className="act-brett__diebox">
-            <p className="act-brett__dielabel">Wurf</p>
-            <div
-              className={
-                dieText === "–" ? "act-brett__die" : "act-brett__die act-brett__die--geworfen"
-              }
-              data-act-tv-die={die === null || step === "wurf" ? "" : String(die)}
-              aria-label={
-                die === null || step === "wurf" ? "Noch nicht gewürfelt" : `Gewürfelt: ${die}`
-              }
-            >
-              {dieText}
+      {step === "karte" ? (
+        <div className="act-brett__wurfbox act-brett__wurfbox--karte">
+          <p className="act-brett__wurfkicker">
+            Runde {room.round} von {room.totalRounds} · Zug {room.turnIndex + 1} von{" "}
+            {room.totalTurns}
+          </p>
+          <div className="act-brett__wurfzeile">
+            <div className="act-brett__diebox">
+              <p className="act-brett__dielabel">Zeit</p>
+              <div
+                className="act-brett__die act-brett__die--timer"
+                data-act-tv-timer={String(timerSekunden)}
+                aria-label={`Noch ${timerSekunden} Sekunden`}
+              >
+                {timerSekunden}
+              </div>
             </div>
-          </div>
-          <div className="act-brett__wurftext">
-            <p className="act-brett__dran" data-act-tv-turn>
-              {turnPlayer ? `${turnPlayer.name} ist dran` : "Gleich geht es los"}
-            </p>
-            {step === "wurf" ? (
-              <p className="act-brett__wurfstatus" data-act-tv-step="wurf">
-                {turnPlayer ? `${turnPlayer.name} würfelt am Handy.` : "Handy bereit."}
+            <div className="act-brett__wurftext">
+              <p
+                className="act-brett__kategorie"
+                data-act-tv-category={kategorieLabel ?? ""}
+              >
+                {kategorieLabel ?? "Karte"}
               </p>
-            ) : null}
-            {step === "laufen" ? (
-              <p className="act-brett__wurfstatus" data-act-tv-step="laufen">
-                {turnPlayer?.name} läuft {die} {die === 1 ? "Feld" : "Felder"}.
-              </p>
-            ) : null}
-            {step === "feld" ? (
-              <p className="act-brett__wurfstatus" data-act-tv-step="feld">
-                {turnPlayer?.name} landet auf {zielLabel}.
-              </p>
-            ) : null}
-            {zielLabel !== null ? (
               <p
                 className="act-brett__feldart"
-                data-act-tv-feldart={zielLabel}
+                data-act-tv-feldart={feldLabel ?? ""}
                 data-act-tv-ziel={zielFeld !== null ? zielFeld + 1 : ""}
               >
-                Feldart: <strong>{zielLabel}</strong>
+                Feldart: <strong>{feldLabel ?? "Feld"}</strong>
               </p>
-            ) : null}
-            {step === "feld" && nextPlayer ? (
-              <p className="act-brett__naechster" data-act-tv-next>
-                Danach: {nextPlayer.name}
+              {room.termPunkte > 1 ? (
+                <p className="act-brett__wurfstatus" data-act-tv-doppel>
+                  Doppel · {room.termPunkte} Punkte für den Begriff.
+                </p>
+              ) : null}
+              <p className="act-brett__wurfstatus" data-act-tv-step="karte">
+                {turnPlayer ? `${turnPlayer.name} zeigt am Handy.` : "Handy zeigt den Begriff."}
               </p>
-            ) : null}
+            </div>
           </div>
         </div>
-      </div>
+      ) : step === "wertung" ? (
+        <div
+          className="act-brett__wurfbox act-brett__wurfbox--wertung"
+          data-act-tv-step="wertung"
+          data-act-tv-ask="richtig"
+        >
+          <p className="act-brett__wurfkicker">
+            Runde {room.round} von {room.totalRounds} · Zug {room.turnIndex + 1} von{" "}
+            {room.totalTurns}
+          </p>
+          <div className="act-brett__wurfzeile">
+            <div className="act-brett__diebox">
+              <p className="act-brett__dielabel">Zeit</p>
+              <div
+                className="act-brett__die act-brett__die--timer"
+                data-act-tv-timer="0"
+                aria-label="Zeit vorbei"
+              >
+                0
+              </div>
+            </div>
+            <div className="act-brett__wurftext">
+              <p className="act-brett__frage">Richtig?</p>
+              <p className="act-brett__wurfstatus" data-act-tv-turn>
+                {turnPlayer?.name}
+                {kategorieLabel ? ` · ${kategorieLabel}` : ""}
+                {room.termPunkte > 1 ? ` · ${room.termPunkte} Punkte` : ""}
+              </p>
+              <div
+                className="act-brett__antworten"
+                ref={antwortRef}
+                role="group"
+                aria-label="Richtig oder Weiter"
+              >
+                <button
+                  type="button"
+                  className="act-brett__antwort act-brett__antwort--richtig"
+                  data-act-tv-answer="richtig"
+                  disabled={busy}
+                  onClick={() => onWertung("richtig")}
+                >
+                  Richtig
+                </button>
+                <button
+                  type="button"
+                  className="act-brett__antwort"
+                  data-act-tv-answer="weiter"
+                  disabled={busy}
+                  onClick={() => onWertung("weiter")}
+                >
+                  Weiter
+                </button>
+              </div>
+              <p
+                className="act-brett__feldart"
+                data-act-tv-feldart={feldLabel ?? ""}
+              >
+                Feldart: <strong>{feldLabel ?? "Feld"}</strong>
+              </p>
+              {nextPlayer ? (
+                <p className="act-brett__naechster" data-act-tv-next>
+                  Danach: {nextPlayer.name}
+                </p>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      ) : step === "ereignis" ? (
+        <div
+          className="act-brett__wurfbox act-brett__wurfbox--ereignis"
+          data-act-tv-step="ereignis"
+          data-act-tv-event={room.event?.art ?? ""}
+        >
+          <p className="act-brett__wurfkicker">
+            Runde {room.round} von {room.totalRounds} · Zug {room.turnIndex + 1} von{" "}
+            {room.totalTurns}
+          </p>
+          <div className="act-brett__wurfzeile">
+            <div className="act-brett__diebox">
+              <p className="act-brett__dielabel">Feld</p>
+              <div className="act-brett__die act-brett__die--feld" aria-hidden="true">
+                {(turnPlayer?.feld ?? 0) + 1}
+              </div>
+            </div>
+            <div className="act-brett__wurftext">
+              <p className="act-brett__ereignis" data-act-tv-event-text>
+                {room.event?.text ?? "Ereignis."}
+              </p>
+              <p
+                className="act-brett__feldart"
+                data-act-tv-feldart={feldLabel ?? ""}
+              >
+                Feldart: <strong>{feldLabel ?? "Feld"}</strong>
+              </p>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="act-brett__wurfbox">
+          <p className="act-brett__wurfkicker">
+            Runde {room.round} von {room.totalRounds} · Zug {room.turnIndex + 1} von{" "}
+            {room.totalTurns}
+          </p>
+          <div className="act-brett__wurfzeile">
+            <div className="act-brett__diebox">
+              <p className="act-brett__dielabel">Wurf</p>
+              <div
+                className={
+                  dieText === "–" ? "act-brett__die" : "act-brett__die act-brett__die--geworfen"
+                }
+                data-act-tv-die={die === null || step === "wurf" ? "" : String(die)}
+                aria-label={
+                  die === null || step === "wurf" ? "Noch nicht gewürfelt" : `Gewürfelt: ${die}`
+                }
+              >
+                {dieText}
+              </div>
+            </div>
+            <div className="act-brett__wurftext">
+              <p className="act-brett__dran" data-act-tv-turn>
+                {turnPlayer ? `${turnPlayer.name} ist dran` : "Gleich geht es los"}
+              </p>
+              {step === "wurf" ? (
+                <p className="act-brett__wurfstatus" data-act-tv-step="wurf">
+                  {turnPlayer ? `${turnPlayer.name} würfelt am Handy.` : "Handy bereit."}
+                </p>
+              ) : null}
+              {step === "laufen" ? (
+                <p className="act-brett__wurfstatus" data-act-tv-step="laufen">
+                  {turnPlayer?.name} läuft {die} {die === 1 ? "Feld" : "Felder"}.
+                </p>
+              ) : null}
+              {step === "feld" ? (
+                <p className="act-brett__wurfstatus" data-act-tv-step="feld">
+                  {turnPlayer?.name} landet auf {zielLabel}.
+                </p>
+              ) : null}
+              {zielLabel !== null ? (
+                <p
+                  className="act-brett__feldart"
+                  data-act-tv-feldart={zielLabel}
+                  data-act-tv-ziel={zielFeld !== null ? zielFeld + 1 : ""}
+                >
+                  Feldart: <strong>{zielLabel}</strong>
+                </p>
+              ) : null}
+              {step === "feld" && nextPlayer ? (
+                <p className="act-brett__naechster" data-act-tv-next>
+                  Danach: {nextPlayer.name}
+                </p>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      )}
 
       <section
         className="act-brett__startbox"
@@ -139,6 +336,7 @@ export default function ActivityBrettSpiel({
         <ul className="act-brett__startliste">
           {spieler.map((person) => {
             const aktiv = person.id === room.turnPlayerId;
+            const punkte = person.punkte ?? 0;
             return (
               <li
                 key={person.id}
@@ -154,6 +352,12 @@ export default function ActivityBrettSpiel({
                 <BrettFigur farbe={person.farbe} className="act-brett__startfigur" />
                 <span className="act-brett__startname">{person.name}</span>
                 <span className="act-brett__startfeld">Feld {(person.feld ?? 0) + 1}</span>
+                <span
+                  className="act-brett__startpunkte"
+                  data-act-brett-punkte={String(punkte)}
+                >
+                  {punkte === 1 ? "1 Punkt" : `${punkte} Punkte`}
+                </span>
               </li>
             );
           })}

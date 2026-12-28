@@ -5,7 +5,7 @@
  * nur auf dem Handy der darstellenden Person mit Richtig/Weiter. Der TV zeigt
  * Timer, Kategorie, Runde und Punkte und leitet die Lobby.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AvatarFigure from "@/components/avatar/AvatarFigure";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 import Avatar3dStage from "@/components/avatar3d/Avatar3dStage";
@@ -32,13 +32,17 @@ function punktText(points: number): string {
 // Vor dem ersten Bild im Browser gilt die Serverzeit aus dem Raum, damit die
 // Anzeige bei der Hydration nicht springt; danach tickt die Uhr.
 function useServerClock(serverNow: number): number | null {
-  const [offset, setOffset] = useState<number | null>(null);
+  const [bereit, setBereit] = useState(false);
   const [, setTick] = useState(0);
   useEffect(() => {
-    setOffset(serverNow - Date.now());
-  }, [serverNow]);
+    setBereit(true);
+  }, []);
+  const offset = useMemo(
+    () => (bereit && serverNow > 0 ? serverNow - Date.now() : null),
+    [bereit, serverNow],
+  );
   useEffect(() => {
-    const timer = window.setInterval(() => setTick((value) => value + 1), 250);
+    const timer = window.setInterval(() => setTick((value) => value + 1), 200);
     return () => window.clearInterval(timer);
   }, []);
   return offset === null ? null : Date.now() + offset;
@@ -65,6 +69,12 @@ export default function ActivityHand({
   const [farbeWahl, setFarbeWahl] = useState<ActivityFarbe>(
     () => current.me?.farbe ?? "messing",
   );
+  const [begriffSichtbar, setBegriffSichtbar] = useState(false);
+
+  // Jede neue Karte beginnt verdeckt: Fremde sollen nicht mitlesen.
+  useEffect(() => {
+    setBegriffSichtbar(false);
+  }, [current.step, current.turnPlayerId, current.term?.id]);
 
   // Der Server bleibt maßgeblich: wechselt dort Figur oder Farbe, zieht die
   // Auswahl am Handy ruhig nach. Die eigene Wahl davor bleibt unberührt.
@@ -165,10 +175,18 @@ export default function ActivityHand({
   const figurSeed = activityFigurSeed(figurWahl);
   const turnPlayer = current.players.find((player) => player.id === current.turnPlayerId) ?? null;
   const zielFeld =
-    current.move && (current.step === "laufen" || current.step === "feld")
+    current.move &&
+    (current.step === "laufen" || current.step === "feld" || current.step === "karte" || current.step === "wertung")
       ? current.move.to
       : (me?.feld ?? 0);
-  const zielLabel = ACTIVITY_FELD_LABEL[activityFeldTyp(zielFeld)];
+  const zielLabel = current.feldart
+    ? ACTIVITY_FELD_LABEL[current.feldart]
+    : ACTIVITY_FELD_LABEL[activityFeldTyp(zielFeld)];
+  const kartenSekunden =
+    current.step === "karte" && current.endsAt !== null
+      ? Math.max(0, Math.ceil((current.endsAt - serverNow) / 1000))
+      : 0;
+  const kartenKategorie = current.category ? ACTIVITY_CATEGORY_LABEL[current.category] : null;
 
   const title =
     current.phase === "lobby"
@@ -184,7 +202,13 @@ export default function ActivityHand({
               ? "Du bist dran"
               : current.step === "laufen"
                 ? "Dein Wurf läuft"
-                : "Dein Feld"
+                : current.step === "feld"
+                  ? "Dein Feld"
+                  : current.step === "karte"
+                    ? "Dein Begriff"
+                    : current.step === "wertung"
+                      ? "Richtig?"
+                      : "Ereignis"
             : "Wartet"
           : current.term && me?.isPresenter
             ? "Dein Begriff"
@@ -324,50 +348,176 @@ export default function ActivityHand({
 
       {current.phase === "spiel" && current.step ? (
         <>
-          <section
-            className="act-hand__block act-hand__turncard"
-            data-act-turn-card
-            data-act-step={current.step}
-          >
-            {me?.isTurn ? (
-              <>
-                <p className="act-hand__value" data-act-turn-text>
-                  {current.step === "wurf"
-                    ? "Würfle jetzt. Der TV zeigt deinen Wurf."
-                    : current.step === "laufen"
-                      ? `Du hast eine ${current.die ?? "?"} gewürfelt. Deine Figur läuft ${current.die ?? 0} ${current.die === 1 ? "Feld" : "Felder"}.`
-                      : `Du landest auf ${zielLabel}.`}
+          {current.step === "karte" ? (
+            me?.isTurn ? (
+              <section
+                className="act-hand__block act-hand__termcard act-hand__karte"
+                data-act-turn-card
+                data-act-step="karte"
+                data-act-karte
+                aria-live="polite"
+              >
+                <div className="act-hand__kartehead">
+                  <p className="act-hand__category" data-act-term-category>
+                    {kartenKategorie ?? "Karte"}
+                  </p>
+                  <p
+                    className="act-hand__termtimer"
+                    data-act-term-timer={String(kartenSekunden)}
+                    aria-label={`Noch ${kartenSekunden} Sekunden`}
+                  >
+                    {kartenSekunden} s
+                  </p>
+                </div>
+                {current.termPunkte > 1 ? (
+                  <p className="act-hand__rule" data-act-doppel>
+                    Doppel · {current.termPunkte} Punkte für diesen Begriff.
+                  </p>
+                ) : null}
+                <p className="act-hand__rule">
+                  {current.category
+                    ? ACTIVITY_CATEGORY_HINT[current.category]
+                    : "Begriff zeigen und erklären."}
                 </p>
-                {current.step === "wurf" ? (
+                {!begriffSichtbar ? (
                   <button
                     type="button"
-                    className="act-hand__primary act-hand__roll"
-                    data-act-wurf
-                    disabled={pending}
-                    onClick={() => void call({ action: "wurf" })}
+                    className="act-hand__primary act-hand__showterm"
+                    data-act-term-zeigen
+                    disabled={pending || !current.term}
+                    onClick={() => setBegriffSichtbar(true)}
                   >
-                    Würfeln
+                    Begriff zeigen
                   </button>
-                ) : (
-                  <p className="act-hand__hint">Schau auf den Fernseher.</p>
-                )}
-              </>
+                ) : null}
+                {begriffSichtbar && current.term ? (
+                  <>
+                    <p className="act-hand__term" data-act-term>
+                      {current.term.term}
+                    </p>
+                    <button
+                      type="button"
+                      className="act-hand__secondary act-hand__hide"
+                      data-act-term-verbergen
+                      onClick={() => setBegriffSichtbar(false)}
+                    >
+                      Begriff verbergen
+                    </button>
+                  </>
+                ) : null}
+                <button
+                  type="button"
+                  className="act-hand__secondary act-hand__fertig"
+                  data-act-fertig
+                  disabled={pending}
+                  onClick={() => void call({ action: "fertig" })}
+                >
+                  Fertig
+                </button>
+                <p className="act-hand__hint">Nur du siehst den Begriff. Der TV zeigt Kategorie und Zeit.</p>
+              </section>
             ) : (
-              <>
+              <section
+                className="act-hand__block act-hand__turncard"
+                data-act-turn-card
+                data-act-step="karte"
+              >
                 <p className="act-hand__value" data-act-wurf-wait>
                   Wartet.{" "}
-                  {turnPlayer ? `${turnPlayer.name} ist dran.` : "Gleich ist die nächste Person dran."}
+                  {turnPlayer ? `${turnPlayer.name} zeigt einen Begriff.` : "Gleich geht es weiter."}
                 </p>
                 <p className="act-hand__hint">
-                  {turnPlayer && current.step === "wurf"
-                    ? `${turnPlayer.name} würfelt am Handy.`
-                    : turnPlayer
-                      ? `${turnPlayer.name} würfelt und läuft.`
-                      : "Der Würfelknopf kommt, sobald du dran bist."}
+                  {kartenKategorie ? `Kategorie: ${kartenKategorie} · ` : ""}Noch {" "}
+                  <span
+                    className="act-hand__termtimer"
+                    data-act-term-timer={String(kartenSekunden)}
+                  >
+                    {kartenSekunden} s
+                  </span>
                 </p>
-              </>
-            )}
-          </section>
+                <p className="act-hand__hint">Der Begriff bleibt auf dem Handy der Person am Zug.</p>
+              </section>
+            )
+          ) : current.step === "wertung" ? (
+            <section
+              className="act-hand__block act-hand__turncard"
+              data-act-turn-card
+              data-act-step="wertung"
+            >
+              <p className="act-hand__value" data-act-wertung-wait>
+                {me?.isTurn
+                  ? "Fertig. Schau auf den Fernseher: Richtig oder Weiter?"
+                  : "Wartet. Der TV fragt Richtig?"}
+              </p>
+              <p className="act-hand__hint">
+                {turnPlayer
+                  ? `${turnPlayer.name}: ${kartenKategorie ?? zielLabel}. ${
+                      current.termPunkte > 1 ? `${current.termPunkte} Punkte bei Richtig.` : "1 Punkt bei Richtig."
+                    }`
+                  : "Schau auf den Fernseher."}
+              </p>
+            </section>
+          ) : current.step === "ereignis" ? (
+            <section
+              className="act-hand__block act-hand__turncard"
+              data-act-turn-card
+              data-act-step="ereignis"
+            >
+              <p className="act-hand__value" data-act-event-text>
+                {current.event?.text ?? "Ereignis."}
+              </p>
+              <p className="act-hand__hint">
+                {me?.isTurn
+                  ? "Schau auf den Fernseher. Es geht gleich weiter."
+                  : `Wartet. ${turnPlayer?.name ?? "Jemand"} ist dran.`}
+              </p>
+            </section>
+          ) : (
+            <section
+              className="act-hand__block act-hand__turncard"
+              data-act-turn-card
+              data-act-step={current.step}
+            >
+              {me?.isTurn ? (
+                <>
+                  <p className="act-hand__value" data-act-turn-text>
+                    {current.step === "wurf"
+                      ? "Würfle jetzt. Der TV zeigt deinen Wurf."
+                      : current.step === "laufen"
+                        ? `Du hast eine ${current.die ?? "?"} gewürfelt. Deine Figur läuft ${current.die ?? 0} ${current.die === 1 ? "Feld" : "Felder"}.`
+                        : `Du landest auf ${zielLabel}.`}
+                  </p>
+                  {current.step === "wurf" ? (
+                    <button
+                      type="button"
+                      className="act-hand__primary act-hand__roll"
+                      data-act-wurf
+                      disabled={pending}
+                      onClick={() => void call({ action: "wurf" })}
+                    >
+                      Würfeln
+                    </button>
+                  ) : (
+                    <p className="act-hand__hint">Schau auf den Fernseher.</p>
+                  )}
+                </>
+              ) : (
+                <>
+                  <p className="act-hand__value" data-act-wurf-wait>
+                    Wartet.{" "}
+                    {turnPlayer ? `${turnPlayer.name} ist dran.` : "Gleich ist die nächste Person dran."}
+                  </p>
+                  <p className="act-hand__hint">
+                    {turnPlayer && current.step === "wurf"
+                      ? `${turnPlayer.name} würfelt am Handy.`
+                      : turnPlayer
+                        ? `${turnPlayer.name} würfelt und läuft.`
+                        : "Der Würfelknopf kommt, sobald du dran bist."}
+                  </p>
+                </>
+              )}
+            </section>
+          )}
           <p className="act-hand__progress" data-act-turn>
             Runde {current.round} von {current.totalRounds} · Zug {current.turnIndex + 1} von{" "}
             {current.totalTurns}

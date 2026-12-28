@@ -174,9 +174,52 @@
 }
 
 .act-hand__rule {
+  margin: 0;
   color: var(--act-light);
   font-size: 17px;
   line-height: 1.4;
+}
+
+.act-hand__kartehead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.act-hand__kartehead p {
+  margin: 0;
+}
+
+.act-hand__termtimer {
+  color: var(--act-brass);
+  font-family: var(--act-serif);
+  font-size: 24px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.act-hand__karte .act-hand__showterm {
+  width: 100%;
+  min-height: 76px;
+  font-size: 21px;
+}
+
+.act-hand__karte .act-hand__hide {
+  width: 100%;
+  min-height: 52px;
+  font-size: 17px;
+}
+
+.act-hand__karte .act-hand__fertig {
+  width: 100%;
+  min-height: 56px;
+  font-size: 18px;
+}
+
+.act-hand__karte .act-hand__term {
+  margin: 0;
 }
 
 .act-hand__turnpoints {
