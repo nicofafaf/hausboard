@@ -252,6 +252,7 @@ model Task {
   owners        TaskOwner[]
   completions   TaskCompletion[]
   onUseRequests OnUseRequest[]
+  @@index([archivedAt, deletedAt, sortOrder])
 }
 
 /// Eigene Vorlage für die schnelle Aufgabe. Gehört genau einer Person.
@@ -275,6 +276,7 @@ model TaskOwner {
   person   Person @relation(fields: [personId], references: [id], onDelete: Cascade)
 
   @@id([taskId, personId])
+  @@index([personId])
 }
 
 model TaskCompletion {
@@ -302,6 +304,8 @@ model TaskCompletion {
   @@unique([taskId, occurrenceKey])
   @@index([taskId, completedOn])
   @@index([personId, completedOn])
+  @@index([completedOn])
+  @@index([status, reportedAt])
 }
 
 /// Gerätebezogenes Web-Push-Abo. Der Endpunkt ist ein Geheimnis und wird nie
@@ -524,6 +528,8 @@ model MealIngredient {
   sortOrder      Int           @default(0)
   shoppingItemId String?       @unique
   shoppingItem   ShoppingItem? @relation(fields: [shoppingItemId], references: [id], onDelete: SetNull)
+
+  @@index([mealCardId, sortOrder])
 }
 
 /// Ein Gericht aus dem Wochenpack. Zeit und Preis sind optional, weil einzelne
