@@ -1,35 +1,210 @@
 /*
- * TV-Startbildschirm (/tv): Hülle (Kopf, Datum, Titelblock, Bühne) kommt aus
- * TvKeyart (klassisch). Hier nur die Start-Eigenheiten und die Kartenreihe.
+ * TV-Startbildschirm (/tv): ruhiges Hauptmenü in vier Zeilen.
+ * Kopf (Wortzeichen, Uhr), Titelblock (Datum, Titel, Strich, Status, Feld),
+ * eine Kartenreihe mit den fünf Bereichen, Fußzeile mit „Lobby öffnen“.
  * Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad (Tönungen nur als Alpha).
+ * Kein Neon, kein Blau, kein :has(), kein color-mix(), kein Leuchtschein.
  */
 
-.tvka[data-tvka-page="start"] .tvka__hero {
-  max-width: min(46rem, 48vw);
-  padding-top: clamp(16px, 4.4vh, 56px);
-}
+.tvs {
+  --tvs-bg: #0b0d10;
+  --tvs-brass: #c9a227;
+  --tvs-light: #f2efe9;
+  --tvs-muted: #9aa3ad;
+  --tvs-pad: clamp(32px, 3.4vw, 68px);
+  --tvs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --tvs-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia,
+    "Liberation Serif", "DejaVu Serif", "Times New Roman", serif;
 
-.tvka[data-tvka-page="start"] .tvka__date {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  row-gap: clamp(10px, 1.6vh, 20px);
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding: clamp(16px, 2.4vh, 30px) var(--tvs-pad) clamp(20px, 3vh, 36px);
+  overflow: hidden;
+  background: var(--tvs-bg);
+  color: var(--tvs-light);
+  font-family: "Inter Tight", var(--font-head, "Inter Tight"), "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-size: 28px;
   line-height: 1.2;
+  -webkit-font-smoothing: antialiased;
 }
 
-.tvka[data-tvka-page="start"] .tvka__title {
-  margin: clamp(8px, 1.2vh, 16px) 0 0;
+.tvs *,
+.tvs *::before,
+.tvs *::after {
+  box-sizing: border-box;
 }
 
-.tvka[data-tvka-page="start"] .tvka__status {
+.tvs a {
+  outline: none;
+}
+
+/* ---------- Hintergrund: Keyart der aktiven Karte, links und unten dunkel --- */
+
+.tvs__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--tvs-bg);
+}
+
+.tvs__bg {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 420ms var(--tvs-ease);
+}
+
+.tvs__bg.is-active {
+  opacity: 1;
+}
+
+.tvs__bgimg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.tvs__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(11, 13, 16, 0.94) 0%, rgba(11, 13, 16, 0.86) 32%, rgba(11, 13, 16, 0.5) 60%, rgba(11, 13, 16, 0.1) 88%),
+    linear-gradient(0deg, rgba(11, 13, 16, 0.97) 0%, rgba(11, 13, 16, 0.82) 26%, rgba(11, 13, 16, 0.28) 50%, rgba(11, 13, 16, 0) 72%),
+    linear-gradient(180deg, rgba(11, 13, 16, 0.86) 0%, rgba(11, 13, 16, 0.6) 7%, rgba(11, 13, 16, 0.14) 16%, rgba(11, 13, 16, 0) 24%),
+    radial-gradient(60% 80% at 86% 34%, rgba(201, 162, 39, 0.2) 0%, rgba(201, 162, 39, 0) 68%);
+}
+
+/* ---------- Kopf: Wortzeichen links, Uhr rechts --------------------------- */
+
+.tvs__head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: clamp(62px, 8vh, 92px);
+}
+
+.tvs__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 56px;
+  color: var(--tvs-light);
+  text-decoration: none;
+}
+
+.tvs__mark {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  border-radius: 2px;
+  background: var(--tvs-brass);
+  transform: rotate(45deg);
+}
+
+.tvs__word {
+  font-family: var(--tvs-serif);
+  font-size: clamp(28px, 2vw, 36px);
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  line-height: 1;
   white-space: nowrap;
 }
 
-.tvka[data-tvka-page="start"] .tvka__scrim {
-  background:
-    linear-gradient(90deg, rgba(11, 13, 16, 0.9) 0%, rgba(11, 13, 16, 0.84) 28%, rgba(11, 13, 16, 0.52) 54%, rgba(11, 13, 16, 0.08) 82%),
-    linear-gradient(0deg, rgba(11, 13, 16, 0.96) 0%, rgba(11, 13, 16, 0.78) 24%, rgba(11, 13, 16, 0.24) 48%, rgba(11, 13, 16, 0) 68%),
-    radial-gradient(120% 120% at 50% 42%, rgba(11, 13, 16, 0) 42%, rgba(11, 13, 16, 0.66) 100%),
-    radial-gradient(60% 80% at 86% 34%, rgba(201, 162, 39, 0.24) 0%, rgba(201, 162, 39, 0) 68%);
+.tvs__clock {
+  color: var(--tvs-light);
+  font-family: var(--tvs-serif);
+  font-size: clamp(34px, 2.4vw, 46px);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 
-/* ---------- Unten: fünf 16:9-Karten, aktive 1,08-fach und höher ----------- */
+/* ---------- Titelblock links: Datum, Titel, Strich, Status, Feld ----------- */
+
+.tvs__hero {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: min(64rem, 86vw);
+}
+
+.tvs__date {
+  margin: 0;
+  color: var(--tvs-brass);
+  font-size: clamp(28px, 1.7vw, 32px);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.tvs__title {
+  margin: clamp(6px, 1vh, 14px) 0 0;
+  color: var(--tvs-light);
+  font-family: var(--tvs-serif);
+  font-size: clamp(56px, 5.4vw, 104px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tvs__rule {
+  display: block;
+  width: clamp(64px, 5.6vw, 96px);
+  height: 3px;
+  margin: clamp(10px, 1.8vh, 22px) 0 clamp(10px, 1.8vh, 18px);
+  border-radius: 2px;
+  background: var(--tvs-brass);
+}
+
+.tvs__status {
+  margin: 0;
+  color: var(--tvs-light);
+  font-size: clamp(28px, 1.9vw, 36px);
+  font-weight: 400;
+  line-height: 1.28;
+}
+
+.tvs__meta {
+  margin: clamp(6px, 1vh, 12px) 0 0;
+  color: var(--tvs-muted);
+  font-size: clamp(28px, 1.5vw, 30px);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+/* ---------- Bühne: genau eine Kartenreihe mit fünf 16:9-Karten ------------ */
+
+.tvs__stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  min-height: 0;
+  padding-top: clamp(12px, 2vh, 24px);
+  overflow: visible;
+}
 
 .tvs__row {
   display: grid;
@@ -56,12 +231,14 @@
   width: 100%;
   min-width: 0;
   min-height: 56px;
+  margin: 0;
+  padding: 0;
   border-radius: 16px;
-  color: var(--ka-muted);
+  color: var(--tvs-muted);
   text-decoration: none;
-  outline: none;
-  transform-origin: center bottom;
-  transition: color 220ms var(--ka-ease), transform 260ms var(--ka-ease);
+  cursor: pointer;
+  transform: translateY(0);
+  transition: color 220ms var(--tvs-ease), transform 260ms var(--tvs-ease);
 }
 
 .tvs__frame {
@@ -70,18 +247,23 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border: 2px solid rgba(154, 163, 173, 0.22);
+  border: 2px solid rgba(154, 163, 173, 0.28);
   border-radius: 16px;
-  background: var(--ka-bg);
-  transition: border-color 220ms var(--ka-ease);
+  background: var(--tvs-bg);
+  transition: border-color 220ms var(--tvs-ease);
 }
 
-/* Der globale Fokusring mit Leuchtschein gilt hier nicht: Der Fokus zeigt
-   sich über Größe, helles Bild, Messingkante und Messingnamen. */
-.tvka[data-tvka-page="start"] a.tvs__card:focus,
-.tvka[data-tvka-page="start"] a.tvs__card:focus-visible {
-  outline: none !important;
-  box-shadow: none !important;
+@supports not (aspect-ratio: 16 / 9) {
+  .tvs__frame {
+    height: 0;
+    padding-top: 56.25%;
+  }
+
+  .tvs__img {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
 }
 
 .tvs__img {
@@ -91,46 +273,82 @@
   object-fit: cover;
   object-position: center;
   filter: saturate(0.3) brightness(0.46);
-  transition: filter 320ms var(--ka-ease);
+  transition: filter 320ms var(--tvs-ease);
 }
 
 .tvs__label {
   display: block;
-  padding-top: clamp(10px, 1.5vh, 18px);
-  color: var(--ka-muted);
-  font-family: var(--ka-serif);
+  padding-top: clamp(10px, 1.5vh, 16px);
+  color: var(--tvs-muted);
+  font-family: var(--tvs-serif);
   font-size: clamp(28px, 1.8vw, 36px);
   font-weight: 500;
   line-height: 1.1;
   letter-spacing: 0.01em;
   white-space: nowrap;
-  transition: color 220ms var(--ka-ease);
+  transition: color 220ms var(--tvs-ease);
 }
 
+/* Auswahl: Messingkante, helles Bild, Messingname, leicht angehoben. */
 .tvs__card.is-active {
-  transform: translateY(-10px) scale(1.08);
+  transform: translateY(-8px);
 }
 
 .tvs__card.is-active .tvs__frame {
-  border-color: var(--ka-brass);
+  border-color: var(--tvs-brass);
 }
 
 .tvs__card.is-active .tvs__img {
-  filter: saturate(0.95) brightness(1);
+  filter: saturate(1) brightness(1);
 }
 
 .tvs__card.is-active .tvs__label {
-  color: var(--ka-brass);
+  color: var(--tvs-brass);
+}
+
+/* ---------- Fokus: warmes Licht, nie der blaue Browserrahmen --------------- */
+
+.tvs a:focus,
+.tvs a:focus-visible {
+  outline: 3px solid var(--tvs-light) !important;
+  outline-offset: 4px !important;
+  box-shadow: none !important;
+}
+
+/* Farbtasten der Fernbedienung können den Rahmen selbst fokussieren. */
+.tvs:focus,
+.tvs:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.tvs.tv-color-focus:focus,
+.tvs .tv-color-focus:focus {
+  outline: 3px solid var(--tvs-brass) !important;
+  outline-offset: 4px !important;
+  box-shadow: none !important;
+}
+
+/* ---------- Fußzeile: „Lobby öffnen“ im Layout, nie über Text oder Karten - */
+
+.tvs__foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 64px;
+  padding-top: clamp(4px, 1vh, 10px);
 }
 
 /* ---------- Reduzierte Bewegung ------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .tvka[data-tvka-page="start"] .tvka__bg,
-  .tvka[data-tvka-page="start"] .tvs__card,
-  .tvka[data-tvka-page="start"] .tvs__frame,
-  .tvka[data-tvka-page="start"] .tvs__img,
-  .tvka[data-tvka-page="start"] .tvs__label {
-    transition: none;
+  .tvs__bg,
+  .tvs__card,
+  .tvs__frame,
+  .tvs__img,
+  .tvs__label {
+    transition: none !important;
   }
 }

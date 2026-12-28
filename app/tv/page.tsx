@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { forbidden } from "next/navigation";
 import TvStart from "@/components/buehne/TvStart";
-import Welcome from "@/components/ui/Welcome";
 import { canSeeTv } from "@/lib/access";
 import { getTvPageViewer } from "@/lib/auth";
 import type { BuehneKarte } from "@/components/buehne/Buehne";
@@ -23,12 +21,5 @@ const KARTEN: BuehneKarte[] = START_CARDS;
 export default async function TvPage() {
   const viewer = await getTvPageViewer();
   if (!canSeeTv(viewer)) forbidden();
-  return (
-    <>
-      <TvStart karten={KARTEN} />
-      <Link className="tv-lobby-open" href="/tv/lobby" data-tv-lobby-open>
-        Lobby öffnen
-      </Link>
-    </>
-  );
+  return <TvStart karten={KARTEN} lobbyHref="/tv/lobby" />;
 }
