@@ -49,6 +49,12 @@
   margin: 0;
 }
 
+.tvbox .kbox__label,
+.tvbox .kbox__seal b {
+  font-size: 28px;
+  line-height: 1;
+}
+
 .tvbox .kbox:focus-visible {
   outline: 3px solid var(--ka-brass, #c9a227) !important;
   outline-offset: 3px !important;
