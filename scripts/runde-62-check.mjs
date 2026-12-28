@@ -40,11 +40,11 @@ const SEITEN = [
     karten: ["familieparty", "activity", "solo", "partie", "bestenliste"],
   },
   {
+    // Neu seit der Ruhe-Runde: /fernbedienung ist die Koppelseite am Handy.
     key: "tv",
     pfad: "/fernbedienung",
-    tab: "TV",
-    bg: "/art/keyart/start/fernbedienung-detail.jpg",
-    karten: ["koppeln", "steuern", "uebersicht"],
+    tab: "Fernbedienung",
+    modus: "koppel",
   },
   {
     key: "mehr",
@@ -213,12 +213,20 @@ try {
       cache: "no-store",
     });
     const body = await res.text();
-    const serverChecks = {
-      status200: res.status === 200,
-      leiste: ["Heute", "Essen", "Haus", "TV", "Spiele"].every((b) => body.includes(`>${b}</a>`)),
-      karten: seite.karten.every((slug) => body.includes(`data-bp-card="${slug}"`)),
-      fusszeile: body.includes("data-bp-foot") && body.includes("wählen") && body.includes("öffnen"),
-    };
+    const serverChecks =
+      seite.modus === "koppel"
+        ? {
+            status200: res.status === 200,
+            kopf: body.includes('class="koppel__brand"') && body.includes("Mit dem TV verbinden"),
+            form: body.includes('class="koppel__input"') && body.includes('class="koppel__go"') && body.includes("Verbinden"),
+            hinweis: body.includes("Gib den 4-stelligen Code vom TV ein."),
+          }
+        : {
+            status200: res.status === 200,
+            leiste: ["Heute", "Alltag", "Küche", "Spiele", "Haus", ...(seite.key === "mehr" ? ["Mehr"] : [])].every((b) => body.includes(`>${b}</a>`)),
+            karten: seite.karten.every((slug) => body.includes(`data-bp-card="${slug}"`)),
+            fusszeile: body.includes("data-bp-foot") && body.includes("wählen") && body.includes("öffnen"),
+          };
     for (const [k, ok] of Object.entries(serverChecks)) {
       if (!ok) {
         eintrag.ok = false;
@@ -226,6 +234,224 @@ try {
       }
     }
     eintrag.server = { status: res.status, checks: serverChecks };
+
+    if (seite.modus === "koppel") {
+      // Neue Koppelseite: kein alter Bühnenaufbau, aber dieselben Messungen
+      // (Status, Schrift, Ziele, Überlauf, Fokus, reduzierte Bewegung, CSS).
+      const ctx = await browser.newContext({
+        viewport: { width: 1920, height: 1080 },
+        storageState: fs.existsSync(AUTH_STATE) ? AUTH_STATE : undefined,
+        reducedMotion: "reduce",
+        deviceScaleFactor: 1,
+      });
+      await ctx.addInitScript(WELCOME_SEEN);
+      const { page, res: pageRes, errors } = await oeffne(ctx, seite.pfad);
+      const k = await page.evaluate(() => {
+        const visible = (el) => {
+          const r = el.getBoundingClientRect();
+          const cs = getComputedStyle(el);
+          return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none" && Number(cs.opacity) > 0;
+        };
+        const root = document.querySelector("main.koppel");
+        const input = root?.querySelector(".koppel__input");
+        const btn = root?.querySelector(".koppel__go");
+        const title = root?.querySelector(".koppel__title");
+        const fonts = [];
+        const walker = document.createTreeWalker(root ?? document.body, NodeFilter.SHOW_TEXT);
+        const seen = new Set();
+        while (walker.nextNode()) {
+          const t = walker.currentNode;
+          const text = (t.textContent ?? "").trim();
+          if (!text) continue;
+          const el = t.parentElement;
+          if (!el || seen.has(el) || el.closest(".tvlive") || !visible(el)) continue;
+          seen.add(el);
+          const r = el.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
+          fonts.push({ size: parseFloat(getComputedStyle(el).fontSize), text: text.slice(0, 30) });
+        }
+        const minFont = fonts.length ? Math.min(...fonts.map((f) => f.size)) : 0;
+        const targets = [...root.querySelectorAll("a[href], button, [role='button'], input")]
+          .filter((el) => visible(el) && !el.closest(".tvlive"))
+          .map((el) => {
+            const r = el.getBoundingClientRect();
+            return { label: (el.textContent || el.getAttribute("aria-label") || el.tagName).trim().slice(0, 24), w: Math.round(r.width), h: Math.round(r.height) };
+          });
+        const smallTargets = targets.filter((t) => t.w < 44 || t.h < 44);
+        const minTarget = targets.reduce((a, t) => ({ w: Math.min(a.w, t.w), h: Math.min(a.h, t.h) }), { w: 9999, h: 9999 });
+        const csRoot = root ? getComputedStyle(root) : null;
+        const csBtn = btn ? getComputedStyle(btn) : null;
+        return {
+          root: !!root,
+          keinAlterAufbau: !document.querySelector("[data-bp-root], [data-bp-card], [data-bp-bg]"),
+          titel: title ? (title.textContent ?? "").trim() : "",
+          inputMax: input ? input.maxLength : 0,
+          inputH: input ? Math.round(input.getBoundingClientRect().height) : 0,
+          btnH: btn ? Math.round(btn.getBoundingClientRect().height) : 0,
+          bg: csRoot ? csRoot.backgroundColor : "",
+          btnBg: csBtn ? csBtn.backgroundColor : "",
+          btnColor: csBtn ? csBtn.color : "",
+          autoFocus: document.activeElement === input,
+          minFont: Number(minFont.toFixed(2)),
+          minFontText: fonts.find((f) => f.size === minFont)?.text ?? "",
+          smallTargets,
+          minTarget,
+          targetCount: targets.length,
+          docScrollW: document.documentElement.scrollWidth,
+          innerW: innerWidth,
+          docScrollH: document.documentElement.scrollHeight,
+          innerH: innerHeight,
+          hasEmoji: /\p{Extended_Pictographic}|\uFE0F/u.test(document.body.innerText + document.body.innerHTML),
+        };
+      });
+      const checks = {
+        status200: pageRes?.status() === 200 && page.url().replace(BASE, "") === seite.pfad,
+        keinAlterAufbau: k.keinAlterAufbau,
+        kopf: k.root && k.titel === "Mit dem TV verbinden",
+        form: k.inputMax === 4 && k.inputH >= 44 && k.btnH >= 44,
+        hintergrund: k.bg === "rgb(11, 13, 16)",
+        messingKnopf: k.btnBg === "rgb(201, 162, 39)" && k.btnColor === "rgb(11, 13, 16)",
+        fokusStart: k.autoFocus,
+        keineEmojis: !k.hasEmoji,
+        schrift16: k.minFont >= 16,
+        ziele44: k.smallTargets.length === 0,
+        keinUeberlauf: k.docScrollW <= k.innerW + 1,
+        keinSenkrechtScrollen: k.docScrollH <= k.innerH + 1,
+      };
+      for (const [ck, ok] of Object.entries(checks)) {
+        if (!ok) {
+          eintrag.ok = false;
+          fail(`${seite.key}-${ck}`, { key: ck, ...k, smallTargets: k.smallTargets.slice(0, 4) });
+        }
+      }
+      eintrag.browser = {
+        checks,
+        karten: 0,
+        aktiv: null,
+        skala: 1,
+        rahmen: checks.messingKnopf,
+        bg: null,
+        bgBild: null,
+        bgGroesse: "0x0",
+        current: "Fernbedienung",
+        leiste: [],
+        minSchrift: k.minFont,
+        minZiel: k.minTarget,
+        scroll: `${k.docScrollW}x${k.docScrollH} / ${k.innerW}x${k.innerH}`,
+      };
+      const css = await cssText(page);
+      const cssHas = /:has\(/.test(css);
+      const cssMix = /color-mix\(/.test(css);
+      if (cssHas) { eintrag.ok = false; fail(`${seite.key}-css-has`, { length: css.length }); }
+      if (cssMix) { eintrag.ok = false; fail(`${seite.key}-css-color-mix`, { length: css.length }); }
+      eintrag.css = { length: css.length, has: cssHas, colorMix: cssMix };
+
+      const startFocus = await page.evaluate(() => ({ cls: document.activeElement?.className ?? "" }));
+      await page.keyboard.press("Tab");
+      await page.waitForTimeout(70);
+      const tabFocus = await page.evaluate(() => {
+        const el = document.activeElement;
+        const cs = el ? getComputedStyle(el) : null;
+        return { cls: el?.className ?? "", tag: el?.tagName ?? "", outlineColor: cs?.outlineColor ?? "" };
+      });
+      await page.keyboard.press("Shift+Tab");
+      await page.waitForTimeout(70);
+      await page.keyboard.type("12");
+      const afterType = await page.evaluate(() => ({ cls: document.activeElement?.className ?? "", value: document.querySelector(".koppel__input")?.value ?? "" }));
+      const tastaturOk =
+        startFocus.cls.includes("koppel__input") &&
+        tabFocus.cls.includes("koppel__go") &&
+        tabFocus.tag === "BUTTON" &&
+        afterType.cls.includes("koppel__input") &&
+        afterType.value === "12";
+      if (!tastaturOk) { eintrag.ok = false; fail(`${seite.key}-tastatur`, { startFocus, tabFocus, afterType }); }
+      eintrag.tastatur = { start: "koppel__input", schritte: [`Tab:${tabFocus.cls}`, "Shift+Tab:koppel__input", "Tippen:12"], umlaufZurueck: "koppel__input" };
+      eintrag.tastaturFokus = tabFocus;
+
+      await page.reload({ waitUntil: "networkidle" });
+      await page.waitForTimeout(600);
+      await page.screenshot({ path: path.join(OUT, `${seite.key}-1920x1080.png`) });
+      if (errors.length) { eintrag.ok = false; fail(`${seite.key}-pageerror`, errors); }
+      const rm = await page.evaluate(() => {
+        const btn = document.querySelector(".koppel__go");
+        const input = document.querySelector(".koppel__input");
+        return {
+          transitionDuration: btn ? getComputedStyle(btn).transitionDuration : null,
+          inputDuration: input ? getComputedStyle(input).transitionDuration : null,
+        };
+      });
+      const rmOk = rm.transitionDuration === "0s" && rm.inputDuration === "0s";
+      if (!rmOk) { eintrag.ok = false; fail(`${seite.key}-reduzierte-bewegung`, rm); }
+      eintrag.reduzierteBewegung = { ...rm, ok: rmOk };
+      await ctx.close();
+
+      for (const [w, h] of [[390, 844], [768, 1024], [1920, 1080]]) {
+        const c = await browser.newContext({
+          viewport: { width: w, height: h },
+          storageState: fs.existsSync(AUTH_STATE) ? AUTH_STATE : undefined,
+          deviceScaleFactor: 1,
+        });
+        await c.addInitScript(WELCOME_SEEN);
+        const p = await c.newPage();
+        await p.goto(`${BASE}${seite.pfad}`, { waitUntil: "networkidle" });
+        await p.waitForTimeout(550);
+        const mm = await p.evaluate(() => {
+          const visible = (el) => {
+            const r = el.getBoundingClientRect();
+            const cs = getComputedStyle(el);
+            return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none" && Number(cs.opacity) > 0;
+          };
+          const root = document.querySelector("main.koppel");
+          const fonts = [];
+          const walker = document.createTreeWalker(root ?? document.body, NodeFilter.SHOW_TEXT);
+          const seen = new Set();
+          while (walker.nextNode()) {
+            const t = walker.currentNode;
+            const text = (t.textContent ?? "").trim();
+            if (!text) continue;
+            const el = t.parentElement;
+            if (!el || seen.has(el) || el.closest(".tvlive") || !visible(el)) continue;
+            seen.add(el);
+            const r = el.getBoundingClientRect();
+            if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
+            fonts.push({ size: parseFloat(getComputedStyle(el).fontSize), text: text.slice(0, 30) });
+          }
+          const minFont = fonts.length ? Math.min(...fonts.map((f) => f.size)) : 0;
+          const targets = [...root.querySelectorAll("a[href], button, [role='button'], input")]
+            .filter((el) => visible(el) && !el.closest(".tvlive"))
+            .map((el) => {
+              const r = el.getBoundingClientRect();
+              return { label: (el.textContent || el.getAttribute("aria-label") || el.tagName).trim().slice(0, 24), w: Math.round(r.width), h: Math.round(r.height) };
+            });
+          const smallTargets = targets.filter((t) => t.w < 44 || t.h < 44);
+          const minTarget = targets.reduce((a, t) => ({ w: Math.min(a.w, t.w), h: Math.min(a.h, t.h) }), { w: 9999, h: 9999 });
+          return {
+            minFont,
+            minFontText: fonts.find((f) => f.size === minFont)?.text ?? "",
+            smallTargets,
+            minTarget,
+            docScrollW: document.documentElement.scrollWidth,
+            innerW: innerWidth,
+            docScrollH: document.documentElement.scrollHeight,
+            innerH: innerHeight,
+          };
+        });
+        if (mm.docScrollW > mm.innerW + 1) { eintrag.ok = false; fail(`${seite.key}-ueberlauf-${w}`, { scrollW: mm.docScrollW, innerW: mm.innerW }); }
+        if (mm.docScrollH > mm.innerH + 1) { eintrag.ok = false; fail(`${seite.key}-senkrecht-${w}`, { scrollH: mm.docScrollH, innerH: mm.innerH }); }
+        if (mm.minFont < 16) { eintrag.ok = false; fail(`${seite.key}-schrift-${w}`, { minFont: mm.minFont, text: mm.minFontText }); }
+        if (mm.smallTargets.length) { eintrag.ok = false; fail(`${seite.key}-ziele-${w}`, mm.smallTargets.slice(0, 4)); }
+        eintrag.breiten.push({ breite: w, scrollW: mm.docScrollW, innerW: mm.innerW, scrollH: mm.docScrollH, innerH: mm.innerH, minSchrift: mm.minFont, minZiel: mm.minTarget });
+        if (w === 390) await p.screenshot({ path: path.join(OUT, `${seite.key}-390x844.png`) });
+        await c.close();
+      }
+      report.seiten.push(eintrag);
+      console.log(
+        `tv ${eintrag.ok ? "ok" : "FEHLER"}`,
+        `koppel form=${k.inputH}/${k.btnH} schrift=${k.minFont} ziel=${k.minTarget.w}x${k.minTarget.h}`,
+        `tastatur=${eintrag.tastatur.schritte.join(" ")} scroll=${eintrag.browser.scroll}`,
+      );
+      continue;
+    }
 
     // 2. Bühne bei 1920 × 1080
     const ctx = await browser.newContext({

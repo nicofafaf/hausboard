@@ -1453,9 +1453,10 @@
   transform: rotate(45deg);
 }
 .fefehler__titel {
-  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia,
+    "Liberation Serif", "DejaVu Serif", "Times New Roman", serif;
   font-size: 30px;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.1;
 }
 .fefehler__text {
@@ -1505,4 +1506,50 @@ body .fefehler .fefehler__link {
 
 body .tvrc .tvrc__open {
   min-height: 56px !important;
+}
+
+/* Fehlerzustand am Fernseher: Text ab 28 px, Ziele ab 56 px. */
+@media (min-width: 1024px) {
+  .fefehler {
+    justify-content: center;
+    gap: 28px;
+    padding: clamp(48px, 6vw, 96px);
+    font-size: 28px;
+  }
+
+  .fefehler__brand {
+    min-height: 44px;
+    font-size: 28px;
+  }
+
+  .fefehler__titel {
+    font-size: clamp(56px, 5vw, 84px);
+    line-height: 1.05;
+  }
+
+  .fefehler__text {
+    max-width: 34ch;
+    font-size: 30px;
+    line-height: 1.35;
+  }
+
+  .fefehler__aktionen {
+    flex-direction: row;
+    gap: 20px;
+    width: auto;
+    max-width: none;
+    margin-top: 12px;
+  }
+
+  .fefehler__knopf,
+  .fefehler__link {
+    min-height: 64px;
+    padding: 0 32px;
+    font-size: 28px;
+  }
+}
+
+/* Im Handy-Rahmen der Shell: kein doppeltes Viewport-Polster. */
+.shell .fefehler {
+  min-height: 0;
 }
