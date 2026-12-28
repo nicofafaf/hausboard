@@ -28,8 +28,8 @@ export interface MirrorTarget {
 
 /**
  * Feste Aufteilung des 16:9-Bilds: oben Inhalt, unten das Bereichs-Dock.
- * Das Dock liegt wie am TV unten; am Handy stehen die elf Bereiche in drei
- * Reihen à vier, damit die Beschriftung lesbar bleibt.
+ * Das Dock liegt wie am TV unten; die fünf echten Bereiche stehen in einer
+ * Reihe, in derselben Reihenfolge wie die TV-Navigation.
  */
 export const MIRROR_CONTENT_RECT: MirrorRect = { x: 0.04, y: 0.05, w: 0.92, h: 0.64 };
 export const MIRROR_DOCK: {
@@ -43,13 +43,13 @@ export const MIRROR_DOCK: {
   gapY: number;
 } = {
   x: 0.05,
-  y: 0.72,
+  y: 0.73,
   w: 0.9,
-  h: 0.24,
-  cols: 4,
-  rows: 3,
-  gapX: 0.012,
-  gapY: 0.012,
+  h: 0.2,
+  cols: 5,
+  rows: 1,
+  gapX: 0.015,
+  gapY: 0,
 };
 
 /** Alle Ziele im Bild: der Inhalt (OK) und jede Bereichstaste im Dock. */

@@ -24,8 +24,37 @@ export interface TvNextAction {
 
 const AREA_IDS = new Set<string>(TV_REMOTE_AREAS.map((area) => area.id));
 
+/** Alte Bühnenstufen gehören zu genau einem der fünf echten Bereiche. */
+const STAGE_AREA: Record<string, TvRemoteArea> = {
+  heute: "heute",
+  alltag: "alltag",
+  kueche: "kueche",
+  spiele: "spiele",
+  haus: "haus",
+  muell: "alltag",
+  tvmuell: "alltag",
+  haushalt: "alltag",
+  zug: "alltag",
+  sonntag: "alltag",
+  tvsonntag: "alltag",
+  erinnerung: "alltag",
+  essen: "kueche",
+  budget: "kueche",
+  kisten: "kueche",
+  pack: "kueche",
+  familieparty: "spiele",
+  activity: "spiele",
+  lobby: "spiele",
+  haus3d: "haus",
+  uebersicht: "haus",
+  chronik: "haus",
+  rueckblick: "haus",
+};
+
 export function areaForStage(stage: string | null | undefined): TvRemoteArea | null {
   if (!stage) return null;
+  const mapped = STAGE_AREA[stage];
+  if (mapped) return mapped;
   return AREA_IDS.has(stage) ? (stage as TvRemoteArea) : null;
 }
 

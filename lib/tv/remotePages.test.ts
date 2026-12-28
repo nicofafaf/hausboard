@@ -20,19 +20,27 @@ describe("TV-Seiten in der Fernbedienung", () => {
     expect(pageLabel("sonntag")).toBe("Sonntag");
   });
 
-  it("behält die bisherigen Bereichstasten und ergänzt Kisten, Chronik und Budget", () => {
+  it("folgt dem echten Bereichsmodell der TV-Navigation und öffnet je Bereich eine echte Seite", () => {
     expect(TV_REMOTE_AREAS.map((area) => area.id)).toEqual([
       "heute",
-      "haushalt",
-      "haus",
-      "haus3d",
-      "muell",
-      "essen",
+      "alltag",
+      "kueche",
       "spiele",
-      "zug",
-      "kisten",
-      "chronik",
-      "budget",
+      "haus",
+    ]);
+    expect(TV_REMOTE_AREAS.map((area) => area.label)).toEqual([
+      "Heute",
+      "Alltag",
+      "Küche",
+      "Spiele",
+      "Haus",
+    ]);
+    expect(TV_REMOTE_AREAS.map((area) => area.href)).toEqual([
+      "/tv/buehne",
+      "/tv/muell",
+      "/tv/essen",
+      "/tv/spiele",
+      "/tv/haus",
     ]);
   });
 

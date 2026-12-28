@@ -4,24 +4,23 @@
  * Die Server-Seite (lib/tv/remoteServer.ts) setzt genau diese Regeln um.
  */
 import { isExpired, type Role } from "../access";
+import { AREAS, type AreaId } from "../shell/areas";
 import { isStartCard, isTvMirrorPath, startCardStage, type StartCardId } from "./startCards";
 
-/** Die Bereiche, die es am TV wirklich gibt – in der Reihenfolge im Dock. */
-export const TV_REMOTE_AREAS = [
-  { id: "heute", label: "Heute" },
-  { id: "haushalt", label: "Haushalt" },
-  { id: "haus", label: "Haus" },
-  { id: "haus3d", label: "Haus 3D" },
-  { id: "muell", label: "Müll" },
-  { id: "essen", label: "Essen" },
-  { id: "spiele", label: "Spiele" },
-  { id: "zug", label: "Zug" },
-  { id: "kisten", label: "Kisten" },
-  { id: "chronik", label: "Chronik" },
-  { id: "budget", label: "Budget" },
-] as const;
+/**
+ * Die Bereiche, die es am TV wirklich gibt: dasselbe Bereichsmodell wie die
+ * TV-Leiste und der Start, in derselben Reihenfolge (Heute, Alltag, Küche,
+ * Spiele, Haus). Jeder Eintrag nennt die echte Seite, die er öffnet.
+ */
+export const TV_REMOTE_AREAS = [...AREAS]
+  .sort((a, b) => a.order - b.order)
+  .map((area) => ({
+    id: area.id,
+    label: area.title,
+    href: area.tvHref,
+  }));
 
-export type TvRemoteArea = (typeof TV_REMOTE_AREAS)[number]["id"];
+export type TvRemoteArea = AreaId;
 
 /**
  * Eigene TV-Seiten für Müllkarte und Sonntagsritual. Die Tasten stehen
@@ -263,10 +262,13 @@ export function volumeStep(volume: number, delta: number): number {
   return Math.min(VOLUME_MAX, Math.max(VOLUME_MIN, base + (delta > 0 ? 1 : -1)));
 }
 
+/** Alte Bühnenstufe, die der TV noch versteht; neue Bereiche werden dorthin abgebildet. */
+export type TvRemoteStage = ReturnType<typeof startCardStage> | TvPageStage;
+
 export interface RemoteCommandResult {
   state: TvRemoteState;
   /** Bühne, die der Server zusätzlich in TvStage schreibt; null = keine. */
-  stage: TvRemoteArea | TvPageStage | "uebersicht" | null;
+  stage: TvRemoteStage | null;
 }
 
 /**
@@ -275,7 +277,7 @@ export interface RemoteCommandResult {
  */
 export function applyRemoteCommand(state: TvRemoteState, command: TvRemoteCommand): RemoteCommandResult {
   const next: TvRemoteState = { ...state, seq: state.seq + 1, nav: null };
-  let stage: TvRemoteArea | TvPageStage | "uebersicht" | null = null;
+  let stage: TvRemoteStage | null = null;
 
   switch (command.kind) {
     case "dpad": {
@@ -332,10 +334,16 @@ export function applyRemoteCommand(state: TvRemoteState, command: TvRemoteComman
       break;
     }
     case "ok": {
-      if (state.mode === "start" && isStartCard(state.focus)) {
+      if (isRemoteArea(state.focus)) {
+        // OK öffnet die echte Seite des Bereichs – auch aus der alten Dock-Reihe.
+        next.mode = "start";
+        next.focus = state.focus;
         next.nav = `open:${state.focus}`;
+        stage = startCardStage(state.focus);
       } else {
-        stage = isRemoteArea(state.focus) ? state.focus : "heute";
+        next.nav = "open:heute";
+        next.focus = "heute";
+        stage = "heute";
       }
       next.paused = false;
       next.taskId = null;
@@ -378,9 +386,11 @@ export function applyRemoteCommand(state: TvRemoteState, command: TvRemoteComman
       break;
     }
     case "area": {
-      next.mode = "areas";
+      // Jeder Bereich öffnet seine echte Seite über die Kartenbrücke.
+      next.mode = "start";
       next.focus = command.area;
-      stage = command.area;
+      next.nav = `open:${command.area}`;
+      stage = startCardStage(command.area);
       next.paused = false;
       next.taskId = null;
       next.taskTitle = null;

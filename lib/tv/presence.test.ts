@@ -36,7 +36,10 @@ describe("TV läuft: nächste Aktion am Handy", () => {
 
   it("ordnet Bühnen den Fernbedienungsbereichen zu, sonst nichts", () => {
     expect(areaForStage("heute")).toBe("heute");
-    expect(areaForStage("budget")).toBe("budget");
+    expect(areaForStage("muell")).toBe("alltag");
+    expect(areaForStage("budget")).toBe("kueche");
+    expect(areaForStage("essen")).toBe("kueche");
+    expect(areaForStage("haus")).toBe("haus");
     expect(areaForStage("pause")).toBeNull();
     expect(areaForStage("aufgabe")).toBeNull();
     expect(areaForStage(null)).toBeNull();

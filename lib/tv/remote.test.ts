@@ -42,23 +42,24 @@ describe("Fernbedienung: Bereiche", () => {
   it("kennt nur Bereiche, die es am TV wirklich gibt", () => {
     expect(TV_REMOTE_AREAS.map((area) => area.id)).toEqual([
       "heute",
-      "haushalt",
-      "haus",
-      "haus3d",
-      "muell",
-      "essen",
+      "alltag",
+      "kueche",
       "spiele",
-      "zug",
-      "kisten",
-      "chronik",
-      "budget",
+      "haus",
+    ]);
+    expect(TV_REMOTE_AREAS.map((area) => area.href)).toEqual([
+      "/tv/buehne",
+      "/tv/muell",
+      "/tv/essen",
+      "/tv/spiele",
+      "/tv/haus",
     ]);
     for (const area of TV_REMOTE_AREAS) expect(isRemoteArea(area.id)).toBe(true);
     expect(isRemoteArea("gruppenfotos")).toBe(false);
     expect(isRemoteArea("wochenzug")).toBe(false);
-    expect(areaLabel("muell")).toBe("Müll");
-    expect(areaLabel("haus3d")).toBe("Haus 3D");
-    expect(parseRemoteCommand({ kind: "area", area: "haus3d" })).toEqual({ kind: "area", area: "haus3d" });
+    expect(areaLabel("alltag")).toBe("Alltag");
+    expect(areaLabel("kueche")).toBe("Küche");
+    expect(parseRemoteCommand({ kind: "area", area: "kueche" })).toEqual({ kind: "area", area: "kueche" });
   });
 });
 
@@ -143,7 +144,7 @@ describe("Befehle", () => {
     expect(parseRemoteCommand({ kind: "dpad", dir: "left" })).toEqual({ kind: "dpad", dir: "left" });
     expect(parseRemoteCommand({ kind: "dpad", dir: "diagonal" })).toBeNull();
     expect(parseRemoteCommand({ kind: "ok" })).toEqual({ kind: "ok" });
-    expect(parseRemoteCommand({ kind: "area", area: "muell" })).toEqual({ kind: "area", area: "muell" });
+    expect(parseRemoteCommand({ kind: "area", area: "alltag" })).toEqual({ kind: "area", area: "alltag" });
     expect(parseRemoteCommand({ kind: "area", area: "fotos" })).toBeNull();
     expect(parseRemoteCommand({ kind: "volume", delta: 2 })).toBeNull();
     expect(parseRemoteCommand({ kind: "volume", delta: -1 })).toEqual({ kind: "volume", delta: -1 });
@@ -162,35 +163,38 @@ describe("Befehle", () => {
   });
 
   it("bewegt die Auswahl wie am Fire-TV-Remote und läuft an den Enden um", () => {
-    expect(moveFocus("heute", "right")).toBe("haushalt");
-    expect(moveFocus("spiele", "right")).toBe("zug");
-    expect(moveFocus("zug", "right")).toBe("kisten");
-    expect(moveFocus("budget", "right")).toBe("heute");
-    expect(moveFocus("heute", "left")).toBe("budget");
-    expect(moveFocus("haushalt", "down")).toBe("haus");
-    expect(moveFocus("haus", "down")).toBe("haus3d");
-    expect(moveFocus("haus3d", "up")).toBe("haus");
-    expect(moveFocus("haushalt", "up")).toBe("heute");
+    expect(moveFocus("heute", "right")).toBe("alltag");
+    expect(moveFocus("alltag", "right")).toBe("kueche");
+    expect(moveFocus("kueche", "right")).toBe("spiele");
+    expect(moveFocus("spiele", "right")).toBe("haus");
+    expect(moveFocus("haus", "right")).toBe("heute");
+    expect(moveFocus("heute", "left")).toBe("haus");
+    expect(moveFocus("alltag", "down")).toBe("kueche");
+    expect(moveFocus("alltag", "up")).toBe("heute");
   });
 
   it("zählt Zustand bei jedem Befehl hoch und ändert nur, was der Befehl sagt", () => {
-    const before = state({ seq: 4, focus: "haushalt" });
+    const before = state({ seq: 4, focus: "alltag" });
     const result = applyRemoteCommand(before, { kind: "dpad", dir: "right" });
     expect(result.state.seq).toBe(5);
-    expect(result.state.focus).toBe("haus");
+    expect(result.state.focus).toBe("kueche");
     expect(result.stage).toBeNull();
     expect(result.state.volume).toBe(before.volume);
   });
 
   it("öffnet mit OK und Bereichstasten sofort die Bühne", () => {
-    const moved = applyRemoteCommand(state({ focus: "essen" }), { kind: "ok" });
+    const moved = applyRemoteCommand(state({ focus: "kueche" }), { kind: "ok" });
     expect(moved.stage).toBe("essen");
+    expect(moved.state.focus).toBe("kueche");
+    expect(moved.state.nav).toBe("open:kueche");
     expect(moved.state.taskId).toBeNull();
     expect(moved.state.paused).toBe(false);
 
-    const area = applyRemoteCommand(state({ focus: "heute" }), { kind: "area", area: "muell" });
-    expect(area.stage).toBe("muell");
-    expect(area.state.focus).toBe("muell");
+    const area = applyRemoteCommand(state({ focus: "heute" }), { kind: "area", area: "alltag" });
+    expect(area.stage).toBe("haus");
+    expect(area.state.focus).toBe("alltag");
+    expect(area.state.mode).toBe("start");
+    expect(area.state.nav).toBe("open:alltag");
 
     const home = applyRemoteCommand(
       state({ focus: "spiele", paused: true, taskId: "t1", taskTitle: "Bad" }),
@@ -211,7 +215,7 @@ describe("Befehle", () => {
   });
 
   it("öffnet eine Aufgabe groß am TV und schließt sie mit Zurück", () => {
-    const opened = applyRemoteCommand(state({ focus: "haushalt" }), {
+    const opened = applyRemoteCommand(state({ focus: "alltag" }), {
       kind: "task",
       taskId: "t-bad",
       title: "Bad putzen",
@@ -225,11 +229,11 @@ describe("Befehle", () => {
     const closed = applyRemoteCommand(opened.state, { kind: "back" });
     expect(closed.state.taskId).toBeNull();
     expect(closed.stage).toBeNull();
-    expect(closed.state.focus).toBe("haushalt");
+    expect(closed.state.focus).toBe("alltag");
   });
 
   it("führt Zurück zur Heute-Bühne, wenn keine Fläche offen ist", () => {
-    const back = applyRemoteCommand(state({ focus: "essen", paused: true }), { kind: "back" });
+    const back = applyRemoteCommand(state({ focus: "kueche", paused: true }), { kind: "back" });
     expect(back.state.paused).toBe(false);
     expect(back.stage).toBeNull();
     const backAgain = applyRemoteCommand(back.state, { kind: "back" });
@@ -257,7 +261,7 @@ describe("Befehle", () => {
 
   it("lässt zwei Handys nacheinander steuern (gleicher Zustand, laufende Nummer)", () => {
     const commands: TvRemoteCommand[] = [
-      { kind: "area", area: "essen" },
+      { kind: "area", area: "kueche" },
       { kind: "volume", delta: 1 },
       { kind: "dpad", dir: "right" },
     ];
@@ -304,10 +308,10 @@ describe("Zustandssync mit dem TV", () => {
   });
 
   it("wechselt per Wischen zum Nachbarbereich und läuft an den Enden um", () => {
-    expect(areaStep("heute", "left")).toBe("haushalt");
-    expect(areaStep("haushalt", "right")).toBe("heute");
-    expect(areaStep("heute", "right")).toBe("budget");
-    expect(areaStep("budget", "left")).toBe("heute");
+    expect(areaStep("heute", "left")).toBe("alltag");
+    expect(areaStep("alltag", "right")).toBe("heute");
+    expect(areaStep("heute", "right")).toBe("haus");
+    expect(areaStep("haus", "left")).toBe("heute");
   });
 
   it("zeigt „wer steuert“ nur kurz an", () => {
