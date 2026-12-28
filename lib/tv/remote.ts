@@ -75,33 +75,6 @@ export const TV_REMOTE_COOKIE_OPTIONS = {
 };
 export const TV_REMOTE_COOKIE_MAX_AGE = Math.floor(TV_REMOTE_MS / 1000);
 
-/** Der TV zeigt fünf Ziffern – dieselbe Länge wie der Anmelde-Code am Handy. */
-export const PAIR_CODE_LENGTH = 5;
-export const PAIR_CODE_TTL_MS = 5 * 60 * 1000;
-
-/** Nur Ziffern, höchstens fünf – Leerzeichen und Striche fallen weg. */
-export function normalizePairCode(raw: string): string {
-  return String(raw ?? "").replace(/\D/g, "").slice(0, PAIR_CODE_LENGTH);
-}
-
-export function isPairCode(value: string): boolean {
-  return /^\d{5}$/.test(value);
-}
-
-export function pairCodeExpiresAt(now: number = Date.now()): number {
-  return now + PAIR_CODE_TTL_MS;
-}
-
-/** Ein Code zählt nur, wenn er weder benutzt noch abgelaufen ist. */
-export function pairCodeValid(
-  code: { expiresAt: Date | number; usedAt?: Date | number | null } | null,
-  now: number = Date.now(),
-): boolean {
-  if (!code) return false;
-  if (code.usedAt != null) return false;
-  return !isExpired(code.expiresAt, now);
-}
-
 // --- Rechte -----------------------------------------------------------------
 
 export type RemoteAccess = "resident" | "guest-allowed" | "guest-locked" | "none";

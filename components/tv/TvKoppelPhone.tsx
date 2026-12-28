@@ -1,90 +1,98 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import TvClock from "@/components/tv/TvClock";
-import CodeEntry from "@/components/ui/CodeEntry";
-import { PAIR_CODE_LENGTH, normalizePairCode } from "@/lib/tv/remote";
+import {
+  CONNECT_CODE_LENGTH,
+  CONNECT_ERROR_TEXT,
+  connectErrorReason,
+  normalizeConnectCode,
+} from "@/lib/connect/code";
+import {
+  forgetToken,
+  getDeviceId,
+  readTabToken,
+  rememberBinding,
+} from "@/lib/connect/device";
 import "./koppel-phone.css";
 
 /**
- * Koppeln am Handy: erst der Code vom TV (aus dem QR-Link schon eingetragen),
- * dann Anmeldung mit Face ID oder PIN, zuletzt bestätigen. Danach ist der TV
- * angemeldet und dieses Handy merkt sich die Verbindung.
+ * Fernbedienung verbinden: Der Code, der am TV unter /tv/koppeln steht, hat
+ * vier Ziffern. Dieses Feld nimmt genau diesen Verbinden-Code an und löst ihn
+ * über /api/connect/redeem ein; danach öffnet sich /fernbedienung/steuern.
+ * Ein zweiter, fünfstelliger Kopplungscode existiert nicht mehr.
  */
-export default function TvKoppelPhone({
-  step,
-  initialCode,
-  name,
-}: {
-  step: "login" | "confirm";
-  initialCode: string;
-  name?: string;
-}) {
-  const [code, setCode] = useState(normalizePairCode(initialCode));
+export default function TvKoppelPhone({ initialCode = "" }: { initialCode?: string }) {
+  const [code, setCode] = useState(normalizeConnectCode(initialCode));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const autoTried = useRef(false);
 
-  const valid = code.length === PAIR_CODE_LENGTH;
+  const valid = code.length === CONNECT_CODE_LENGTH;
 
-  const confirm = async () => {
-    if (busy) return;
-    if (!valid) {
-      setError(`Der Code hat ${PAIR_CODE_LENGTH} Ziffern. Tippe alle ein.`);
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/tv/remote/pair", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ code }),
-        cache: "no-store",
-      });
-      const data = (await res.json().catch(() => null)) as { error?: string } | null;
-      if (!res.ok) {
-        setError(data?.error ?? "Das Koppeln hat nicht geklappt. Versuche es erneut.");
+  const confirm = useCallback(
+    async (raw: string = code) => {
+      if (busy) return;
+      const value = normalizeConnectCode(raw);
+      if (value.length === 0) {
+        setError(CONNECT_ERROR_TEXT.empty);
         return;
       }
-      window.location.assign("/fernbedienung/steuern");
-    } catch {
-      setError("Keine Verbindung. Prüfe dein Netz und versuche es erneut.");
-    } finally {
-      setBusy(false);
-    }
-  };
+      if (value.length < CONNECT_CODE_LENGTH) {
+        setError(CONNECT_ERROR_TEXT.incomplete);
+        return;
+      }
+      setBusy(true);
+      setError(null);
+      const oldToken = readTabToken();
+      try {
+        const res = await fetch("/api/connect/redeem", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            code: value,
+            deviceId: getDeviceId(),
+            replaceToken: oldToken ?? undefined,
+          }),
+          cache: "no-store",
+        });
+        const data = (await res.json().catch(() => null)) as {
+          ok?: boolean;
+          href?: string;
+          error?: string;
+          reason?: string | null;
+          bindingToken?: string;
+        } | null;
+        if (!res.ok || !data?.ok || !data.href) {
+          const key = connectErrorReason(res.status, data?.reason);
+          setError(data?.error ?? CONNECT_ERROR_TEXT[key]);
+          return;
+        }
+        if (data.bindingToken) {
+          if (oldToken && oldToken !== data.bindingToken) forgetToken(oldToken);
+          rememberBinding(data.bindingToken);
+        }
+        window.location.assign(data.href || "/fernbedienung/steuern");
+      } catch {
+        setError(CONNECT_ERROR_TEXT.offline);
+      } finally {
+        setBusy(false);
+      }
+    },
+    [busy, code],
+  );
 
-  // Alte Direktlinks mit fertigem Code: ohne zweiten Tipp direkt koppeln.
+  // Vier Ziffern genügen: sobald der Code vollständig ist, wird verbunden.
   useEffect(() => {
-    if (step !== "confirm" || !valid || autoTried.current) return;
+    if (!valid) {
+      autoTried.current = false;
+      return;
+    }
+    if (autoTried.current) return;
     autoTried.current = true;
     void confirm();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, valid]);
-
-  const codeField = (
-    <label className="koppel__field">
-      <span className="koppel__label">Code am TV</span>
-      <input
-        className="koppel__input"
-        type="text"
-        inputMode="numeric"
-        pattern="[0-9]*"
-        autoComplete="one-time-code"
-        maxLength={PAIR_CODE_LENGTH}
-        value={code}
-        onChange={(event) => {
-          setError(null);
-          setCode(normalizePairCode(event.target.value));
-        }}
-        aria-label={`Code am TV, ${code.length} von ${PAIR_CODE_LENGTH} Ziffern`}
-      />
-    </label>
-  );
-
-  const login = step === "login";
+  }, [valid]);
 
   return (
     <main className="koppel">
@@ -98,35 +106,53 @@ export default function TvKoppelPhone({
 
       <section className="koppel__hero">
         <p className="koppel__kicker">Fernbedienung</p>
-        <h1 className="koppel__title">{login ? "Mit dem TV verbinden" : "TV verbinden"}</h1>
+        <h1 className="koppel__title">Mit dem TV verbinden</h1>
         <span className="koppel__rule" aria-hidden="true" />
-        <p className="koppel__who">
-          {login
-            ? "Gib den 5-stelligen Code vom TV ein."
-            : `Angemeldet als ${name ?? "du"}.`}
-        </p>
+        <p className="koppel__who">Gib den 4-stelligen Code vom TV ein.</p>
       </section>
 
       <section className="koppel__form">
-        {codeField}
+        <label className="koppel__field">
+          <span className="koppel__label">Code am TV</span>
+          <input
+            className="koppel__input"
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            autoComplete="one-time-code"
+            maxLength={CONNECT_CODE_LENGTH}
+            value={code}
+            autoFocus
+            onChange={(event) => {
+              setError(null);
+              setCode(normalizeConnectCode(event.target.value));
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                void confirm();
+              }
+            }}
+            aria-label={`Code am TV, ${code.length} von ${CONNECT_CODE_LENGTH} Ziffern`}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? "koppel-error" : undefined}
+          />
+        </label>
 
-        {login ? (
-          <CodeEntry message={error} redirectTo={valid ? `/koppeln?code=${code}` : "/koppeln"} />
-        ) : (
-          <>
-            {error ? (
-              <p className="koppel__error" role="alert">
-                {error}
-              </p>
-            ) : null}
-            <button type="button" className="koppel__go" disabled={busy} onClick={() => void confirm()}>
-              {busy ? "Verbinde …" : "Bestätigen"}
-            </button>
-            <Link className="koppel__link" href="/koppeln">
-              Anderer Code
-            </Link>
-          </>
-        )}
+        {error ? (
+          <p id="koppel-error" className="koppel__error" role="alert">
+            {error}
+          </p>
+        ) : null}
+
+        <button
+          type="button"
+          className="koppel__go"
+          disabled={busy}
+          onClick={() => void confirm()}
+        >
+          {busy ? "Verbinde …" : "Verbinden"}
+        </button>
       </section>
     </main>
   );

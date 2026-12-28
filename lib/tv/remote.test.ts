@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  CONNECT_CODE_LENGTH,
+  isConnectCode,
+  normalizeConnectCode,
+} from "../connect/code";
+import {
   CONTROLLER_MS,
-  PAIR_CODE_LENGTH,
-  PAIR_CODE_TTL_MS,
   TASK_TITLE_MAX,
   TV_ONLINE_MS,
   TV_REMOTE_AREAS,
@@ -17,12 +20,8 @@ import {
   canToggleGuestControl,
   controllerActive,
   defaultRemoteState,
-  isPairCode,
   isRemoteArea,
   moveFocus,
-  normalizePairCode,
-  pairCodeExpiresAt,
-  pairCodeValid,
   parseRemoteCommand,
   parseTvScreenReport,
   remoteAccess,
@@ -76,26 +75,15 @@ describe("Kopplung", () => {
     });
   });
 
-  it("nimmt nur fünf Ziffern an – dieselbe Länge wie der Anmelde-Code", () => {
-    expect(PAIR_CODE_LENGTH).toBe(5);
-    expect(normalizePairCode(" 12 34-5 ")).toBe("12345");
-    expect(normalizePairCode("123456789")).toBe("12345");
-    expect(normalizePairCode("abc")).toBe("");
-    expect(isPairCode("12345")).toBe(true);
-    expect(isPairCode("123456")).toBe(false);
-    expect(isPairCode("1234")).toBe(false);
-    expect(isPairCode("12a45")).toBe(false);
-  });
-
-  it("lässt einen Code genau fünf Minuten und nur einmal gelten", () => {
-    expect(PAIR_CODE_TTL_MS).toBe(5 * 60 * 1000);
-    const expiresAt = pairCodeExpiresAt(NOW);
-    expect(expiresAt - NOW).toBe(PAIR_CODE_TTL_MS);
-    expect(pairCodeValid({ expiresAt }, NOW)).toBe(true);
-    expect(pairCodeValid({ expiresAt }, NOW + PAIR_CODE_TTL_MS - 1)).toBe(true);
-    expect(pairCodeValid({ expiresAt }, NOW + PAIR_CODE_TTL_MS)).toBe(false);
-    expect(pairCodeValid({ expiresAt, usedAt: NOW }, NOW)).toBe(false);
-    expect(pairCodeValid(null, NOW)).toBe(false);
+  it("nutzt den einen Verbinden-Code mit vier Ziffern", () => {
+    expect(CONNECT_CODE_LENGTH).toBe(4);
+    expect(normalizeConnectCode(" 12 34-5 ")).toBe("1234");
+    expect(normalizeConnectCode("123456789")).toBe("1234");
+    expect(normalizeConnectCode("abc")).toBe("");
+    expect(isConnectCode("1234")).toBe(true);
+    expect(isConnectCode("12345")).toBe(false);
+    expect(isConnectCode("123")).toBe(false);
+    expect(isConnectCode("12a4")).toBe(false);
   });
 });
 

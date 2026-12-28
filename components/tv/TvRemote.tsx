@@ -319,7 +319,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
         </p>
         <h1 className="tvrc__title">Mit dem TV verbinden</h1>
         <p className="tvrc__text">Dieses Handy ist noch nicht gekoppelt.</p>
-        <Link className="tvrc__open" href="/koppeln">
+        <Link className="tvrc__open" href="/fernbedienung">
           Code eingeben
         </Link>
       </main>
