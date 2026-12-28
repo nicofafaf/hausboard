@@ -269,16 +269,21 @@ body.has-tvbar .smtv {
   display: flex;
   flex-direction: column;
   min-height: 0;
+  min-width: 0;
   justify-content: center;
 }
 
 .smtv__titelgross {
-  font-size: 84px;
+  /* Bei 1280 px bleibt der lange Titel in seiner Spalte; nach oben wächst er
+     mit, bis 84 px bei 1920 px erreicht sind. */
+  font-size: clamp(56px, 4.7vw, 84px);
   line-height: 0.98;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   color: #f2efe9;
   margin-top: 8px;
+  white-space: nowrap;
+  max-width: 100%;
 }
 
 .smtv__strich {
