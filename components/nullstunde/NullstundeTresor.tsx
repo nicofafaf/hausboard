@@ -84,7 +84,13 @@ export default function NullstundeTresor(props: TresorBuehneProps) {
       : "/kulissen/nullstunde/nullstunde-tresor.jpg";
 
   return (
-    <section className={klasse} data-nullstunde-buehne data-zustand={props.entlarvt || props.offen ? "offen" : props.lockdown ? "lockdown" : props.alarm ? "alarm" : "ruhig"}>
+    <section
+      className={klasse}
+      data-nullstunde-buehne
+      data-zustand={props.entlarvt || props.offen ? "offen" : props.lockdown ? "lockdown" : props.alarm ? "alarm" : "ruhig"}
+      data-sicherungen={props.sicherungen}
+      data-zylinder-aufgedeckt={props.zylinderAufgedeckt}
+    >
       <div className="nsb__bg" style={{ backgroundImage: `url(${hintergrund})` }} aria-hidden="true" />
       <div className="nsb__schleier" aria-hidden="true" />
 

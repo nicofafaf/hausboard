@@ -12,6 +12,14 @@
   font-size: 28px;
   line-height: 1.18;
   isolation: isolate;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Die feste TV-Leiste oben ist 76 px hoch. NULLSTUNDE beginnt darunter,
+   damit Titel, Uhr und Protokoll nie verdeckt werden. */
+body.has-tvbar .nstv {
+  top: 76px;
 }
 
 .nstv *,
@@ -856,6 +864,7 @@
   min-height: 0;
   list-style: none;
   column-count: 2;
+  column-fill: auto;
   column-gap: 36px;
   overflow: hidden;
   font-size: 28px;

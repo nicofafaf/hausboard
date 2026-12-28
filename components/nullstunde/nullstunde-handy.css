@@ -370,7 +370,9 @@
 
 .nsh__fuss {
   flex: none;
-  padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  /* Die gemeinsame „Verbunden“-Leiste liegt fest unten (12 px Rand, 64 px hoch).
+     Der Dossier-Knopf bleibt darüber frei erreichbar. */
+  padding: 10px 16px calc(88px + env(safe-area-inset-bottom, 0px));
   background: #101318;
   border-top: 1px solid rgba(201, 162, 39, 0.32);
 }

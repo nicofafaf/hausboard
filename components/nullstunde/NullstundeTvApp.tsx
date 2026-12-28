@@ -24,7 +24,7 @@ import "./nullstunde-tv.css";
 const MAX_SPIELER = 8;
 const PROTOKOLL_TAKT_MS = 380;
 const PROTOKOLL_TAKT_RUHIG_MS = 120;
-const PROTOKOLL_SEITE = 20;
+const PROTOKOLL_SEITE = 12;
 const SEITEN_PAUSE_MS = 2200;
 
 function zeitText(ms: number): string {
