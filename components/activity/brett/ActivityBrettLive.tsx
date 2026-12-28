@@ -53,6 +53,7 @@ export default function ActivityBrettLive({
   zielFeld = null,
   fokusFeld = null,
   mitte = null,
+  intro = false,
 }: {
   spieler: readonly ActivityBrettSpieler[];
   modus?: "vorschau" | "spiel";
@@ -60,6 +61,7 @@ export default function ActivityBrettLive({
   zielFeld?: number | null;
   fokusFeld?: number | null;
   mitte?: ReactNode;
+  intro?: boolean;
 }) {
   const [modus3d, setModus3d] = useState<"2d" | "3d">("2d");
   const [reduziert, setReduziert] = useState(false);
@@ -111,18 +113,23 @@ export default function ActivityBrettLive({
       data-act-brett-zoom={ansicht === "3d" && fokus && !reduziert ? "an" : "aus"}
       data-act-brett-drawcalls={stats ? String(stats.drawCalls) : ""}
       data-act-brett-triangles={stats ? String(stats.triangles) : ""}
+      data-act-brett-intro={intro && !reduziert ? "an" : "aus"}
+      data-act-brett-intro-dauer="1050"
     >
       <div className="act-brett__hintergrund" aria-hidden="true">
-        {ansicht === "3d" ? (
-          <SceneFehlergrenze onFehler={() => setFehler(true)}>
-            <div className="act-brett__szene" data-act-brett-szene style={zoomStyle}>
-              <ActivityBrettScene onStats={setStats} modus={modus} />
-            </div>
-          </SceneFehlergrenze>
-        ) : (
-          <div className="act-brett__holz" data-act-brett-holz="2d" />
-        )}
+        <div className="act-brett__einfahrt" data-act-brett-einfahrt={intro && !reduziert ? "an" : "aus"}>
+          {ansicht === "3d" ? (
+            <SceneFehlergrenze onFehler={() => setFehler(true)}>
+              <div className="act-brett__szene" data-act-brett-szene style={zoomStyle}>
+                <ActivityBrettScene onStats={setStats} modus={modus} />
+              </div>
+            </SceneFehlergrenze>
+          ) : (
+            <div className="act-brett__holz" data-act-brett-holz="2d" />
+          )}
+        </div>
       </div>
+      <div className="act-brett__introlicht" data-act-brett-introlicht aria-hidden="true" />
       <ActivityBrettBoard
         spieler={spieler}
         modus={modus}

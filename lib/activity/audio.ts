@@ -56,10 +56,12 @@ const TOENE: Record<ActivityTon, TonSpec[]> = {
     { freq: 147, start: 0.12, dauer: 0.18, wellenform: "triangle", gain: 0.04 },
   ],
   sieg: [
-    { freq: 523, start: 0, dauer: 0.1, wellenform: "sine", gain: 0.05 },
-    { freq: 659, start: 0.09, dauer: 0.12, wellenform: "sine", gain: 0.05 },
-    { freq: 784, start: 0.19, dauer: 0.15, wellenform: "sine", gain: 0.05 },
-    { freq: 1047, start: 0.32, dauer: 0.18, wellenform: "sine", gain: 0.045 },
+    { freq: 196, start: 0, dauer: 0.75, wellenform: "sine", gain: 0.022 },
+    { freq: 523, start: 0, dauer: 0.13, wellenform: "sine", gain: 0.05 },
+    { freq: 659, start: 0.13, dauer: 0.14, wellenform: "sine", gain: 0.05 },
+    { freq: 784, start: 0.27, dauer: 0.16, wellenform: "sine", gain: 0.05 },
+    { freq: 1047, start: 0.43, dauer: 0.2, wellenform: "sine", gain: 0.048 },
+    { freq: 1319, start: 0.62, dauer: 0.26, wellenform: "sine", gain: 0.04 },
   ],
 };
 
@@ -86,7 +88,7 @@ export function playActivityTon(ton: ActivityTon, stumm?: boolean): void {
       osc.start(now + spec.start);
       osc.stop(now + spec.start + spec.dauer + 0.02);
     }
-    window.setTimeout(() => void ctx.close().catch(() => {}), 900);
+    window.setTimeout(() => void ctx.close().catch(() => {}), 1600);
   } catch {
     // Audio ist Komfort, nie Voraussetzung.
   }

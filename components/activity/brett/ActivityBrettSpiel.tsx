@@ -7,7 +7,7 @@
  * und Timer), kurze Sonderfeld-Ansage oder direkt weiter. Bei „Richtig?“ wählt
  * der TV zwischen Richtig und Weiter. Läuft auch ohne WebGL als 2D-Brett.
  */
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import ActivityBrettLive from "./ActivityBrettLive";
 import { BrettFigur } from "./BrettSymbole";
 import ActivityKartenruecken from "../ActivityKartenruecken";
@@ -50,6 +50,13 @@ export default function ActivityBrettSpiel({
 }) {
   const step = room.step ?? "wurf";
   const antwortRef = useRef<HTMLDivElement | null>(null);
+  const [introAktiv, setIntroAktiv] = useState(true);
+  // Die Kameraeinfahrt läuft einmal beim Öffnen des Spielbretts (1050 ms),
+  // nicht erneut nach einem Wechsel in die Kontrollansicht und zurück.
+  useEffect(() => {
+    const timer = window.setTimeout(() => setIntroAktiv(false), 1100);
+    return () => window.clearTimeout(timer);
+  }, []);
   const spieler: ActivityBrettSpieler[] = room.players.map((player) => {
     let feld = player.feld;
     if (step === "laufen" && room.move && room.move.playerId === player.id) {
@@ -578,6 +585,7 @@ export default function ActivityBrettSpiel({
           </section>
         ) : (
           <ActivityBrettLive
+            intro={introAktiv}
             spieler={spieler}
             modus="spiel"
             aktivId={room.turnPlayerId}

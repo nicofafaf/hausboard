@@ -97,6 +97,7 @@ export default function ActivityBrettSieg({
       data-act-brett-sieg
       ref={rootRef}
     >
+      <div className="act-brett__podestlicht" data-act-podestlicht aria-hidden="true" />
       <header className="act-brett__kopf">
         <div className="act-brett__kopftext">
           <h2>Activity</h2>
@@ -152,9 +153,9 @@ export default function ActivityBrettSieg({
           )}
         </section>
 
-        <section className="act-brett__rangblock" aria-label="Punktestand">
-          <h3 className="act-brett__ranghead">Podium · Top 3</h3>
-          <ol className="act-brett__rangliste" data-act-sieg-punkte data-act-podium>
+        <section className="act-brett__rangblock" aria-label="Punktestand" data-act-podest>
+          <h3 className="act-brett__ranghead">Podium · Reihenfolge</h3>
+          <ol className="act-brett__rangliste act-brett__podium" data-act-sieg-punkte data-act-podium>
             {rangliste.map((player, index) => {
               const farbe = activityFarbeInfo(player.farbe);
               const istSieger = player.id === room.winnerPlayerId;
