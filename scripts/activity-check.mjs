@@ -566,7 +566,7 @@ async function joinLoggedIn(page, code) {
   await page.goto(`${BASE}/verbinden`, { waitUntil: "domcontentloaded" });
   await page.locator('[data-verbinden-ready="true"]').waitFor({ state: "attached", timeout: 20000 });
   await page.locator("#verbinden-code").fill(code);
-  await page.waitForURL(new RegExp(`/activity/${code}$`), { timeout: 20000 });
+  await page.waitForURL(new RegExp(`/activity/${code}$`), { timeout: 20000, waitUntil: "domcontentloaded" });
   await page.locator("[data-act-pick]").waitFor({ state: "visible", timeout: 15000 });
 }
 
@@ -993,7 +993,11 @@ try {
     const href = await activityCard.getAttribute("href");
     check(
       "tv-spiele-karten",
-      slugs.length === 6 && slugs[0] === "familieparty" && slugs[1] === "activity" && slugs.includes("nullstunde"),
+      slugs.length === 7 &&
+        slugs[0] === "familieparty" &&
+        slugs[1] === "activity" &&
+        slugs.includes("nullstunde") &&
+        slugs.includes("schwarzmarkt"),
       slugs,
     );
     check(
