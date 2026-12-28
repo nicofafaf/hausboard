@@ -10,6 +10,7 @@
 import { useEffect, useRef } from "react";
 import ActivityBrettLive from "./ActivityBrettLive";
 import { BrettFigur } from "./BrettSymbole";
+import ActivityKartenruecken from "../ActivityKartenruecken";
 import {
   ACTIVITY_FELD_LABEL,
   activityFeldTyp,
@@ -29,6 +30,8 @@ export default function ActivityBrettSpiel({
   onVerstoss,
   tonStumm = false,
   onTonStumm,
+  kontrollansicht = false,
+  onKontrollansicht,
   busy = false,
   error = null,
 }: {
@@ -40,6 +43,8 @@ export default function ActivityBrettSpiel({
   onVerstoss?: () => void;
   tonStumm?: boolean;
   onTonStumm?: () => void;
+  kontrollansicht?: boolean;
+  onKontrollansicht?: () => void;
   busy?: boolean;
   error?: string | null;
 }) {
@@ -87,6 +92,29 @@ export default function ActivityBrettSpiel({
     step === "karte" && room.endsAt !== null
       ? Math.max(0, Math.ceil((room.endsAt - now) / 1000))
       : 0;
+  const ruhig = kontrollansicht && room.modus === "solo";
+  let naechsterSchritt = "Gleich geht es los.";
+  if (step === "wurf") {
+    naechsterSchritt = turnPlayer ? `${turnPlayer.name} würfelt am Handy.` : "Handy bereit.";
+  } else if (step === "laufen") {
+    naechsterSchritt = turnPlayer
+      ? `${turnPlayer.name} läuft ${die ?? 0} ${die === 1 ? "Feld" : "Felder"}${
+          zielFeld !== null ? ` bis Feld ${zielFeld + 1}` : ""
+        }.`
+      : "Die Figur läuft.";
+  } else if (step === "feld") {
+    naechsterSchritt = turnPlayer
+      ? `${turnPlayer.name} landet auf ${zielLabel ?? "einem Feld"}.`
+      : "Das Feld wird gezeigt.";
+  } else if (step === "karte") {
+    naechsterSchritt = turnPlayer ? `${turnPlayer.name} zeigt einen Begriff.` : "Die Karte läuft.";
+  } else if (step === "wertung") {
+    naechsterSchritt = "Der TV wertet: Richtig oder Weiter?";
+  } else if (step === "ereignis") {
+    naechsterSchritt = room.event?.text ?? "Kurze Feldansage.";
+  } else if (step === "risiko") {
+    naechsterSchritt = turnPlayer ? `${turnPlayer.name} wählt die Risikostufe.` : "Risiko wählen.";
+  }
 
   // Die Antwortknöpfe liegen im Portal außerhalb des TV-Fokusrahmens. Damit
   // die Fernbedienung sie erreicht, bekommt „Richtig“ den Startfokus und
@@ -157,13 +185,13 @@ export default function ActivityBrettSpiel({
         </div>
       ) : step === "karte" ? (
         <div className="act-brett__wurfbox act-brett__wurfbox--karte">
-          <img
+          <span
             className="act-brett__kartenruecken"
             data-act-tv-kartenruecken
-            src="/assets/activity/card-back.jpg"
-            alt=""
-            aria-hidden="true"
-          />
+            data-kartenruecken-thema={room.thema ?? ""}
+          >
+            <ActivityKartenruecken thema={room.thema} />
+          </span>
           <p className="act-brett__wurfkicker">
             Zug {room.turnIndex + 1} · Karte
           </p>
@@ -456,6 +484,17 @@ export default function ActivityBrettSpiel({
           </p>
         ) : null}
         <div className="act-brett__kopfaktionen">
+          {room.modus === "solo" ? (
+            <button
+              type="button"
+              className="act-brett__close act-kontrolle"
+              data-act-kontrollansicht
+              aria-pressed={ruhig}
+              onClick={onKontrollansicht}
+            >
+              {ruhig ? "Zurück" : "Kontrollansicht"}
+            </button>
+          ) : null}
           <button
             type="button"
             className="act-brett__close act-mute"
@@ -487,14 +526,66 @@ export default function ActivityBrettSpiel({
         </div>
       </header>
       <div className="act-brett__rahmen">
-        <ActivityBrettLive
-          spieler={spieler}
-          modus="spiel"
-          aktivId={room.turnPlayerId}
-          zielFeld={zielFeld}
-          fokusFeld={fokusFeld}
-          mitte={mitte}
-        />
+        {ruhig ? (
+          <section
+            className="act-brett__kontroll"
+            data-act-tv-kontrollansicht
+            aria-label="Stille Kontrollansicht"
+          >
+            <header className="act-brett__kontrollkopf">
+              <p className="act-brett__kontrollkicker">Kontrollansicht · Würfel-Solo · ohne Ton</p>
+              <h3>Wo die Gruppe steht</h3>
+            </header>
+            <ul className="act-brett__kontrollliste">
+              {spieler.map((person) => {
+                const aktiv = person.id === room.turnPlayerId;
+                return (
+                  <li
+                    key={person.id}
+                    className={
+                      aktiv
+                        ? "act-brett__kontrollzeile act-brett__kontrollzeile--aktiv"
+                        : "act-brett__kontrollzeile"
+                    }
+                    data-act-kontroll-spieler={person.name}
+                  >
+                    <BrettFigur farbe={person.farbe} className="act-brett__kontrollfigur" />
+                    <span className="act-brett__kontrollname">{person.name}</span>
+                    <span className="act-brett__kontrollfeld">
+                      Feld {((person.feld ?? 0) % 32 + 32) % 32 + 1}
+                    </span>
+                    <span
+                      className="act-brett__kontrollpunkte"
+                      data-act-brett-punkte={String(person.punkte ?? 0)}
+                    >
+                      {person.punkte === 1 ? "1 Punkt" : `${person.punkte ?? 0} Punkte`}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="act-brett__kontrollnext">
+              <p className="act-brett__kontrollkicker">Was als Nächstes kommt</p>
+              <p className="act-brett__kontrolltext" data-act-kontroll-next>
+                {naechsterSchritt}
+              </p>
+              {nextPlayer && nextPlayer.id !== turnPlayer?.id ? (
+                <p className="act-brett__kontrollsub" data-act-kontroll-danach>
+                  Danach: {nextPlayer.name}
+                </p>
+              ) : null}
+            </div>
+          </section>
+        ) : (
+          <ActivityBrettLive
+            spieler={spieler}
+            modus="spiel"
+            aktivId={room.turnPlayerId}
+            zielFeld={zielFeld}
+            fokusFeld={fokusFeld}
+            mitte={mitte}
+          />
+        )}
       </div>
     </div>
   );

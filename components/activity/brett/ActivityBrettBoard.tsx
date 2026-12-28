@@ -31,12 +31,14 @@ export default function ActivityBrettBoard({
   modus = "vorschau",
   aktivId = null,
   zielFeld = null,
+  fokusFeld = null,
   mitte = null,
 }: {
   spieler: readonly ActivityBrettSpieler[];
   modus?: "vorschau" | "spiel";
   aktivId?: string | null;
   zielFeld?: number | null;
+  fokusFeld?: number | null;
   mitte?: ReactNode;
 }) {
   const imSpiel = modus === "spiel";
@@ -59,6 +61,7 @@ export default function ActivityBrettBoard({
     >
       {ACTIVITY_BRETT_FELDER_LISTE.map((feld) => {
         const markiert = imSpiel && zielFeld !== null && zielFeld === feld.index;
+        const imFokus = imSpiel && fokusFeld !== null && fokusFeld === feld.index;
         return (
           <div
             key={feld.index}
@@ -70,6 +73,7 @@ export default function ActivityBrettBoard({
                   ? "act-brett__feld--ziel"
                   : "",
               markiert ? "act-brett__feld--markiert" : "",
+              imFokus ? "act-brett__feld--fokus" : "",
             ]
               .filter(Boolean)
               .join(" ")}
@@ -78,6 +82,7 @@ export default function ActivityBrettBoard({
             data-act-brett-typ={feld.typ}
             data-act-brett-feldname={feld.label}
             data-act-brett-ziel={markiert ? "true" : undefined}
+            data-act-brett-feld-fokus={imFokus ? "true" : undefined}
             aria-label={`Feld ${feld.index + 1}: ${ACTIVITY_FELD_LABEL[feld.typ]}${
               markiert ? " · Zielfeld" : ""
             }`}

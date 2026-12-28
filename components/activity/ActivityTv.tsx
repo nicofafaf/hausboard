@@ -77,6 +77,7 @@ export default function ActivityTv({
   const { room, setRoom } = useLatestActivityRoom(initial ? code : null, initial);
   const [montiert, setMontiert] = useState(false);
   const [tonStumm, setTonStumm] = useState(false);
+  const [kontrollansicht, setKontrollansicht] = useState(false);
   const tonPrev = useRef<{
     phase: string | null;
     step: string | null;
@@ -88,6 +89,13 @@ export default function ActivityTv({
   useEffect(() => {
     setTonStumm(activityTonStumm());
   }, []);
+
+  // Die stille Kontrollansicht gilt nur für eine laufende Solo-Runde.
+  useEffect(() => {
+    if (!room || room.phase !== "spiel" || room.modus !== "solo") {
+      setKontrollansicht(false);
+    }
+  }, [room?.phase, room?.modus]);
 
   const toggleTon = () => {
     setTonStumm((vorher) => {
@@ -167,7 +175,7 @@ export default function ActivityTv({
     if (!room) return;
     const prev = tonPrev.current;
     const punkteSumme = room.players.reduce((sum, player) => sum + (player.punkte ?? 0), 0);
-    if (!tonStumm) {
+    if (!tonStumm && !kontrollansicht) {
       if (room.phase === "ergebnis" && prev.phase !== "ergebnis") {
         playActivityTon("sieg");
       } else if (room.step === "laufen" && room.die !== null && prev.step === "wurf") {
@@ -197,12 +205,12 @@ export default function ActivityTv({
       verstoesse: room.verstoesse.length,
       endsAt: room.endsAt,
     };
-  }, [wakeKey, room, tonStumm]);
+  }, [wakeKey, room, tonStumm, kontrollansicht]);
 
   useEffect(() => {
-    if (!room || tonStumm || room.step !== "karte" || secondsLeft === null) return;
+    if (!room || tonStumm || kontrollansicht || room.step !== "karte" || secondsLeft === null) return;
     if (secondsLeft > 0 && secondsLeft <= 10) playActivityTon("ticken");
-  }, [room, secondsLeft, tonStumm]);
+  }, [room, secondsLeft, tonStumm, kontrollansicht]);
 
   const status = !room
     ? "Gleich geht es los."
@@ -245,6 +253,8 @@ export default function ActivityTv({
         onVerstoss={() => onVerstoss?.()}
         tonStumm={tonStumm}
         onTonStumm={toggleTon}
+        kontrollansicht={kontrollansicht}
+        onKontrollansicht={() => setKontrollansicht((vorher) => !vorher)}
         busy={busy}
         error={error}
       />,

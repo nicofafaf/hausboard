@@ -24,6 +24,7 @@ import { ACTIVITY_CATEGORY_HINT, ACTIVITY_CATEGORY_LABEL } from "@/lib/activity/
 import { ACTIVITY_FELD_LABEL, activityFeldTyp } from "@/lib/activity/brett";
 import { APP_VERSION_LABEL } from "@/lib/version";
 import { useActivityRoom } from "./useActivityRoom";
+import ActivityKartenruecken from "./ActivityKartenruecken";
 
 function punktText(points: number): string {
   return `${points} ${points === 1 ? "Punkt" : "Punkte"}`;
@@ -422,11 +423,16 @@ export default function ActivityHand({
                 ) : null}
                 {!begriffSichtbar ? (
                   <div className="act-hand__showrow">
-                    <div className="act-hand__kartenruecken" data-act-kartenruecken>
-                      <img
-                        src="/assets/activity/card-back.jpg"
-                        alt="Activity Kartenrücken"
-                      />
+                    <div
+                      className="act-hand__kartenruecken"
+                      data-act-kartenruecken
+                      data-kartenruecken-thema={current.thema ?? ""}
+                    >
+                      {current.thema ? (
+                        <ActivityKartenruecken thema={current.thema} />
+                      ) : (
+                        <img src="/assets/activity/card-back.jpg" alt="Activity Kartenrücken" />
+                      )}
                     </div>
                     <button
                       type="button"

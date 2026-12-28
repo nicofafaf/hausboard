@@ -374,3 +374,27 @@
   width: auto;
   height: 100%;
 }
+
+/* Auf 1280×720 bleibt der Keyart-Kopf über der Lobby: Titel, Regel und
+   Feld-Pille schrumpfen sanft, damit nichts unter die Karten läuft. */
+@media (max-height: 760px) {
+  .tvka[data-tvka-page="activity"][data-tvka-klassisch="true"] .tvka__title {
+    font-size: 56px;
+  }
+
+  .tvka[data-tvka-page="activity"][data-tvka-klassisch="true"] .tvka__rule {
+    margin: 6px 0;
+  }
+
+  .tvka[data-tvka-page="activity"][data-tvka-klassisch="true"] .tvka__pill {
+    min-height: 56px;
+    margin-top: 6px;
+  }
+
+  /* In der Lobby stehen Code und Hinweis ohnehin in den Karten; auf 720 px
+     Höhe bleiben Status und Feld-Pille aus, damit nichts überlappt. */
+  .tvka[data-tvka-page="activity"][data-tvka-active="lobby"] .tvka__status,
+  .tvka[data-tvka-page="activity"][data-tvka-active="lobby"] .tvka__pill {
+    display: none;
+  }
+}

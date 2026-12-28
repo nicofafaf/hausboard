@@ -84,18 +84,21 @@ export default function ActivityBrettLive({
     return {
       x: (feld.col - 4) / 4,
       y: (feld.row - 4) / 4,
+      originX: ((feld.col + 0.5) / 9) * 100,
+      originY: ((feld.row + 0.5) / 9) * 100,
     };
   }, [fokusFeld]);
 
   const ansicht = modus3d === "3d" && !fehler ? "3d" : "2d";
-  // Dezente Kamerafolge: die Bühne (3D-Holz bzw. 2D-Holz) verschiebt sich
-  // weich und nur ein kleines Stück zur Figur am Zug. Die 3D-Szene selbst
-  // bleibt ruhig stehen und muss nicht pro Feldschritt neu gerendert werden.
-  const fokusStyle =
-    fokus && !reduziert
+  // Sanfter Kamera-Zoom in der 3D-Ebene: 560 ms, nur transform, Ursprung
+  // liegt auf dem aktuellen Feld. Bei reduced motion und im 2D-Rückfall
+  // bleibt die Szene ruhig; dort hebt das Feld selbst kurz hervor.
+  const zoomStyle =
+    ansicht === "3d" && fokus && !reduziert
       ? ({
-          transform: `translate(${(-fokus.x * 10).toFixed(2)}px, ${(-fokus.y * 7).toFixed(2)}px) scale(1.04)`,
-          transition: "transform 520ms cubic-bezier(0.22, 1, 0.36, 1)",
+          transform: `translate(${(-fokus.x * 6).toFixed(2)}px, ${(-fokus.y * 4).toFixed(2)}px) scale(1.07)`,
+          transformOrigin: `${fokus.originX.toFixed(2)}% ${fokus.originY.toFixed(2)}%`,
+          transition: "transform 560ms cubic-bezier(0.22, 1, 0.36, 1)",
         } as CSSProperties)
       : undefined;
 
@@ -105,18 +108,19 @@ export default function ActivityBrettLive({
       data-act-brett-ansicht={ansicht}
       data-act-brett-reduziert={reduziert ? "true" : "false"}
       data-act-brett-fokus={fokusFeld === null ? "" : String(fokusFeld + 1)}
+      data-act-brett-zoom={ansicht === "3d" && fokus && !reduziert ? "an" : "aus"}
       data-act-brett-drawcalls={stats ? String(stats.drawCalls) : ""}
       data-act-brett-triangles={stats ? String(stats.triangles) : ""}
     >
       <div className="act-brett__hintergrund" aria-hidden="true">
         {ansicht === "3d" ? (
           <SceneFehlergrenze onFehler={() => setFehler(true)}>
-            <div className="act-brett__szene" data-act-brett-szene style={fokusStyle}>
+            <div className="act-brett__szene" data-act-brett-szene style={zoomStyle}>
               <ActivityBrettScene onStats={setStats} modus={modus} />
             </div>
           </SceneFehlergrenze>
         ) : (
-          <div className="act-brett__holz" data-act-brett-holz="2d" style={fokusStyle} />
+          <div className="act-brett__holz" data-act-brett-holz="2d" />
         )}
       </div>
       <ActivityBrettBoard
@@ -124,6 +128,7 @@ export default function ActivityBrettLive({
         modus={modus}
         aktivId={aktivId}
         zielFeld={zielFeld}
+        fokusFeld={fokusFeld}
         mitte={mitte}
       />
     </div>
