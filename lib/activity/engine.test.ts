@@ -16,6 +16,7 @@ import {
   publicActivity,
   renameActivityTeam,
   resetActivity,
+  setActivityFigur,
   setActivityRounds,
   setActivityTeam,
   startActivity,
@@ -53,6 +54,8 @@ function startedRoom(rounds = 2) {
   room = joinActivity(room, SELINA, T0);
   room = setActivityTeam(room, SELINA.id, "t2", T0);
   if (rounds !== 2) room = setActivityRounds(room, HOST.id, rounds, T0);
+  room = setActivityFigur(room, HOST.id, "funke", "messing", T0);
+  room = setActivityFigur(room, SELINA.id, "feder", "licht", T0);
   return startActivity(room, HOST.id, T0 + 1000, seeded(), TERMS);
 }
 
@@ -74,6 +77,12 @@ describe("Activity: Lobby und Teams", () => {
     // Das zweite Handy landet automatisch im anderen Team.
     room = joinActivity(room, SELINA, T0);
     expect(room.players.find((player) => player.id === SELINA.id)?.teamId).toBe("t2");
+    // Erst Figur und Farbe wählen macht fertig – vorher startet nichts.
+    expect(activityCanStart(room)).toBe(false);
+    expect(room.nextAt).toBeNull();
+    room = setActivityFigur(room, HOST.id, "funke", "messing", T0);
+    expect(activityCanStart(room)).toBe(false);
+    room = setActivityFigur(room, SELINA.id, "feder", "licht", T0);
     expect(activityCanStart(room)).toBe(true);
     expect(room.nextAt).toBe(T0 + ACTIVITY_AUTOSTART_MS);
     expect(advanceActivity(room, room.nextAt! - 1).phase).toBe("lobby");
@@ -148,6 +157,9 @@ describe("Activity: Begriff bleibt geheim", () => {
     room2 = setActivityTeam(room2, LUKAS.id, "t1", T0);
     room2 = joinActivity(room2, SELINA, T0);
     room2 = setActivityTeam(room2, SELINA.id, "t2", T0);
+    room2 = setActivityFigur(room2, HOST.id, "funke", "messing", T0);
+    room2 = setActivityFigur(room2, LUKAS.id, "kiesel", "rost", T0);
+    room2 = setActivityFigur(room2, SELINA.id, "feder", "licht", T0);
     room2 = startActivity(room2, HOST.id, T0, seeded(), TERMS);
     room2 = claimActivityPresenter(room2, HOST.id, T0 + 100);
     expect(() => claimActivityPresenter(room2, LUKAS.id, T0 + 200)).toThrow();
@@ -315,6 +327,9 @@ describe("Activity: Richtig, Weiter und Zeit", () => {
     room = addActivityTeam(room, HOST.id, T0);
     room = setActivityTeam(room, LUKAS.id, "t3", T0);
     room = setActivityRounds(room, HOST.id, 3, T0);
+    room = setActivityFigur(room, HOST.id, "funke", "messing", T0);
+    room = setActivityFigur(room, SELINA.id, "feder", "licht", T0);
+    room = setActivityFigur(room, LUKAS.id, "kiesel", "rost", T0);
     room = startActivity(room, HOST.id, T0, seeded(), TERMS);
     expect(room.totalTurns).toBe(9);
     const order: string[] = [];

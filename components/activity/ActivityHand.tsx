@@ -6,7 +6,20 @@
  * Timer, Kategorie, Runde und Punkte und leitet die Lobby.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import AvatarFigure from "@/components/avatar/AvatarFigure";
+import AvatarPortrait from "@/components/avatar/AvatarPortrait";
+import Avatar3dStage from "@/components/avatar3d/Avatar3dStage";
 import { ACTIVITY_TEAM_COLOR, type PublicActivityState } from "@/lib/activity/engine";
+import {
+  ACTIVITY_FARBEN,
+  ACTIVITY_FIGUREN,
+  ACTIVITY_FIGUR_KEYS,
+  activityFarbeInfo,
+  activityFigurInfo,
+  activityFigurSeed,
+  type ActivityFarbe,
+  type ActivityFigurKey,
+} from "@/lib/activity/figuren";
 import { ACTIVITY_CATEGORY_HINT, ACTIVITY_CATEGORY_LABEL } from "@/lib/activity/pool";
 import { APP_VERSION_LABEL } from "@/lib/version";
 import { useActivityRoom } from "./useActivityRoom";
@@ -45,6 +58,20 @@ export default function ActivityHand({
   const [pending, setPending] = useState(false);
   const claimedTurn = useRef<string | null>(null);
   const serverNow = useServerClock(current.now) ?? current.now;
+  const [figurWahl, setFigurWahl] = useState<ActivityFigurKey>(
+    () => current.me?.figur ?? ACTIVITY_FIGUR_KEYS[0]!,
+  );
+  const [farbeWahl, setFarbeWahl] = useState<ActivityFarbe>(
+    () => current.me?.farbe ?? "messing",
+  );
+
+  // Der Server bleibt maßgeblich: wechselt dort Figur oder Farbe, zieht die
+  // Auswahl am Handy ruhig nach. Die eigene Wahl davor bleibt unberührt.
+  useEffect(() => {
+    if (!current.me) return;
+    setFigurWahl(current.me.figur);
+    setFarbeWahl(current.me.farbe);
+  }, [current.me?.figur, current.me?.farbe]);
 
   const call = useCallback(
     async (payload: Record<string, unknown>): Promise<boolean> => {
@@ -132,11 +159,17 @@ export default function ActivityHand({
       ? Math.max(0, Math.ceil((current.nextAt - serverNow) / 1000))
       : null;
 
+  const figurInfo = activityFigurInfo(figurWahl);
+  const farbeInfo = activityFarbeInfo(farbeWahl);
+  const figurSeed = activityFigurSeed(figurWahl);
+
   const title =
     current.phase === "lobby"
       ? lobbySeconds !== null
         ? "Gleich geht's los"
-        : "Bereit"
+        : me?.bereit
+          ? "Bereit"
+          : "Figur wählen"
       : current.phase === "spiel"
         ? current.term && me?.isPresenter
           ? "Dein Begriff"
@@ -161,12 +194,116 @@ export default function ActivityHand({
       <h1 className="act-hand__title">{title}</h1>
 
       {current.phase === "lobby" ? (
-        <section className="act-hand__block" aria-live="polite" data-act-waiting>
-          <p className="act-hand__value">
-            {lobbySeconds !== null
-              ? `Gleich geht es los · in ${lobbySeconds} s`
-              : `Dein Team: ${myTeam?.name ?? "wird verteilt"}`}
-          </p>
+        <section
+          className="act-hand__pick"
+          aria-live="polite"
+          data-act-pick
+          data-act-ready={me.bereit ? "true" : "false"}
+        >
+          <div className="act-hand__pickhead">
+            <p className="act-hand__pickname" data-act-pick-name>
+              {me.name}
+            </p>
+            <p className="act-hand__pickstatus" data-act-pick-status>
+              {lobbySeconds !== null
+                ? `Gleich geht es los · in ${lobbySeconds} s`
+                : me.bereit
+                  ? "Bereit · warte auf die anderen"
+                  : "Wähle Figur und Farbe"}
+            </p>
+          </div>
+
+          <div className="act-hand__avatarwrap">
+            <Avatar3dStage
+              className="act-hand__avatar"
+              figures={[{ id: `figur-${figurWahl}`, seed: figurSeed, clip: "idle" }]}
+              layout="row"
+              label={`Figur ${figurInfo.label} für ${me.name}`}
+              fallback={
+                <AvatarFigure
+                  seed={figurSeed}
+                  className="act-hand__avatarfig"
+                  label={`Figur ${figurInfo.label} für ${me.name}`}
+                />
+              }
+            />
+            <p className="act-hand__pickmeta" data-act-pick-meta>
+              <span
+                className="act-hand__pickdot"
+                style={{ background: farbeInfo.hex }}
+                aria-hidden="true"
+              />
+              {me.name} · {farbeInfo.label} · Figur {figurInfo.label}
+            </p>
+          </div>
+
+          <fieldset className="act-hand__picker">
+            <legend className="act-hand__pickerlegend">Figur</legend>
+            <div className="act-hand__figlist" role="group" aria-label="Figur wählen">
+              {ACTIVITY_FIGUREN.map((figur) => {
+                const aktiv = figurWahl === figur.key;
+                return (
+                  <button
+                    key={figur.key}
+                    type="button"
+                    className={
+                      aktiv
+                        ? "act-hand__figoption act-hand__figoption--aktiv"
+                        : "act-hand__figoption"
+                    }
+                    data-act-figur-option={figur.key}
+                    aria-pressed={aktiv}
+                    disabled={pending}
+                    onClick={() => setFigurWahl(figur.key)}
+                  >
+                    <AvatarPortrait seed={figur.seed} className="act-hand__figthumb" />
+                    <span className="act-hand__figlabel">{figur.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          <fieldset className="act-hand__picker">
+            <legend className="act-hand__pickerlegend">Farbe</legend>
+            <div className="act-hand__farbelist" role="group" aria-label="Farbe wählen">
+              {ACTIVITY_FARBEN.map((farbe) => {
+                const aktiv = farbeWahl === farbe.key;
+                return (
+                  <button
+                    key={farbe.key}
+                    type="button"
+                    className={
+                      aktiv
+                        ? "act-hand__farbeoption act-hand__farbeoption--aktiv"
+                        : "act-hand__farbeoption"
+                    }
+                    data-act-farbe-option={farbe.key}
+                    aria-pressed={aktiv}
+                    disabled={pending}
+                    onClick={() => setFarbeWahl(farbe.key)}
+                  >
+                    <span
+                      className="act-hand__farbeswatch"
+                      style={{ background: farbe.hex }}
+                      aria-hidden="true"
+                    />
+                    <span className="act-hand__farbelabel">{farbe.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          <button
+            type="button"
+            className="act-hand__primary act-hand__fertig"
+            data-act-figur-fertig
+            disabled={pending}
+            onClick={() => void call({ action: "figur", figur: figurWahl, farbe: farbeWahl })}
+          >
+            Fertig
+          </button>
         </section>
       ) : null}
 

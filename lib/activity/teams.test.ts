@@ -9,6 +9,7 @@ import {
   deleteActivityTeam,
   joinActivity,
   publicActivity,
+  setActivityFigur,
   setActivityRounds,
   setActivityTeam,
   startActivity,
@@ -27,7 +28,9 @@ function tvLobby(): ActivityRoom {
 }
 
 function withTeam(room: ActivityRoom, player: { id: string; name: string; guest: boolean }, teamId: string) {
-  return setActivityTeam(joinActivity(room, player, T0), player.id, teamId, T0);
+  const joined = setActivityTeam(joinActivity(room, player, T0), player.id, teamId, T0);
+  // Figur und Farbe wählen: erst „Fertig“ macht die Person bereit.
+  return setActivityFigur(joined, player.id, "funke", "messing", T0);
 }
 
 describe("Teams frei verwalten", () => {

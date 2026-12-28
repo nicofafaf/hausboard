@@ -20,6 +20,7 @@ import {
   renameActivityPlayer,
   renameActivityTeam,
   resetActivity,
+  setActivityFigur,
   setActivityRounds,
   setActivityTeam,
   setActivityTurnMs,
@@ -32,6 +33,12 @@ import {
   type NewActivityPlayer,
   type PublicActivityState,
 } from "./engine";
+import {
+  activityFarbeForIndex,
+  activityFigurForIndex,
+  isActivityFarbe,
+  isActivityFigur,
+} from "./figuren";
 import { loadJson, saveJson, scheduleJson } from "@/lib/runtime/persist";
 
 const globalForActivity = globalThis as unknown as {
@@ -74,8 +81,15 @@ function ensureHydrated(): void {
       ...team,
       color: team.color ?? ACTIVITY_TEAM_COLOR_KEYS[index % ACTIVITY_TEAM_COLOR_KEYS.length]!,
     }));
+    const players = room.players.map((player, index) => ({
+      ...player,
+      figur: isActivityFigur(player.figur) ? player.figur : activityFigurForIndex(index),
+      farbe: isActivityFarbe(player.farbe) ? player.farbe : activityFarbeForIndex(index),
+      bereit: player.bereit === true,
+    }));
     const restored: ActivityRoom = {
       ...room,
+      players,
       teams,
       closed: room.closed === true,
       hold: room.hold === true,
@@ -215,7 +229,8 @@ export function openTvActivityRoom(tvId: string, forcedCode?: string): ActivityR
     guard += 1;
   }
   const room = createActivityRoom({ id: `tv:${tvId}`, name: "TV", guest: false }, code, now);
-  return store({ ...room, players: [], hostId: `tv:${tvId}`, updatedAt: now }, true);
+  // Der TV leitet die Lobby: erst sein Start (nach zwei fertigen Personen) beginnt die Partie.
+  return store({ ...room, players: [], hostId: `tv:${tvId}`, hold: true, updatedAt: now }, true);
 }
 
 /** Der TV schließt die Lobby: kein Beitritt mehr, der Code verfällt. */
@@ -329,6 +344,17 @@ function apply(
   } catch (error) {
     return { room, error: error instanceof Error ? error.message : "Das hat nicht geklappt." };
   }
+}
+
+export function setActivityFigurInRoom(
+  code: string,
+  playerId: string,
+  figur: string,
+  farbe: string,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) =>
+    setActivityFigur(room, playerId, figur, farbe as never, now),
+  );
 }
 
 export function setActivityTeamInRoom(

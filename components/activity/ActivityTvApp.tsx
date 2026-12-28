@@ -133,9 +133,10 @@ export default function ActivityTvApp({
       if (!res.ok) return;
       const data = (await res.json()) as StateResponse;
       const next = asActivityLobby(data.lobby);
+      // Das Ergebnis blendet die Lobby-Ansicht aus (viewSession liefert dann
+      // null); die Bühne zeigt es weiter an. Geschlossen wird nur über den Knopf.
       setLobby((previous) => {
-        if (!next && !previous) return previous;
-        if (next && previous && next.code === previous.code) return next;
+        if (!next) return previous;
         return next;
       });
       if (next) setError(null);
@@ -199,7 +200,19 @@ export default function ActivityTvApp({
           setError(data?.error ?? "Das hat nicht geklappt.");
           return false;
         }
-        if (data.lobby !== undefined) {
+        if (action === "end") {
+          // Nach dem Ende liefert die Lobby null; den Endstand direkt vom
+          // Activity-Kanal holen, damit das Siegesbild mit Figuren erscheint.
+          const stateRes = await fetch(`/api/activity/${lobby.code}/state?view=tv`, {
+            cache: "no-store",
+          });
+          if (stateRes.ok) {
+            const state = (await stateRes.json()) as LobbyView["activity"];
+            setLobby((previous) => (previous ? { ...previous, activity: state } : previous));
+          } else if (data.lobby) {
+            setLobby(asActivityLobby(data.lobby));
+          }
+        } else if (data.lobby !== undefined) {
           setLobby(asActivityLobby(data.lobby));
         } else {
           await load();

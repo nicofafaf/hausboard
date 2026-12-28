@@ -347,3 +347,30 @@
     animation: none !important;
   }
 }
+
+
+/* ---------- Siegesbild: große 3D-Figuren der Siegerpersonen ---------------- */
+
+.act-tv__siegerfiguren {
+  width: min(100%, 640px);
+  height: clamp(120px, 24vh, 220px);
+  margin-bottom: clamp(4px, 0.8vh, 10px);
+}
+
+.act-tv__siegerfiguren canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.act-tv__siegerfallback {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  height: 100%;
+}
+
+.act-tv__siegerfig {
+  width: auto;
+  height: 100%;
+}

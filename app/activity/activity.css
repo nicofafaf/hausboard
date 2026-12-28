@@ -390,3 +390,219 @@
   color: #c9a227;
   font-size: 16px;
 }
+
+
+/* ---------- Figur und Farbe wählen (Lobby am Handy) ----------------------- */
+
+.act-hand__pick {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.act-hand__pickhead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.act-hand__pickname {
+  color: #f2efe9;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.act-hand__pickstatus {
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.act-hand__pick[data-act-ready="true"] .act-hand__pickstatus {
+  color: #c9a227;
+}
+
+.act-hand__avatarwrap {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #c9a227;
+  border-radius: 20px;
+  background: #0b0d10;
+}
+
+.act-hand__avatar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 190px;
+  background: radial-gradient(circle at 50% 70%, rgba(201, 162, 39, 0.16), rgba(20, 24, 29, 0) 68%);
+}
+
+.act-hand__avatar canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.act-hand__avatarfig {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+}
+
+.act-hand__pickmeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid rgba(201, 162, 39, 0.3);
+  color: #f2efe9;
+  font-size: 16px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.act-hand__pickdot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(11, 13, 16, 0.4);
+}
+
+.act-hand__picker {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.act-hand__pickerlegend {
+  padding: 0 0 6px;
+  color: #c9a227;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.act-hand__figlist {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.act-hand__figoption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 84px;
+  padding: 6px 4px;
+  border: 1px solid rgba(242, 239, 233, 0.24);
+  border-radius: 14px;
+  background: #0b0d10;
+  color: #f2efe9;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.act-hand__figoption--aktiv {
+  border-color: #c9a227;
+  background: rgba(201, 162, 39, 0.16);
+  color: #c9a227;
+}
+
+.act-hand__figoption:focus-visible,
+.act-hand__farbeoption:focus-visible,
+.act-hand__fertig:focus-visible {
+  outline: 3px solid #c9a227;
+  outline-offset: 2px;
+}
+
+.act-hand__figoption:disabled,
+.act-hand__farbeoption:disabled,
+.act-hand__fertig:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.act-hand__figthumb {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 10px;
+}
+
+.act-hand__figlabel {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.act-hand__farbelist {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.act-hand__farbeoption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1px solid rgba(242, 239, 233, 0.24);
+  border-radius: 12px;
+  background: #0b0d10;
+  color: #f2efe9;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.1;
+  text-align: left;
+  cursor: pointer;
+}
+
+.act-hand__farbeoption--aktiv {
+  border-color: #c9a227;
+  background: rgba(201, 162, 39, 0.16);
+  color: #c9a227;
+}
+
+.act-hand__farbeswatch {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(11, 13, 16, 0.45);
+}
+
+.act-hand__farbelabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.act-hand__fertig {
+  width: 100%;
+  min-height: 56px;
+  font-size: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .act-hand__pick *,
+  .act-hand__pick *::before,
+  .act-hand__pick *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

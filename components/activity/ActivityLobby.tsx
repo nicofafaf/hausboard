@@ -7,8 +7,13 @@
  */
 import { useEffect, useRef, useState } from "react";
 import TvKeyart from "@/components/tv/TvKeyart";
+import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 import { useTvFocus } from "@/components/familieparty/useTvFocus";
 import type { PublicActivityState } from "@/lib/activity/engine";
+import {
+  activityFarbeInfo,
+  activityFigurSeed,
+} from "@/lib/activity/figuren";
 import type { LobbyView } from "@/lib/lobby/kinds";
 import "./activity-menu.css";
 
@@ -73,11 +78,14 @@ export default function ActivityLobby({
   const pagePlayers = players.slice(safePage * PLAYER_PAGE_SIZE, safePage * PLAYER_PAGE_SIZE + PLAYER_PAGE_SIZE);
   const host = origin ? new URL(origin).host : "hausnsu.de";
   const qrText = origin ? `${origin}/verbinden?code=${lobby.code}` : "";
+  const readyCount = players.filter((player) => player.bereit).length;
   const status = activity.canStart
     ? "Alles bereit"
     : players.length === 0
       ? "Noch niemand da"
-      : "Warte auf zwei Personen";
+      : readyCount === 0
+        ? "Warte auf zwei fertige Personen"
+        : `Warte auf zwei fertige Personen · ${readyCount} bereit`;
 
   return (
     <TvKeyart
@@ -172,11 +180,41 @@ export default function ActivityLobby({
           ) : (
             <ul className="act-lobby__list" data-act-lobby-players>
               {pagePlayers.map((player) => {
-                const team = activity.teams.find((entry) => entry.id === player.teamId) ?? null;
+                const farbe = activityFarbeInfo(player.farbe);
                 return (
-                  <li key={player.id} className="act-lobby__row" data-act-player={player.id}>
-                    <span className="act-lobby__name">{player.name}</span>
-                    <span className="act-lobby__meta">{team?.name ?? "Dabei"}</span>
+                  <li
+                    key={player.id}
+                    className="act-lobby__row"
+                    data-act-player={player.id}
+                    data-act-player-ready={player.bereit ? "true" : "false"}
+                    data-act-player-farbe={player.farbe}
+                    data-act-player-figur={player.figur}
+                  >
+                    <AvatarPortrait
+                      seed={activityFigurSeed(player.figur)}
+                      className="act-lobby__avatar"
+                    />
+                    <span className="act-lobby__who">
+                      <span className="act-lobby__name">{player.name}</span>
+                      <span className="act-lobby__meta">
+                        <span
+                          className="act-lobby__dot"
+                          style={{ background: farbe.hex }}
+                          aria-hidden="true"
+                        />
+                        {farbe.label}
+                      </span>
+                    </span>
+                    <span
+                      className={
+                        player.bereit
+                          ? "act-lobby__state act-lobby__state--ready"
+                          : "act-lobby__state"
+                      }
+                      data-act-player-state
+                    >
+                      {player.bereit ? "Bereit" : "wählt noch"}
+                    </span>
                   </li>
                 );
               })}

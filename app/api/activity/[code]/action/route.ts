@@ -4,6 +4,7 @@ import { publicActivity } from "@/lib/activity/engine";
 import {
   answerActivityRoom,
   claimActivityPresenterInRoom,
+  setActivityFigurInRoom,
   setActivityTeamInRoom,
   touchActivityPlayer,
 } from "@/lib/activity/runtime";
@@ -13,6 +14,8 @@ export const dynamic = "force-dynamic";
 interface ActionBody {
   action?: unknown;
   teamId?: unknown;
+  figur?: unknown;
+  farbe?: unknown;
   name?: unknown;
   force?: unknown;
   outcome?: unknown;
@@ -58,6 +61,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
   };
 
   switch (action) {
+    case "figur":
+      return respond(
+        setActivityFigurInRoom(
+          code,
+          meId,
+          typeof body.figur === "string" ? body.figur : "",
+          typeof body.farbe === "string" ? body.farbe : "",
+        ),
+      );
     case "team":
       return respond(
         setActivityTeamInRoom(code, meId, typeof body.teamId === "string" ? body.teamId : ""),

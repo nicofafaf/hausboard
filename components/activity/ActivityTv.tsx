@@ -9,7 +9,10 @@
  */
 import { useEffect, useState } from "react";
 import TvKeyart from "@/components/tv/TvKeyart";
+import AvatarFigure from "@/components/avatar/AvatarFigure";
+import Avatar3dStage from "@/components/avatar3d/Avatar3dStage";
 import type { PublicActivityState } from "@/lib/activity/engine";
+import { activityFigurSeed } from "@/lib/activity/figuren";
 import { ACTIVITY_CATEGORY_LABEL } from "@/lib/activity/pool";
 import { useLatestActivityRoom } from "./useActivityRoom";
 import "./tv-activity.css";
@@ -114,6 +117,17 @@ export default function ActivityTv({
       : room.phase === "spiel" || room.phase === "zug_ende"
         ? `Runde ${room.round} von ${room.totalRounds}`
         : "Endstand";
+
+  const siegerFiguren =
+    room && room.phase === "ergebnis"
+      ? room.players
+          .filter((player) => player.teamId && room.winnerTeamIds.includes(player.teamId))
+          .map((player) => ({
+            id: player.id,
+            name: player.name,
+            seed: activityFigurSeed(player.figur),
+          }))
+      : [];
 
   return (
     <TvKeyart
@@ -259,6 +273,25 @@ export default function ActivityTv({
         <div className="act-tv act-tv--sieg" data-act-tv-phase="ergebnis" aria-live="polite">
           <div className="act-tv__siegbild">
             <p className="act-tv__kicker">Endstand · {room.totalRounds} {room.totalRounds === 1 ? "Runde" : "Runden"}</p>
+            {siegerFiguren.length > 0 ? (
+              <Avatar3dStage
+                className="act-tv__siegerfiguren"
+                figures={siegerFiguren.slice(0, 4).map((figur) => ({
+                  id: figur.id,
+                  seed: figur.seed,
+                  clip: "cheer" as const,
+                }))}
+                layout="row"
+                label={`Siegerfiguren: ${siegerFiguren.map((figur) => figur.name).join(", ")}`}
+                fallback={
+                  <span className="act-tv__siegerfallback" aria-hidden="true">
+                    {siegerFiguren.slice(0, 4).map((figur) => (
+                      <AvatarFigure key={figur.id} seed={figur.seed} className="act-tv__siegerfig" />
+                    ))}
+                  </span>
+                }
+              />
+            ) : null}
             <p className="act-tv__sieger" data-act-tv-winner>
               {room.winnerTeamIds.length === 1
                 ? `${teamName(room, room.winnerTeamIds[0] ?? null)} gewinnt`

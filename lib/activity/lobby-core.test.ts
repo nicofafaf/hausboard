@@ -9,6 +9,7 @@ import {
   joinActivity,
   publicActivity,
   removeActivityPlayer,
+  setActivityFigur,
   setActivityTurnMs,
   startActivity,
   type ActivityRoom,
@@ -28,6 +29,8 @@ function twoTeams(): ActivityRoom {
   let room = tvRoom();
   room = joinActivity(room, NICO, T0);
   room = joinActivity(room, SELINA, T0);
+  room = setActivityFigur(room, NICO.id, "funke", "messing", T0);
+  room = setActivityFigur(room, SELINA.id, "feder", "licht", T0);
   return room;
 }
 
@@ -40,6 +43,11 @@ describe("Lobby-Kern: TV leitet, Handys füllen die Teams", () => {
     expect(activityCanStart(room)).toBe(false);
     room = joinActivity(room, SELINA, T0 + 100);
     expect(room.players.find((p) => p.id === SELINA.id)?.teamId).toBe("t2");
+    // Figur und Farbe fehlen noch: der Countdown wartet auf „Fertig“.
+    expect(room.nextAt).toBeNull();
+    room = setActivityFigur(room, NICO.id, "funke", "messing", T0 + 100);
+    expect(room.nextAt).toBeNull();
+    room = setActivityFigur(room, SELINA.id, "feder", "licht", T0 + 100);
     expect(room.nextAt).toBe(T0 + 100 + ACTIVITY_AUTOSTART_MS);
     const started = advanceActivity(room, T0 + 100 + ACTIVITY_AUTOSTART_MS);
     expect(started.phase).toBe("spiel");
@@ -54,6 +62,8 @@ describe("Lobby-Kern: TV leitet, Handys füllen die Teams", () => {
     lobby = { ...lobby, players: [] };
     lobby = joinActivity(lobby, NICO, T0);
     lobby = joinActivity(lobby, SELINA, T0);
+    lobby = setActivityFigur(lobby, NICO.id, "funke", "messing", T0);
+    lobby = setActivityFigur(lobby, SELINA.id, "feder", "licht", T0);
     lobby = setActivityTurnMs(lobby, TV.id, 30, T0);
     expect(lobby.turnMs).toBe(30_000);
     expect(() => setActivityTurnMs(lobby, NICO.id, 30, T0)).toThrow();
@@ -73,6 +83,8 @@ describe("Lobby-Kern: TV leitet, Handys füllen die Teams", () => {
     // Ein neues Handy füllt das leere Team und der Countdown beginnt neu.
     room = joinActivity(room, SELINA, T0 + 300);
     expect(room.players.find((p) => p.id === SELINA.id)?.teamId).toBe("t2");
+    expect(room.nextAt).toBeNull();
+    room = setActivityFigur(room, SELINA.id, "feder", "licht", T0 + 300);
     expect(room.nextAt).toBe(T0 + 300 + ACTIVITY_AUTOSTART_MS);
   });
 

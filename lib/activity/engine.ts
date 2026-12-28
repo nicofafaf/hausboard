@@ -20,6 +20,14 @@ import {
   type ActivityCategory,
   type ActivityTerm,
 } from "./pool";
+import {
+  activityFarbeForIndex,
+  activityFigurForIndex,
+  isActivityFarbe,
+  isActivityFigur,
+  type ActivityFarbe,
+  type ActivityFigurKey,
+} from "./figuren";
 
 export type ActivityPhase = "lobby" | "spiel" | "zug_ende" | "ergebnis";
 
@@ -59,6 +67,11 @@ export interface ActivityPlayer {
   name: string;
   guest: boolean;
   teamId: string | null;
+  /** Gewählte Spielfigur (fester Avatar-Seed) und Farbe auf dem Brett. */
+  figur: ActivityFigurKey;
+  farbe: ActivityFarbe;
+  /** Fertig gewählt: Figur und Farbe stehen, der Start darf kommen. */
+  bereit: boolean;
   joinedAt: number;
   lastSeenAt: number;
 }
@@ -197,9 +210,12 @@ export function activityCanStart(room: ActivityRoom): boolean {
   if (!room.players.every((player) => player.teamId && room.teams.some((t) => t.id === player.teamId))) {
     return false;
   }
-  // Leere Teams halten den Start nicht auf: zwei besetzte Teams genügen.
+  // Fertig gewählt heißt: Figur und Farbe stehen. Erst zwei fertige Personen
+  // in zwei besetzten Teams schalten den Start frei.
+  const ready = room.players.filter((player) => player.bereit === true);
+  if (ready.length < ACTIVITY_MIN_PLAYERS) return false;
   const occupied = room.teams.filter((team) =>
-    room.players.some((player) => player.teamId === team.id),
+    ready.some((player) => player.teamId === team.id),
   );
   return occupied.length >= 2;
 }
@@ -220,6 +236,9 @@ export function createActivityRoom(
         name: clampPlayerName(host.name),
         guest: host.guest,
         teamId: teams[0]!.id,
+        figur: activityFigurForIndex(0),
+        farbe: activityFarbeForIndex(0),
+        bereit: false,
         joinedAt: now,
         lastSeenAt: now,
       },
@@ -283,6 +302,11 @@ export function joinActivity(
         name: clampPlayerName(player.name),
         guest: player.guest,
         teamId: smallestTeamId(room),
+        figur: activityFigurForIndex(room.players.length),
+        farbe: activityFarbeForIndex(room.players.length),
+        // Wer während der Partie dazukommt, spielt sofort mit seiner Figur mit;
+        // in der Lobby wählt die Person Figur und Farbe noch selbst.
+        bereit: room.phase !== "lobby",
         joinedAt: now,
         lastSeenAt: now,
       },
@@ -317,6 +341,32 @@ export function touchActivity(room: ActivityRoom, playerId: string, now: number)
       player.id === playerId ? { ...player, lastSeenAt: now } : player,
     ),
   };
+}
+
+/** Figur und Farbe wählen – nur in der Lobby, nur für die eigene Person. */
+export function setActivityFigur(
+  room: ActivityRoom,
+  playerId: string,
+  figur: ActivityFigurKey,
+  farbe: ActivityFarbe,
+  now: number = Date.now(),
+): ActivityRoom {
+  if (room.phase !== "lobby") throw new Error("Figur und Farbe lassen sich nur in der Lobby wählen.");
+  if (!activityPlayer(room, playerId)) throw new Error("Du bist nicht in dieser Runde.");
+  if (!isActivityFigur(figur)) throw new Error("Diese Figur gibt es nicht.");
+  if (!isActivityFarbe(farbe)) throw new Error("Diese Farbe gibt es nicht.");
+  return syncLobbyCountdown(
+    {
+      ...room,
+      players: room.players.map((player) =>
+        player.id === playerId
+          ? { ...player, figur, farbe, bereit: true, lastSeenAt: now }
+          : player,
+      ),
+      updatedAt: now,
+    },
+    now,
+  );
 }
 
 export function setActivityTeam(
@@ -830,6 +880,9 @@ export interface PublicActivityPlayer {
   name: string;
   teamId: string | null;
   online: boolean;
+  figur: ActivityFigurKey;
+  farbe: ActivityFarbe;
+  bereit: boolean;
 }
 
 export interface PublicActivityState {
@@ -871,6 +924,9 @@ export interface PublicActivityState {
     id: string;
     name: string;
     teamId: string | null;
+    figur: ActivityFigurKey;
+    farbe: ActivityFarbe;
+    bereit: boolean;
     isPresenter: boolean;
     inCurrentTeam: boolean;
   } | null;
@@ -919,6 +975,9 @@ export function publicActivity(
       name: player.name,
       teamId: player.teamId,
       online: now - player.lastSeenAt <= ACTIVITY_OFFLINE_MS,
+      figur: player.figur,
+      farbe: player.farbe,
+      bereit: player.bereit === true,
     })),
     category,
     presenter: presenterPlayer ? { id: presenterPlayer.id, name: presenterPlayer.name } : null,
@@ -942,6 +1001,9 @@ export function publicActivity(
           id: me.id,
           name: me.name,
           teamId: me.teamId,
+          figur: me.figur,
+          farbe: me.farbe,
+          bereit: me.bereit === true,
           isPresenter: room.presenterId === me.id && room.phase === "spiel",
           inCurrentTeam: room.phase === "spiel" && me.teamId === room.teamId,
         }
