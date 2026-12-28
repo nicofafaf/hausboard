@@ -53,7 +53,7 @@ const measurements = {};
 let failed = 0;
 function check(name, ok, detail = "") {
   results.push({ name, ok: Boolean(ok), detail });
-  console.log(`${ok ? "OK  " : "FAIL"} ${name}${detail ? ` · ${String(detail).slice(0, 240)}` : ""}`);
+  console.log(`${ok ? "OK  " : "FAIL"} ${name}${detail ? ` · ${(typeof detail === "string" ? detail : JSON.stringify(detail)).slice(0, 500)}` : ""}`);
   if (!ok) failed += 1;
 }
 
@@ -75,7 +75,11 @@ async function createTvSession() {
 // ---------- Messfunktionen im Browser --------------------------------------
 
 const TV_MEASURE = () => {
-  const root = document.querySelector("[data-tvka-root]");
+  const root =
+    document.querySelector("[data-tvka-root]") ??
+    document.querySelector(".act-brett") ??
+    document.querySelector(".act-tv") ??
+    document.body;
   if (!root) return { missing: true };
   const parseRGB = (s) => (s.match(/[\d.]+/g) ?? []).map(Number);
   const palette = [
@@ -102,6 +106,7 @@ const TV_MEASURE = () => {
     return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
   };
   const visible = (el) => {
+    if (el.closest("details:not([open])") && !el.closest("summary")) return false;
     const r = el.getBoundingClientRect();
     const cs = getComputedStyle(el);
     return (
@@ -190,6 +195,9 @@ const TV_MEASURE = () => {
   for (const el of root.querySelectorAll("*")) {
     if (!visible(el)) continue;
     if (el.closest(".tvka__backdrop")) continue;
+    // Die 3D-Bühne ragt absichtlich über das Brett hinaus und wird vom
+    // Brettrahmen beschnitten; sichtbarer Inhalt ist davon nicht betroffen.
+    if (el.closest(".act-brett__hintergrund")) continue;
     if (el.closest(".act-lobby__list, .act-lobby__leute")) {
       const r = el.getBoundingClientRect();
       const panel = el.closest(".act-lobby__leute").getBoundingClientRect();
@@ -248,6 +256,7 @@ const HAND_MEASURE = () => {
     return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
   };
   const visible = (el) => {
+    if (el.closest("details:not([open])") && !el.closest("summary")) return false;
     const r = el.getBoundingClientRect();
     const cs = getComputedStyle(el);
     return (
@@ -668,71 +677,136 @@ try {
   await rmCtx.close();
   rmCtx = null;
 
-  // ===== 6. Sieg: große Figur am TV ========================================
+  // ===== 6. Klassik starten: Intro, Spielbrett, Figur auf dem Brett, Handkarte
+  await tv.locator("[data-act-mode='klassik']").click();
+  await tv.waitForFunction(
+    () => document.querySelector("[data-act-mode-anzeige]")?.getAttribute("data-act-mode-anzeige") === "klassik",
+    null,
+    { timeout: 10000 },
+  );
+  check(
+    "TV: Klassik ist in der Lobby gewählt",
+    (await tv.locator("[data-act-mode='klassik']").getAttribute("aria-pressed")) === "true" &&
+      (await tv.locator("[data-act-lobby-start]").isEnabled()),
+  );
   await tv.locator("[data-act-lobby-start]").click();
   await tv.waitForSelector("[data-act-tv-phase='spiel']", { timeout: 20000 });
-  await phone1.locator("[data-act-term]").waitFor({ state: "visible", timeout: 20000 });
-  await phone1.locator(".act-hand__answer").first().click();
-  await tv.waitForFunction(
-    () => {
-      const el = document.querySelector('[data-act-tv-score="t1"] .act-tv__score-value');
-      return el && Number(el.textContent) >= 1;
-    },
-    null,
-    { timeout: 15000 },
-  );
-  const endInfo = await tv.evaluate(() => {
-    const btn = document.querySelector('[data-act-stage-action="end"]');
-    if (!btn) return null;
-    const r = btn.getBoundingClientRect();
-    const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+  const intro = await tv.evaluate(() => {
+    const buehne = document.querySelector("[data-act-brett-intro]");
     return {
-      rect: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)],
-      top: top ? `${top.tagName}.${String(top.className).slice(0, 60)}` : null,
-      covered: !(top === btn || btn.contains(top)),
-    };
-  });
-  if (endInfo?.covered) {
-    console.log("HINWEIS Ende-Knopf verdeckt:", JSON.stringify(endInfo));
-    await tv.evaluate(() => document.querySelector('[data-act-stage-action="end"]')?.click());
-  } else {
-    await tv.locator('[data-act-stage-action="end"]').click();
-  }
-  await tv.waitForSelector("[data-act-tv-phase='ergebnis']", { timeout: 20000 });
-  let siegFigurSichtbar = true;
-  try {
-    await tv.waitForSelector(".act-tv__siegerfiguren canvas, .act-tv__siegerfig", { timeout: 10000 });
-  } catch {
-    siegFigurSichtbar = false;
-    const debugSieg = await tv.evaluate(() => {
-      const box = document.querySelector(".act-tv__siegbild");
-      return {
-        html: (box?.innerHTML ?? "kein Siegbild").slice(0, 900),
-        w: box ? Math.round(box.getBoundingClientRect().width) : 0,
-      };
-    });
-    console.log("SIEGDEBUG", JSON.stringify(debugSieg));
-  }
-  await tv.waitForTimeout(1800);
-  const sieg = await tv.evaluate(() => {
-    const stage = document.querySelector(".act-tv__siegerfiguren");
-    if (!stage) return null;
-    const r = stage.getBoundingClientRect();
-    return {
-      h: Math.round(r.height),
-      w: Math.round(r.width),
-      canvas: !!stage.querySelector("canvas"),
-      svg: !!stage.querySelector("svg"),
-      winner: document.querySelector("[data-act-tv-winner]")?.textContent ?? "",
+      an: buehne?.getAttribute("data-act-brett-intro") ?? "",
+      dauer: buehne?.getAttribute("data-act-brett-intro-dauer") ?? "",
+      einfahrt: document.querySelector("[data-act-brett-einfahrt]")?.getAttribute("data-act-brett-einfahrt") ?? "",
     };
   });
   check(
-    "TV: Sieg zeigt die große Figur der Siegerperson",
-    siegFigurSichtbar && !!sieg && sieg.h >= 120 && (sieg.canvas || sieg.svg) && /Team Messing/.test(sieg.winner ?? ""),
-    JSON.stringify(sieg),
+    "TV: Intro läuft beim Start (1050 ms, Einfahrt an)",
+    intro.an === "an" && intro.dauer === "1050" && intro.einfahrt === "an",
+    JSON.stringify(intro),
   );
-  await tv.screenshot({ path: path.join(OUT, "09-tv-sieg-figur-1920x1080.png") });
-  checkTv("tv-1920-sieg", await tv.evaluate(TV_MEASURE));
+  await tv.screenshot({ path: path.join(OUT, "09-tv-intro-1920x1080.png") });
+  await tv.waitForFunction(
+    () => document.querySelector("[data-act-brett-intro]")?.getAttribute("data-act-brett-intro") === "aus",
+    null,
+    { timeout: 6000 },
+  );
+  check(
+    "TV: Intro endet und das Spielbrett bleibt stehen",
+    (await tv.locator("[data-act-brett]").count()) === 1 &&
+      (await tv.locator("[data-act-brett-feld]").count()) === 32,
+  );
+
+  await tv.waitForSelector("[data-act-brett-board-figur]", { timeout: 15000 });
+  const brett = await tv.evaluate(() => {
+    const figuren = [...document.querySelectorAll("[data-act-brett-board-figur]")].map((el) => {
+      const r = el.getBoundingClientRect();
+      return {
+        name: el.getAttribute("data-act-brett-board-name") ?? "",
+        farbe: el.getAttribute("data-act-brett-board-farbe") ?? "",
+        position: el.getAttribute("data-act-brett-position") ?? "",
+        aktiv: el.getAttribute("data-act-brett-aktiv") === "true",
+        svg: !!el.querySelector("svg"),
+        w: Math.round(r.width),
+        h: Math.round(r.height),
+      };
+    });
+    return {
+      felder: document.querySelectorAll("[data-act-brett-feld]").length,
+      figuren,
+    };
+  });
+  check(
+    "TV: Figuren stehen auf dem Spielbrett (Selina Messing, Lukas Moos)",
+    brett.felder === 32 &&
+      brett.figuren.length === 2 &&
+      brett.figuren.every((f) => f.svg && f.w >= 20 && f.h >= 20 && Number(f.position) >= 1 && Number(f.position) <= 32) &&
+      brett.figuren.every((f) => f.position === brett.figuren[0].position) &&
+      brett.figuren.some((f) => f.name === "Selina" && f.farbe === "messing") &&
+      brett.figuren.some((f) => f.name === "Lukas" && f.farbe === "moos") &&
+      brett.figuren.filter((f) => f.aktiv).length === 1,
+    JSON.stringify(brett),
+  );
+  await tv.waitForTimeout(350);
+  checkTv("tv-1920-brett", await tv.evaluate(TV_MEASURE));
+  await tv.screenshot({ path: path.join(OUT, "10-tv-brett-figuren-1920x1080.png") });
+  await tv1280.waitForSelector("[data-act-brett-board-figur]", { timeout: 15000 });
+  await tv1280.waitForTimeout(350);
+  checkTv("tv-1280-brett", await tv1280.evaluate(TV_MEASURE));
+  await tv1280.screenshot({ path: path.join(OUT, "11-tv-brett-figuren-1280x720.png") });
+
+  // Aktive Person wählt Risiko 3; danach steht die verdeckte Handkarte bereit.
+  await tv.waitForSelector("[data-act-tv-step='risiko']", { timeout: 15000 });
+  let risikoPhone = null;
+  for (let i = 0; i < 30 && !risikoPhone; i += 1) {
+    if (await phone1.locator("[data-act-risiko='3']").isVisible().catch(() => false)) risikoPhone = phone1;
+    else if (await phone2.locator("[data-act-risiko='3']").isVisible().catch(() => false)) risikoPhone = phone2;
+    else await tv.waitForTimeout(150);
+  }
+  check("TV: Klassik-Runde startet mit der Risikowahl", Boolean(risikoPhone));
+  await risikoPhone.locator("[data-act-risiko='3']").click();
+  await tv.waitForSelector("[data-act-tv-step='karte']", { timeout: 12000 });
+  const presenter =
+    risikoPhone === phone1 ? phone1 : phone2;
+  await presenter.locator("[data-act-kartenruecken]").waitFor({ state: "visible", timeout: 15000 });
+  await presenter.locator("[data-act-term-zeigen]").waitFor({ state: "visible", timeout: 15000 });
+  const karten = await presenter.evaluate(() => {
+    const wrap = document.querySelector("[data-act-kartenruecken]");
+    const r = wrap?.getBoundingClientRect();
+    return {
+      w: Math.round(r?.width ?? 0),
+      h: Math.round(r?.height ?? 0),
+      svg: !!wrap?.querySelector("svg, img"),
+      thema: wrap?.getAttribute("data-kartenruecken-thema") ?? "",
+      zeigeKnopf: document.querySelector("[data-act-term-zeigen]")?.textContent?.trim() ?? "",
+      begriffVerdeckt: !document.querySelector("[data-act-term]"),
+    };
+  });
+  check(
+    "Handy: verdeckte Handkarte mit großem Kartenrücken und „Begriff zeigen“",
+    karten.w >= 96 && karten.h > karten.w && karten.svg && karten.thema.length > 0 && karten.begriffVerdeckt && karten.zeigeKnopf.length > 0,
+    JSON.stringify(karten),
+  );
+  const tvRuecken = await tv.locator("[data-act-tv-kartenruecken]").isVisible().catch(() => false);
+  check("TV: zeigt in der Kartenphase den Kartenrücken", tvRuecken);
+  await handMeasureCheck(presenter, "handy-kartenruecken");
+  await presenter.screenshot({ path: path.join(OUT, "12-handy-kartenruecken-390x844.png") });
+  await tv.screenshot({ path: path.join(OUT, "13-tv-karte-1920x1080.png") });
+
+  await presenter.locator("[data-act-term-zeigen]").click();
+  await presenter.locator("[data-act-term]").waitFor({ state: "visible", timeout: 15000 });
+  const begriff = (await presenter.locator("[data-act-term]").innerText()).trim();
+  const handyKategorie = (await presenter.locator("[data-act-term-category]").innerText()).trim();
+  const tvKategorie = (await tv.locator("[data-act-tv-category]").innerText()).trim();
+  const tvText = await tv.locator("body").innerText();
+  check(
+    "Handy: Begriff und Kategorie stehen auf der Handkarte, der TV zeigt den Begriff nie",
+    begriff.length >= 2 &&
+      handyKategorie.toLowerCase() === tvKategorie.toLowerCase() &&
+      !tvText.includes(begriff),
+    JSON.stringify({ begriff, handyKategorie, tvKategorie }),
+  );
+  await handMeasureCheck(presenter, "handy-begriff");
+  await presenter.screenshot({ path: path.join(OUT, "14-handy-begriff-390x844.png") });
 
   // ===== 7. CSS und reduced motion =========================================
   for (const file of [
