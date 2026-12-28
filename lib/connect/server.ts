@@ -12,6 +12,11 @@ import {
 import { getRoom, latestOpenRoom } from "@/lib/games/runtime";
 import { getKopfgeldRoom, joinKopfgeldPlayer, leaveKopfgeldPlayer } from "@/lib/kopfgeld/runtime";
 import { getNullstundeRoom, joinNullstundePlayer, leaveNullstundePlayer } from "@/lib/nullstunde/runtime";
+import {
+  getSchwarzmarktRoom,
+  joinSchwarzmarktPlayer,
+  leaveSchwarzmarktPlayer,
+} from "@/lib/schwarzmarkt/runtime";
 import { GAMES, isGameId } from "@/lib/games/types";
 import type { Viewer } from "@/lib/access";
 import {
@@ -104,6 +109,12 @@ function sessionLiveState(session: ConnectSession, now: number): LiveState {
   }
   if (session.kind === "nullstunde") {
     const room = session.roomCode ? getNullstundeRoom(session.roomCode, now) : null;
+    if (!room) return "expired";
+    if (room.ablaufAt <= now) return "ended";
+    return "live";
+  }
+  if (session.kind === "schwarzmarkt") {
+    const room = session.roomCode ? getSchwarzmarktRoom(session.roomCode, now) : null;
     if (!room) return "expired";
     if (room.ablaufAt <= now) return "ended";
     return "live";
@@ -388,6 +399,24 @@ export async function redeemConnectCode(options: {
     nullstundeName = joined.name ?? identity.name;
   }
 
+  let schwarzmarktName: string | null = null;
+  if (session.kind === "schwarzmarkt" && session.roomCode) {
+    const joined = joinSchwarzmarktPlayer(
+      session.roomCode,
+      { id: identity.identityKey, name: identity.name, istGast: identity.viewerRole === "GUEST" },
+      now,
+    );
+    if (!joined.ok) {
+      const grund = joined.grund ?? "FEHLT";
+      return {
+        ok: false,
+        status: grund === "FEHLT" ? 410 : 409,
+        reason: grund === "VOLL" ? "full" : grund === "LAEUFT" ? "running" : "expired",
+      };
+    }
+    schwarzmarktName = joined.name ?? identity.name;
+  }
+
   // Activity: Das Handy tritt nur als Spieler bei – Zuschauer bleiben draußen.
   // Team, Name und Gerät stehen am TV, noch bevor die Seite lädt.
   if (session.kind === "activity" && session.roomCode && role === "activity") {
@@ -411,7 +440,9 @@ export async function redeemConnectCode(options: {
       ? kopfgeldName
       : session.kind === "nullstunde" && nullstundeName
         ? nullstundeName
-        : session.kind === "activity" && playerAfterJoin
+        : session.kind === "schwarzmarkt" && schwarzmarktName
+          ? schwarzmarktName
+          : session.kind === "activity" && playerAfterJoin
           ? playerAfterJoin.name
           : identity.name;
 
@@ -532,6 +563,12 @@ export async function disconnectBinding(
       (entry) => entry.identityKey === released.binding.identityKey,
     );
     if (!stillBound) leaveNullstundePlayer(session.roomCode, released.binding.identityKey, now);
+  }
+  if (session && session.kind === "schwarzmarkt" && session.roomCode) {
+    const stillBound = listSessionBindings(session.id).some(
+      (entry) => entry.identityKey === released.binding.identityKey,
+    );
+    if (!stillBound) leaveSchwarzmarktPlayer(session.roomCode, released.binding.identityKey, now);
   }
   return {
     wasBound: true,
