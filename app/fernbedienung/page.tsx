@@ -16,9 +16,15 @@ export const metadata: Metadata = { title: "Fernbedienung · HausBoard" };
 export default async function FernbedienungPage({
   searchParams,
 }: {
-  searchParams: Promise<{ code?: string }>;
+  searchParams: Promise<{ code?: string; testfehler?: string }>;
 }) {
   const params = await searchParams;
+  // Nur im Prüflauf: HAUSBOARD_FERNBED_TESTFEHLER=1 erzwingt mit ?testfehler=1
+  // einen echten Laufzeitfehler, damit der Fehlerzustand belegt werden kann.
+  // Ohne diese Umgebungsvariable bleibt der Parameter wirkungslos.
+  if (process.env.HAUSBOARD_FERNBED_TESTFEHLER === "1" && params.testfehler === "1") {
+    throw new Error("Testfehler Fernbedienung");
+  }
   const viewer = await getViewer();
   if (viewer?.kind === "family" && viewer.role === "TV") redirect("/tv");
 
