@@ -23,6 +23,8 @@ function configFor(pathname: string, search: string): HostConfig | null {
   if (pathname.startsWith("/tv/activity")) return null;
   // KOPFGELD zeigt Code und QR in der eigenen Lobby.
   if (pathname.startsWith("/tv/kopfgeld")) return null;
+  // NULLSTUNDE zeigt Code und QR in der eigenen Lobby.
+  if (pathname.startsWith("/tv/nullstunde")) return null;
   // FamilieParty verbindet über die neue Lobby (Code + QR dort).
   if (pathname.startsWith("/tv/familieparty")) return null;
   if (pathname.startsWith("/tv/spiele")) return { context: "auto" };

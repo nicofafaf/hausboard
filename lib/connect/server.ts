@@ -11,6 +11,7 @@ import {
 } from "@/lib/activity/runtime";
 import { getRoom, latestOpenRoom } from "@/lib/games/runtime";
 import { getKopfgeldRoom, joinKopfgeldPlayer, leaveKopfgeldPlayer } from "@/lib/kopfgeld/runtime";
+import { getNullstundeRoom, joinNullstundePlayer, leaveNullstundePlayer } from "@/lib/nullstunde/runtime";
 import { GAMES, isGameId } from "@/lib/games/types";
 import type { Viewer } from "@/lib/access";
 import {
@@ -97,6 +98,12 @@ function sessionLiveState(session: ConnectSession, now: number): LiveState {
   }
   if (session.kind === "kopfgeld") {
     const room = session.roomCode ? getKopfgeldRoom(session.roomCode, now) : null;
+    if (!room) return "expired";
+    if (room.ablaufAt <= now) return "ended";
+    return "live";
+  }
+  if (session.kind === "nullstunde") {
+    const room = session.roomCode ? getNullstundeRoom(session.roomCode, now) : null;
     if (!room) return "expired";
     if (room.ablaufAt <= now) return "ended";
     return "live";
@@ -363,6 +370,24 @@ export async function redeemConnectCode(options: {
     kopfgeldName = joined.name ?? identity.name;
   }
 
+  let nullstundeName: string | null = null;
+  if (session.kind === "nullstunde" && session.roomCode) {
+    const joined = joinNullstundePlayer(
+      session.roomCode,
+      { id: identity.identityKey, name: identity.name, istGast: identity.viewerRole === "GUEST" },
+      now,
+    );
+    if (!joined.ok) {
+      const grund = joined.grund ?? "FEHLT";
+      return {
+        ok: false,
+        status: grund === "FEHLT" ? 410 : 409,
+        reason: grund === "VOLL" ? "full" : grund === "LAEUFT" ? "running" : "expired",
+      };
+    }
+    nullstundeName = joined.name ?? identity.name;
+  }
+
   // Activity: Das Handy tritt nur als Spieler bei – Zuschauer bleiben draußen.
   // Team, Name und Gerät stehen am TV, noch bevor die Seite lädt.
   if (session.kind === "activity" && session.roomCode && role === "activity") {
@@ -384,9 +409,11 @@ export async function redeemConnectCode(options: {
   const bindingName =
     session.kind === "kopfgeld" && kopfgeldName
       ? kopfgeldName
-      : session.kind === "activity" && playerAfterJoin
-        ? playerAfterJoin.name
-        : identity.name;
+      : session.kind === "nullstunde" && nullstundeName
+        ? nullstundeName
+        : session.kind === "activity" && playerAfterJoin
+          ? playerAfterJoin.name
+          : identity.name;
 
   const binding = bindSession(
     session,
@@ -499,6 +526,12 @@ export async function disconnectBinding(
       (entry) => entry.identityKey === released.binding.identityKey,
     );
     if (!stillBound) leaveKopfgeldPlayer(session.roomCode, released.binding.identityKey, now);
+  }
+  if (session && session.kind === "nullstunde" && session.roomCode) {
+    const stillBound = listSessionBindings(session.id).some(
+      (entry) => entry.identityKey === released.binding.identityKey,
+    );
+    if (!stillBound) leaveNullstundePlayer(session.roomCode, released.binding.identityKey, now);
   }
   return {
     wasBound: true,

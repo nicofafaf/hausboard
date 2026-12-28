@@ -8,6 +8,7 @@ import { endOfIsoWeek, startOfIsoWeek, todayKey } from "@/lib/date";
 import { runningRooms } from "@/lib/games/runtime";
 import { latestActivityRoom } from "@/lib/activity/runtime";
 import { listKopfgeldRooms } from "@/lib/kopfgeld/runtime";
+import { listNullstundeRooms } from "@/lib/nullstunde/runtime";
 import { buildTaskViews } from "@/lib/haushalt/board";
 import { buildWeekSummary } from "@/lib/haushalt/weekSummary";
 import { loadKistenOverview } from "@/lib/kisten/store";
@@ -25,6 +26,8 @@ export default async function TvSpielePage() {
   const now = Date.now();
   const running = runningRooms(now, "familieparty")[0] ?? null;
   const kopfgeldRoom = listKopfgeldRooms().find((raum) => raum.status === "LOBBY" || raum.status === "RUNNING") ?? null;
+  const nullstundeRoom =
+    listNullstundeRooms().find((raum) => raum.status === "LOBBY" || raum.status === "RUNNING") ?? null;
   const activityRoom = latestActivityRoom();
   const activity =
     activityRoom && (activityRoom.phase === "spiel" || activityRoom.phase === "zug_ende")
@@ -91,6 +94,18 @@ export default async function TvSpielePage() {
             : "Runde läuft",
       href: "/tv/kopfgeld",
       art: "/kulissen/kopfgeld-tisch.png",
+    },
+    {
+      slug: "nullstunde",
+      titel: "Nullstunde",
+      text:
+        nullstundeRoom === null
+          ? "Startet am TV"
+          : nullstundeRoom.status === "LOBBY"
+            ? "Lobby offen"
+            : "Runde läuft",
+      href: "/tv/nullstunde",
+      art: "/art/keyart/start/spiele/nullstunde.jpg",
     },
     {
       slug: "kistenstaffel",

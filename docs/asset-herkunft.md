@@ -324,3 +324,26 @@ Hintergrund und Stimmung; Symbole und Felder bleiben SVG im Code.
 | `public/assets/activity/mainmenu.jpg` | 1392×752 | JPEG | Keyart im TV-Hauptmenü von Activity | Eigene Erzeugung für HausBoard | `e491bb4d4e115b25f297a28ca7df7370777d93324b3f7267c10b185043e32fd5` |
 | `public/assets/activity/board-topdown.jpg` | 1024×1024 | JPEG | Brett-Hintergrund unter der Spielebene, auch im 2D-Rückfall | Eigene Erzeugung für HausBoard | `468be782fc74f90fe869480901657c099fc2734ddff580670203a9997125aed4` |
 | `public/assets/activity/card-back.jpg` | 880×1184 | JPEG | Kartenrücken der Handkarten und der offenen Karte am TV | Eigene Erzeugung für HausBoard | `818ac59a02012daa24e63dfa3719cd8e2981120f11460442d987666d0f8ffa02` |
+
+## KI-Keyarts NULLSTUNDE (2026-12-28)
+
+Die sechs Bilder für NULLSTUNDE sind mit der Bildfunktion von Freebuff
+(`generate_image`) am 2026-12-28 erzeugt und danach mit ffmpeg (`-q:v 3`) als
+echtes JPEG gespeichert (die Rohausgabe war PNG unter `.jpg`). Es sind keine
+Fremdaufnahmen und keine Fremdgrafiken. Die Prompts im Wortlaut stehen in
+`docs/nullstunde-plan.md`, Block B. Farbleitlinie: `#0b0d10`, `#c9a227`,
+`#f2efe9`, `#9aa3ad`, kein Text, keine Menschen, kein Neon, kein Blau.
+
+| Zweck | Datei | Größe | SHA-256 |
+| --- | --- | --- | --- |
+| TV-Menü / Spiele-Karte (Kopie) | `public/art/keyart/start/spiele/nullstunde.jpg` | 1392 × 752 | `81155e56b31d7e3f32e25d546840d31ecdfebf33dc6741cf94e085fc72106993` |
+| TV-Menü | `public/kulissen/nullstunde/nullstunde-menue.jpg` | 1392 × 752 | `81155e56b31d7e3f32e25d546840d31ecdfebf33dc6741cf94e085fc72106993` |
+| Tresor-Bühne | `public/kulissen/nullstunde/nullstunde-tresor.jpg` | 1392 × 752 | `7b38613e878bbbcdc0000b071728f5c6535776e3213f48cd28341e3315eafc78` |
+| Lockdown / Alarm | `public/kulissen/nullstunde/nullstunde-lockdown.jpg` | 1392 × 752 | `b23bf54fdfe0de3aa8ea5291e6b2237afeeaa3f8d558499dfbe1016ee74c91aa` |
+| Tresor-Öffnung | `public/kulissen/nullstunde/nullstunde-oeffnung.jpg` | 1392 × 752 | `a4266af2ff61c1fbddf10b0e754b703718b808153d954b577d890f92f236d359` |
+| Kartenrücken Loyalisten | `public/kulissen/nullstunde/nullstunde-karte-loyalist.jpg` | 832 × 1248 | `45e33e26aff3d794a2135f1c0ed3f518f1366f9fe27d1f56028938fbbc9b14b7` |
+| Kartenrücken Saboteur | `public/kulissen/nullstunde/nullstunde-karte-saboteur.jpg` | 832 × 1248 | `901e302ab06724d05146475f5f322dd31d449158d5bfcc27c0a71508a5d197ef` |
+
+Die SVG-Symbole der Oberfläche (Zylinder, Sicherung, Lockdown, Eingabe-Schloss,
+Abzeichen, Riss) sind eigene, im Quelltext gezeichnete Formen in
+`components/nullstunde/NullstundeSymbole.tsx`, keine Fremdgrafik.

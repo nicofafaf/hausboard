@@ -80,3 +80,36 @@ dieses Projekts (Sinus/Dreieck, ≤ 400 ms je Ton, Gain ≤ 0,055) und stehen un
 (letzte 10 s), Gong (Ablauf), Richtig, Verstoß, Sieg. Der Stumm-Schalter am TV
 speichert nur lokal im Browser (`hausboard.activity.stumm`) und ist unabhängig
 von reduzierter Bewegung.
+
+## NULLSTUNDE (`lib/nullstunde/audio.ts`)
+
+Eigene Web-Audio-Synthese, keine Audiodateien. Zehn Signale: `tick`,
+`stahlriegel`, `subbassalarm`, `lockdown`, `herzschlag`, `tresor_oeffnung`,
+`protokoll_klick`, `sieg`, `gesperrt`, `beitritt`. Sinus, Dreieck und
+gefiltertes Rauschen (Bandpass), Gain 0,018 bis 0,065, Dauer 28 bis 710 ms je
+Signal (Summe der Teiltöne), zur Laufzeit mit Oszillator, Rauschpuffer und Hüllkurve erzeugt. Dazu
+`navigator.vibrate` ausschließlich am Handy (TV vibriert nicht). Ein Schalter
+(„Ton an“ / „Ton aus“, `localStorage` `nullstunde:stumm`) stellt Ton und
+Vibration gemeinsam stumm und ist unabhängig von reduzierter Bewegung. Ton
+startet erst nach einer echten Geste (`armKlang`). Lizenz wie der Quellcode:
+CC0 1.0, eigene Komposition. Die Signal-Tabelle mit allen Frequenzen, Zeiten
+und Vibrationsmustern steht in `docs/nullstunde-plan.md`, Block C.
+
+| Signal | Welle | Gain | Dauer | Vibration (ms) |
+| --- | --- | ---: | --- | --- |
+| `tick` | Dreieck 880 Hz | 0,030 | 45 ms | – |
+| `stahlriegel` | Sinus 147 Hz, Rauschen 1400→300 Hz, Dreieck 294 Hz, Sinus 441 Hz | ≤ 0,055 | 210 ms | 35/40/90 |
+| `subbassalarm` | Sinus 55→46 Hz, Sinus 82 Hz | ≤ 0,065 | 420 ms | 90/60/90/60/180 |
+| `lockdown` | Dreieck 110 Hz ×2, Sinus 165 Hz | ≤ 0,055 | 560 ms | 60/50/60 |
+| `herzschlag` | Sinus 52 Hz, Sinus 48 Hz | ≤ 0,050 | 200 ms | – |
+| `tresor_oeffnung` | Sinus 196/262/330/392 Hz, Rauschen 500→2400 Hz | ≤ 0,055 | 710 ms | 40/60/140 |
+| `protokoll_klick` | Dreieck 520 Hz | 0,022 | 28 ms | – |
+| `sieg` | Dreieck 131/165 Hz, Sinus 196 Hz | ≤ 0,055 | 640 ms | 80/60/160 |
+| `gesperrt` | Dreieck 247→196 Hz | ≤ 0,045 | 270 ms | 50/60/50 |
+| `beitritt` | Sinus 392 Hz | 0,035 | 60 ms | – |
+
+Hinweis: Die längsten Signale (`subbassalarm`, `lockdown`, `tresor_oeffnung`,
+`sieg`) liegen zwischen 420 und 710 ms; die frühere Regel „höchstens 400 ms je
+Signal“ gilt für den HausBoard-Klang-Satz und bleibt dort unverändert. Für
+NULLSTUNDE sind die langen Signale bewusst gewählt (Sub-Bass, Vorhang,
+Tresor-Öffnung) und hier einzeln aufgeführt.

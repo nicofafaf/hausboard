@@ -18,11 +18,12 @@ export const CONNECT_CODE_TTL_MS = 6 * 60 * 60 * 1000;
 export const CONNECT_LIVE_TTL_MS = 2 * 60 * 1000;
 export const CONNECT_COOKIE_MAX_AGE = 6 * 60 * 60;
 
-export type ConnectKind = "activity" | "spiel" | "remote" | "kopfgeld";
+export type ConnectKind = "activity" | "spiel" | "remote" | "kopfgeld" | "nullstunde";
 
 export type ConnectContext =
   | "activity"
   | "kopfgeld"
+  | "nullstunde"
   | "spiel"
   | "auto"
   | "remote"
@@ -34,6 +35,7 @@ export type ConnectContext =
 export const CONNECT_CONTEXTS: readonly ConnectContext[] = [
   "activity",
   "kopfgeld",
+  "nullstunde",
   "spiel",
   "auto",
   "remote",
@@ -60,6 +62,7 @@ export const CONNECT_ROLE_LABEL: Record<ConnectRole, string> = {
 export const CONNECT_TITLE: Record<ConnectContext, string> = {
   activity: "Activity",
   kopfgeld: "Kopfgeld",
+  nullstunde: "Nullstunde",
   spiel: "Spielrunde",
   auto: "Spielrunde",
   remote: "Fernbedienung",

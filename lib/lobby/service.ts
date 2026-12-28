@@ -65,6 +65,15 @@ import {
   openTvKopfgeldRoom,
 } from "@/lib/kopfgeld/runtime";
 import type { KopfgeldTvSicht } from "@/lib/kopfgeld/types";
+import { getClientView as getNullstundeClientView } from "@/lib/nullstunde/engine";
+import {
+  closeNullstundeRoom,
+  getNullstundeRoom,
+  leaveNullstundePlayer,
+  listNullstundeRooms,
+  openTvNullstundeRoom,
+} from "@/lib/nullstunde/runtime";
+import type { NullstundeTvSicht } from "@/lib/nullstunde/types";
 import { revokeRemoteDevice } from "@/lib/tv/remoteServer";
 import { APP_VERSION_LABEL } from "@/lib/version";
 import {
@@ -93,7 +102,7 @@ const ROLE_LABEL: Record<ConnectRole, string> = {
 /** Welche Rechte passen zu dieser Lobby? Nur diese lassen sich am TV umschalten. */
 export function lobbyRoles(session: ConnectSession): ConnectRole[] {
   if (session.kind === "activity") return ["activity", "zuschauer"];
-  if (session.kind === "spiel" || session.kind === "kopfgeld") return ["spieler"];
+  if (session.kind === "spiel" || session.kind === "kopfgeld" || session.kind === "nullstunde") return ["spieler"];
   return ["fernbedienung"];
 }
 
@@ -132,6 +141,8 @@ function viewSession(session: ConnectSession, tvId: string): LobbyView | null {
       ? "activity"
       : session.kind === "kopfgeld"
         ? "kopfgeld"
+        : session.kind === "nullstunde"
+          ? "nullstunde"
         : session.kind === "spiel"
           ? "spiel"
           : session.context === "remote"
@@ -152,6 +163,13 @@ function viewSession(session: ConnectSession, tvId: string): LobbyView | null {
     const room = getKopfgeldRoom(session.roomCode);
     if (!room) return null;
     kopfgeld = getClientView(room, null, Date.now()) as KopfgeldTvSicht;
+  }
+
+  let nullstunde: NullstundeTvSicht | null = null;
+  if (session.kind === "nullstunde" && session.roomCode) {
+    const room = getNullstundeRoom(session.roomCode);
+    if (!room) return null;
+    nullstunde = getNullstundeClientView(room, null, Date.now()) as NullstundeTvSicht;
   }
 
   let game: LobbyView["game"] = null;
@@ -209,6 +227,7 @@ function viewSession(session: ConnectSession, tvId: string): LobbyView | null {
     roles: lobbyRoles(session),
     activity,
     kopfgeld,
+    nullstunde,
     // Activity spielt ohne Rundenlimit; andere Spiele tragen ihre Runden selbst.
     rounds: [],
     turnOptions: ACTIVITY_TURN_OPTIONS,
@@ -252,6 +271,15 @@ export function currentLobby(tvId: string): LobbyView | null {
   for (const room of listKopfgeldRooms()) {
     if (room.tvId !== tvId) continue;
     const session = getSessionByKey(`kopfgeld:${room.code}`);
+    if (!session || session.endedAt !== null || session.expiresAt <= Date.now()) continue;
+    const view = viewSession(session, tvId);
+    if (view) return view;
+  }
+
+  // NULLSTUNDE: wie KOPFGELD gehört der Raum dem TV, der Code ist Raum- und Connect-Code.
+  for (const room of listNullstundeRooms()) {
+    if (room.tvId !== tvId) continue;
+    const session = getSessionByKey(`nullstunde:${room.code}`);
     if (!session || session.endedAt !== null || session.expiresAt <= Date.now()) continue;
     const view = viewSession(session, tvId);
     if (view) return view;
@@ -308,6 +336,25 @@ export function openLobby(tvId: string, kind: LobbyKind, game?: string | null): 
       title: "Kopfgeld",
       roomCode: room.code,
       target: `/kopfgeld/${room.code}`,
+      role: "spieler",
+      tvId,
+      ttlMs: CONNECT_CODE_TTL_MS,
+    });
+    const view = viewSession(session, tvId);
+    if (view) return view;
+  }
+
+  if (kind === "nullstunde") {
+    const wanted = allocateConnectCode();
+    const room = openTvNullstundeRoom(tvId, wanted);
+    const session = issueSession({
+      key: `nullstunde:${room.code}`,
+      code: room.code,
+      kind: "nullstunde",
+      context: "nullstunde",
+      title: "Nullstunde",
+      roomCode: room.code,
+      target: `/nullstunde/${room.code}`,
       role: "spieler",
       tvId,
       ttlMs: CONNECT_CODE_TTL_MS,
@@ -391,6 +438,18 @@ export function closeLobby(tvId: string, code?: string | null): boolean {
     closed = true;
   }
 
+  for (const room of listNullstundeRooms()) {
+    if (room.tvId !== tvId) continue;
+    if (code && room.code !== code) continue;
+    const session = getSessionByKey(`nullstunde:${room.code}`);
+    if (session && session.endedAt === null) {
+      revokeSessionDevices(session);
+      endSession(session, "ended", now);
+    }
+    closeNullstundeRoom(room.code);
+    closed = true;
+  }
+
   for (const kind of ["spiel", "buehne", "fernbedienung", "erinnerung", "zug"] as const) {
     const session = getSessionByKey(lobbyKey(kind, tvId));
     if (!session || session.endedAt !== null) continue;
@@ -448,6 +507,12 @@ export function controlLobby(input: LobbyControlInput): { ok: boolean; error: st
         (entry) => entry.identityKey === binding.identityKey,
       );
       if (!stillBound) leaveKopfgeldPlayer(session.roomCode, binding.identityKey);
+    }
+    if (session.kind === "nullstunde" && session.roomCode) {
+      const stillBound = listSessionBindings(session.id).some(
+        (entry) => entry.identityKey === binding.identityKey,
+      );
+      if (!stillBound) leaveNullstundePlayer(session.roomCode, binding.identityKey);
     }
     return { ok: true, error: null, lobby: currentLobby(input.tvId) };
   }

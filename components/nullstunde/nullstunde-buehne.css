@@ -1,0 +1,344 @@
+/* NULLSTUNDE – Tresor-Bühne (2D-Ebene). Kein :has(), keine Scrollcontainer.
+   Text ab 28 px (TV), Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad und das
+   abgedunkelte warme Alarmlicht #b5541c als Fläche. */
+
+.nsb {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border: 2px solid rgba(201, 162, 39, 0.4);
+  border-radius: 20px;
+  background: #0b0d10;
+  color: #f2efe9;
+  font-size: 28px;
+  line-height: 1.15;
+  display: flex;
+  flex-direction: column;
+}
+
+.nsb *,
+.nsb *::before,
+.nsb *::after {
+  box-sizing: border-box;
+}
+
+.nsb__bg {
+  position: absolute;
+  inset: -3%;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  filter: brightness(0.5) saturate(0.82);
+  transition: opacity 600ms ease;
+}
+
+.nsb__schleier {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(ellipse at 50% 46%, rgba(11, 13, 16, 0.2) 0%, rgba(11, 13, 16, 0.84) 78%);
+  transition: background 400ms ease;
+}
+
+.nsb.is-lockdown .nsb__schleier {
+  background: radial-gradient(ellipse at 50% 46%, rgba(181, 84, 28, 0.22) 0%, rgba(11, 13, 16, 0.92) 76%);
+}
+
+.nsb.is-alarm .nsb__schleier {
+  background: radial-gradient(ellipse at 50% 46%, rgba(181, 84, 28, 0.46) 0%, rgba(11, 13, 16, 0.86) 78%);
+  animation: nsb-flackern 520ms linear 1;
+}
+
+.nsb.is-offen .nsb__bg,
+.nsb.is-entlarvt .nsb__bg {
+  filter: brightness(0.72) saturate(0.95);
+}
+
+.nsb__buehne {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2.2vh, 24px);
+  padding: clamp(10px, 2vh, 22px) 26px 4px;
+  perspective: 1400px;
+  transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.nsb.is-offen .nsb__buehne,
+.nsb.is-entlarvt .nsb__buehne {
+  transform: scale(1.04) translateZ(24px);
+}
+
+.nsb.is-alarm .nsb__buehne {
+  animation: nsb-ruck 420ms ease-out 1;
+}
+
+@keyframes nsb-flackern {
+  0% { opacity: 0.4; }
+  22% { opacity: 1; }
+  40% { opacity: 0.55; }
+  62% { opacity: 1; }
+  80% { opacity: 0.72; }
+  100% { opacity: 1; }
+}
+
+@keyframes nsb-ruck {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(-2px); }
+  100% { transform: translateX(0); }
+}
+
+.nsb__3d {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+.nsb__tuer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(201, 162, 39, 0.26);
+  pointer-events: none;
+}
+
+/* --- Zahlenschlösser ------------------------------------------------------ */
+
+.nsb__zylinder {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: clamp(8px, 1.3vw, 20px);
+  transform-style: preserve-3d;
+}
+
+.nsb__zyl {
+  width: clamp(126px, 12.4vw, 186px);
+  min-height: clamp(118px, 18vh, 164px);
+  border-radius: 16px;
+  border: 2px solid rgba(154, 163, 173, 0.42);
+  background: rgba(11, 13, 16, 0.74);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 8px 6px;
+  transform: rotateX(5deg);
+  transition: transform 420ms ease-out, border-color 240ms ease, background 420ms ease, box-shadow 420ms ease;
+}
+
+.nsb__zyl.is-aktuell {
+  border-color: #f2efe9;
+}
+
+.nsb__zyl.is-offen {
+  border-color: #c9a227;
+  background: rgba(201, 162, 39, 0.18);
+  box-shadow: 0 0 0 2px rgba(201, 162, 39, 0.28), 0 10px 30px rgba(0, 0, 0, 0.5);
+  transform: rotateX(0deg) translateZ(34px) scale(1.03);
+}
+
+.nsb__zylkopf {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 28px;
+  color: #9aa3ad;
+  white-space: nowrap;
+  line-height: 1.1;
+}
+
+.nsb__zyl.is-offen .nsb__zylkopf,
+.nsb__zyl.is-aktuell .nsb__zylkopf {
+  color: #f2efe9;
+}
+
+.nsb__zylwert {
+  font-size: clamp(54px, 6.2vw, 88px);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #9aa3ad;
+}
+
+.nsb__zyl.is-offen .nsb__zylwert {
+  color: #c9a227;
+}
+
+.nsb__zyl.is-aktuell .nsb__zylwert {
+  color: #f2efe9;
+}
+
+/* --- Sicherungen ---------------------------------------------------------- */
+
+.nsb__sicherungen {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 18px;
+  border-radius: 999px;
+  background: rgba(11, 13, 16, 0.72);
+  border: 2px solid rgba(154, 163, 173, 0.32);
+}
+
+.nsb__sich {
+  display: inline-flex;
+  transition: color 260ms ease, opacity 260ms ease;
+}
+
+.nsb__sich.is-an {
+  color: #c9a227;
+}
+
+.nsb__sich.is-aus {
+  color: #5a6068;
+  opacity: 0.85;
+}
+
+.nsb__sichtext {
+  font-size: 28px;
+  color: #f2efe9;
+  white-space: nowrap;
+  padding-left: 6px;
+}
+
+/* --- Zugriff, Banner, Ticker --------------------------------------------- */
+
+.nsb__zugriff {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 8px 18px 10px;
+  border-radius: 14px;
+  background: rgba(11, 13, 16, 0.86);
+  border: 2px solid #c9a227;
+  color: #f2efe9;
+  animation: nsb-zugriff 180ms ease-out both;
+}
+
+@keyframes nsb-zugriff {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.nsb__zugriffkicker {
+  font-size: 28px;
+  color: #9aa3ad;
+  line-height: 1.1;
+}
+
+.nsb__zugriffname {
+  font-size: 32px;
+  font-weight: 700;
+  color: #f2efe9;
+  line-height: 1.1;
+}
+
+.nsb__zugriffzeit {
+  font-size: 28px;
+  color: #c9a227;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.nsb__banner {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  padding: 20px 40px 24px;
+  border-radius: 22px;
+  background: rgba(11, 13, 16, 0.84);
+  border: 2px solid #c9a227;
+  text-align: center;
+  max-width: 88%;
+  animation: nsb-banner 420ms ease-out both;
+}
+
+@keyframes nsb-banner {
+  from { opacity: 0; transform: translate(-50%, -46%) scale(0.96); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.nsb__bannerkicker {
+  font-size: 30px;
+  color: #c9a227;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.nsb__bannertitel {
+  font-size: clamp(46px, 6vw, 82px);
+  font-weight: 700;
+  line-height: 1.05;
+  color: #f2efe9;
+  margin-top: 6px;
+}
+
+.nsb__ticker {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 24px 10px;
+  font-size: 28px;
+  color: #f2efe9;
+  text-align: center;
+  line-height: 1.15;
+  text-shadow: 0 2px 10px rgba(11, 13, 16, 0.9);
+}
+
+.nsb__ticker svg {
+  flex: none;
+  color: #c9a227;
+}
+
+/* --- Reduzierte Bewegung: alles ruhig, keine Übergänge ------------------- */
+
+.nsb.is-ruhig *,
+.nsb.is-ruhig *::before,
+.nsb.is-ruhig *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+.nsb.is-ruhig .nsb__buehne,
+.nsb.is-ruhig .nsb__zyl.is-offen {
+  transform: none !important;
+}
+
+.nsb.is-ruhig .nsb__bg {
+  filter: brightness(0.58) saturate(0.82);
+}
+
+.nsb.is-lockdown.is-ruhig .nsb__schleier {
+  background: radial-gradient(ellipse at 50% 46%, rgba(181, 84, 28, 0.22) 0%, rgba(11, 13, 16, 0.92) 76%);
+}
