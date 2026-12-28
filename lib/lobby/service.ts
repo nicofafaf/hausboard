@@ -74,6 +74,15 @@ import {
   openTvNullstundeRoom,
 } from "@/lib/nullstunde/runtime";
 import type { NullstundeTvSicht } from "@/lib/nullstunde/types";
+import { getClientView as getSchwarzmarktClientView } from "@/lib/schwarzmarkt/engine";
+import {
+  closeSchwarzmarktRoom,
+  getSchwarzmarktRoom,
+  leaveSchwarzmarktPlayer,
+  listSchwarzmarktRooms,
+  openTvSchwarzmarktRoom,
+} from "@/lib/schwarzmarkt/runtime";
+import type { SmTvSicht } from "@/lib/schwarzmarkt/types";
 import { revokeRemoteDevice } from "@/lib/tv/remoteServer";
 import { APP_VERSION_LABEL } from "@/lib/version";
 import {
@@ -102,7 +111,14 @@ const ROLE_LABEL: Record<ConnectRole, string> = {
 /** Welche Rechte passen zu dieser Lobby? Nur diese lassen sich am TV umschalten. */
 export function lobbyRoles(session: ConnectSession): ConnectRole[] {
   if (session.kind === "activity") return ["activity", "zuschauer"];
-  if (session.kind === "spiel" || session.kind === "kopfgeld" || session.kind === "nullstunde") return ["spieler"];
+  if (
+    session.kind === "spiel" ||
+    session.kind === "kopfgeld" ||
+    session.kind === "nullstunde" ||
+    session.kind === "schwarzmarkt"
+  ) {
+    return ["spieler"];
+  }
   return ["fernbedienung"];
 }
 
@@ -143,7 +159,9 @@ function viewSession(session: ConnectSession, tvId: string): LobbyView | null {
         ? "kopfgeld"
         : session.kind === "nullstunde"
           ? "nullstunde"
-        : session.kind === "spiel"
+          : session.kind === "schwarzmarkt"
+            ? "schwarzmarkt"
+            : session.kind === "spiel"
           ? "spiel"
           : session.context === "remote"
             ? "fernbedienung"
@@ -170,6 +188,13 @@ function viewSession(session: ConnectSession, tvId: string): LobbyView | null {
     const room = getNullstundeRoom(session.roomCode);
     if (!room) return null;
     nullstunde = getNullstundeClientView(room, null, Date.now()) as NullstundeTvSicht;
+  }
+
+  let schwarzmarkt: SmTvSicht | null = null;
+  if (session.kind === "schwarzmarkt" && session.roomCode) {
+    const room = getSchwarzmarktRoom(session.roomCode);
+    if (!room) return null;
+    schwarzmarkt = getSchwarzmarktClientView(room, null, Date.now()) as SmTvSicht;
   }
 
   let game: LobbyView["game"] = null;
@@ -228,6 +253,7 @@ function viewSession(session: ConnectSession, tvId: string): LobbyView | null {
     activity,
     kopfgeld,
     nullstunde,
+    schwarzmarkt,
     // Activity spielt ohne Rundenlimit; andere Spiele tragen ihre Runden selbst.
     rounds: [],
     turnOptions: ACTIVITY_TURN_OPTIONS,
@@ -280,6 +306,15 @@ export function currentLobby(tvId: string): LobbyView | null {
   for (const room of listNullstundeRooms()) {
     if (room.tvId !== tvId) continue;
     const session = getSessionByKey(`nullstunde:${room.code}`);
+    if (!session || session.endedAt !== null || session.expiresAt <= Date.now()) continue;
+    const view = viewSession(session, tvId);
+    if (view) return view;
+  }
+
+  // SCHWARZMARKT: wie NULLSTUNDE gehört der Raum dem TV, der Code ist Raum- und Connect-Code.
+  for (const room of listSchwarzmarktRooms()) {
+    if (room.tvId !== tvId) continue;
+    const session = getSessionByKey(`schwarzmarkt:${room.code}`);
     if (!session || session.endedAt !== null || session.expiresAt <= Date.now()) continue;
     const view = viewSession(session, tvId);
     if (view) return view;
@@ -355,6 +390,25 @@ export function openLobby(tvId: string, kind: LobbyKind, game?: string | null): 
       title: "Nullstunde",
       roomCode: room.code,
       target: `/nullstunde/${room.code}`,
+      role: "spieler",
+      tvId,
+      ttlMs: CONNECT_CODE_TTL_MS,
+    });
+    const view = viewSession(session, tvId);
+    if (view) return view;
+  }
+
+  if (kind === "schwarzmarkt") {
+    const wanted = allocateConnectCode();
+    const room = openTvSchwarzmarktRoom(tvId, wanted);
+    const session = issueSession({
+      key: `schwarzmarkt:${room.code}`,
+      code: room.code,
+      kind: "schwarzmarkt",
+      context: "schwarzmarkt",
+      title: "Schwarzmarkt",
+      roomCode: room.code,
+      target: `/schwarzmarkt/${room.code}`,
       role: "spieler",
       tvId,
       ttlMs: CONNECT_CODE_TTL_MS,
@@ -450,6 +504,18 @@ export function closeLobby(tvId: string, code?: string | null): boolean {
     closed = true;
   }
 
+  for (const room of listSchwarzmarktRooms()) {
+    if (room.tvId !== tvId) continue;
+    if (code && room.code !== code) continue;
+    const session = getSessionByKey(`schwarzmarkt:${room.code}`);
+    if (session && session.endedAt === null) {
+      revokeSessionDevices(session);
+      endSession(session, "ended", now);
+    }
+    closeSchwarzmarktRoom(room.code);
+    closed = true;
+  }
+
   for (const kind of ["spiel", "buehne", "fernbedienung", "erinnerung", "zug"] as const) {
     const session = getSessionByKey(lobbyKey(kind, tvId));
     if (!session || session.endedAt !== null) continue;
@@ -513,6 +579,12 @@ export function controlLobby(input: LobbyControlInput): { ok: boolean; error: st
         (entry) => entry.identityKey === binding.identityKey,
       );
       if (!stillBound) leaveNullstundePlayer(session.roomCode, binding.identityKey);
+    }
+    if (session.kind === "schwarzmarkt" && session.roomCode) {
+      const stillBound = listSessionBindings(session.id).some(
+        (entry) => entry.identityKey === binding.identityKey,
+      );
+      if (!stillBound) leaveSchwarzmarktPlayer(session.roomCode, binding.identityKey);
     }
     return { ok: true, error: null, lobby: currentLobby(input.tvId) };
   }
