@@ -18,10 +18,11 @@ export const CONNECT_CODE_TTL_MS = 6 * 60 * 60 * 1000;
 export const CONNECT_LIVE_TTL_MS = 2 * 60 * 1000;
 export const CONNECT_COOKIE_MAX_AGE = 6 * 60 * 60;
 
-export type ConnectKind = "activity" | "spiel" | "remote";
+export type ConnectKind = "activity" | "spiel" | "remote" | "kopfgeld";
 
 export type ConnectContext =
   | "activity"
+  | "kopfgeld"
   | "spiel"
   | "auto"
   | "remote"
@@ -32,6 +33,7 @@ export type ConnectContext =
 
 export const CONNECT_CONTEXTS: readonly ConnectContext[] = [
   "activity",
+  "kopfgeld",
   "spiel",
   "auto",
   "remote",
@@ -57,6 +59,7 @@ export const CONNECT_ROLE_LABEL: Record<ConnectRole, string> = {
 
 export const CONNECT_TITLE: Record<ConnectContext, string> = {
   activity: "Activity",
+  kopfgeld: "Kopfgeld",
   spiel: "Spielrunde",
   auto: "Spielrunde",
   remote: "Fernbedienung",
@@ -81,6 +84,8 @@ export type ConnectErrorKey =
   | "invalid"
   | "expired"
   | "ended"
+  | "full"
+  | "running"
   | "locked"
   | "offline"
   | "unauthenticated";
@@ -91,16 +96,20 @@ export const CONNECT_ERROR_TEXT: Record<ConnectErrorKey, string> = {
   invalid: "Der Code passt nicht. Prüfe den Code am TV.",
   expired: "Der Code ist abgelaufen. Der TV zeigt jetzt einen neuen Code.",
   ended: "Die Runde ist beendet. Der TV zeigt jetzt einen neuen Code.",
+  full: "Die Lobby ist voll.",
+  running: "Die Runde läuft bereits.",
   locked: "Der TV ist für Gäste gesperrt. Ein Bewohner kann ihn freigeben.",
   offline: "Keine Verbindung. Prüfe dein Netz und versuche es erneut.",
   unauthenticated: "Melde dich zuerst an.",
 };
 
-export type ConnectErrorReason = "invalid" | "expired" | "ended" | "locked" | "unauthenticated";
+export type ConnectErrorReason = "invalid" | "expired" | "ended" | "full" | "running" | "locked" | "unauthenticated";
 
 export function connectErrorReason(status: number, reason?: string | null): ConnectErrorKey {
   if (reason === "locked") return "locked";
   if (reason === "ended") return "ended";
+  if (reason === "full") return "full";
+  if (reason === "running") return "running";
   if (reason === "expired") return "expired";
   if (reason === "invalid") return "invalid";
   if (reason === "unauthenticated") return "unauthenticated";

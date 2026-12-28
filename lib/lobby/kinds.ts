@@ -4,9 +4,11 @@
  */
 import type { PublicActivityState } from "@/lib/activity/engine";
 import type { ConnectKind, ConnectRole } from "@/lib/connect/code";
+import type { KopfgeldTvSicht } from "@/lib/kopfgeld/types";
 
 export const LOBBY_KINDS = [
   "activity",
+  "kopfgeld",
   "spiel",
   "buehne",
   "fernbedienung",
@@ -17,6 +19,7 @@ export type LobbyKind = (typeof LOBBY_KINDS)[number];
 
 export const LOBBY_KIND_LABEL: Record<LobbyKind, string> = {
   activity: "Activity",
+  kopfgeld: "Kopfgeld",
   spiel: "Spiel",
   buehne: "Bühne",
   fernbedienung: "Fernbedienung",
@@ -55,6 +58,7 @@ export interface LobbyView {
   /** Rollen, die zu dieser Lobby passen (am TV pro Gerät umschaltbar). */
   roles: ConnectRole[];
   activity: PublicActivityState | null;
+  kopfgeld: KopfgeldTvSicht | null;
   rounds: readonly number[];
   turnOptions: readonly number[];
   game: { code: string; title: string; href: string; tvHref: string; phase: string } | null;

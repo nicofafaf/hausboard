@@ -52,6 +52,15 @@ import {
 } from "@/lib/connect/store";
 import { GAMES, isGameId } from "@/lib/games/types";
 import { getRoom, latestOpenRoom, openRoom, startGame } from "@/lib/games/runtime";
+import { getClientView } from "@/lib/kopfgeld/engine";
+import {
+  closeKopfgeldRoom,
+  getKopfgeldRoom,
+  leaveKopfgeldPlayer,
+  listKopfgeldRooms,
+  openTvKopfgeldRoom,
+} from "@/lib/kopfgeld/runtime";
+import type { KopfgeldTvSicht } from "@/lib/kopfgeld/types";
 import { revokeRemoteDevice } from "@/lib/tv/remoteServer";
 import { APP_VERSION_LABEL } from "@/lib/version";
 import {
@@ -80,7 +89,7 @@ const ROLE_LABEL: Record<ConnectRole, string> = {
 /** Welche Rechte passen zu dieser Lobby? Nur diese lassen sich am TV umschalten. */
 export function lobbyRoles(session: ConnectSession): ConnectRole[] {
   if (session.kind === "activity") return ["activity", "zuschauer"];
-  if (session.kind === "spiel") return ["spieler"];
+  if (session.kind === "spiel" || session.kind === "kopfgeld") return ["spieler"];
   return ["fernbedienung"];
 }
 
@@ -117,11 +126,13 @@ function viewSession(session: ConnectSession, tvId: string): LobbyView | null {
   const kind: LobbyKind =
     session.kind === "activity"
       ? "activity"
-      : session.kind === "spiel"
-        ? "spiel"
-        : session.context === "remote"
-          ? "fernbedienung"
-          : (session.context as LobbyKind);
+      : session.kind === "kopfgeld"
+        ? "kopfgeld"
+        : session.kind === "spiel"
+          ? "spiel"
+          : session.context === "remote"
+            ? "fernbedienung"
+            : (session.context as LobbyKind);
   if (!isLobbyKind(kind)) return null;
 
   let activity: PublicActivityState | null = null;
@@ -130,6 +141,13 @@ function viewSession(session: ConnectSession, tvId: string): LobbyView | null {
     if (!room || room.closed) return null;
     if (room.phase === "ergebnis") return null;
     activity = publicActivity(room, "tv", Date.now());
+  }
+
+  let kopfgeld: KopfgeldTvSicht | null = null;
+  if (session.kind === "kopfgeld" && session.roomCode) {
+    const room = getKopfgeldRoom(session.roomCode);
+    if (!room) return null;
+    kopfgeld = getClientView(room, null, Date.now()) as KopfgeldTvSicht;
   }
 
   let game: LobbyView["game"] = null;
@@ -186,6 +204,7 @@ function viewSession(session: ConnectSession, tvId: string): LobbyView | null {
     devices,
     roles: lobbyRoles(session),
     activity,
+    kopfgeld,
     // Activity spielt ohne Rundenlimit; andere Spiele tragen ihre Runden selbst.
     rounds: [],
     turnOptions: ACTIVITY_TURN_OPTIONS,
@@ -225,8 +244,18 @@ export function currentLobby(tvId: string): LobbyView | null {
     if (view) return view;
   }
 
+    // KOPFGELD: der Raum gehört dem TV; der Code ist zugleich Raum- und Connect-Code.
+  for (const room of listKopfgeldRooms()) {
+    if (room.tvId !== tvId) continue;
+    const session = getSessionByKey(`kopfgeld:${room.code}`);
+    if (!session || session.endedAt !== null || session.expiresAt <= Date.now()) continue;
+    const view = viewSession(session, tvId);
+    if (view) return view;
+  }
+
   for (const kind of ["spiel", "buehne", "fernbedienung", "erinnerung", "zug"] as const) {
     const session = getSessionByKey(lobbyKey(kind, tvId));
+
     if (!session) continue;
     if (session.endedAt !== null || session.expiresAt <= Date.now()) {
       if (session.endedAt === null) endSession(session, "expired");
@@ -257,6 +286,25 @@ export function openLobby(tvId: string, kind: LobbyKind, game?: string | null): 
       roomCode: room.code,
       target: `/activity/${room.code}`,
       role: "activity",
+      tvId,
+      ttlMs: CONNECT_CODE_TTL_MS,
+    });
+    const view = viewSession(session, tvId);
+    if (view) return view;
+  }
+
+  if (kind === "kopfgeld") {
+    const wanted = allocateConnectCode();
+    const room = openTvKopfgeldRoom(tvId, wanted);
+    const session = issueSession({
+      key: `kopfgeld:${room.code}`,
+      code: room.code,
+      kind: "kopfgeld",
+      context: "kopfgeld",
+      title: "Kopfgeld",
+      roomCode: room.code,
+      target: `/kopfgeld/${room.code}`,
+      role: "spieler",
       tvId,
       ttlMs: CONNECT_CODE_TTL_MS,
     });
@@ -327,6 +375,18 @@ export function closeLobby(tvId: string, code?: string | null): boolean {
     closed = true;
   }
 
+  for (const room of listKopfgeldRooms()) {
+    if (room.tvId !== tvId) continue;
+    if (code && room.code !== code) continue;
+    const session = getSessionByKey(`kopfgeld:${room.code}`);
+    if (session && session.endedAt === null) {
+      revokeSessionDevices(session);
+      endSession(session, "ended", now);
+    }
+    closeKopfgeldRoom(room.code);
+    closed = true;
+  }
+
   for (const kind of ["spiel", "buehne", "fernbedienung", "erinnerung", "zug"] as const) {
     const session = getSessionByKey(lobbyKey(kind, tvId));
     if (!session || session.endedAt !== null) continue;
@@ -375,6 +435,12 @@ export function controlLobby(input: LobbyControlInput): { ok: boolean; error: st
         (entry) => entry.identityKey === binding.identityKey,
       );
       if (!stillBound) removeActivityPlayerFromRoom(session.roomCode, binding.identityKey);
+    }
+    if (session.kind === "kopfgeld" && session.roomCode) {
+      const stillBound = listSessionBindings(session.id).some(
+        (entry) => entry.identityKey === binding.identityKey,
+      );
+      if (!stillBound) leaveKopfgeldPlayer(session.roomCode, binding.identityKey);
     }
     return { ok: true, error: null, lobby: currentLobby(input.tvId) };
   }

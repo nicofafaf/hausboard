@@ -16,6 +16,8 @@ const ERROR_KEY: Record<ConnectErrorReason, keyof typeof CONNECT_ERROR_TEXT> = {
   invalid: "invalid",
   expired: "expired",
   ended: "ended",
+  full: "full",
+  running: "running",
   locked: "locked",
   unauthenticated: "unauthenticated",
 };
