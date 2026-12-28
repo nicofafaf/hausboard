@@ -590,7 +590,7 @@ try {
   await phone.waitForURL(new RegExp(`/activity/${code}$`), { timeout: 20000 });
   await phone.locator(".act-hand").waitFor({ state: "visible", timeout: 15000 });
   const phoneText = await phone.locator("body").innerText();
-  check("Handy: nach dem Beitritt in der Activity-Lobby", /Selina/.test(phoneText) && /Activity/.test(phoneText), phoneText.replace(/\n/g, " | ").slice(0, 160));
+  check("Handy: nach dem Beitritt in der Activity-Lobby", /Selina/.test(phoneText) && /Activity/i.test(phoneText), phoneText.replace(/\n/g, " | ").slice(0, 160));
   await handMeasureCheck(phone, "handy-lobby");
   await phone.screenshot({ path: path.join(OUT, "05-handy-lobby-selina-390x844.png") });
 

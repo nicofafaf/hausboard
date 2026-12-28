@@ -6,6 +6,8 @@
  * Bedienung nur mit Pfeiltasten und OK. Nach dem Start übernimmt ActivityTv.
  */
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { createPortal } from "react-dom";
 import TvKeyart from "@/components/tv/TvKeyart";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 import { useTvFocus } from "@/components/familieparty/useTvFocus";
@@ -16,9 +18,16 @@ import {
 } from "@/lib/activity/figuren";
 import type { LobbyView } from "@/lib/lobby/kinds";
 import "./activity-menu.css";
+import "./brett/activity-brett.css";
 
 const BG = "/art/keyart/start/activity-detail.jpg";
 const PLAYER_PAGE_SIZE = 5;
+
+// Nur das Brett lädt Three.js nach; Menü, Lobby und Handy bleiben leicht.
+const ActivityBrettLive = dynamic(() => import("./brett/ActivityBrettLive"), {
+  ssr: false,
+  loading: () => <p className="act-brett__leer">Brett wird geladen …</p>,
+});
 
 export default function ActivityLobby({
   lobby,
@@ -34,8 +43,11 @@ export default function ActivityLobby({
   const activity: PublicActivityState | null = lobby.activity;
   const rootRef = useRef<HTMLDivElement | null>(null);
   const startRef = useRef<HTMLButtonElement | null>(null);
+  const brettCloseRef = useRef<HTMLButtonElement | null>(null);
+  const brettWarOffenRef = useRef(false);
   const [origin, setOrigin] = useState("");
   const [page, setPage] = useState(0);
+  const [brettOffen, setBrettOffen] = useState(false);
   useTvFocus(rootRef);
 
   useEffect(() => {
@@ -51,15 +63,50 @@ export default function ActivityLobby({
     return () => window.clearTimeout(id);
   }, [lobby.code]);
 
+  useEffect(() => {
+    setBrettOffen(false);
+  }, [lobby.code]);
+
+  // Fokus beim Öffnen auf „Zurück zur Lobby“, beim Schließen zurück auf „Brett“.
+  // Beim ersten Einblenden der Lobby bleibt der Fokus auf „Start“.
+  useEffect(() => {
+    if (brettOffen) {
+      brettWarOffenRef.current = true;
+      const id = window.setTimeout(() => brettCloseRef.current?.focus({ preventScroll: true }), 30);
+      return () => window.clearTimeout(id);
+    }
+    if (!brettWarOffenRef.current) return;
+    const id = window.setTimeout(() => {
+      rootRef.current
+        ?.querySelector<HTMLButtonElement>("[data-act-brett-open]")
+        ?.focus({ preventScroll: true });
+    }, 30);
+    return () => window.clearTimeout(id);
+  }, [brettOffen]);
+
+  // Zurück/Escape schließt nur das Brett und verlässt nicht die Activity-Lobby.
+  useEffect(() => {
+    if (!brettOffen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" && event.key !== "Backspace") return;
+      event.preventDefault();
+      event.stopPropagation();
+      setBrettOffen(false);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [brettOffen]);
+
   // OK auf der Fernbedienung ist Enter.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.key !== "OK") return;
       const active = document.activeElement as HTMLElement | null;
+      const imBrett = !!active?.closest("[data-act-brett]");
       if (
         active &&
-        rootRef.current?.contains(active) &&
+        (rootRef.current?.contains(active) || imBrett) &&
         (active.tagName === "BUTTON" || active.tagName === "A")
       ) {
         event.preventDefault();
@@ -79,6 +126,13 @@ export default function ActivityLobby({
   const host = origin ? new URL(origin).host : "hausnsu.de";
   const qrText = origin ? `${origin}/verbinden?code=${lobby.code}` : "";
   const readyCount = players.filter((player) => player.bereit).length;
+  const brettSpieler = players.map((player) => ({
+    id: player.id,
+    name: player.name,
+    farbe: player.farbe,
+    figur: player.figur,
+    bereit: player.bereit,
+  }));
   const status = activity.canStart
     ? "Alles bereit"
     : players.length === 0
@@ -100,11 +154,13 @@ export default function ActivityLobby({
       stageLabel="Lobby"
     >
       <div
-        className="act-lobby"
+        className={brettOffen ? "act-lobby act-lobby--brett" : "act-lobby"}
         ref={rootRef}
         data-act-tv-phase="lobby"
         data-act-lobby-code={lobby.code}
       >
+        {brettOffen ? null : (
+        <>
         <section className="act-lobby__join" aria-label="Code zum Verbinden">
           <div className="act-lobby__codebox">
             <p
@@ -140,6 +196,15 @@ export default function ActivityLobby({
         <section className="act-lobby__leute" aria-label="Wer ist dabei">
           <div className="act-lobby__head">
             <h2 className="act-lobby__h2">Wer ist dabei</h2>
+            <button
+              type="button"
+              className="act-lobby__brettbtn"
+              data-act-brett-open
+              aria-label="Spielbrett ansehen"
+              onClick={() => setBrettOffen(true)}
+            >
+              Brett
+            </button>
             {pageCount > 1 ? (
               <div className="act-lobby__pager" role="group" aria-label="Weitere Personen">
                 <button
@@ -295,7 +360,34 @@ export default function ActivityLobby({
             </p>
           ) : null}
         </section>
+        </>
+        )}
       </div>
+      {brettOffen && typeof document !== "undefined"
+        ? createPortal(
+            <div className="act-brett" data-act-brett>
+              <header className="act-brett__kopf">
+                <div className="act-brett__kopftext">
+                  <h2>Spielbrett</h2>
+                  <p>Neue Partie · 32 Felder</p>
+                </div>
+                <button
+                  ref={brettCloseRef}
+                  type="button"
+                  className="act-brett__close"
+                  data-act-brett-close
+                  onClick={() => setBrettOffen(false)}
+                >
+                  Zurück zur Lobby
+                </button>
+              </header>
+              <div className="act-brett__rahmen">
+                <ActivityBrettLive spieler={brettSpieler} />
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </TvKeyart>
   );
 }
