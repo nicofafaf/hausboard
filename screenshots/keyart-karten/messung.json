@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-26T22:30:28.845Z",
-  "base": "http://127.0.0.1:3017",
+  "generatedAt": "2026-12-28T06:34:10.824Z",
+  "base": "http://127.0.0.1:3000",
   "ok": true,
   "dateien": {
-    "geprueft": 27,
+    "geprueft": 24,
     "fehler": []
   },
   "kunst": {

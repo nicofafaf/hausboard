@@ -8993,7 +8993,7 @@ body.r-stage .footer {
   .deskrail--areas .deskrail__caption {
     margin: 0 0 10px;
     font-family: var(--font-head);
-    font-size: 14px;
+    font-size: 16px;
     letter-spacing: 0.18em;
     text-transform: uppercase;
     color: rgba(242, 239, 233, 0.72);
@@ -9035,5 +9035,6 @@ body.r-stage .footer {
   /* Die vollflächigen Handy-Seiten beginnen erst rechts neben der Leiste. */
   body.has-deskrail .hstart {
     left: 184px;
+    width: auto;
   }
 }

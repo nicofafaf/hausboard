@@ -68,17 +68,15 @@ const SEITEN = [
     viewports: VIEWS_ALL,
   },
   {
+    // Neu seit der Ruhe-Runde: /fernbedienung ist die Koppelseite am Handy,
+    // keine Big-Picture-Bühne mehr. Das alte Keyart bleibt als Datei geprüft.
     id: "fernbedienung",
     pfad: "/fernbedienung",
-    art: "buehne",
-    modus: "buehne",
+    art: "koppel",
+    modus: "handy",
     state: "selina",
     bg: `${KA}fernbedienung-detail.jpg`,
-    karten: [
-      { slug: "koppeln", art: "/art/karten/koppeln-v2.jpg" },
-      { slug: "steuern", art: "/art/karten/steuern-v2.jpg" },
-      { slug: "uebersicht", art: "/art/karten/uebersicht-v2.jpg" },
-    ],
+    imBild: false,
     viewports: VIEWS_ALL,
   },
   {
@@ -110,19 +108,21 @@ const SEITEN = [
   {
     id: "woche",
     pfad: "/woche",
-    art: "auto",
+    art: "rhp",
     modus: "handy",
     state: "family",
     bg: `${KA}woche-detail.jpg`,
+    imBild: false,
     viewports: VIEWS_ALL,
   },
   {
     id: "muell",
     pfad: "/muell",
-    art: "detail",
+    art: "rhp",
     modus: "handy",
     state: "family",
     bg: `${KA}muell-handy-detail.jpg`,
+    imBild: false,
     viewports: VIEWS_ALL,
   },
   // --- TV-Unterseiten mit eigenem Keyart ---
@@ -321,6 +321,8 @@ const messen = ({ art, modus }) => {
   const cls = (el) => String(el.className?.baseVal ?? el.className ?? el.tagName ?? "").slice(0, 48);
 
   const autoArt = () => {
+    if (document.querySelector("[data-rhp-root]")) return "rhp";
+    if (document.querySelector("main.koppel")) return "koppel";
     if (document.querySelector("[data-tvka-root]")) return "tvka";
     if (document.querySelector("main.tvpair")) return "tvpair";
     if (document.querySelector("main.wtv")) return "wtv";
@@ -337,6 +339,8 @@ const messen = ({ art, modus }) => {
     buehne: "[data-bp-root]",
     detail: "section.stage--detail",
     handy: "[data-hpage]",
+    rhp: "[data-rhp-root]",
+    koppel: "main.koppel",
   }[artJetzt];
   const root = rootSel ? document.querySelector(rootSel) : null;
   if (!root) return { fehlt: true, titel: document.title, pfad: location.pathname, artJetzt };
@@ -399,6 +403,7 @@ const messen = ({ art, modus }) => {
 
   // --- Angeschnitten ---
   const deco = (el) => !!el.closest('[aria-hidden="true"]');
+  const rhpScrollY = artJetzt === "rhp" && innerWidth <= 768;
   const scrollerOf = (el) => {
     let cur = el.parentElement;
     while (cur && cur !== root && cur !== document.body && cur !== document.documentElement) {
@@ -421,7 +426,9 @@ const messen = ({ art, modus }) => {
     const r = el.getBoundingClientRect();
     const inter = r.right > 0.5 && r.left < innerWidth - 0.5 && r.bottom > 0.5 && r.top < innerHeight - 0.5;
     if (!inter) continue;
-    const outV = r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1;
+    const outV = rhpScrollY
+      ? r.left < -1 || r.right > innerWidth + 1
+      : r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1;
     const sc = scrollerOf(el);
     if (outV) {
       const info = { cls: cls(el), ...rectOf(el), scroller: sc ? cls(sc) : null };
@@ -496,6 +503,7 @@ const messen = ({ art, modus }) => {
     .filter((i) => !i.complete || i.naturalWidth === 0)
     .map((i) => i.getAttribute("src") ?? "(ohne src)");
   const pickBg = () => {
+    if (artJetzt === "rhp" || artJetzt === "koppel") return null;
     if (artJetzt === "tvka") return root.querySelector(".tvka__bg.is-active img") ?? root.querySelector(".tvka__backdrop > img");
     if (artJetzt === "buehne") return root.querySelector(".bp__bgimg");
     if (artJetzt === "tvpair") return root.querySelector(".tvpair__bgimg");
@@ -508,6 +516,8 @@ const messen = ({ art, modus }) => {
   const bg = bgImg
     ? {
         src: bgImg.getAttribute("src"),
+        currentSrc: bgImg.currentSrc,
+        responsive: Boolean(bgImg.getAttribute("srcset")),
         complete: bgImg.complete,
         natW: bgImg.naturalWidth,
         natH: bgImg.naturalHeight,
@@ -662,7 +672,8 @@ async function main() {
           if (new URL(page.url()).pathname !== seite.pfad) note("umleitung", { ist: new URL(page.url()).pathname, soll: seite.pfad });
 
           const tv = seite.modus === "tv" || (seite.art === "auto" && eintrag.art === "wtv");
-          const minSchrift = tv ? 28 : 16;
+          const rhp = eintrag.art === "rhp";
+          const minSchrift = tv || rhp ? 28 : 16;
           eintrag.schrift = m.schrift;
           eintrag.kontrast = { min: m.kontrast.min, text: m.kontrast.text, niedrig: m.kontrast.niedrig };
           eintrag.scroll = m.scroll;
@@ -678,9 +689,14 @@ async function main() {
           // Scrollen
           const s = m.scroll;
           if (s.docW > s.innen.split("x")[0] * 1 + 1 || s.docScrollX !== 0) note("scroll-x", s);
+          const schmal = Number(s.innen.split("x")[0]) <= 768;
           if (tv) {
             if (s.docH > Number(s.innen.split("x")[1]) + 1 || s.docScrollY !== 0) note("scroll-doc", s);
             if (s.rootH > s.rootCH + 1 || s.rootW > s.rootCW + 1) note("scroll-tv", s);
+          } else if (rhp && schmal) {
+            // Die ruhigen TV-Seiten (/muell, /woche) scrollen am Handy bewusst
+            // senkrecht; waagerecht und am Fernseher bleibt Scrollen verboten.
+            if (s.rootW > s.rootCW + 1) note("scroll-tv", s);
           } else if (s.docH > Number(s.innen.split("x")[1]) + 1 || s.docScrollY !== 0) {
             // Handy-Seiten: das Dokument selbst darf nicht scrollen (nur ein innerer Bereich).
             eintrag.hinweis = "Dokument scrollt";
@@ -690,12 +706,27 @@ async function main() {
           if (m.anschnitt.cut.length) note("angeschnitten", m.anschnitt.cut.slice(0, 8));
           const hartAbgeschnitten = m.abgeschnitten.filter((c) => !c.ellipsis);
           if (hartAbgeschnitten.length) note("text-abgeschnitten", hartAbgeschnitten.slice(0, 6));
-          // Bilder
-          if (m.bilder.bg?.complete !== true || m.bilder.bg?.natW !== 1920 || m.bilder.bg?.natH !== 1080) {
-            note("keyart", { soll: seite.bg, ist: m.bilder.bg });
+          // Bilder: alte Bühnen zeigen das Keyart als 1920×1080-JPG; /tag nutzt
+          // srcSet (WebP-Varianten mit 16:9). Die ruhigen Seiten /muell, /woche
+          // und die Koppelseite /fernbedienung tragen kein Keyart mehr; ihre
+          // alten Dateien bleiben trotzdem in DATEIEN geprüft.
+          if (seite.imBild !== false) {
+            const bg = m.bilder.bg;
+            const bgPfad = bg?.currentSrc ? new URL(bg.currentSrc, BASE).pathname : "";
+            const basis = seite.bg.replace(/\.jpg$/, "");
+            const variantOk =
+              bg?.responsive === true &&
+              bgPfad.startsWith(`${basis}-`) &&
+              /-\d+\.webp$/.test(bgPfad) &&
+              bg.natH > 0 &&
+              Math.abs(bg.natW / bg.natH - 16 / 9) <= 0.02;
+            const jpgOk = bg?.complete === true && bg?.natW === 1920 && bg?.natH === 1080;
+            if (!(bg?.responsive ? variantOk : jpgOk)) {
+              note("keyart", { soll: seite.bg, ist: bg });
+            }
+            const bgIst = bg?.src ? new URL(bg.src, BASE).pathname : null;
+            if (bgIst !== seite.bg) note("keyart-pfad", { soll: seite.bg, ist: bgIst });
           }
-          const bgIst = m.bilder.bg?.src ? new URL(m.bilder.bg.src, BASE).pathname : null;
-          if (bgIst !== seite.bg) note("keyart-pfad", { soll: seite.bg, ist: bgIst });
           if (m.bilder.kaputt.length) note("bilder-kaputt", m.bilder.kaputt);
           // Karten (Bühne)
           if (seite.karten) {
