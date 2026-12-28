@@ -25,6 +25,29 @@ import {
 
 const STATE_FILE = "schwarzmarkt";
 
+/**
+ * Zufall der Engine: im Betrieb Math.random. Für die Abnahme lässt sich über
+ * die Server-Umgebung `SCHWARZMARKT_SEED` ein fester Seed setzen, damit Koffer
+ * und Umschläge reproduzierbar sind. Der Client kann das nie beeinflussen.
+ */
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const ZUFALL: () => number = (() => {
+  const roh = process.env.SCHWARZMARKT_SEED;
+  if (!roh) return Math.random;
+  const zahl = Number.parseInt(roh, 10);
+  return Number.isFinite(zahl) ? mulberry32(zahl) : Math.random;
+})();
+
 interface Gespeichert {
   version: 1;
   rooms: SmRaum[];
@@ -108,7 +131,7 @@ function schedule(room: SmRaum): void {
     const aktuell = rooms.get(room.code);
     if (!aktuell) return;
     const now = Date.now();
-    const weiter = advance(aktuell, now, Math.random);
+    const weiter = advance(aktuell, now, ZUFALL);
     if (weiter !== aktuell) {
       store(mitRevision(weiter, aktuell));
     } else {
@@ -162,7 +185,7 @@ export function getSchwarzmarktRoom(code: string, now: number = Date.now()): SmR
     publish(code);
     return null;
   }
-  const next = advance(room, now, Math.random);
+  const next = advance(room, now, ZUFALL);
   if (next !== room) return store(mitRevision(next, room));
   return room;
 }
@@ -272,7 +295,7 @@ export function applySchwarzmarktAction(
       basis = draft;
     }
   }
-  const res = applyAction(basis, akteur, aktion, now, Math.random);
+  const res = applyAction(basis, akteur, aktion, now, ZUFALL);
   if (res.raum !== room) store(res.raum);
   const sicht = getSchwarzmarktSicht(code, akteur.art === "tv" ? null : akteur.spielerId, now) ?? undefined;
   return { ...res, sicht };
@@ -309,7 +332,7 @@ export function getSchwarzmarktSicht(
       }
     }
   }
-  const next = advance(room, now, Math.random);
+  const next = advance(room, now, ZUFALL);
   if (next !== room) {
     store(mitRevision(next, room));
   } else if (warGetrennt) {

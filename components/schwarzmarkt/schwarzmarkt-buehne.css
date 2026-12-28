@@ -1,0 +1,327 @@
+/* SCHWARZMARKT – Verhandlungstisch am TV (2D-Bühne, 3D nur als Schmuck).
+   Palette #0b0d10, #c9a227, #f2efe9, #9aa3ad. Text >= 28 px. Kein Neon, kein Blau.
+   Einzige Ausnahme: der scharfe Schuss als abgedunkeltes Rost- und Alarmlicht. */
+
+.smb {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  background: #0b0d10;
+  isolation: isolate;
+}
+
+.smb__tisch {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 7%;
+  height: 44%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 38%, #2c2318 0%, #1b1610 55%, #0f0d0b 100%);
+  box-shadow:
+    inset 0 0 70px rgba(0, 0, 0, 0.85),
+    0 0 0 2px rgba(201, 162, 39, 0.28);
+}
+
+.smb__licht {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 18%, rgba(242, 239, 233, 0.14) 0%, rgba(11, 13, 16, 0) 58%);
+  pointer-events: none;
+}
+
+.smb__platz {
+  position: absolute;
+  top: 4%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 36%;
+  z-index: 3;
+}
+
+.smb__platz--geber {
+  left: 3%;
+  align-items: flex-start;
+}
+
+.smb__platz--ziel {
+  right: 3%;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.smb__platzlabel {
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+  color: #9aa3ad;
+  text-transform: uppercase;
+}
+
+.smb__platzname {
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 700;
+  color: #f2efe9;
+}
+
+.smb__mitte {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  transition: transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.smb--links .smb__mitte {
+  transform: translate(-22%, 8%);
+}
+
+.smb--rechts .smb__mitte {
+  transform: translate(22%, 8%);
+}
+
+.smb--mitte .smb__mitte {
+  transform: translate(0, 2%);
+}
+
+.smb__3d {
+  position: absolute;
+  inset: -6% -4% 6%;
+}
+
+.smb__3d canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* --- Messing-Koffer (2D) -------------------------------------------------- */
+
+.smb__koffer {
+  position: relative;
+  width: 320px;
+  height: 214px;
+  perspective: 800px;
+  transition: transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: 50% 60%;
+}
+
+.smb.is-reveal .smb__koffer {
+  transform: scale(1.18);
+}
+
+.smb.is-reveal.is-stille .smb__koffer,
+.smb.is-reveal.is-offen .smb__koffer {
+  transform: scale(1.18);
+}
+
+.smb__griff {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  width: 96px;
+  height: 24px;
+  border: 4px solid #c9a227;
+  border-bottom: none;
+  border-radius: 16px 16px 0 0;
+  transform: translateX(-50%);
+}
+
+.smb__korpus {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 52px;
+  bottom: 0;
+  border-radius: 12px;
+  border: 3px solid #c9a227;
+  background: linear-gradient(180deg, #23272d 0%, #14171b 100%);
+  box-shadow:
+    inset 0 0 24px rgba(0, 0, 0, 0.7),
+    0 18px 30px rgba(0, 0, 0, 0.55);
+}
+
+.smb__deckel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 92px;
+  border-radius: 16px 16px 8px 8px;
+  border: 3px solid #c9a227;
+  background: linear-gradient(180deg, #282c33 0%, #191c21 100%);
+  transform-origin: 50% 100%;
+  transition: transform 350ms ease;
+  z-index: 2;
+}
+
+.smb.is-offen .smb__deckel {
+  transform: rotateX(-108deg);
+}
+
+.smb__kante {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50px;
+  height: 5px;
+  background: #c9a227;
+  z-index: 3;
+}
+
+.smb__schloss {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 78px;
+  height: 78px;
+  border-radius: 14px;
+  background: #0b0d10;
+  border: 3px solid #c9a227;
+  color: #c9a227;
+}
+
+.smb.is-offen .smb__schloss {
+  color: #f2efe9;
+}
+
+.smb.is-offen .smb__korpus {
+  background: linear-gradient(180deg, #f2efe9 0%, #c9a227 70%, #5c4716 100%);
+}
+
+.smb.is-gold .smb__korpus {
+  box-shadow:
+    inset 0 0 40px rgba(242, 239, 233, 0.75),
+    0 0 60px rgba(201, 162, 39, 0.55);
+}
+
+.smb.is-niete .smb__korpus {
+  background: linear-gradient(180deg, #3a3f46 0%, #1b1e22 100%);
+}
+
+.smb.is-scharf .smb__korpus {
+  background: linear-gradient(180deg, #3a1f12 0%, #150d0a 100%);
+  box-shadow:
+    inset 0 0 40px rgba(181, 84, 28, 0.55),
+    0 0 50px rgba(181, 84, 28, 0.4);
+}
+
+.smb.is-vernichtet .smb__korpus,
+.smb.is-vernichtet .smb__deckel {
+  opacity: 0.55;
+  filter: grayscale(0.6);
+}
+
+/* --- Effekte -------------------------------------------------------------- */
+
+.smb__regen {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  top: -140px;
+  bottom: -20px;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.smb__muenze {
+  position: absolute;
+  top: -24px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f2efe9 0%, #c9a227 60%, #7a6116 100%);
+  box-shadow: 0 0 12px rgba(201, 162, 39, 0.8);
+  animation: smbRegen 760ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+
+@keyframes smbRegen {
+  0% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(310px) scale(1.05);
+    opacity: 0.15;
+  }
+}
+
+.smb__rauch {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 200px;
+  height: 150px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(154, 163, 173, 0.42) 0%, rgba(154, 163, 173, 0) 70%);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.smb__alarm {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 58%, rgba(181, 84, 28, 0.44) 0%, rgba(11, 13, 16, 0) 72%);
+}
+
+.smb__stempel {
+  position: absolute;
+  z-index: 6;
+  font-size: 64px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #9aa3ad;
+  border: 4px solid #9aa3ad;
+  border-radius: 10px;
+  padding: 4px 26px;
+  background: rgba(11, 13, 16, 0.78);
+  transform: rotate(-6deg) translateY(92px);
+}
+
+.smb__fuss {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  z-index: 5;
+  text-align: center;
+  padding: 0 16px;
+}
+
+.smb__fusstext {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+  color: #9aa3ad;
+}
+
+/* --- Reduzierte Bewegung: keine Zooms, kein Regen, kein Stoß ---------------- */
+
+.smb.is-ruhig .smb__mitte,
+.smb.is-ruhig .smb__koffer,
+.smb.is-ruhig .smb__deckel {
+  transition: none;
+}
+
+.smb.is-ruhig .smb__muenze {
+  animation: none;
+  display: none;
+}
