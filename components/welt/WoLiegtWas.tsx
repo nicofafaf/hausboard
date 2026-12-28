@@ -20,6 +20,7 @@ import {
 } from "@/lib/welt/wo-liegt-was/logic";
 import "./wo-liegt-was.css";
 import { createWoLiegtWasRoomAction } from "@/lib/gameActions";
+import { placeAvifSet } from "@/lib/bild/place";
 
 const PLAYERS = [
   { id: "p:nico", name: "Nico" },
@@ -335,11 +336,24 @@ export default function WoLiegtWas({
       <div className="wlw__body">
         <figure className="wlw__photo" key={place.id}>
           {hasPhoto ? (
-            <img
-              src={resolution && view === "tv" ? place.answerImage : place.questionImage}
-              alt={resolution && view === "tv" ? `${place.name}: ${place.altText}` : "Detailausschnitt des gesuchten Ortes"}
-              className={resolution && view === "tv" ? "is-answer" : "is-question"}
-            />
+            <picture>
+              {placeAvifSet((resolution && view === "tv" ? place.answerImage : place.questionImage) ?? "") ? (
+                <source
+                  type="image/avif"
+                  srcSet={placeAvifSet((resolution && view === "tv" ? place.answerImage : place.questionImage) ?? "")}
+                  sizes={view === "tv" ? "60vw" : "100vw"}
+                />
+              ) : null}
+              <img
+                src={resolution && view === "tv" ? place.answerImage : place.questionImage}
+                alt={resolution && view === "tv" ? `${place.name}: ${place.altText}` : "Detailausschnitt des gesuchten Ortes"}
+                width={1200}
+                height={900}
+                loading="eager"
+                decoding="async"
+                className={resolution && view === "tv" ? "is-answer" : "is-question"}
+              />
+            </picture>
           ) : (
             <div
               className="wlw__photo-placeholder"
@@ -419,7 +433,12 @@ export default function WoLiegtWas({
             {state.index + 1 >= state.places.length ? "Runde beenden" : "Nächster Ort"}
           </button>
           {hasPhoto && place.answerImage ? (
-            <img className="wlw__answer-photo" src={place.answerImage} alt={`${place.name}: ${place.altText}`} />
+            <picture>
+              {placeAvifSet(place.answerImage) ? (
+                <source type="image/avif" srcSet={placeAvifSet(place.answerImage)} sizes="60vw" />
+              ) : null}
+              <img className="wlw__answer-photo" src={place.answerImage} alt={`${place.name}: ${place.altText}`} width={1200} height={900} loading="lazy" decoding="async" />
+            </picture>
           ) : (
             <div className="wlw__photo-placeholder wlw__photo-placeholder--answer">
               <span>Foto folgt</span>

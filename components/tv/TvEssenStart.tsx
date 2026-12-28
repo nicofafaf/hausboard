@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import TvKeyart from "@/components/tv/TvKeyart";
 import "./tv-essen-start.css";
+import { heroBild } from "@/lib/bild/hero";
 
 export interface EssenKarte {
   slug: string;
@@ -100,7 +101,9 @@ export default function TvEssenStart({
                 <span className="tve__frame">
                   <img
                     className="tve__img"
-                    src={k.art}
+                    src={heroBild(k.art).src}
+                    srcSet={heroBild(k.art).srcSet}
+                    sizes="(max-width: 899px) 50vw, 480px"
                     width={880}
                     height={495}
                     alt=""

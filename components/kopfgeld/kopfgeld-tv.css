@@ -39,7 +39,10 @@
   background:
     linear-gradient(180deg, rgba(11, 13, 16, 0.9) 0%, rgba(11, 13, 16, 0.72) 48%, rgba(11, 13, 16, 0.94) 100%),
     linear-gradient(90deg, rgba(11, 13, 16, 0.92) 0%, rgba(11, 13, 16, 0.58) 46%, rgba(11, 13, 16, 0.9) 100%),
-    url("/kulissen/kopfgeld-tisch.png") center / cover no-repeat;
+    image-set(
+      url("/kulissen/kopfgeld-tisch-1392.avif") type("image/avif"),
+      url("/kulissen/kopfgeld-tisch.png") type("image/png")
+    ) center / cover no-repeat;
 }
 
 .kftv__kicker {

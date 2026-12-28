@@ -16,6 +16,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useState, type KeyboardEvent } from "react";
+import { heroBild } from "@/lib/bild/hero";
 import "./tv-keyart.css";
 
 /** Merkt sich den Rückweg wie TvPackStart/TvSonntagStart (TvBackMemory). */
@@ -183,6 +184,7 @@ export default function TvKeyart({
   }
 
   const stageProps = stageLabel ? { "aria-label": stageLabel } : {};
+  const bgBild = heroBild(bg);
 
   return (
     <main
@@ -203,11 +205,33 @@ export default function TvKeyart({
               data-tvka-bg={ebene.aktiv ? "true" : undefined}
               data-tvka-bg-card={ebene.slug ?? ebene.src}
             >
-              <img className="tvka__bgimg" src={ebene.src} alt="" decoding="async" />
+              <img
+                className="tvka__bgimg"
+                src={heroBild(ebene.src).src}
+                srcSet={heroBild(ebene.src).srcSet}
+                sizes="100vw"
+                width={heroBild(ebene.src).width}
+                height={heroBild(ebene.src).height}
+                alt=""
+                decoding="async"
+                loading={ebene.aktiv ? "eager" : "lazy"}
+                fetchPriority={ebene.aktiv ? "high" : undefined}
+              />
             </div>
           ))
         ) : (
-          <img className="tvka__bgimg" src={bg} alt="" decoding="async" loading="eager" />
+          <img
+            className="tvka__bgimg"
+            src={bgBild.src}
+            srcSet={bgBild.srcSet}
+            sizes="100vw"
+            width={bgBild.width}
+            height={bgBild.height}
+            alt=""
+            decoding="async"
+            loading="eager"
+            fetchPriority="high"
+          />
         )}
         <div className="tvka__scrim" />
       </div>

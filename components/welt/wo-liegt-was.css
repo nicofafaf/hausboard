@@ -71,6 +71,10 @@
   background: #0b0d10;
 }
 
+.wlw__photo picture {
+  display: contents;
+}
+
 .wlw__photo img {
   position: absolute;
   inset: 0;

@@ -5,6 +5,7 @@ import AreaSwipe from "./AreaSwipe";
 import EscapeBack from "./EscapeBack";
 import { StageBar, StageHead } from "./StageChrome";
 import type { IconName } from "@/components/ui/hb/Icon";
+import { heroBild } from "@/lib/bild/hero";
 
 /**
  * Eine Detailseite in der Sprache der Bühne: gleicher Kopf, gleiche Leiste,
@@ -48,9 +49,14 @@ export default function DetailPage({
         <div className="stage__art" aria-hidden="true">
           <img
             className="stage__artimg"
-            src={bg}
+            src={heroBild(bg).src}
+            srcSet={heroBild(bg).srcSet}
+            sizes="(max-width: 899px) 100vw, 40vw"
+            width={heroBild(bg).width}
+            height={heroBild(bg).height}
             alt=""
             decoding="async"
+            fetchPriority="high"
             style={bgPosition ? { objectPosition: bgPosition } : undefined}
           />
           <div className="stage__artscrim" />

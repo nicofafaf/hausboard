@@ -6,13 +6,14 @@ import { HERO_BILDER, heroBild } from "./hero";
 const PUBLIC = join(__dirname, "..", "..", "public");
 
 describe("Hero-Bilder", () => {
-  it("liefert WebP-Varianten mit festen Maßen", () => {
+  it("liefert AVIF-Varianten mit festen Maßen", () => {
     const heute = heroBild("/art/keyart/start/heute.jpg");
     expect(heute.width).toBe(1392);
     expect(heute.height).toBe(752);
     expect(heute.sizes).toBe("100vw");
-    expect(heute.srcSet).toContain("heute-640.webp 640w");
-    expect(heute.srcSet).toContain("heute-1280.webp 1280w");
+    expect(heute.srcSet).toContain("heute-480.avif 480w");
+    expect(heute.srcSet).toContain("heute-960.avif 960w");
+    expect(heute.srcSet).toContain("heute-1392.avif 1392w");
   });
 
   it("hat für jede Variante und jedes Rückfallbild eine Datei", () => {
@@ -21,7 +22,7 @@ describe("Hero-Bilder", () => {
       for (const teil of (bild.srcSet ?? "").split(",")) {
         const url = teil.trim().split(" ")[0];
         if (!url) continue;
-        expect(url.endsWith(".webp")).toBe(true);
+        expect(url.endsWith(".avif")).toBe(true);
         expect(existsSync(join(PUBLIC, url))).toBe(true);
       }
     }

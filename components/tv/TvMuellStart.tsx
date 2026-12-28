@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import TvKeyart from "@/components/tv/TvKeyart";
 import "./tv-muell-start.css";
+import { heroBild } from "@/lib/bild/hero";
 
 export interface MuellKarte {
   slug: string;
@@ -102,7 +103,9 @@ export default function TvMuellStart({
                 <span className="tvmu__frame">
                   <img
                     className="tvmu__img"
-                    src={k.art}
+                    src={heroBild(k.art).src}
+                    srcSet={heroBild(k.art).srcSet}
+                    sizes="(max-width: 899px) 50vw, 480px"
                     width={1392}
                     height={752}
                     alt=""

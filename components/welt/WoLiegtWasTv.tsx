@@ -9,6 +9,7 @@ import type { LatLon } from "@/lib/welt/wo-liegt-was/logic";
 import { useRoom } from "../spiele/useRoom";
 import PinRoomMap, { type MapPin } from "./PinRoomMap";
 import "./woliegtwas-room.css";
+import { placeAvifSet } from "@/lib/bild/place";
 
 function useLeft(endsAt: number | null): number {
   const [left, setLeft] = useState(0);
@@ -126,10 +127,23 @@ export default function WoLiegtWasTv({
       <div className="wr-tv__body">
         <figure className="wr-tv__photo">
           {hasPhoto ? (
-            <img
-              src={resolution ? place?.answerImage : pin.questionImage}
-              alt={resolution ? `${place?.name ?? ""}: ${place?.altText ?? ""}` : pin.altText ?? "Gesuchter Ort"}
-            />
+            <picture>
+              {placeAvifSet((resolution ? place?.answerImage : pin.questionImage) ?? "") ? (
+                <source
+                  type="image/avif"
+                  srcSet={placeAvifSet((resolution ? place?.answerImage : pin.questionImage) ?? "")}
+                  sizes="60vw"
+                />
+              ) : null}
+              <img
+                src={resolution ? place?.answerImage : pin.questionImage}
+                alt={resolution ? `${place?.name ?? ""}: ${place?.altText ?? ""}` : pin.altText ?? "Gesuchter Ort"}
+                width={1200}
+                height={900}
+                loading="eager"
+                decoding="async"
+              />
+            </picture>
           ) : (
             <Leer
               title="Foto folgt"

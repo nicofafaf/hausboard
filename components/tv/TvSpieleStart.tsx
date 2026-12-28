@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import TvKeyart from "@/components/tv/TvKeyart";
 import "./tv-spiele-start.css";
+import { heroBild } from "@/lib/bild/hero";
 
 export interface SpieleKarte {
   slug: string;
@@ -101,7 +102,9 @@ export default function TvSpieleStart({
                 <span className="tvs__frame">
                   <img
                     className="tvs__img"
-                    src={k.art}
+                    src={heroBild(k.art).src}
+                    srcSet={heroBild(k.art).srcSet}
+                    sizes="(max-width: 899px) 50vw, 480px"
                     width={1392}
                     height={752}
                     alt=""

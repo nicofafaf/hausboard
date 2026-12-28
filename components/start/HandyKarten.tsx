@@ -9,6 +9,7 @@
  */
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { heroBild } from "@/lib/bild/hero";
 
 export interface HandyKarte {
   slug: string;
@@ -75,9 +76,11 @@ export default function HandyKarten({
                 <span className="hstart__frame">
                   <img
                     className="hstart__img"
-                    src={k.art}
-                    width={1392}
-                    height={752}
+                    src={heroBild(k.art).src}
+                    srcSet={heroBild(k.art).srcSet}
+                    sizes="(max-width: 780px) 50vw, 400px"
+                    width={heroBild(k.art).width}
+                    height={heroBild(k.art).height}
                     alt=""
                     loading={istAktiv ? "eager" : "lazy"}
                     decoding="async"

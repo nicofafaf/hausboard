@@ -8,7 +8,10 @@
   overflow: hidden;
   background:
     linear-gradient(180deg, rgba(11, 13, 16, 0.93) 0%, rgba(11, 13, 16, 0.86) 100%),
-    url("/kulissen/kopfgeld-tisch.png") center / cover no-repeat;
+    image-set(
+      url("/kulissen/kopfgeld-tisch-1392.avif") type("image/avif"),
+      url("/kulissen/kopfgeld-tisch.png") type("image/png")
+    ) center / cover no-repeat;
   color: #f2efe9;
 }
 

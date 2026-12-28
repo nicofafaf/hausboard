@@ -23,6 +23,7 @@ import {
   type StartCardId,
 } from "@/lib/tv/startCards";
 import "./tv-remote-start.css";
+import { heroBild } from "@/lib/bild/hero";
 
 const SWIPE_MIN_PX = 30;
 const EDGE_PX = 28;
@@ -543,7 +544,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
       >
         <div className="tvrc__screen" data-tvrc-screen="start">
           <div className="tvrc__bg" aria-hidden="true">
-            <img src={artOf(activeCard)} alt="" draggable={false} />
+            <img src={heroBild(artOf(activeCard)).src} srcSet={heroBild(artOf(activeCard)).srcSet} sizes="100vw" width={heroBild(artOf(activeCard)).width} height={heroBild(artOf(activeCard)).height} alt="" draggable={false} fetchPriority="high" />
           </div>
           <div className="tvrc__scrim" aria-hidden="true" />
 
@@ -582,7 +583,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
                   }}
                 >
                   <span className="tvrc__frame">
-                    <img src={artOf(card)} alt="" draggable={false} />
+                    <img src={heroBild(artOf(card)).src} srcSet={heroBild(artOf(card)).srcSet} sizes="30vw" width={heroBild(artOf(card)).width} height={heroBild(artOf(card)).height} alt="" draggable={false} loading="lazy" />
                     <span className="tvrc__cardtitle">{card.titel}</span>
                   </span>
                 </button>
@@ -594,7 +595,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
 
       <section className="tvrc__detail" data-tvrc-detail aria-label={`Karte ${detailCard.titel}`}>
         <div className="tvrc__detailimg" aria-hidden="true">
-          <img src={artOf(detailCard)} alt="" draggable={false} />
+          <img src={heroBild(artOf(detailCard)).src} srcSet={heroBild(artOf(detailCard)).srcSet} sizes="60vw" width={heroBild(artOf(detailCard)).width} height={heroBild(artOf(detailCard)).height} alt="" draggable={false} />
         </div>
         <div className="tvrc__detailhead">
           <h1 className="tvrc__detailtitle" data-tvrc-pagetitle>

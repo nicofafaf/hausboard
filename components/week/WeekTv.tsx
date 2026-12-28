@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Icon, Leer, SekundaerKnopf, Symbolknopf } from "@/components/ui/hb";
 import "./woche-tv.css";
+import { heroBild } from "@/lib/bild/hero";
 
 export interface WeekTvView {
   rangeLabel: string;
@@ -97,9 +98,14 @@ export default function WeekTv({
         <div className="wtv__bg" aria-hidden="true">
           <img
             className="wtv__bgimg"
-            src={bg}
+            src={heroBild(bg).src}
+            srcSet={heroBild(bg).srcSet}
+            sizes="100vw"
+            width={heroBild(bg).width}
+            height={heroBild(bg).height}
             alt=""
             decoding="async"
+            fetchPriority="high"
             style={bgPosition ? { objectPosition: bgPosition } : undefined}
           />
           <div className="wtv__bgscrim" />
