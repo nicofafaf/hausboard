@@ -1,0 +1,312 @@
+{
+  "generatedAt": "2026-12-28T04:11:37.669Z",
+  "base": "http://127.0.0.1:3000",
+  "breiten": [
+    {
+      "viewport": "1280x720",
+      "ok": true,
+      "checks": {
+        "status200": true,
+        "eineNavigation": true,
+        "kartenReihenfolge": true,
+        "namenEinmal": true,
+        "kopf": true,
+        "lobbySichtbar": true,
+        "lobbyImBild": true,
+        "keineUeberlappung": true,
+        "einFokus": true,
+        "fokusEigen": true,
+        "auswahlMessing": true,
+        "keineBlauenFarben": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "keineEmojis": true,
+        "keinHas": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true,
+        "keineSeitenfehler": true
+      },
+      "werte": {
+        "minSchrift": 28,
+        "minSchriftText": "HAUSBOARD",
+        "kontrastMin": 7.61,
+        "lobby": {
+          "x": 44,
+          "y": 634,
+          "w": 251,
+          "h": 64,
+          "r": 294,
+          "b": 698
+        },
+        "ueberlappungen": 0,
+        "scroll": "1280x720 / 1280x720 · wurzel 1280x720 / 1280x720",
+        "fokus": [
+          {
+            "name": "brand",
+            "outlineStyle": "solid",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(242, 239, 233)",
+            "boxShadow": "none",
+            "blue": false
+          },
+          {
+            "name": "heute",
+            "outlineStyle": "solid",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(242, 239, 233)",
+            "boxShadow": "none",
+            "blue": false
+          },
+          {
+            "name": "alltag",
+            "outlineStyle": "solid",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(242, 239, 233)",
+            "boxShadow": "none",
+            "blue": false
+          },
+          {
+            "name": "kueche",
+            "outlineStyle": "solid",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(242, 239, 233)",
+            "boxShadow": "none",
+            "blue": false
+          },
+          {
+            "name": "spiele",
+            "outlineStyle": "solid",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(242, 239, 233)",
+            "boxShadow": "none",
+            "blue": false
+          },
+          {
+            "name": "haus",
+            "outlineStyle": "solid",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(242, 239, 233)",
+            "boxShadow": "none",
+            "blue": false
+          },
+          {
+            "name": "lobby",
+            "outlineStyle": "solid",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(242, 239, 233)",
+            "boxShadow": "none",
+            "blue": false
+          }
+        ],
+        "activeOutline": "solid 3px rgb(242, 239, 233)",
+        "activeBorder": "rgb(201, 162, 39)",
+        "activeLabelColor": "rgb(201, 162, 39)"
+      },
+      "tastatur": {
+        "rechts1": {
+          "slug": "alltag",
+          "aktiv": "alltag",
+          "titel": "Alltag",
+          "status": "Woche, Müll und Einkauf.",
+          "feld": "Müll ansteht",
+          "bg": "/art/keyart/start/haus.jpg",
+          "scrollY": 0
+        },
+        "rechts2": {
+          "slug": "kueche",
+          "aktiv": "kueche",
+          "titel": "Küche",
+          "status": "Wochenplan und Einkauf.",
+          "feld": "Einkauf offen",
+          "bg": "/art/keyart/start/essen.jpg",
+          "scrollY": 0
+        },
+        "umlauf": "spiele",
+        "lobbyFokus": {
+          "istLobby": true,
+          "text": "Lobby öffnen",
+          "outline": "solid 3px rgb(242, 239, 233)",
+          "boxShadow": "none",
+          "rect": {
+            "x": 44,
+            "y": 634,
+            "w": 251,
+            "h": 64
+          }
+        },
+        "zurueckKarte": "spiele",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s",
+        "bg": "1e-05s",
+        "lobby": "1e-05s"
+      },
+      "enter": {
+        "karte": "Heute",
+        "kartenZiel": "/tv/buehne",
+        "lobbyZiel": "/tv/lobby",
+        "ist": [
+          "/tv/buehne",
+          "/tv/lobby"
+        ],
+        "ok": true
+      }
+    },
+    {
+      "viewport": "1920x1080",
+      "ok": true,
+      "checks": {
+        "status200": true,
+        "eineNavigation": true,
+        "kartenReihenfolge": true,
+        "namenEinmal": true,
+        "kopf": true,
+        "lobbySichtbar": true,
+        "lobbyImBild": true,
+        "keineUeberlappung": true,
+        "einFokus": true,
+        "fokusEigen": true,
+        "auswahlMessing": true,
+        "keineBlauenFarben": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "keineEmojis": true,
+        "keinHas": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true,
+        "keineSeitenfehler": true
+      },
+      "werte": {
+        "minSchrift": 28.8,
+        "minSchriftText": "2 Aufgaben offen",
+        "kontrastMin": 7.61,
+        "lobby": {
+          "x": 65,
+          "y": 984,
+          "w": 278,
+          "h": 64,
+          "r": 343,
+          "b": 1048
+        },
+        "ueberlappungen": 0,
+        "scroll": "1920x1080 / 1920x1080 · wurzel 1920x1080 / 1920x1080",
+        "fokus": [
+          {
+            "name": "brand",
+            "outlineStyle": "solid",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(242, 239, 233)",
+            "boxShadow": "none",
+            "blue": false
+          },
+          {
+            "name": "heute",
+            "outlineStyle": "solid",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(242, 239, 233)",
+            "boxShadow": "none",
+            "blue": false
+          },
+          {
+            "name": "alltag",
+            "outlineStyle": "solid",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(242, 239, 233)",
+            "boxShadow": "none",
+            "blue": false
+          },
+          {
+            "name": "kueche",
+            "outlineStyle": "solid",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(242, 239, 233)",
+            "boxShadow": "none",
+            "blue": false
+          },
+          {
+            "name": "spiele",
+            "outlineStyle": "solid",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(242, 239, 233)",
+            "boxShadow": "none",
+            "blue": false
+          },
+          {
+            "name": "haus",
+            "outlineStyle": "solid",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(242, 239, 233)",
+            "boxShadow": "none",
+            "blue": false
+          },
+          {
+            "name": "lobby",
+            "outlineStyle": "solid",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(242, 239, 233)",
+            "boxShadow": "none",
+            "blue": false
+          }
+        ],
+        "activeOutline": "solid 3px rgb(242, 239, 233)",
+        "activeBorder": "rgb(201, 162, 39)",
+        "activeLabelColor": "rgb(201, 162, 39)"
+      },
+      "tastatur": {
+        "rechts1": {
+          "slug": "alltag",
+          "aktiv": "alltag",
+          "titel": "Alltag",
+          "status": "Woche, Müll und Einkauf.",
+          "feld": "Müll ansteht",
+          "bg": "/art/keyart/start/haus.jpg",
+          "scrollY": 0
+        },
+        "rechts2": {
+          "slug": "kueche",
+          "aktiv": "kueche",
+          "titel": "Küche",
+          "status": "Wochenplan und Einkauf.",
+          "feld": "Einkauf offen",
+          "bg": "/art/keyart/start/essen.jpg",
+          "scrollY": 0
+        },
+        "umlauf": "spiele",
+        "lobbyFokus": {
+          "istLobby": true,
+          "text": "Lobby öffnen",
+          "outline": "solid 3px rgb(242, 239, 233)",
+          "boxShadow": "none",
+          "rect": {
+            "x": 65,
+            "y": 984,
+            "w": 278,
+            "h": 64
+          }
+        },
+        "zurueckKarte": "spiele",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s",
+        "bg": "1e-05s",
+        "lobby": "1e-05s"
+      },
+      "enter": {
+        "karte": "Heute",
+        "kartenZiel": "/tv/buehne",
+        "lobbyZiel": "/tv/lobby",
+        "ist": [
+          "/tv/buehne",
+          "/tv/lobby"
+        ],
+        "ok": true
+      }
+    }
+  ],
+  "ok": true,
+  "failures": []
+}

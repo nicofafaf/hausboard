@@ -14,11 +14,16 @@ import "./tv-area-bar.css";
 export default function TvAreaBar() {
   const pathname = usePathname() ?? "/";
   const activeArea = areaForPath(pathname);
+  // Der Start /tv hat seine eigene Kartenreihe; dort keine zweite Leiste.
+  const istStart = pathname === "/tv";
 
   useEffect(() => {
+    if (istStart) return;
     document.body.classList.add("has-tvbar");
     return () => document.body.classList.remove("has-tvbar");
-  }, []);
+  }, [istStart]);
+
+  if (istStart) return null;
 
   return (
     <nav className="tvbar" aria-label="Bereiche">

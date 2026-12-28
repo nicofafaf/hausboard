@@ -3,7 +3,7 @@
  * gemeldete TV-Bildschirm. Alle Prüfungen passieren hier – das Handy bekommt
  * nie mehr Rechte, als die aktuelle Anmeldung und die Gastfreigabe erlauben.
  */
-import { randomBytes, randomInt } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { prisma } from "../db";
 import { tokenHash } from "../sessionToken";
@@ -11,7 +11,6 @@ import { todayKey } from "../date";
 import { buildTaskViews } from "../haushalt/board";
 import { loadSnapshot } from "../repo";
 import {
-  PAIR_CODE_LENGTH,
   TV_REMOTE_COOKIE,
   TV_REMOTE_COOKIE_MAX_AGE,
   TV_REMOTE_COOKIE_OPTIONS,
@@ -20,11 +19,8 @@ import {
   canToggleGuestControl,
   controllerActive,
   defaultRemoteState,
-  isPairCode,
   isRemoteArea,
   isRemoteFocus,
-  normalizePairCode,
-  pairCodeExpiresAt,
   parseTvScreenReport,
   remoteAccess,
   remoteUsable,
@@ -45,7 +41,7 @@ import {
 } from "./remote";
 import { setTvStage } from "./buehne";
 import { isTvMirrorPath } from "./startCards";
-import { pairPresenceFor, type TvPairPresence } from "./pairing";
+export type TvPairPresence = "code" | "paired" | "expired" | "no-code";
 
 /** Einstellung: dürfen Gäste den TV steuern? Vorgabe nein. */
 export const GUEST_CONTROL_KEY = "tv.guestControl";
@@ -128,39 +124,7 @@ export async function writeGuestControl(allow: boolean): Promise<boolean> {
   return allow;
 }
 
-// --- Kopplungscode am TV ----------------------------------------------------
-
-export interface IssuedPairCode {
-  code: string;
-  expiresAt: number;
-}
-
-/**
- * Erzeugt einen neuen fünfstelligen Code für dieses TV-Gerät. Ein älterer,
- * noch nicht benutzter Code verfällt sofort. Gespeichert wird nur der Hash.
- */
-export async function issuePairCode(tvId: string, now: number = Date.now()): Promise<IssuedPairCode> {
-  const code = String(randomInt(0, 10 ** PAIR_CODE_LENGTH)).padStart(PAIR_CODE_LENGTH, "0");
-  const expiresAt = new Date(pairCodeExpiresAt(now));
-  await prisma.$transaction([
-    prisma.tvPairCode.updateMany({
-      where: { tvId, usedAt: null },
-      data: { usedAt: new Date(now) },
-    }),
-    prisma.tvPairCode.create({
-      data: { tvId, codeHash: tokenHash(code), expiresAt },
-    }),
-  ]);
-  return { code, expiresAt: expiresAt.getTime() };
-}
-
-/** Gibt es für dieses TV-Gerät gerade einen frischen, unbenutzten Code? */
-export async function hasActivePairCode(tvId: string, now: number = Date.now()): Promise<boolean> {
-  const count = await prisma.tvPairCode.count({
-    where: { tvId, usedAt: null, expiresAt: { gt: new Date(now) } },
-  });
-  return count > 0;
-}
+// --- Gekoppelte Handys ------------------------------------------------------
 
 /** Wie viele Handys gerade mit dem TV gekoppelt sind (nicht abgelaufen)? */
 export async function countPairedRemotes(now: number = Date.now()): Promise<number> {
@@ -168,28 +132,13 @@ export async function countPairedRemotes(now: number = Date.now()): Promise<numb
 }
 
 /**
- * Was der TV rund um die Kopplung zeigt – ohne den Code zu verraten:
- * gekoppelt, wartet auf einen Code, Code abgelaufen oder kein Code.
+ * Was der TV über gekoppelte Handys zeigt – ohne einen Code zu verraten.
+ * Den Verbindungscode vergibt das gemeinsame Verbinden (/api/connect/issue).
  */
 export async function readTvPairPresence(now: number = Date.now()): Promise<TvPairPresence> {
-  const [pairedCount, activeCodes, expiredCodes] = await Promise.all([
-    countPairedRemotes(now),
-    prisma.tvPairCode.count({
-      where: { usedAt: null, expiresAt: { gt: new Date(now) } },
-    }),
-    prisma.tvPairCode.count({
-      where: {
-        usedAt: null,
-        expiresAt: { gte: new Date(now - 10 * 60 * 1000), lte: new Date(now) },
-      },
-    }),
-  ]);
-  return pairPresenceFor({ pairedCount, activeCodes, expiredCodes });
+  const pairedCount = await countPairedRemotes(now);
+  return pairedCount > 0 ? "paired" : "no-code";
 }
-
-export type PairResult =
-  | { ok: true }
-  | { ok: false; reason: "locked" | "invalid" | "expired" | "no-code" };
 
 type RemoteRowLike = { id: string };
 
@@ -227,54 +176,6 @@ export async function createRemoteDevice(
 /** Beendet ein Fernbedienungs-Gerät, etwa wenn die Runde endet oder der Knopf trennt. */
 export async function revokeRemoteDevice(id: string): Promise<void> {
   await prisma.tvRemote.deleteMany({ where: { id } }).catch(() => undefined);
-}
-
-/** Prüft den Code vom TV und legt das dauerhafte Gerät für dieses Handy an. */
-export async function pairRemoteDevice(
-  identity: RemoteIdentity,
-  rawCode: string,
-  options: { deviceName?: string; now?: number } = {},
-): Promise<PairResult> {
-  const now = options.now ?? Date.now();
-  const guestControl = await readGuestControl();
-  const access = remoteAccess(identity.role, guestControl);
-  if (access !== "resident" && access !== "guest-allowed") return { ok: false, reason: "locked" };
-
-  const code = normalizePairCode(rawCode);
-  if (!isPairCode(code)) return { ok: false, reason: "invalid" };
-
-  const candidates = await prisma.tvPairCode.findMany({
-    where: { usedAt: null, expiresAt: { gt: new Date(now) } },
-    orderBy: { createdAt: "desc" },
-    take: 30,
-  });
-  const hash = tokenHash(code);
-  const match = candidates.find((entry: { codeHash: string }) => entry.codeHash === hash);
-  if (!match) {
-    // Gab es überhaupt einen gültigen Code? Dann war die Eingabe falsch.
-    if (candidates.length > 0) return { ok: false, reason: "invalid" };
-    // Kein gültiger Code: war kürzlich einer abgelaufen oder wurde noch
-    // keiner gezeigt? Alte Codes aus früheren Sitzungen zählen nicht, sonst
-    // gäbe es den Zustand „kein Code“ nie.
-    const recentlyExpired = await prisma.tvPairCode.count({
-      where: {
-        usedAt: null,
-        expiresAt: { gte: new Date(now - 10 * 60 * 1000), lte: new Date(now) },
-      },
-    });
-    return { ok: false, reason: recentlyExpired > 0 ? "expired" : "no-code" };
-  }
-
-  // Genau einmal: Wer den Code zuerst einlöst, bekommt das Gerät. Ein
-  // gleichzeitiger zweiter Versuch mit demselben Code verliert.
-  const claim = await prisma.tvPairCode.updateMany({
-    where: { id: match.id, usedAt: null },
-    data: { usedAt: new Date(now) },
-  });
-  if (claim.count !== 1) return { ok: false, reason: "invalid" };
-
-  await createRemoteDevice(identity, { deviceName: options.deviceName, now });
-  return { ok: true };
 }
 
 /** Das gekoppelte Gerät hinter dem Cookie dieses Handys; sonst null. */

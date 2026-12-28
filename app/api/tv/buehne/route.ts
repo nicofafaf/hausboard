@@ -2,7 +2,6 @@ import { getTvPageViewer } from "@/lib/auth";
 import { isTvCounts, isTvStage, readTvStage, setTvStage } from "@/lib/tv/buehne";
 import {
   countPairedRemotes,
-  hasActivePairCode,
   readTvRemoteView,
 } from "@/lib/tv/remoteServer";
 
@@ -16,16 +15,13 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const viewer = await getTvPageViewer();
   if (!viewer) return Response.json({ error: "Du bist nicht angemeldet. Melde dich neu an." }, { status: 401 });
-  const [state, remote, pairCodeActive, pairedCount] = await Promise.all([
+  const [state, remote, pairedCount] = await Promise.all([
     readTvStage(),
     readTvRemoteView(),
-    // Nur der TV selbst erfährt, ob sein angezeigter Code noch gilt. Nach
-    // jedem Koppeln holt er sich sofort einen neuen.
-    viewer.role === "TV" ? hasActivePairCode(viewer.personId) : Promise.resolve(true),
     viewer.role === "TV" ? countPairedRemotes() : Promise.resolve(0),
   ]);
   return Response.json(
-    { ...state, remote, pairCodeActive, paired: pairedCount > 0 },
+    { ...state, remote, paired: pairedCount > 0 },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

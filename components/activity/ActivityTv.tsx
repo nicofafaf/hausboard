@@ -7,12 +7,17 @@
  * der steht nur auf dem Handy der darstellenden Person. Am Ende steht das
  * Siegesbild mit Siegerfigur, Name und Punktestand aller Figuren.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import TvKeyart from "@/components/tv/TvKeyart";
 import type { PublicActivityState } from "@/lib/activity/engine";
 import { ACTIVITY_CATEGORY_LABEL } from "@/lib/activity/pool";
 import { useLatestActivityRoom } from "./useActivityRoom";
+import {
+  activityTonStumm,
+  playActivityTon,
+  setActivityTonStumm,
+} from "@/lib/activity/audio";
 import ActivityBrettSpiel from "./brett/ActivityBrettSpiel";
 import ActivityBrettSieg from "./brett/ActivityBrettSieg";
 import "./tv-activity.css";
@@ -54,6 +59,7 @@ export default function ActivityTv({
   onNochmal,
   onZurLobby,
   onWertung,
+  onVerstoss,
   busy = false,
   error = null,
 }: {
@@ -64,11 +70,32 @@ export default function ActivityTv({
   onNochmal?: () => void;
   onZurLobby?: () => void;
   onWertung?: (outcome: "richtig" | "weiter") => void;
+  onVerstoss?: () => void;
   busy?: boolean;
   error?: string | null;
 }) {
   const { room, setRoom } = useLatestActivityRoom(initial ? code : null, initial);
   const [montiert, setMontiert] = useState(false);
+  const [tonStumm, setTonStumm] = useState(false);
+  const tonPrev = useRef<{
+    phase: string | null;
+    step: string | null;
+    punkte: number;
+    verstoesse: number;
+    endsAt: number | null;
+  }>({ phase: null, step: null, punkte: 0, verstoesse: 0, endsAt: null });
+
+  useEffect(() => {
+    setTonStumm(activityTonStumm());
+  }, []);
+
+  const toggleTon = () => {
+    setTonStumm((vorher) => {
+      const naechster = !vorher;
+      setActivityTonStumm(naechster);
+      return naechster;
+    });
+  };
 
   // Nach „Nochmal“ oder „Zur Lobby“ liefert die Lobby einen frischen Stand;
   // der übernimmt sofort, auch wenn die SSE-Verbindung kurz hinterherhinkt.
@@ -135,6 +162,48 @@ export default function ActivityTv({
     if (wakeKey) window.dispatchEvent(new Event("tv-activity"));
   }, [wakeKey]);
 
+  // Phase C: dezente Signale für Wurf, Richtig, Verstoß, Ablauf und Sieg.
+  useEffect(() => {
+    if (!room) return;
+    const prev = tonPrev.current;
+    const punkteSumme = room.players.reduce((sum, player) => sum + (player.punkte ?? 0), 0);
+    if (!tonStumm) {
+      if (room.phase === "ergebnis" && prev.phase !== "ergebnis") {
+        playActivityTon("sieg");
+      } else if (room.step === "laufen" && room.die !== null && prev.step === "wurf") {
+        playActivityTon("wurf");
+      }
+      if (room.verstoesse.length > prev.verstoesse) playActivityTon("verstoss");
+      if (
+        room.phase === "spiel" &&
+        room.step !== "wertung" &&
+        punkteSumme > prev.punkte
+      ) {
+        playActivityTon("richtig");
+      }
+      if (
+        prev.step === "karte" &&
+        room.step === "wertung" &&
+        prev.endsAt !== null &&
+        room.now >= prev.endsAt
+      ) {
+        playActivityTon("gong");
+      }
+    }
+    tonPrev.current = {
+      phase: room.phase,
+      step: room.step,
+      punkte: punkteSumme,
+      verstoesse: room.verstoesse.length,
+      endsAt: room.endsAt,
+    };
+  }, [wakeKey, room, tonStumm]);
+
+  useEffect(() => {
+    if (!room || tonStumm || room.step !== "karte" || secondsLeft === null) return;
+    if (secondsLeft > 0 && secondsLeft <= 10) playActivityTon("ticken");
+  }, [room, secondsLeft, tonStumm]);
+
   const status = !room
     ? "Gleich geht es los."
     : room.phase === "lobby"
@@ -173,6 +242,9 @@ export default function ActivityTv({
         onEnd={() => onEnd?.()}
         onClose={() => onClose?.()}
         onWertung={(outcome) => onWertung?.(outcome)}
+        onVerstoss={() => onVerstoss?.()}
+        tonStumm={tonStumm}
+        onTonStumm={toggleTon}
         busy={busy}
         error={error}
       />,

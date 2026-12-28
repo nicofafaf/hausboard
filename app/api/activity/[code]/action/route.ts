@@ -3,12 +3,15 @@ import { activityPlayerIdForViewer } from "@/lib/activity/server";
 import { publicActivity } from "@/lib/activity/engine";
 import {
   answerActivityRoom,
+  buzzActivityRoom,
   claimActivityPresenterInRoom,
   finishBoardCardInRoom,
+  jokerActivityRoom,
   rollBoardActivityRoom,
   setActivityFigurInRoom,
   setActivityTeamInRoom,
   touchActivityPlayer,
+  waehleRisikoInRoom,
 } from "@/lib/activity/runtime";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +25,7 @@ interface ActionBody {
   force?: unknown;
   outcome?: unknown;
   termId?: unknown;
+  risiko?: unknown;
 }
 
 /**
@@ -80,6 +84,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
       return respond(claimActivityPresenterInRoom(code, meId, body.force === true));
     case "wurf":
       return respond(rollBoardActivityRoom(code, meId));
+    case "risiko":
+      return respond(waehleRisikoInRoom(code, meId, Number(body.risiko)));
+    case "buzzer":
+      return respond(buzzActivityRoom(code, meId));
+    case "joker":
+      return respond(jokerActivityRoom(code, meId));
     case "fertig":
       return respond(finishBoardCardInRoom(code, meId));
     case "answer": {

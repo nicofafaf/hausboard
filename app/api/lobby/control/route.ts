@@ -24,6 +24,9 @@ export async function POST(request: Request) {
     name?: unknown;
     role?: unknown;
     outcome?: unknown;
+    modus?: unknown;
+    zaehlung?: unknown;
+    offenRunden?: unknown;
   } | null;
   const code = typeof body?.code === "string" ? body.code.replace(/\D/g, "").slice(0, 4) : "";
   const action = typeof body?.action === "string" ? body.action : "";
@@ -41,6 +44,9 @@ export async function POST(request: Request) {
     name: body?.name,
     role: body?.role,
     outcome: body?.outcome,
+    modus: body?.modus,
+    zaehlung: body?.zaehlung,
+    offenRunden: body?.offenRunden,
   });
   return Response.json(result, { status: result.ok ? 200 : 409, headers: NO_STORE });
 }

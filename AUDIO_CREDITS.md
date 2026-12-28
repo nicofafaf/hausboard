@@ -71,3 +71,12 @@ Ton und Vibration gemeinsam stumm. Ton startet erst nach einer echten Geste
 Neue Töne dürfen nur als eigene Web-Audio-Signale (hier gelistet) oder als
 CC0-Aufnahme mit Eintrag in dieser Datei hinzukommen. Keine CC-BY-NC-Werke,
 keine fremden Aufnahmen ohne Eintrag.
+
+## Activity (Phase C)
+
+Die Activity-Signale in `lib/activity/audio.ts` sind eigene Web-Audio-Kompositionen
+dieses Projekts (Sinus/Dreieck, ≤ 400 ms je Ton, Gain ≤ 0,055) und stehen unter
+**CC0 1.0**. Keine Fremdaufnahme, keine Audiodateien. Signale: Wurf, Ticken
+(letzte 10 s), Gong (Ablauf), Richtig, Verstoß, Sieg. Der Stumm-Schalter am TV
+speichert nur lokal im Browser (`hausboard.activity.stumm`) und ist unabhängig
+von reduzierter Bewegung.

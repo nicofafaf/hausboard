@@ -31,12 +31,14 @@ function ActivityStage({
   busy,
   error,
   onWertung,
+  onVerstoss,
 }: {
   lobby: LobbyView;
   control: (action: string, extra?: Record<string, unknown>) => Promise<boolean>;
   busy: boolean;
   error: string | null;
   onWertung: (outcome: "richtig" | "weiter") => void;
+  onVerstoss: () => void;
 }) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   useTvFocus(rootRef);
@@ -70,6 +72,7 @@ function ActivityStage({
         onNochmal={() => void control("nochmal")}
         onZurLobby={() => void control("zurLobby")}
         onWertung={onWertung}
+        onVerstoss={onVerstoss}
         busy={busy}
         error={error}
       />
@@ -202,20 +205,27 @@ export default function ActivityTvApp({
           setError(data?.error ?? "Das hat nicht geklappt.");
           return false;
         }
-        if (action === "end") {
-          // Nach dem Ende liefert die Lobby null; den Endstand direkt vom
-          // Activity-Kanal holen, damit das Siegesbild mit Figuren erscheint.
+        if (action === "end" || action === "wertung" || action === "verstoss") {
+          // Nach dem Ende (Sieg) liefert die Lobby null; den Endstand direkt
+          // vom Activity-Kanal holen, damit das Siegesbild stehen bleibt.
           const stateRes = await fetch(`/api/activity/${lobby.code}/state?view=tv`, {
             cache: "no-store",
           });
           if (stateRes.ok) {
             const state = (await stateRes.json()) as LobbyView["activity"];
-            setLobby((previous) => (previous ? { ...previous, activity: state } : previous));
-          } else if (data.lobby) {
+            if (state) {
+              setLobby((previous) => (previous ? { ...previous, activity: state } : previous));
+            } else if (data.lobby !== undefined) {
+              setLobby(asActivityLobby(data.lobby));
+            }
+          } else if (data.lobby !== undefined) {
             setLobby(asActivityLobby(data.lobby));
           }
+        } else if (action === "close") {
+          setLobby(null);
         } else if (data.lobby !== undefined) {
-          setLobby(asActivityLobby(data.lobby));
+          const nextLobby = asActivityLobby(data.lobby);
+          if (nextLobby) setLobby(nextLobby);
         } else {
           await load();
         }
@@ -249,6 +259,7 @@ export default function ActivityTvApp({
       busy={busy}
       error={error}
       onWertung={(outcome) => void control("wertung", { outcome })}
+      onVerstoss={() => void control("verstoss")}
     />
   );
 }

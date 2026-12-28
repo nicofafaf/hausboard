@@ -35,10 +35,10 @@ export const TV_COLOR_KEY_LABEL: Record<TvColorKey, string> = {
 /** Zuordnung je Stufe. Die Pfade sind ohne abschließenden Schrägstrich. */
 export const TV_COLOR_TARGETS: Record<string, TvColorTarget[]> = {
   "/tv": [
-    { key: "red", label: "Haus", selector: ".tvx-house", fallback: ".tv-ambient" },
-    { key: "green", label: "Aufgaben", selector: ".tvx-rail", fallback: ".tv-ambient__tasks" },
-    { key: "yellow", label: "Budget", selector: ".tv-budgetlink", fallback: ".tv-logout__button" },
-    { key: "blue", label: "Punkte", selector: ".tv-footer", fallback: ".tv-ambient__reason" },
+    { key: "red", label: "Übersicht", selector: ".tvh__stage", fallback: ".tvh" },
+    { key: "green", label: "Aufgaben", selector: ".tvh__board", fallback: ".tvh__stage" },
+    { key: "yellow", label: "Karten", selector: ".tvh__row", fallback: ".tvh__stage" },
+    { key: "blue", label: "Ansichten", selector: ".tvh__nav", fallback: ".tvh__foot" },
   ],
   "/tv/buehne": [
     { key: "red", label: "Inhalt", selector: ".tvb__main", fallback: ".tvb__view" },

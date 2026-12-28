@@ -198,17 +198,19 @@ export default function ActivityHand({
       : current.phase === "spiel"
         ? current.step
           ? me?.isTurn
-            ? current.step === "wurf"
-              ? "Du bist dran"
-              : current.step === "laufen"
-                ? "Dein Wurf läuft"
-                : current.step === "feld"
-                  ? "Dein Feld"
-                  : current.step === "karte"
-                    ? "Dein Begriff"
-                    : current.step === "wertung"
-                      ? "Richtig?"
-                      : "Ereignis"
+            ? current.step === "risiko"
+              ? "Risiko wählen"
+              : current.step === "wurf"
+                ? "Du bist dran"
+                : current.step === "laufen"
+                  ? "Dein Wurf läuft"
+                  : current.step === "feld"
+                    ? "Dein Feld"
+                    : current.step === "karte"
+                      ? "Dein Begriff"
+                      : current.step === "wertung"
+                        ? "Richtig?"
+                        : "Ereignis"
             : "Wartet"
           : current.term && me?.isPresenter
             ? "Dein Begriff"
@@ -348,7 +350,36 @@ export default function ActivityHand({
 
       {current.phase === "spiel" && current.step ? (
         <>
-          {current.step === "karte" ? (
+          {current.step === "risiko" ? (
+            me?.inCurrentTeam ? (
+              <section className="act-hand__block act-hand__turncard" data-act-risk-card>
+                <p className="act-hand__value" data-act-risk-text>
+                  Wähle deine Risikostufe. Sie bestimmt Punkte und Schritte bei Erfolg.
+                </p>
+                <div className="act-hand__answers">
+                  {([3, 4, 5] as const).map((stufe) => (
+                    <button
+                      key={stufe}
+                      type="button"
+                      className="act-hand__primary act-hand__answer"
+                      data-act-risiko={stufe}
+                      disabled={pending}
+                      onClick={() => void call({ action: "risiko", risiko: stufe })}
+                    >
+                      {stufe} Punkte
+                    </button>
+                  ))}
+                </div>
+                <p className="act-hand__hint">Der TV zeigt die Stufe groß, der Begriff bleibt bei dir.</p>
+              </section>
+            ) : (
+              <section className="act-hand__block act-hand__turncard" data-act-risk-wait>
+                <p className="act-hand__value" data-act-risiko-wait>
+                  Wartet. {currentTeam?.name ?? "Das aktive Team"} wählt die Risikostufe.
+                </p>
+              </section>
+            )
+          ) : current.step === "karte" ? (
             me?.isTurn ? (
               <section
                 className="act-hand__block act-hand__termcard act-hand__karte"
@@ -369,7 +400,12 @@ export default function ActivityHand({
                     {kartenSekunden} s
                   </p>
                 </div>
-                {current.termPunkte > 1 ? (
+                {current.modus === "klassik" && current.risiko ? (
+                  <p className="act-hand__rule" data-act-risiko-anzeige>
+                    Risiko {current.risiko} · {current.risiko} Schritte bei Erfolg.
+                  </p>
+                ) : null}
+                {current.termPunkte > 1 && current.modus !== "klassik" ? (
                   <p className="act-hand__rule" data-act-doppel>
                     Doppel · {current.termPunkte} Punkte für diesen Begriff.
                   </p>
@@ -379,22 +415,42 @@ export default function ActivityHand({
                     ? ACTIVITY_CATEGORY_HINT[current.category]
                     : "Begriff zeigen und erklären."}
                 </p>
+                {current.modus === "klassik" && current.offeneRunde ? (
+                  <p className="act-hand__rule" data-act-offen-hinweis>
+                    Offenes Feld: Alle anderen Teams buzzern. TV löst auf.
+                  </p>
+                ) : null}
                 {!begriffSichtbar ? (
-                  <button
-                    type="button"
-                    className="act-hand__primary act-hand__showterm"
-                    data-act-term-zeigen
-                    disabled={pending || !current.term}
-                    onClick={() => setBegriffSichtbar(true)}
-                  >
-                    Begriff zeigen
-                  </button>
+                  <div className="act-hand__showrow">
+                    <div className="act-hand__kartenruecken" data-act-kartenruecken>
+                      <img
+                        src="/assets/activity/card-back.jpg"
+                        alt="Activity Kartenrücken"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      className="act-hand__primary act-hand__showterm"
+                      data-act-term-zeigen
+                      disabled={pending || !current.term}
+                      onClick={() => setBegriffSichtbar(true)}
+                    >
+                      Begriff zeigen
+                    </button>
+                  </div>
                 ) : null}
                 {begriffSichtbar && current.term ? (
                   <>
                     <p className="act-hand__term" data-act-term>
                       {current.term.term}
                     </p>
+                    {current.term.tabuHints?.length ? (
+                      <ul className="act-hand__tabu" data-act-tabu-hints>
+                        {current.term.tabuHints.map((hinweis) => (
+                          <li key={hinweis}>{hinweis}</li>
+                        ))}
+                      </ul>
+                    ) : null}
                     <button
                       type="button"
                       className="act-hand__secondary act-hand__hide"
@@ -405,6 +461,15 @@ export default function ActivityHand({
                     </button>
                   </>
                 ) : null}
+                <button
+                  type="button"
+                  className="act-hand__secondary act-hand__joker"
+                  data-act-joker
+                  disabled={pending || !me?.jokerAvailable}
+                  onClick={() => void call({ action: "joker" })}
+                >
+                  {me?.jokerAvailable ? "Joker: Begriff tauschen" : "Joker verbraucht"}
+                </button>
                 <button
                   type="button"
                   className="act-hand__secondary act-hand__fertig"
@@ -422,10 +487,35 @@ export default function ActivityHand({
                 data-act-turn-card
                 data-act-step="karte"
               >
-                <p className="act-hand__value" data-act-wurf-wait>
-                  Wartet.{" "}
-                  {turnPlayer ? `${turnPlayer.name} zeigt einen Begriff.` : "Gleich geht es weiter."}
-                </p>
+                {current.offeneRunde && current.offeneRunden ? (
+                  <>
+                    <p className="act-hand__value" data-act-offen-runde>
+                      Offenes Feld! Rate mit und drück den Buzzer.
+                    </p>
+                    {current.buzzer ? (
+                      <p className="act-hand__hint" data-act-buzzer-ergebnis>
+                        {current.buzzer.playerId === me.id
+                          ? "Du warst zuerst. Der TV löst auf."
+                          : `${current.buzzer.playerName} war zuerst.`}
+                      </p>
+                    ) : (
+                      <button
+                        type="button"
+                        className="act-hand__primary act-hand__buzzer"
+                        data-act-buzzer
+                        disabled={pending || current.buzzer !== null}
+                        onClick={() => void call({ action: "buzzer" })}
+                      >
+                        Ich weiß es
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <p className="act-hand__value" data-act-wurf-wait>
+                    Wartet.{" "}
+                    {turnPlayer ? `${turnPlayer.name} zeigt einen Begriff.` : "Gleich geht es weiter."}
+                  </p>
+                )}
                 <p className="act-hand__hint">
                   {kartenKategorie ? `Kategorie: ${kartenKategorie} · ` : ""}Noch {" "}
                   <span

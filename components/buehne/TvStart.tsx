@@ -2,17 +2,18 @@
 
 /**
  * TV-Startbildschirm (/tv): ruhiges Hauptmenü mit vollflächiger Keyart.
- * Hülle (Wortzeichen, Uhr, Datum, Titelblock, Rückweg) kommt aus TvKeyart in
- * klassischen Maßen; die Seite liefert Keyart-Ebenen der fünf Karten, Texte
- * und die Kartenreihe. Pfeiltasten wechseln mit Umlauf, OK/Enter öffnet.
- * Kein Scrollen, keine Tastaturhinweise, kein Leuchtschein.
+ * Eigene Hülle: Wortzeichen HAUSBOARD oben links, Uhr oben rechts, links
+ * Datum, großer Titel, Messingstrich, Status und offene Aufgaben; unten
+ * genau eine Kartenreihe mit den fünf Bereichen und darunter im Layout
+ * „Lobby öffnen“. Pfeiltasten links/rechts wechseln die Karte mit Umlauf,
+ * runter/hoch wechseln zwischen Karte und Lobby-Knopf, OK/Enter öffnet.
+ * Kein Scrollen, kein Leuchtschein, kein blauer Fokusrahmen.
  */
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { BuehneKarte } from "./Buehne";
 import { isStartCard, type StartCardId } from "@/lib/tv/startCards";
 import { startArt } from "@/lib/tv/startArt";
-import TvKeyart from "@/components/tv/TvKeyart";
 import "./tv-start.css";
 
 const REPORT_MS = 1000;
@@ -24,14 +25,50 @@ interface RemoteStartState {
   mode?: string;
 }
 
-export default function TvStart({ karten }: { karten: BuehneKarte[] }) {
+function uhrzeitJetzt(): string {
+  return new Intl.DateTimeFormat("de-DE", {
+    timeZone: "Europe/Berlin",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date());
+}
+
+function datumLangJetzt(): string {
+  return new Intl.DateTimeFormat("de-DE", {
+    timeZone: "Europe/Berlin",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(new Date());
+}
+
+export default function TvStart({
+  karten,
+  lobbyHref = "/tv/lobby",
+}: {
+  karten: BuehneKarte[];
+  lobbyHref?: string;
+}) {
   const [aktiv, setAktiv] = useState(0);
+  const [uhr, setUhr] = useState("--:--");
+  const [datum, setDatum] = useState("");
   const refs = useRef<Array<HTMLAnchorElement | null>>([]);
+  const lobbyRef = useRef<HTMLAnchorElement | null>(null);
   const aktivRef = useRef(0);
   // Nach einer eigenen Pfeiltaste kurz nicht vom Handy-Stand überschreiben.
   const lokalBisRef = useRef(0);
   const karte = karten[Math.min(aktiv, Math.max(karten.length - 1, 0))];
   const art = startArt(karte?.slug ?? "");
+
+  useEffect(() => {
+    const tick = () => {
+      setUhr(uhrzeitJetzt());
+      setDatum(datumLangJetzt());
+    };
+    tick();
+    const id = window.setInterval(tick, 10_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const keyOf = (index: number) => karten[index]?.slug ?? "";
   const indexOfCard = useCallback(
@@ -60,7 +97,7 @@ export default function TvStart({ karten }: { karten: BuehneKarte[] }) {
     aktivRef.current = aktiv;
   }, [aktiv]);
 
-  // Beim Laden liegt der Fokus auf der Karte, die der Server zuletzt hatte.
+  // Beim Laden liegt der Fokus auf der aktiven Karte.
   useEffect(() => {
     refs.current[Math.min(aktivRef.current, Math.max(karten.length - 1, 0))]?.focus({
       preventScroll: true,
@@ -140,73 +177,143 @@ export default function TvStart({ karten }: { karten: BuehneKarte[] }) {
   }, [indexOfCard, setzeAktiv]);
 
   function beiTaste(event: KeyboardEvent<HTMLElement>) {
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+    const beimLobby = document.activeElement === lobbyRef.current;
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
       event.preventDefault();
-      geheZu(aktivRef.current + 1);
-    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      geheZu(aktivRef.current + (event.key === "ArrowRight" ? 1 : -1));
+    } else if (event.key === "ArrowDown") {
       event.preventDefault();
-      geheZu(aktivRef.current - 1);
+      lobbyRef.current?.focus({ preventScroll: true });
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      refs.current[aktivRef.current]?.focus({ preventScroll: true });
+    } else if (beimLobby && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      lobbyRef.current?.click();
     }
   }
 
   return (
-    <TvKeyart
-      page="start"
-      klassisch
-      bg={art.art}
-      bgs={karten.map((k, index) => ({
-        src: startArt(k.slug).art,
-        slug: k.slug,
-        aktiv: index === aktiv,
-      }))}
-      homeHref="/tv/koppeln"
-      homeLabel="HausBoard, Handy koppeln"
-      titel={karte?.titel ?? ""}
-      status={art.status}
-      feld={art.feld}
-      aktiv={karte?.slug ?? ""}
-      ariaLabel="HausBoard Start"
-      stageLabel="Bereiche"
+    <main
+      className="tvs"
+      data-tvs-root
+      data-tvka-root
+      data-tvka-page="start"
+      data-tvka-klassisch="true"
+      data-tvka-active={karte?.slug ?? ""}
+      aria-label="HausBoard Start"
       onKeyDown={beiTaste}
     >
-      <ul className="tvs__row" role="list">
+      <div className="tvs__backdrop" aria-hidden="true">
         {karten.map((k, index) => {
           const istAktiv = index === aktiv;
           return (
-            <li key={k.slug} className={istAktiv ? "tvs__item is-active" : "tvs__item"}>
-              <Link
-                ref={(el) => {
-                  refs.current[index] = el;
-                }}
-                href={k.href}
-                className={istAktiv ? "tvs__card is-active" : "tvs__card"}
-                data-tvs-card={k.slug}
-                data-active={istAktiv ? "true" : "false"}
-                aria-current={istAktiv ? "true" : undefined}
-                onFocus={() => {
-                  if (aktivRef.current !== index) setzeAktiv(index, false);
-                }}
-                onClick={() => {
-                  if (isStartCard(k.slug)) sendKey({ kind: "open", card: k.slug }, true);
-                }}
-              >
-                <span className="tvs__frame">
-                  <img
-                    className="tvs__img"
-                    src={startArt(k.slug).art}
-                    width={1392}
-                    height={752}
-                    alt=""
-                    loading="eager"
-                    decoding="async"
-                  />
-                </span>
-                <span className="tvs__label">{k.titel}</span>
-              </Link>
-            </li>
+            <div
+              key={k.slug}
+              className={istAktiv ? "tvs__bg is-active" : "tvs__bg"}
+              data-tvs-bg={istAktiv ? "true" : undefined}
+              data-tvka-bg={istAktiv ? "true" : undefined}
+              data-tvka-bg-card={k.slug}
+            >
+              <img
+                className="tvs__bgimg"
+                src={startArt(k.slug).art}
+                alt=""
+                loading={index === 0 ? "eager" : "lazy"}
+                decoding="async"
+              />
+            </div>
           );
         })}
-      </ul>
-    </TvKeyart>
+        <div className="tvs__scrim" />
+      </div>
+
+      <header className="tvs__head">
+        <Link
+          href="/tv/koppeln"
+          className="tvs__brand"
+          data-tvka-home
+          aria-label="HausBoard, Handy koppeln"
+        >
+          <span className="tvs__mark" aria-hidden="true" />
+          <span className="tvs__word tvka__word">HAUSBOARD</span>
+        </Link>
+        <time className="tvs__clock tvka__clock" dateTime={uhr} aria-label={`Uhrzeit ${uhr}`}>
+          {uhr}
+        </time>
+      </header>
+
+      <section className="tvs__hero" aria-live="polite">
+        <p className="tvs__date tvka__date" data-tvka-date>
+          {datum}
+        </p>
+        <h1 className="tvs__title tvka__title" data-tvka-title>
+          {karte?.titel ?? ""}
+        </h1>
+        <span className="tvs__rule tvka__rule" aria-hidden="true" />
+        <p className="tvs__status tvka__status" data-tvka-status>
+          {art.status}
+        </p>
+        <p className="tvs__meta tvka__pill" data-tvka-field>
+          {art.feld}
+        </p>
+      </section>
+
+      <section className="tvs__stage tvka__stage" aria-label="Bereiche">
+        <ul className="tvs__row" role="list">
+          {karten.map((k, index) => {
+            const istAktiv = index === aktiv;
+            return (
+              <li key={k.slug} className={istAktiv ? "tvs__item is-active" : "tvs__item"}>
+                <Link
+                  ref={(el) => {
+                    refs.current[index] = el;
+                  }}
+                  href={k.href}
+                  className={istAktiv ? "tvs__card is-active" : "tvs__card"}
+                  data-tvs-card={k.slug}
+                  data-active={istAktiv ? "true" : "false"}
+                  aria-current={istAktiv ? "true" : undefined}
+                  onFocus={() => {
+                    if (aktivRef.current !== index) {
+                      lokalBisRef.current = Date.now() + 800;
+                      setzeAktiv(index, false);
+                    }
+                  }}
+                  onClick={() => {
+                    if (isStartCard(k.slug)) sendKey({ kind: "open", card: k.slug }, true);
+                  }}
+                >
+                  <span className="tvs__frame">
+                    <img
+                      className="tvs__img"
+                      src={startArt(k.slug).art}
+                      width={1392}
+                      height={752}
+                      alt=""
+                      loading="eager"
+                      decoding="async"
+                    />
+                  </span>
+                  <span className="tvs__label">{k.titel}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <footer className="tvs__foot">
+        <Link
+          ref={lobbyRef}
+          className="tv-lobby-open"
+          href={lobbyHref}
+          data-tv-lobby-open
+          onClick={(event) => event.stopPropagation()}
+        >
+          Lobby öffnen
+        </Link>
+      </footer>
+    </main>
   );
 }

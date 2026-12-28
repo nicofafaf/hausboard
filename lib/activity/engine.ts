@@ -20,6 +20,7 @@ import {
   type ActivityCategory,
   type ActivityTerm,
 } from "./pool";
+import { BEGRIFF_TERMS, begriffDeck } from "./begriffe";
 import {
   activityFarbeForIndex,
   activityFigurForIndex,
@@ -46,7 +47,64 @@ export type ActivityPhase = "lobby" | "spiel" | "zug_ende" | "ergebnis";
  * Schritt im Brettspiel: würfeln, laufen, Feld zeigen, Begriffskarte,
  * Wertung am TV (Richtig?) oder kurze Ansage eines Sonderfelds.
  */
-export type ActivityStep = "wurf" | "laufen" | "feld" | "karte" | "wertung" | "ereignis";
+export type ActivityStep = "risiko" | "wurf" | "laufen" | "feld" | "karte" | "wertung" | "ereignis";
+
+export type ActivityModus = "klassik" | "solo" | "blitz";
+export type ActivityZaehlung = "felder" | "punkte";
+export type ActivityRisiko = 3 | 4 | 5;
+
+export const ACTIVITY_MODUS_OPTIONS: readonly ActivityModus[] = ["klassik", "solo", "blitz"];
+export const ACTIVITY_MODUS_LABEL: Record<ActivityModus, string> = {
+  klassik: "Klassik",
+  solo: "Würfel-Solo",
+  blitz: "Blitz-Party",
+};
+export const ACTIVITY_ZAEHLUNG_OPTIONS: readonly ActivityZaehlung[] = ["felder", "punkte"];
+export const ACTIVITY_ZAEHLUNG_LABEL: Record<ActivityZaehlung, string> = {
+  felder: "Felder = Punkte",
+  punkte: "1 Punkt pro Begriff",
+};
+export const ACTIVITY_RISIKO_OPTIONS: readonly ActivityRisiko[] = [3, 4, 5];
+export const ACTIVITY_BLITZ_ZIEL_INDEX = 15;
+export const ACTIVITY_BLITZ_TURN_MS = 30_000;
+export const ACTIVITY_BUZZER_SPERRE_MS = 3_000;
+
+export interface ActivityBuzzer {
+  playerId: string;
+  playerName: string;
+  teamId: string | null;
+  at: number;
+}
+
+export interface ActivityVerstossLog {
+  at: number;
+  turnIndex: number;
+  art: ActivityCategory;
+  text: string;
+  playerId: string | null;
+}
+
+export interface ActivityStats {
+  correctByPlayer: Record<string, number>;
+  fastestTurnMs: number | null;
+  fastestPlayerId: string | null;
+  highestRisk: number;
+  highestRiskPlayerId: string | null;
+}
+
+export function activityZielIndex(room: Pick<ActivityRoom, "modus">): number {
+  return room.modus === "blitz" ? ACTIVITY_BLITZ_ZIEL_INDEX : ACTIVITY_BRETT_ZIEL_INDEX;
+}
+
+function emptyStats(): ActivityStats {
+  return {
+    correctByPlayer: {},
+    fastestTurnMs: null,
+    fastestPlayerId: null,
+    highestRisk: 0,
+    highestRiskPlayerId: null,
+  };
+}
 
 /** Kurze Ansage eines Sonderfelds am TV, bevor der Zug weitergeht. */
 export const ACTIVITY_EVENT_HOLD_MS = 2_200;
@@ -166,6 +224,20 @@ export interface ActivityRoom {
   termPunkte: number;
   /** Sonderfeld-Ansage am TV (Ereignis, Pech, Bonus). */
   event: ActivityBoardEvent | null;
+  /** Modus (Klassik, Würfel-Solo, Blitz-Party) und Lobby-Regeln. */
+  modus: ActivityModus;
+  zaehlung: ActivityZaehlung;
+  offeneRunden: boolean;
+  /** Klassik: gewählte Risikostufe 3/4/5 und offene Runde (rotes Feld). */
+  risiko: ActivityRisiko | null;
+  offeneRunde: boolean;
+  buzzer: ActivityBuzzer | null;
+  buzzerSperreBis: number | null;
+  verstoesse: ActivityVerstossLog[];
+  jokerUsedBy: string[];
+  /** Serverseitiger Duplikat-Schutz pro Lobby; Reset erst nach komplettem Durchlauf. */
+  usedIds: string[];
+  stats: ActivityStats;
   createdAt: number;
   updatedAt: number;
 }
@@ -316,6 +388,19 @@ export function createActivityRoom(
     turnPlayerId: null,
     termPunkte: 0,
     event: null,
+    // Bestehende Würfel-Partien (Solo) bleiben Standard bei kleinen Runden;
+    // der TV-Lobby-Schalter stellt auf Klassik (4+ Personen) oder Blitz um.
+    modus: "solo",
+    zaehlung: "felder",
+    offeneRunden: true,
+    risiko: null,
+    offeneRunde: false,
+    buzzer: null,
+    buzzerSperreBis: null,
+    verstoesse: [],
+    jokerUsedBy: [],
+    usedIds: [],
+    stats: emptyStats(),
     createdAt: now,
     updatedAt: now,
   };
@@ -782,10 +867,52 @@ function beginNextTurn(room: ActivityRoom, now: number): ActivityRoom {
   );
 }
 
+/** Lobby: Modus wählen (Klassik, Würfel-Solo, Blitz-Party). */
+export function setActivityModus(
+  room: ActivityRoom,
+  actorId: string,
+  modus: ActivityModus,
+  now: number = Date.now(),
+): ActivityRoom {
+  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person wählt den Modus.");
+  if (room.phase !== "lobby") throw new Error("Der Modus lässt sich nur in der Lobby wählen.");
+  if (!ACTIVITY_MODUS_OPTIONS.includes(modus)) throw new Error("Unbekannter Modus.");
+  return {
+    ...room,
+    modus,
+    turnMs: modus === "blitz" ? ACTIVITY_BLITZ_TURN_MS : room.turnMs === ACTIVITY_BLITZ_TURN_MS ? ACTIVITY_TURN_MS : room.turnMs,
+    updatedAt: now,
+  };
+}
+
+/** Lobby: Zähl-Regel wählen (Felder = Punkte oder 1 Punkt pro Begriff). */
+export function setActivityZaehlung(
+  room: ActivityRoom,
+  actorId: string,
+  zaehlung: ActivityZaehlung,
+  now: number = Date.now(),
+): ActivityRoom {
+  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person wählt die Zähl-Regel.");
+  if (room.phase !== "lobby") throw new Error("Die Zähl-Regel lässt sich nur in der Lobby wählen.");
+  if (!ACTIVITY_ZAEHLUNG_OPTIONS.includes(zaehlung)) throw new Error("Unbekannte Zähl-Regel.");
+  return { ...room, zaehlung, updatedAt: now };
+}
+
+/** Lobby: Offene Runden (Buzzer) aktivieren oder deaktivieren. */
+export function setActivityOffeneRunden(
+  room: ActivityRoom,
+  actorId: string,
+  enabled: boolean,
+  now: number = Date.now(),
+): ActivityRoom {
+  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person schaltet die Offenen Runden.");
+  if (room.phase !== "lobby") throw new Error("Das lässt sich nur in der Lobby wählen.");
+  return { ...room, offeneRunden: enabled === true, updatedAt: now };
+}
+
 /**
- * Startet die Brettrunde (Baustein 4): Figuren stehen auf Start, die erste
- * Person in Lobby-Reihenfolge ist dran und würfelt am Handy. Es gibt noch
- * keine Begriffskarte; die Feldart wird nach dem Lauf gezeigt.
+ * Startet die Brettrunde: Figuren stehen auf Start. Klassik beginnt mit der
+ * Risikowahl (3/4/5) ohne Würfel; Solo und Blitz würfeln am Handy.
  */
 export function startBoardActivity(
   room: ActivityRoom,
@@ -804,17 +931,22 @@ export function startBoardActivity(
     room.players.some((player) => player.teamId === team.id),
   );
   const activeTeams = occupied.length >= 2 ? occupied : room.teams.slice(0, 2);
+  const usedIds = room.usedIds.length >= BEGRIFF_TERMS.length ? [] : room.usedIds;
+  const deck =
+    room.modus === "klassik"
+      ? begriffDeck(random, usedIds)
+      : activityDeck(terms, random);
   return {
     ...room,
     teams: activeTeams.map((team) => ({ ...team, score: 0 })),
     players: order.map((player) => ({ ...player, feld: 0, punkte: 0, bereit: true })),
     phase: "spiel",
-    step: "wurf",
+    step: room.modus === "klassik" ? "risiko" : "wurf",
     die: null,
     move: null,
     turnPlayerId: first.id,
     teamId: first.teamId,
-    deck: activityDeck(terms, random),
+    deck,
     deckIndex: 0,
     term: null,
     termPunkte: 0,
@@ -838,6 +970,15 @@ export function startBoardActivity(
     closed: false,
     hold: false,
     nextAt: null,
+    risiko: null,
+    offeneRunde: false,
+    buzzer: null,
+    buzzerSperreBis: null,
+    verstoesse: [],
+    jokerUsedBy: [],
+    usedIds,
+    stats: emptyStats(),
+    turnMs: room.modus === "blitz" ? ACTIVITY_BLITZ_TURN_MS : room.turnMs,
     phaseAt: now,
     updatedAt: now,
   };
@@ -864,10 +1005,11 @@ export function rollBoardActivity(
   if (!player) throw new Error("Du bist nicht in dieser Runde.");
   const roh = Math.floor(random() * 6) + 1;
   const die = Math.min(6, Math.max(1, Number.isFinite(roh) ? roh : 1));
-  const from = Math.max(0, Math.min(ACTIVITY_BRETT_ZIEL_INDEX, Math.trunc(player.feld ?? 0)));
+  const ziel = activityZielIndex(room);
+  const from = Math.max(0, Math.min(ziel, Math.trunc(player.feld ?? 0)));
   // Kein Umlauf: Wer das Ziel erreicht oder überschreitet, bleibt auf dem Ziel
   // stehen und gewinnt sofort. Der Überschuss wird nicht zurückgezählt.
-  const to = Math.min(ACTIVITY_BRETT_ZIEL_INDEX, from + die);
+  const to = Math.min(ziel, from + die);
   const schritte = Math.max(0, to - from);
   const move: ActivityMove = {
     playerId,
@@ -889,24 +1031,50 @@ export function rollBoardActivity(
   };
 }
 
-/** Zieht den ersten passenden Begriff ab `deckIndex`; jeder Begriff kommt nur einmal. */
+/**
+ * Zieht den ersten passenden Begriff ab `deckIndex`; jeder Begriff kommt nur
+ * einmal. `usedIds` gilt pro Lobby und wird erst zurückgesetzt, wenn der
+ * komplette Durchlauf verbraucht ist.
+ */
 function drawBoardTerm(
   room: ActivityRoom,
   category: ActivityCategory | null,
-): { term: ActivityTerm; deck: ActivityTerm[]; deckIndex: number } | null {
-  for (let index = room.deckIndex; index < room.deck.length; index += 1) {
-    const entry = room.deck[index];
-    if (!entry) continue;
-    if (category !== null && entry.category !== category) continue;
-    const deck = [...room.deck];
-    const first = deck[room.deckIndex];
-    if (first) {
-      deck[room.deckIndex] = entry;
-      deck[index] = first;
+  stufe?: ActivityRisiko,
+  excludeId?: string,
+): { term: ActivityTerm; deck: ActivityTerm[]; deckIndex: number; usedIds: string[] } | null {
+  const passt = (entry: ActivityTerm | undefined): entry is ActivityTerm =>
+    !!entry &&
+    entry.id !== excludeId &&
+    (category === null || entry.category === category) &&
+    (stufe === undefined || entry.stufe === stufe);
+  const find = (from: number, used: readonly string[]) => {
+    for (let index = from; index < room.deck.length; index += 1) {
+      const entry = room.deck[index];
+      if (!passt(entry)) continue;
+      if (used.includes(entry.id)) continue;
+      return index;
     }
-    return { term: entry, deck, deckIndex: room.deckIndex + 1 };
+    return -1;
+  };
+  let usedIds = [...room.usedIds];
+  let index = find(room.deckIndex, usedIds);
+  if (index < 0 && room.deckIndex > 0) index = find(0, usedIds);
+  if (index < 0) {
+    // Kompletter Durchlauf: erst jetzt fängt der Duplikat-Schutz von vorn an.
+    usedIds = [];
+    index = find(room.deckIndex, usedIds);
+    if (index < 0) index = find(0, usedIds);
   }
-  return null;
+  if (index < 0) return null;
+  const entry = room.deck[index]!;
+  const deck = [...room.deck];
+  const first = deck[room.deckIndex];
+  if (first) {
+    deck[room.deckIndex] = entry;
+    deck[index] = first;
+  }
+  if (!usedIds.includes(entry.id)) usedIds.push(entry.id);
+  return { term: entry, deck, deckIndex: room.deckIndex + 1, usedIds };
 }
 
 /** Öffnet die Begriffskarte für das Feld, auf dem die Figur stehen geblieben ist. */
@@ -915,21 +1083,33 @@ function startBoardCard(room: ActivityRoom, now: number): ActivityRoom {
   const typ = move ? activityFeldTyp(move.to) : null;
   if (
     !move ||
-    (typ !== "zeichnen" && typ !== "pantomime" && typ !== "beschreiben" && typ !== "doppel")
+    (room.modus !== "blitz" &&
+      typ !== "zeichnen" &&
+      typ !== "pantomime" &&
+      typ !== "beschreiben" &&
+      typ !== "doppel")
   ) {
     return finishBoardTurn(room, now);
   }
-  const category = typ === "doppel" ? null : typ;
+  const blitz = room.modus === "blitz";
+  const category: ActivityCategory | null =
+    !blitz && (typ === "zeichnen" || typ === "pantomime" || typ === "beschreiben")
+      ? typ
+      : null;
   const drawn = drawBoardTerm(room, category);
   if (!drawn) return finishBoardTurn(room, now);
-  const termPunkte = typ === "doppel" ? 2 : 1;
+  const termPunkte = typ === "doppel" || blitz ? 2 : 1;
   return {
     ...room,
     step: "karte",
     term: drawn.term,
     deck: drawn.deck,
     deckIndex: drawn.deckIndex,
+    usedIds: drawn.usedIds,
     termPunkte,
+    offeneRunde: blitz && typ !== "doppel" && room.offeneRunden,
+    buzzer: null,
+    buzzerSperreBis: null,
     event: null,
     presenterId: room.turnPlayerId,
     turnStartedAt: now,
@@ -940,6 +1120,181 @@ function startBoardCard(room: ActivityRoom, now: number): ActivityRoom {
     phaseAt: now,
     updatedAt: now,
   };
+}
+
+const DARSTELLUNGEN: readonly ActivityCategory[] = ["zeichnen", "pantomime", "beschreiben"];
+
+/**
+ * Klassik: Das Team wählt vor dem Aufdecken Risiko 3, 4 oder 5 (= Punkte und
+ * Schritte bei Erfolg). Der Server zieht einen Begriff der passenden Stufe und
+ * bestimmt die Darstellungsart (Pflicht: Zeichnen, Pantomime oder Beschreiben).
+ */
+export function waehleRisiko(
+  room: ActivityRoom,
+  playerId: string,
+  risiko: number,
+  now: number = Date.now(),
+  random: () => number = Math.random,
+): ActivityRoom {
+  if (room.phase !== "spiel" || room.step !== "risiko") {
+    throw new Error("Gerade wartet keine Risikowahl.");
+  }
+  if (room.modus !== "klassik") throw new Error("Risiko gibt es nur im Klassik-Modus.");
+  const player = activityPlayer(room, playerId);
+  if (!player) throw new Error("Du bist nicht in dieser Runde.");
+  if (player.teamId !== room.teamId) throw new Error("Du bist nicht mit dem aktiven Team dran.");
+  if (risiko !== 3 && risiko !== 4 && risiko !== 5) {
+    throw new Error("Wähle 3, 4 oder 5 Punkte.");
+  }
+  const stufe = risiko as ActivityRisiko;
+  const darstellung =
+    DARSTELLUNGEN[Math.min(DARSTELLUNGEN.length - 1, Math.floor(random() * DARSTELLUNGEN.length))] ??
+    "beschreiben";
+  const drawn = drawBoardTerm(room, null, stufe);
+  if (!drawn) throw new Error("Kein Begriff für diese Stufe gefunden.");
+  const term: ActivityTerm = { ...drawn.term, category: darstellung };
+  const offeneRunde =
+    room.offeneRunden === true && activityFeldTyp(player.feld) === "doppel";
+  return {
+    ...room,
+    step: "karte",
+    risiko: stufe,
+    offeneRunde,
+    buzzer: null,
+    buzzerSperreBis: null,
+    term,
+    deck: drawn.deck,
+    deckIndex: drawn.deckIndex,
+    usedIds: drawn.usedIds,
+    termPunkte: stufe,
+    event: null,
+    presenterId: room.turnPlayerId,
+    turnStartedAt: now,
+    turnEndsAt: now + room.turnMs,
+    termShownAt: now,
+    nextAt: null,
+    currentTurn: { points: 0, terms: 0 },
+    phaseAt: now,
+    updatedAt: now,
+  };
+}
+
+/**
+ * Offene Runde: Nur ein anderes Team darf buzzern. Der Server speichert den
+ * ersten Zeitstempel; jeder weitere Druck wird abgewiesen und ist 3 s gesperrt.
+ */
+export function buzzActivity(
+  room: ActivityRoom,
+  playerId: string,
+  now: number = Date.now(),
+): ActivityRoom {
+  if (room.phase !== "spiel" || room.step !== "karte" || !room.offeneRunde) {
+    throw new Error("Gerade läuft keine Offene Runde.");
+  }
+  if (room.offeneRunden !== true) throw new Error("Offene Runden sind ausgeschaltet.");
+  const player = activityPlayer(room, playerId);
+  if (!player) throw new Error("Du bist nicht in dieser Runde.");
+  if (player.id === room.turnPlayerId || player.teamId === room.teamId) {
+    throw new Error("Das eigene Team darf nicht buzzern.");
+  }
+  if (room.buzzer) throw new Error(`${room.buzzer.playerName} war zuerst.`);
+  if (room.buzzerSperreBis !== null && now < room.buzzerSperreBis) {
+    throw new Error("Buzzer gesperrt. Gleich noch einmal.");
+  }
+  return {
+    ...room,
+    buzzer: { playerId: player.id, playerName: player.name, teamId: player.teamId, at: now },
+    buzzerSperreBis: now + ACTIVITY_BUZZER_SPERRE_MS,
+    phaseAt: now,
+    updatedAt: now,
+  };
+}
+
+/** Joker: 1× pro Partie pro Team (Klassik) bzw. Figur (Solo/Blitz). */
+export function jokerActivity(
+  room: ActivityRoom,
+  playerId: string,
+  now: number = Date.now(),
+): ActivityRoom {
+  if (room.phase !== "spiel" || room.step !== "karte" || !room.term) {
+    throw new Error("Gerade liegt keine Begriffskarte.");
+  }
+  const player = activityPlayer(room, playerId);
+  if (!player) throw new Error("Du bist nicht in dieser Runde.");
+  if (room.modus === "klassik") {
+    if (player.teamId !== room.teamId) throw new Error("Der Joker gehört dem Team am Zug.");
+  } else if (player.id !== room.turnPlayerId) {
+    throw new Error("Nur die Person am Zug nutzt den Joker.");
+  }
+  const key = room.modus === "klassik" ? `team:${room.teamId}` : `player:${playerId}`;
+  if (room.jokerUsedBy.includes(key)) throw new Error("Joker ist für diese Partie verbraucht.");
+  const stufe = room.modus === "klassik" ? (room.risiko ?? undefined) : undefined;
+  const jokerCategory =
+    room.modus === "klassik" ? null : room.modus === "blitz" ? null : room.term.category;
+  const drawn = drawBoardTerm(room, jokerCategory, stufe, room.term.id);
+  if (!drawn) throw new Error("Kein Tauschbegriff gefunden.");
+  const term: ActivityTerm = {
+    ...drawn.term,
+    category: room.term.category,
+  };
+  return {
+    ...room,
+    term,
+    deck: drawn.deck,
+    deckIndex: drawn.deckIndex,
+    usedIds: drawn.usedIds,
+    termShownAt: now,
+    jokerUsedBy: [...room.jokerUsedBy, key],
+    phaseAt: now,
+    updatedAt: now,
+  };
+}
+
+/** TV „Verstoß“: Klassik ein Feld zurück, sonst 0 Punkte; kurz protokolliert. */
+export function verstossActivity(
+  room: ActivityRoom,
+  actorId: string,
+  now: number = Date.now(),
+): ActivityRoom {
+  if (actorId !== room.hostId) throw new Error("Nur der TV entscheidet über einen Verstoß.");
+  if (room.phase !== "spiel" || room.step !== "wertung") {
+    throw new Error("Ein Verstoß geht nur bei der Wertung.");
+  }
+  const art: ActivityCategory = room.term?.category ?? "beschreiben";
+  const text = room.modus === "klassik" ? "Verstoß: ein Feld zurück." : "Verstoß: 0 Punkte.";
+  const players =
+    room.modus === "klassik" && room.turnPlayerId
+      ? room.players.map((player) =>
+          player.id === room.turnPlayerId
+            ? { ...player, feld: Math.max(0, (player.feld ?? 0) - 1) }
+            : player,
+        )
+      : room.players;
+  const log: ActivityVerstossLog = {
+    at: now,
+    turnIndex: room.turnIndex,
+    art,
+    text,
+    playerId: room.turnPlayerId,
+  };
+  return finishBoardTurn(
+    {
+      ...room,
+      players,
+      term: null,
+      termPunkte: 0,
+      risiko: null,
+      offeneRunde: false,
+      buzzer: null,
+      buzzerSperreBis: null,
+      event: null,
+      presenterId: null,
+      turnEndsAt: null,
+      verstoesse: [...room.verstoesse.slice(-9), log],
+      updatedAt: now,
+    },
+    now,
+  );
 }
 
 /** Kurze Ansage eines Sonderfelds am TV, direkt nach der Ruhe auf dem Feld. */
@@ -1006,7 +1361,7 @@ function finishBoardWin(room: ActivityRoom, playerId: string, now: number): Acti
   return {
     ...room,
     players: room.players.map((player) =>
-      player.id === playerId ? { ...player, feld: ACTIVITY_BRETT_ZIEL_INDEX } : player,
+      player.id === playerId ? { ...player, feld: activityZielIndex(room) } : player,
     ),
     phase: "ergebnis",
     finished: true,
@@ -1031,7 +1386,7 @@ function finishBoardWin(room: ActivityRoom, playerId: string, now: number): Acti
   };
 }
 
-/** Nach der Ruhe auf dem Feld: nächste Person in Lobby-Reihenfolge – ohne Rundenlimit. */
+/** Nach der Ruhe: nächster Zug – ohne Rundenlimit, Klassik teamweise, sonst Person für Person. */
 function finishBoardTurn(room: ActivityRoom, now: number): ActivityRoom {
   const order = room.players;
   const currentIdx = order.findIndex((player) => player.id === room.turnPlayerId);
@@ -1047,6 +1402,10 @@ function finishBoardTurn(room: ActivityRoom, now: number): ActivityRoom {
       teamId: null,
       term: null,
       termPunkte: 0,
+      risiko: null,
+      offeneRunde: false,
+      buzzer: null,
+      buzzerSperreBis: null,
       event: null,
       presenterId: null,
       currentTurn: null,
@@ -1060,12 +1419,24 @@ function finishBoardTurn(room: ActivityRoom, now: number): ActivityRoom {
       updatedAt: now,
     };
   }
-  const nextPlayer = order[(currentIdx + 1) % order.length]!;
+  let nextPlayer: ActivityPlayer;
+  if (room.modus === "klassik") {
+    const teams = room.teams.filter((team) =>
+      order.some((player) => player.teamId === team.id),
+    );
+    const teamList = teams.length >= 2 ? teams : room.teams;
+    const currentTeamIdx = teamList.findIndex((team) => team.id === room.teamId);
+    const nextTeam = teamList[(currentTeamIdx + 1) % teamList.length] ?? teamList[0]!;
+    const members = order.filter((player) => player.teamId === nextTeam.id);
+    nextPlayer = members[(room.turnIndex + 1) % members.length] ?? members[0] ?? order[0]!;
+  } else {
+    nextPlayer = order[(currentIdx + 1) % order.length]!;
+  }
   const nextIndex = room.turnIndex + 1;
   return {
     ...room,
     phase: "spiel",
-    step: "wurf",
+    step: room.modus === "klassik" ? "risiko" : "wurf",
     die: null,
     move: null,
     turnIndex: nextIndex,
@@ -1074,6 +1445,10 @@ function finishBoardTurn(room: ActivityRoom, now: number): ActivityRoom {
     teamId: nextPlayer.teamId,
     term: null,
     termPunkte: 0,
+    risiko: null,
+    offeneRunde: false,
+    buzzer: null,
+    buzzerSperreBis: null,
     event: null,
     presenterId: null,
     currentTurn: null,
@@ -1113,8 +1488,9 @@ export function finishBoardCard(
 }
 
 /**
- * Der TV entscheidet nach der Karte: Richtig gibt der Figur die Punkte des
- * Begriffs (1, bei Doppel 2), Weiter gibt 0. Danach ist die nächste Person dran.
+ * Der TV entscheidet nach der Karte: Richtig gibt Punkte/Schritte, Weiter 0.
+ * Klassik bewegt die Figur um die Risikostufe; in der Offenen Runde bekommen
+ * Darsteller-Team und Rate-Team (Buzzer-Gewinner) beide Punkte/Felder.
  */
 export function judgeBoardActivity(
   room: ActivityRoom,
@@ -1128,27 +1504,85 @@ export function judgeBoardActivity(
   }
   if (!room.turnPlayerId) throw new Error("Es ist niemand am Zug.");
   const punkte = outcome === "richtig" ? Math.max(1, room.termPunkte || 1) : 0;
-  const players =
-    punkte > 0
-      ? room.players.map((player) =>
-          player.id === room.turnPlayerId
-            ? { ...player, punkte: (player.punkte ?? 0) + punkte }
-            : player,
-        )
-      : room.players;
-  return finishBoardTurn(
-    {
-      ...room,
-      players,
-      term: null,
-      termPunkte: 0,
-      event: null,
-      presenterId: null,
-      turnEndsAt: null,
-      updatedAt: now,
-    },
-    now,
-  );
+  let players = room.players;
+  let stats = room.stats;
+  let winner: string | null = null;
+  if (punkte > 0 && room.modus === "klassik") {
+    const ziel = activityZielIndex(room);
+    const schritte = room.risiko ?? punkte;
+    const zaehlPunkte = room.zaehlung === "felder" ? schritte : 1;
+    const presenterId = room.turnPlayerId;
+    const guesserId =
+      room.offeneRunde && room.buzzer && room.buzzer.teamId !== room.teamId
+        ? room.buzzer.playerId
+        : null;
+    players = room.players.map((player) => {
+      if (player.id !== presenterId && player.id !== guesserId) return player;
+      const feld = Math.min(ziel, (player.feld ?? 0) + schritte);
+      if (feld >= ziel && winner === null) winner = player.id;
+      return { ...player, feld, punkte: (player.punkte ?? 0) + zaehlPunkte };
+    });
+    const dauer = room.turnStartedAt !== null ? Math.max(0, now - room.turnStartedAt) : null;
+    if (winner === null) {
+      stats = {
+        correctByPlayer: {
+          ...room.stats.correctByPlayer,
+          [presenterId]: (room.stats.correctByPlayer[presenterId] ?? 0) + 1,
+        },
+        fastestTurnMs:
+          dauer !== null && (room.stats.fastestTurnMs === null || dauer < room.stats.fastestTurnMs)
+            ? dauer
+            : room.stats.fastestTurnMs,
+        fastestPlayerId:
+          dauer !== null && (room.stats.fastestTurnMs === null || dauer < room.stats.fastestTurnMs)
+            ? presenterId
+            : room.stats.fastestPlayerId,
+        highestRisk: schritte > room.stats.highestRisk ? schritte : room.stats.highestRisk,
+        highestRiskPlayerId:
+          schritte > room.stats.highestRisk ? presenterId : room.stats.highestRiskPlayerId,
+      };
+    }
+  } else if (punkte > 0) {
+    players = room.players.map((player) =>
+      player.id === room.turnPlayerId
+        ? { ...player, punkte: (player.punkte ?? 0) + punkte }
+        : player,
+    );
+    const dauer = room.turnStartedAt !== null ? Math.max(0, now - room.turnStartedAt) : null;
+    stats = {
+      correctByPlayer: {
+        ...room.stats.correctByPlayer,
+        [room.turnPlayerId]: (room.stats.correctByPlayer[room.turnPlayerId] ?? 0) + 1,
+      },
+      fastestTurnMs:
+        dauer !== null && (room.stats.fastestTurnMs === null || dauer < room.stats.fastestTurnMs)
+          ? dauer
+          : room.stats.fastestTurnMs,
+      fastestPlayerId:
+        dauer !== null && (room.stats.fastestTurnMs === null || dauer < room.stats.fastestTurnMs)
+          ? room.turnPlayerId
+          : room.stats.fastestPlayerId,
+      highestRisk: room.stats.highestRisk,
+      highestRiskPlayerId: room.stats.highestRiskPlayerId,
+    };
+  }
+  const cleared: ActivityRoom = {
+    ...room,
+    players,
+    stats,
+    term: null,
+    termPunkte: 0,
+    risiko: null,
+    offeneRunde: false,
+    buzzer: null,
+    buzzerSperreBis: null,
+    event: null,
+    presenterId: null,
+    turnEndsAt: null,
+    updatedAt: now,
+  };
+  if (winner !== null) return finishBoardWin(cleared, winner, now);
+  return finishBoardTurn(cleared, now);
 }
 
 /** Zeitgesteuerte Übergänge: Countdown in der Lobby, Brettlauf, Zuguhr, Zwischenstand. */
@@ -1156,7 +1590,7 @@ export function advanceActivity(room: ActivityRoom, now: number = Date.now()): A
   if (room.phase === "spiel" && room.step !== null) {
     if (room.step === "laufen" && room.move && now >= room.move.endsAt) {
       const move = room.move;
-      if (move.to >= ACTIVITY_BRETT_ZIEL_INDEX) {
+      if (move.to >= activityZielIndex(room)) {
         return finishBoardWin(room, move.playerId, move.endsAt);
       }
       const players = room.players.map((player) =>
@@ -1174,6 +1608,7 @@ export function advanceActivity(room: ActivityRoom, now: number = Date.now()): A
     if (room.step === "feld" && room.nextAt !== null && now >= room.nextAt) {
       const move = room.move;
       const typ = move ? activityFeldTyp(move.to) : null;
+      if (room.modus === "blitz") return startBoardCard(room, now);
       if (typ === "zeichnen" || typ === "pantomime" || typ === "beschreiben" || typ === "doppel") {
         return startBoardCard(room, now);
       }
@@ -1201,7 +1636,7 @@ export function advanceActivity(room: ActivityRoom, now: number = Date.now()): A
       if (room.event?.action === "nochmal") {
         return {
           ...room,
-          step: "wurf",
+          step: room.modus === "klassik" ? "risiko" : "wurf",
           die: null,
           move: null,
           event: null,
@@ -1380,6 +1815,7 @@ export function restartBoardActivity(
     ...team,
     score: 0,
   }));
+  const usedIds = room.usedIds.length >= BEGRIFF_TERMS.length ? [] : room.usedIds;
   return {
     ...room,
     teams,
@@ -1390,15 +1826,24 @@ export function restartBoardActivity(
       bereit: true,
     })),
     phase: "spiel",
-    step: "wurf",
+    step: room.modus === "klassik" ? "risiko" : "wurf",
     die: null,
     move: null,
     turnPlayerId: first.id,
     teamId: first.teamId,
-    deck: activityDeck(terms, random),
+    deck: room.modus === "klassik" ? begriffDeck(random, usedIds) : activityDeck(terms, random),
     deckIndex: 0,
     term: null,
     termPunkte: 0,
+    risiko: null,
+    offeneRunde: false,
+    buzzer: null,
+    buzzerSperreBis: null,
+    verstoesse: [],
+    jokerUsedBy: [],
+    usedIds,
+    stats: emptyStats(),
+    turnMs: room.modus === "blitz" ? ACTIVITY_BLITZ_TURN_MS : room.turnMs === ACTIVITY_BLITZ_TURN_MS ? ACTIVITY_TURN_MS : room.turnMs,
     event: null,
     presenterId: null,
     round: 1,
@@ -1561,6 +2006,16 @@ export interface PublicActivityState {
   move: ActivityMove | null;
   turnPlayerId: string | null;
   nextPlayerId: string | null;
+  modus: ActivityModus;
+  zaehlung: ActivityZaehlung;
+  offeneRunden: boolean;
+  risiko: ActivityRisiko | null;
+  offeneRunde: boolean;
+  buzzer: ActivityBuzzer | null;
+  buzzerSperreBis: number | null;
+  verstoesse: ActivityVerstossLog[];
+  stats: ActivityStats;
+  zielIndex: number;
   me: {
     id: string;
     name: string;
@@ -1574,6 +2029,7 @@ export interface PublicActivityState {
     inCurrentTeam: boolean;
     /** In der Brettrunde: diese Person ist gerade am Zug. */
     isTurn: boolean;
+    jokerAvailable: boolean;
   } | null;
 }
 
@@ -1613,7 +2069,9 @@ export function publicActivity(
         ? (room.event?.art ?? null)
         : room.move
           ? activityFeldTyp(room.move.to)
-          : null;
+          : room.modus === "klassik" && room.turnPlayerId
+            ? activityFeldTyp(activityPlayer(room, room.turnPlayerId)?.feld ?? 0)
+            : null;
   const event =
     istBrett && room.step === "ereignis" && room.event
       ? { art: room.event.art, text: room.event.text }
@@ -1649,7 +2107,7 @@ export function publicActivity(
       figur: player.figur,
       farbe: player.farbe,
       bereit: player.bereit === true,
-      feld: Math.max(0, Math.min(ACTIVITY_BRETT_ZIEL_INDEX, Math.trunc(player.feld ?? 0))),
+      feld: Math.max(0, Math.min(activityZielIndex(room), Math.trunc(player.feld ?? 0))),
       punkte: player.punkte ?? 0,
     })),
     category,
@@ -1678,6 +2136,18 @@ export function publicActivity(
     move: room.move ? { ...room.move } : null,
     turnPlayerId: room.turnPlayerId ?? null,
     nextPlayerId,
+    modus: room.modus,
+    zaehlung: room.zaehlung,
+    offeneRunden: room.offeneRunden === true,
+    risiko: room.risiko ?? null,
+    offeneRunde: room.offeneRunde === true,
+    buzzer: room.buzzer ? { ...room.buzzer } : null,
+    buzzerSperreBis: room.buzzerSperreBis ?? null,
+    verstoesse: room.verstoesse ? room.verstoesse.map((entry) => ({ ...entry })) : [],
+    stats: room.stats
+      ? { ...room.stats, correctByPlayer: { ...room.stats.correctByPlayer } }
+      : { correctByPlayer: {}, fastestTurnMs: null, fastestPlayerId: null, highestRisk: 0, highestRiskPlayerId: null },
+    zielIndex: activityZielIndex(room),
     me: me
       ? {
           id: me.id,
@@ -1686,11 +2156,17 @@ export function publicActivity(
           figur: me.figur,
           farbe: me.farbe,
           bereit: me.bereit === true,
-          feld: Math.max(0, Math.min(ACTIVITY_BRETT_ZIEL_INDEX, Math.trunc(me.feld ?? 0))),
+          feld: Math.max(0, Math.min(activityZielIndex(room), Math.trunc(me.feld ?? 0))),
           punkte: me.punkte ?? 0,
           isPresenter: room.presenterId === me.id && room.phase === "spiel",
           inCurrentTeam: room.phase === "spiel" && me.teamId === room.teamId,
           isTurn: istBrett && room.turnPlayerId === me.id,
+          jokerAvailable:
+            room.phase === "spiel" &&
+            room.step === "karte" &&
+            (room.jokerUsedBy ?? []).includes(
+              room.modus === "klassik" ? `team:${me.teamId}` : `player:${me.id}`,
+            ) === false,
         }
       : null,
   };
