@@ -459,6 +459,24 @@ async function answerInfo(page) {
   );
 }
 
+// Begriffe wie „Zug“ stecken auch in festen Bedienexten („Zug 1“). Ein
+// Begriff gilt nur dann als durchgesickert, wenn er nach dem Aufdecken
+// häufiger vorkommt als vorher – so bleibt die Prüfung streng, ohne an
+// festen UI-Wörtern zu scheitern.
+function countTerm(haystack, term) {
+  if (!term) return 0;
+  let count = 0;
+  let index = 0;
+  while ((index = haystack.indexOf(term, index)) !== -1) {
+    count += 1;
+    index += term.length;
+  }
+  return count;
+}
+function leaked(before, after, term) {
+  return countTerm(after, term) > countTerm(before, term);
+}
+
 const tvToken = await createTvSession();
 const tvTokenB = await createTvSession();
 const browser = await chromium.launch(LAUNCH);
@@ -539,6 +557,7 @@ try {
       lukasVerdeckt.zeigen === 0 && lukasVerdeckt.term === 0 && /Wartet/i.test(lukasVerdeckt.wait),
     JSON.stringify({ nico: karteNochVerdeckt, lukas: lukasVerdeckt }),
   );
+  const lukasTextVorShow = await lukas.evaluate(() => document.body.innerText);
   await tv.screenshot({ path: path.join(OUT, "01-tv-karte-1920x1080.png") });
   await nico.screenshot({ path: path.join(OUT, "02-handy-nico-karte-verdeckt-390x844.png") });
   await lukas.screenshot({ path: path.join(OUT, "03-handy-lukas-wartet-390x844.png") });
@@ -554,11 +573,11 @@ try {
   check(
     "Nur Nicos Handy zeigt den Begriff, groß und ruhig; Lukas und der TV sehen ihn nicht",
     term.length > 0 && termFont >= 40 &&
-      !tvNachShow.bodyText.includes(term) && !lukasBody.includes(term) &&
+      !leaked(karte.bodyText, tvNachShow.bodyText, term) && !leaked(lukasTextVorShow, lukasBody, term) &&
       (await tv.locator("[data-act-term]").count()) === 0 &&
       (await lukas.locator("[data-act-term]").count()) === 0 &&
       /Wartet/i.test(await lukas.locator("[data-act-wurf-wait]").innerText()),
-    `begriff=${term} font=${termFont} aufTV=${tvNachShow.bodyText.includes(term)} aufLukas=${lukasBody.includes(term)}`,
+    `begriff=${term} font=${termFont} aufTV=${leaked(karte.bodyText, tvNachShow.bodyText, term)} aufLukas=${leaked(lukasTextVorShow, lukasBody, term)}`,
   );
   check(
     "Timer steht am TV und auf beiden Handys gleich (Serverstand)",
@@ -600,7 +619,7 @@ try {
       wertung.answers.length === 2 &&
       wertung.answers.some((a) => a.outcome === "richtig" && a.text === "Richtig") &&
       wertung.answers.some((a) => a.outcome === "weiter" && a.text === "Weiter") &&
-      !wertung.bodyText.includes(term) &&
+      !leaked(karte.bodyText, wertung.bodyText, term) &&
       (await tv.locator("[data-act-term]").count()) === 0 &&
       (await nico.locator("[data-act-term]").count()) === 0 &&
       /Richtig/.test(await nico.locator("[data-act-wertung-wait]").innerText()) &&
@@ -735,6 +754,7 @@ try {
       fbNicoHand.zeigen === 0 && fbNicoHand.term === 0 && /Wartet/i.test(fbNicoHand.wait),
     JSON.stringify({ fbKarte: { step: fbKarte?.step, category: fbKarte?.category, timer: fbKarte?.timer }, nico: fbNicoHand }),
   );
+  const nicoTextVor2D = await nico.evaluate(() => document.body.innerText);
   await fb.screenshot({ path: path.join(OUT, "11-tv-2d-karte-1280x720.png") });
   await lukas.screenshot({ path: path.join(OUT, "12-handy-lukas-karte-verdeckt-390x844.png") });
   await checkHand("handy-390-lukas-2d-karte", await lukas.evaluate(HAND_MEASURE));
@@ -747,10 +767,10 @@ try {
   const nicoBody2 = await nico.evaluate(() => document.body.innerText);
   check(
     "2D-Rückfall: Begriff nur auf Lukas' Handy, nicht am TV und nicht auf Nicos Handy",
-    fbTerm.length > 0 && !fbBody.includes(fbTerm) && !nicoBody2.includes(fbTerm) &&
+    fbTerm.length > 0 && !leaked(fbKarte.bodyText, fbBody, fbTerm) && !leaked(nicoTextVor2D, nicoBody2, fbTerm) &&
       (await fb.locator("[data-act-term]").count()) === 0 &&
       (await nico.locator("[data-act-term]").count()) === 0,
-    `begriff=${fbTerm} aufTV=${fbBody.includes(fbTerm)} aufNico=${nicoBody2.includes(fbTerm)}`,
+    `begriff=${fbTerm} aufTV=${leaked(fbKarte.bodyText, fbBody, fbTerm)} aufNico=${leaked(nicoTextVor2D, nicoBody2, fbTerm)}`,
   );
   await lukas.screenshot({ path: path.join(OUT, "13-handy-lukas-begriff-390x844.png") });
   await lukas.locator("[data-act-fertig]").click();
@@ -760,7 +780,7 @@ try {
     "Fertig am Presenter-Handy: TV fragt Richtig? mit zwei Zielen",
     fbWertung?.step === "wertung" && fbWertung.answers.length === 2 &&
       (await fb.locator(".act-brett__frage").innerText()).includes("Richtig?") &&
-      !fbWertung.bodyText.includes(fbTerm),
+      !leaked(fbKarte.bodyText, fbWertung.bodyText, fbTerm),
     JSON.stringify({ step: fbWertung?.step, answers: fbWertung?.answers }),
   );
   await fb.screenshot({ path: path.join(OUT, "14-tv-2d-wertung-1280x720.png") });
@@ -839,6 +859,7 @@ try {
       karteB.feldart === "Zeichnen" && Number(karteB.timer) > 0 && karteB.answers.length === 0,
     JSON.stringify({ landung: landB?.feldart, karte: karteB?.step, timer: karteB?.timer }),
   );
+  const lukasTextVorB = await lukasB.evaluate(() => document.body.innerText);
   await tv1280.screenshot({ path: path.join(OUT, "16-tv-karte-1280x720.png") });
   await nicoB.locator("[data-act-term-zeigen]").click();
   await nicoB.locator("[data-act-term]").waitFor({ state: "visible", timeout: 5000 });
@@ -850,7 +871,7 @@ try {
   const lukasTimerB = Number(await lukasB.locator("[data-act-term-timer]").first().getAttribute("data-act-term-timer"));
   check(
     "1280×720: Begriff nur auf Nicos Handy, Lukas und TV sehen ihn nicht; Timer gleich",
-    termB.length > 0 && !tvBodyB.includes(termB) && !lukasBodyB.includes(termB) &&
+    termB.length > 0 && !leaked(karteB.bodyText, tvBodyB, termB) && !leaked(lukasTextVorB, lukasBodyB, termB) &&
       (await tv1280.locator("[data-act-term]").count()) === 0 &&
       (await lukasB.locator("[data-act-term]").count()) === 0 &&
       Math.abs(nicoTimerB - timerB) <= 1 && Math.abs(lukasTimerB - timerB) <= 1,
@@ -869,7 +890,7 @@ try {
     "1280×720: Timer abgelaufen, TV fragt Richtig?, zwei Ziele ≥ 56 px, Begriff weg",
     wertungB?.step === "wertung" && wertungB.answers.length === 2 &&
       antwortenB.every((a) => a.w >= 56 && a.h >= 56 && a.font >= 28) &&
-      !wertungB.bodyText.includes(termB) &&
+      !leaked(karteB.bodyText, wertungB.bodyText, termB) &&
       (await tv1280.locator(".act-brett__frage").innerText()).includes("Richtig?") &&
       (await nicoB.locator("[data-act-term]").count()) === 0,
     JSON.stringify({ antworten: antwortenB, step: wertungB?.step }),

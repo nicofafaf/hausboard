@@ -554,7 +554,16 @@ try {
     await joinPhone(mia, code, names[3]);
     await pick(mia, figuren[3][0], figuren[3][1]);
     await tv.waitForFunction(
-      () => document.querySelector("[data-act-mode-anzeige]")?.getAttribute("data-act-mode-anzeige") === "klassik",
+      () => {
+        const klassik =
+          document.querySelector("[data-act-mode-anzeige]")?.getAttribute("data-act-mode-anzeige") === "klassik";
+        const rows = [...document.querySelectorAll("[data-act-lobby-code] [data-act-player]")];
+        return (
+          klassik &&
+          rows.length === 4 &&
+          rows.every((r) => r.getAttribute("data-act-player-ready") === "true")
+        );
+      },
       null,
       { timeout: 12000 },
     );
@@ -853,6 +862,9 @@ try {
       const licht = document.querySelector("[data-act-brett-introlicht]");
       const ecs = einfahrt ? getComputedStyle(einfahrt) : null;
       const lcs = licht ? getComputedStyle(licht) : null;
+      const kamera = einfahrt?.getAnimations?.()?.[0] ?? null;
+      const kf = kamera?.effect?.getKeyframes?.() ?? [];
+      const t = Number(kamera?.currentTime ?? NaN);
       return {
         intro: buehne?.getAttribute("data-act-brett-intro") ?? "",
         dauerAttr: buehne?.getAttribute("data-act-brett-intro-dauer") ?? "",
@@ -864,6 +876,9 @@ try {
         lichtAnimation: lcs?.animationName ?? "",
         lichtDuration: lcs?.animationDuration ?? "",
         animationen: (einfahrt?.getAnimations().length ?? 0) + (licht?.getAnimations().length ?? 0),
+        kameraStart: String(kf[0]?.transform ?? "").replace(/\s+/g, ""),
+        kameraEnde: String(kf[kf.length - 1]?.transform ?? "").replace(/\s+/g, ""),
+        kameraLaeuft: kamera?.playState === "running" && Number.isFinite(t) && t >= 0 && t < 1050,
       };
     });
     await tv.waitForTimeout(320);
@@ -899,6 +914,7 @@ try {
     });
     measurements.intro = { introStart, introMid, introEnd };
     const dauerS = parseFloat(introStart.animationDuration || "0");
+    const liveScale = parseFloat((introStart.transform.match(/matrix\(([-0-9.]+)/) ?? [])[1] ?? "0");
     check(
       "Wenn der TV die Partie öffnet, und das Brett einfährt, dann sieht der TV eine Kameraeinfahrt von 900 bis 1200 ms mit einmal aufziehendem Messinglicht, nur transform und opacity",
       introStart.intro === "an" &&
@@ -911,7 +927,11 @@ try {
         parseFloat(introStart.lichtDuration || "0") <= 1.2 &&
         introStart.transitionDuration === "0s" &&
         introStart.animationen >= 2 &&
-        /matrix\(1\.1[0-9]/.test(introStart.transform) &&
+        introStart.kameraLaeuft &&
+        introStart.kameraStart === "scale(1.14)" &&
+        introStart.kameraEnde === "scale(1)" &&
+        liveScale > 1 &&
+        liveScale <= 1.141 &&
         introEnd.intro === "aus" &&
         (introEnd.transform === "none" || /matrix\(1, 0, 0, 1/.test(introEnd.transform)) &&
         introEnd.opacity === 1 &&
@@ -921,6 +941,11 @@ try {
         lichtDauer: introStart.lichtDuration,
         animationen: introStart.animationen,
         transformStart: introStart.transform,
+        kamera: {
+          start: introStart.kameraStart,
+          ende: introStart.kameraEnde,
+          laeuft: introStart.kameraLaeuft,
+        },
         transformMitte: introMid.transform,
         lichtMitte: introMid.lichtOpacity,
         ende: { transform: introEnd.transform, opacity: introEnd.opacity, licht: introEnd.lichtOpacity, intro: introEnd.intro },

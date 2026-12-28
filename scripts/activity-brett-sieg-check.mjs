@@ -173,7 +173,10 @@ const TV_MEASURE = () => {
   const cut = [];
   for (const el of root.querySelectorAll("*")) {
     if (!visible(el)) continue;
-    if (el.classList.contains("act-brett__holz") || el.closest(".act-brett__szene")) continue;
+    // Die Hintergrundbühne (2D-Holz, 3D-Szene, Intro-Einfahrt) ragt absichtlich
+    // über den Rahmen hinaus und wird vom Brett beschnitten; sichtbarer Inhalt
+    // ist davon nicht betroffen.
+    if (el.closest(".act-brett__hintergrund")) continue;
     const r = el.getBoundingClientRect();
     if (r.left < -0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) {
       cut.push({ cls: String(el.className || el.tagName).slice(0, 48), ...rect(el) });
