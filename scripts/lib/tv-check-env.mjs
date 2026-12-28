@@ -416,20 +416,6 @@ async function ping(base) {
   }
 }
 
-async function probeTestfehler(base) {
-  try {
-    const res = await fetch(`${base}/fernbedienung?testfehler=1`, {
-      redirect: "manual",
-      signal: AbortSignal.timeout(15000),
-    });
-    if (res.status !== 200) return false;
-    const body = await res.text();
-    return body.includes("Fernbedienung nicht erreichbar");
-  } catch {
-    return false;
-  }
-}
-
 async function startServer(testfehler) {
   const db = await ensureDatabase();
   await ensureBuild();
@@ -603,8 +589,11 @@ export async function startTvCheck({ testfehler = false, chromium: needChromium 
         `BASE=${base} ist nicht erreichbar. Starte den Befehl ohne BASE, damit Datenbank, Build und Server selbst aufgebaut werden, oder prüfe den laufenden Server.`,
       );
     }
-    if (testfehler && !(await probeTestfehler(base))) {
-      log("Gesetzter Server kennt den Testfehler-Weg nicht – starte eigenen Server mit HAUSBOARD_FERNBED_TESTFEHLER=1.");
+    // Ein fremder Server lässt sich von außen nicht zuverlässig auf den
+    // Testfehler-Weg prüfen (der Fehler entsteht erst beim Rendern). Deshalb
+    // zählt nur die ausdrückliche Markierung, z. B. vom Einstieg check:tv.
+    if (testfehler && process.env.TV_CHECK_SERVER_TESTFEHLER !== "1") {
+      log("Gesetzter Server ist nicht als Testfehler-Server markiert – starte eigenen Server mit HAUSBOARD_FERNBED_TESTFEHLER=1.");
       base = null;
     }
   }

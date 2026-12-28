@@ -108,6 +108,7 @@ async function main() {
     DATABASE_URL: kit.env.DATABASE_URL,
     SESSION_SECRET: kit.env.SESSION_SECRET,
     HAUSBOARD_FERNBED_TESTFEHLER: "1",
+    TV_CHECK_SERVER_TESTFEHLER: "1",
     TV_CHECK_PARENT: "1",
     // Datenbank hat der Lauf schon vorbereitet; die Skripte nutzen sie nur.
     TV_CHECK_DB_READY: "1",

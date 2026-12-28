@@ -52,7 +52,9 @@ Server (mit Testfehler-Variable, wo nötig) und Chromium selbst.
 
 - `BASE=http://127.0.0.1:3000` nutzt einen laufenden Server. Für
   `runde-ruhe2-check` muss dieser mit `HAUSBOARD_FERNBED_TESTFEHLER=1` gestartet
-  sein; sonst startet das Skript selbst einen passenden Server.
+  sein und zusätzlich `TV_CHECK_SERVER_TESTFEHLER=1` gesetzt werden; sonst
+  startet das Skript selbst einen passenden Server. `npm run check:tv` setzt
+  beides für seine Läufe.
 - `TV_CHECK_DATABASE_URL=postgresql://…` nutzt eine vorhandene Postgres-Datenbank
   (Migrationen und Seed laufen darauf). Achtung: Das ist eine Prüf-Datenbank.
 - `AUTH_STATE=…`, `TV_STATE=…`, `FAMILY_STATE=…`, `SELINA_STATE=…` überschreiben
