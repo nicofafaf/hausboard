@@ -7,6 +7,9 @@ import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { prisma } from "../db";
 import { tokenHash } from "../sessionToken";
+import { todayKey } from "../date";
+import { buildTaskViews } from "../haushalt/board";
+import { loadSnapshot } from "../repo";
 import {
   TV_REMOTE_COOKIE,
   TV_REMOTE_COOKIE_MAX_AGE,
@@ -36,6 +39,7 @@ import {
   type TvScreenReport,
 } from "./remote";
 import { setTvStage } from "./buehne";
+import { buildRemoteTaskPage, type RemoteTaskPage, type RemoteTaskQuery } from "./remoteTasks";
 import { isTvMirrorPath } from "./startCards";
 export type TvPairPresence = "code" | "paired" | "expired" | "no-code";
 
@@ -429,3 +433,36 @@ export async function readRemotePoll(
 }
 
 export { canToggleGuestControl, parseTvScreenReport };
+
+// --- Aufgabenliste für die Fernbedienung ------------------------------------
+
+export type RemoteTaskPageOutcome =
+  | { ok: true; page: RemoteTaskPage }
+  | { ok: false; status: number; error: string };
+
+/**
+ * Alle Aufgaben für das Handy: Suche, Filter (Person, Raum), Umfang und
+ * Seitenweise. Dieselbe Quelle und dieselben Regeln wie am TV.
+ */
+export async function readRemoteTaskPage(
+  identity: RemoteIdentity,
+  query: RemoteTaskQuery = {},
+): Promise<RemoteTaskPageOutcome> {
+  const guestControl = await readGuestControl();
+  const access = remoteAccess(identity.role, guestControl);
+  if (access !== "resident" && access !== "guest-allowed") {
+    return {
+      ok: false,
+      status: 403,
+      error: "Der TV ist für Gäste gesperrt. Ein Bewohner kann ihn freigeben.",
+    };
+  }
+  const paired = await remotePaired(identity, guestControl);
+  if (!paired) {
+    return { ok: false, status: 403, error: "Dieses Handy ist nicht mit dem TV gekoppelt." };
+  }
+  const snapshot = await loadSnapshot(todayKey());
+  const tasks = buildTaskViews(snapshot);
+  const people = snapshot.people.map((person) => ({ id: person.id, name: person.name }));
+  return { ok: true, page: buildRemoteTaskPage(tasks, people, query) };
+}

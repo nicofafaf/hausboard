@@ -12,6 +12,7 @@ import {
 } from "@/lib/tv/remote";
 import { classifyTwoFinger } from "@/lib/tv/remoteGesture";
 import { pollDelay } from "@/lib/tv/remotePoll";
+import type { RemoteTaskItem, RemoteTaskPage } from "@/lib/tv/remoteTasks";
 import { startArt } from "@/lib/tv/startArt";
 import {
   START_CARDS,
@@ -81,6 +82,20 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
   const [reconnectBusy, setReconnectBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [datum, setDatum] = useState("");
+  const [tasksOpen, setTasksOpen] = useState(false);
+  const [taskQuery, setTaskQuery] = useState("");
+  const [taskPerson, setTaskPerson] = useState("");
+  const [taskArea, setTaskArea] = useState("");
+  const [taskScope, setTaskScope] = useState<"open" | "all">("open");
+  const [taskItems, setTaskItems] = useState<RemoteTaskItem[]>([]);
+  const [taskFilters, setTaskFilters] = useState<RemoteTaskPage["filters"]>({ people: [], areas: [] });
+  const [taskTotal, setTaskTotal] = useState(0);
+  const [taskHasMore, setTaskHasMore] = useState(false);
+  const [taskBusy, setTaskBusy] = useState(false);
+  const [taskMoreBusy, setTaskMoreBusy] = useState(false);
+  const [taskError, setTaskError] = useState<string | null>(null);
+  const taskAbort = useRef<AbortController | null>(null);
+  const taskRequestId = useRef(0);
   const pending = useRef(0);
   const alive = useRef(true);
   const hidden = useRef(false);
@@ -226,6 +241,85 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
     },
     [canControl, refresh],
   );
+
+  // Aufgabenliste: eigene, kleine Abfrage mit Suche, Filtern und Seiten.
+  const loadTasks = useCallback(
+    async (offset = 0, append = false) => {
+      if (append && taskMoreBusy) return;
+      if (append) setTaskMoreBusy(true);
+      else setTaskBusy(true);
+      setTaskError(null);
+      taskAbort.current?.abort();
+      const controller = new AbortController();
+      taskAbort.current = controller;
+      const requestId = ++taskRequestId.current;
+      const params = new URLSearchParams({ view: "tasks", scope: taskScope, offset: String(offset) });
+      if (taskQuery.trim()) params.set("q", taskQuery.trim());
+      if (taskPerson) params.set("person", taskPerson);
+      if (taskArea) params.set("area", taskArea);
+      try {
+        const res = await fetch(`/api/tv/remote?${params.toString()}`, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        const data = (await res.json().catch(() => null)) as (RemoteTaskPage & { error?: string }) | null;
+        if (!res.ok || !data || !Array.isArray(data.items)) {
+          throw new Error(data?.error ?? "status");
+        }
+        if (requestId !== taskRequestId.current) return;
+        setTaskFilters(data.filters ?? { people: [], areas: [] });
+        setTaskTotal(data.total ?? 0);
+        setTaskHasMore(Boolean(data.hasMore));
+        setTaskItems((prev) => (append ? [...prev, ...data.items] : data.items));
+      } catch (error) {
+        if (controller.signal.aborted || requestId !== taskRequestId.current) return;
+        setTaskError(
+          append
+            ? "Weitere Aufgaben konnten nicht geladen werden."
+            : "Aufgaben konnten nicht geladen werden.",
+        );
+        if (!append) {
+          // Beim ersten Laden gilt der Fehlerzustand, nicht die alte Liste.
+          setTaskItems([]);
+          setTaskHasMore(false);
+          setTaskTotal(0);
+        }
+      } finally {
+        if (taskAbort.current === controller) {
+          setTaskBusy(false);
+          setTaskMoreBusy(false);
+        }
+      }
+    },
+    [taskArea, taskMoreBusy, taskPerson, taskQuery, taskScope],
+  );
+  const loadTasksRef = useRef(loadTasks);
+  loadTasksRef.current = loadTasks;
+
+  // Beim Öffnen, bei jeder Suche und jedem Filter: kurz warten, dann neu laden.
+  useEffect(() => {
+    if (!tasksOpen || !poll.paired) return;
+    const id = window.setTimeout(() => {
+      void loadTasksRef.current(0, false);
+    }, 220);
+    return () => window.clearTimeout(id);
+  }, [tasksOpen, poll.paired, taskArea, taskPerson, taskQuery, taskScope]);
+
+  // Offene Liste: Seite hinter der Aufgabenfläche nicht mitscrollen, Escape schließt.
+  useEffect(() => {
+    if (!tasksOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setTasksOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+      taskAbort.current?.abort();
+    };
+  }, [tasksOpen]);
 
   const markSwiped = () => {
     suppressClick.current = true;
@@ -544,6 +638,209 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
         </p>
       ) : null}
 
+      {tasksOpen ? (
+        <section
+          className="tvrc__tasks"
+          data-tvrc-tasks
+          role="dialog"
+          aria-modal="true"
+          aria-label="Aufgaben"
+        >
+          <header className="tvrc__taskshead">
+            <h2 className="tvrc__taskstitle">Aufgaben</h2>
+            <button
+              type="button"
+              className="tvrc__tasksclose"
+              data-tvrc-tasks-close
+              onClick={() => setTasksOpen(false)}
+            >
+              Schließen
+            </button>
+          </header>
+
+          <div className="tvrc__taskcontrols">
+            <div className="tvrc__searchrow">
+              <input
+                type="text"
+                inputMode="search"
+                className="tvrc__search"
+                data-tvrc-task-search
+                placeholder="Aufgabe suchen"
+                aria-label="Aufgabe suchen"
+                value={taskQuery}
+                onChange={(event) => setTaskQuery(event.target.value)}
+              />
+              <button
+                type="button"
+                className="tvrc__taskclear"
+                data-tvrc-task-clear
+                aria-label="Suche löschen"
+                disabled={taskQuery.length === 0}
+                onClick={() => setTaskQuery("")}
+              >
+                Löschen
+              </button>
+            </div>
+
+            <div className="tvrc__scope" role="group" aria-label="Umfang">
+              <button
+                type="button"
+                className="tvrc__scope-btn"
+                data-tvrc-scope="open"
+                aria-pressed={taskScope === "open"}
+                onClick={() => setTaskScope("open")}
+              >
+                Offen
+              </button>
+              <button
+                type="button"
+                className="tvrc__scope-btn"
+                data-tvrc-scope="all"
+                aria-pressed={taskScope === "all"}
+                onClick={() => setTaskScope("all")}
+              >
+                Alle
+              </button>
+            </div>
+
+            <div className="tvrc__selects">
+              <label className="tvrc__select">
+                <span>Person</span>
+                <select
+                  data-tvrc-filter-person
+                  value={taskPerson}
+                  onChange={(event) => setTaskPerson(event.target.value)}
+                >
+                  <option value="">Alle Personen</option>
+                  {taskFilters.people.map((person) => (
+                    <option key={person.id} value={person.id}>
+                      {person.name}
+                    </option>
+                  ))}
+                  <option value="none">Ohne Zuständigkeit</option>
+                </select>
+              </label>
+              <label className="tvrc__select">
+                <span>Raum</span>
+                <select
+                  data-tvrc-filter-area
+                  value={taskArea}
+                  onChange={(event) => setTaskArea(event.target.value)}
+                >
+                  <option value="">Alle Räume</option>
+                  {taskFilters.areas.map((area) => (
+                    <option key={area.id} value={area.id}>
+                      {area.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <p className="tvrc__taskcount" data-tvrc-task-count>
+              {taskBusy && taskItems.length === 0
+                ? "Lade Aufgaben …"
+                : `${taskTotal} ${taskTotal === 1 ? "Aufgabe" : "Aufgaben"}`}
+            </p>
+          </div>
+
+          <div className="tvrc__tasklist" data-tvrc-tasklist>
+            {taskError && taskItems.length === 0 ? (
+              <div className="tvrc__taskerror" data-tvrc-task-error role="alert">
+                <p>{taskError}</p>
+                <button
+                  type="button"
+                  className="tvrc__taskretry"
+                  data-tvrc-task-retry
+                  onClick={() => void loadTasks(0, false)}
+                >
+                  Nochmal versuchen
+                </button>
+              </div>
+            ) : taskBusy && taskItems.length === 0 ? (
+              <p className="tvrc__tasknote">Lade Aufgaben …</p>
+            ) : taskItems.length === 0 && !taskBusy ? (
+              <div className="tvrc__taskempty" data-tvrc-task-empty>
+                <p>
+                  {taskQuery.trim() || taskPerson || taskArea
+                    ? "Nichts gefunden."
+                    : taskScope === "open"
+                      ? "Keine offenen Aufgaben."
+                      : "Keine Aufgaben vorhanden."}
+                </p>
+                {!(taskQuery.trim() || taskPerson || taskArea) && taskScope === "open" ? (
+                  <p className="tvrc__tasknote">
+                    Alle Aufgaben sind erledigt oder nicht fällig. Unter „Alle“ stehen sie trotzdem.
+                  </p>
+                ) : null}
+              </div>
+            ) : (
+              <>
+                {taskItems.map((item) => {
+                  const assignee =
+                    item.assigneeName ??
+                    (item.ownerNames.length > 0 ? item.ownerNames.join(", ") : "Ohne Zuständigkeit");
+                  return (
+                    <article key={item.id} className="tvrc__task" data-tvrc-task={item.id}>
+                      <div className="tvrc__tasktext">
+                        <h3 className="tvrc__tasktitle">{item.title}</h3>
+                        <p className="tvrc__taskmeta">{item.meta}</p>
+                        <p className="tvrc__taskstate">
+                          <span>{item.stateLabel}</span>
+                          <span aria-hidden="true"> · </span>
+                          <span>{assignee}</span>
+                        </p>
+                      </div>
+                      {item.canShowOnTv && canControl ? (
+                        <button
+                          type="button"
+                          className="tvrc__taskshow"
+                          data-tvrc-task-show={item.id}
+                          onClick={() => {
+                            void send({ kind: "task", taskId: item.id, title: item.title, meta: item.meta });
+                            setTasksOpen(false);
+                          }}
+                        >
+                          Am TV zeigen
+                        </button>
+                      ) : null}
+                    </article>
+                  );
+                })}
+                {taskError ? (
+                  <div className="tvrc__taskerror" role="alert">
+                    <p>{taskError}</p>
+                    <button
+                      type="button"
+                      className="tvrc__taskretry"
+                      data-tvrc-task-retry-more
+                      onClick={() => void loadTasks(taskItems.length, true)}
+                    >
+                      Nochmal versuchen
+                    </button>
+                  </div>
+                ) : null}
+                {taskHasMore ? (
+                  <button
+                    type="button"
+                    className="tvrc__taskmore"
+                    data-tvrc-task-more
+                    disabled={taskMoreBusy}
+                    onClick={() => void loadTasks(taskItems.length, true)}
+                  >
+                    {taskMoreBusy ? "Lädt …" : "Mehr laden"}
+                  </button>
+                ) : taskItems.length > 0 ? (
+                  <p className="tvrc__taskend" data-tvrc-task-end>
+                    Alle {taskTotal} Aufgaben geladen.
+                  </p>
+                ) : null}
+              </>
+            )}
+          </div>
+        </section>
+      ) : null}
+
       <footer className="tvrc__bar">
         <button
           type="button"
@@ -553,6 +850,16 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
           onClick={goBack}
         >
           Zurück
+        </button>
+        <button
+          type="button"
+          className="tvrc__top"
+          data-tvrc-tasks-open
+          aria-haspopup="dialog"
+          aria-expanded={tasksOpen}
+          onClick={() => setTasksOpen(true)}
+        >
+          Aufgaben
         </button>
         <button
           type="button"

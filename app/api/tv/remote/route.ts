@@ -1,6 +1,6 @@
 import { getViewer } from "@/lib/auth";
 import { parseRemoteCommand, type RemoteIdentity } from "@/lib/tv/remote";
-import { executeRemoteCommand, readRemotePoll } from "@/lib/tv/remoteServer";
+import { executeRemoteCommand, readRemotePoll, readRemoteTaskPage } from "@/lib/tv/remoteServer";
 
 export const dynamic = "force-dynamic";
 
@@ -12,11 +12,32 @@ function identityOf(viewer: NonNullable<Awaited<ReturnType<typeof getViewer>>>):
   return { personId: null, name: "Gast", role: "GUEST" };
 }
 
-/** Das Handy fragt den Stand ab: Vorschau vom TV, Auswahl, Aufgaben, Rechte. */
-export async function GET() {
+/**
+ * Das Handy fragt den Stand ab: Vorschau vom TV, Auswahl, Rechte.
+ * Mit ?view=tasks liefert dieselbe Route eine Seite der Aufgabenliste
+ * (Suche, Person, Raum, Umfang, Offset). Die kleine Stand-Antwort bleibt
+ * dadurch frei von Aufgaben.
+ */
+export async function GET(request: Request) {
   const viewer = await getViewer();
   if (!viewer) return Response.json({ error: "Du bist nicht angemeldet. Melde dich neu an." }, { status: 401 });
-  const poll = await readRemotePoll(identityOf(viewer));
+  const identity = identityOf(viewer);
+  const url = new URL(request.url);
+  if (url.searchParams.get("view") === "tasks") {
+    const outcome = await readRemoteTaskPage(identity, {
+      q: url.searchParams.get("q"),
+      person: url.searchParams.get("person"),
+      area: url.searchParams.get("area"),
+      scope: url.searchParams.get("scope"),
+      offset: url.searchParams.get("offset"),
+      limit: url.searchParams.get("limit"),
+    });
+    if (!outcome.ok) {
+      return Response.json({ error: outcome.error }, { status: outcome.status, headers: { "Cache-Control": "no-store" } });
+    }
+    return Response.json(outcome.page, { headers: { "Cache-Control": "no-store" } });
+  }
+  const poll = await readRemotePoll(identity);
   return Response.json(poll, { headers: { "Cache-Control": "no-store" } });
 }
 

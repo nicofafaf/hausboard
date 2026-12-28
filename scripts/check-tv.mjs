@@ -32,6 +32,7 @@ const CHECKS = [
   { name: "runde-ruhe2-check", script: "scripts/runde-ruhe2-check.mjs", note: "Ruhe 2 mit Fehlerzustand und Screenshots" },
   { name: "keyart-karten-check", script: "scripts/keyart-karten-check.mjs", note: "Keyarts und Kartenmotive" },
   { name: "fernbedienung-ruhig-check", script: "scripts/fernbedienung-ruhig-check.mjs", note: "Fernbedienung: Takt, Pause, Backoff, Maße" },
+  { name: "fernbedienung-aufgaben-check", script: "scripts/fernbedienung-aufgaben-check.mjs", note: "Fernbedienung: Aufgabenliste, Suche, Filter, Blättern" },
 ];
 
 function parseArgs(argv) {

@@ -531,8 +531,8 @@
   bottom: 0;
   z-index: 5;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
   flex: 0 0 auto;
   margin-top: auto;
   padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
@@ -546,15 +546,16 @@
   justify-content: center;
   width: 100%;
   min-height: 58px;
-  padding: 0 18px;
+  padding: 0 8px;
   border: 1px solid rgba(201, 162, 39, 0.65);
   border-radius: 16px;
   background: #0b0d10;
   color: #f2efe9;
   font: inherit;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 600;
   line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -596,6 +597,314 @@
   .tvrc__primary,
   .tvrc__action,
   .tvrc__reconnect {
+    transition: none;
+  }
+}
+
+/* ---------- Aufgabenliste: eigene Fläche über der Fernbedienung ----------- */
+/* Die Seite selbst scrollt nicht; nur die Liste in der Mitte scrollt, wenn
+   mehr Aufgaben geladen sind. Alle Ziele sind mindestens 44 px hoch. */
+
+.tvrc__tasks {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  background: #0b0d10;
+  color: #f2efe9;
+  overflow: hidden;
+}
+
+.tvrc__taskshead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex: 0 0 auto;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(242, 239, 233, 0.14);
+}
+
+.tvrc__taskstitle {
+  margin: 0;
+  color: #f2efe9;
+  font-family: var(--font-head, Georgia, serif);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.tvrc__tasksclose {
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid rgba(201, 162, 39, 0.65);
+  border-radius: 14px;
+  background: #0b0d10;
+  color: #f2efe9;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tvrc__taskcontrols {
+  display: grid;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding: 8px 0;
+}
+
+.tvrc__searchrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.tvrc__search {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid rgba(154, 163, 173, 0.45);
+  border-radius: 14px;
+  background: #0b0d10;
+  color: #f2efe9;
+  font: inherit;
+  font-size: 17px;
+}
+
+.tvrc__search::placeholder {
+  color: #9aa3ad;
+  opacity: 1;
+}
+
+.tvrc__taskclear {
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid rgba(154, 163, 173, 0.45);
+  border-radius: 14px;
+  background: #0b0d10;
+  color: #f2efe9;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tvrc__taskclear:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.tvrc__scope {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.tvrc__scope-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(154, 163, 173, 0.45);
+  border-radius: 999px;
+  background: #0b0d10;
+  color: #f2efe9;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tvrc__scope-btn[aria-pressed="true"] {
+  border-color: #c9a227;
+  background: rgba(201, 162, 39, 0.14);
+  color: #c9a227;
+}
+
+.tvrc__selects {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.tvrc__select {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tvrc__select span {
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.tvrc__select select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid rgba(154, 163, 173, 0.45);
+  border-radius: 12px;
+  background: #0b0d10;
+  color: #f2efe9;
+  font: inherit;
+  font-size: 16px;
+}
+
+.tvrc__taskcount {
+  margin: 0;
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.tvrc__tasklist {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 0 6px;
+}
+
+.tvrc__task {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 10px 12px;
+  border: 1px solid rgba(242, 239, 233, 0.16);
+  border-radius: 14px;
+  background: #0b0d10;
+}
+
+.tvrc__tasktext {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tvrc__tasktitle {
+  margin: 0;
+  color: #f2efe9;
+  font-family: var(--font-head, Georgia, serif);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.tvrc__taskmeta,
+.tvrc__taskstate {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.tvrc__taskmeta {
+  color: #9aa3ad;
+}
+
+.tvrc__taskstate {
+  color: #c9a227;
+}
+
+.tvrc__taskshow,
+.tvrc__taskmore,
+.tvrc__taskretry {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #c9a227;
+  border-radius: 14px;
+  background: #0b0d10;
+  color: #f2efe9;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tvrc__taskshow {
+  justify-self: start;
+}
+
+.tvrc__taskmore {
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 48px;
+  background: #c9a227;
+  color: #0b0d10;
+  font-weight: 700;
+}
+
+.tvrc__taskmore:disabled,
+.tvrc__taskretry:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.tvrc__taskempty,
+.tvrc__taskerror {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  flex: 0 0 auto;
+  padding: 14px 2px;
+}
+
+.tvrc__taskempty p,
+.tvrc__taskerror p,
+.tvrc__tasknote,
+.tvrc__taskend {
+  margin: 0;
+  color: #f2efe9;
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.tvrc__tasknote,
+.tvrc__taskend {
+  color: #9aa3ad;
+  font-size: 16px;
+}
+
+.tvrc__taskend {
+  flex: 0 0 auto;
+  padding: 6px 0;
+  text-align: center;
+}
+
+.tvrc__taskerror p {
+  color: #f2efe9;
+}
+
+.tvrc__tasksclose:focus-visible,
+.tvrc__search:focus-visible,
+.tvrc__taskclear:focus-visible,
+.tvrc__scope-btn:focus-visible,
+.tvrc__select select:focus-visible,
+.tvrc__taskshow:focus-visible,
+.tvrc__taskmore:focus-visible,
+.tvrc__taskretry:focus-visible {
+  outline: 3px solid #c9a227;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tvrc__scope-btn,
+  .tvrc__taskmore,
+  .tvrc__taskclear {
     transition: none;
   }
 }
