@@ -612,6 +612,13 @@ try {
     JSON.stringify({ step: landing?.step, ziel: landing?.ziel, feldart: landing?.feldart }),
   );
 
+  // Feld 5 ist Doppel: Nico beendet die Karte, TV „Weiter“ gibt keinen Punkt.
+  await tv.waitForSelector("[data-act-tv-step='karte']", { timeout: 12000 });
+  await phoneNico.locator("[data-act-fertig]").waitFor({ state: "visible", timeout: 10000 });
+  await phoneNico.locator("[data-act-fertig]").click();
+  await tv.waitForSelector("[data-act-tv-step='wertung']", { timeout: 10000 });
+  await tv.locator("[data-act-tv-answer='weiter']").click();
+
   // ===== 5. Nach dem Lauf: Lukas ist dran ====================================
   await tv.waitForFunction(
     () => {
@@ -771,6 +778,11 @@ try {
       fbLanding?.ansicht === "2d",
     JSON.stringify({ die: fbLanding?.die, ziel: fbLanding?.ziel, feldart: fbLanding?.feldart, figuren: fbLanding?.figuren }),
   );
+  await fb.waitForSelector("[data-act-tv-step='karte']", { timeout: 12000 });
+  await phoneLukas.locator("[data-act-fertig]").waitFor({ state: "visible", timeout: 10000 });
+  await phoneLukas.locator("[data-act-fertig]").click();
+  await fb.waitForSelector("[data-act-tv-step='wertung']", { timeout: 10000 });
+  await fb.locator("[data-act-tv-answer='weiter']").click();
   await fb.waitForFunction(
     () => {
       const turn = document.querySelector("[data-act-tv-turn]")?.textContent ?? "";
@@ -862,6 +874,11 @@ try {
   await tv1280.waitForSelector("[data-act-tv-step='feld']", { timeout: 12000 });
   const landB = await boardInfo(tv1280);
   await tv1280.screenshot({ path: path.join(OUT, "13-tv-landung-4-felder-1280x720.png") });
+  await tv1280.waitForSelector("[data-act-tv-step='karte']", { timeout: 12000 });
+  await p3.locator("[data-act-fertig]").waitFor({ state: "visible", timeout: 10000 });
+  await p3.locator("[data-act-fertig]").click();
+  await tv1280.waitForSelector("[data-act-tv-step='wertung']", { timeout: 10000 });
+  await tv1280.locator("[data-act-tv-answer='weiter']").click();
   await tv1280.waitForFunction(
     () => {
       const turn = document.querySelector("[data-act-tv-turn]")?.textContent ?? "";
