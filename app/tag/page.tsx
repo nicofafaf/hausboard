@@ -29,13 +29,13 @@ export default async function DeinTagPage() {
   const dayKey = todayKey();
   await settlePendingCompletions();
 
-  const snapshot = await loadSnapshot(dayKey);
-  const drawState = await readWeekDrawState(weekKeyOf(dayKey));
-  const drawAssignees = drawAssigneeMap(drawState.record);
-  const [muell, account] = await Promise.all([
+  const [snapshot, drawState, muell, account] = await Promise.all([
+    loadSnapshot(dayKey),
+    readWeekDrawState(weekKeyOf(dayKey)),
     loadMuellKarte(dayKey),
     prisma.talerAccount.findUnique({ where: { id: "haushalt" }, select: { balance: true } }),
   ]);
+  const drawAssignees = drawAssigneeMap(drawState.record);
 
   const view = buildDeinTagView({
     snapshot,
