@@ -13,7 +13,7 @@ import { useTvFocus } from "@/components/familieparty/useTvFocus";
 import { ACTIVITY_FARBEN } from "@/lib/activity/figuren";
 import "./activity-menu.css";
 
-const BG = "/art/keyart/start/activity-detail.jpg";
+const BG = "/assets/activity/mainmenu.jpg";
 type Panel = "so" | "figuren" | null;
 
 const STEPS = [

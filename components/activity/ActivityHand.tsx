@@ -421,15 +421,23 @@ export default function ActivityHand({
                   </p>
                 ) : null}
                 {!begriffSichtbar ? (
-                  <button
-                    type="button"
-                    className="act-hand__primary act-hand__showterm"
-                    data-act-term-zeigen
-                    disabled={pending || !current.term}
-                    onClick={() => setBegriffSichtbar(true)}
-                  >
-                    Begriff zeigen
-                  </button>
+                  <div className="act-hand__showrow">
+                    <div className="act-hand__kartenruecken" data-act-kartenruecken>
+                      <img
+                        src="/assets/activity/card-back.jpg"
+                        alt="Activity Kartenrücken"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      className="act-hand__primary act-hand__showterm"
+                      data-act-term-zeigen
+                      disabled={pending || !current.term}
+                      onClick={() => setBegriffSichtbar(true)}
+                    >
+                      Begriff zeigen
+                    </button>
+                  </div>
                 ) : null}
                 {begriffSichtbar && current.term ? (
                   <>

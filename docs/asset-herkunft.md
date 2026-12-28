@@ -304,3 +304,15 @@ vereinfacht, Attribute quantisiert, WebP). Herkunft der vollen Modelle siehe
 | `public/assets/familieparty3d/viertel-neckarsulm-sued-lod.glb` | `0ec69b6bb070b183649a081ae927055569be3b5bf57a1de9dcd05e79045676b1` |
 | `public/assets/familieparty3d/weg-lod.glb` | `324a954d3488600637c795e873af91f3b95da85b20e95929e6a6928a123a2592` |
 | `public/assets/familieparty3d/wuerfel-lod.glb` | `a8dc5ca5403bcf9d400579c9bb7aec82e98f7279e82b4be435d116343fbce76c` |
+
+## Activity-Keyarts (2026-12-28)
+
+Alle drei Dateien sind eigene Erzeugungen für HausBoard (keine Fremdaufnahme, keine
+Hotlinks), liegen unverändert unter `public/assets/activity/` und dienen nur als
+Hintergrund und Stimmung; Symbole und Felder bleiben SVG im Code.
+
+| Datei | Maße | Format | Zweck | Quelle | SHA-256 |
+| --- | --- | --- | --- | --- | --- |
+| `public/assets/activity/mainmenu.jpg` | 1392×752 | JPEG | Keyart im TV-Hauptmenü von Activity | Eigene Erzeugung für HausBoard | `e491bb4d4e115b25f297a28ca7df7370777d93324b3f7267c10b185043e32fd5` |
+| `public/assets/activity/board-topdown.jpg` | 1024×1024 | JPEG | Brett-Hintergrund unter der Spielebene, auch im 2D-Rückfall | Eigene Erzeugung für HausBoard | `468be782fc74f90fe869480901657c099fc2734ddff580670203a9997125aed4` |
+| `public/assets/activity/card-back.jpg` | 880×1184 | JPEG | Kartenrücken der Handkarten und der offenen Karte am TV | Eigene Erzeugung für HausBoard | `818ac59a02012daa24e63dfa3719cd8e2981120f11460442d987666d0f8ffa02` |

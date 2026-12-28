@@ -157,6 +157,13 @@ export default function ActivityBrettSpiel({
         </div>
       ) : step === "karte" ? (
         <div className="act-brett__wurfbox act-brett__wurfbox--karte">
+          <img
+            className="act-brett__kartenruecken"
+            data-act-tv-kartenruecken
+            src="/assets/activity/card-back.jpg"
+            alt=""
+            aria-hidden="true"
+          />
           <p className="act-brett__wurfkicker">
             Zug {room.turnIndex + 1} · Karte
           </p>
