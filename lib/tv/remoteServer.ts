@@ -7,9 +7,6 @@ import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { prisma } from "../db";
 import { tokenHash } from "../sessionToken";
-import { todayKey } from "../date";
-import { buildTaskViews } from "../haushalt/board";
-import { loadSnapshot } from "../repo";
 import {
   TV_REMOTE_COOKIE,
   TV_REMOTE_COOKIE_MAX_AGE,
@@ -31,7 +28,6 @@ import {
   type RemotePoll,
   type RemotePreview,
   type RemoteStateView,
-  type RemoteTaskView,
   type TvRemoteArea,
   type TvRemoteCommand,
   type TvRemoteMode,
@@ -372,32 +368,6 @@ export async function readTvRemoteView(): Promise<{
   };
 }
 
-// --- Offene Aufgaben für die Fernbedienung ----------------------------------
-
-export async function loadRemoteTasks(limit = 6): Promise<RemoteTaskView[]> {
-  try {
-    const dayKey = todayKey();
-    const snapshot = await loadSnapshot(dayKey);
-    return buildTaskViews(snapshot)
-      .filter((task) => task.due && !task.completedInPeriod && !task.voluntary)
-      .sort((a, b) => {
-        if (a.overdue !== b.overdue) return a.overdue ? -1 : 1;
-        if (a.points !== b.points) return b.points - a.points;
-        return a.title.localeCompare(b.title, "de");
-      })
-      .slice(0, limit)
-      .map((task) => ({
-        id: task.id,
-        title: task.title,
-        meta: [task.areaName, task.points > 0 ? `${task.points} Punkte` : null]
-          .filter(Boolean)
-          .join(" · "),
-      }));
-  } catch {
-    return [];
-  }
-}
-
 // --- Die eine Antwort für das Handy -----------------------------------------
 
 export async function readRemotePoll(
@@ -417,7 +387,6 @@ export async function readRemotePoll(
       state: null,
       preview: null,
       controllerName: null,
-      tasks: [],
     };
   }
 
@@ -432,17 +401,12 @@ export async function readRemotePoll(
       state: null,
       preview: null,
       controllerName: null,
-      tasks: [],
     };
   }
 
   const me = await currentRemote(now);
   const newest = await latestRemote(now);
-  const [remote, preview, tasks] = await Promise.all([
-    readRemoteState(),
-    readTvScreen(now),
-    loadRemoteTasks(),
-  ]);
+  const [remote, preview] = await Promise.all([readRemoteState(), readTvScreen(now)]);
   const canControl = !newest || !me || newest.id === me.id;
 
   return {
@@ -461,7 +425,6 @@ export async function readRemotePoll(
         ? remote.controllerName
         : null,
     canControl,
-    tasks,
   };
 }
 

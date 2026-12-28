@@ -521,7 +521,6 @@ export interface RemotePoll {
   controllerName: string | null;
   /** Darf dieses Handy gerade steuern? Nur das zuletzt gekoppelte schon. */
   canControl?: boolean;
-  tasks: RemoteTaskView[];
 }
 
 export function stateView(state: TvRemoteState): RemoteStateView {

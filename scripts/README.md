@@ -74,3 +74,4 @@ Server (mit Testfehler-Variable, wo nötig) und Chromium selbst.
 | `runde-ruhe-check` | Müll, Woche, Fernbedienung |
 | `runde-ruhe2-check` | Ruhe 2: `/muell`, `/woche`, `/fernbedienung`, Fehlerzustand, fünf TV-Bereiche |
 | `keyart-karten-check` | Keyarts und Kartenmotive |
+| `fernbedienung-ruhig-check` | Fernbedienung am Handy: Abfragetakt, Pause im Hintergrund, Backoff, Maße |

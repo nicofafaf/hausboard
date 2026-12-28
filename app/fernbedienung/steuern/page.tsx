@@ -43,7 +43,6 @@ export default async function SteuernPage() {
         state: null,
         preview: null,
         controllerName: null,
-        tasks: [],
       };
 
   return (

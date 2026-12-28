@@ -11,6 +11,7 @@ import {
   type TvRemoteCommand,
 } from "@/lib/tv/remote";
 import { classifyTwoFinger } from "@/lib/tv/remoteGesture";
+import { pollDelay } from "@/lib/tv/remotePoll";
 import { startArt } from "@/lib/tv/startArt";
 import {
   START_CARDS,
@@ -22,7 +23,6 @@ import {
 } from "@/lib/tv/startCards";
 import "./tv-remote-start.css";
 
-const POLL_MS = 400;
 const SWIPE_MIN_PX = 30;
 const EDGE_PX = 28;
 const EDGE_SWIPE_PX = 64;
@@ -82,6 +82,13 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [datum, setDatum] = useState("");
   const pending = useRef(0);
+  const alive = useRef(true);
+  const hidden = useRef(false);
+  const inFlight = useRef(false);
+  const failures = useRef(0);
+  const pollTimer = useRef<number | null>(null);
+  const scheduleRef = useRef<(delay: number) => void>(() => {});
+  const refreshRef = useRef<() => Promise<void>>(async () => {});
   const suppressClick = useRef(false);
   const suppressTimer = useRef<number | null>(null);
   const track = useRef<GestureTrack>({
@@ -94,24 +101,80 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
     captured: false,
   });
 
+  // Eine Abfrage nach der anderen: läuft schon eine, wird die nächste
+  // übersprungen. Bei verborgenem Fenster ruht der Takt; bei Fehlern wächst
+  // der Abstand ruhig an und geht nach einem Erfolg zurück auf 400 ms.
   const refresh = useCallback(async () => {
+    if (inFlight.current || hidden.current || !alive.current) return;
+    inFlight.current = true;
     try {
       const res = await fetch("/api/tv/remote", { cache: "no-store" });
       if (!res.ok) throw new Error("status");
       const data = (await res.json()) as RemotePoll;
+      if (!alive.current) return;
+      failures.current = 0;
       setPoll(data);
       setConnection("ok");
       if (pending.current === 0) setState(data.state);
     } catch {
-      setConnection("lost");
+      failures.current += 1;
+      if (alive.current) setConnection("lost");
+    } finally {
+      inFlight.current = false;
+      if (alive.current && !hidden.current) {
+        scheduleRef.current(pollDelay(failures.current));
+      }
     }
   }, []);
 
   useEffect(() => {
-    void refresh();
-    const id = window.setInterval(() => void refresh(), POLL_MS);
+    alive.current = true;
+    refreshRef.current = refresh;
+    const clearTimer = () => {
+      if (pollTimer.current !== null) {
+        window.clearTimeout(pollTimer.current);
+        pollTimer.current = null;
+      }
+    };
+    scheduleRef.current = (delay) => {
+      clearTimer();
+      if (!alive.current || hidden.current) return;
+      pollTimer.current = window.setTimeout(() => {
+        pollTimer.current = null;
+        void refreshRef.current();
+      }, delay);
+    };
+    const wake = () => {
+      if (!alive.current || hidden.current) return;
+      clearTimer();
+      void refreshRef.current();
+    };
+    const onVisibility = () => {
+      const isHidden = document.visibilityState === "hidden";
+      hidden.current = isHidden;
+      if (isHidden) clearTimer();
+      else wake();
+    };
+    const onPageHide = () => {
+      hidden.current = true;
+      clearTimer();
+    };
+    const onPageShow = () => {
+      if (document.visibilityState === "hidden") return;
+      hidden.current = false;
+      wake();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("pageshow", onPageShow);
+    hidden.current = document.visibilityState === "hidden";
+    if (!hidden.current) wake();
     return () => {
-      window.clearInterval(id);
+      alive.current = false;
+      clearTimer();
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("pageshow", onPageShow);
       if (suppressTimer.current) window.clearTimeout(suppressTimer.current);
     };
   }, [refresh]);
@@ -340,7 +403,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
   };
 
   return (
-    <main className="tvrc" data-tvrc data-locked={canControl ? "false" : "true"}>
+    <main className="tvrc" data-tvrc data-locked={canControl ? "false" : "true"} data-tvrc-connection={connection}>
       {!canControl ? (
         <p className="tvrc__lock" role="status" data-tvrc-lock>
           {lockedBy ? `${lockedBy} steuert gerade` : "Ein anderes Handy steuert gerade"}
@@ -349,7 +412,11 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
 
       {showLost ? (
         <section className="tvrc__lost" role="alert" data-tvrc-lost>
-          <p>{lost ? "Verbindung weg." : "TV nicht verbunden."}</p>
+          <p>
+            {lost
+              ? "Verbindung weg. Neuer Versuch läuft automatisch."
+              : "TV nicht verbunden."}
+          </p>
           <button
             type="button"
             className="tvrc__reconnect"
