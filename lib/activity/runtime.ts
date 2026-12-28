@@ -12,7 +12,9 @@ import {
   createActivityRoom,
   deleteActivityTeam,
   endActivityGame,
+  finishBoardCard,
   isActivityExpired,
+  judgeBoardActivity,
   joinActivity,
   nextActivityTurn,
   publicActivity,
@@ -91,6 +93,10 @@ function ensureHydrated(): void {
         typeof player.feld === "number" && Number.isInteger(player.feld)
           ? ((player.feld % 32) + 32) % 32
           : 0,
+      punkte:
+        typeof player.punkte === "number" && Number.isInteger(player.punkte) && player.punkte > 0
+          ? player.punkte
+          : 0,
     }));
     const restored: ActivityRoom = {
       ...room,
@@ -103,6 +109,11 @@ function ensureHydrated(): void {
       die: typeof room.die === "number" ? room.die : null,
       move: room.move ?? null,
       turnPlayerId: typeof room.turnPlayerId === "string" ? room.turnPlayerId : null,
+      termPunkte:
+        typeof room.termPunkte === "number" && Number.isInteger(room.termPunkte) && room.termPunkte > 0
+          ? room.termPunkte
+          : 0,
+      event: room.event ?? null,
     };
     rooms.set(restored.code, restored);
     if (!restored.closed) schedule(restored);
@@ -428,11 +439,45 @@ export function endActivityGameInRoom(
   return apply(code, (room, now) => endActivityGame(room, actorId, now));
 }
 
+/**
+ * Testseam für die automatisierte Prüfung: HAUSBOARD_TEST_KARTE_MS setzt die
+ * Kartenzeit beim Start der Runde kurz (z. B. 4000). Im Betrieb leer; der
+ * Browser kann den Wert nicht setzen. Die Lobby-Auswahl bleibt sonst maßgeblich.
+ */
+function testKartenMs(): number | null {
+  const raw = process.env.HAUSBOARD_TEST_KARTE_MS;
+  if (!raw) return null;
+  const wert = Number(raw);
+  if (Number.isInteger(wert) && wert >= 500 && wert <= 60_000) return wert;
+  return null;
+}
+
 export function startActivityRoom(
   code: string,
   actorId: string,
 ): { room: ActivityRoom | null; error: string | null } {
-  return apply(code, (room, now) => startBoardActivity(room, actorId, now));
+  return apply(code, (room, now) => {
+    const started = startBoardActivity(room, actorId, now);
+    const override = testKartenMs();
+    return override !== null ? { ...started, turnMs: override } : started;
+  });
+}
+
+/** Die Person am Zug beendet ihre Karte vor Ablauf der Zeit. */
+export function finishBoardCardInRoom(
+  code: string,
+  playerId: string,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => finishBoardCard(room, playerId, now));
+}
+
+/** Der TV entscheidet Richtig oder Weiter; danach ist die nächste Person dran. */
+export function judgeBoardActivityRoom(
+  code: string,
+  actorId: string,
+  outcome: "richtig" | "weiter",
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => judgeBoardActivity(room, actorId, outcome, now));
 }
 
 /**

@@ -33,12 +33,25 @@ import {
   ACTIVITY_MOVE_STEP_MS,
   type ActivityMove,
 } from "./brett-bewegung";
+import { activityFeldTyp, type ActivityFeldTyp } from "./brett";
 
 export type { ActivityMove } from "./brett-bewegung";
 
 export type ActivityPhase = "lobby" | "spiel" | "zug_ende" | "ergebnis";
-/** Schritt im Brettspiel (Baustein 4): würfeln, laufen, Feld zeigen. */
-export type ActivityStep = "wurf" | "laufen" | "feld";
+/**
+ * Schritt im Brettspiel: würfeln, laufen, Feld zeigen, Begriffskarte,
+ * Wertung am TV (Richtig?) oder kurze Ansage eines Sonderfelds.
+ */
+export type ActivityStep = "wurf" | "laufen" | "feld" | "karte" | "wertung" | "ereignis";
+
+/** Kurze Ansage eines Sonderfelds am TV, bevor der Zug weitergeht. */
+export const ACTIVITY_EVENT_HOLD_MS = 2_200;
+
+export interface ActivityBoardEvent {
+  art: ActivityFeldTyp;
+  text: string;
+  action: "nochmal" | "weiter";
+}
 
 export const ACTIVITY_TURN_MS = 60_000;
 export const ACTIVITY_BREAK_MS = 12_000;
@@ -81,6 +94,8 @@ export interface ActivityPlayer {
   farbe: ActivityFarbe;
   /** 0-basierter Stand auf dem Rundweg (0 = Start, 31 = Ziel). */
   feld: number;
+  /** Punkte dieser Figur in der Brettrunde. */
+  punkte: number;
   /** Fertig gewählt: Figur und Farbe stehen, der Start darf kommen. */
   bereit: boolean;
   joinedAt: number;
@@ -141,6 +156,10 @@ export interface ActivityRoom {
   die: number | null;
   move: ActivityMove | null;
   turnPlayerId: string | null;
+  /** Punkte, die der laufende Begriff bei „Richtig“ bringt (1, bei Doppel 2). */
+  termPunkte: number;
+  /** Sonderfeld-Ansage am TV (Ereignis, Pech, Bonus). */
+  event: ActivityBoardEvent | null;
   createdAt: number;
   updatedAt: number;
 }
@@ -255,6 +274,7 @@ export function createActivityRoom(
         figur: activityFigurForIndex(0),
         farbe: activityFarbeForIndex(0),
         feld: 0,
+        punkte: 0,
         bereit: false,
         joinedAt: now,
         lastSeenAt: now,
@@ -287,6 +307,8 @@ export function createActivityRoom(
     die: null,
     move: null,
     turnPlayerId: null,
+    termPunkte: 0,
+    event: null,
     createdAt: now,
     updatedAt: now,
   };
@@ -326,6 +348,7 @@ export function joinActivity(
         figur: activityFigurForIndex(room.players.length),
         farbe: activityFarbeForIndex(room.players.length),
         feld: 0,
+        punkte: 0,
         // Wer während der Partie dazukommt, spielt sofort mit seiner Figur mit;
         // in der Lobby wählt die Person Figur und Farbe noch selbst.
         bereit: room.phase !== "lobby",
@@ -754,6 +777,8 @@ export function startBoardActivity(
   room: ActivityRoom,
   actorId: string,
   now: number = Date.now(),
+  random: () => number = Math.random,
+  terms: readonly ActivityTerm[] = ACTIVITY_TERMS,
 ): ActivityRoom {
   if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person startet die Partie.");
   if (room.phase !== "lobby") throw new Error("Die Partie läuft schon.");
@@ -768,16 +793,18 @@ export function startBoardActivity(
   return {
     ...room,
     teams: activeTeams.map((team) => ({ ...team, score: 0 })),
-    players: order.map((player) => ({ ...player, feld: 0 })),
+    players: order.map((player) => ({ ...player, feld: 0, punkte: 0 })),
     phase: "spiel",
     step: "wurf",
     die: null,
     move: null,
     turnPlayerId: first.id,
     teamId: first.teamId,
-    deck: [],
+    deck: activityDeck(terms, random),
     deckIndex: 0,
     term: null,
+    termPunkte: 0,
+    event: null,
     presenterId: null,
     round: 1,
     turnIndex: 0,
@@ -842,6 +869,118 @@ export function rollBoardActivity(
   };
 }
 
+/** Zieht den ersten passenden Begriff ab `deckIndex`; jeder Begriff kommt nur einmal. */
+function drawBoardTerm(
+  room: ActivityRoom,
+  category: ActivityCategory | null,
+): { term: ActivityTerm; deck: ActivityTerm[]; deckIndex: number } | null {
+  for (let index = room.deckIndex; index < room.deck.length; index += 1) {
+    const entry = room.deck[index];
+    if (!entry) continue;
+    if (category !== null && entry.category !== category) continue;
+    const deck = [...room.deck];
+    const first = deck[room.deckIndex];
+    if (first) {
+      deck[room.deckIndex] = entry;
+      deck[index] = first;
+    }
+    return { term: entry, deck, deckIndex: room.deckIndex + 1 };
+  }
+  return null;
+}
+
+/** Öffnet die Begriffskarte für das Feld, auf dem die Figur stehen geblieben ist. */
+function startBoardCard(room: ActivityRoom, now: number): ActivityRoom {
+  const move = room.move;
+  const typ = move ? activityFeldTyp(move.to) : null;
+  if (
+    !move ||
+    (typ !== "zeichnen" && typ !== "pantomime" && typ !== "beschreiben" && typ !== "doppel")
+  ) {
+    return finishBoardTurn(room, now);
+  }
+  const category = typ === "doppel" ? null : typ;
+  const drawn = drawBoardTerm(room, category);
+  if (!drawn) return finishBoardTurn(room, now);
+  const termPunkte = typ === "doppel" ? 2 : 1;
+  return {
+    ...room,
+    step: "karte",
+    term: drawn.term,
+    deck: drawn.deck,
+    deckIndex: drawn.deckIndex,
+    termPunkte,
+    event: null,
+    presenterId: room.turnPlayerId,
+    turnStartedAt: now,
+    turnEndsAt: now + room.turnMs,
+    termShownAt: now,
+    nextAt: null,
+    currentTurn: { points: 0, terms: 0 },
+    phaseAt: now,
+    updatedAt: now,
+  };
+}
+
+/** Kurze Ansage eines Sonderfelds am TV, direkt nach der Ruhe auf dem Feld. */
+function startBoardEvent(room: ActivityRoom, now: number): ActivityRoom {
+  const move = room.move;
+  const typ = move ? activityFeldTyp(move.to) : null;
+  if (!move || !typ || (typ !== "ereignis" && typ !== "pech" && typ !== "bonus")) {
+    return finishBoardTurn(room, now);
+  }
+  const feld = move.to;
+  const spielerAendern = (change: (player: ActivityPlayer) => ActivityPlayer): ActivityPlayer[] =>
+    room.players.map((player) => (player.id === move.playerId ? change(player) : player));
+  let players = room.players;
+  let text: string;
+  let action: "nochmal" | "weiter" = "weiter";
+  if (typ === "ereignis") {
+    if (feld === 19) {
+      players = spielerAendern((player) => ({ ...player, feld: 20 }));
+      text = "Ereignis: Ein Feld vor.";
+    } else {
+      text = "Ereignis: Nochmal würfeln.";
+      action = "nochmal";
+    }
+  } else if (typ === "bonus") {
+    if (feld === 14) {
+      players = spielerAendern((player) => ({ ...player, feld: 15 }));
+      text = "Bonus: Ein Feld vor.";
+    } else {
+      players = spielerAendern((player) => ({ ...player, punkte: (player.punkte ?? 0) + 1 }));
+      text = "Bonus: Ein Punkt dazu.";
+    }
+  } else {
+    if (feld === 17) {
+      players = spielerAendern((player) => ({
+        ...player,
+        punkte: Math.max(0, (player.punkte ?? 0) - 1),
+      }));
+      text = "Pech: Ein Punkt ab.";
+    } else {
+      players = spielerAendern((player) => ({ ...player, feld: Math.max(0, feld - 1) }));
+      text = "Pech: Ein Feld zurück.";
+    }
+  }
+  return {
+    ...room,
+    players,
+    step: "ereignis",
+    event: { art: typ, text, action },
+    move: null,
+    term: null,
+    presenterId: null,
+    currentTurn: null,
+    turnStartedAt: null,
+    turnEndsAt: null,
+    termShownAt: null,
+    nextAt: now + ACTIVITY_EVENT_HOLD_MS,
+    phaseAt: now,
+    updatedAt: now,
+  };
+}
+
 /** Nach der Ruhe auf dem Zielfeld: nächste Person in Lobby-Reihenfolge oder Ende. */
 function finishBoardTurn(room: ActivityRoom, now: number): ActivityRoom {
   const order = room.players;
@@ -861,6 +1000,8 @@ function finishBoardTurn(room: ActivityRoom, now: number): ActivityRoom {
       turnPlayerId: null,
       teamId: null,
       term: null,
+      termPunkte: 0,
+      event: null,
       presenterId: null,
       currentTurn: null,
       turnStartedAt: null,
@@ -888,6 +1029,8 @@ function finishBoardTurn(room: ActivityRoom, now: number): ActivityRoom {
     turnPlayerId: nextPlayer.id,
     teamId: nextPlayer.teamId,
     term: null,
+    termPunkte: 0,
+    event: null,
     presenterId: null,
     currentTurn: null,
     turnStartedAt: null,
@@ -897,6 +1040,71 @@ function finishBoardTurn(room: ActivityRoom, now: number): ActivityRoom {
     phaseAt: now,
     updatedAt: now,
   };
+}
+
+/**
+ * Die Person am Zug beendet die Karte vor Ablauf der Zeit. Danach fragt der
+ * TV „Richtig?“; der Begriff ist auf keinem Handy mehr sichtbar.
+ */
+export function finishBoardCard(
+  room: ActivityRoom,
+  playerId: string,
+  now: number = Date.now(),
+): ActivityRoom {
+  if (room.phase !== "spiel" || room.step !== "karte") {
+    throw new Error("Gerade läuft keine Karte.");
+  }
+  if (!room.turnPlayerId || room.turnPlayerId !== playerId) {
+    throw new Error("Nur die Person am Zug beendet die Karte.");
+  }
+  return {
+    ...room,
+    step: "wertung",
+    presenterId: null,
+    turnEndsAt: null,
+    nextAt: null,
+    phaseAt: now,
+    updatedAt: now,
+  };
+}
+
+/**
+ * Der TV entscheidet nach der Karte: Richtig gibt der Figur die Punkte des
+ * Begriffs (1, bei Doppel 2), Weiter gibt 0. Danach ist die nächste Person dran.
+ */
+export function judgeBoardActivity(
+  room: ActivityRoom,
+  actorId: string,
+  outcome: "richtig" | "weiter",
+  now: number = Date.now(),
+): ActivityRoom {
+  if (actorId !== room.hostId) throw new Error("Nur der TV entscheidet Richtig oder Weiter.");
+  if (room.phase !== "spiel" || room.step !== "wertung") {
+    throw new Error("Gerade wartet keine Wertung.");
+  }
+  if (!room.turnPlayerId) throw new Error("Es ist niemand am Zug.");
+  const punkte = outcome === "richtig" ? Math.max(1, room.termPunkte || 1) : 0;
+  const players =
+    punkte > 0
+      ? room.players.map((player) =>
+          player.id === room.turnPlayerId
+            ? { ...player, punkte: (player.punkte ?? 0) + punkte }
+            : player,
+        )
+      : room.players;
+  return finishBoardTurn(
+    {
+      ...room,
+      players,
+      term: null,
+      termPunkte: 0,
+      event: null,
+      presenterId: null,
+      turnEndsAt: null,
+      updatedAt: now,
+    },
+    now,
+  );
 }
 
 /** Zeitgesteuerte Übergänge: Countdown in der Lobby, Brettlauf, Zuguhr, Zwischenstand. */
@@ -917,6 +1125,51 @@ export function advanceActivity(room: ActivityRoom, now: number = Date.now()): A
       };
     }
     if (room.step === "feld" && room.nextAt !== null && now >= room.nextAt) {
+      const move = room.move;
+      const typ = move ? activityFeldTyp(move.to) : null;
+      if (typ === "zeichnen" || typ === "pantomime" || typ === "beschreiben" || typ === "doppel") {
+        return startBoardCard(room, now);
+      }
+      if (typ === "ereignis" || typ === "pech" || typ === "bonus") {
+        return startBoardEvent(room, now);
+      }
+      return finishBoardTurn(room, now);
+    }
+    if (room.step === "karte" && room.turnEndsAt !== null && now >= room.turnEndsAt) {
+      return {
+        ...room,
+        step: "wertung",
+        presenterId: null,
+        turnEndsAt: null,
+        nextAt: null,
+        phaseAt: now,
+        updatedAt: now,
+      };
+    }
+    if (
+      room.step === "ereignis" &&
+      room.nextAt !== null &&
+      now >= room.nextAt
+    ) {
+      if (room.event?.action === "nochmal") {
+        return {
+          ...room,
+          step: "wurf",
+          die: null,
+          move: null,
+          event: null,
+          term: null,
+          termPunkte: 0,
+          presenterId: null,
+          currentTurn: null,
+          turnStartedAt: null,
+          turnEndsAt: null,
+          termShownAt: null,
+          nextAt: null,
+          phaseAt: now,
+          updatedAt: now,
+        };
+      }
       return finishBoardTurn(room, now);
     }
     return room;
@@ -1064,7 +1317,8 @@ export function activityDueAt(room: ActivityRoom): number | null {
   if (room.closed || room.finished) return null;
   if (room.phase === "spiel" && room.step !== null) {
     if (room.step === "laufen") return room.move?.endsAt ?? null;
-    if (room.step === "feld") return room.nextAt;
+    if (room.step === "feld" || room.step === "ereignis") return room.nextAt;
+    if (room.step === "karte") return room.turnEndsAt;
     return null;
   }
   if (room.phase === "lobby") return activityCanStart(room) ? room.nextAt : null;
@@ -1090,6 +1344,7 @@ export interface PublicActivityPlayer {
   bereit: boolean;
   /** 0-basierter Stand auf dem Rundweg (0 = Start). */
   feld: number;
+  punkte: number;
 }
 
 export interface PublicActivityState {
@@ -1109,6 +1364,12 @@ export interface PublicActivityState {
   players: PublicActivityPlayer[];
   /** Kategorie des laufenden Begriffs – nie der Begriff selbst. */
   category: ActivityCategory | null;
+  /** Feldart des Felds, auf dem die Figur steht oder das sie angesteuert hat. */
+  feldart: ActivityFeldTyp | null;
+  /** Punkte, die der laufende Begriff bei „Richtig“ bringt (1, bei Doppel 2). */
+  termPunkte: number;
+  /** Sonderfeld-Ansage am TV; sonst null. */
+  event: { art: ActivityFeldTyp; text: string } | null;
   presenter: { id: string; name: string } | null;
   /** Nur für das Handy der darstellenden Person; am TV und für alle anderen null. */
   term: ActivityTerm | null;
@@ -1141,6 +1402,7 @@ export interface PublicActivityState {
     farbe: ActivityFarbe;
     bereit: boolean;
     feld: number;
+    punkte: number;
     isPresenter: boolean;
     inCurrentTeam: boolean;
     /** In der Brettrunde: diese Person ist gerade am Zug. */
@@ -1156,13 +1418,17 @@ export function publicActivity(
 ): PublicActivityState {
   const me = audience === "play" && meId ? activityPlayer(room, meId) : undefined;
   const presenterPlayer = room.presenterId ? activityPlayer(room, room.presenterId) : undefined;
+  const istBrett = room.phase === "spiel" && room.step !== null;
+  const boardCard = istBrett && room.step === "karte";
   const revealTerm =
-    audience === "play" && me !== undefined && room.phase === "spiel" && room.presenterId === me.id;
+    audience === "play" &&
+    me !== undefined &&
+    room.phase === "spiel" &&
+    (room.presenterId === me.id || (boardCard && room.turnPlayerId === me.id));
   const nextTeamId =
     room.phase === "zug_ende" && room.results.length < room.totalTurns
       ? (room.teams[(room.turnIndex + 1) % room.teams.length]?.id ?? null)
       : null;
-  const istBrett = room.phase === "spiel" && room.step !== null;
   let nextPlayerId: string | null = null;
   if (istBrett && room.turnPlayerId) {
     const order = room.players;
@@ -1173,6 +1439,18 @@ export function publicActivity(
   }
   const category: ActivityCategory | null =
     room.phase === "spiel" ? (room.term?.category ?? null) : (room.lastTurn?.category ?? null);
+  const feldart: ActivityFeldTyp | null =
+    !istBrett
+      ? null
+      : room.step === "ereignis"
+        ? (room.event?.art ?? null)
+        : room.move
+          ? activityFeldTyp(room.move.to)
+          : null;
+  const event =
+    istBrett && room.step === "ereignis" && room.event
+      ? { art: room.event.art, text: room.event.text }
+      : null;
   const topScore = Math.max(0, ...room.teams.map((team) => team.score));
   const winnerTeams =
     room.phase === "ergebnis" && topScore > 0
@@ -1204,8 +1482,12 @@ export function publicActivity(
       farbe: player.farbe,
       bereit: player.bereit === true,
       feld: ((player.feld ?? 0) % 32 + 32) % 32,
+      punkte: player.punkte ?? 0,
     })),
     category,
+    feldart,
+    termPunkte: istBrett ? (room.termPunkte ?? 0) : 0,
+    event,
     presenter: presenterPlayer ? { id: presenterPlayer.id, name: presenterPlayer.name } : null,
     term: revealTerm ? (room.term ? { ...room.term } : null) : null,
     termShownAt: revealTerm ? room.termShownAt : null,
@@ -1236,6 +1518,7 @@ export function publicActivity(
           farbe: me.farbe,
           bereit: me.bereit === true,
           feld: ((me.feld ?? 0) % 32 + 32) % 32,
+          punkte: me.punkte ?? 0,
           isPresenter: room.presenterId === me.id && room.phase === "spiel",
           inCurrentTeam: room.phase === "spiel" && me.teamId === room.teamId,
           isTurn: istBrett && room.turnPlayerId === me.id,

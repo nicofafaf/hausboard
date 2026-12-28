@@ -8,6 +8,7 @@ import {
   advanceActivity,
   createActivityRoom,
   joinActivity,
+  judgeBoardActivity,
   publicActivity,
   rollBoardActivity,
   setActivityFigur,
@@ -113,7 +114,7 @@ describe("Activity: Brettrunde – Würfeln und Laufen", () => {
     expect(rollBoardActivity(room, NICO.id, T0 + 1100, () => 0.5).die).toBe(4);
   });
 
-  it("läuft zeitgesteuert nach Serverzeit, zeigt das Zielfeld und wechselt dann zur nächsten Person", () => {
+  it("läuft zeitgesteuert nach Serverzeit, zeigt das Zielfeld und öffnet auf Doppel die Karte", () => {
     const tStart = T0 + 1100;
     const gerollt = rollBoardActivity(started(), NICO.id, tStart, die(4));
     const ende = tStart + 4 * ACTIVITY_MOVE_STEP_MS;
@@ -133,11 +134,27 @@ describe("Activity: Brettrunde – Würfeln und Laufen", () => {
     expect(tv.die).toBe(4);
     expect(tv.players.find((player) => player.id === NICO.id)?.feld).toBe(4);
     expect(tv.nextPlayerId).toBe(SELINA.id);
+    expect(tv.feldart).toBe("doppel");
     expect(activityDueAt(angekommen)).toBe(ende + ACTIVITY_FIELD_HOLD_MS);
 
-    // Kurze Ruhe auf dem Feld, dann ist Selina in der Lobby-Reihenfolge nach Nico dran.
-    expect(advanceActivity(angekommen, ende + ACTIVITY_FIELD_HOLD_MS - 1).turnPlayerId).toBe(NICO.id);
-    const weiter = advanceActivity(angekommen, ende + ACTIVITY_FIELD_HOLD_MS);
+    // Kurze Ruhe auf dem Feld: Feld 4 ist Doppel, also öffnet die Karte für Nico.
+    expect(advanceActivity(angekommen, ende + ACTIVITY_FIELD_HOLD_MS - 1).step).toBe("feld");
+    const karte = advanceActivity(angekommen, ende + ACTIVITY_FIELD_HOLD_MS);
+    expect(karte.phase).toBe("spiel");
+    expect(karte.step).toBe("karte");
+    expect(karte.turnPlayerId).toBe(NICO.id);
+    expect(karte.term).not.toBeNull();
+    expect(karte.termPunkte).toBe(2);
+    expect(karte.turnEndsAt).toBe(ende + ACTIVITY_FIELD_HOLD_MS + karte.turnMs);
+    expect(activityDueAt(karte)).toBe(karte.turnEndsAt);
+    expect(publicActivity(karte, "tv", 0).term).toBeNull();
+    expect(publicActivity(karte, "play", 0, NICO.id).term?.term).toBe(karte.term?.term);
+    expect(publicActivity(karte, "play", 0, SELINA.id).term).toBeNull();
+
+    const wertung = advanceActivity(karte, karte.turnEndsAt!);
+    expect(wertung.step).toBe("wertung");
+    expect(wertung.turnPlayerId).toBe(NICO.id);
+    const weiter = judgeBoardActivity(wertung, TV.id, "weiter", karte.turnEndsAt! + 100);
     expect(weiter.phase).toBe("spiel");
     expect(weiter.step).toBe("wurf");
     expect(weiter.turnPlayerId).toBe(SELINA.id);
@@ -146,9 +163,8 @@ describe("Activity: Brettrunde – Würfeln und Laufen", () => {
     expect(weiter.round).toBe(1);
     expect(weiter.die).toBeNull();
     expect(weiter.move).toBeNull();
-    expect(weiter.teamId).toBe("t2");
 
-    const tvWeiter = publicActivity(weiter, "tv", ende + ACTIVITY_FIELD_HOLD_MS + 1);
+    const tvWeiter = publicActivity(weiter, "tv", karte.turnEndsAt! + 101);
     expect(tvWeiter.turnPlayerId).toBe(SELINA.id);
     expect(tvWeiter.nextPlayerId).toBe(LUKAS.id);
     expect(publicActivity(weiter, "play", 0, SELINA.id).me?.isTurn).toBe(true);
@@ -165,8 +181,13 @@ describe("Activity: Brettrunde – Würfeln und Laufen", () => {
       now += ACTIVITY_MOVE_STEP_MS;
       room = advanceActivity(room, now);
       expect(room.step).toBe("feld");
-      now += ACTIVITY_FIELD_HOLD_MS;
+      now = room.nextAt!;
       room = advanceActivity(room, now);
+      expect(room.step).toBe("karte");
+      now = room.turnEndsAt!;
+      room = advanceActivity(room, now);
+      expect(room.step).toBe("wertung");
+      room = judgeBoardActivity(room, TV.id, "weiter", now);
       now += 100;
     }
     expect(reihenfolge).toEqual([

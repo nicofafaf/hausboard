@@ -1,0 +1,322 @@
+import { describe, expect, it } from "vitest";
+import {
+  ACTIVITY_FIELD_HOLD_MS,
+  ACTIVITY_MOVE_STEP_MS,
+} from "./brett-bewegung";
+import {
+  ACTIVITY_EVENT_HOLD_MS,
+  activityDueAt,
+  advanceActivity,
+  createActivityRoom,
+  finishBoardCard,
+  joinActivity,
+  judgeBoardActivity,
+  publicActivity,
+  rollBoardActivity,
+  setActivityFigur,
+  setActivityTurnMs,
+  startBoardActivity,
+  type ActivityRoom,
+} from "./engine";
+
+const TV = { id: "tv:1", name: "TV", guest: false };
+const NICO = { id: "p:nico", name: "Nico", guest: false };
+const LUKAS = { id: "p:lukas", name: "Lukas", guest: false };
+const T0 = 1_700_000_000_000;
+
+function pairStarted(): ActivityRoom {
+  return startBoardActivity(lobbyPair(), TV.id, T0 + 1000);
+}
+
+function lobbyPair(): ActivityRoom {
+  let room = createActivityRoom(TV, "4321", T0);
+  room = { ...room, players: [], hostId: TV.id, hold: true };
+  room = joinActivity(room, NICO, T0);
+  room = joinActivity(room, LUKAS, T0);
+  room = setActivityFigur(room, NICO.id, "funke", "messing", T0);
+  room = setActivityFigur(room, LUKAS.id, "feder", "licht", T0);
+  return room;
+}
+
+const die = (wert: number) => () => (wert - 0.5) / 6;
+
+function setFeld(room: ActivityRoom, playerId: string, feld: number, punkte?: number): ActivityRoom {
+  return {
+    ...room,
+    players: room.players.map((player) =>
+      player.id === playerId
+        ? { ...player, feld, punkte: punkte === undefined ? player.punkte : punkte }
+        : player,
+    ),
+  };
+}
+
+/** Würfelt und lässt die Figur bis zur Ruhe auf dem Feld stehen (Schritt feld). */
+function land(
+  room: ActivityRoom,
+  now: number,
+  wert: number,
+): { room: ActivityRoom; now: number } {
+  const playerId = room.turnPlayerId!;
+  let next = rollBoardActivity(room, playerId, now, die(wert));
+  next = advanceActivity(next, next.move!.endsAt);
+  expect(next.step).toBe("feld");
+  return { room: next, now: next.nextAt! };
+}
+
+function toCard(room: ActivityRoom, now: number, wert = 1): { room: ActivityRoom; now: number } {
+  const landed = land(room, now, wert);
+  const karte = advanceActivity(landed.room, landed.now);
+  expect(karte.step).toBe("karte");
+  return { room: karte, now: landed.now };
+}
+
+describe("Activity: Karte am Handy (Baustein 5)", () => {
+  it("öffnet nach dem Lauf die Karte nur für die Person am Zug; TV und andere Handys sehen den Begriff nie", () => {
+    const now = T0 + 5000;
+    const { room, now: cardAt } = toCard(pairStarted(), now, 1);
+    expect(room.turnPlayerId).toBe(NICO.id);
+    expect(room.term?.category).toBe("zeichnen");
+    expect(room.termPunkte).toBe(1);
+    expect(room.presenterId).toBe(NICO.id);
+    expect(room.turnEndsAt).toBe(cardAt + room.turnMs);
+    expect(room.turnMs).toBe(60_000);
+    expect(activityDueAt(room)).toBe(room.turnEndsAt);
+
+    const tv = publicActivity(room, "tv", cardAt);
+    expect(tv.term).toBeNull();
+    expect(tv.termShownAt).toBeNull();
+    expect(tv.category).toBe("zeichnen");
+    expect(tv.feldart).toBe("zeichnen");
+    expect(tv.termPunkte).toBe(1);
+    expect(tv.endsAt).toBe(room.turnEndsAt);
+    expect(JSON.stringify(tv)).not.toContain(JSON.stringify(room.term!.term));
+
+    const nico = publicActivity(room, "play", cardAt, NICO.id);
+    expect(nico.term).toEqual(room.term);
+    expect(nico.me?.isPresenter).toBe(true);
+    expect(nico.me?.isTurn).toBe(true);
+    expect(nico.endsAt).toBe(room.turnEndsAt);
+
+    const lukas = publicActivity(room, "play", cardAt, LUKAS.id);
+    expect(lukas.term).toBeNull();
+    expect(lukas.termShownAt).toBeNull();
+    expect(lukas.me?.isTurn).toBe(false);
+  });
+
+  it("nimmt die Kartenzeit aus der Lobby (30 s) und bleibt sonst bei 60 s Vorgabe", () => {
+    const lobby = setActivityTurnMs(lobbyPair(), TV.id, 30, T0);
+    expect(lobby.turnMs).toBe(30_000);
+    const started = startBoardActivity(lobby, TV.id, T0 + 1000);
+    const { room, now: cardAt } = toCard(started, T0 + 5000, 1);
+    expect(room.turnMs).toBe(30_000);
+    expect(room.turnEndsAt).toBe(cardAt + 30_000);
+    expect(publicActivity(room, "tv", cardAt).endsAt).toBe(cardAt + 30_000);
+
+    const standard = toCard(pairStarted(), T0 + 5000, 1).room;
+    expect(standard.turnMs).toBe(60_000);
+    expect(standard.turnEndsAt).not.toBeNull();
+  });
+
+  it("läuft der Timer ab, fragt der TV Richtig; Richtig gibt einen Punkt und danach ist Lukas dran", () => {
+    const { room, now: cardAt } = toCard(pairStarted(), T0 + 5000, 1);
+    const due = room.turnEndsAt!;
+    expect(advanceActivity(room, due - 1).step).toBe("karte");
+    const wertung = advanceActivity(room, due);
+    expect(wertung.step).toBe("wertung");
+    expect(wertung.turnPlayerId).toBe(NICO.id);
+    expect(wertung.turnEndsAt).toBeNull();
+    expect(activityDueAt(wertung)).toBeNull();
+    expect(publicActivity(wertung, "play", due, NICO.id).term).toBeNull();
+    expect(publicActivity(wertung, "tv", due).term).toBeNull();
+
+    expect(() => judgeBoardActivity(wertung, NICO.id, "richtig", due)).toThrow();
+    expect(() => judgeBoardActivity(wertung, LUKAS.id, "richtig", due)).toThrow(/TV/);
+    const danach = judgeBoardActivity(wertung, TV.id, "richtig", due + 10);
+    expect(danach.phase).toBe("spiel");
+    expect(danach.step).toBe("wurf");
+    expect(danach.turnPlayerId).toBe(LUKAS.id);
+    expect(danach.turnIndex).toBe(1);
+    expect(danach.die).toBeNull();
+    expect(danach.term).toBeNull();
+    const nico = danach.players.find((player) => player.id === NICO.id)!;
+    const lukas = danach.players.find((player) => player.id === LUKAS.id)!;
+    expect(nico.punkte).toBe(1);
+    expect(nico.feld).toBe(1);
+    expect(lukas.punkte).toBe(0);
+    expect(lukas.feld).toBe(0);
+
+    const tv = publicActivity(danach, "tv", due + 20);
+    expect(tv.players.find((player) => player.id === NICO.id)?.punkte).toBe(1);
+    expect(tv.players.find((player) => player.id === NICO.id)?.feld).toBe(1);
+    expect(tv.turnPlayerId).toBe(LUKAS.id);
+    expect(tv.nextPlayerId).toBe(NICO.id);
+    expect(publicActivity(danach, "play", due + 20, LUKAS.id).me?.isTurn).toBe(true);
+  });
+
+  it("Fertig beendet die Karte vor Ablauf; Weiter gibt keinen Punkt; nur die Person am Zug beendet", () => {
+    const { room, now: cardAt } = toCard(pairStarted(), T0 + 5000, 1);
+    expect(() => finishBoardCard(room, LUKAS.id, cardAt + 500)).toThrow(/Person am Zug/);
+    expect(() => finishBoardCard(room, TV.id, cardAt + 500)).toThrow(/Person am Zug/);
+    const wertung = finishBoardCard(room, NICO.id, cardAt + 1000);
+    expect(wertung.step).toBe("wertung");
+    expect(wertung.turnEndsAt).toBeNull();
+    expect(activityDueAt(wertung)).toBeNull();
+    expect(publicActivity(wertung, "play", cardAt + 1001, NICO.id).term).toBeNull();
+    expect(publicActivity(wertung, "tv", cardAt + 1001).term).toBeNull();
+    expect(() => finishBoardCard(wertung, NICO.id, cardAt + 1100)).toThrow();
+
+    const danach = judgeBoardActivity(wertung, TV.id, "weiter", cardAt + 1100);
+    expect(danach.turnPlayerId).toBe(LUKAS.id);
+    expect(danach.players.find((player) => player.id === NICO.id)?.punkte).toBe(0);
+    expect(danach.players.find((player) => player.id === NICO.id)?.feld).toBe(1);
+    expect(danach.step).toBe("wurf");
+  });
+
+  it("Doppel zieht eine beliebige Kategorie und Richtig bringt 2 Punkte", () => {
+    const { room, now: cardAt } = toCard(pairStarted(), T0 + 5000, 4);
+    expect(room.term?.category).toBeTruthy();
+    expect(["zeichnen", "pantomime", "beschreiben"]).toContain(room.term?.category);
+    expect(room.termPunkte).toBe(2);
+    const tv = publicActivity(room, "tv", cardAt);
+    expect(tv.termPunkte).toBe(2);
+    expect(tv.term).toBeNull();
+    expect(tv.category).toBe(room.term?.category);
+
+    const wertung = finishBoardCard(room, NICO.id, cardAt + 1000);
+    const danach = judgeBoardActivity(wertung, TV.id, "richtig", cardAt + 1100);
+    expect(danach.players.find((player) => player.id === NICO.id)?.punkte).toBe(2);
+    expect(danach.players.find((player) => player.id === NICO.id)?.feld).toBe(4);
+    expect(danach.turnPlayerId).toBe(LUKAS.id);
+  });
+
+  it("zieht jeden Begriff nur einmal aus dem Deck", () => {
+    const now = T0 + 5000;
+    const erste = toCard(pairStarted(), now, 1).room;
+    expect(erste.term?.category).toBe("zeichnen");
+    const wertung = finishBoardCard(erste, NICO.id, erste.turnEndsAt! + 100);
+    const nachNico = judgeBoardActivity(wertung, TV.id, "weiter", erste.turnEndsAt! + 200);
+    expect(nachNico.turnPlayerId).toBe(LUKAS.id);
+    const zweite = toCard(nachNico, erste.turnEndsAt! + 1000, 1).room;
+    expect(zweite.turnPlayerId).toBe(LUKAS.id);
+    expect(zweite.term?.category).toBe("zeichnen");
+    expect(zweite.term?.id).not.toBe(erste.term?.id);
+    expect(zweite.deckIndex).toBe(2);
+  });
+
+  it("Ereignis 11: Nochmal würfeln lässt dieselbe Person erneut würfeln", () => {
+    const now = T0 + 5000;
+    const vorbereitet = setFeld(pairStarted(), NICO.id, 10);
+    const landed = land(vorbereitet, now, 1);
+    const ereignis = advanceActivity(landed.room, landed.now);
+    expect(ereignis.step).toBe("ereignis");
+    expect(ereignis.event).toEqual({
+      art: "ereignis",
+      text: "Ereignis: Nochmal würfeln.",
+      action: "nochmal",
+    });
+    expect(ereignis.players.find((player) => player.id === NICO.id)?.feld).toBe(11);
+    expect(activityDueAt(ereignis)).toBe(landed.now + ACTIVITY_EVENT_HOLD_MS);
+    const tv = publicActivity(ereignis, "tv", landed.now + 100);
+    expect(tv.event?.text).toBe("Ereignis: Nochmal würfeln.");
+    expect(tv.feldart).toBe("ereignis");
+    expect(tv.term).toBeNull();
+    expect(tv.event).toEqual({ art: "ereignis", text: "Ereignis: Nochmal würfeln." });
+
+    const weiter = advanceActivity(ereignis, landed.now + ACTIVITY_EVENT_HOLD_MS);
+    expect(weiter.step).toBe("wurf");
+    expect(weiter.turnPlayerId).toBe(NICO.id);
+    expect(weiter.turnIndex).toBe(0);
+    expect(weiter.event).toBeNull();
+    expect(weiter.die).toBeNull();
+    expect(weiter.players.find((player) => player.id === NICO.id)?.feld).toBe(11);
+  });
+
+  it("Ereignis 19 und Bonus 14: ein Feld vor, danach ist die nächste Person dran", () => {
+    for (const [von, text, ziel] of [
+      [18, "Ereignis: Ein Feld vor.", 20],
+      [13, "Bonus: Ein Feld vor.", 15],
+    ] as const) {
+      const prepared = setFeld(pairStarted(), NICO.id, von);
+      const landed = land(prepared, T0 + 5000, 1);
+      const ereignis = advanceActivity(landed.room, landed.now);
+      expect(ereignis.step).toBe("ereignis");
+      expect(ereignis.players.find((player) => player.id === NICO.id)?.feld).toBe(ziel);
+      expect(ereignis.event?.text).toBe(text);
+      expect(ereignis.event?.action).toBe("weiter");
+      const weiter = advanceActivity(ereignis, landed.now + ACTIVITY_EVENT_HOLD_MS);
+      expect(weiter.players.find((player) => player.id === NICO.id)?.feld).toBe(ziel);
+      expect(weiter.turnPlayerId).toBe(LUKAS.id);
+      expect(weiter.step).toBe("wurf");
+    }
+  });
+
+  it("Bonus 6: ein Punkt dazu; Pech 8: ein Feld zurück; Pech 18: ein Punkt ab", () => {
+    const bonus = setFeld(pairStarted(), NICO.id, 5);
+    const bonusLanded = land(bonus, T0 + 5000, 1);
+    const bonusEvent = advanceActivity(bonusLanded.room, bonusLanded.now);
+    expect(bonusEvent.step).toBe("ereignis");
+    expect(bonusEvent.event?.text).toBe("Bonus: Ein Punkt dazu.");
+    expect(bonusEvent.players.find((player) => player.id === NICO.id)?.punkte).toBe(1);
+    const nachBonus = advanceActivity(bonusEvent, bonusLanded.now + ACTIVITY_EVENT_HOLD_MS);
+    expect(nachBonus.players.find((player) => player.id === NICO.id)?.punkte).toBe(1);
+    expect(nachBonus.players.find((player) => player.id === NICO.id)?.feld).toBe(6);
+    expect(nachBonus.turnPlayerId).toBe(LUKAS.id);
+
+    const pechZurueck = setFeld(pairStarted(), NICO.id, 7);
+    const pechLanded = land(pechZurueck, T0 + 5000, 1);
+    const pechEvent = advanceActivity(pechLanded.room, pechLanded.now);
+    expect(pechEvent.step).toBe("ereignis");
+    expect(pechEvent.event?.text).toBe("Pech: Ein Feld zurück.");
+    expect(pechEvent.players.find((player) => player.id === NICO.id)?.feld).toBe(7);
+    const nachPech = advanceActivity(pechEvent, pechLanded.now + ACTIVITY_EVENT_HOLD_MS);
+    expect(nachPech.players.find((player) => player.id === NICO.id)?.feld).toBe(7);
+    expect(nachPech.turnPlayerId).toBe(LUKAS.id);
+
+    const pechPunkt = setFeld(pairStarted(), NICO.id, 16, 1);
+    const punktLanded = land(pechPunkt, T0 + 5000, 1);
+    const punktEvent = advanceActivity(punktLanded.room, punktLanded.now);
+    expect(punktEvent.step).toBe("ereignis");
+    expect(punktEvent.event?.text).toBe("Pech: Ein Punkt ab.");
+    expect(punktEvent.players.find((player) => player.id === NICO.id)?.punkte).toBe(0);
+    const nachPunkt = advanceActivity(punktEvent, punktLanded.now + ACTIVITY_EVENT_HOLD_MS);
+    expect(nachPunkt.players.find((player) => player.id === NICO.id)?.punkte).toBe(0);
+    expect(nachPunkt.players.find((player) => player.id === NICO.id)?.feld).toBe(17);
+    expect(nachPunkt.turnPlayerId).toBe(LUKAS.id);
+  });
+
+  it("Start und Ziel öffnen keine Karte und kein Ereignis", () => {
+    const ziel = setFeld(pairStarted(), NICO.id, 30);
+    const zielLanded = land(ziel, T0 + 5000, 1);
+    expect(zielLanded.room.players.find((player) => player.id === NICO.id)?.feld).toBe(31);
+    const nachZiel = advanceActivity(zielLanded.room, zielLanded.now);
+    expect(["karte", "ereignis", "wertung"]).not.toContain(nachZiel.step);
+    expect(nachZiel.step).toBe("wurf");
+    expect(nachZiel.turnPlayerId).toBe(LUKAS.id);
+    expect(nachZiel.term).toBeNull();
+    expect(nachZiel.event).toBeNull();
+    expect(nachZiel.players.find((player) => player.id === NICO.id)?.feld).toBe(31);
+
+    const start = setFeld(pairStarted(), NICO.id, 31);
+    const startLanded = land(start, T0 + 5000, 1);
+    expect(startLanded.room.move?.to).toBe(0);
+    expect(startLanded.room.players.find((player) => player.id === NICO.id)?.feld).toBe(0);
+    const nachStart = advanceActivity(startLanded.room, startLanded.now);
+    expect(nachStart.step).toBe("wurf");
+    expect(nachStart.turnPlayerId).toBe(LUKAS.id);
+    expect(nachStart.term).toBeNull();
+    expect(nachStart.event).toBeNull();
+    expect(nachStart.players.find((player) => player.id === NICO.id)?.feld).toBe(0);
+  });
+
+  it("der Serverplant die Karte samt Ablaufzeit über activityDueAt", () => {
+    const { room, now: cardAt } = toCard(pairStarted(), T0 + 5000, 1);
+    expect(activityDueAt(room)).toBe(cardAt + 60_000);
+    const wertung = finishBoardCard(room, NICO.id, cardAt + 500);
+    expect(activityDueAt(wertung)).toBeNull();
+    expect(advanceActivity(room, cardAt + 60_000 - 1).step).toBe("karte");
+    expect(advanceActivity(room, cardAt + 60_000).step).toBe("wertung");
+    expect(ACTIVITY_MOVE_STEP_MS).toBeGreaterThan(0);
+    expect(ACTIVITY_FIELD_HOLD_MS).toBeGreaterThan(0);
+  });
+});

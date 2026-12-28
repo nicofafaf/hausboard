@@ -18,6 +18,7 @@ import {
   deleteActivityTeamInRoom,
   endActivityGameInRoom,
   getActivityRoom,
+  judgeBoardActivityRoom,
   latestActivityRoom,
   openTvActivityRoom,
   removeActivityPlayerFromRoom,
@@ -346,6 +347,7 @@ export interface LobbyControlInput {
   teamId?: unknown;
   name?: unknown;
   role?: unknown;
+  outcome?: unknown;
 }
 
 export function controlLobby(input: LobbyControlInput): { ok: boolean; error: string | null; lobby?: LobbyView | null } {
@@ -463,6 +465,13 @@ export function controlLobby(input: LobbyControlInput): { ok: boolean; error: st
       case "start":
         result = startActivityRoom(roomCode, actor);
         break;
+      case "wertung": {
+        if (input.outcome !== "richtig" && input.outcome !== "weiter") {
+          return { ok: false, error: "Unbekannte Wertung." };
+        }
+        result = judgeBoardActivityRoom(roomCode, actor, input.outcome);
+        break;
+      }
       case "end":
         result = endActivityGameInRoom(roomCode, actor);
         break;

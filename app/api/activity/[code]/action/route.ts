@@ -4,6 +4,7 @@ import { publicActivity } from "@/lib/activity/engine";
 import {
   answerActivityRoom,
   claimActivityPresenterInRoom,
+  finishBoardCardInRoom,
   rollBoardActivityRoom,
   setActivityFigurInRoom,
   setActivityTeamInRoom,
@@ -79,6 +80,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
       return respond(claimActivityPresenterInRoom(code, meId, body.force === true));
     case "wurf":
       return respond(rollBoardActivityRoom(code, meId));
+    case "fertig":
+      return respond(finishBoardCardInRoom(code, meId));
     case "answer": {
       const outcome = body.outcome === "richtig" || body.outcome === "weiter" ? body.outcome : null;
       if (!outcome) return Response.json({ error: "Unbekannte Antwort." }, { status: 400 });
