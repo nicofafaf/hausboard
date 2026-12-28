@@ -1,5 +1,23 @@
 # Prüfungen unter `scripts/`
 
+## JSON-Backup
+
+```bash
+npm run backup:json -- export [datei.json]
+npm run backup:json -- import datei.json
+npm run backup:json:check
+```
+
+`export` schreibt alle Haushaltsdaten (Personen, Aufgaben, Abschlüsse, Einkauf, Müll,
+Wochenplan, Budget, Taler, Spiele-Stände, besondere Tage) in eine JSON-Datei.
+Anmeldegeheimnisse, Sitzungen, Passkeys, Push-Schlüssel, Kalender-Token und
+TV-Kopplungen stehen nicht darin. `import` ersetzt die Haushaltsdaten in einer
+Transaktion; Anmeldung und Geheimnisse bleiben erhalten. Derselbe Export läuft
+also Admin-Knopf in den Einstellungen (`/api/sicherung/json`); das Einlesen geht
+dort per Dateiauswahl (Sicherheitswort nötig). `backup:json:check` ist der echte
+Test mit eigener eingebetteter Postgres: Migrationen, Export, Bestand ändern,
+Import, Vergleich (11 Prüfungen).
+
 ## Alle TV-Prüfungen mit einem Befehl
 
 ```bash

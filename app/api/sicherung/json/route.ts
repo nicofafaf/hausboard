@@ -1,7 +1,7 @@
 import { getViewer } from "@/lib/auth";
 import { buildBackup } from "@/lib/backup";
 import { todayKey } from "@/lib/date";
-import { loadBackupData } from "@/lib/repo";
+import { loadBackupData } from "@/lib/backup/export";
 
 export const dynamic = "force-dynamic";
 

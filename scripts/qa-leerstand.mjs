@@ -77,7 +77,8 @@ try {
   await db.taskTemplate.deleteMany();
   await db.taskCompletion.deleteMany();
   await db.area.deleteMany();
-  await db.wasteSchedule.deleteMany();
+  await db.wasteAppointment.deleteMany();
+  await db.wasteCycle.deleteMany();
   await db.wasteException.deleteMany();
   await db.wasteConfirmation.deleteMany();
   await db.weekPack.deleteMany();
@@ -156,7 +157,7 @@ try {
 
   const [tasks, waste, sessions] = await Promise.all([
     db.task.count(),
-    db.wasteSchedule.count(),
+    db.wasteAppointment.count(),
     db.session.count(),
   ]);
   console.log(

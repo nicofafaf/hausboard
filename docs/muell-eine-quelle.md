@@ -57,6 +57,13 @@ Nichts wird gelöscht: `WasteSchedule` bleibt als Archiv liegen und wird von
 der App nicht mehr gelesen. `schadstoff` / `sonstiges` bleiben nur im Archiv.
 Die Migration ist idempotent (`ON CONFLICT DO NOTHING`).
 
+Nachtrag 28.12.2026: `20261228120000_waste_schedule_archiv` benennt die alte
+Tabelle in `WasteScheduleArchiv` um und entfernt das Prisma-Modell. Die App,
+das Admin-Formular, der Abfall-Import (`scripts/abfall-import.mjs`), der
+QA-Leerstand und das JSON-Backup kennen nur noch `WasteAppointment` und
+`WasteCycle`. `migrate deploy` aus einer leeren Datenbank läuft mit allen 44
+Migrationen durch.
+
 ## Prüfung (27.12.2026, lokaler Produktions-Build, eigene Postgres)
 
 - `npx tsc --noEmit`: 0 Fehler. `npm run build`: erfolgreich.
@@ -87,13 +94,12 @@ Die Migration ist idempotent (`ON CONFLICT DO NOTHING`).
 
 ## Offen
 
-- `loadMuellAdminData` (Admin-Liste im Verwaltungs-Tab) zeigt weiter die rohen
-  Einträge ohne Ausnahmen; die Vorschau darunter (`view`) kommt aus
-  `loadMuellAdminData` → `buildMuellKarte` und wendet Ausnahmen noch nicht an.
-  Sichtbar wird der Unterschied nur, wenn jemand im alten Ausnahme-Formular auf
-  `/muell` einen Termin verschiebt.
-- Das alte JSON-Backup (`loadBackupData`) enthält weiterhin die abgeleiteten
-  `wasteSchedules`; eine vollständige Sicherung/Wiederherstellung läuft über
-  `pg_dump` / `pg_restore` und deckt die neuen Tabellen mit ab.
-- Die alte Tabelle `WasteSchedule` kann in einer späteren Runde nach einer
-  Aufbewahrungsfrist entfernt werden.
+- Die Admin-Liste im Verwaltungs-Tab zeigt die gepflegten Einzeltermine und
+  Rhythmen als Quelle (mit Löschen-Knopf). Die Vorschau darunter (`view`) und
+  der Sonntags-Ausblick am TV (`effective`) nutzen dieselbe Expansion wie die
+  Müllkarte, inklusive Rhythmus und Ausnahmen.
+- Das JSON-Backup (Version 2) exportiert `wasteAppointments`, `wasteCycles`,
+  `wasteConfirmations` und `wasteExceptions` direkt und kann per Admin-Knopf,
+  `npm run backup:json` oder `npm run backup:json:check` geprüft werden.
+- Die stillgelegte Tabelle `WasteScheduleArchiv` kann nach einer
+  Aufbewahrungsfrist in einer späteren Runde entfernt werden.

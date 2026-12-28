@@ -20,6 +20,8 @@
     "wochenpack:import": "tsx scripts/wochenpack-import.ts",
     "db:prepare": "npm run db:generate && npm run db:migrate && npm run db:seed",
     "db:reset": "prisma migrate reset --force --skip-generate",
+    "backup:json": "tsx scripts/backup-json.ts",
+    "backup:json:check": "node scripts/backup-json-check.mjs",
     "codes:neu": "node scripts/codes.mjs --neu",
     "codes:status": "node scripts/codes.mjs --status",
     "abfall:import": "node scripts/abfall-import.mjs",

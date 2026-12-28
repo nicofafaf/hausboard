@@ -53,6 +53,7 @@ import {
   saveNotificationSettingsAction,
   savePersonSettingsAction,
   restoreBackupAction,
+  importJsonBackupAction,
 } from "@/lib/settings/actions";
 import {
   minuteToTime,
@@ -160,6 +161,13 @@ export default async function SettingsPage({
         />
         {params.ok === "sicherung" ? <Erfolg title="Sicherung geschrieben." /> : null}
         {params.ok === "wiederhergestellt" ? <Erfolg title="Sicherung wiederhergestellt." /> : null}
+        {params.ok === "json-import" ? <Erfolg title="JSON-Sicherung eingelesen." /> : null}
+        {params.fehler === "json-import" ? (
+          <Fehler
+            title="JSON-Sicherung nicht eingelesen."
+            text="Die Datei ist keine gültige HausBoard-Sicherung oder konnte nicht übernommen werden."
+          />
+        ) : null}
         {params.ok === "gast" ? <Erfolg title="Haus-Info gespeichert." /> : null}
         {params.fehler === "wiederherstellen" ? (
           <Fehler
@@ -515,8 +523,18 @@ export default async function SettingsPage({
             <>
               <form action={runBackupAction} className="settings-actions">
                 <PrimaerKnopf type="submit">Sicherung jetzt erstellen</PrimaerKnopf>
+                <a className="hb-btn hb-btn--secondary" href="/api/sicherung/json">
+                  JSON exportieren
+                </a>
                 <SekundaerKnopf href="/einstellungen">Zurücksetzen</SekundaerKnopf>
                 <SekundaerKnopf href="/papierkorb">Papierkorb</SekundaerKnopf>
+              </form>
+              <form action={importJsonBackupAction} className="settings-actions">
+                <label className="settings-field">
+                  <span>JSON-Sicherung einlesen</span>
+                  <input type="file" name="file" accept=".json,application/json" required />
+                </label>
+                <SekundaerKnopf type="submit">JSON einlesen</SekundaerKnopf>
               </form>
 
               {backups.length > 0 ? (

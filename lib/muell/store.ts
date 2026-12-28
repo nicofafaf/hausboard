@@ -23,8 +23,11 @@ export interface MuellTerminRow extends MuellTermin {
 }
 
 export interface MuellAdminData {
+  /** Gepflegte Einzeltermine, wie sie in der Datenbank stehen (mit ID). */
   appointments: MuellTerminRow[];
   cycles: MuellRhythmusAngabe[];
+  /** Alle Termine inklusive Rhythmus und Ausnahmen – dieselbe Sicht wie die Müllkarte. */
+  effective: MuellTermin[];
   view: MuellKarteView;
 }
 
@@ -81,7 +84,7 @@ export async function loadMuellKarte(dayKey: DayKey = todayKey()): Promise<Muell
 
 /** Alles für den Admin-Bereich: Termine, Rhythmen und die aktuelle Karte. */
 export async function loadMuellAdminData(dayKey: DayKey = todayKey()): Promise<MuellAdminData> {
-  const [appointments, cycles] = await Promise.all([
+  const [appointments, cycles, exceptionRows] = await Promise.all([
     prisma.wasteAppointment.findMany({
       select: { id: true, kind: true, date: true },
       orderBy: [{ date: "asc" }, { kind: "asc" }],
@@ -90,6 +93,7 @@ export async function loadMuellAdminData(dayKey: DayKey = todayKey()): Promise<M
       select: { kind: true, rhythm: true, startOn: true },
       orderBy: { kind: "asc" },
     }),
+    prisma.wasteException.findMany({ select: { kind: true, date: true, movedTo: true } }),
   ]);
   const cleanTerms = cleanAppointments(appointments);
   const clean = cleanCycles(cycles);
@@ -101,10 +105,23 @@ export async function loadMuellAdminData(dayKey: DayKey = todayKey()): Promise<M
     ...termin,
     id: idByKey.get(`${termin.kind}|${termin.date}`) ?? "",
   }));
+  const effective = expandMuell({
+    appointments: cleanTerms,
+    cycles: clean,
+    exceptions: exceptionRows
+      .filter((row) => isMuellArt(row.kind) && (row.movedTo === null || isRealDayKey(row.movedTo)))
+      .map((row) => ({
+        kind: row.kind as MuellTermin["kind"],
+        date: row.date as DayKey,
+        movedTo: row.movedTo as DayKey | null,
+      })),
+    dayKey,
+  });
   return {
     appointments: sorted,
     cycles: clean,
-    view: buildMuellKarte({ appointments: cleanTerms, cycles: clean, dayKey }),
+    effective,
+    view: buildMuellKarte({ appointments: effective, cycles: [], dayKey }),
   };
 }
 

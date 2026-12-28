@@ -39,8 +39,8 @@ export default async function TvSonntagPage() {
   ]);
   const ausblick = buildSonntagAusblick({
     dayKey,
-    appointments: muellData.appointments,
-    cycles: muellData.cycles,
+    appointments: muellData.effective,
+    cycles: [],
   });
   const previous = taler.previous;
   const current = taler.current;

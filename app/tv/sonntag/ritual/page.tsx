@@ -27,8 +27,8 @@ export default async function TvSonntagRitualPage({
   ]);
   const ausblick = buildSonntagAusblick({
     dayKey,
-    appointments: muellData.appointments,
-    cycles: muellData.cycles,
+    appointments: muellData.effective,
+    cycles: [],
   });
   return <SonntagTv taler={taler} ausblick={ausblick} startStep={startStep} />;
 }

@@ -6,6 +6,7 @@ import { lastAdminError, normalizeRole } from "../access";
 import { requireAdmin } from "../auth";
 import { backupFileName, type BackupEntry } from "../backup/files";
 import { listBackupEntries, runPgDump, runPgRestore } from "../backup/storage";
+import { parseBackupText, restoreBackupData } from "../backup/import";
 import { prisma } from "../db";
 import { isSecurityUnlocked } from "../security/phrase";
 import { getPushPrefs, savePushPrefs, getSetting, setSetting } from "../repo";
@@ -251,4 +252,29 @@ export async function restoreBackupAction(formData: FormData): Promise<void> {
 
   refresh();
   redirect("/einstellungen?ok=wiederhergestellt");
+}
+
+/** JSON-Sicherung einlesen: ersetzt die Haushaltsdaten, nicht die Anmeldung. */
+export async function importJsonBackupAction(formData: FormData): Promise<void> {
+  const viewer = await requireAdmin();
+  if (!(await isSecurityUnlocked(viewer.personId))) forbidden();
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0 || file.size > 20 * 1024 * 1024) {
+    redirect("/einstellungen?fehler=json-import");
+  }
+  try {
+    const text = await file.text();
+    const parsed = parseBackupText(text);
+    await restoreBackupData(parsed);
+  } catch (error) {
+    console.error(
+      "JSON-Sicherung einlesen fehlgeschlagen:",
+      error instanceof Error ? error.message : error,
+    );
+    redirect("/einstellungen?fehler=json-import");
+  }
+
+  refresh();
+  revalidatePath("/", "layout");
+  redirect("/einstellungen?ok=json-import");
 }

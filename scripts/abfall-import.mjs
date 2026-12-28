@@ -5,14 +5,14 @@
  *   npm run abfall:import -- [--datei data/abfall-neckarsulm.json]
  *
  * Die Datei kommt entweder von Hand oder von `scripts/abfall-holen.mjs`.
- * Geschrieben wird in das bestehende Modell `WasteSchedule`: pro Müllart eine
- * Zeile, die echten Termine stehen als JSON in `termsJson`:
+ * Geschrieben wird in die einzige Müllquelle: aktive Termine als
+ * `WasteAppointment` je Müllart, ein alter Rhythmus (`WasteCycle`) dieser Art
+ * wird entfernt. Arten, die die Müllkarte nicht kennt (Schadstoffe), werden
+ * übersprungen.
  *
- *   [{"date": "2027-01-14", "active": true}, ...]
- *
- * Der Import ist idempotent. Ein Termin, der aus der Quelle verschwindet, wird
- * nur als inaktiv markiert – die Historie bleibt stehen und ältere Zusagen
- * (WasteConfirmation) verlieren nicht ihren Bezug.
+ * Der Import ist idempotent. Ein Termin, der aus der Quelle verschwindet,
+ * fällt aus der Müllkarte; ältere Zusagen (WasteConfirmation) verlieren nicht
+ * ihren Bezug, weil sie an Art + Datum hängen.
  */
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -28,7 +28,6 @@ const ART_KIND = {
   Schadstoffe: "schadstoff",
 };
 
-const QUELLE = "Abfallwirtschaft Landkreis Heilbronn (abfall.io)";
 const DEFAULT_DATEI = join("data", "abfall-neckarsulm.json");
 
 /** Unbekannte Schreibweise? `null` heißt: Art wird übersprungen. */
@@ -239,53 +238,34 @@ export async function run(argv, env = process.env) {
   const gesamt = { neu: 0, aktualisiert: 0, inaktiv: 0, aktiv: 0 };
 
   try {
+    const KARTE_KINDS = new Set(["rest", "bio", "papier", "gelb"]);
     for (const kind of [...byKind.keys()].sort((a, b) => a.localeCompare(b))) {
+      if (!KARTE_KINDS.has(kind)) {
+        unbekannt.push(`${LABELS[kind] ?? kind} (nicht in der Müllkarte)`);
+        continue;
+      }
       const dates = byKind.get(kind);
-      const existing = await prisma.wasteSchedule.findUnique({ where: { kind } });
-
-      let previous = [];
-      if (existing?.termsJson) {
-        try {
-          const parsed = JSON.parse(existing.termsJson);
-          if (Array.isArray(parsed)) previous = parsed;
-        } catch {
-          // Kaputter JSON-Stand: lieber neu aufbauen als abbrechen.
-          previous = [];
-        }
-      }
-
+      const existing = await prisma.wasteAppointment.findMany({
+        where: { kind },
+        select: { date: true },
+      });
+      const previous = existing.map((entry) => ({ date: entry.date, active: true }));
       const merged = mergeTerms(previous, dates);
-      const startOn = firstActiveDate(merged.terms);
+      const active = merged.terms
+        .filter((entry) => entry.active && isDayKey(entry.date))
+        .map((entry) => ({ kind, date: entry.date }));
 
-      if (existing) {
-        const update = {
-          source: "API",
-          termsJson: JSON.stringify(merged.terms),
-        };
-        // Nur die Anzeige-Grundlage nachziehen; ein von Hand gesetzter Start
-        // bleibt stehen, solange die Zeile nicht selbst aus der Quelle kommt.
-        if (startOn && (existing.source === "API" || !existing.startOn)) {
-          update.startOn = startOn;
-        }
-        await prisma.wasteSchedule.update({ where: { kind }, data: update });
-      } else {
-        await prisma.wasteSchedule.create({
-          data: {
-            kind,
-            rhythm: "once",
-            startOn: startOn ?? dates[0],
-            note: QUELLE,
-            source: "API",
-            termsJson: JSON.stringify(merged.terms),
-          },
-        });
-      }
+      await prisma.$transaction([
+        prisma.wasteAppointment.deleteMany({ where: { kind } }),
+        prisma.wasteCycle.deleteMany({ where: { kind } }),
+        ...(active.length > 0 ? [prisma.wasteAppointment.createMany({ data: active, skipDuplicates: true })] : []),
+      ]);
 
       rows.push({ label: LABELS[kind] ?? kind, ...merged });
       gesamt.neu += merged.neu;
       gesamt.aktualisiert += merged.aktualisiert;
       gesamt.inaktiv += merged.inaktiv;
-      gesamt.aktiv += merged.terms.filter((entry) => entry.active).length;
+      gesamt.aktiv += active.length;
     }
   } catch (error) {
     console.error(`Import fehlgeschlagen: ${error instanceof Error ? error.message : String(error)}`);
