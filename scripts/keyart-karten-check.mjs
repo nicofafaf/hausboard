@@ -25,12 +25,19 @@
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
+import { startTvCheck } from "./lib/tv-check-env.mjs";
 
-const BASE = process.env.BASE ?? "http://127.0.0.1:3012";
-const FAMILY_STATE = process.env.FAMILY_STATE ?? path.join(process.cwd(), "tmp/keyart-family-state.json");
-const TV_STATE = process.env.TV_STATE ?? path.join(process.cwd(), "tmp/keyart-tv-state.json");
-// Selina ist Familie, aber nicht mit dem TV gekoppelt: /fernbedienung zeigt so die Bühne.
-const SELINA_STATE = process.env.SELINA_STATE ?? path.join(process.cwd(), "tmp/keyart-selina-state.json");
+const kit = await startTvCheck({
+  stateSpecs: { FAMILY_STATE: "admin", SELINA_STATE: "selina", TV_STATE: "tv" },
+}).catch((err) => {
+  console.error(`FEHLER: ${err.message}`);
+  process.exit(1);
+});
+const BASE = kit.base;
+const FAMILY_STATE = kit.states.FAMILY_STATE;
+const TV_STATE = kit.states.TV_STATE;
+// Selina ist Familie, aber nicht mit dem TV gekoppelt: /fernbedienung zeigt so die Koppelseite.
+const SELINA_STATE = kit.states.SELINA_STATE;
 // "family_nach_tv" läuft nach den TV-Seiten: Der TV ist dann „online“, das Handy
 // zeigt den Streifen „TV läuft“ oben – die Bühne muss trotzdem ganz passen.
 const STATES = { family: FAMILY_STATE, selina: SELINA_STATE, tv: TV_STATE, family_nach_tv: FAMILY_STATE };

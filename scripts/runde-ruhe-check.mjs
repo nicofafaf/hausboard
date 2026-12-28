@@ -12,9 +12,14 @@
 import { chromium } from "playwright";
 import fs from "node:fs";
 import path from "node:path";
+import { startTvCheck } from "./lib/tv-check-env.mjs";
 
-const BASE = process.env.BASE || "http://127.0.0.1:3000";
-const AUTH = process.env.AUTH_STATE || "tmp/r32-family-state.json";
+const kit = await startTvCheck({ stateSpecs: { AUTH_STATE: "admin" } }).catch((err) => {
+  console.error(`FEHLER: ${err.message}`);
+  process.exit(1);
+});
+const BASE = kit.base;
+const AUTH = kit.states.AUTH_STATE;
 const OUT = path.join("screenshots", "runde-ruhe");
 fs.mkdirSync(OUT, { recursive: true });
 

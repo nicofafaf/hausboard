@@ -1,0 +1,147 @@
+#!/usr/bin/env node
+/**
+ * Alle TV-Prüfungen mit einem Befehl (npm run check:tv).
+ *
+ * Baut selbst auf: eigene Postgres-Datenbank (Migrationen und Seed), Build,
+ * Server mit HAUSBOARD_FERNBED_TESTFEHLER=1, Anmeldezustände je Prüfskript,
+ * Chromium (und installiert den Browser bei Bedarf nach). Danach laufen alle
+ * TV-Prüfskripte nacheinander, jedes gegen denselben Server. Am Ende steht
+ * eine grün/rot-Liste. Exit-Code 1, sobald ein Lauf rot ist.
+ *
+ * Optionen:
+ *   --only=runde-ruhe2,keyart   nur die genannten Prüfungen
+ *   --list                      Prüfungen auflisten und beenden
+ *
+ * Alles Aufgebaute (Server, Datenbank, Sitzungen, Zustandsdateien) wird wieder
+ * entfernt. Screenshots und Berichte unter screenshots/ bleiben liegen.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { spawn } from "node:child_process";
+import { ROOT, ensureDatabase, startTvCheck } from "./lib/tv-check-env.mjs";
+
+const CHECKS = [
+  { name: "runde-58-check", script: "scripts/runde-58-check.mjs", note: "Design-Bibel und Assets" },
+  { name: "runde-59-check", script: "scripts/runde-59-check.mjs", note: "Keyarts /dev/kunst" },
+  { name: "runde-60-check", script: "scripts/runde-60-check.mjs", note: "Kartenmotive 1–7" },
+  { name: "runde-60b-check", script: "scripts/runde-60b-check.mjs", note: "Kartenmotive 8–14" },
+  { name: "runde-61-check", script: "scripts/runde-61-check.mjs", note: "Start /" },
+  { name: "runde-62-check", script: "scripts/runde-62-check.mjs", note: "Bühnen /bereich/spiele, /fernbedienung, /mehr" },
+  { name: "runde-63-check", script: "scripts/runde-63-check.mjs", note: "TV-Start und Bühne" },
+  { name: "runde-ruhe-check", script: "scripts/runde-ruhe-check.mjs", note: "Müll, Woche, Fernbedienung" },
+  { name: "runde-ruhe2-check", script: "scripts/runde-ruhe2-check.mjs", note: "Ruhe 2 mit Fehlerzustand und Screenshots" },
+  { name: "keyart-karten-check", script: "scripts/keyart-karten-check.mjs", note: "Keyarts und Kartenmotive" },
+];
+
+function parseArgs(argv) {
+  const options = { only: null, list: false };
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--list") options.list = true;
+    else if (arg === "--only") options.only = (argv[++i] ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+    else if (arg.startsWith("--only=")) options.only = arg.slice(7).split(",").map((s) => s.trim()).filter(Boolean);
+    else throw new Error(`Unbekannte Option: ${arg}. Erlaubt sind --only=... und --list.`);
+  }
+  return options;
+}
+
+function runCheck(check, env) {
+  return new Promise((resolve) => {
+    const started = Date.now();
+    const child = spawn(process.execPath, [path.join(ROOT, check.script)], {
+      cwd: ROOT,
+      env,
+      stdio: "inherit",
+    });
+    child.on("error", () => resolve({ ok: false, seconds: (Date.now() - started) / 1000 }));
+    child.on("exit", (code, signal) =>
+      resolve({ ok: code === 0 && !signal, seconds: (Date.now() - started) / 1000 }),
+    );
+  });
+}
+
+function clock(seconds) {
+  const total = Math.round(seconds);
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return m > 0 ? `${m}:${String(s).padStart(2, "0")} min` : `${s} s`;
+}
+
+async function main() {
+  const options = parseArgs(process.argv.slice(2));
+  if (options.list) {
+    for (const check of CHECKS) console.log(`${check.name}  ${check.note}`);
+    return 0;
+  }
+  const selected = options.only
+    ? CHECKS.filter((c) => options.only.includes(c.name))
+    : CHECKS;
+  if (selected.length === 0) {
+    console.error(`FEHLER: Keine Prüfung gewählt. Erlaubt: ${CHECKS.map((c) => c.name).join(", ")}`);
+    return 1;
+  }
+  for (const check of selected) {
+    if (!fs.existsSync(path.join(ROOT, check.script))) {
+      console.error(`FEHLER: Prüfskript fehlt: ${check.script}`);
+      return 1;
+    }
+  }
+
+  let kit;
+  try {
+    // Bei gesetztem BASE muss die Datenbank zum laufenden Server gehören.
+    const db = await ensureDatabase();
+    if (process.env.BASE && db.own) {
+      throw new Error(
+        "BASE ist gesetzt, aber keine erreichbare DATABASE_URL. Setze DATABASE_URL auf die Datenbank des laufenden Servers oder starte ohne BASE.",
+      );
+    }
+    kit = await startTvCheck({ testfehler: true, stateSpecs: {} });
+  } catch (error) {
+    console.error(`FEHLER: ${error.message}`);
+    return 1;
+  }
+
+  const childEnv = {
+    ...process.env,
+    BASE: kit.base,
+    DATABASE_URL: kit.env.DATABASE_URL,
+    SESSION_SECRET: kit.env.SESSION_SECRET,
+    HAUSBOARD_FERNBED_TESTFEHLER: "1",
+    TV_CHECK_PARENT: "1",
+    // Datenbank hat der Lauf schon vorbereitet; die Skripte nutzen sie nur.
+    TV_CHECK_DB_READY: "1",
+  };
+
+  console.log(`\nTV-Prüfungen (${selected.length}) gegen ${kit.base}\n`);
+  const startedAll = Date.now();
+  const results = [];
+  for (let i = 0; i < selected.length; i++) {
+    const check = selected[i];
+    console.log(`\n===== [${i + 1}/${selected.length}] ${check.name} – ${check.note} =====`);
+    const result = await runCheck(check, childEnv);
+    results.push({ ...check, ...result });
+    console.log(`===== ${result.ok ? "OK" : "ROT"}: ${check.name} (${clock(result.seconds)}) =====`);
+  }
+
+  const totalSeconds = (Date.now() - startedAll) / 1000;
+  const green = results.filter((r) => r.ok).length;
+  const red = results.length - green;
+
+  console.log("\n\nTV-Prüfungen – Ergebnis");
+  for (const r of results) {
+    console.log(`${r.ok ? "OK " : "ROT"}  ${r.name.padEnd(22)} ${clock(r.seconds).padStart(8)}  ${r.note}`);
+  }
+  console.log(`\n${green} grün, ${red} rot, Dauer ${clock(totalSeconds)}`);
+  console.log("Hinweis: Screenshots und Berichte liegen unter screenshots/; sie werden nicht automatisch entfernt.");
+
+  await kit.cleanup();
+  return red === 0 ? 0 : 1;
+}
+
+main()
+  .then((code) => process.exit(code))
+  .catch((error) => {
+    console.error(`FEHLER: ${error?.message ?? error}`);
+    process.exit(1);
+  });

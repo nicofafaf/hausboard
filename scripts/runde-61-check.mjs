@@ -22,9 +22,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
+import { startTvCheck } from "./lib/tv-check-env.mjs";
 
-const BASE = process.env.BASE ?? "http://127.0.0.1:3012";
-const AUTH_STATE = process.env.AUTH_STATE ?? "tmp/r32-family-state.json";
+const kit = await startTvCheck({ stateSpecs: { AUTH_STATE: "admin" } }).catch((err) => {
+  console.error(`FEHLER: ${err.message}`);
+  process.exit(1);
+});
+const BASE = kit.base;
+const AUTH_STATE = kit.states.AUTH_STATE;
 const ROOT = process.cwd();
 const OUT = path.join(ROOT, "screenshots", "runde-61");
 const SLUGS = ["heute", "alltag", "kueche", "spiele", "haus"];

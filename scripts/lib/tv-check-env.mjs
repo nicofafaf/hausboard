@@ -1,0 +1,648 @@
+/**
+ * Gemeinsame Vorbereitung für alle TV-Prüfskripte.
+ *
+ * Ein Skript soll ohne Vorwissen laufen: Es besorgt sich selbst
+ *  - eine Datenbank (eigene eingebettete Postgres-Instanz, wenn keine
+ *    erreichbare DATABASE_URL gesetzt ist), inklusive Migrationen und Seed,
+ *  - einen Produktions-Build und Server (mit HAUSBOARD_FERNBED_TESTFEHLER=1,
+ *    wenn der Testfehler-Weg gebraucht wird),
+ *  - Anmeldezustände für Admin, Familie und TV (Sitzungen in der Datenbank,
+ *    Cookie-Dateien in einem temporären Ordner),
+ *  - einen startfähigen Chromium-Browser (installiert ihn bei Bedarf nach).
+ * Alles, was das Skript selbst angelegt hat, räumt es beim Beenden wieder auf.
+ *
+ * Wird BASE und AUTH_STATE von außen gesetzt, werden diese benutzt und nicht
+ * angefasst. Ein gesetztes BASE ohne Testfehler-Weg wird für runde-ruhe2 nicht
+ * verwendet: das Skript startet dann einen eigenen Server mit der Variablen.
+ */
+import fs from "node:fs";
+import net from "node:net";
+import os from "node:os";
+import path from "node:path";
+import { spawn, spawnSync } from "node:child_process";
+import { createHash, randomBytes } from "node:crypto";
+import { chromium } from "playwright";
+
+export const ROOT = process.cwd();
+const DEFAULT_SECRET = "hausboard-tv-check-secret-mindestens-32-zeichen";
+const NEXT_BIN = path.join(ROOT, "node_modules", "next", "dist", "bin", "next");
+
+const cleanups = [];
+let exitHookInstalled = false;
+let dbInfo = null;
+let chromiumReady = false;
+
+const log = (message) => console.log(`[tv-check] ${message}`);
+
+function registerCleanup(fn) {
+  cleanups.push(fn);
+  if (!exitHookInstalled) {
+    exitHookInstalled = true;
+    process.once("exit", () => {
+      // Bei process.exit() bleiben nur synchrone Aufräumarbeiten möglich.
+      for (const entry of [...cleanups].reverse()) {
+        try {
+          entry.sync?.();
+        } catch {
+          // Beim Beenden nicht mehr weiter wichtig.
+        }
+      }
+    });
+  }
+}
+
+/** Lädt .env.local und .env, ohne gesetzte Variablen zu überschreiben. */
+function loadDotEnv() {
+  for (const file of [".env.local", ".env"]) {
+    try {
+      for (const line of fs.readFileSync(path.join(ROOT, file), "utf8").split("\n")) {
+        const i = line.indexOf("=");
+        if (i <= 0 || line.trimStart().startsWith("#")) continue;
+        const key = line.slice(0, i).trim();
+        if (!process.env[key]) {
+          process.env[key] = line
+            .slice(i + 1)
+            .trim()
+            .replace(/^["']|["']$/g, "");
+        }
+      }
+    } catch {
+      // Ohne Datei gelten die gesetzten Umgebungsvariablen.
+    }
+  }
+}
+
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const srv = net.createServer();
+    srv.once("error", reject);
+    srv.listen(0, "127.0.0.1", () => {
+      const address = srv.address();
+      const port = typeof address === "object" && address ? address.port : 0;
+      srv.close(() => resolve(port));
+    });
+  });
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function urlPort(rawUrl) {
+  try {
+    const u = new URL(rawUrl);
+    return { host: u.hostname, port: Number(u.port || 5432) };
+  } catch {
+    return null;
+  }
+}
+
+function tcpReachable(host, port, timeoutMs = 1500) {
+  return new Promise((resolve) => {
+    const socket = net.connect({ host, port });
+    const done = (ok) => {
+      socket.destroy();
+      resolve(ok);
+    };
+    socket.setTimeout(timeoutMs, () => done(false));
+    socket.once("connect", () => done(true));
+    socket.once("error", () => done(false));
+  });
+}
+
+/** Sucht die Postgres-Binaries aus dem devDependency embedded-postgres. */
+function findPgBin() {
+  const candidates = [
+    "linux-x64",
+    "linux-arm64",
+    "darwin-x64",
+    "darwin-arm64",
+    "win32-x64",
+  ].map((name) => path.join(ROOT, "node_modules", "@embedded-postgres", name, "native", "bin"));
+  for (const dir of candidates) {
+    const exe = (name) => path.join(dir, process.platform === "win32" ? `${name}.exe` : name);
+    if (fs.existsSync(exe("initdb")) && fs.existsSync(exe("pg_ctl")) && fs.existsSync(exe("postgres"))) {
+      return { dir, initdb: exe("initdb"), pgCtl: exe("pg_ctl") };
+    }
+  }
+  return null;
+}
+
+async function withPrisma(url, fn) {
+  const { PrismaClient } = await import("@prisma/client");
+  const prisma = new PrismaClient({ datasourceUrl: url });
+  try {
+    return await fn(prisma);
+  } finally {
+    await prisma.$disconnect().catch(() => undefined);
+  }
+}
+
+function runDbPrepare(url) {
+  log("Datenbank vorbereiten (Migrationen und Seed) …");
+  const started = Date.now();
+  const res = spawnSync("npm", ["run", "db:prepare"], {
+    cwd: ROOT,
+    env: { ...process.env, DATABASE_URL: url, SESSION_SECRET: secret() },
+    encoding: "utf8",
+    timeout: 240000,
+  });
+  if (res.status !== 0) {
+    const tail = `${res.stdout ?? ""}\n${res.stderr ?? ""}`.trim().split("\n").slice(-20).join("\n");
+    throw new Error(
+      `Datenbank konnte nicht vorbereitet werden (npm run db:prepare, Exit ${res.status}).\n${tail}\nPrüfe die Postgres-Verbindung oder setze TV_CHECK_DATABASE_URL auf eine erreichbare Datenbank und starte den Befehl erneut.`,
+    );
+  }
+  log(`Datenbank bereit (${((Date.now() - started) / 1000).toFixed(1)} s).`);
+}
+
+export function secret() {
+  return process.env.SESSION_SECRET?.trim() || DEFAULT_SECRET;
+}
+
+async function cleanupOldMarkers(url) {
+  try {
+    await withPrisma(url, (prisma) =>
+      prisma.session.deleteMany({ where: { deviceName: "TV-Check" } }),
+    );
+  } catch {
+    // Nur Aufräumen alter Prüf-Sitzungen; ein Fehler darf nicht stören.
+  }
+}
+
+/**
+ * Sorgt für eine erreichbare, befüllte Datenbank. Reihenfolge:
+ * TV_CHECK_DATABASE_URL, erreichbare DATABASE_URL, eigene eingebettete Postgres.
+ */
+export async function ensureDatabase() {
+  if (dbInfo) return dbInfo;
+  loadDotEnv();
+
+  const explicit = process.env.TV_CHECK_DATABASE_URL || process.env.DATABASE_URL;
+  if (explicit) {
+    const target = urlPort(explicit);
+    if (target && (await tcpReachable(target.host, target.port))) {
+      process.env.DATABASE_URL = explicit;
+      if (process.env.TV_CHECK_DB_READY !== "1") {
+        await cleanupOldMarkers(explicit);
+        runDbPrepare(explicit);
+      }
+      dbInfo = { url: explicit, own: false };
+      return dbInfo;
+    }
+    log("Gesetzte Datenbank ist nicht erreichbar – starte eigene Prüf-Datenbank.");
+  }
+
+  const bin = findPgBin();
+  if (!bin) {
+    throw new Error(
+      "Keine Datenbank verfügbar: Die eingebettete Postgres-Instanz fehlt (Abhängigkeiten nicht installiert) und keine erreichbare DATABASE_URL ist gesetzt. Führe zuerst `npm ci` aus oder setze TV_CHECK_DATABASE_URL auf eine erreichbare Postgres-Datenbank.",
+    );
+  }
+
+  const baseDir = fs.mkdtempSync(path.join(os.tmpdir(), "hausboard-tv-check-"));
+  const dataDir = path.join(baseDir, "pgdata");
+  const sockDir = path.join(baseDir, "sock");
+  const pgLog = path.join(baseDir, "pg.log");
+  fs.mkdirSync(sockDir, { recursive: true });
+
+  const init = spawnSync(bin.initdb, ["-D", dataDir, "-U", "hausboard", "--auth=trust", "-E", "UTF8", "--locale=C"], {
+    encoding: "utf8",
+    timeout: 120000,
+  });
+  if (init.status !== 0) {
+    fs.rmSync(baseDir, { recursive: true, force: true });
+    throw new Error(`Eingebettete Datenbank konnte nicht angelegt werden (initdb Exit ${init.status}).\n${(init.stderr ?? "").slice(-400)}`);
+  }
+
+  const port = await freePort();
+  const start = spawnSync(
+    bin.pgCtl,
+    ["-D", dataDir, "-l", pgLog, "-o", `-p ${port} -k ${sockDir} -h 127.0.0.1`, "-w", "start"],
+    { encoding: "utf8", timeout: 60000 },
+  );
+  if (start.status !== 0) {
+    const tail = fs.existsSync(pgLog) ? fs.readFileSync(pgLog, "utf8").slice(-400) : "";
+    fs.rmSync(baseDir, { recursive: true, force: true });
+    throw new Error(`Eingebettete Datenbank konnte nicht starten (pg_ctl Exit ${start.status}).\n${tail}`);
+  }
+
+  const stopSync = () => {
+    spawnSync(bin.pgCtl, ["-D", dataDir, "stop", "-m", "immediate"], { stdio: "ignore", timeout: 15000 });
+    fs.rmSync(baseDir, { recursive: true, force: true });
+  };
+  registerCleanup({ sync: stopSync });
+
+  const url = `postgresql://hausboard@127.0.0.1:${port}/hausboard?schema=public`;
+  const adminUrl = `postgresql://hausboard@127.0.0.1:${port}/postgres?schema=public`;
+  await withPrisma(adminUrl, async (prisma) => {
+    try {
+      await prisma.$executeRawUnsafe('CREATE DATABASE "hausboard"');
+    } catch (err) {
+      if (!String(err).includes("already exists")) throw err;
+    }
+  });
+  process.env.DATABASE_URL = url;
+  dbInfo = { url, own: true };
+  runDbPrepare(url);
+  return dbInfo;
+}
+
+function newestMtime(dir) {
+  let newest = 0;
+  if (!fs.existsSync(dir)) return newest;
+  const stack = [dir];
+  while (stack.length) {
+    const current = stack.pop();
+    let entries;
+    try {
+      entries = fs.readdirSync(current, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const entry of entries) {
+      const full = path.join(current, entry.name);
+      if (entry.isDirectory()) stack.push(full);
+      else if (entry.isFile()) {
+        try {
+          const m = fs.statSync(full).mtimeMs;
+          if (m > newest) newest = m;
+        } catch {
+          // Datei kann sich während des Laufs ändern.
+        }
+      }
+    }
+  }
+  return newest;
+}
+
+function needsBuild() {
+  const buildId = path.join(ROOT, ".next", "BUILD_ID");
+  if (!fs.existsSync(buildId)) return true;
+  const builtAt = fs.statSync(buildId).mtimeMs;
+  const watchedFiles = ["package.json", "next.config.ts", "tsconfig.json", "prisma/schema.prisma"];
+  for (const rel of watchedFiles) {
+    const file = path.join(ROOT, rel);
+    if (fs.existsSync(file) && fs.statSync(file).mtimeMs > builtAt) return true;
+  }
+  for (const dir of ["app", "components", "lib", "prisma"]) {
+    if (newestMtime(path.join(ROOT, dir)) > builtAt) return true;
+  }
+  return false;
+}
+
+async function ensureBuild() {
+  if (!needsBuild()) return;
+  log("Baue Anwendung für die Prüfung (npm run build) …");
+  const started = Date.now();
+  const res = spawnSync("npm", ["run", "build"], {
+    cwd: ROOT,
+    env: { ...process.env, DATABASE_URL: dbInfo.url, SESSION_SECRET: secret(), NODE_ENV: "production" },
+    encoding: "utf8",
+    timeout: 600000,
+  });
+  if (res.status !== 0) {
+    const tail = `${res.stdout ?? ""}\n${res.stderr ?? ""}`.trim().split("\n").slice(-25).join("\n");
+    throw new Error(`Build fehlgeschlagen (npm run build, Exit ${res.status}).\n${tail}`);
+  }
+  log(`Build fertig (${((Date.now() - started) / 1000).toFixed(1)} s).`);
+}
+
+/** Setzt Bibliothekspfade für Chromium, wenn die lokale Messumgebung sie bereitstellt. */
+function applyChromiumEnv() {
+  const libs = "/tmp/chromedeps/usr/lib/x86_64-linux-gnu:/tmp/chromedeps/lib/x86_64-linux-gnu";
+  if (fs.existsSync("/tmp/chromedeps/usr/lib/x86_64-linux-gnu")) {
+    const current = process.env.LD_LIBRARY_PATH ?? "";
+    if (!current.includes("/tmp/chromedeps")) {
+      process.env.LD_LIBRARY_PATH = current ? `${libs}:${current}` : libs;
+    }
+    if (!process.env.FONTCONFIG_PATH && fs.existsSync("/tmp/chromedeps/etc/fonts")) {
+      process.env.FONTCONFIG_PATH = "/tmp/chromedeps/etc/fonts";
+    }
+  }
+}
+
+function chromiumLaunchFailed(error) {
+  const text = `${error?.message ?? error ?? ""} ${error?.stderr ?? ""}`;
+  return /shared librar|libnss|libatk|libgbm|libxkb|libasound|libcups|libdrm|Host system is missing dependencies|error while loading/i.test(
+    text,
+  );
+}
+
+async function tryLaunch() {
+  const browser = await chromium.launch({
+    headless: true,
+    args: ["--no-sandbox", "--disable-dev-shm-usage"],
+  });
+  await browser.close();
+}
+
+/**
+ * Prüft Chromium. Fehlt der Browser, wird er installiert. Fehlen
+ * Systembibliotheken, wird eine Installation versucht. Klappt das nicht,
+ * gibt es eine klare Meldung mit dem nächsten Handgriff.
+ */
+export async function ensureChromium() {
+  if (chromiumReady) return;
+  applyChromiumEnv();
+
+  let exe = "";
+  try {
+    exe = chromium.executablePath();
+  } catch {
+    exe = "";
+  }
+  if (!exe || !fs.existsSync(exe)) {
+    log("Chromium für Playwright fehlt – installiere Browser (npx playwright install chromium) …");
+    const res = spawnSync("npx", ["playwright", "install", "chromium"], {
+      cwd: ROOT,
+      env: process.env,
+      encoding: "utf8",
+      timeout: 600000,
+    });
+    if (res.status !== 0 || !fs.existsSync(chromium.executablePath())) {
+      throw new Error(
+        "Chromium für Playwright lässt sich nicht installieren. Führe einmalig `npx playwright install chromium` aus und starte den Befehl erneut.",
+      );
+    }
+  }
+
+  try {
+    await tryLaunch();
+    chromiumReady = true;
+    return;
+  } catch (error) {
+    if (!chromiumLaunchFailed(error)) throw error;
+
+    // Systembibliotheken fehlen. Einmalig versuchen, sie zu installieren.
+    const args = ["playwright", "install-deps", "chromium"];
+    let installed = false;
+    if (typeof process.getuid === "function" && process.getuid() === 0) {
+      const res = spawnSync("npx", args, { cwd: ROOT, env: process.env, encoding: "utf8", timeout: 600000 });
+      installed = res.status === 0;
+    } else {
+      const sudo = spawnSync("sudo", ["-n", "true"], { encoding: "utf8", timeout: 5000 });
+      if (sudo.status === 0) {
+        const res = spawnSync("sudo", ["-n", "npx", ...args], { cwd: ROOT, env: process.env, encoding: "utf8", timeout: 600000 });
+        installed = res.status === 0;
+      }
+    }
+    if (installed) {
+      try {
+        await tryLaunch();
+        chromiumReady = true;
+        return;
+      } catch {
+        // Fällt unten auf die klare Meldung zurück.
+      }
+    }
+    const detail = String(error?.message ?? error)
+      .split("\n")
+      .filter((line) => /shared librar|libnss|libatk|libgbm|libxkb|libasound|libcups|libdrm|missing dependencies/i.test(line))
+      .slice(0, 3)
+      .join(" ");
+    throw new Error(
+      `Chromium fehlen Systembibliotheken.${detail ? ` Meldung: ${detail}` : ""} Installiere sie einmalig mit \`sudo npx playwright install-deps chromium\` (Debian/Ubuntu) und starte den Befehl erneut.`,
+    );
+  }
+}
+
+async function ping(base) {
+  try {
+    const res = await fetch(base, { redirect: "manual", signal: AbortSignal.timeout(4000) });
+    return res.status < 500;
+  } catch {
+    return false;
+  }
+}
+
+async function probeTestfehler(base) {
+  try {
+    const res = await fetch(`${base}/fernbedienung?testfehler=1`, {
+      redirect: "manual",
+      signal: AbortSignal.timeout(15000),
+    });
+    if (res.status !== 200) return false;
+    const body = await res.text();
+    return body.includes("Fernbedienung nicht erreichbar");
+  } catch {
+    return false;
+  }
+}
+
+async function startServer(testfehler) {
+  const db = await ensureDatabase();
+  await ensureBuild();
+  const port = await freePort();
+  const base = `http://127.0.0.1:${port}`;
+  const env = {
+    ...process.env,
+    NODE_ENV: "production",
+    DATABASE_URL: db.url,
+    SESSION_SECRET: secret(),
+  };
+  if (testfehler) env.HAUSBOARD_FERNBED_TESTFEHLER = "1";
+  else delete env.HAUSBOARD_FERNBED_TESTFEHLER;
+
+  log(`Starte Prüf-Server auf ${base}${testfehler ? " (mit Testfehler-Weg)" : ""} …`);
+  const tail = [];
+  const child = spawn(process.execPath, [NEXT_BIN, "start", "-H", "127.0.0.1", "-p", String(port)], {
+    cwd: ROOT,
+    env,
+    stdio: ["ignore", "pipe", "pipe"],
+    detached: process.platform !== "win32",
+  });
+  child.stdout?.on("data", (chunk) => {
+    tail.push(String(chunk));
+    if (tail.length > 20) tail.shift();
+  });
+  child.stderr?.on("data", (chunk) => {
+    tail.push(String(chunk));
+    if (tail.length > 20) tail.shift();
+  });
+
+  // Der Server darf das Prüfskript nicht am Beenden hindern: Prozess und
+  // Ausgabeströme lösen, damit der Event-Loop frei ist. Beendet wird er über
+  // das Aufräumen (SIGTERM, notfalls SIGKILL).
+  child.unref();
+  child.stdout?.unref?.();
+  child.stderr?.unref?.();
+
+  const killGroup = (signal) => {
+    try {
+      if (process.platform !== "win32" && child.pid) process.kill(-child.pid, signal);
+      else child.kill(signal);
+    } catch {
+      // Schon beendet.
+    }
+  };
+  registerCleanup({
+    sync: () => killGroup("SIGKILL"),
+    async: async () => {
+      if (child.exitCode !== null) return;
+      const exited = new Promise((resolve) => child.once("exit", resolve));
+      killGroup("SIGTERM");
+      await Promise.race([exited, sleep(3000)]);
+      if (child.exitCode === null) killGroup("SIGKILL");
+    },
+  });
+
+  const deadline = Date.now() + 120000;
+  while (Date.now() < deadline) {
+    if (child.exitCode !== null) {
+      throw new Error(`Prüf-Server wurde vorzeitig beendet (Exit ${child.exitCode}).\n${tail.join("").slice(-800)}`);
+    }
+    try {
+      const res = await fetch(`${base}/fernbedienung`, { redirect: "manual", signal: AbortSignal.timeout(3000) });
+      if (res.status < 500) {
+        log("Prüf-Server ist bereit.");
+        return { base, child, killGroup };
+      }
+    } catch {
+      // Server startet noch.
+    }
+    await sleep(250);
+  }
+  killGroup("SIGKILL");
+  throw new Error(`Prüf-Server war nach 120 s nicht erreichbar.\n${tail.join("").slice(-800)}`);
+}
+
+const STATE_KINDS = {
+  admin: { personId: "nico", role: "ADMIN", cookie: "hausboard_session", days: 30, label: "Admin Nico" },
+  selina: { personId: "selina", role: "FAMILY", cookie: "hausboard_session", days: 30, label: "Familie Selina" },
+  tv: { personId: null, role: "TV", cookie: "hausboard_tv", days: 180, label: "TV-Gerät" },
+};
+
+function hashFor(token) {
+  return createHash("sha256").update(`${secret()}:${token}`).digest("hex");
+}
+
+function deleteSessionsSync(hashes, url) {
+  if (!hashes.length) return;
+  const script =
+    "const {PrismaClient}=require('@prisma/client');const p=new PrismaClient();" +
+    "p.session.deleteMany({where:{tokenHash:{in:JSON.parse(process.argv[1])}}}).then(()=>p.$disconnect()).catch(()=>p.$disconnect());";
+  spawnSync(process.execPath, ["-e", script, JSON.stringify(hashes)], {
+    cwd: ROOT,
+    env: { ...process.env, DATABASE_URL: url },
+    timeout: 8000,
+    stdio: "ignore",
+  });
+}
+
+async function createState(kind) {
+  const def = STATE_KINDS[kind];
+  if (!def) throw new Error(`Unbekannter Anmeldezustand: ${kind}`);
+  const db = await ensureDatabase();
+  const token = randomBytes(32).toString("base64url");
+  const tokenHash = hashFor(token);
+  const expiresAt = new Date(Date.now() + def.days * 24 * 60 * 60 * 1000);
+
+  await withPrisma(db.url, (prisma) =>
+    prisma.session.create({
+      data: {
+        tokenHash,
+        personId: def.personId,
+        role: def.role,
+        expiresAt,
+        deviceName: "TV-Check",
+        userAgent: "HausBoard-TV-Check",
+        lastUsedAt: new Date(),
+        remembered: true,
+      },
+    }),
+  );
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hausboard-tv-state-"));
+  const file = path.join(dir, `${kind}-state.json`);
+  const state = {
+    cookies: [
+      {
+        name: def.cookie,
+        value: token,
+        domain: "127.0.0.1",
+        path: "/",
+        expires: Math.floor(expiresAt.getTime() / 1000),
+        httpOnly: true,
+        secure: false,
+        sameSite: "Lax",
+      },
+    ],
+    origins: [],
+  };
+  fs.writeFileSync(file, JSON.stringify(state));
+
+  registerCleanup({
+    sync: () => {
+      fs.rmSync(dir, { recursive: true, force: true });
+      deleteSessionsSync([tokenHash], db.url);
+    },
+  });
+  return file;
+}
+
+/**
+ * Einstieg für jedes TV-Prüfskript.
+ *
+ * @param {object} options
+ * @param {boolean} [options.testfehler] Server mit HAUSBOARD_FERNBED_TESTFEHLER=1 nötig
+ * @param {boolean} [options.chromium] Chromium bereitstellen (Standard: true)
+ * @param {Record<string, "admin"|"selina"|"tv">} [options.stateSpecs]
+ *        Zustandsname (z. B. AUTH_STATE) → Art. Ist die Umgebungsvariable gesetzt,
+ *        wird ihr Wert benutzt und nichts angelegt.
+ * @returns {Promise<{base: string, states: Record<string,string>, env: {DATABASE_URL: string, SESSION_SECRET: string}, cleanup: () => Promise<void>}>}
+ */
+export async function startTvCheck({ testfehler = false, chromium: needChromium = true, stateSpecs = {} } = {}) {
+  loadDotEnv();
+  let base = process.env.BASE ? process.env.BASE.replace(/\/$/, "") : null;
+  let ownServer = null;
+
+  if (base) {
+    if (!(await ping(base))) {
+      throw new Error(
+        `BASE=${base} ist nicht erreichbar. Starte den Befehl ohne BASE, damit Datenbank, Build und Server selbst aufgebaut werden, oder prüfe den laufenden Server.`,
+      );
+    }
+    if (testfehler && !(await probeTestfehler(base))) {
+      log("Gesetzter Server kennt den Testfehler-Weg nicht – starte eigenen Server mit HAUSBOARD_FERNBED_TESTFEHLER=1.");
+      base = null;
+    }
+  }
+
+  if (!base) {
+    ownServer = await startServer(testfehler);
+    base = ownServer.base;
+  }
+
+  if (needChromium) await ensureChromium();
+
+  const states = {};
+  for (const [name, kind] of Object.entries(stateSpecs)) {
+    const fromEnv = process.env[name];
+    if (fromEnv && fs.existsSync(fromEnv)) {
+      states[name] = fromEnv;
+    } else {
+      states[name] = await createState(kind);
+    }
+  }
+
+  return {
+    base,
+    states,
+    env: {
+      DATABASE_URL: dbInfo?.url ?? process.env.DATABASE_URL ?? "",
+      SESSION_SECRET: secret(),
+    },
+    async cleanup() {
+      for (const entry of [...cleanups].reverse()) {
+        try {
+          if (entry.async) await entry.async();
+          else entry.sync?.();
+        } catch {
+          // Aufräumen darf den Bericht nicht verhindern.
+        }
+      }
+      cleanups.length = 0;
+    },
+  };
+}

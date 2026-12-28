@@ -21,19 +21,27 @@
  *    prefers-reduced-motion
  *  - Screenshots unter screenshots/runde-ruhe2/
  *
- * Aufruf:
- *   HAUSBOARD_FERNBED_TESTFEHLER=1 (beim Serverstart)
- *   BASE=http://127.0.0.1:3000 AUTH_STATE=tmp/r32-family-state.json \
- *   TV_STATE=tmp/keyart-tv-state.json \
- *   LD_LIBRARY_PATH=... FONTCONFIG_PATH=... node scripts/runde-ruhe2-check.mjs
+ * Aufruf (baut Datenbank, Build, Server mit HAUSBOARD_FERNBED_TESTFEHLER=1,
+ * Anmeldezustände und Chromium selbst auf und räumt alles wieder auf):
+ *   node scripts/runde-ruhe2-check.mjs
+ * oder alle TV-Prüfungen zusammen:
+ *   npm run check:tv
  */
 import { chromium } from "playwright";
 import fs from "node:fs";
 import path from "node:path";
+import { startTvCheck } from "./lib/tv-check-env.mjs";
 
-const BASE = process.env.BASE || "http://127.0.0.1:3000";
-const AUTH_STATE = process.env.AUTH_STATE || "tmp/r32-family-state.json";
-const TV_STATE = process.env.TV_STATE || "tmp/keyart-tv-state.json";
+const kit = await startTvCheck({
+  testfehler: true,
+  stateSpecs: { AUTH_STATE: "admin", TV_STATE: "tv" },
+}).catch((err) => {
+  console.error(`FEHLER: ${err.message}`);
+  process.exit(1);
+});
+const BASE = kit.base;
+const AUTH_STATE = kit.states.AUTH_STATE;
+const TV_STATE = kit.states.TV_STATE;
 const OUT = path.join("screenshots", "runde-ruhe2");
 fs.mkdirSync(OUT, { recursive: true });
 
