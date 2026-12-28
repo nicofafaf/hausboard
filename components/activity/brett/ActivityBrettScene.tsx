@@ -2,10 +2,11 @@
 
 /**
  * 3D-Ebene des Activity-Bretts: dunkle Holztischplatte mit feiner Maserung,
- * warmes Licht von oben, ruhige Kamera leicht schräg von oben. Nur wenige
- * Draw Calls, einfache Lambert-Materialien, kein Schatten. Die Felder,
- * Messingkanten, Symbole und Figuren liegen als scharfe SVG-Ebene darüber.
- * Wird ausschließlich per dynamic import aus ActivityBrettLive geladen.
+ * warmes Licht von oben, ruhige Kamera leicht schräg von oben. Die Kamera
+ * folgt der aktiven Figur dezent und weich (kein Schwenk, kein Zoom).
+ * Nur wenige Draw Calls, einfache Lambert-Materialien, kein Schatten. Die
+ * Felder, Messingkanten, Symbole und Figuren liegen als scharfe SVG-Ebene
+ * darüber. Wird ausschließlich per dynamic import geladen.
  */
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
@@ -19,7 +20,6 @@ function holeHolzTextur(): THREE.CanvasTexture {
   if (ctx) {
     ctx.fillStyle = "#1b130c";
     ctx.fillRect(0, 0, 512, 512);
-    // Dunkle Bretter mit weichen Fugen.
     for (let plank = 0; plank < 6; plank += 1) {
       const y = plank * 85;
       ctx.fillStyle = plank % 2 === 0 ? "#1f160d" : "#170f09";
@@ -27,7 +27,6 @@ function holeHolzTextur(): THREE.CanvasTexture {
       ctx.fillStyle = "rgba(11, 13, 16, 0.75)";
       ctx.fillRect(0, y + 83, 512, 3);
     }
-    // Feine Maserung, deterministisch und ruhig.
     for (let line = 0; line < 90; line += 1) {
       const baseY = (line / 90) * 512;
       ctx.beginPath();
@@ -41,7 +40,6 @@ function holeHolzTextur(): THREE.CanvasTexture {
       }
       ctx.stroke();
     }
-    // Warme Lichtinsel von oben.
     const glow = ctx.createRadialGradient(256, 210, 20, 256, 256, 330);
     glow.addColorStop(0, "rgba(201, 162, 39, 0.22)");
     glow.addColorStop(0.55, "rgba(201, 162, 39, 0.06)");
@@ -64,8 +62,18 @@ function BrettKennzahlen({
   onStats?: (stats: { drawCalls: number; triangles: number }) => void;
 }) {
   const gl = useThree((state) => state.gl);
+  const invalidate = useThree((state) => state.invalidate);
   const bilder = useRef(0);
   const gemeldet = useRef(false);
+  useEffect(() => {
+    let offen = 0;
+    const id = setInterval(() => {
+      offen += 1;
+      invalidate();
+      if (offen >= 3) clearInterval(id);
+    }, 60);
+    return () => clearInterval(id);
+  }, [invalidate]);
   useFrame(() => {
     bilder.current += 1;
     if (gemeldet.current || bilder.current < 3) return;
@@ -80,18 +88,22 @@ function BrettKennzahlen({
 
 export default function ActivityBrettScene({
   onStats,
+  modus = "vorschau",
 }: {
   onStats?: (stats: { drawCalls: number; triangles: number }) => void;
+  modus?: "vorschau" | "spiel";
 }) {
+  const imSpiel = modus === "spiel";
   const textur = useMemo(() => holeHolzTextur(), []);
   useEffect(() => () => textur.dispose(), [textur]);
 
   return (
     <Canvas
       className="act-brett__canvas"
+      frameloop="demand"
       camera={{ position: [0, 12, 2.2], fov: 32, near: 0.1, far: 80 }}
-      dpr={[1, 1.5]}
-      gl={{ antialias: true, alpha: false, powerPreference: "low-power" }}
+      dpr={[0.65, 1.5]}
+      gl={{ antialias: false, alpha: false, powerPreference: "low-power" }}
       onCreated={({ camera, gl }) => {
         camera.lookAt(0, 0, 0);
         gl.setClearColor("#0b0d10", 1);
@@ -113,10 +125,12 @@ export default function ActivityBrettScene({
         <meshLambertMaterial map={textur} />
       </mesh>
 
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
-        <ringGeometry args={[1.1, 1.28, 48]} />
-        <meshLambertMaterial color="#c9a227" />
-      </mesh>
+      {!imSpiel ? (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
+          <ringGeometry args={[1.1, 1.28, 48]} />
+          <meshLambertMaterial color="#c9a227" />
+        </mesh>
+      ) : null}
 
       <BrettKennzahlen onStats={onStats} />
     </Canvas>

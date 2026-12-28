@@ -21,6 +21,7 @@ import {
   type ActivityFigurKey,
 } from "@/lib/activity/figuren";
 import { ACTIVITY_CATEGORY_HINT, ACTIVITY_CATEGORY_LABEL } from "@/lib/activity/pool";
+import { ACTIVITY_FELD_LABEL, activityFeldTyp } from "@/lib/activity/brett";
 import { APP_VERSION_LABEL } from "@/lib/version";
 import { useActivityRoom } from "./useActivityRoom";
 
@@ -110,7 +111,7 @@ export default function ActivityHand({
   // Ist das eigene Team dran und noch niemand hat den Begriff, holt ihn das
   // erste Handy dieses Teams automatisch.
   useEffect(() => {
-    if (current.phase !== "spiel") {
+    if (current.phase !== "spiel" || current.step) {
       claimedTurn.current = null;
       return;
     }
@@ -162,6 +163,12 @@ export default function ActivityHand({
   const figurInfo = activityFigurInfo(figurWahl);
   const farbeInfo = activityFarbeInfo(farbeWahl);
   const figurSeed = activityFigurSeed(figurWahl);
+  const turnPlayer = current.players.find((player) => player.id === current.turnPlayerId) ?? null;
+  const zielFeld =
+    current.move && (current.step === "laufen" || current.step === "feld")
+      ? current.move.to
+      : (me?.feld ?? 0);
+  const zielLabel = ACTIVITY_FELD_LABEL[activityFeldTyp(zielFeld)];
 
   const title =
     current.phase === "lobby"
@@ -171,11 +178,19 @@ export default function ActivityHand({
           ? "Bereit"
           : "Figur wählen"
       : current.phase === "spiel"
-        ? current.term && me?.isPresenter
-          ? "Dein Begriff"
-          : currentTeam
-            ? `${currentTeam.name} ist dran`
-            : "Zug läuft"
+        ? current.step
+          ? me?.isTurn
+            ? current.step === "wurf"
+              ? "Du bist dran"
+              : current.step === "laufen"
+                ? "Dein Wurf läuft"
+                : "Dein Feld"
+            : "Wartet"
+          : current.term && me?.isPresenter
+            ? "Dein Begriff"
+            : currentTeam
+              ? `${currentTeam.name} ist dran`
+              : "Zug läuft"
         : current.phase === "zug_ende"
           ? "Zug vorbei"
           : "Ergebnis";
@@ -307,7 +322,60 @@ export default function ActivityHand({
         </section>
       ) : null}
 
-      {current.phase === "spiel" ? (
+      {current.phase === "spiel" && current.step ? (
+        <>
+          <section
+            className="act-hand__block act-hand__turncard"
+            data-act-turn-card
+            data-act-step={current.step}
+          >
+            {me?.isTurn ? (
+              <>
+                <p className="act-hand__value" data-act-turn-text>
+                  {current.step === "wurf"
+                    ? "Würfle jetzt. Der TV zeigt deinen Wurf."
+                    : current.step === "laufen"
+                      ? `Du hast eine ${current.die ?? "?"} gewürfelt. Deine Figur läuft ${current.die ?? 0} ${current.die === 1 ? "Feld" : "Felder"}.`
+                      : `Du landest auf ${zielLabel}.`}
+                </p>
+                {current.step === "wurf" ? (
+                  <button
+                    type="button"
+                    className="act-hand__primary act-hand__roll"
+                    data-act-wurf
+                    disabled={pending}
+                    onClick={() => void call({ action: "wurf" })}
+                  >
+                    Würfeln
+                  </button>
+                ) : (
+                  <p className="act-hand__hint">Schau auf den Fernseher.</p>
+                )}
+              </>
+            ) : (
+              <>
+                <p className="act-hand__value" data-act-wurf-wait>
+                  Wartet.{" "}
+                  {turnPlayer ? `${turnPlayer.name} ist dran.` : "Gleich ist die nächste Person dran."}
+                </p>
+                <p className="act-hand__hint">
+                  {turnPlayer && current.step === "wurf"
+                    ? `${turnPlayer.name} würfelt am Handy.`
+                    : turnPlayer
+                      ? `${turnPlayer.name} würfelt und läuft.`
+                      : "Der Würfelknopf kommt, sobald du dran bist."}
+                </p>
+              </>
+            )}
+          </section>
+          <p className="act-hand__progress" data-act-turn>
+            Runde {current.round} von {current.totalRounds} · Zug {current.turnIndex + 1} von{" "}
+            {current.totalTurns}
+          </p>
+        </>
+      ) : null}
+
+      {current.phase === "spiel" && !current.step ? (
         <>
           {me?.isPresenter && current.term ? (
             <section className="act-hand__termcard" aria-live="polite">

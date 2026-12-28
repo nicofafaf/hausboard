@@ -4,10 +4,12 @@
  * Das Spielbrett am TV: prüft WebGL und reduced motion, lädt die 3D-Szene
  * nur bei Bedarf per dynamischem Import nach und zeigt ohne WebGL oder bei
  * einem Fehler denselben Brettaufbau als 2D-Rückfall (Holz aus CSS).
+ * Die Kamera folgt dezent der Figur, die gerade am Zug ist.
  */
-import { Component, useEffect, useState, type ReactNode } from "react";
+import { Component, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import ActivityBrettBoard, { type ActivityBrettSpieler } from "./ActivityBrettBoard";
+import { activityBrettFeld } from "@/lib/activity/brett";
 
 const ActivityBrettScene = dynamic(() => import("./ActivityBrettScene"), {
   ssr: false,
@@ -46,10 +48,20 @@ class SceneFehlergrenze extends Component<
 
 export default function ActivityBrettLive({
   spieler,
+  modus = "vorschau",
+  aktivId = null,
+  zielFeld = null,
+  fokusFeld = null,
+  mitte = null,
 }: {
   spieler: readonly ActivityBrettSpieler[];
+  modus?: "vorschau" | "spiel";
+  aktivId?: string | null;
+  zielFeld?: number | null;
+  fokusFeld?: number | null;
+  mitte?: ReactNode;
 }) {
-  const [modus, setModus] = useState<"2d" | "3d">("2d");
+  const [modus3d, setModus3d] = useState<"2d" | "3d">("2d");
   const [reduziert, setReduziert] = useState(false);
   const [fehler, setFehler] = useState(false);
   const [stats, setStats] = useState<{ drawCalls: number; triangles: number } | null>(null);
@@ -59,33 +71,61 @@ export default function ActivityBrettLive({
     const pruefen = () => {
       const ruhig = mq.matches;
       setReduziert(ruhig);
-      setModus(webglVerfuegbar() && !ruhig ? "3d" : "2d");
+      setModus3d(webglVerfuegbar() && !ruhig ? "3d" : "2d");
     };
     pruefen();
     mq.addEventListener?.("change", pruefen);
     return () => mq.removeEventListener?.("change", pruefen);
   }, []);
 
-  const ansicht = modus === "3d" && !fehler ? "3d" : "2d";
+  const fokus = useMemo(() => {
+    if (fokusFeld === null) return null;
+    const feld = activityBrettFeld(fokusFeld);
+    return {
+      x: (feld.col - 4) / 4,
+      y: (feld.row - 4) / 4,
+    };
+  }, [fokusFeld]);
+
+  const ansicht = modus3d === "3d" && !fehler ? "3d" : "2d";
+  // Dezente Kamerafolge: die Bühne (3D-Holz bzw. 2D-Holz) verschiebt sich
+  // weich und nur ein kleines Stück zur Figur am Zug. Die 3D-Szene selbst
+  // bleibt ruhig stehen und muss nicht pro Feldschritt neu gerendert werden.
+  const fokusStyle =
+    fokus && !reduziert
+      ? ({
+          transform: `translate(${(-fokus.x * 10).toFixed(2)}px, ${(-fokus.y * 7).toFixed(2)}px) scale(1.04)`,
+          transition: "transform 520ms cubic-bezier(0.22, 1, 0.36, 1)",
+        } as CSSProperties)
+      : undefined;
 
   return (
     <div
       className={`act-brett__buehne act-brett__buehne--${ansicht}`}
       data-act-brett-ansicht={ansicht}
       data-act-brett-reduziert={reduziert ? "true" : "false"}
+      data-act-brett-fokus={fokusFeld === null ? "" : String(fokusFeld + 1)}
       data-act-brett-drawcalls={stats ? String(stats.drawCalls) : ""}
       data-act-brett-triangles={stats ? String(stats.triangles) : ""}
     >
       <div className="act-brett__hintergrund" aria-hidden="true">
         {ansicht === "3d" ? (
           <SceneFehlergrenze onFehler={() => setFehler(true)}>
-            <ActivityBrettScene onStats={setStats} />
+            <div className="act-brett__szene" data-act-brett-szene style={fokusStyle}>
+              <ActivityBrettScene onStats={setStats} modus={modus} />
+            </div>
           </SceneFehlergrenze>
         ) : (
-          <div className="act-brett__holz" data-act-brett-holz="2d" />
+          <div className="act-brett__holz" data-act-brett-holz="2d" style={fokusStyle} />
         )}
       </div>
-      <ActivityBrettBoard spieler={spieler} />
+      <ActivityBrettBoard
+        spieler={spieler}
+        modus={modus}
+        aktivId={aktivId}
+        zielFeld={zielFeld}
+        mitte={mitte}
+      />
     </div>
   );
 }

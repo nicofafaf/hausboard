@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { PublicActivityState } from "@/lib/activity/engine";
 
 /**
@@ -15,6 +15,20 @@ export function useActivityRoom(
 ): { room: PublicActivityState | null; setRoom: (room: PublicActivityState | null) => void } {
   const [room, setRoom] = useState<PublicActivityState | null>(initial);
 
+  // SSE ist schneller als der JSON-Abruf. Eine verspätet eintreffende
+  // Antwort mit älterem Serverzeitstempel darf einen neueren Stand (z. B.
+  // während des Laufs) nicht wieder überschreiben.
+  const applyRoom = useCallback((next: PublicActivityState | null) => {
+    if (!next || !next.code) return;
+    setRoom((previous) => {
+      if (!previous) return next;
+      const prevNow = typeof previous.now === "number" ? previous.now : 0;
+      const nextNow = typeof next.now === "number" ? next.now : 0;
+      if (next.code === previous.code && nextNow < prevNow) return previous;
+      return next;
+    });
+  }, []);
+
   useEffect(() => {
     if (!code) return;
     let closed = false;
@@ -24,7 +38,7 @@ export function useActivityRoom(
       if (closed) return;
       try {
         const data = JSON.parse(event.data) as PublicActivityState;
-        if (data && data.code) setRoom(data);
+        applyRoom(data);
       } catch {
         // Heartbeat oder kaputte Nachricht ignorieren.
       }
@@ -37,7 +51,7 @@ export function useActivityRoom(
         });
         if (!response.ok) return;
         const data = (await response.json()) as PublicActivityState;
-        if (!closed && data && data.code) setRoom(data);
+        if (!closed) applyRoom(data);
       } catch {
         // Netz weg – SSE versucht es weiter.
       }
@@ -48,9 +62,9 @@ export function useActivityRoom(
       source.close();
       window.clearInterval(poll);
     };
-  }, [code, view]);
+  }, [applyRoom, code, view]);
 
-  return { room, setRoom };
+  return { room, setRoom: applyRoom };
 }
 
 /**

@@ -7,7 +7,8 @@
  * Den Begriff bekommt der TV nie – der steht nur auf dem Handy der
  * darstellenden Person. Am Ende steht das Siegesbild im Keyart-Stil.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import TvKeyart from "@/components/tv/TvKeyart";
 import AvatarFigure from "@/components/avatar/AvatarFigure";
 import Avatar3dStage from "@/components/avatar3d/Avatar3dStage";
@@ -15,6 +16,7 @@ import type { PublicActivityState } from "@/lib/activity/engine";
 import { activityFigurSeed } from "@/lib/activity/figuren";
 import { ACTIVITY_CATEGORY_LABEL } from "@/lib/activity/pool";
 import { useLatestActivityRoom } from "./useActivityRoom";
+import ActivityBrettSpiel from "./brett/ActivityBrettSpiel";
 import "./tv-activity.css";
 
 const BG = "/art/keyart/start/activity-detail.jpg";
@@ -22,17 +24,23 @@ const DEFAULT_TURN_SECONDS = 60;
 
 // Vor dem ersten Bild im Browser gilt die Serverzeit aus dem Raum, damit die
 // Anzeige bei der Hydration nicht um eine Sekunde springt; danach tickt die Uhr.
-function useServerClock(serverNow: number): number | null {
-  const [offset, setOffset] = useState<number | null>(null);
+// Der Versatz wird im Render mit dem neuen Serverstand gebildet (nicht erst in
+// einem Effekt), damit ein später Effekt den Lauf nicht hinter der Serverzeit
+// zurücklässt. Im ersten Bild bleibt der Wert null (gleicher Stand wie SSR).
+function useServerClock(serverNow: number, intervalMs = 200): number | null {
+  const [bereit, setBereit] = useState(false);
   const [, setTick] = useState(0);
   useEffect(() => {
-    if (!serverNow) return;
-    setOffset(serverNow - Date.now());
-  }, [serverNow]);
-  useEffect(() => {
-    const timer = window.setInterval(() => setTick((value) => value + 1), 200);
-    return () => window.clearInterval(timer);
+    setBereit(true);
   }, []);
+  const offset = useMemo(
+    () => (bereit && serverNow > 0 ? serverNow - Date.now() : null),
+    [bereit, serverNow],
+  );
+  useEffect(() => {
+    const timer = window.setInterval(() => setTick((value) => value + 1), intervalMs);
+    return () => window.clearInterval(timer);
+  }, [intervalMs]);
   return offset === null ? null : Date.now() + offset;
 }
 
@@ -43,13 +51,26 @@ function teamName(room: PublicActivityState, id: string | null): string {
 export default function ActivityTv({
   code,
   initial,
+  onEnd,
+  onClose,
+  busy = false,
+  error = null,
 }: {
   code: string | null;
   initial: PublicActivityState | null;
+  onEnd?: () => void;
+  onClose?: () => void;
+  busy?: boolean;
+  error?: string | null;
 }) {
   const { room } = useLatestActivityRoom(initial ? code : null, initial);
   const [newRoundBusy, setNewRoundBusy] = useState(false);
-  const live = useServerClock(room?.now ?? 0);
+  const [montiert, setMontiert] = useState(false);
+  const laeuft = room?.phase === "spiel" && room.step === "laufen";
+  const live = useServerClock(room?.now ?? 0, laeuft ? 70 : 220);
+  useEffect(() => {
+    setMontiert(true);
+  }, []);
   const now = live ?? room?.now ?? Date.now();
   const teams = room?.teams ?? [];
   const TURN_SECONDS =
@@ -90,6 +111,11 @@ export default function ActivityTv({
         ...room.teams.map((team) => `${team.id}:${team.score}`),
         room.players.length,
         room.totalRounds,
+        room.step,
+        room.die,
+        room.turnPlayerId,
+        room.move?.endsAt,
+        ...room.players.map((player) => `${player.id}:${player.feld}`),
       ].join("|")
     : "";
   useEffect(() => {
@@ -117,6 +143,26 @@ export default function ActivityTv({
       : room.phase === "spiel" || room.phase === "zug_ende"
         ? `Runde ${room.round} von ${room.totalRounds}`
         : "Endstand";
+
+  // Brettrunde: volle Bühne mit Spielbrett, Würfel und Zugtafel. Der TV-Ort
+  // bleibt derselbe; das Overlay liegt wie beim Vorschau-Brett über der Leiste.
+  if (room && room.phase === "spiel" && room.step && (!montiert || typeof document === "undefined")) {
+    return null;
+  }
+  if (room && room.phase === "spiel" && room.step && montiert && typeof document !== "undefined") {
+    const spielNow = live ?? room.now;
+    return createPortal(
+      <ActivityBrettSpiel
+        room={room}
+        now={spielNow}
+        onEnd={() => onEnd?.()}
+        onClose={() => onClose?.()}
+        busy={busy}
+        error={error}
+      />,
+      document.body,
+    );
+  }
 
   const siegerFiguren =
     room && room.phase === "ergebnis"

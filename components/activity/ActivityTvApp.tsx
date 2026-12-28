@@ -60,7 +60,14 @@ function ActivityStage({
 
   return (
     <div className="act-stage" ref={rootRef} data-act-stage={phase}>
-      <ActivityTv code={lobby.code} initial={lobby.activity} />
+      <ActivityTv
+        code={lobby.code}
+        initial={lobby.activity}
+        onEnd={() => void control("end")}
+        onClose={() => void control("close")}
+        busy={busy}
+        error={error}
+      />
       <div className="act-stage__bar" role="group" aria-label="Partie leiten">
         {phase === "ergebnis" ? (
           <button
