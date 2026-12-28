@@ -56,7 +56,7 @@ export default async function TvSpielePage() {
   const status = running
     ? `FamilieParty läuft · Runde ${running.round} von ${running.totalRounds}.`
     : activity
-      ? `Activity läuft · Runde ${activity.round} von ${activity.totalRounds}.`
+      ? "Activity läuft · bis eine Figur im Ziel ist."
       : "FamilieParty, Activity, Kistenstaffel und Rückblick.";
 
   const karten: SpieleKarte[] = [
@@ -71,7 +71,7 @@ export default async function TvSpielePage() {
       slug: "activity",
       titel: "Activity",
       text: activity
-        ? "Runde läuft"
+        ? "Partie läuft"
         : activityRoom?.phase === "lobby"
           ? "Lobby offen"
           : "Startet am Handy",

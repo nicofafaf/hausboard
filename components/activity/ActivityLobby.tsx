@@ -2,7 +2,7 @@
 
 /**
  * Activity-Lobby am TV: Code und QR groß, Hinweis für das Handy, rechts die
- * Spalte „Wer ist dabei“ und die Leitung (Runden, Zeit, Start, schließen).
+ * Spalte „Wer ist dabei“ und die Leitung (Zeit, Start, schließen).
  * Bedienung nur mit Pfeiltasten und OK. Nach dem Start übernimmt ActivityTv.
  */
 import { useEffect, useRef, useState } from "react";
@@ -289,24 +289,6 @@ export default function ActivityLobby({
 
         <section className="act-lobby__steuer" aria-label="Partie leiten">
           <div className="act-lobby__sets">
-            <div className="act-lobby__setrow">
-              <span className="act-lobby__label">Runden</span>
-              <div className="act-lobby__choices" role="group" aria-label="Runden">
-                {lobby.rounds.map((rounds) => (
-                  <button
-                    key={rounds}
-                    type="button"
-                    className="act-lobby__choice"
-                    data-act-rounds={rounds}
-                    aria-pressed={activity.totalRounds === rounds}
-                    disabled={busy}
-                    onClick={() => void control("rounds", { rounds })}
-                  >
-                    {rounds}
-                  </button>
-                ))}
-              </div>
-            </div>
             <div className="act-lobby__setrow">
               <span className="act-lobby__label">Zeit</span>
               <div className="act-lobby__choices" role="group" aria-label="Zugzeit">

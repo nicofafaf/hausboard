@@ -129,8 +129,7 @@ export default function ActivityBrettSpiel({
       {step === "karte" ? (
         <div className="act-brett__wurfbox act-brett__wurfbox--karte">
           <p className="act-brett__wurfkicker">
-            Runde {room.round} von {room.totalRounds} · Zug {room.turnIndex + 1} von{" "}
-            {room.totalTurns}
+            Zug {room.turnIndex + 1} · Karte
           </p>
           <div className="act-brett__wurfzeile">
             <div className="act-brett__diebox">
@@ -175,8 +174,7 @@ export default function ActivityBrettSpiel({
           data-act-tv-ask="richtig"
         >
           <p className="act-brett__wurfkicker">
-            Runde {room.round} von {room.totalRounds} · Zug {room.turnIndex + 1} von{" "}
-            {room.totalTurns}
+            Zug {room.turnIndex + 1} · Wertung
           </p>
           <div className="act-brett__wurfzeile">
             <div className="act-brett__diebox">
@@ -242,8 +240,7 @@ export default function ActivityBrettSpiel({
           data-act-tv-event={room.event?.art ?? ""}
         >
           <p className="act-brett__wurfkicker">
-            Runde {room.round} von {room.totalRounds} · Zug {room.turnIndex + 1} von{" "}
-            {room.totalTurns}
+            Zug {room.turnIndex + 1} · Feldansage
           </p>
           <div className="act-brett__wurfzeile">
             <div className="act-brett__diebox">
@@ -268,8 +265,7 @@ export default function ActivityBrettSpiel({
       ) : (
         <div className="act-brett__wurfbox">
           <p className="act-brett__wurfkicker">
-            Runde {room.round} von {room.totalRounds} · Zug {room.turnIndex + 1} von{" "}
-            {room.totalTurns}
+            Zug {room.turnIndex + 1}
           </p>
           <div className="act-brett__wurfzeile">
             <div className="act-brett__diebox">
@@ -348,6 +344,7 @@ export default function ActivityBrettSpiel({
                 data-act-brett-figur={person.id}
                 data-act-brett-farbe={person.farbe}
                 data-act-brett-name={person.name}
+                data-act-brett-figurkey={person.figur}
               >
                 <BrettFigur farbe={person.farbe} className="act-brett__startfigur" />
                 <span className="act-brett__startname">{person.name}</span>
@@ -371,9 +368,7 @@ export default function ActivityBrettSpiel({
       <header className="act-brett__kopf">
         <div className="act-brett__kopftext">
           <h2>Activity</h2>
-          <p>
-            Spielbrett · Runde {room.round} von {room.totalRounds}
-          </p>
+          <p>Spielbrett</p>
         </div>
         {error ? (
           <p className="act-brett__fehler" role="alert">

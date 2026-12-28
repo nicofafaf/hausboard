@@ -3,20 +3,18 @@
 /**
  * TV-Seite von Activity (/tv/activity): dieselbe Keyart-Hülle wie der neue
  * TV-Start (TvKeyart, klassisch). Der Fernseher ist Bühne und Anzeigetafel:
- * großer Timer, Kategorie, Runde, aktives Team und die Punkte beider Teams.
- * Den Begriff bekommt der TV nie – der steht nur auf dem Handy der
- * darstellenden Person. Am Ende steht das Siegesbild im Keyart-Stil.
+ * Timer, Kategorie, aktive Person und Punkte. Den Begriff bekommt der TV nie –
+ * der steht nur auf dem Handy der darstellenden Person. Am Ende steht das
+ * Siegesbild mit Siegerfigur, Name und Punktestand aller Figuren.
  */
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import TvKeyart from "@/components/tv/TvKeyart";
-import AvatarFigure from "@/components/avatar/AvatarFigure";
-import Avatar3dStage from "@/components/avatar3d/Avatar3dStage";
 import type { PublicActivityState } from "@/lib/activity/engine";
-import { activityFigurSeed } from "@/lib/activity/figuren";
 import { ACTIVITY_CATEGORY_LABEL } from "@/lib/activity/pool";
 import { useLatestActivityRoom } from "./useActivityRoom";
 import ActivityBrettSpiel from "./brett/ActivityBrettSpiel";
+import ActivityBrettSieg from "./brett/ActivityBrettSieg";
 import "./tv-activity.css";
 
 const BG = "/art/keyart/start/activity-detail.jpg";
@@ -53,6 +51,8 @@ export default function ActivityTv({
   initial,
   onEnd,
   onClose,
+  onNochmal,
+  onZurLobby,
   onWertung,
   busy = false,
   error = null,
@@ -61,13 +61,20 @@ export default function ActivityTv({
   initial: PublicActivityState | null;
   onEnd?: () => void;
   onClose?: () => void;
+  onNochmal?: () => void;
+  onZurLobby?: () => void;
   onWertung?: (outcome: "richtig" | "weiter") => void;
   busy?: boolean;
   error?: string | null;
 }) {
-  const { room } = useLatestActivityRoom(initial ? code : null, initial);
-  const [newRoundBusy, setNewRoundBusy] = useState(false);
+  const { room, setRoom } = useLatestActivityRoom(initial ? code : null, initial);
   const [montiert, setMontiert] = useState(false);
+
+  // Nach „Nochmal“ oder „Zur Lobby“ liefert die Lobby einen frischen Stand;
+  // der übernimmt sofort, auch wenn die SSE-Verbindung kurz hinterherhinkt.
+  useEffect(() => {
+    if (initial) setRoom(initial);
+  }, [initial, setRoom]);
   const laeuft = room?.phase === "spiel" && room.step === "laufen";
   const live = useServerClock(room?.now ?? 0, laeuft ? 70 : 220);
   useEffect(() => {
@@ -97,6 +104,9 @@ export default function ActivityTv({
       : null;
   const timerPercent =
     secondsLeft === null ? 0 : Math.max(0, Math.min(100, (secondsLeft / TURN_SECONDS) * 100));
+  const siegerName = room?.winnerPlayerId
+    ? (room.players.find((player) => player.id === room.winnerPlayerId)?.name ?? null)
+    : null;
 
   // Der TV wird während der Partie nicht bedient (alles läuft am Handy).
   // Jede Änderung im Raum weckt deshalb den Ruhebildschirm wie eine Taste,
@@ -105,14 +115,13 @@ export default function ActivityTv({
     ? [
         room.code,
         room.phase,
-        room.round,
         room.turnIndex,
         room.teamId,
         room.endsAt,
+        room.winnerPlayerId,
         room.winnerTeamIds.join(","),
         ...room.teams.map((team) => `${team.id}:${team.score}`),
         room.players.length,
-        room.totalRounds,
         room.step,
         room.die,
         room.turnPlayerId,
@@ -136,16 +145,18 @@ export default function ActivityTv({
         ? `${currentTeam?.name ?? "Team"} ist dran.`
         : room.phase === "zug_ende"
           ? "Zug vorbei. Zwischenstand."
-          : room.winnerTeamIds.length === 1
-            ? `${teamName(room, room.winnerTeamIds[0] ?? null)} gewinnt.`
-            : "Partie beendet.";
+          : siegerName
+            ? `${siegerName} gewinnt.`
+            : room.winnerTeamIds.length === 1
+              ? `${teamName(room, room.winnerTeamIds[0] ?? null)} gewinnt.`
+              : "Partie beendet.";
 
   const feld = !room
     ? "Keine Partie"
     : room.phase === "lobby"
       ? "Lobby"
       : room.phase === "spiel" || room.phase === "zug_ende"
-        ? `Runde ${room.round} von ${room.totalRounds}`
+        ? "Spielbrett"
         : "Endstand";
 
   // Brettrunde: volle Bühne mit Spielbrett, Würfel und Zugtafel. Der TV-Ort
@@ -169,16 +180,22 @@ export default function ActivityTv({
     );
   }
 
-  const siegerFiguren =
-    room && room.phase === "ergebnis"
-      ? room.players
-          .filter((player) => player.teamId && room.winnerTeamIds.includes(player.teamId))
-          .map((player) => ({
-            id: player.id,
-            name: player.name,
-            seed: activityFigurSeed(player.figur),
-          }))
-      : [];
+  // Sieg oder vorzeitiges Ende: das ruhige Siegesbild mit Siegerfigur, Name,
+  // Punktestand aller Figuren und Nochmal / Zur Lobby / Lobby schließen.
+  if (room && room.phase === "ergebnis") {
+    if (!montiert || typeof document === "undefined") return null;
+    return createPortal(
+      <ActivityBrettSieg
+        room={room}
+        onNochmal={() => onNochmal?.()}
+        onZurLobby={() => onZurLobby?.()}
+        onClose={() => onClose?.()}
+        busy={busy}
+        error={error}
+      />,
+      document.body,
+    );
+  }
 
   return (
     <TvKeyart
@@ -207,9 +224,7 @@ export default function ActivityTv({
                 ? `Gleich geht es los · in ${lobbySeconds} s`
                 : `${room.players.length} ${
                     room.players.length === 1 ? "Person" : "Personen"
-                  } · ${room.totalRounds} ${
-                    room.totalRounds === 1 ? "Runde" : "Runden"
-                  }`}
+                  } · Ziel erreicht gewinnt`}
             </p>
             <ul className="act-tv__lobby-list">
               {teams.map((team) => {
@@ -265,10 +280,6 @@ export default function ActivityTv({
                 );
               })}
             </ul>
-            <p className="act-tv__meta" data-act-tv-round>
-              Runde {room.round} von {room.totalRounds} · Zug {room.turnIndex + 1} von{" "}
-              {room.totalTurns}
-            </p>
           </div>
         </div>
       ) : null}
@@ -313,78 +324,6 @@ export default function ActivityTv({
                 </p>
               </>
             ) : null}
-            <p className="act-tv__meta" data-act-tv-round>
-              Runde {room.round} von {room.totalRounds}
-            </p>
-          </div>
-        </div>
-      ) : null}
-
-      {room && room.phase === "ergebnis" ? (
-        <div className="act-tv act-tv--sieg" data-act-tv-phase="ergebnis" aria-live="polite">
-          <div className="act-tv__siegbild">
-            <p className="act-tv__kicker">Endstand · {room.totalRounds} {room.totalRounds === 1 ? "Runde" : "Runden"}</p>
-            {siegerFiguren.length > 0 ? (
-              <Avatar3dStage
-                className="act-tv__siegerfiguren"
-                figures={siegerFiguren.slice(0, 4).map((figur) => ({
-                  id: figur.id,
-                  seed: figur.seed,
-                  clip: "cheer" as const,
-                }))}
-                layout="row"
-                label={`Siegerfiguren: ${siegerFiguren.map((figur) => figur.name).join(", ")}`}
-                fallback={
-                  <span className="act-tv__siegerfallback" aria-hidden="true">
-                    {siegerFiguren.slice(0, 4).map((figur) => (
-                      <AvatarFigure key={figur.id} seed={figur.seed} className="act-tv__siegerfig" />
-                    ))}
-                  </span>
-                }
-              />
-            ) : null}
-            <p className="act-tv__sieger" data-act-tv-winner>
-              {room.winnerTeamIds.length === 1
-                ? `${teamName(room, room.winnerTeamIds[0] ?? null)} gewinnt`
-                : "Gleichstand"}
-            </p>
-            <span className="act-tv__siegregel" aria-hidden="true" />
-            <ul className="act-tv__scores act-tv__scores--sieg" aria-label="Endstand">
-              {[...teams]
-                .sort((a, b) => b.score - a.score)
-                .map((team) => (
-                  <li
-                    key={team.id}
-                    className={
-                      room.winnerTeamIds.includes(team.id)
-                        ? "act-tv__score is-active"
-                        : "act-tv__score"
-                    }
-                    data-act-tv-score={team.id}
-                  >
-                    <span className="act-tv__score-name">{team.name}</span>
-                    <strong className="act-tv__score-value">{team.score}</strong>
-                  </li>
-                ))}
-            </ul>
-            <button
-              type="button"
-              className="act-tv__newround"
-              data-act-tv-newround
-              disabled={newRoundBusy}
-              onClick={() => {
-                if (newRoundBusy) return;
-                setNewRoundBusy(true);
-                void fetch("/api/activity/new", { method: "POST", cache: "no-store" })
-                  .then((res) => {
-                    if (res.ok) window.location.reload();
-                    else setNewRoundBusy(false);
-                  })
-                  .catch(() => setNewRoundBusy(false));
-              }}
-            >
-              {newRoundBusy ? "Öffne …" : "Neue Runde"}
-            </button>
           </div>
         </div>
       ) : null}

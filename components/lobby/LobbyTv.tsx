@@ -462,20 +462,19 @@ export default function LobbyTv({
         data-lobby-phase={phase}
         data-lobby-code={lobby.code}
       >
-        <ActivityTv code={lobby.code} initial={activity} />
+        <ActivityTv
+          code={lobby.code}
+          initial={activity}
+          onEnd={() => void control("end")}
+          onClose={() => void control("close")}
+          onNochmal={() => void control("nochmal")}
+          onZurLobby={() => void control("zurLobby")}
+          onWertung={(outcome) => void control("wertung", { outcome })}
+          busy={busy}
+          error={error}
+        />
         <div className="lobbytv__stagebar" role="group" aria-label="Partie leiten">
-          {activity.phase === "ergebnis" ? (
-            <button
-              type="button"
-              className="lobbytv__btn lobbytv__btn--primary"
-              data-lobby-action="newRound"
-              data-lobby-focus
-              disabled={busy}
-              onClick={() => void control("newRound")}
-            >
-              Neue Runde
-            </button>
-          ) : (
+          {activity.phase !== "ergebnis" ? (
             <button
               type="button"
               className="lobbytv__btn"
@@ -486,7 +485,7 @@ export default function LobbyTv({
             >
               Ende
             </button>
-          )}
+          ) : null}
           <button
             type="button"
             className="lobbytv__btn"
@@ -927,25 +926,6 @@ export default function LobbyTv({
 
               <div className="lobbytv__controls" role="group" aria-label="Partie leiten">
                 <div className="lobbytv__controlrow">
-                  <div className="lobbytv__setting">
-                    <span className="lobbytv__label">Runden</span>
-                    <div className="lobbytv__choices">
-                      {lobby.rounds.map((rounds) => (
-                        <button
-                          key={rounds}
-                          type="button"
-                          className="lobbytv__choice"
-                          data-lobby-rounds={rounds}
-                          data-lobby-focus
-                          aria-pressed={activity.totalRounds === rounds}
-                          disabled={busy}
-                          onClick={() => void control("rounds", { rounds })}
-                        >
-                          {rounds}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
                   <div className="lobbytv__setting">
                     <span className="lobbytv__label">Zugzeit</span>
                     <div className="lobbytv__choices">

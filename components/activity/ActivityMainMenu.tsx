@@ -18,9 +18,9 @@ type Panel = "so" | "figuren" | null;
 
 const STEPS = [
   "Jede Person wählt am Handy Figur und Farbe.",
-  "Am TV wird gewürfelt. Die Figur läuft Feld für Feld über das Brett.",
+  "Gewürfelt wird am Handy. Die Figur läuft Feld für Feld über das Brett.",
   "Die Karte erscheint nur am Handy: zeichnen, Pantomime oder beschreiben.",
-  "Nach 1 bis 3 Runden gewinnt die Figur mit den meisten Punkten.",
+  "Die Partie läuft ohne Limit, bis eine Figur das Ziel erreicht. Wer das Ziel erreicht oder darüber hinauswürfelt, gewinnt sofort.",
 ] as const;
 
 export default function ActivityMainMenu({

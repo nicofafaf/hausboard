@@ -519,8 +519,7 @@ export default function ActivityHand({
             </section>
           )}
           <p className="act-hand__progress" data-act-turn>
-            Runde {current.round} von {current.totalRounds} · Zug {current.turnIndex + 1} von{" "}
-            {current.totalTurns}
+            Zug {current.turnIndex + 1}
           </p>
         </>
       ) : null}
@@ -600,8 +599,7 @@ export default function ActivityHand({
             </section>
           )}
           <p className="act-hand__progress" data-act-turn>
-            Runde {current.round} von {current.totalRounds} · Zug {current.turnIndex + 1} von{" "}
-            {current.totalTurns}
+            Zug {current.turnIndex + 1}
           </p>
         </>
       ) : null}
@@ -631,26 +629,51 @@ export default function ActivityHand({
       ) : null}
 
       {current.phase === "ergebnis" ? (
-        <section className="act-hand__block" aria-live="polite">
-          <p className="act-hand__winner">
-            {current.winnerTeamIds.length === 1
-              ? `${current.teams.find((team) => team.id === current.winnerTeamIds[0])?.name ?? "Team"} gewinnt`
-              : "Gleichstand"}
+        <section className="act-hand__block" aria-live="polite" data-act-hand-ergebnis>
+          <p className="act-hand__winner" data-act-hand-winner>
+            {current.winnerPlayerId
+              ? `${current.players.find((player) => player.id === current.winnerPlayerId)?.name ?? "Jemand"} gewinnt`
+              : current.winnerTeamIds.length === 1
+                ? `${current.teams.find((team) => team.id === current.winnerTeamIds[0])?.name ?? "Team"} gewinnt`
+                : "Partie beendet"}
           </p>
-          <ul className="act-hand__scores">
-            {[...current.teams]
-              .sort((a, b) => b.score - a.score)
-              .map((team) => (
-                <li
-                  key={team.id}
-                  className={current.winnerTeamIds.includes(team.id) ? "is-winner" : undefined}
-                >
-                  <span>{team.name}</span>
-                  <strong>{team.score}</strong>
-                </li>
-              ))}
-          </ul>
-          <p className="act-hand__hint">Eine neue Runde beginnt am Fernseher.</p>
+          {current.players.length > 0 ? (
+            <ul className="act-hand__scores" data-act-hand-punkte>
+              {[...current.players]
+                .sort((a, b) => (b.punkte ?? 0) - (a.punkte ?? 0))
+                .map((player) => {
+                  const punkte = player.punkte ?? 0;
+                  return (
+                    <li
+                      key={player.id}
+                      className={player.id === current.winnerPlayerId ? "is-winner" : undefined}
+                      data-act-hand-player={player.name}
+                      data-act-hand-points={String(punkte)}
+                    >
+                      <span>{player.name}</span>
+                      <strong>{punkte === 1 ? "1 Punkt" : `${punkte} Punkte`}</strong>
+                    </li>
+                  );
+                })}
+            </ul>
+          ) : (
+            <ul className="act-hand__scores">
+              {[...current.teams]
+                .sort((a, b) => b.score - a.score)
+                .map((team) => (
+                  <li
+                    key={team.id}
+                    className={current.winnerTeamIds.includes(team.id) ? "is-winner" : undefined}
+                  >
+                    <span>{team.name}</span>
+                    <strong>{team.score}</strong>
+                  </li>
+                ))}
+            </ul>
+          )}
+          <p className="act-hand__hint">
+            Nochmal, Zur Lobby oder Lobby schließen entscheidet der Fernseher.
+          </p>
         </section>
       ) : null}
 

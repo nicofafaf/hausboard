@@ -67,22 +67,14 @@ function ActivityStage({
         initial={lobby.activity}
         onEnd={() => void control("end")}
         onClose={() => void control("close")}
+        onNochmal={() => void control("nochmal")}
+        onZurLobby={() => void control("zurLobby")}
         onWertung={onWertung}
         busy={busy}
         error={error}
       />
       <div className="act-stage__bar" role="group" aria-label="Partie leiten">
-        {phase === "ergebnis" ? (
-          <button
-            type="button"
-            className="act-stage__btn act-stage__btn--primary"
-            data-act-stage-action="newRound"
-            disabled={busy}
-            onClick={() => void control("newRound")}
-          >
-            Neue Runde
-          </button>
-        ) : (
+        {phase !== "ergebnis" ? (
           <button
             type="button"
             className="act-stage__btn"
@@ -92,7 +84,7 @@ function ActivityStage({
           >
             Ende
           </button>
-        )}
+        ) : null}
         <button
           type="button"
           className="act-stage__btn"
