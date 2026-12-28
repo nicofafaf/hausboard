@@ -80,7 +80,7 @@ export default function TvSpieleStart({
       stageLabel="Spiele"
       onKeyDown={beiTaste}
     >
-      <ul className="tvs__row" role="list">
+      <ul className="tvs__row" role="list" data-anzahl={karten.length}>
         {karten.map((k, index) => {
           const istAktiv = index === aktiv;
           return (

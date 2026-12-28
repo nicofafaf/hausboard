@@ -55,6 +55,17 @@ HausBoard Klang-Satz:
 Kein eigener Klang: `playChestSound` spielt `kiste` (Öffnen) und `ticken`
 (Stopp, leiser), `playReelPulse` spielt `ticken`. Alles über `lib/audio/toene.ts`.
 
+## KOPFGELD (`components/kopfgeld/kfKlang.ts`)
+
+Eigene Web-Audio-Synthese, keine Audiodateien. Neun kurze Signale: `wurf`,
+`karte`, `gewinn`, `verlust`, `fehler`, `start`, `alarm` (zwei gleiche
+Dreieckstöne 660 Hz), `tick` und `licht` (880 Hz). Sinus und Dreieck, Gain
+0,03 bis 0,055, Dauer 45 bis 330 ms je Ton, erzeugt mit Oszillator und
+Hüllkurve zur Laufzeit. Dazu `navigator.vibrate` für Haptik an der Hand.
+Ein Schalter („Ton an“ / „Ton aus“, gespeichert unter `kopfgeld:stumm`) stellt
+Ton und Vibration gemeinsam stumm. Ton startet erst nach einer echten Geste
+(`armKlang`). Lizenz wie der Quellcode: CC0 1.0, eigene Komposition.
+
 ## Regeln für neue Töne
 
 Neue Töne dürfen nur als eigene Web-Audio-Signale (hier gelistet) oder als

@@ -33,6 +33,10 @@
   list-style: none;
 }
 
+.tvs__row[data-anzahl="5"] {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
 .tvs__item {
   display: flex;
   min-width: 0;
