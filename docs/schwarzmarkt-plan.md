@@ -254,7 +254,7 @@ wird. Höchstbietender zahlt sein Gebot an die Bank, der Effekt wirkt sofort.
 
 | Nr. | Karte | Text am TV | Wirkung |
 | --- | --- | --- | --- |
-| 1 | `LEBEN` | Ein Leben dazu | +1 Leben (auch über 3 hinaus) |
+| 1 | `LEBEN` | Ein Leben dazu | +1 Leben (auch über 3 hinaus); Ausgeschiedene bleiben ausgeschieden |
 | 2 | `DOPPELSCHADEN` | Doppelter Schaden | nächster scharfer Koffer kostet 2 Leben |
 | 3 | `SCHULDENERLASS` | Schuldenerlass | nächste eigene Zahlung (Preis, Seitenwette, Gebot) bis 30.000 € frei |
 | 4 | `DOPPELGOLD` | Doppelter Gold-Koffer | nächster GOLD bringt +100.000 € statt +50.000 € |

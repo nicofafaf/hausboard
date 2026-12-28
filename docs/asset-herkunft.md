@@ -347,3 +347,35 @@ Fremdaufnahmen und keine Fremdgrafiken. Die Prompts im Wortlaut stehen in
 Die SVG-Symbole der Oberfläche (Zylinder, Sicherung, Lockdown, Eingabe-Schloss,
 Abzeichen, Riss) sind eigene, im Quelltext gezeichnete Formen in
 `components/nullstunde/NullstundeSymbole.tsx`, keine Fremdgrafik.
+
+## SCHWARZMARKT (2026-12-28)
+
+Die Bühne (Verhandlungstisch, Messing-Koffer, Schloss, Goldregen, Alarmlicht)
+ist mit CSS und SVG in `components/schwarzmarkt/*` gezeichnet; der WebGL-Koffer
+(`Koffer3D.tsx`) ist aus Grundkörpern gebaut und wird nur nach WebGL-Prüfung und
+nur ohne reduzierte Bewegung dynamisch geladen. Die 2D-Bühne ist gleichwertig.
+
+Die Keyart-Prompts für TV-Menü, Verhandlungstisch, Schwarzer Umschlag,
+Gold-Koffer-Öffnung und Siegerehrung stehen im Wortlaut in
+`docs/schwarzmarkt-plan.md`, Block B. Am 2026-12-28 ist davon nur das Bild
+„Verhandlungstisch mit geschlossenem Koffer“ entstanden (Bildfunktion von
+Freebuff, `generate_image`, danach mit ffmpeg `-q:v 3` als echtes JPEG
+gespeichert; das Rohbild war PNG unter `.jpg`). Es dient als Karte auf
+`/tv/spiele` und als Kopie unter `public/kulissen/schwarzmarkt/`. Die übrigen
+vier Motive (TV-Menü, Schwarzer Umschlag/Auktion, Gold-Koffer-Öffnung,
+Siegerehrung) sind offen: Die Bildfunktion meldete an diesem Tag danach
+„Image generation limit reached“. Sobald sie vorliegen, gehören sie unter
+`public/kulissen/schwarzmarkt/` und mit Maßen und SHA-256 in diese Tabelle.
+
+| Datei | Maße | Format | Zweck | Quelle | SHA-256 |
+| --- | --- | --- | --- | --- | --- |
+| `public/art/keyart/start/spiele/schwarzmarkt.jpg` | 1392×752 | JPEG | Karte auf `/tv/spiele` | Eigene Erzeugung für HausBoard (`generate_image`) | `1733c167dfdecab9966c01dd14523c6c359b0310d9852ac1168fd73f598094d7` |
+| `public/kulissen/schwarzmarkt/schwarzmarkt-tisch.jpg` | 1392×752 | JPEG | Kopie des Tischmotivs für Kulissen | Eigene Erzeugung für HausBoard (`generate_image`) | `1733c167dfdecab9966c01dd14523c6c359b0310d9852ac1168fd73f598094d7` |
+
+Die SVG-Symbole der Oberfläche (Koffer, Schloss, Patrone, Gold-Chip, Umschlag,
+Waage, Hammer, Tribunal) sind eigene, im Quelltext gezeichnete Formen in
+`components/schwarzmarkt/SchwarzmarktSymbole.tsx`, keine Fremdgrafik.
+
+Alle Klänge in `lib/schwarzmarkt/audio.ts` sind Web-Audio-Synthese zur Laufzeit
+(Sinus, Dreieck, gefiltertes Rauschen); es gibt keine Sounddateien. Die
+Vibration nutzt `navigator.vibrate` des Geräts.
