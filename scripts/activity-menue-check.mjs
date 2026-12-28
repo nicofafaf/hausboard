@@ -522,7 +522,7 @@ try {
   await tv.keyboard.press("Enter");
   await tv.waitForSelector(".act-menu__panel", { timeout: 8000 });
   const soText = await tv.locator(".act-menu__panel").innerText();
-  check("TV-Menü: „So geht's“ öffnet die Regel-Tafel", /So geht's/.test(soText) && /Würfel|Runden/.test(soText), soText.replace(/\n/g, " | ").slice(0, 160));
+  check("TV-Menü: „So geht's“ öffnet die Regel-Tafel", /So geht's/.test(soText) && /Gewürfelt|Würfel|Runden|Limit/.test(soText), soText.replace(/\n/g, " | ").slice(0, 160));
   check(
     "TV-Menü: Fokus liegt auf „Zurück“",
     (await tv.evaluate(() => document.activeElement?.hasAttribute("data-act-menu-back"))) === true,

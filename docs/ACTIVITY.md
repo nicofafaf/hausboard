@@ -89,6 +89,22 @@ mitgeschickte Spieler-ID.
 - **Messung:** `scripts/activity-fps-check.mjs` misst die Bildrate mit einem
   `requestAnimationFrame`-Sampler (Median der Frame-Abstände) in 3D und 2D bei
   1920×1080 und 1280×720 auf dem Brett und während des Zooms.
+- **Gänsehaut-Intro:** Beim Öffnen des Spielbretts fährt die Kamera 1050 ms ein
+  (`scale 1.14 → 1`, Opacity 0,35 → 1), während das Messinglicht einmal aufzieht
+  (nur `transform` und `opacity`). Im Vorschau-Brett, nach der Kontrollansicht
+  und bei `prefers-reduced-motion` bleibt das Brett sofort ruhig.
+- **Podium:** Am Partieende steht Platz 1 mittig erhöht, Platz 2 links, Platz 3
+  rechts (ab Platz 4 eine ruhige Zeile) mit warmem Licht von oben, Namen,
+  Punkten und Reihenfolge. Eine kurze Tonfolge (sechs Töne, ca. 0,9 s) begleitet
+  den Moment. Bei `prefers-reduced-motion` steht nur das Licht ruhig da, ohne
+  Bewegung.
+- **Handy-Kartenrücken:** Der verdeckte Kartenrücken nutzt den Platz neben der
+  Karte (ca. 108 px bei 360×740, ca. 117 px bei 390×844, mind. 96 px sichtbar)
+  und die Karte passt auf beiden Größen ohne Scrollen.
+- **Sony-Silk-Abnahme:** Kein `:has()`, kein `color-mix()`, kein Subgrid; alle
+  Übergänge und Keyframes nutzen nur `transform` und `opacity` (Figuren bewegen
+  sich ohne `left/top`-Transition, der Timer läuft über `scaleX`). Zahlen
+  liefert `scripts/activity-final-check.mjs`.
 
 ## Prüfen
 
@@ -98,6 +114,11 @@ mitgeschickte Spieler-ID.
   und `scripts/activity-fps-check.mjs` (Playwright, Server auf Port 3027 mit
   `HAUSBOARD_TEST_WURF=6` für die fps-Messung; AAA zusätzlich mit
   `HAUSBOARD_TEST_START_FELD="Nico=4,Selina=29,Lukas=29"`).
+- `scripts/activity-final-check.mjs` deckt TV-Hauptmenü, Lobby mit 4 Handys,
+  Klassik bis zum Sieg, Solo mit Kontrollansicht, 2D-Rückfall, reduced motion,
+  Intro, Podium, Handy-Kartenrücken (360×740 und 390×844) und den
+  Sony-Silk-Scan ab (Server auf Port 3027 mit `HAUSBOARD_TEST_WURF=6` und
+  `HAUSBOARD_TEST_START_FELD="Nico=5,Selina=29,Lukas=29,Mia=29"`).
 - Gegen einen laufenden Dev-Server mit Datenbank:
   `BASE=http://127.0.0.1:3017 TV_STATE=/tmp/activity-tv-state.json ACTIVITY_PINS='{"nico":"22012","selina":"22811"}' node scripts/activity-check.mjs`
   (ca. 4–5 Minuten, schreibt `screenshots/activity/` und `messung.json`).
