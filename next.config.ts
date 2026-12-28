@@ -44,6 +44,11 @@ const nextConfig: NextConfig = {
       { key: "Cache-Control", value: "no-store, max-age=0, must-revalidate" },
       { key: "Pragma", value: "no-cache" },
     ];
+    // Bilder ändern sich selten und tragen keine Hashes im Namen: einen Tag
+    // frisch halten, danach still im Hintergrund erneuern.
+    const bildCache = [
+      { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
+    ];
     return [
       { source: "/sw.js", headers: noStore },
       { source: "/verbinden", headers: noStore },
@@ -57,6 +62,10 @@ const nextConfig: NextConfig = {
       { source: "/api/lobby/:path*", headers: noStore },
       { source: "/api/connect/:path*", headers: noStore },
       { source: "/api/activity/:path*", headers: noStore },
+      { source: "/art/:path*", headers: bildCache },
+      { source: "/images/:path*", headers: bildCache },
+      { source: "/kulissen/:path*", headers: bildCache },
+      { source: "/assets/:path*", headers: bildCache },
     ];
   },
   allowedDevOrigins: ["*.agent37.app", "*.style.dev", "*.freebuff.site"],
