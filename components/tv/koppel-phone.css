@@ -283,3 +283,53 @@ body .koppel a[href],
 body .koppel button {
   min-height: 56px !important;
 }
+
+/* Koppelseite am Fernseher: Text ab 28 px, Ziele ab 56 px, kein Scrollen. */
+@media (min-width: 1024px) {
+  .koppel {
+    max-width: 820px;
+    gap: 16px;
+    padding: 24px 40px 32px;
+  }
+
+  .koppel__head {
+    min-height: 56px;
+  }
+
+  .koppel__brand,
+  .koppel__kicker,
+  .koppel__who,
+  .koppel__label,
+  .koppel__error,
+  .koppel__link {
+    font-size: 28px;
+  }
+
+  .koppel__clock {
+    font-size: 30px;
+  }
+
+  .koppel__title {
+    font-size: clamp(56px, 5vw, 76px);
+  }
+
+  .koppel__form {
+    gap: 12px;
+  }
+
+  .koppel__input {
+    min-height: 80px;
+    font-size: 44px;
+  }
+
+  body .koppel .koppel__go {
+    min-height: 64px !important;
+    font-size: 28px;
+  }
+}
+
+/* Im Handy-Rahmen der Shell trägt die Seite schon den Kopf; die volle
+   Viewport-Höhe würde sonst unnötig scrollen. */
+.shell .koppel {
+  min-height: 0;
+}

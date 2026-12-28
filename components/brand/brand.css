@@ -381,3 +381,8 @@ html[data-welcome="open"] #hb-app {
   align-items: center;
   gap: 12px;
 }
+
+/* Kopf-Link im Handy-Rahmen: mindestens 56 px hoch, nur dieser Link. */
+.topbar .brand {
+  min-height: 56px !important;
+}
