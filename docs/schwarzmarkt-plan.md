@@ -96,14 +96,15 @@ der Bühne, nie als Textfarbe).
 | Gold-Koffer-Öffnung | `public/kulissen/schwarzmarkt/schwarzmarkt-oeffnung.jpg` | JPEG 1392 × 752 |
 | Siegerehrung | `public/kulissen/schwarzmarkt/schwarzmarkt-sieg.jpg` | JPEG 1392 × 752 |
 
-Herkunft, Maße und SHA-256 stehen in `docs/asset-herkunft.md`. Die Bildfunktion war
-beim Bau nicht verfügbar (Limit). Die Oberfläche ist deshalb vollständig aus CSS,
-SVG und WebGL gebaut. Die vier Keyart-Motive (TV-Menü, Schwarzer Umschlag,
-Gold-Koffer-Öffnung, Siegerehrung) sind eigene SVG/Sharp-Vektorillustrationen im
-Projektstil, keine KI-Bilder; zu jedem Motiv gehören AVIF-Varianten mit 480, 960
-und 1392 Pixeln Breite. Sie werden im Menü, in der Lobby, bei Auktion und Reveal
-sowie in der Siegerehrung mit fester Größe, `srcSet`, `sizes` und `loading="lazy"`
-(außer dem LCP-Bild) angezeigt.
+Herkunft, Maße und SHA-256 stehen in `docs/asset-herkunft.md`. Die Oberfläche ist
+vollständig aus CSS, SVG und WebGL gebaut. Die drei Keyart-Motive TV-Menü,
+Schwarzer Umschlag und Siegerehrung sind KI-Keyarts, am 2026-12-28 mit der
+Bildfunktion von Freebuff (`generate_image`) erzeugt (Rohbild PNG, als JPG
+gespeichert); das vierte Motiv (Gold-Koffer-Öffnung) bleibt vorerst die eigene
+SVG/Sharp-Vektorillustration, das KI-Bild kommt separat nach. Zu jedem Motiv
+gehören AVIF-Varianten mit 480, 960 und 1392 Pixeln Breite. Sie werden im Menü,
+in der Lobby, bei Auktion und Reveal sowie in der Siegerehrung mit fester Größe,
+`srcSet`, `sizes` und `loading="lazy"` (außer dem LCP-Bild) angezeigt.
 
 ### Keyart-Prompts (Wortlaut, dunkler Messing-Stil)
 
