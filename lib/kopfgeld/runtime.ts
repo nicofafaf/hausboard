@@ -85,10 +85,10 @@ function clearTimer(code: string): void {
   timers.delete(code);
 }
 
-function schedule(room: KopfgeldRaum): void {
+function schedule(room: KopfgeldRaum, mindestVerzoegerung = 0): void {
   clearTimer(room.code);
   if (room.status !== "RUNNING") return;
-  const delay = Math.max(0, room.phaseEndetAt - Date.now());
+  const delay = Math.max(mindestVerzoegerung, room.phaseEndetAt - Date.now());
   const timer = setTimeout(() => {
     const aktuell = rooms.get(room.code);
     if (!aktuell) return;
@@ -97,13 +97,10 @@ function schedule(room: KopfgeldRaum): void {
     if (next !== aktuell) {
       store(next, true);
     } else {
-      // Timer kann minimal zu früh feuern (Rundung). Dann ruhig neu planen.
-      if (aktuell.status === "RUNNING" && aktuell.phaseEndetAt > now) {
-        schedule(aktuell);
-      } else {
-        schedule(aktuell);
-        publish(room.code);
-      }
+      // Timer kann minimal zu früh feuern (Rundung) oder auf eine Eingabe
+      // warten. Dann ruhig neu planen, nie in einer 0-ms-Schleife.
+      schedule(aktuell, aktuell.phaseEndetAt > now ? 0 : 150);
+      publish(room.code);
     }
   }, delay);
   timer.unref?.();
@@ -263,6 +260,13 @@ export function getKopfgeldSicht(
 ): KopfgeldSicht | null {
   const room = getKopfgeldRoom(code, now);
   if (!room) return null;
+  if (spielerId) {
+    // Lebenszeichen: Jeder Abruf der Handsicht hält den Sitz verbunden, auch
+    // wenn gerade keine Aktion ansteht. Ohne Revisionswechsel, damit SSE und
+    // TV-Sicht nicht bei jedem Poll neu zeichnen.
+    const s = room.spieler.find((p) => p.id === spielerId);
+    if (s && s.verbunden) s.letzteAktionAm = now;
+  }
   return getClientView(room, spielerId, now);
 }
 

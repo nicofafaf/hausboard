@@ -1,0 +1,794 @@
+/* KOPFGELD am Handy: Status oben, Bühne in der Mitte, Handeln unten.
+   Text ab 16 px, Ziele ab 44 px, kein Scrollen. Farben nur #0b0d10, #c9a227,
+   #f2efe9, #9aa3ad und deren transparente Stufen. Keine Elternteil-Selektoren. */
+
+.kfhand-page {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(11, 13, 16, 0.93) 0%, rgba(11, 13, 16, 0.86) 100%),
+    url("/kulissen/kopfgeld-tisch.png") center / cover no-repeat;
+  color: #f2efe9;
+}
+
+.kfhand {
+  position: absolute;
+  inset: 0;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 500px;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top)) 14px calc(84px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(11, 13, 16, 0.9) 0%, rgba(11, 13, 16, 0.97) 100%);
+  color: #f2efe9;
+  font-family: var(--font-body, "Inter", ui-sans-serif, system-ui, sans-serif);
+  font-size: 17px;
+  line-height: 1.3;
+  box-sizing: border-box;
+}
+
+.kfhand *,
+.kfhand *::before,
+.kfhand *::after {
+  box-sizing: border-box;
+}
+
+.kfhand p,
+.kfhand h1,
+.kfhand h2,
+.kfhand ul {
+  margin: 0;
+  padding: 0;
+}
+
+.kfhand ul {
+  list-style: none;
+}
+
+.kfhand button,
+.kfhand input,
+.kfhand a {
+  font-family: inherit;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kfhand button:focus-visible,
+.kfhand a:focus-visible,
+.kfhand input:focus-visible {
+  outline: 2px solid #f2efe9;
+  outline-offset: 2px;
+}
+
+.kfhand__kicker {
+  font-size: 16px;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #c9a227;
+  font-weight: 650;
+}
+
+.kfhand__kopf {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.kfhand__kopfzeile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-height: 44px;
+}
+
+.kfhand__marke {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-head, "Cormorant Garamond", Georgia, serif);
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: #f2efe9;
+  white-space: nowrap;
+}
+
+.kfhand__mark {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border: 2px solid #c9a227;
+  transform: rotate(45deg);
+}
+
+.kfhand__kopfknöpfe {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  margin-left: auto;
+}
+
+.kfhand__kleinbtn {
+  min-height: 44px;
+  padding: 0 9px;
+  border: 1px solid rgba(242, 239, 233, 0.26);
+  border-radius: 999px;
+  background: rgba(11, 13, 16, 0.5);
+  color: #f2efe9;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.kfhand__kleinbtn[aria-pressed="true"] {
+  border-color: #c9a227;
+  color: #c9a227;
+}
+
+.kfhand__status {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 16px;
+  line-height: 1.2;
+  color: #9aa3ad;
+}
+
+.kfhand__status p:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #f2efe9;
+  font-weight: 600;
+}
+
+.kfhand__status p:last-child {
+  flex: none;
+  white-space: nowrap;
+}
+
+.kfhand__werte {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.kfhand__wert {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 9px;
+  border: 1px solid rgba(242, 239, 233, 0.14);
+  border-radius: 12px;
+  background: rgba(242, 239, 233, 0.045);
+}
+
+.kfhand__wert span {
+  font-size: 16px;
+  line-height: 1.1;
+  color: #9aa3ad;
+}
+
+.kfhand__wert strong {
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.15;
+  color: #f2efe9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kfhand__wert--bounty {
+  flex: 1 1 100%;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 10px;
+}
+
+.kfhand__wert--bounty strong {
+  font-size: 16px;
+  color: #f2efe9;
+}
+
+.kfhand__mitte {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 14px;
+  border: 1px solid rgba(242, 239, 233, 0.14);
+  border-radius: 20px;
+  background: rgba(11, 13, 16, 0.74);
+}
+
+.kfhand__mitte--lobby,
+.kfhand__mitte--finale,
+.kfhand__mitte--zentriert {
+  justify-content: center;
+}
+
+.kfhand__titel {
+  font-family: var(--font-head, "Cormorant Garamond", Georgia, serif);
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.06;
+  color: #f2efe9;
+}
+
+.kfhand__zeile {
+  font-size: 18px;
+  line-height: 1.32;
+  color: #f2efe9;
+}
+
+.kfhand__hinweis {
+  font-size: 16px;
+  line-height: 1.32;
+  color: #9aa3ad;
+}
+
+.kfhand__strafe {
+  font-size: 17px;
+  line-height: 1.25;
+  font-weight: 650;
+  color: #c9a227;
+}
+
+.kfhand__warte {
+  font-size: 16px;
+  line-height: 1.25;
+  color: #9aa3ad;
+}
+
+.kfhand__fehler {
+  font-size: 16px;
+  line-height: 1.3;
+  color: #f2efe9;
+  background: rgba(201, 162, 39, 0.16);
+  border: 1px solid #c9a227;
+  border-radius: 12px;
+  padding: 7px 10px;
+}
+
+/* ------------------------------------------------------------- Aktionen -- */
+
+.kfhand__unten {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  min-height: 36px;
+}
+
+.kfhand__aktionen {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kfhand__aktion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 52px;
+  width: 100%;
+  padding: 8px 14px;
+  border: 1px solid #c9a227;
+  border-radius: 14px;
+  background: #c9a227;
+  color: #0b0d10;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.kfhand__aktion--gross {
+  min-height: 64px;
+  font-size: 24px;
+}
+
+.kfhand__aktion--leise {
+  border-color: rgba(242, 239, 233, 0.28);
+  background: transparent;
+  color: #f2efe9;
+  font-weight: 600;
+}
+
+.kfhand__aktion:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.kfhand__bankbtn {
+  flex-direction: column;
+  gap: 1px;
+  min-height: 60px;
+  padding: 7px 12px;
+  font-size: 19px;
+}
+
+.kfhand__banktext {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.kfhand__link {
+  margin-top: 6px;
+}
+
+.kfhand__wahl {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  width: 100%;
+  padding: 6px 14px;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  border-radius: 12px;
+  background: rgba(201, 162, 39, 0.13);
+  color: #f2efe9;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kfhand__wahl:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.kfhand__wahlliste {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+/* ---------------------------------------------------------------- Lobby -- */
+
+.kfhand__lobbyliste {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  margin: 4px 0;
+}
+
+.kfhand__lobbyliste li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding: 5px 10px;
+  border: 1px solid rgba(242, 239, 233, 0.16);
+  border-radius: 10px;
+  font-size: 17px;
+  line-height: 1.2;
+  color: #9aa3ad;
+}
+
+.kfhand__lobbyliste li.is-ich {
+  border-color: #c9a227;
+  color: #f2efe9;
+  background: rgba(201, 162, 39, 0.12);
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------- Finale -- */
+
+.kfhand__finalepunkte {
+  font-family: var(--font-head, "Cormorant Garamond", Georgia, serif);
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1;
+  color: #c9a227;
+}
+
+.kfhand__lobbyliste--finale li span:last-child {
+  flex: none;
+  color: #f2efe9;
+}
+
+/* ---------------------------------------------------------------- Duell -- */
+
+.kfhand__duell {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.kfhand__duelltitel {
+  font-family: var(--font-head, "Cormorant Garamond", Georgia, serif);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.06;
+  color: #f2efe9;
+}
+
+.kfhand__duell--ergebnis .kfhand__duelltitel {
+  font-size: 44px;
+  color: #f2efe9;
+}
+
+.kfhand__duell--ergebnis.is-sieg .kfhand__duelltitel {
+  color: #c9a227;
+}
+
+.kfhand__duellzeile {
+  font-size: 17px;
+  line-height: 1.32;
+  color: #f2efe9;
+}
+
+.kfhand__frage {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.28;
+  color: #f2efe9;
+}
+
+.kfhand__countdown {
+  font-family: var(--font-head, "Cormorant Garamond", Georgia, serif);
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 1;
+  color: #c9a227;
+}
+
+.kfhand__herzzeit {
+  font-family: var(--font-head, "Cormorant Garamond", Georgia, serif);
+  font-size: 54px;
+  font-weight: 700;
+  line-height: 1;
+  color: #f2efe9;
+  font-variant-numeric: tabular-nums;
+}
+
+.kfhand__blitz {
+  font-family: var(--font-head, "Cormorant Garamond", Georgia, serif);
+  font-size: 76px;
+  font-weight: 700;
+  line-height: 0.95;
+  color: #c9a227;
+}
+
+.kfhand__tap {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 330px;
+  min-height: 150px;
+  max-height: 250px;
+  margin: 4px 0;
+  padding: 12px;
+  border: 2px solid #c9a227;
+  border-radius: 24px;
+  background: #12151a;
+  color: #f2efe9;
+  font-family: var(--font-head, "Cormorant Garamond", Georgia, serif);
+  font-size: 50px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.kfhand__tap.is-licht {
+  background: #c9a227;
+  color: #0b0d10;
+}
+
+.kfhand__tap:disabled {
+  opacity: 0.5;
+}
+
+.kfhand__feld {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  margin-top: 2px;
+  font-size: 16px;
+  line-height: 1.2;
+  color: #9aa3ad;
+  text-align: left;
+}
+
+.kfhand__input {
+  width: 100%;
+  min-height: 54px;
+  padding: 6px 12px;
+  border: 1px solid rgba(242, 239, 233, 0.34);
+  border-radius: 12px;
+  background: #0e1115;
+  color: #f2efe9;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.kfhand__input:focus {
+  border-color: #c9a227;
+}
+
+.kfhand__aktion--stopp {
+  min-height: 84px;
+  font-size: 30px;
+  letter-spacing: 0.04em;
+}
+
+.kfhand__wuerfelwahl {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  margin: 2px 0;
+}
+
+.kfhand__wuerfelknopf {
+  flex: 1;
+  min-height: 86px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px;
+  border: 1px solid rgba(242, 239, 233, 0.26);
+  border-radius: 14px;
+  background: #101318;
+  color: #f2efe9;
+  cursor: pointer;
+}
+
+.kfhand__wuerfelknopf.is-neu {
+  border-color: #c9a227;
+  background: rgba(201, 162, 39, 0.2);
+}
+
+.kfhand__wuerfelzahl {
+  font-size: 34px;
+  font-weight: 750;
+  line-height: 1;
+}
+
+.kfhand__wuerfelwort {
+  font-size: 16px;
+  line-height: 1.1;
+  color: #9aa3ad;
+}
+
+.kfhand__wuerfelknopf.is-neu .kfhand__wuerfelwort {
+  color: #f2efe9;
+}
+
+.kfhand__wuerfelbild {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.kfhand__wuerfelbild .kfhand__wuerfelzahl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid #c9a227;
+  border-radius: 10px;
+  color: #f2efe9;
+  font-size: 24px;
+}
+
+/* ---------------------------------------------------------------- Vault -- */
+
+.kfhand__vault {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: calc(22px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
+  background: #0b0d10;
+  color: #f2efe9;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.kfhand__vault > * {
+  width: 100%;
+  max-width: 460px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.kfhand__vaulttitel {
+  margin-top: 4px;
+  font-family: var(--font-head, "Cormorant Garamond", Georgia, serif);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: #f2efe9;
+}
+
+.kfhand__karten {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kfhand__karte {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 12px;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  border-radius: 14px;
+  background: rgba(201, 162, 39, 0.12);
+  color: #f2efe9;
+  font-size: 17px;
+  line-height: 1.28;
+}
+
+.kfhand__karte strong {
+  font-size: 20px;
+  font-weight: 700;
+  color: #f2efe9;
+}
+
+.kfhand__missionname {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #c9a227;
+}
+
+.kfhand__vaultschluss {
+  margin-top: auto;
+  padding-top: 12px;
+  font-size: 16px;
+  line-height: 1.2;
+  text-align: center;
+  color: #9aa3ad;
+}
+
+/* ---------------------------------------------------------- Ende / Fehler -- */
+
+.kfhand__ende {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  background: #0b0d10;
+  color: #f2efe9;
+}
+
+.kfhand__ende h1 {
+  font-family: var(--font-head, "Cormorant Garamond", Georgia, serif);
+  font-size: 38px;
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.kfhand__ende p {
+  font-size: 18px;
+  line-height: 1.35;
+  color: #9aa3ad;
+}
+
+.kfhand__ende .kfhand__link {
+  width: auto;
+  min-height: 52px;
+  padding: 0 22px;
+}
+
+@media (max-height: 700px) {
+  .kfhand {
+    gap: 5px;
+    padding-top: calc(5px + env(safe-area-inset-top));
+  }
+
+  .kfhand__kopf {
+    gap: 4px;
+  }
+
+  .kfhand__mitte {
+    padding: 10px 12px;
+    gap: 5px;
+  }
+
+  .kfhand__titel {
+    font-size: 29px;
+  }
+
+  .kfhand__tap {
+    min-height: 116px;
+    font-size: 42px;
+  }
+
+  .kfhand__herzzeit {
+    font-size: 44px;
+  }
+
+  .kfhand__blitz {
+    font-size: 60px;
+  }
+
+  .kfhand__wuerfelknopf {
+    min-height: 74px;
+  }
+
+  .kfhand__aktion {
+    min-height: 46px;
+    font-size: 18px;
+  }
+
+  .kfhand__aktion--gross {
+    min-height: 56px;
+    font-size: 22px;
+  }
+
+  .kfhand__bankbtn {
+    min-height: 52px;
+  }
+
+  .kfhand__wahl {
+    min-height: 44px;
+  }
+}
+
+/* Das Handy bewegt sich ohnehin kaum; reduzierte Bewegung schaltet den Rest ab. */
+@media (prefers-reduced-motion: reduce) {
+  .kfhand *,
+  .kfhand *::before,
+  .kfhand *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

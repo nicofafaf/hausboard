@@ -56,6 +56,23 @@ describe("KOPFGELD Laufzeit", () => {
     expect(getKopfgeldRoom("2222")?.spieler).toHaveLength(2);
   });
 
+  it("hält den Sitz durch Abrufe der Handsicht verbunden", () => {
+    const t0 = 1_700_000_000_000;
+    openTvKopfgeldRoom("tv:test", "5555", t0);
+    joinKopfgeldPlayer("5555", { id: "p:1", name: "Anna", istGast: false }, t0);
+    joinKopfgeldPlayer("5555", { id: "p:2", name: "Bert", istGast: false }, t0);
+    applyKopfgeldAction("5555", TV, { type: "START" }, t0 + 10);
+    const room = getKopfgeldRoom("5555", t0 + 20)!;
+    for (const s of room.spieler) s.letzteAktionAm = t0 - 60_000;
+    const tvVorher = getKopfgeldSicht("5555", null, t0 + 20)!;
+    expect(tvVorher.spieler.find((s) => s.id === "p:1")?.verbunden).toBe(false);
+    expect(tvVorher.spieler.find((s) => s.id === "p:2")?.verbunden).toBe(false);
+    expect(getKopfgeldSicht("5555", "p:1", t0 + 20)?.art).toBe("hand");
+    const tvNachher = getKopfgeldSicht("5555", null, t0 + 20)!;
+    expect(tvNachher.spieler.find((s) => s.id === "p:1")?.verbunden).toBe(true);
+    expect(tvNachher.spieler.find((s) => s.id === "p:2")?.verbunden).toBe(false);
+  });
+
   it("trennt TV- und Handsicht: keine fremden Hände, Missionen oder privaten Werte", () => {
     openTvKopfgeldRoom("tv:test", "3333");
     joinKopfgeldPlayer("3333", { id: "p:1", name: "Anna", istGast: false });

@@ -94,6 +94,18 @@ describe("KOPFGELD Engine – Start, Zug und Felder", () => {
     expect(weiter.spieler[0]!.chips).toBe(3);
   });
 
+  it("Abgelaufene Würfelzeit: der Server würfelt selbst weiter", () => {
+    const raum = starte(2);
+    const ende = raum.phaseEndetAt;
+    const spaet = ende + 2000;
+    const auto = advance(raum, spaet, rngMit(0.4));
+    expect(auto.zug?.wurf?.wert).toBe(3);
+    expect(auto.phase).toBe("ROLL_AND_MOVE");
+    expect(auto.zug?.wurf?.von).toBe(1);
+    expect(auto.zug?.wurf?.ziel).toBe(4);
+    expect(auto.zug?.wurf?.ankunftAt).toBe(spaet + 500 + 3 * 360);
+  });
+
   it("Doppelte actionId würfelt nicht zweimal", () => {
     const raum = starte(2);
     const eins = applyAction(raum, als("p1"), { type: "ROLL", actionId: "same" }, T + 300, rngMit(0.9));

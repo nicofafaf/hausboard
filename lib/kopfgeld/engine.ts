@@ -739,11 +739,16 @@ function oeffneFensterOderWurf(raum: KopfgeldRaum, now: number): void {
   }
 }
 
-function wuerfle(raum: KopfgeldRaum, now: number, rng: () => number): { ok: boolean; fehler: string | null } {
+function wuerfle(
+  raum: KopfgeldRaum,
+  now: number,
+  rng: () => number,
+  erzwinge = false,
+): { ok: boolean; fehler: string | null } {
   const p = aktiverSpieler(raum);
   if (!p || !raum.zug) return { ok: false, fehler: "Der Zug fehlt." };
   if (raum.phase !== "ROLL_AND_MOVE" || raum.zug.wurf) return { ok: false, fehler: "Jetzt wird nicht gewürfelt." };
-  if (now > raum.phaseEndetAt + 50) return { ok: false, fehler: "Die Würfelzeit ist vorbei." };
+  if (!erzwinge && now > raum.phaseEndetAt + 50) return { ok: false, fehler: "Die Würfelzeit ist vorbei." };
   const roh = (1 + Math.floor(rng() * 6)) as 1 | 2 | 3 | 4 | 5 | 6;
   let effektiv = roh;
   if (p.fessel > 0) effektiv = Math.max(1, effektiv - p.fessel) as 1 | 2 | 3 | 4 | 5 | 6;
@@ -1139,7 +1144,9 @@ function advanceOnce(raum: KopfgeldRaum, now: number, rng: () => number): boolea
       return true;
     }
     if (now < raum.phaseEndetAt) return false;
-    const res = wuerfle(raum, now, rng);
+    // Abgelaufene Würfelzeit: der Server würfelt selbst weiter, auch wenn der
+    // Timer etwas später feuert. Die Frist gilt nur für den Knopf am Handy.
+    const res = wuerfle(raum, now, rng, true);
     return res.ok;
   }
   if (raum.phase === "FIELD_RESOLVE") return advanceFieldResolve(raum, now, rng);
