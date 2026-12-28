@@ -317,3 +317,17 @@ describe("Activity: Karte am Handy (Baustein 5)", () => {
     expect(ACTIVITY_FIELD_HOLD_MS).toBeGreaterThan(0);
   });
 });
+
+describe("Kategorie-Kartenrücken und öffentliche Themenkategorie", () => {
+  it("gibt das Thema an TV und Handy weiter, aber nie den Begriff an den TV", () => {
+    const { room } = toCard(pairStarted(), T0 + 5000, 1);
+    expect(room.term?.thema).toBeTruthy();
+    const tv = publicActivity(room, "tv", T0 + 5100);
+    expect(tv.term).toBeNull();
+    expect(tv.thema).toBe(room.term?.thema);
+    expect(JSON.stringify(tv)).not.toContain(room.term!.term);
+    const handy = publicActivity(room, "play", T0 + 5100, LUKAS.id);
+    expect(handy.thema).toBe(room.term?.thema);
+    expect(handy.term).toBeNull();
+  });
+});

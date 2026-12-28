@@ -212,3 +212,34 @@ describe("Solo-Schutz", () => {
     expect(() => judgeBoardActivity(wertung, HOST.id, "richtig", T0 + 2000)).not.toThrow();
   });
 });
+
+describe("Klassik-Vorauswahl nach Personenzahl", () => {
+  it("wählt bei 4 Personen automatisch Klassik, bei 2 bis 3 bleibt Würfel-Solo", () => {
+    let room = createActivityRoom(HOST, "5555", T0);
+    expect(room.modus).toBe("solo");
+    room = joinActivity(room, SELINA, T0);
+    expect(room.players).toHaveLength(2);
+    expect(room.modus).toBe("solo");
+    room = joinActivity(room, LUKAS, T0);
+    expect(room.players).toHaveLength(3);
+    expect(room.modus).toBe("solo");
+    room = joinActivity(room, { id: "p:mia", name: "Mia", guest: false }, T0);
+    expect(room.players).toHaveLength(4);
+    expect(room.modus).toBe("klassik");
+    expect(publicActivity(room, "tv", T0).modus).toBe("klassik");
+  });
+
+  it("lässt die TV-Lobby-Wahl sichtbar änderbar: manuell Solo bleibt auch beim 5. Beitritt", () => {
+    let room = createActivityRoom(HOST, "5556", T0);
+    room = joinActivity(room, SELINA, T0);
+    room = joinActivity(room, LUKAS, T0);
+    room = joinActivity(room, { id: "p:mia", name: "Mia", guest: false }, T0);
+    expect(room.modus).toBe("klassik");
+    room = setActivityModus(room, HOST.id, "solo", T0 + 10);
+    expect(room.modus).toBe("solo");
+    room = joinActivity(room, { id: "p:ben", name: "Ben", guest: false }, T0 + 20);
+    expect(room.modus).toBe("solo");
+    room = setActivityModus(room, HOST.id, "klassik", T0 + 30);
+    expect(room.modus).toBe("klassik");
+  });
+});

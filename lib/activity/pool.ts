@@ -55,6 +55,7 @@ function isDifficulty(value: unknown): value is ActivityDifficulty {
 function loadTerms(): ActivityTerm[] {
   const data = raw as { terms?: unknown };
   if (!Array.isArray(data.terms)) return [];
+  const themen = ["alltag", "wortspiel", "sport-koerper", "technik-it", "filme-serien", "reise-essen"] as const;
   const terms: ActivityTerm[] = [];
   for (const entry of data.terms) {
     if (!entry || typeof entry !== "object") continue;
@@ -69,7 +70,13 @@ function loadTerms(): ActivityTerm[] {
     }
     const term = row.term.trim();
     if (!term) continue;
-    terms.push({ id: row.id, term, category: row.category, difficulty: row.difficulty });
+    terms.push({
+      id: row.id,
+      term,
+      category: row.category,
+      difficulty: row.difficulty,
+      thema: themen[terms.length % themen.length],
+    });
   }
   return terms;
 }

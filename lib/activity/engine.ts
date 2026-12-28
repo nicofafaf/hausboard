@@ -20,7 +20,7 @@ import {
   type ActivityCategory,
   type ActivityTerm,
 } from "./pool";
-import { BEGRIFF_TERMS, begriffDeck } from "./begriffe";
+import { BEGRIFF_TERMS, begriffDeck, type BegriffKategorie } from "./begriffe";
 import {
   activityFarbeForIndex,
   activityFigurForIndex,
@@ -226,6 +226,8 @@ export interface ActivityRoom {
   event: ActivityBoardEvent | null;
   /** Modus (Klassik, Würfel-Solo, Blitz-Party) und Lobby-Regeln. */
   modus: ActivityModus;
+  /** Der TV hat den Modus von Hand gewählt; die automatische Vorauswahl greift dann nicht mehr. */
+  modusGewaehlt?: boolean;
   zaehlung: ActivityZaehlung;
   offeneRunden: boolean;
   /** Klassik: gewählte Risikostufe 3/4/5 und offene Runde (rotes Feld). */
@@ -391,6 +393,7 @@ export function createActivityRoom(
     // Bestehende Würfel-Partien (Solo) bleiben Standard bei kleinen Runden;
     // der TV-Lobby-Schalter stellt auf Klassik (4+ Personen) oder Blitz um.
     modus: "solo",
+    modusGewaehlt: false,
     zaehlung: "felder",
     offeneRunden: true,
     risiko: null,
@@ -450,7 +453,16 @@ export function joinActivity(
     ],
     updatedAt: now,
   };
-  return syncLobbyCountdown(joined, now);
+  // Klassik als Vorauswahl: ab vier Personen automatisch, bei zwei bis drei
+  // bleibt Würfel-Solo. Eine ausdrückliche TV-Wahl bleibt unangetastet.
+  const mitVorauswahl: ActivityRoom =
+    joined.phase === "lobby" &&
+    joined.players.length >= 4 &&
+    joined.modus === "solo" &&
+    !joined.modusGewaehlt
+      ? { ...joined, modus: "klassik" }
+      : joined;
+  return syncLobbyCountdown(mitVorauswahl, now);
 }
 
 /** Der TV ändert den Namen eines Handys; die Person bleibt im selben Team. */
@@ -880,6 +892,7 @@ export function setActivityModus(
   return {
     ...room,
     modus,
+    modusGewaehlt: true,
     turnMs: modus === "blitz" ? ACTIVITY_BLITZ_TURN_MS : room.turnMs === ACTIVITY_BLITZ_TURN_MS ? ACTIVITY_TURN_MS : room.turnMs,
     updatedAt: now,
   };
@@ -1974,6 +1987,8 @@ export interface PublicActivityState {
   players: PublicActivityPlayer[];
   /** Kategorie des laufenden Begriffs – nie der Begriff selbst. */
   category: ActivityCategory | null;
+  /** Themenkategorie für den Kartenrücken – nie der Begriff selbst. */
+  thema: BegriffKategorie | null;
   /** Feldart des Felds, auf dem die Figur steht oder das sie angesteuert hat. */
   feldart: ActivityFeldTyp | null;
   /** Punkte, die der laufende Begriff bei „Richtig“ bringt (1, bei Doppel 2). */
@@ -2062,6 +2077,10 @@ export function publicActivity(
   }
   const category: ActivityCategory | null =
     room.phase === "spiel" ? (room.term?.category ?? null) : (room.lastTurn?.category ?? null);
+  const thema: BegriffKategorie | null =
+    room.phase === "spiel" && room.term?.thema
+      ? (room.term.thema as BegriffKategorie)
+      : null;
   const feldart: ActivityFeldTyp | null =
     !istBrett
       ? null
@@ -2111,6 +2130,7 @@ export function publicActivity(
       punkte: player.punkte ?? 0,
     })),
     category,
+    thema,
     feldart,
     termPunkte: istBrett ? (room.termPunkte ?? 0) : 0,
     event,
