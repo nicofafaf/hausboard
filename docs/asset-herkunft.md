@@ -195,6 +195,14 @@ Für den Activity-Modus (`/tv/activity`, Karte auf `/tv/spiele`) wurde am 2026-1
 | Kartenmotiv Activity am Handy (768 × 1024, KI) | `public/art/karten/activity-v2.jpg` | `29e7170e4b7d8fa2d7ef7f416c94bed1663584e37a90b25b92af28ecd837a07a` |
 | Begriffs-Pool Activity (eigene Wortliste) | `data/activity.json` | `eb8d1355f5cde4cb81abed9fc4c8de1f851f18198f69647a7eda4c516fdf22c4` |
 
+## KI-erzeugte Keyart KOPFGELD
+
+Für die TV-Seite KOPFGELD (`/tv/kopfgeld`) wurde am 2026-12-28 ein Keyart mit KI erzeugt (Freebuff-Bildgenerator, Rohbild 1392 × 752 px): ein runder Messingtisch mit geprägtem Feldring, Kerze, Messingmünzen, Würfeln, Karte und Ledger im warmen Licht, keine Personen, kein lesbarer Text, kein Neon, kein Blau. Die Datei liegt als PNG mit 1392 × 752 px unter `public/kulissen/kopfgeld-tisch.png` und wird am TV nur abgedunkelt als Hintergrund eingesetzt. Alle Feldsymbole, Spielfiguren, Würfel und Bühnenflächen sind eigener CSS-Code; es gibt keine weiteren Bilddateien für KOPFGELD.
+
+| Bild | Datei | SHA-256 |
+| --- | --- | --- |
+| Runder Messingtisch mit Feldring, Kerze, Münzen, Würfeln und Karte | `public/kulissen/kopfgeld-tisch.png` | `902117e0127e03ee34e91671fff0aff00f5f6e296250cec5e5b248c4dd8c3b74` |
+
 ## Nicht extern
 
 Dampf, Buch, Tasse, Untertasse, Kerze, Lichtscheiben und Wände sind in der Szene selbst gebaut (Prozedural-Materialien bzw. Mesh in `artifacts/blender/build_directions.py`). Der Dampf ist kein Foto und keine fremde Textur.

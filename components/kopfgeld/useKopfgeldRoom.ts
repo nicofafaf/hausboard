@@ -1,0 +1,79 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import type { KopfgeldSicht } from "@/lib/kopfgeld/types";
+
+/**
+ * Live-Stand eines KOPFGELD-Raums: SSE als Hauptweg, ein ruhiger JSON-Abruf
+ * als Sicherheitsnetz. Ältere Stände (kleinere Revision) werden verworfen.
+ * Die Sicht ist bereits serverseitig getrennt: TV ohne Hände, Handy nur eigenes.
+ */
+export function useKopfgeldRoom<T extends KopfgeldSicht>(
+  code: string,
+  view: "tv" | "play",
+  initial: T | null,
+): {
+  state: T | null;
+  setState: (next: T | null) => void;
+  ended: boolean;
+  setEnded: (value: boolean) => void;
+} {
+  const [state, setStateRaw] = useState<T | null>(initial);
+  const [ended, setEnded] = useState(false);
+
+  const setState = useCallback((next: T | null) => {
+    if (!next) return;
+    setEnded(false);
+    setStateRaw((previous) => {
+      if (!previous) return next;
+      if (next.code === previous.code && next.revision < previous.revision) return previous;
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!code) return;
+    setEnded(false);
+    let closed = false;
+    const source = new EventSource(`/api/kopfgeld/${code}/events?view=${view}`);
+
+    source.onmessage = (event) => {
+      if (closed) return;
+      try {
+        const data = JSON.parse(event.data) as unknown;
+        if (!data || typeof data !== "object") return;
+        if ("type" in data && (data as { type?: string }).type === "ended") {
+          setEnded(true);
+          return;
+        }
+        if ("type" in data && (data as { type?: string }).type === "ping") return;
+        setState(data as T);
+      } catch {
+        // Heartbeat oder kaputte Nachricht ignorieren.
+      }
+    };
+
+    const poll = window.setInterval(async () => {
+      try {
+        const res = await fetch(`/api/kopfgeld/${code}/state?view=${view}`, { cache: "no-store" });
+        if (res.status === 404) {
+          if (!closed) setEnded(true);
+          return;
+        }
+        if (!res.ok) return;
+        const data = (await res.json()) as T;
+        if (!closed) setState(data);
+      } catch {
+        // Netz weg – SSE versucht es weiter.
+      }
+    }, 1400);
+
+    return () => {
+      closed = true;
+      source.close();
+      window.clearInterval(poll);
+    };
+  }, [code, setState, view]);
+
+  return { state, setState, ended, setEnded };
+}

@@ -1,0 +1,1287 @@
+/* KOPFGELD am TV. Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad und deren
+   transparente Stufen. Text ab 28 px, Ziele ab 56 px, kein Scrollen, keine
+   Elternteil-Selektoren, kein color-mix, keine Container-Abfragen. */
+
+.kftv {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0b0d10;
+  color: #f2efe9;
+  font-family: var(--font-body, "Inter", ui-sans-serif, system-ui, sans-serif);
+  font-size: 28px;
+  line-height: 1.2;
+  isolation: isolate;
+}
+
+.kftv *,
+.kftv *::before,
+.kftv *::after {
+  box-sizing: border-box;
+}
+
+.kftv p,
+.kftv h1,
+.kftv h2,
+.kftv ul {
+  margin: 0;
+  padding: 0;
+}
+
+.kftv ul {
+  list-style: none;
+}
+
+.kftv__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    linear-gradient(180deg, rgba(11, 13, 16, 0.9) 0%, rgba(11, 13, 16, 0.72) 48%, rgba(11, 13, 16, 0.94) 100%),
+    linear-gradient(90deg, rgba(11, 13, 16, 0.92) 0%, rgba(11, 13, 16, 0.58) 46%, rgba(11, 13, 16, 0.9) 100%),
+    url("/kulissen/kopfgeld-tisch.png") center / cover no-repeat;
+}
+
+.kftv__kicker {
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #c9a227;
+  font-weight: 650;
+}
+
+.kftv__mark {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  border: 3px solid #c9a227;
+  transform: rotate(45deg);
+  flex: none;
+}
+
+.kftv__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0 24px;
+  border: 1px solid rgba(242, 239, 233, 0.22);
+  border-radius: 999px;
+  background: rgba(11, 13, 16, 0.62);
+  color: #f2efe9;
+  font-family: inherit;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.kftv__btn--gold {
+  border-color: #c9a227;
+  background: #c9a227;
+  color: #0b0d10;
+  font-weight: 700;
+}
+
+.kftv__btn--gross {
+  width: 100%;
+  min-height: 76px;
+  font-size: 36px;
+}
+
+.kftv__btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.kftv .kftv__btn:focus-visible,
+.kftv .kftv__segment:focus-visible {
+  outline: 3px solid #c9a227;
+  outline-offset: 4px;
+}
+
+.kftv .kftv__btn--gold:focus-visible {
+  outline-color: #f2efe9;
+}
+
+.kftv__fehler {
+  font-size: 28px;
+  line-height: 1.25;
+  color: #f2efe9;
+  background: rgba(201, 162, 39, 0.16);
+  border: 1px solid #c9a227;
+  border-radius: 16px;
+  padding: 8px 14px;
+}
+
+/* ---------------------------------------------------------------- Lobby -- */
+
+.kftv__lobby {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+  gap: 40px;
+  padding: 24px 48px 18px;
+}
+
+.kftv__lobbylinks {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.kftv__titelgross {
+  font-family: var(--font-head, "Cormorant Garamond", Georgia, serif);
+  font-size: 132px;
+  font-weight: 600;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  color: #f2efe9;
+  margin-top: 6px;
+}
+
+.kftv__strich {
+  display: block;
+  width: 110px;
+  height: 3px;
+  background: #c9a227;
+  margin: 18px 0 14px;
+}
+
+.kftv__claim {
+  font-size: 38px;
+  line-height: 1.15;
+  color: #f2efe9;
+}
+
+.kftv__codepanel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 26px;
+  padding: 18px 22px;
+  border: 1px solid rgba(242, 239, 233, 0.14);
+  border-radius: 24px;
+  background: rgba(11, 13, 16, 0.78);
+}
+
+.kftv__codelabel {
+  font-size: 28px;
+  color: #9aa3ad;
+  line-height: 1.1;
+}
+
+.kftv__code {
+  font-family: var(--font-head, "Cormorant Garamond", Georgia, serif);
+  font-size: 136px;
+  line-height: 0.95;
+  letter-spacing: 0.1em;
+  color: #c9a227;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.kftv__codeurl {
+  font-size: 32px;
+  line-height: 1.2;
+  color: #f2efe9;
+}
+
+.kftv__qr {
+  flex: none;
+  width: 176px;
+  height: 176px;
+  padding: 10px;
+  border-radius: 16px;
+  background: #f2efe9;
+}
+
+.kftv__qr img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.kftv__lobbyrechts {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.kftv__spielerbox {
+  border: 1px solid rgba(242, 239, 233, 0.14);
+  border-radius: 24px;
+  background: rgba(11, 13, 16, 0.78);
+  padding: 14px 18px 16px;
+}
+
+.kftv__boxkopf {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.kftv__boxkopf h2 {
+  font-family: var(--font-head, "Cormorant Garamond", Georgia, serif);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.05;
+  color: #f2efe9;
+}
+
+.kftv__boxkopf p {
+  font-size: 28px;
+  color: #9aa3ad;
+}
+
+.kftv__sitze {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.kftv__sitz {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px 12px;
+  border: 1px solid rgba(242, 239, 233, 0.14);
+  border-radius: 16px;
+  background: rgba(242, 239, 233, 0.045);
+  min-width: 0;
+}
+
+.kftv__sitz.is-frei {
+  border-style: dashed;
+  background: transparent;
+}
+
+.kftv__sitzleer {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px dashed rgba(242, 239, 233, 0.3);
+}
+
+.kftv__sitzname {
+  font-size: 32px;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kftv__sitz.is-frei .kftv__sitzname {
+  color: #9aa3ad;
+  font-size: 28px;
+}
+
+.kftv__einstellungen {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 18px;
+  border: 1px solid rgba(242, 239, 233, 0.14);
+  border-radius: 24px;
+  background: rgba(11, 13, 16, 0.78);
+}
+
+.kftv__einstellung {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.kftv__einstellabel {
+  width: 110px;
+  flex: none;
+  font-size: 28px;
+  color: #9aa3ad;
+}
+
+.kftv__segmente {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.kftv__segment {
+  flex: 1;
+  min-height: 56px;
+  padding: 0 14px;
+  border: 1px solid rgba(242, 239, 233, 0.22);
+  border-radius: 999px;
+  background: transparent;
+  color: #f2efe9;
+  font-family: inherit;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.kftv__segment.is-aktiv {
+  border-color: #c9a227;
+  background: #c9a227;
+  color: #0b0d10;
+  font-weight: 700;
+}
+
+.kftv__segment:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.kftv__lobbyaktionen {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kftv__nebenaktionen {
+  display: flex;
+  gap: 8px;
+}
+
+.kftv__nebenaktionen .kftv__btn {
+  flex: 1;
+  padding: 0 12px;
+}
+
+.kftv__hinweis {
+  font-size: 28px;
+  line-height: 1.2;
+  color: #9aa3ad;
+  text-align: center;
+}
+
+/* --------------------------------------------------------------- Spiel -- */
+
+.kftv__spiel {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 10px 34px 8px;
+}
+
+.kftv__kopf {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 64px;
+}
+
+.kftv__marke {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: none;
+}
+
+.kftv__marke .kftv__kicker {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.kftv__titel {
+  font-family: var(--font-head, "Cormorant Garamond", Georgia, serif);
+  font-size: 54px;
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  color: #f2efe9;
+}
+
+.kftv__meta {
+  font-size: 28px;
+  line-height: 1.15;
+  color: #9aa3ad;
+  padding-left: 18px;
+  border-left: 1px solid rgba(242, 239, 233, 0.14);
+}
+
+.kftv__kopfrechts {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.kftv__bounty {
+  font-size: 28px;
+  line-height: 1.1;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 239, 233, 0.16);
+  color: #9aa3ad;
+  white-space: nowrap;
+}
+
+.kftv__bounty.is-aktiv {
+  border-color: #c9a227;
+  background: rgba(201, 162, 39, 0.2);
+  color: #f2efe9;
+  font-weight: 650;
+}
+
+.kftv__phase {
+  font-size: 28px;
+  line-height: 1.1;
+  color: #9aa3ad;
+  white-space: nowrap;
+}
+
+.kftv__phase [data-kopfgeld-code] {
+  color: #f2efe9;
+  font-weight: 650;
+}
+
+.kftv__buehne {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 462px;
+  gap: 18px;
+  min-height: 0;
+}
+
+.kftv__ringbereich {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------------- Ring -- */
+
+.kfring {
+  position: absolute;
+  inset: 0;
+}
+
+.kfring__ellipse {
+  position: absolute;
+  left: 4.5%;
+  right: 4.5%;
+  top: 7.5%;
+  bottom: 7.5%;
+  border: 1px solid rgba(201, 162, 39, 0.22);
+  border-radius: 50%;
+}
+
+.kfring__feld {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+
+.kfnode {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border: 2px solid rgba(242, 239, 233, 0.24);
+  border-radius: 50%;
+  background: #0d1014;
+  color: #f2efe9;
+  font-size: 28px;
+  font-weight: 650;
+  line-height: 1;
+  z-index: 2;
+}
+
+.kfnode--start {
+  border-color: #c9a227;
+  background: #c9a227;
+  color: #0b0d10;
+  font-weight: 750;
+}
+
+.kfnode--tresor {
+  border-color: rgba(242, 239, 233, 0.6);
+  background: #14161a;
+}
+
+.kfnode--arena {
+  border-color: #c9a227;
+  color: #f2efe9;
+  background: #16140d;
+}
+
+.kfnode--arena::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(201, 162, 39, 0.65);
+  border-radius: 50%;
+}
+
+.kfnode--bank {
+  border-color: #c9a227;
+  background: rgba(201, 162, 39, 0.3);
+  color: #f2efe9;
+}
+
+.kfnode--bank::before {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border: 2px solid #c9a227;
+  transform: rotate(45deg);
+}
+
+.kfnode--verrat {
+  border-color: rgba(154, 163, 173, 0.75);
+  color: #f2efe9;
+  background: #101216;
+}
+
+.kfnode--verrat::before {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 2px;
+  background: #9aa3ad;
+  transform: rotate(-38deg);
+}
+
+.kfnode--syndikat {
+  border-color: #c9a227;
+  background: rgba(201, 162, 39, 0.14);
+  color: #f2efe9;
+}
+
+.kfnode--syndikat::before {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #c9a227;
+}
+
+.kfnode--glueck_pech {
+  border-color: #f2efe9;
+  background: rgba(242, 239, 233, 0.14);
+}
+
+.kfnode--ziel {
+  width: 64px;
+  height: 64px;
+  margin: -4px;
+  border-color: #f2efe9;
+  background: #c9a227;
+  color: #0b0d10;
+  font-family: var(--font-head, "Cormorant Garamond", Georgia, serif);
+  font-weight: 750;
+}
+
+.kfnode.is-ziel {
+  outline: 3px solid #f2efe9;
+  outline-offset: 3px;
+}
+
+.kftokens {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+  width: 134px;
+  transform: translateX(-50%);
+  z-index: 4;
+}
+
+.kftokens.is-unten {
+  top: 59px;
+}
+
+.kftokens.is-oben {
+  bottom: 59px;
+}
+
+.kftoken {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid #f2efe9;
+  font-size: 28px;
+  font-weight: 750;
+  line-height: 1;
+  z-index: 4;
+}
+
+.kftoken--s0 {
+  background: #c9a227;
+  color: #0b0d10;
+  border-color: #f2efe9;
+}
+
+.kftoken--s1 {
+  background: #f2efe9;
+  color: #0b0d10;
+  border-color: #f2efe9;
+}
+
+.kftoken--s2 {
+  background: #9aa3ad;
+  color: #0b0d10;
+  border-color: #f2efe9;
+}
+
+.kftoken--s3 {
+  background: #0b0d10;
+  color: #c9a227;
+  border-color: #c9a227;
+}
+
+.kftoken--s4 {
+  background: #1a1d22;
+  color: #f2efe9;
+  border-color: #f2efe9;
+}
+
+.kftoken--s5 {
+  background: rgba(154, 163, 173, 0.3);
+  color: #f2efe9;
+  border-color: #9aa3ad;
+}
+
+.kftoken.is-kopfgeld::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #c9a227;
+  border: 2px solid #0b0d10;
+}
+
+.kftoken.is-aktiv {
+  outline: 3px solid #f2efe9;
+  outline-offset: 2px;
+  z-index: 5;
+}
+
+.kftoken.is-weg {
+  opacity: 0.45;
+}
+
+/* --------------------------------------------------------------- Bühne -- */
+
+.kfstage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 530px;
+  max-width: 56%;
+  max-height: 84%;
+  overflow: hidden;
+  z-index: 6;
+  padding: 14px 22px;
+  border: 1px solid rgba(201, 162, 39, 0.38);
+  border-radius: 24px;
+  background: rgba(11, 13, 16, 0.9);
+  text-align: center;
+}
+
+.kfstage__kicker {
+  font-size: 28px;
+  line-height: 1.1;
+  color: #c9a227;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.kfstage__titel {
+  font-family: var(--font-head, "Cormorant Garamond", Georgia, serif);
+  font-size: 54px;
+  font-weight: 600;
+  line-height: 1.02;
+  color: #f2efe9;
+  margin: 6px 0;
+}
+
+.kfstage__gross {
+  font-family: var(--font-head, "Cormorant Garamond", Georgia, serif);
+  font-size: 88px;
+  font-weight: 700;
+  line-height: 0.98;
+  color: #f2efe9;
+}
+
+.kfstage__sub {
+  font-size: 30px;
+  line-height: 1.18;
+  color: #f2efe9;
+  margin-top: 4px;
+}
+
+.kfstage__status {
+  font-size: 28px;
+  line-height: 1.15;
+  color: #9aa3ad;
+  margin-top: 5px;
+}
+
+.kfstage__frage {
+  font-size: 31px;
+  line-height: 1.22;
+  color: #f2efe9;
+  margin-top: 5px;
+}
+
+.kfstage__duell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+}
+
+.kfstage__paar {
+  font-size: 31px;
+  line-height: 1.18;
+  color: #f2efe9;
+  margin-top: 5px;
+}
+
+.kfstage__sieger {
+  font-family: var(--font-head, "Cormorant Garamond", Georgia, serif);
+  font-size: 50px;
+  font-weight: 650;
+  line-height: 1;
+  color: #c9a227;
+  margin: 5px 0 2px;
+}
+
+.kfstage__offen {
+  font-size: 30px;
+  line-height: 1.18;
+  color: #f2efe9;
+  margin-top: 5px;
+}
+
+.kfstage__buchstabe {
+  font-family: var(--font-head, "Cormorant Garamond", Georgia, serif);
+  font-size: 92px;
+  font-weight: 700;
+  line-height: 0.95;
+  color: #c9a227;
+}
+
+.kfstage__duell--dunkel {
+  margin: -14px -22px;
+  padding: 18px 22px;
+  min-height: calc(100% + 28px);
+  background: #050608;
+  border-radius: 22px;
+}
+
+.kfstage__duell--dunkel .kfstage__kicker {
+  color: #9aa3ad;
+}
+
+.kfstage__duell--licht {
+  margin: -14px -22px;
+  padding: 18px 22px;
+  min-height: calc(100% + 28px);
+  background: #c9a227;
+  border-radius: 22px;
+}
+
+.kfstage__licht {
+  font-family: var(--font-head, "Cormorant Garamond", "Arial Narrow", sans-serif);
+  font-size: 116px;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  color: #0b0d10;
+}
+
+.kfstage__lichtsub {
+  font-size: 30px;
+  line-height: 1.15;
+  color: #0b0d10;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.kfstage[data-phase="MINIGAME_ACTIVE"] {
+  padding: 14px 22px;
+}
+
+/* Würfel */
+.kfdice {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 3px;
+  width: 66px;
+  height: 66px;
+  padding: 8px;
+  margin: 6px auto;
+  border: 2px solid #f2efe9;
+  border-radius: 14px;
+  background: #101318;
+}
+
+.kfdice--gross {
+  gap: 5px;
+  width: 112px;
+  height: 112px;
+  padding: 12px;
+  margin: 8px auto 6px;
+  border-radius: 20px;
+}
+
+.kfdice__pip {
+  border-radius: 50%;
+  background: transparent;
+}
+
+.kfdice__pip.is-an {
+  background: #f2efe9;
+}
+
+.kfdice.is-rollend .kfdice__pip:nth-child(1),
+.kfdice.is-rollend .kfdice__pip:nth-child(3),
+.kfdice.is-rollend .kfdice__pip:nth-child(5),
+.kfdice.is-rollend .kfdice__pip:nth-child(7),
+.kfdice.is-rollend .kfdice__pip:nth-child(9) {
+  background: #c9a227;
+  animation: kf-puls 1s ease-in-out infinite;
+}
+
+.kfstage__kante {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 4px 0 2px;
+}
+
+.kfherz {
+  width: 66px;
+  height: 66px;
+  margin: 10px auto 6px;
+  border-radius: 50%;
+  border: 3px solid #c9a227;
+  background: rgba(201, 162, 39, 0.24);
+  animation: kf-herz 1.1s ease-in-out infinite;
+}
+
+@keyframes kf-puls {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes kf-herz {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.24);
+  }
+  55% {
+    transform: scale(1.04);
+  }
+}
+
+/* -------------------------------------------------------------- Seite -- */
+
+.kftv__seite {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 18px;
+  border-left: 1px solid rgba(242, 239, 233, 0.12);
+}
+
+.kftv__spielerliste {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 0;
+}
+
+.kftv__spieler {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  min-width: 0;
+}
+
+.kftv__spieler.is-aktiv {
+  border-color: rgba(201, 162, 39, 0.55);
+  background: rgba(201, 162, 39, 0.12);
+}
+
+.kftv__spieler.is-kopfgeld .kftoken::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #c9a227;
+  border: 2px solid #0b0d10;
+}
+
+.kftv__spielertext {
+  min-width: 0;
+  flex: 1;
+}
+
+.kftv__spielername {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 31px;
+  font-weight: 600;
+  line-height: 1.12;
+  color: #f2efe9;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.kftv__spielername > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kftv__amzug {
+  flex: none;
+  font-size: 28px;
+  font-weight: 650;
+  line-height: 1.1;
+  color: #c9a227;
+}
+
+.kftv__amzug.kftv__weg {
+  color: #9aa3ad;
+}
+
+.kftv__spielerzeile {
+  font-size: 28px;
+  line-height: 1.12;
+  color: #9aa3ad;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kftv__spieler.is-aktiv .kftv__spielerzeile {
+  color: #f2efe9;
+}
+
+/* -------------------------------------------------------------- Ticker -- */
+
+.kftv__ticker {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 50px;
+  padding: 6px 16px;
+  border: 1px solid rgba(242, 239, 233, 0.12);
+  border-radius: 16px;
+  background: rgba(11, 13, 16, 0.8);
+}
+
+.kftv__tickerstrich {
+  width: 6px;
+  height: 30px;
+  flex: none;
+  border-radius: 3px;
+  background: #c9a227;
+}
+
+.kftv__ticker p {
+  font-size: 30px;
+  line-height: 1.15;
+  color: #f2efe9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kftv__fehler--spiel {
+  position: absolute;
+  left: 50%;
+  bottom: 66px;
+  transform: translateX(-50%);
+  z-index: 8;
+  background: #0b0d10;
+}
+
+/* -------------------------------------------------------------- Finale -- */
+
+.kftv--finale {
+  padding: 12px 42px 8px;
+  display: flex;
+  flex-direction: column;
+}
+
+.kffinale {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  min-height: 0;
+}
+
+.kffinale__kopf {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.kffinale__titel {
+  font-family: var(--font-head, "Cormorant Garamond", Georgia, serif);
+  font-size: 62px;
+  font-weight: 600;
+  line-height: 0.98;
+  color: #f2efe9;
+}
+
+.kffinale__regel {
+  font-size: 28px;
+  line-height: 1.15;
+  color: #9aa3ad;
+  text-align: right;
+}
+
+.kffinale__podest {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.kffinale__karte {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 14px 20px;
+  border: 1px solid rgba(242, 239, 233, 0.14);
+  border-radius: 24px;
+  background: rgba(11, 13, 16, 0.84);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.kffinale__karte--p1 {
+  border-color: #c9a227;
+  background: rgba(201, 162, 39, 0.16);
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+
+.kffinale__platz {
+  font-size: 28px;
+  line-height: 1.1;
+  color: #c9a227;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.kffinale__name {
+  font-family: var(--font-head, "Cormorant Garamond", Georgia, serif);
+  font-size: 46px;
+  font-weight: 600;
+  line-height: 1.02;
+  color: #f2efe9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kffinale__karte--p1 .kffinale__name {
+  font-size: 54px;
+  color: #c9a227;
+}
+
+.kffinale__punkte {
+  font-family: var(--font-head, "Cormorant Garamond", Georgia, serif);
+  font-size: 82px;
+  font-weight: 700;
+  line-height: 0.95;
+  color: #f2efe9;
+}
+
+.kffinale__karte--p1 .kffinale__punkte {
+  font-size: 102px;
+  color: #c9a227;
+}
+
+.kffinale__zeile,
+.kffinale__mission,
+.kffinale__strafe {
+  font-size: 28px;
+  line-height: 1.16;
+  color: #f2efe9;
+}
+
+.kffinale__mission {
+  color: #9aa3ad;
+}
+
+.kffinale__karte--p1 .kffinale__mission {
+  color: #f2efe9;
+}
+
+.kffinale__strafe {
+  color: #c9a227;
+  font-weight: 650;
+}
+
+.kffinale__weitere {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 18px;
+  border: 1px solid rgba(242, 239, 233, 0.14);
+  border-radius: 16px;
+  background: rgba(11, 13, 16, 0.82);
+}
+
+.kffinale__weiterezeile {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 28px;
+  line-height: 1.2;
+  color: #f2efe9;
+}
+
+.kffinale__weiterezeile span:last-child {
+  color: #9aa3ad;
+  white-space: nowrap;
+}
+
+.kffinale__mvp {
+  display: flex;
+  gap: 26px;
+  flex-wrap: wrap;
+  padding: 2px 4px;
+}
+
+.kffinale__mvp p {
+  font-size: 28px;
+  line-height: 1.2;
+  color: #9aa3ad;
+}
+
+.kffinale__aktionen {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.kffinale__aktionen .kftv__btn {
+  min-height: 64px;
+  padding: 0 34px;
+  font-size: 32px;
+}
+
+/* ---------------------------------------------------------- Warte/Ende -- */
+
+.kftv__warte {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  padding: 30px;
+}
+
+.kftv__wartetitel {
+  font-family: var(--font-head, "Cormorant Garamond", Georgia, serif);
+  font-size: 84px;
+  font-weight: 600;
+  line-height: 1;
+  color: #f2efe9;
+}
+
+.kftv__wartetext {
+  font-size: 32px;
+  line-height: 1.2;
+  color: #9aa3ad;
+}
+
+.kftv__warteaktionen {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kfdice.is-rollend .kfdice__pip:nth-child(1),
+  .kfdice.is-rollend .kfdice__pip:nth-child(3),
+  .kfdice.is-rollend .kfdice__pip:nth-child(5),
+  .kfdice.is-rollend .kfdice__pip:nth-child(7),
+  .kfdice.is-rollend .kfdice__pip:nth-child(9) {
+    animation: none;
+    opacity: 1;
+  }
+
+  .kfherz {
+    animation: none;
+    transform: scale(1.1);
+  }
+}
