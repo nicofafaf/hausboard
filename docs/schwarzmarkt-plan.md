@@ -98,8 +98,12 @@ der Bühne, nie als Textfarbe).
 
 Herkunft, Maße und SHA-256 stehen in `docs/asset-herkunft.md`. Die Bildfunktion war
 beim Bau nicht verfügbar (Limit). Die Oberfläche ist deshalb vollständig aus CSS,
-SVG und WebGL gebaut und lädt keine fehlenden Kulissen; die Keyarts sind Schmuck und
-werden nachgeliefert, sobald die Bildfunktion wieder frei ist.
+SVG und WebGL gebaut. Die vier Keyart-Motive (TV-Menü, Schwarzer Umschlag,
+Gold-Koffer-Öffnung, Siegerehrung) sind eigene SVG/Sharp-Vektorillustrationen im
+Projektstil, keine KI-Bilder; zu jedem Motiv gehören AVIF-Varianten mit 480, 960
+und 1392 Pixeln Breite. Sie werden im Menü, in der Lobby, bei Auktion und Reveal
+sowie in der Siegerehrung mit fester Größe, `srcSet`, `sizes` und `loading="lazy"`
+(außer dem LCP-Bild) angezeigt.
 
 ### Keyart-Prompts (Wortlaut, dunkler Messing-Stil)
 

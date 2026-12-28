@@ -1,0 +1,103 @@
+/* Ruhiger Übergang zwischen TV-Spielen. Palette #0b0d10, #c9a227, #f2efe9,
+   #9aa3ad. Kein Neon, kein Blau, keine :has(), kein color-mix(), kein Subgrid. */
+
+.tvue {
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0b0d10;
+  color: #f2efe9;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 150ms ease,
+    visibility 0s linear 150ms;
+}
+
+.tvue.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 90ms ease;
+}
+
+.tvue__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+  padding: 0 80px;
+  text-align: center;
+}
+
+.tvue__linie {
+  display: block;
+  width: 140px;
+  height: 3px;
+  background: #c9a227;
+  transform: scaleX(0);
+  transition: transform 160ms ease;
+}
+
+.tvue.is-active .tvue__linie {
+  transform: scaleX(1);
+}
+
+.tvue__kicker {
+  margin: 0;
+  font-family: var(--font-body, "Inter", ui-sans-serif, system-ui, sans-serif);
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9aa3ad;
+}
+
+.tvue__name {
+  margin: 0;
+  font-family: var(--font-display, "Inter Tight", var(--font-body, "Inter", sans-serif));
+  font-size: 76px;
+  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #f2efe9;
+  transform: translateY(10px);
+  transition: transform 160ms ease;
+}
+
+.tvue.is-active .tvue__name {
+  transform: translateY(0);
+}
+
+@media (max-width: 1400px) {
+  .tvue__name {
+    font-size: 60px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Keine Bewegung: der Zwischenschritt erscheint sofort und blendet nur aus. */
+  .tvue {
+    transition: opacity 150ms linear;
+  }
+
+  .tvue.is-active {
+    transition: none;
+  }
+
+  .tvue__linie,
+  .tvue.is-active .tvue__linie {
+    transform: scaleX(1);
+    transition: none;
+  }
+
+  .tvue__name,
+  .tvue.is-active .tvue__name {
+    transform: none;
+    transition: none;
+  }
+}

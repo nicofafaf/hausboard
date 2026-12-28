@@ -19,6 +19,7 @@ function walkJpg(dir) {
 const keyart = walkJpg(path.join(ROOT, "public/art/keyart/start"));
 const places = walkJpg(path.join(ROOT, "public/images/wo-liegt-was/places"));
 const kopfgeld = path.join(ROOT, "public/kulissen/kopfgeld-tisch.png");
+const schwarzmarkt = walkJpg(path.join(ROOT, "public/kulissen/schwarzmarkt")).filter((f) => !f.endsWith("schwarzmarkt-tisch.jpg"));
 
 function widthsFor(origWidth, list) {
   const uniq = new Set();
@@ -48,6 +49,7 @@ const results = [];
 for (const f of keyart) results.push(await encode(f, [480, 960]));
 for (const f of places) results.push(await encode(f, [480, 960]));
 results.push(await encode(kopfgeld, [480, 960]));
+for (const f of schwarzmarkt) results.push(await encode(f, [480, 960]));
 console.log(`konvertiert: ${results.length} Quellen, ${results.reduce((n, r) => n + r.out.length, 0)} AVIF-Dateien`);
 
 // PSNR: Original (auf Zielbreite skaliert) gegen AVIF (größte Variante bzw. 960).
@@ -111,6 +113,16 @@ lines.push(
       .join(", "),
   )}, sizes: "100vw", width: 1392, height: 752 },`,
 );
+for (const r of results.filter((r) => r.src.includes("/kulissen/schwarzmarkt/"))) {
+  const rel = "/" + path.relative(path.join(ROOT, "public"), r.src).split(path.sep).join("/");
+  const srcSet = r.out
+    .map((o) => `/${path.relative(path.join(ROOT, "public"), o.file).split(path.sep).join("/")} ${o.w}w`)
+    .join(", ");
+  lines.push(
+    `  ${JSON.stringify(rel)}: { src: ${JSON.stringify(rel)}, srcSet: ${JSON.stringify(srcSet)}, sizes: "100vw", width: ${r.meta.width}, height: ${r.meta.height} },`,
+  );
+}
+lines.sort((a, b) => a.localeCompare(b));
 fs.writeFileSync(
   path.join(ROOT, "tmp/hero-daten.ts"),
   `/** Erzeugt von scripts/bild-avif.mjs: Keyarts als AVIF in mehreren Breiten. */\nexport const HERO_DATEN: Record<string, { src: string; srcSet: string; sizes: string; width: number; height: number }> = {\n${lines.join("\n")}\n};\n`,

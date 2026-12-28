@@ -35,6 +35,12 @@ const CHECKS = [
   { name: "fernbedienung-aufgaben-check", script: "scripts/fernbedienung-aufgaben-check.mjs", note: "Fernbedienung: Aufgabenliste, Suche, Filter, Blättern" },
   { name: "tv-alle-seiten-check", script: "scripts/tv-alle-seiten-check.mjs", note: "Alle TV-Seiten: 28/56 px, Kontrast, kein Scrollen" },
   { name: "handy-fehlwege-check", script: "scripts/handy-fehlwege-check.mjs", note: "Handy: falscher/abgelaufener Code, Netz weg, TV aus" },
+  {
+    name: "tv-spieluebergang-check",
+    script: "scripts/tv-spieluebergang-check.mjs",
+    note: "TV-Spieleübergänge: ruhiger Zwischenschritt, Dauer, reduzierte Bewegung",
+    states: { TV_STATE: "tv" },
+  },
 ];
 
 function parseArgs(argv) {
@@ -100,7 +106,9 @@ async function main() {
         "BASE ist gesetzt, aber keine erreichbare DATABASE_URL. Setze DATABASE_URL auf die Datenbank des laufenden Servers oder starte ohne BASE.",
       );
     }
-    kit = await startTvCheck({ testfehler: true, stateSpecs: {} });
+    const stateSpecs = {};
+    for (const check of selected) Object.assign(stateSpecs, check.states ?? {});
+    kit = await startTvCheck({ testfehler: true, stateSpecs });
   } catch (error) {
     console.error(`FEHLER: ${error.message}`);
     return 1;
@@ -116,6 +124,7 @@ async function main() {
     TV_CHECK_PARENT: "1",
     // Datenbank hat der Lauf schon vorbereitet; die Skripte nutzen sie nur.
     TV_CHECK_DB_READY: "1",
+    ...kit.states,
   };
 
   console.log(`\nTV-Prüfungen (${selected.length}) gegen ${kit.base}\n`);

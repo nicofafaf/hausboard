@@ -357,20 +357,29 @@ nur ohne reduzierte Bewegung dynamisch geladen. Die 2D-Bühne ist gleichwertig.
 
 Die Keyart-Prompts für TV-Menü, Verhandlungstisch, Schwarzer Umschlag,
 Gold-Koffer-Öffnung und Siegerehrung stehen im Wortlaut in
-`docs/schwarzmarkt-plan.md`, Block B. Am 2026-12-28 ist davon nur das Bild
-„Verhandlungstisch mit geschlossenem Koffer“ entstanden (Bildfunktion von
-Freebuff, `generate_image`, danach mit ffmpeg `-q:v 3` als echtes JPEG
-gespeichert; das Rohbild war PNG unter `.jpg`). Es dient als Karte auf
-`/tv/spiele` und als Kopie unter `public/kulissen/schwarzmarkt/`. Die übrigen
-vier Motive (TV-Menü, Schwarzer Umschlag/Auktion, Gold-Koffer-Öffnung,
-Siegerehrung) sind offen: Die Bildfunktion meldete an diesem Tag danach
-„Image generation limit reached“. Sobald sie vorliegen, gehören sie unter
-`public/kulissen/schwarzmarkt/` und mit Maßen und SHA-256 in diese Tabelle.
+`docs/schwarzmarkt-plan.md`, Block B. Das Bild „Verhandlungstisch mit
+geschlossenem Koffer“ (`schwarzmarkt-tisch.jpg`) entstand am 2026-12-28 mit der
+Bildfunktion von Freebuff (`generate_image`, danach mit ffmpeg `-q:v 3` als
+echtes JPEG gespeichert; das Rohbild war PNG unter `.jpg`).
+
+Die vier neuen Motive (TV-Menü, Schwarzer Umschlag, Gold-Koffer-Öffnung,
+Siegerehrung) sind eigene Vektorillustrationen im Projektstil: mit SVG
+komponiert und mit Sharp als JPEG (Qualität 88) gerastert, dazu je eine
+AVIF-Variante mit 480, 960 und 1392 Pixeln Breite. Sie sind **keine KI-Bilder**
+(die Bildfunktion meldete an diesem Tag weiter „Image generation limit
+reached“ / „very busy“). Farben: `#0b0d10`, `#c9a227`, `#f2efe9`, `#9aa3ad`;
+kein Text, keine Menschen, kein Neon, kein Blau. Die AVIF-Dateien erzeugt
+`scripts/bild-avif.mjs` (dort sind die vier Motive eingetragen).
 
 | Datei | Maße | Format | Zweck | Quelle | SHA-256 |
 | --- | --- | --- | --- | --- | --- |
-| `public/art/keyart/start/spiele/schwarzmarkt.jpg` | 1392×752 | JPEG | Karte auf `/tv/spiele` | Eigene Erzeugung für HausBoard (`generate_image`) | `1733c167dfdecab9966c01dd14523c6c359b0310d9852ac1168fd73f598094d7` |
-| `public/kulissen/schwarzmarkt/schwarzmarkt-tisch.jpg` | 1392×752 | JPEG | Kopie des Tischmotivs für Kulissen | Eigene Erzeugung für HausBoard (`generate_image`) | `1733c167dfdecab9966c01dd14523c6c359b0310d9852ac1168fd73f598094d7` |
+
+| `public/art/keyart/start/spiele/schwarzmarkt.jpg` | 1392×752 | JPEG | Karte auf `/tv/spiele` (Kopie von `schwarzmarkt-menue.jpg`) | Eigene Erzeugung für HausBoard (SVG/Sharp-Vektorillustration, kein KI-Bild) | `55a35e669a6d5cb10694beba540692414f271ecbc783119f5370b82887303f14` |
+| `public/kulissen/schwarzmarkt/schwarzmarkt-tisch.jpg` | 1392×752 | JPEG | Älteres Tischmotiv (bleibt als Kulisse) | Eigene Erzeugung für HausBoard (`generate_image`) | `1733c167dfdecab9966c01dd14523c6c359b0310d9852ac1168fd73f598094d7` |
+| `public/kulissen/schwarzmarkt/schwarzmarkt-menue.jpg` | 1392×752 | JPEG | TV-Lobby / Menü; Kopie als Kachel auf `/tv/spiele` | Eigene Erzeugung für HausBoard (SVG/Sharp-Vektorillustration, kein KI-Bild) | `55a35e669a6d5cb10694beba540692414f271ecbc783119f5370b82887303f14` |
+| `public/kulissen/schwarzmarkt/schwarzmarkt-umschlag.jpg` | 1392×752 | JPEG | Schwarzer Umschlag / Auktion und Reveal-Stille | Eigene Erzeugung für HausBoard (SVG/Sharp-Vektorillustration, kein KI-Bild) | `4ae1b75ecad3cd4dc08277ce79a1d64bb63e85e627af240f254110c14f4ad556` |
+| `public/kulissen/schwarzmarkt/schwarzmarkt-oeffnung.jpg` | 1392×752 | JPEG | Gold-Koffer-Öffnung (Höhepunkt) | Eigene Erzeugung für HausBoard (SVG/Sharp-Vektorillustration, kein KI-Bild) | `1fd6d0c5705b72eb53353e3f5c954ebd25746dd860e0c3e25bb750a4a95eb7ea` |
+| `public/kulissen/schwarzmarkt/schwarzmarkt-sieg.jpg` | 1392×752 | JPEG | Siegerehrung | Eigene Erzeugung für HausBoard (SVG/Sharp-Vektorillustration, kein KI-Bild) | `107f9d115b3472d23f4df77ea0644ba25466c118c3f9bfe07987d988de57ff86` |
 
 Die SVG-Symbole der Oberfläche (Koffer, Schloss, Patrone, Gold-Chip, Umschlag,
 Waage, Hammer, Tribunal) sind eigene, im Quelltext gezeichnete Formen in

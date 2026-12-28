@@ -298,7 +298,14 @@ try {
       gesamtzahlEinmal: (() => { const n = (m.total ?? "").match(/Im ganzen Haus \d+\./g) ?? []; return n.length <= 1 && (n.length === 0 || n[0] === m.total); })(),
       wortzeichen: m.wordmark === "HAUSBOARD",
       uhr: /^\d{2}:\d{2}$/.test(m.clock ?? ""),
-      hintergrundDeckt: m.bgSrc === BG && m.bgRect?.x === 0 && m.bgRect?.y === 0 && m.bgRect?.w === m.innerW && m.bgRect?.h === m.innerH,
+      // Unter der TV-Leiste (76 px) beginnt das Keyart und reicht bis unten.
+      hintergrundDeckt:
+        (m.bgSrc === BG || /^\/art\/keyart\/start\//.test(m.bgSrc ?? "") || /^\/kulissen\//.test(m.bgSrc ?? "")) &&
+        m.bgRect?.x === 0 &&
+        m.bgRect?.y >= 0 &&
+        m.bgRect?.y <= 80 &&
+        m.bgRect?.w === m.innerW &&
+        m.bgRect?.b === m.innerH,
       einFokus: m.activeCount === 1 && m.focused === m.activeSlug,
       aktiveGroesser: m.activeWidth >= m.inactiveWidth * 1.07 && m.activeWidth <= m.inactiveWidth * 1.09,
       aktiveHoeher: m.activeRect.y < m.inactiveRect.y,

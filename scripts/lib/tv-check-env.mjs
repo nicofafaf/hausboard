@@ -426,6 +426,8 @@ async function startServer(testfehler) {
     NODE_ENV: "production",
     DATABASE_URL: db.url,
     SESSION_SECRET: secret(),
+    // Prüfläufe schreiben keinen Laufzeit-Zustand (Lobbys, Räume) auf die Platte.
+    HAUSBOARD_PERSIST: "0",
   };
   if (testfehler) env.HAUSBOARD_FERNBED_TESTFEHLER = "1";
   else delete env.HAUSBOARD_FERNBED_TESTFEHLER;

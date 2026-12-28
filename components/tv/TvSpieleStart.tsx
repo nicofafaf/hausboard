@@ -108,7 +108,8 @@ export default function TvSpieleStart({
                     width={1392}
                     height={752}
                     alt=""
-                    loading="eager"
+                    loading={index === 0 ? "eager" : "lazy"}
+                    fetchPriority={index === 0 ? "high" : "low"}
                     decoding="async"
                   />
                 </span>

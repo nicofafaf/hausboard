@@ -16,6 +16,10 @@ const OUT = path.join(process.cwd(), "screenshots", "tv-spiele-keyart");
 
 const KARTEN = [
   { slug: "familieparty", titel: "FamilieParty", href: "/tv/familieparty", art: "/art/keyart/start/spiele/familieparty.jpg" },
+  { slug: "activity", titel: "Activity", href: "/tv/activity", art: "/art/keyart/start/spiele/activity.jpg" },
+  { slug: "kopfgeld", titel: "Kopfgeld", href: "/tv/kopfgeld", art: "/kulissen/kopfgeld-tisch.png" },
+  { slug: "nullstunde", titel: "Nullstunde", href: "/tv/nullstunde", art: "/art/keyart/start/spiele/nullstunde.jpg" },
+  { slug: "schwarzmarkt", titel: "Schwarzmarkt", href: "/tv/schwarzmarkt", art: "/art/keyart/start/spiele/schwarzmarkt.jpg" },
   { slug: "kistenstaffel", titel: "Kistenstaffel", href: "/tv/kisten", art: "/art/keyart/start/spiele/kistenstaffel.jpg" },
   { slug: "rueckblick", titel: "Rückblick", href: "/tv/rueckblick", art: "/art/keyart/start/spiele/rueckblick.jpg" },
 ];
@@ -245,7 +249,7 @@ try {
       continue;
     }
 
-    // Alle drei Karten per Pfeiltaste, je Karte messen und Screenshot.
+    // Alle Karten per Pfeiltaste, je Karte messen und Screenshot.
     const schritte = [];
     for (let i = 0; i < KARTEN.length; i++) {
       if (i > 0) {
@@ -284,16 +288,23 @@ try {
 
     const check = {
       status200: res?.status() === 200 && page.url().replace(BASE, "") === "/tv/spiele",
-      dreiKarten: m.cardCount === 3,
+      siebenKarten: m.cardCount === 7,
       reihenfolge: KARTEN.every((k, i) => m.slugs[i] === k.slug && m.titles[i] === k.titel && m.hrefs[i] === k.href && m.arts[i] === k.art),
-      eigeneBilder: new Set(m.arts).size === 3 && m.imagesLoaded,
+      eigeneBilder: new Set(m.arts).size === 7 && m.imagesLoaded,
       titelSpiele: m.title === "Spiele",
       messingstrich: m.rule?.h === 3 && m.rule?.bg === "rgb(201, 162, 39)",
-      statusSatz: /^(FamilieParty läuft · Runde \d+ von \d+\.|FamilieParty, Kistenstaffel und Rückblick\.)$/.test(m.status ?? ""),
-      ruhigesFeld: m.field === "3 Spiele",
+      statusSatz: /^(FamilieParty läuft · Runde \d+ von \d+\.|Activity läuft · bis eine Figur im Ziel ist\.|FamilieParty, Activity, Kistenstaffel, Rückblick und Kopfgeld\.)$/.test(m.status ?? ""),
+      ruhigesFeld: m.field === "7 Spiele",
       wortzeichen: m.wordmark === "HAUSBOARD",
       uhr: /^\d{2}:\d{2}$/.test(m.clock ?? ""),
-      hintergrundDeckt: m.bgSrc === BG && m.bgRect?.x === 0 && m.bgRect?.y === 0 && m.bgRect?.w === m.innerW && m.bgRect?.h === m.innerH,
+      // Unter der TV-Leiste (76 px) beginnt das Keyart und reicht bis unten.
+      hintergrundDeckt:
+        (m.bgSrc === BG || /^\/art\/keyart\/start\//.test(m.bgSrc ?? "") || /^\/kulissen\//.test(m.bgSrc ?? "")) &&
+        m.bgRect?.x === 0 &&
+        m.bgRect?.y >= 0 &&
+        m.bgRect?.y <= 80 &&
+        m.bgRect?.w === m.innerW &&
+        m.bgRect?.b === m.innerH,
       einFokus: m.activeCount === 1 && m.focused === m.activeSlug,
       aktiveGroesser: m.activeWidth >= m.inactiveWidth * 1.07 && m.activeWidth <= m.inactiveWidth * 1.09,
       aktiveHoeher: m.activeRect.y < m.inactiveRect.y,

@@ -17,6 +17,7 @@ import {
   type SmTvAktion,
   type SmTvSicht,
 } from "@/lib/schwarzmarkt/types";
+import { heroBild } from "@/lib/bild/hero";
 import { formatiereGeld } from "@/lib/schwarzmarkt/umschlaege";
 import SchwarzmarktBuehne from "./SchwarzmarktBuehne";
 import {
@@ -45,6 +46,28 @@ function restText(ms: number): string {
 
 function initial(name: string): string {
   return (name.trim().slice(0, 1) || "?").toUpperCase();
+}
+
+
+function SmMotiv({ pfad, lcp = false, klasse = "" }: { pfad: string; lcp?: boolean; klasse?: string }) {
+  const bild = heroBild(pfad);
+  return (
+    <div className={`smtv__bg smtv__bg--motiv ${klasse}`.trim()} aria-hidden="true" data-sm-motiv={pfad}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        className="smtv__bgimg"
+        src={bild.src}
+        srcSet={bild.srcSet}
+        sizes="100vw"
+        width={bild.width}
+        height={bild.height}
+        alt=""
+        loading={lcp ? "eager" : "lazy"}
+        fetchPriority={lcp ? "high" : "low"}
+        decoding="async"
+      />
+    </div>
+  );
 }
 
 export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: LobbyView | null }) {
@@ -335,7 +358,7 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
     }${settings.edition === "TRINK" ? " · Trink-Edition" : ""}`;
     return (
       <main className="smtv" ref={rootRef} aria-label="Schwarzmarkt Lobby" data-sm-status="LOBBY">
-        <div className="smtv__bg smtv__bg--menue" aria-hidden="true" />
+        <SmMotiv pfad="/kulissen/schwarzmarkt/schwarzmarkt-menue.jpg" lcp klasse="is-menue" />
         <div className="smtv__lobby">
           <section className="smtv__lobbylinks">
             <p className="smtv__kicker">HAUSBOARD · SCHWARZMARKT</p>
@@ -571,7 +594,7 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
         data-sm-phase="GAME_OVER"
         data-sm-gewinner={ende.gewinnerId}
       >
-        <div className="smtv__bg smtv__bg--dunkel" aria-hidden="true" />
+        <SmMotiv pfad="/kulissen/schwarzmarkt/schwarzmarkt-sieg.jpg" lcp klasse="is-sieg" />
         {kopfzeile}
         <section className="smtv__ende" data-sm-ende>
           <div className="smtv__endelinks">
@@ -814,6 +837,17 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
     </section>
   ) : null;
 
+  const goldOffen = revealAktiv && reveal?.koffer === "GOLD" && revealMs >= 2600;
+  const umschlagGros = phase === "AUCTION_ROUND" && auktion !== null;
+  const stilleMoment = revealAktiv && revealMs < 2600;
+  const motivPfad = goldOffen
+    ? "/kulissen/schwarzmarkt/schwarzmarkt-oeffnung.jpg"
+    : umschlagGros || stilleMoment
+      ? "/kulissen/schwarzmarkt/schwarzmarkt-umschlag.jpg"
+      : null;
+  const motivLcp = goldOffen;
+  const motivKlasse = goldOffen ? "is-oeffnung" : "is-umschlag";
+
   return (
     <main
       className="smtv smtv--spiel"
@@ -823,7 +857,11 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
       data-sm-phase={phase ?? ""}
       data-sm-runde={sicht.runde}
     >
-      <div className="smtv__bg smtv__bg--dunkel" aria-hidden="true" />
+      {motivPfad ? (
+        <SmMotiv pfad={motivPfad} lcp={motivLcp} klasse={motivKlasse} />
+      ) : (
+        <div className="smtv__bg smtv__bg--dunkel" aria-hidden="true" />
+      )}
       {kopfzeile}
       <div className="smtv__spiel">
         <div className="smtv__buehnebereich">

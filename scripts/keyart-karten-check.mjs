@@ -714,9 +714,9 @@ async function main() {
           const hartAbgeschnitten = m.abgeschnitten.filter((c) => !c.ellipsis);
           if (hartAbgeschnitten.length) note("text-abgeschnitten", hartAbgeschnitten.slice(0, 6));
           // Bilder: alte Bühnen zeigen das Keyart als 1920×1080-JPG; /tag nutzt
-          // srcSet (WebP-Varianten mit 16:9). Die ruhigen Seiten /muell, /woche
-          // und die Koppelseite /fernbedienung tragen kein Keyart mehr; ihre
-          // alten Dateien bleiben trotzdem in DATEIEN geprüft.
+          // srcSet (AVIF-Varianten mit 16:9, früher WebP). Die ruhigen Seiten
+          // /muell, /woche und die Koppelseite /fernbedienung tragen kein
+          // Keyart mehr; ihre alten Dateien bleiben trotzdem in DATEIEN geprüft.
           if (seite.imBild !== false) {
             const bg = m.bilder.bg;
             const bgPfad = bg?.currentSrc ? new URL(bg.currentSrc, BASE).pathname : "";
@@ -724,7 +724,7 @@ async function main() {
             const variantOk =
               bg?.responsive === true &&
               bgPfad.startsWith(`${basis}-`) &&
-              /-\d+\.webp$/.test(bgPfad) &&
+              /-\d+\.(webp|avif)$/.test(bgPfad) &&
               bg.natH > 0 &&
               Math.abs(bg.natW / bg.natH - 16 / 9) <= 0.02;
             const jpgOk = bg?.complete === true && bg?.natW === 1920 && bg?.natH === 1080;

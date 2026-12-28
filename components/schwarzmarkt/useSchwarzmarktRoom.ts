@@ -22,7 +22,10 @@ export function useSchwarzmarktRoom<T extends SmSicht>(
   const [ended, setEnded] = useState(false);
 
   const setState = useCallback((next: T | null) => {
-    if (!next) return;
+    if (!next) {
+      setStateRaw(null);
+      return;
+    }
     setEnded(false);
     setStateRaw((previous) => {
       if (!previous) return next;

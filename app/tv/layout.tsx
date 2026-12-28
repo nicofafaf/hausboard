@@ -7,6 +7,7 @@ import TvControllerNotice from "@/components/tv/TvControllerNotice";
 import TvRemoteBridge from "@/components/tv/TvRemoteBridge";
 import TvIdleRest from "@/components/tv/TvIdleRest";
 import TvConnectHost from "@/components/connect/TvConnectHost";
+import TvSpielUebergang from "@/components/tv/TvSpielUebergang";
 import "./tv-base.css";
 import "./tv-wave-i.css";
 import "./tv-hb.css";
@@ -39,6 +40,7 @@ export default function TvLayout({ children }: { children: React.ReactNode }) {
           <TvPresencePing />
         </div>
       </div>
+      <TvSpielUebergang />
       <TvRemoteBridge />
       <TvIdleRest />
       <div className="tv-handy-hinweis" role="note" aria-label="Hinweis für das Handy">
