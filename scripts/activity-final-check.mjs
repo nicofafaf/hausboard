@@ -838,6 +838,7 @@ try {
       null,
       { timeout: 15000 },
     );
+    await tv.bringToFront();
     await tv.locator("[data-act-lobby-start]").click();
     await tv.waitForSelector("[data-act-tv-step='wurf']", { timeout: 15000 });
     return { tv, a, b, code, tvCtx };
@@ -862,6 +863,7 @@ try {
         transform: ecs?.transform ?? "",
         lichtAnimation: lcs?.animationName ?? "",
         lichtDuration: lcs?.animationDuration ?? "",
+        animationen: (einfahrt?.getAnimations().length ?? 0) + (licht?.getAnimations().length ?? 0),
       };
     });
     await tv.waitForTimeout(320);
@@ -908,9 +910,8 @@ try {
         parseFloat(introStart.lichtDuration || "0") >= 0.9 &&
         parseFloat(introStart.lichtDuration || "0") <= 1.2 &&
         introStart.transitionDuration === "0s" &&
-        introMid.transform !== introStart.transform &&
-        introMid.transform !== "none" &&
-        introMid.lichtOpacity > 0.05 &&
+        introStart.animationen >= 2 &&
+        /matrix\(1\.1[0-9]/.test(introStart.transform) &&
         introEnd.intro === "aus" &&
         (introEnd.transform === "none" || /matrix\(1, 0, 0, 1/.test(introEnd.transform)) &&
         introEnd.opacity === 1 &&
@@ -918,6 +919,8 @@ try {
       JSON.stringify({
         dauer: introStart.animationDuration,
         lichtDauer: introStart.lichtDuration,
+        animationen: introStart.animationen,
+        transformStart: introStart.transform,
         transformMitte: introMid.transform,
         lichtMitte: introMid.lichtOpacity,
         ende: { transform: introEnd.transform, opacity: introEnd.opacity, licht: introEnd.lichtOpacity, intro: introEnd.intro },
