@@ -335,7 +335,7 @@ export default function ActivityTv({
               {String(secondsLeft ?? TURN_SECONDS).padStart(2, "0")}
             </p>
             <div className="act-tv__bar" aria-hidden="true">
-              <span className="act-tv__barfill" style={{ width: `${timerPercent}%` }} />
+              <span className="act-tv__barfill" style={{ transform: `scaleX(${timerPercent / 100})` }} />
             </div>
             <p className="act-tv__category" data-act-tv-category>
               {room.category ? ACTIVITY_CATEGORY_LABEL[room.category] : "Bereit"}

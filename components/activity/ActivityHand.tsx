@@ -401,28 +401,14 @@ export default function ActivityHand({
                     {kartenSekunden} s
                   </p>
                 </div>
-                {current.modus === "klassik" && current.risiko ? (
-                  <p className="act-hand__rule" data-act-risiko-anzeige>
-                    Risiko {current.risiko} · {current.risiko} Schritte bei Erfolg.
-                  </p>
-                ) : null}
-                {current.termPunkte > 1 && current.modus !== "klassik" ? (
-                  <p className="act-hand__rule" data-act-doppel>
-                    Doppel · {current.termPunkte} Punkte für diesen Begriff.
-                  </p>
-                ) : null}
-                <p className="act-hand__rule">
-                  {current.category
-                    ? ACTIVITY_CATEGORY_HINT[current.category]
-                    : "Begriff zeigen und erklären."}
-                </p>
-                {current.modus === "klassik" && current.offeneRunde ? (
-                  <p className="act-hand__rule" data-act-offen-hinweis>
-                    Offenes Feld: Alle anderen Teams buzzern. TV löst auf.
-                  </p>
-                ) : null}
-                {!begriffSichtbar ? (
-                  <div className="act-hand__showrow">
+                <div
+                  className={
+                    begriffSichtbar
+                      ? "act-hand__kartebody act-hand__kartebody--offen"
+                      : "act-hand__kartebody"
+                  }
+                >
+                  {!begriffSichtbar ? (
                     <div
                       className="act-hand__kartenruecken"
                       data-act-kartenruecken
@@ -434,39 +420,63 @@ export default function ActivityHand({
                         <img src="/assets/activity/card-back.jpg" alt="Activity Kartenrücken" />
                       )}
                     </div>
-                    <button
-                      type="button"
-                      className="act-hand__primary act-hand__showterm"
-                      data-act-term-zeigen
-                      disabled={pending || !current.term}
-                      onClick={() => setBegriffSichtbar(true)}
-                    >
-                      Begriff zeigen
-                    </button>
-                  </div>
-                ) : null}
-                {begriffSichtbar && current.term ? (
-                  <>
-                    <p className="act-hand__term" data-act-term>
-                      {current.term.term}
-                    </p>
-                    {current.term.tabuHints?.length ? (
-                      <ul className="act-hand__tabu" data-act-tabu-hints>
-                        {current.term.tabuHints.map((hinweis) => (
-                          <li key={hinweis}>{hinweis}</li>
-                        ))}
-                      </ul>
+                  ) : null}
+                  <div className="act-hand__kartetext">
+                    {current.modus === "klassik" && current.risiko ? (
+                      <p className="act-hand__rule" data-act-risiko-anzeige>
+                        Risiko {current.risiko} · {current.risiko} Schritte bei Erfolg.
+                      </p>
                     ) : null}
-                    <button
-                      type="button"
-                      className="act-hand__secondary act-hand__hide"
-                      data-act-term-verbergen
-                      onClick={() => setBegriffSichtbar(false)}
-                    >
-                      Begriff verbergen
-                    </button>
-                  </>
-                ) : null}
+                    {current.termPunkte > 1 && current.modus !== "klassik" ? (
+                      <p className="act-hand__rule" data-act-doppel>
+                        Doppel · {current.termPunkte} Punkte für diesen Begriff.
+                      </p>
+                    ) : null}
+                    <p className="act-hand__rule">
+                      {current.category
+                        ? ACTIVITY_CATEGORY_HINT[current.category]
+                        : "Begriff zeigen und erklären."}
+                    </p>
+                    {current.modus === "klassik" && current.offeneRunde ? (
+                      <p className="act-hand__rule" data-act-offen-hinweis>
+                        Offenes Feld: Alle anderen Teams buzzern. TV löst auf.
+                      </p>
+                    ) : null}
+                    {!begriffSichtbar ? (
+                      <button
+                        type="button"
+                        className="act-hand__primary act-hand__showterm"
+                        data-act-term-zeigen
+                        disabled={pending || !current.term}
+                        onClick={() => setBegriffSichtbar(true)}
+                      >
+                        Begriff zeigen
+                      </button>
+                    ) : null}
+                    {begriffSichtbar && current.term ? (
+                      <>
+                        <p className="act-hand__term" data-act-term>
+                          {current.term.term}
+                        </p>
+                        {current.term.tabuHints?.length ? (
+                          <ul className="act-hand__tabu" data-act-tabu-hints>
+                            {current.term.tabuHints.map((hinweis) => (
+                              <li key={hinweis}>{hinweis}</li>
+                            ))}
+                          </ul>
+                        ) : null}
+                        <button
+                          type="button"
+                          className="act-hand__secondary act-hand__hide"
+                          data-act-term-verbergen
+                          onClick={() => setBegriffSichtbar(false)}
+                        >
+                          Begriff verbergen
+                        </button>
+                      </>
+                    ) : null}
+                  </div>
+                </div>
                 <button
                   type="button"
                   className="act-hand__secondary act-hand__joker"
@@ -485,7 +495,7 @@ export default function ActivityHand({
                 >
                   Fertig
                 </button>
-                <p className="act-hand__hint">Nur du siehst den Begriff. Der TV zeigt Kategorie und Zeit.</p>
+                <p className="act-hand__hint act-hand__kartehint">Nur du siehst den Begriff. Der TV zeigt Kategorie und Zeit.</p>
               </section>
             ) : (
               <section

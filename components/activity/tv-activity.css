@@ -150,9 +150,11 @@
 
 .act-tv__barfill {
   display: block;
+  width: 100%;
   height: 100%;
   background: var(--ka-brass);
-  transition: width 240ms linear;
+  transform-origin: left center;
+  transition: transform 240ms linear;
 }
 
 .act-tv__category {

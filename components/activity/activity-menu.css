@@ -90,8 +90,6 @@
   text-decoration: none;
   cursor: pointer;
   outline: none;
-  transition: border-color 200ms var(--ka-ease), background-color 200ms var(--ka-ease),
-    color 200ms var(--ka-ease);
 }
 
 .act-menu__num {
