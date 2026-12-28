@@ -60,7 +60,7 @@ export default function TvKeys() {
         target?.tagName === "SELECT" ||
         Boolean(target?.isContentEditable);
       // Bühne, Haus, Zug und Sonntagsritual haben eigene Pfeiltasten-Logik.
-      const ownKeys = Boolean(document.querySelector(".tv-root, .tvb, .tvzug, .stv"));
+      const ownKeys = Boolean(document.querySelector(".tv-root, .tvb, .tvzug, .stv, .tvh"));
       const inCarousel = Boolean(
         target?.closest(".stage__track, .tvzug__room, .stage, [data-tv-carousel]"),
       );
