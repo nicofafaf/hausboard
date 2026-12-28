@@ -42,28 +42,30 @@ describe("Activity: Brettbewegung nach Serverzeit", () => {
     expect(activityMoveSchritte(lauf, T0 + 9999)).toBe(4);
   });
 
-  it("überspringt kein Feld und läuft am Ziel nicht weiter", () => {
-    const lauf = move({ from: 30, die: 3, to: 1, endsAt: T0 + 3 * ACTIVITY_MOVE_STEP_MS });
+  it("überspringt kein Feld und hält am Ziel an, ohne zurückzuzählen", () => {
+    const lauf = move({ from: 28, die: 5, to: 31, endsAt: T0 + 3 * ACTIVITY_MOVE_STEP_MS });
     const gesehen: number[] = [];
     for (let t = T0; t <= lauf.endsAt + 100; t += 20) {
       const feld = activityMoveFeld(lauf, t);
       if (gesehen.at(-1) !== feld) gesehen.push(feld);
     }
-    expect(gesehen).toEqual([30, 31, 0, 1]);
-    expect(activityMoveFeld(lauf, lauf.endsAt + 5000)).toBe(1);
+    expect(gesehen).toEqual([28, 29, 30, 31]);
+    expect(activityMoveFeld(lauf, lauf.endsAt)).toBe(31);
+    expect(activityMoveFeld(lauf, lauf.endsAt + 5000)).toBe(31);
+    expect(activityMoveSchritte(lauf, lauf.endsAt + 5000)).toBe(3);
+    expect(activityMoveFeld(lauf, T0 + 4 * ACTIVITY_MOVE_STEP_MS)).toBe(31);
   });
 
-  it("umläuft das Brett einmal bis zurück auf Start", () => {
+  it("läuft nie über das Ziel hinaus und nie zurück auf Start", () => {
     const s = ACTIVITY_MOVE_STEP_MS;
     const lauf = move({ from: 0, die: 6, to: 6, endsAt: T0 + 6 * s });
     expect(activityMoveFeld(lauf, T0 + s)).toBe(1);
     expect(activityMoveFeld(lauf, T0 + 6 * s)).toBe(6);
-    const wrap = move({ from: 29, die: 5, to: 2, endsAt: T0 + 5 * s });
-    expect(activityMoveFeld(wrap, T0)).toBe(29);
-    expect(activityMoveFeld(wrap, T0 + s)).toBe(30);
-    expect(activityMoveFeld(wrap, T0 + 2 * s)).toBe(31);
-    expect(activityMoveFeld(wrap, T0 + 3 * s)).toBe(0);
-    expect(activityMoveFeld(wrap, T0 + 5 * s)).toBe(2);
+    const knapp = move({ from: 30, die: 4, to: 31, endsAt: T0 + s });
+    expect(activityMoveFeld(knapp, T0)).toBe(30);
+    expect(activityMoveFeld(knapp, T0 + s)).toBe(31);
+    expect(activityMoveFeld(knapp, T0 + 5 * s)).toBe(31);
+    expect(activityMoveSchritte(knapp, T0 + 5 * s)).toBe(1);
   });
 
   it("prüft Feldindizes", () => {

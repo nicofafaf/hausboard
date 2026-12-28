@@ -6,7 +6,6 @@
  * neue Lobby oder „Lobby schließen“ macht ihn ungültig.
  */
 import {
-  ACTIVITY_ROUND_OPTIONS,
   ACTIVITY_TURN_OPTIONS,
   publicActivity,
   type PublicActivityState,
@@ -24,7 +23,8 @@ import {
   removeActivityPlayerFromRoom,
   renameActivityPlayerInRoom,
   renameActivityTeamInRoom,
-  setActivityRoundsInRoom,
+  restartBoardActivityRoom,
+  returnBoardActivityToLobbyRoom,
   setActivityTurnMsInRoom,
   startActivityRoom,
 } from "@/lib/activity/runtime";
@@ -186,7 +186,8 @@ function viewSession(session: ConnectSession, tvId: string): LobbyView | null {
     devices,
     roles: lobbyRoles(session),
     activity,
-    rounds: ACTIVITY_ROUND_OPTIONS,
+    // Activity spielt ohne Rundenlimit; andere Spiele tragen ihre Runden selbst.
+    rounds: [],
     turnOptions: ACTIVITY_TURN_OPTIONS,
     game,
     version: APP_VERSION_LABEL,
@@ -439,8 +440,7 @@ export function controlLobby(input: LobbyControlInput): { ok: boolean; error: st
     let result: { room: unknown; error: string | null };
     switch (input.action) {
       case "rounds":
-        result = setActivityRoundsInRoom(roomCode, actor, Number(input.rounds));
-        break;
+        return { ok: false, error: "Activity spielt ohne Rundenlimit." };
       case "turnMs":
         result = setActivityTurnMsInRoom(roomCode, actor, Number(input.turnMs));
         break;
@@ -475,10 +475,12 @@ export function controlLobby(input: LobbyControlInput): { ok: boolean; error: st
       case "end":
         result = endActivityGameInRoom(roomCode, actor);
         break;
-      case "newRound": {
-        const fresh = openLobby(input.tvId, "activity");
-        return { ok: true, error: null, lobby: fresh };
-      }
+      case "nochmal":
+        result = restartBoardActivityRoom(roomCode, actor);
+        break;
+      case "zurLobby":
+        result = returnBoardActivityToLobbyRoom(roomCode, actor);
+        break;
       default:
         return { ok: false, error: "Diese Aktion kennt der TV nicht." };
     }

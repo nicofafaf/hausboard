@@ -285,28 +285,25 @@ describe("Activity: Karte am Handy (Baustein 5)", () => {
     expect(nachPunkt.turnPlayerId).toBe(LUKAS.id);
   });
 
-  it("Start und Ziel öffnen keine Karte und kein Ereignis", () => {
+  it("das Ziel beendet die Partie sofort: keine Karte, kein Ereignis, kein Umlauf auf Start", () => {
     const ziel = setFeld(pairStarted(), NICO.id, 30);
-    const zielLanded = land(ziel, T0 + 5000, 1);
-    expect(zielLanded.room.players.find((player) => player.id === NICO.id)?.feld).toBe(31);
-    const nachZiel = advanceActivity(zielLanded.room, zielLanded.now);
-    expect(["karte", "ereignis", "wertung"]).not.toContain(nachZiel.step);
-    expect(nachZiel.step).toBe("wurf");
-    expect(nachZiel.turnPlayerId).toBe(LUKAS.id);
-    expect(nachZiel.term).toBeNull();
-    expect(nachZiel.event).toBeNull();
-    expect(nachZiel.players.find((player) => player.id === NICO.id)?.feld).toBe(31);
-
-    const start = setFeld(pairStarted(), NICO.id, 31);
-    const startLanded = land(start, T0 + 5000, 1);
-    expect(startLanded.room.move?.to).toBe(0);
-    expect(startLanded.room.players.find((player) => player.id === NICO.id)?.feld).toBe(0);
-    const nachStart = advanceActivity(startLanded.room, startLanded.now);
-    expect(nachStart.step).toBe("wurf");
-    expect(nachStart.turnPlayerId).toBe(LUKAS.id);
-    expect(nachStart.term).toBeNull();
-    expect(nachStart.event).toBeNull();
-    expect(nachStart.players.find((player) => player.id === NICO.id)?.feld).toBe(0);
+    let now = T0 + 5000;
+    let room = rollBoardActivity(ziel, NICO.id, now, die(5));
+    expect(room.move).toMatchObject({ from: 30, to: 31, die: 5 });
+    expect(room.move!.endsAt).toBe(now + ACTIVITY_MOVE_STEP_MS);
+    now = room.move!.endsAt;
+    room = advanceActivity(room, now);
+    expect(room.phase).toBe("ergebnis");
+    expect(room.finished).toBe(true);
+    expect(room.step).toBeNull();
+    expect(room.turnPlayerId).toBeNull();
+    expect(room.winnerPlayerId).toBe(NICO.id);
+    expect(room.winnerIds).toEqual([NICO.id]);
+    expect(room.term).toBeNull();
+    expect(room.event).toBeNull();
+    expect(room.players.find((player) => player.id === NICO.id)?.feld).toBe(31);
+    expect(room.players.find((player) => player.id === LUKAS.id)?.feld).toBe(0);
+    expect(activityDueAt(room)).toBeNull();
   });
 
   it("der Serverplant die Karte samt Ablaufzeit über activityDueAt", () => {

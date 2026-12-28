@@ -56,7 +56,9 @@ describe("Activity: Brettrunde – Würfeln und Laufen", () => {
     expect(room.teamId).toBe("t1");
     expect(room.round).toBe(1);
     expect(room.turnIndex).toBe(0);
-    expect(room.totalTurns).toBe(3 * 2);
+    expect(room.totalRounds).toBe(0);
+    expect(room.totalTurns).toBe(0);
+    expect(room.winnerPlayerId).toBeNull();
     expect(room.term).toBeNull();
     expect(room.presenterId).toBeNull();
     expect(room.players.map((player) => player.feld)).toEqual([0, 0, 0]);
@@ -171,11 +173,14 @@ describe("Activity: Brettrunde – Würfeln und Laufen", () => {
     expect(publicActivity(weiter, "play", 0, NICO.id).me?.isTurn).toBe(false);
   });
 
-  it("hält die Reihenfolge der Lobby ein und wiederholt sie pro Runde", () => {
-    let room = started();
+  it("hält die Reihenfolge der Lobby ein und läuft ohne Rundenlimit weiter", () => {
+    // Die Lobby-Einstellung „1 Runde“ gilt für Activity nicht mehr: nach drei
+    // Zügen ist nicht Schluss, die Reihenfolge wiederholt sich einfach.
+    let room = started(1);
     const reihenfolge: string[] = [];
     let now = T0 + 2000;
-    while (room.phase === "spiel") {
+    for (let zug = 0; zug < 6; zug += 1) {
+      expect(room.phase).toBe("spiel");
       reihenfolge.push(room.turnPlayerId!);
       room = rollBoardActivity(room, room.turnPlayerId!, now, die(1));
       now += ACTIVITY_MOVE_STEP_MS;
@@ -198,14 +203,17 @@ describe("Activity: Brettrunde – Würfeln und Laufen", () => {
       SELINA.id,
       LUKAS.id,
     ]);
-    expect(room.phase).toBe("ergebnis");
-    expect(room.finished).toBe(true);
-    expect(room.step).toBeNull();
-    expect(room.turnPlayerId).toBeNull();
+    expect(room.phase).toBe("spiel");
+    expect(room.finished).toBe(false);
+    expect(room.step).toBe("wurf");
+    expect(room.turnPlayerId).toBe(NICO.id);
+    expect(room.turnIndex).toBe(6);
+    expect(room.totalRounds).toBe(0);
+    expect(room.totalTurns).toBe(0);
     expect(room.players.every((player) => player.feld === 2)).toBe(true);
   });
 
-  it("läuft am Ziel vorbei wieder auf Start und endet im Ziel-Feld", () => {
+  it("am Ziel angekommen gewinnt die Person sofort, auch wenn der Wurf darüber hinausgeht", () => {
     let room = started(1);
     const nico = room.players.find((player) => player.id === NICO.id)!;
     room = {
@@ -216,9 +224,17 @@ describe("Activity: Brettrunde – Würfeln und Laufen", () => {
     };
     let now = T0 + 5000;
     room = rollBoardActivity(room, NICO.id, now, die(4));
-    expect(room.move).toMatchObject({ from: 30, to: 2, die: 4 });
+    expect(room.move).toMatchObject({ from: 30, to: 31, die: 4 });
+    expect(room.move!.endsAt).toBe(now + ACTIVITY_MOVE_STEP_MS);
     now = room.move!.endsAt;
     room = advanceActivity(room, now);
-    expect(room.players.find((player) => player.id === NICO.id)?.feld).toBe(2);
+    expect(room.phase).toBe("ergebnis");
+    expect(room.finished).toBe(true);
+    expect(room.step).toBeNull();
+    expect(room.turnPlayerId).toBeNull();
+    expect(room.winnerPlayerId).toBe(NICO.id);
+    expect(room.winnerIds).toEqual([NICO.id]);
+    expect(room.players.find((player) => player.id === NICO.id)?.feld).toBe(31);
+    expect(activityDueAt(room)).toBeNull();
   });
 });

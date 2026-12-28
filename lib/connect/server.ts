@@ -82,7 +82,10 @@ function sessionLiveState(session: ConnectSession, now: number): LiveState {
   if (session.kind === "activity") {
     const room = session.roomCode ? getActivityRoom(session.roomCode) : null;
     if (!room) return "expired";
-    if (room.closed || room.phase === "ergebnis") return "ended";
+    // Das Siegesbild bleibt offen, bis der TV „Nochmal“, „Zur Lobby“ oder
+    // „Lobby schließen“ wählt: Handys bleiben dabei verbunden und spielen
+    // danach mit denselben Figuren weiter.
+    if (room.closed) return "ended";
     return "live";
   }
   if (session.kind === "spiel") {

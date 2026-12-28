@@ -22,6 +22,8 @@ import {
   renameActivityPlayer,
   renameActivityTeam,
   resetActivity,
+  restartBoardActivity,
+  returnBoardToLobby,
   rollBoardActivity,
   setActivityFigur,
   setActivityRounds,
@@ -114,6 +116,10 @@ function ensureHydrated(): void {
           ? room.termPunkte
           : 0,
       event: room.event ?? null,
+      winnerPlayerId:
+        typeof room.winnerPlayerId === "string" && players.some((player) => player.id === room.winnerPlayerId)
+          ? room.winnerPlayerId
+          : null,
     };
     rooms.set(restored.code, restored);
     if (!restored.closed) schedule(restored);
@@ -236,6 +242,7 @@ export function openTvActivityRoom(tvId: string, forcedCode?: string): ActivityR
       currentTurn: null,
       nextAt: null,
       turnEndsAt: null,
+      winnerPlayerId: null,
       updatedAt: now,
     };
     rooms.set(key, ended);
@@ -264,6 +271,11 @@ export function closeActivityRoom(code: string): ActivityRoom | null {
     phase: "ergebnis",
     finished: true,
     closed: true,
+    step: null,
+    die: null,
+    move: null,
+    turnPlayerId: null,
+    winnerPlayerId: null,
     term: null,
     presenterId: null,
     currentTurn: null,
@@ -452,15 +464,56 @@ function testKartenMs(): number | null {
   return null;
 }
 
+/**
+ * Testseam für die automatisierte Sieg-Prüfung: HAUSBOARD_TEST_START_FELD
+ * setzt beim ersten Start eine Figur näher ans Ziel, z. B. „Lukas=27“
+ * (0-basierter Index, 27 = Feld 28). Im Betrieb leer; der Browser kann den
+ * Wert nicht setzen. Nach „Nochmal“ gilt wieder Start für alle.
+ */
+function testStartFeld(): { name: string; feld: number } | null {
+  const raw = process.env.HAUSBOARD_TEST_START_FELD;
+  if (!raw) return null;
+  const match = /^([^=]{1,24})=([0-9]{1,2})$/.exec(raw.trim());
+  if (!match) return null;
+  const feld = Number(match[2]);
+  if (!Number.isInteger(feld) || feld < 0 || feld > 31) return null;
+  return { name: match[1]!.trim(), feld };
+}
+
 export function startActivityRoom(
   code: string,
   actorId: string,
 ): { room: ActivityRoom | null; error: string | null } {
   return apply(code, (room, now) => {
-    const started = startBoardActivity(room, actorId, now);
+    let started = startBoardActivity(room, actorId, now);
+    const startFeld = testStartFeld();
+    if (startFeld) {
+      started = {
+        ...started,
+        players: started.players.map((player) =>
+          player.name === startFeld.name ? { ...player, feld: startFeld.feld } : player,
+        ),
+      };
+    }
     const override = testKartenMs();
     return override !== null ? { ...started, turnMs: override } : started;
   });
+}
+
+/** „Nochmal“ nach dem Sieg: dieselben Figuren und Farben, alle auf Start. */
+export function restartBoardActivityRoom(
+  code: string,
+  actorId: string,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => restartBoardActivity(room, actorId, now));
+}
+
+/** „Zur Lobby“ nach dem Sieg: dieselben Figuren und Farben, alle bereit. */
+export function returnBoardActivityToLobbyRoom(
+  code: string,
+  actorId: string,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => returnBoardToLobby(room, actorId, now));
 }
 
 /** Die Person am Zug beendet ihre Karte vor Ablauf der Zeit. */
