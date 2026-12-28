@@ -464,6 +464,9 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
         </p>
         <h1 className="tvrc__title">TV steuern</h1>
         <p className="tvrc__text">Der TV ist für Gäste gesperrt. Ein Bewohner kann ihn freigeben.</p>
+        <Link className="tvrc__open" href="/">
+          Zur Startseite
+        </Link>
       </main>
     );
   }

@@ -167,8 +167,12 @@
 
 .koppel__error {
   margin: 0;
-  color: #c9a227;
+  padding: 12px 14px;
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  border-radius: 14px;
+  color: #f2efe9;
   font-size: 18px;
+  line-height: 1.35;
 }
 
 body .koppel .koppel__go {
@@ -185,6 +189,10 @@ body .koppel .koppel__go {
   transition: background-color 180ms var(--kp-ease), border-color 180ms var(--kp-ease);
 }
 
+.koppel__go--retry {
+  background: var(--kp-brass);
+}
+
 .koppel__go:disabled {
   opacity: 0.6;
   cursor: wait;
@@ -196,8 +204,31 @@ body .koppel .koppel__go {
   outline-offset: 3px;
 }
 
+body .koppel .koppel__again {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px !important;
+  padding: 0 24px;
+  border: 1px solid var(--kp-brass);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--kp-light);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.koppel__again:focus-visible,
+.koppel__link:focus-visible {
+  outline: 3px solid #c9a227;
+  outline-offset: 3px;
+}
+
 body .koppel .koppel__link {
   display: inline-flex;
+  align-self: center;
   align-items: center;
   justify-content: center;
   min-height: 56px !important;
@@ -274,6 +305,7 @@ body .koppel .koppel__link {
 @media (prefers-reduced-motion: reduce) {
   .koppel__input,
   .koppel__go,
+  .koppel__again,
   .koppel__link {
     transition: none;
   }
@@ -325,6 +357,12 @@ body .koppel button {
   body .koppel .koppel__go {
     min-height: 64px !important;
     font-size: 28px;
+  }
+
+  /* Am Fernseher ist die Koppelseite selbst das Ziel; der Link zurück gehört
+     nur ans Handy und würde die TV-Seite sonst über 720 px wachsen lassen. */
+  body .koppel .koppel__link {
+    display: none;
   }
 }
 

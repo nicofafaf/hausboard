@@ -33,6 +33,8 @@ const CHECKS = [
   { name: "keyart-karten-check", script: "scripts/keyart-karten-check.mjs", note: "Keyarts und Kartenmotive" },
   { name: "fernbedienung-ruhig-check", script: "scripts/fernbedienung-ruhig-check.mjs", note: "Fernbedienung: Takt, Pause, Backoff, Maße" },
   { name: "fernbedienung-aufgaben-check", script: "scripts/fernbedienung-aufgaben-check.mjs", note: "Fernbedienung: Aufgabenliste, Suche, Filter, Blättern" },
+  { name: "tv-alle-seiten-check", script: "scripts/tv-alle-seiten-check.mjs", note: "Alle TV-Seiten: 28/56 px, Kontrast, kein Scrollen" },
+  { name: "handy-fehlwege-check", script: "scripts/handy-fehlwege-check.mjs", note: "Handy: falscher/abgelaufener Code, Netz weg, TV aus" },
 ];
 
 function parseArgs(argv) {

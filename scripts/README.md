@@ -76,3 +76,5 @@ Server (mit Testfehler-Variable, wo nötig) und Chromium selbst.
 | `keyart-karten-check` | Keyarts und Kartenmotive |
 | `fernbedienung-ruhig-check` | Fernbedienung am Handy: Abfragetakt, Pause im Hintergrund, Backoff, Maße |
 | `fernbedienung-aufgaben-check` | Aufgabenliste am Handy: Suche, Filter, Nachladen, leerer und Fehlerzustand |
+| `tv-alle-seiten-check` | Alle TV-Seiten (inkl. Übersicht, Koppeln, Erinnerung, Zug, Budget, Sonntag): 28/56 px, Kontrast, kein Scrollen, kein `:has()` |
+| `handy-fehlwege-check` | Handy-Fehlwege: falscher Code, abgelaufener Code, Netz weg beim Tippen, TV nicht erreichbar, Weg zurück |

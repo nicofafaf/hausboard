@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import TvClock from "@/components/tv/TvClock";
 import {
@@ -27,6 +28,7 @@ export default function TvKoppelPhone({ initialCode = "" }: { initialCode?: stri
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const autoTried = useRef(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const valid = code.length === CONNECT_CODE_LENGTH;
 
@@ -115,6 +117,7 @@ export default function TvKoppelPhone({ initialCode = "" }: { initialCode?: stri
         <label className="koppel__field">
           <span className="koppel__label">Code am TV</span>
           <input
+            ref={inputRef}
             className="koppel__input"
             type="text"
             inputMode="numeric"
@@ -145,6 +148,50 @@ export default function TvKoppelPhone({ initialCode = "" }: { initialCode?: stri
           </p>
         ) : null}
 
+        {error === CONNECT_ERROR_TEXT.offline ? (
+          <button
+            type="button"
+            className="koppel__go"
+            data-koppel-retry
+            disabled={busy}
+            onClick={() => void confirm()}
+          >
+            Nochmal versuchen
+          </button>
+        ) : null}
+
+        {error ? (
+          error === CONNECT_ERROR_TEXT.offline ? (
+            <button
+              type="button"
+              className="koppel__again"
+              data-koppel-reenter
+              onClick={() => {
+                setError(null);
+                setCode("");
+                inputRef.current?.focus();
+              }}
+            >
+              Code neu eingeben
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="koppel__go"
+              data-koppel-reenter
+              onClick={() => {
+                setError(null);
+                setCode("");
+                inputRef.current?.focus();
+              }}
+            >
+              {error === CONNECT_ERROR_TEXT.locked || error === CONNECT_ERROR_TEXT.unauthenticated
+                ? "Neu verbinden"
+                : "Neuen Code eingeben"}
+            </button>
+          )
+        ) : null}
+
         <button
           type="button"
           className="koppel__go"
@@ -153,6 +200,10 @@ export default function TvKoppelPhone({ initialCode = "" }: { initialCode?: stri
         >
           {busy ? "Verbinde …" : "Verbinden"}
         </button>
+
+        <Link className="koppel__link" href="/">
+          Zur Startseite
+        </Link>
       </section>
     </main>
   );
