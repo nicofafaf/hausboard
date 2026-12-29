@@ -24,7 +24,9 @@
   height: 100vh;
   height: 100dvh;
   margin: 0;
-  padding: clamp(10px, 1.6vh, 20px) var(--tvh-pad-x) clamp(10px, 1.6vh, 18px);
+  /* Oben mindestens 20 px: Wortzeichen, Datum und Uhr bleiben über 24 px von
+     der Bildkante entfernt (vorher 17,5 px bei 720). */
+  padding: clamp(20px, 2.6vh, 30px) var(--tvh-pad-x) clamp(10px, 1.6vh, 18px);
   overflow: hidden;
   background: var(--tvh-bg);
   color: var(--tvh-light);

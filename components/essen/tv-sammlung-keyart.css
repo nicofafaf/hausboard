@@ -9,7 +9,9 @@
    und Ränder bleiben kompakt, ohne unter 28 px zu gehen. */
 .tvka[data-tvka-page="sammlung"] {
   --ka-pad: clamp(28px, 2.4vw, 56px);
-  padding-bottom: clamp(8px, 1.4vh, 20px);
+  /* Fußzeile (Kisten, Blättern, Zähler) endete bei 720 auf 10 px, bei 1080 auf
+     15 px zur Bildkante; jetzt ab 24 px. */
+  padding-bottom: clamp(24px, 2.4vh, 32px);
 }
 
 .tvka[data-tvka-page="sammlung"] .tvka__head {

@@ -262,7 +262,8 @@ body.has-tvbar .smtv {
   display: grid;
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   gap: 30px;
-  padding: 8px 30px 18px;
+  /* Unten 28 px: der Hinweis endet mindestens 24 px über der Bildkante. */
+  padding: 8px 30px 28px;
 }
 
 .smtv__lobbylinks {
@@ -1055,5 +1056,18 @@ body.has-tvbar .smtv {
 @media (prefers-reduced-motion: reduce) {
   .smtv__bgimg {
     transition: none;
+  }
+}
+
+
+/* 1280×720: Die rechte Spalte braucht unter der TV-Leiste etwas weniger
+   Abstand, sonst schob der lange Hinweis den Block über den Rand hinaus. */
+@media (max-height: 820px) {
+  .smtv__lobby {
+    padding: 4px 30px 28px;
+  }
+
+  .smtv__lobbyrechts {
+    gap: 5px;
   }
 }

@@ -107,7 +107,9 @@ body .tv-shell .tvkeys.tvkeys {
   max-width: none;
   min-height: 76px;
   margin: 0;
-  padding: 8px var(--tvf-pad-x);
+  /* Unten 16 px: die Farbtasten-Beschriftung steht mindestens 24 px über der
+     Bildkante (vorher 8 px, bei 720 nur 16,5 px Abstand). */
+  padding: 8px var(--tvf-pad-x) 16px;
   border: 0;
   border-top: 1px solid rgba(242, 239, 233, 0.12);
   border-radius: 0;
@@ -814,7 +816,9 @@ body .tv-shell .tvhaus .tvb__hint {
   body .tv-shell .tvkeys.tvkeys {
     min-height: 68px;
     padding-top: 4px;
-    padding-bottom: 4px;
+    /* Unten 14 px: die Farbtasten-Beschriftung bleibt über 24 px über der
+       Bildkante (vorher 4 px, bei 720 nur 16,5 px Abstand). */
+    padding-bottom: 14px;
   }
 }
 

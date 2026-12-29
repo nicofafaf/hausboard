@@ -7,7 +7,9 @@
  */
 
 .tvka[data-tvka-page="uebersicht"] {
-  padding-bottom: clamp(16px, 3vh, 44px);
+  /* Die zweite Kartenreihe endete bei 720 auf 22 px zur Bildkante; 26 px
+     heben beide Reihen etwas an, der Abstand unter der aktiven Karte wächst. */
+  padding-bottom: clamp(26px, 3.2vh, 44px);
 }
 
 .tvka[data-tvka-page="uebersicht"] .tvka__scrim {

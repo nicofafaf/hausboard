@@ -209,7 +209,9 @@ body.has-tvbar .nstv {
   display: grid;
   grid-template-columns: minmax(0, 46%) minmax(0, 54%);
   gap: 24px;
-  padding: 20px 36px;
+  /* Oben 12, unten 28 px: die Spalten bleiben mittig, der Hinweis endet
+     mindestens 24 px über der Bildkante (vorher 18,9 px bei 720). */
+  padding: 12px 36px 28px;
   overflow: hidden;
 }
 

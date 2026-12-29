@@ -1844,7 +1844,8 @@ body {
   position: sticky;
   top: 0;
   z-index: 60;
-  padding: 14px 0;
+  /* 24 px oben: das Wortzeichen klebt nicht an der Bildkante (vorher 14 px). */
+  padding: 24px 0;
   margin-bottom: 28px;
   border-bottom: 1px solid rgba(242, 239, 233, 0.06);
   background: linear-gradient(180deg, rgba(11, 13, 16, 0.94), rgba(11, 13, 16, 0.72));

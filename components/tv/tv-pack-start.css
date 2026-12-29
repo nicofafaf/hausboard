@@ -6,7 +6,8 @@
  */
 
 .tvka[data-tvka-page="pack"] {
-  padding-bottom: clamp(8px, 1.6vh, 28px);
+  /* Tageskarten endeten bei 1080 auf 17 px zur Bildkante; jetzt ab 24 px. */
+  padding-bottom: clamp(24px, 2.4vh, 32px);
 }
 
 .tvka[data-tvka-page="pack"] .tvka__hero {

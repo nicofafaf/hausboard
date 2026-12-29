@@ -71,6 +71,12 @@ const CHECKS = [
     note: "Activity-Brett am TV: alle 32 Feldnamen stehen ganz in ihrem Feld und im Bild, nichts näher als 24 px an der Bildkante (1280×720, 1920×1080, 1024×576)",
     states: { TV_STATE: "tv" },
   },
+  {
+    name: "tv-rand-check",
+    script: "scripts/tv-rand-check.mjs",
+    note: "Alle 31 TV-Seiten: sichtbarer Text und Karten bleiben mindestens 24 px von der Bildkante entfernt (1280×720, 1920×1080)",
+    states: { TV_STATE: "tv" },
+  },
 ];
 
 function parseArgs(argv) {

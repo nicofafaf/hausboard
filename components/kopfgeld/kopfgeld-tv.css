@@ -129,8 +129,15 @@
   display: grid;
   grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
   gap: 40px;
-  padding: 24px 48px 18px;
+  padding: 24px 48px 28px;
 }
+
+/* Die feste TV-Leiste oben ist 76 px hoch; die Kopfgeld-Lobby beginnt darunter,
+   damit „Spieler“ und der Kopf nicht unter der Leiste verschwinden. */
+body.has-tvbar .kftv__lobby {
+  top: 76px;
+}
+
 
 .kftv__lobbylinks {
   display: flex;
@@ -1286,5 +1293,44 @@
   .kfherz {
     animation: none;
     transform: scale(1.1);
+  }
+}
+
+/* 1280×720: Unter der TV-Leiste bleiben 644 px. Sitzplätze, Kästchen und
+   Abstände werden enger (Ziele bleiben ab 56 px), damit rechte Spalte und
+   Hinweis vollständig hineinpassen; 1920×1080 bleibt unverändert. */
+@media (max-height: 820px) {
+  .kftv__lobby {
+    padding: 8px 48px 24px;
+  }
+
+  .kftv__lobbyrechts {
+    gap: 6px;
+  }
+
+  .kftv__spielerbox {
+    padding: 8px 18px 10px;
+  }
+
+  .kftv__boxkopf {
+    margin-bottom: 4px;
+  }
+
+  .kftv__sitze {
+    gap: 6px;
+  }
+
+  .kftv__sitz {
+    min-height: 56px;
+    padding: 4px 12px;
+  }
+
+  .kftv__einstellungen {
+    gap: 6px;
+    padding: 8px 18px;
+  }
+
+  .kftv__lobbyaktionen {
+    gap: 4px;
   }
 }
