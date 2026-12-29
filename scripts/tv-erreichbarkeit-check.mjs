@@ -4,32 +4,42 @@
  *
  * Der Start /tv ist die Haushalts-Übersicht mit sechs Ansichten (Heute, Woche,
  * Müll, Küche, Spiele, Karten) im Wechsel. Die Ansicht „Karten“ trägt die fünf
- * Bereichskarten (Bühne, Müll, Essen, Spiele, Haus) und „Lobby öffnen“; eine
- * Karte „Übersicht“ gibt es auf dem Start nicht mehr. /tv/uebersicht erreicht
- * man über die Navigation (URL bzw. Fernbedienung), die TV-Leiste oben trägt
- * die fünf Bereiche auf jeder Unterseite.
+ * Bereichskarten (Bühne, Müll, Essen, Spiele, Haus) und „Lobby öffnen“.
+ * Der sichtbare Einstieg „Übersicht öffnen“ steht in der Titelzeile jeder
+ * Ansicht und führt per Pfeil + Enter nach /tv/uebersicht; Esc/Backspace führt
+ * zurück zum Start, wo der Fokus wieder auf dem Einstieg liegt. Die TV-Leiste
+ * oben trägt die fünf Bereiche auf jeder Unterseite; die Handy-Fernbedienung
+ * zeigt auf der Haus-Karte alle Aktionen einschließlich „Übersicht“.
  *
  * Die Prüfung je Breite (1280×720, 1920×1080):
- *   1. Start /tv: sechs Ansichten, Pfeiltasten wählen die Ansicht, „Karten“
- *      zeigt die fünf Bereichskarten samt Zielen, Pfeil + Enter öffnet die
- *      Karte (Alltag → /tv/muell); die TV-Leiste zeigt die fünf Bereiche und
- *      führt weiter zu Haus (/tv/haus).
+ *   1. Start /tv: sechs Ansichten, Pfeiltasten wählen die Ansicht, „Übersicht
+ *      öffnen“ ist sichtbar und mindestens 56 px groß, Pfeil runter + Enter
+ *      öffnet /tv/uebersicht, Esc führt zurück zu /tv mit Fokus auf dem
+ *      Einstieg; „Karten“ zeigt die fünf Bereichskarten samt Zielen, Pfeil +
+ *      Enter öffnet die Karte (Alltag → /tv/muell); die TV-Leiste zeigt die
+ *      fünf Bereiche und führt weiter zu Haus (/tv/haus).
  *   2. Übersicht (/tv/uebersicht, als Navigationsziel geöffnet): jede der
  *      sieben Karten der zweiten Reihe (Offen, Sonntag, Erinnerung, Pack, Zug,
  *      Budget, Chronik) mit Pfeil + Enter öffnen, mit Esc zurück zur Übersicht;
  *      einmal Backspace statt Esc für Erinnerung.
  *   3. Spiele → Rückblick, mit Esc und Backspace zurück zu Spiele.
- *   4. Abdeckung: jede TV-Seite steht als Ziel auf dem Start (Kartenansicht
- *      oder TV-Leiste) oder auf der Übersicht; /tv/uebersicht selbst ist das
- *      Navigationsziel.
+ *   4. Abdeckung: jede TV-Seite steht als Ziel auf dem Start (Kartenansicht,
+ *      „Übersicht öffnen“ oder TV-Leiste) oder auf der Übersicht;
+ *      /tv/uebersicht steht jetzt auf dem Start (Einstieg) und nicht auf sich
+ *      selbst.
+ *   5. Handy-Fernbedienung (390×844): auf der Haus-Karte stehen alle vier
+ *      Aktionen (Haus, Chronik, Rückblick, Übersicht), „Übersicht“ öffnet am
+ *      TV /tv/uebersicht.
  * Legt Screenshots + Bericht unter screenshots/tv-erreichbarkeit ab.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
+import { pairRemote } from "./lib/tv-remote-pair.mjs";
 
 const BASE = process.env.BASE ?? "http://127.0.0.1:3017";
 const TV_STATE = process.env.TV_STATE ?? "/tmp/tv-state.json";
+const AUTH_STATE = process.env.AUTH_STATE ?? "/tmp/admin-state.json";
 const OUT = path.join(process.cwd(), "screenshots", "tv-erreichbarkeit");
 const LAUNCH = { headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] };
 if (fs.existsSync("/tmp/chromedeps/usr/lib/x86_64-linux-gnu")) {
@@ -119,6 +129,57 @@ try {
     await page.keyboard.press("ArrowLeft");
     await page.waitForFunction(() => document.querySelector("[data-tvh-root]")?.getAttribute("data-tvh-view") === "heute", null, { timeout: 5000 }).catch(() => {});
     const nachLinks = await ansichtJetzt();
+    // Sichtbarer Einstieg „Übersicht öffnen“ in der Titelzeile: Pfeil runter
+    // holt ihn in den Fokus, Enter öffnet /tv/uebersicht, Esc führt zurück.
+    await page.screenshot({ path: path.join(OUT, `start-einstieg-${breite}x${hoehe}.png`) });
+    await page.keyboard.press("ArrowDown");
+    await page
+      .waitForFunction(() => document.activeElement?.hasAttribute?.("data-tvh-uebersicht") === true, null, { timeout: 8000 })
+      .catch(() => {});
+    await page.waitForTimeout(250);
+    const einstieg = await page.evaluate(() => {
+      const el = document.activeElement;
+      const r = el?.getBoundingClientRect?.();
+      return {
+        marke: el?.hasAttribute?.("data-tvh-uebersicht") ?? false,
+        tag: el?.tagName ?? null,
+        text: (el?.textContent ?? "").replace(/\s+/g, " ").trim(),
+        label: (el?.querySelector?.(".tvh__uebersichtstext")?.textContent ?? "").trim(),
+        pfeil: (el?.querySelector?.(".tvh__uebersichtspfeil")?.textContent ?? "").trim(),
+        href: el?.getAttribute?.("href") ?? null,
+        groesse: r ? `${Math.round(r.width)}x${Math.round(r.height)}` : null,
+        zielOk: Boolean(r && r.width >= 56 && r.height >= 56),
+        imBild: Boolean(r && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight),
+      };
+    });
+    await page.screenshot({ path: path.join(OUT, `start-einstieg-fokus-${breite}x${hoehe}.png`) });
+    await page.keyboard.press("Enter");
+    let uebersichtZiel = "";
+    try {
+      await page.waitForURL((u) => u.pathname === "/tv/uebersicht", { timeout: 15000 });
+      uebersichtZiel = new URL(page.url()).pathname;
+    } catch {
+      uebersichtZiel = new URL(page.url()).pathname;
+    }
+    await page.waitForSelector("[data-tvka-root][data-tvka-page=uebersicht] [data-tvt-card]", { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: path.join(OUT, `start-uebersicht-${breite}x${hoehe}.png`) });
+    // Esc: zurück zum Start, der Fokus liegt wieder auf dem Einstieg.
+    await page.keyboard.press("Escape");
+    let zurueckStart = "";
+    try {
+      await page.waitForURL((u) => u.pathname === "/tv", { timeout: 15000 });
+      zurueckStart = new URL(page.url()).pathname;
+    } catch {
+      zurueckStart = new URL(page.url()).pathname;
+    }
+    await page.waitForSelector("[data-tvh-root]", { timeout: 20000 }).catch(() => {});
+    const fokusZurueck = await page
+      .waitForFunction(() => document.activeElement?.hasAttribute?.("data-tvh-uebersicht") === true, null, { timeout: 8000 })
+      .then(() => true)
+      .catch(() => false);
+    await page.waitForTimeout(300);
+    const uebersichtRueck = { pfad: zurueckStart, fokusAufEinstieg: fokusZurueck };
     // In die Kartenansicht (Knopf in der Fußzeile), Karten lesen, Pfeil + Enter.
     await page.locator('[data-tvh-navid="karten"]').click();
     await page.waitForFunction(() => document.querySelector("[data-tvh-root]")?.getAttribute("data-tvh-view") === "karten", null, { timeout: 5000 }).catch(() => {});
@@ -176,6 +237,9 @@ try {
       ansichten,
       nachRechts,
       nachLinks,
+      einstieg,
+      uebersichtZiel,
+      uebersichtRueck,
       ansichtKarten,
       karten,
       lobbyHref,
@@ -191,6 +255,16 @@ try {
       ansichten.length === ANSICHTEN.length &&
       nachRechts === "woche" &&
       nachLinks === "heute" &&
+      einstieg.marke === true &&
+      einstieg.tag === "A" &&
+      einstieg.label === "Übersicht öffnen" &&
+      einstieg.pfeil === "→" &&
+      einstieg.href === "/tv/uebersicht" &&
+      einstieg.zielOk === true &&
+      einstieg.imBild === true &&
+      uebersichtZiel === "/tv/uebersicht" &&
+      uebersichtRueck.pfad === "/tv" &&
+      uebersichtRueck.fokusAufEinstieg === true &&
       ansichtKarten === "karten" &&
       karten.length === START_KARTEN.length &&
       START_KARTEN.every((k, i) => karten[i]?.slug === k.slug && karten[i]?.titel === k.titel && karten[i]?.href === k.href) &&
@@ -401,12 +475,14 @@ try {
       uebersichtStatus,
       uebersichtPfad,
       startKarten: karten.map((k) => k.href).filter(Boolean),
+      startUebersicht: einstieg.href,
       startLobby: lobbyHref,
       leiste: leiste.links.map((l) => l.href).filter(Boolean),
       uebersicht: [...new Set(uebersichtZiele.filter(Boolean))].sort(),
       ziele: [
         ...new Set([
           ...karten.map((k) => k.href).filter(Boolean),
+          ...(einstieg.href ? [einstieg.href] : []),
           ...(lobbyHref ? [lobbyHref] : []),
           ...leiste.links.map((l) => l.href).filter(Boolean),
           ...uebersichtZiele.map(pfadOhneQuery).filter(Boolean),
@@ -435,13 +511,18 @@ try {
     const seiten = report.breiten[0].seiten ?? {};
     const ziele = new Set(seiten.ziele ?? []);
     const fehlend = ALLE_TV_SEITEN.filter((p) => p !== "/tv" && !ziele.has(p));
-    const startZiele = new Set([...(seiten.startKarten ?? []), ...(seiten.leiste ?? []), ...(seiten.startLobby ? [seiten.startLobby] : [])]);
+    const startZiele = new Set([
+      ...(seiten.startKarten ?? []),
+      ...(seiten.leiste ?? []),
+      ...(seiten.startLobby ? [seiten.startLobby] : []),
+      ...(seiten.startUebersicht ? [seiten.startUebersicht] : []),
+    ]);
     const uebersichtZiele = new Set((seiten.uebersicht ?? []).map(pfadOhneQuery));
     report.abdeckung = {
       ziele: [...ziele].sort(),
       fehlend,
       ok: fehlend.length === 0,
-      // /tv/uebersicht ist das Navigationsziel (keine Karte auf dem Start mehr).
+      // /tv/uebersicht ist über den sichtbaren Einstieg „Übersicht öffnen“ vom Start erreichbar.
       uebersicht: {
         pfad: "/tv/uebersicht",
         aufStart: startZiele.has("/tv/uebersicht"),
@@ -451,7 +532,69 @@ try {
       nurStart: [...startZiele].filter((p) => !uebersichtZiele.has(p)).sort(),
     };
     if (fehlend.length) fail("abdeckung", { fehlend });
-    if (report.abdeckung.uebersicht.aufStart) fail("uebersicht-auf-start", report.abdeckung.uebersicht);
+    if (!report.abdeckung.uebersicht.aufStart) fail("uebersicht-auf-start", report.abdeckung.uebersicht);
+  }
+
+  // 6. Handy-Fernbedienung: Haus-Karte trägt alle Aktionen, auch „Übersicht“.
+  if (fs.existsSync(AUTH_STATE)) {
+    const browser = await chromium.launch(LAUNCH);
+    const fernbedienung = { ok: false, aktionen: [], labels: [], uebersichtSichtbar: false, groesseOk: false, ziel: "" };
+    try {
+      const { phone, phoneCtx, tvCtx } = await pairRemote(browser, BASE, { adminState: AUTH_STATE, tvState: storageState });
+      const tvPage = tvCtx.pages()[0] ?? (await tvCtx.newPage());
+      await tvPage.goto(`${BASE}/tv`, { waitUntil: "domcontentloaded", timeout: 30000 });
+      await tvPage.waitForSelector("[data-tvh-root]", { timeout: 30000 });
+      await phone.waitForTimeout(900);
+      // Haus-Karte antippen: der TV öffnet /tv/haus, die Fernbedienung zeigt die Haus-Aktionen.
+      await phone.locator('[data-tvrc-card="haus"]').click();
+      await phone
+        .waitForFunction(() => document.querySelector("[data-tvrc-detail]")?.getAttribute("aria-label") === "Karte Haus", null, { timeout: 15000 })
+        .catch(() => {});
+      await tvPage.waitForURL((u) => u.pathname === "/tv/haus", { timeout: 15000 }).catch(() => {});
+      await phone.waitForTimeout(700);
+      const aktionen = await phone.evaluate(() =>
+        [...document.querySelectorAll("[data-tvrc-action]")].map((b) => {
+          const r = b.getBoundingClientRect();
+          const cs = getComputedStyle(b);
+          const sichtbar = r.width > 1 && r.height > 1 && cs.display !== "none" && cs.visibility !== "hidden" && Number(cs.opacity) > 0;
+          return {
+            href: b.getAttribute("data-tvrc-action"),
+            label: (b.textContent ?? "").trim(),
+            w: Math.round(r.width),
+            h: Math.round(r.height),
+            sichtbar: sichtbar && r.left >= 0 && r.right <= innerWidth + 0.5,
+          };
+        }),
+      );
+      await phone.screenshot({ path: path.join(OUT, "handy-fernbedienung-haus-aktionen-390x844.png") });
+      const uebersicht = aktionen.find((a) => a.href === "/tv/uebersicht") ?? null;
+      fernbedienung.aktionen = aktionen;
+      fernbedienung.labels = aktionen.map((a) => a.label);
+      fernbedienung.uebersichtSichtbar = Boolean(uebersicht && uebersicht.sichtbar);
+      fernbedienung.groesseOk = aktionen.length > 0 && aktionen.every((a) => a.sichtbar && a.w >= 44 && a.h >= 44);
+      if (uebersicht) {
+        await phone.locator('[data-tvrc-action="/tv/uebersicht"]').click();
+        await tvPage.waitForURL((u) => u.pathname === "/tv/uebersicht", { timeout: 15000 }).catch(() => {});
+        await tvPage.waitForSelector("[data-tvka-root][data-tvka-page=uebersicht]", { timeout: 15000 }).catch(() => {});
+        await tvPage.waitForTimeout(500);
+        fernbedienung.ziel = new URL(tvPage.url()).pathname;
+      }
+      await phoneCtx.close();
+      await tvCtx.close();
+      fernbedienung.ok =
+        fernbedienung.uebersichtSichtbar &&
+        fernbedienung.groesseOk &&
+        fernbedienung.labels.join("|") === "Haus|Chronik|Rückblick|Übersicht" &&
+        fernbedienung.ziel === "/tv/uebersicht";
+    } catch (error) {
+      fernbedienung.fehler = String(error?.message ?? error);
+    }
+    report.fernbedienung = fernbedienung;
+    if (!fernbedienung.ok) fail("fernbedienung", fernbedienung);
+    await browser.close().catch(() => {});
+  } else {
+    report.fernbedienung = { ok: false, grund: "AUTH_STATE fehlt", pfad: AUTH_STATE };
+    fail("fernbedienung", report.fernbedienung);
   }
 } catch (error) {
   fail("browser", String(error));

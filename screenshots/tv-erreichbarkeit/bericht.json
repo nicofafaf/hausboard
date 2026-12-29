@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-29T03:32:40.611Z",
-  "base": "http://127.0.0.1:45753",
+  "generatedAt": "2026-12-29T04:50:40.682Z",
+  "base": "http://127.0.0.1:38097",
   "breiten": [
     {
       "viewport": "1280x720",
@@ -18,6 +18,22 @@
         ],
         "nachRechts": "woche",
         "nachLinks": "heute",
+        "einstieg": {
+          "marke": true,
+          "tag": "A",
+          "text": "Übersicht öffnen→",
+          "label": "Übersicht öffnen",
+          "pfeil": "→",
+          "href": "/tv/uebersicht",
+          "groesse": "294x56",
+          "zielOk": true,
+          "imBild": true
+        },
+        "uebersichtZiel": "/tv/uebersicht",
+        "uebersichtRueck": {
+          "pfad": "/tv",
+          "fokusAufEinstieg": true
+        },
         "ansichtKarten": "karten",
         "karten": [
           {
@@ -110,6 +126,7 @@
           "/tv/spiele",
           "/tv/haus"
         ],
+        "startUebersicht": "/tv/uebersicht",
         "startLobby": "/tv/lobby",
         "leiste": [
           "/tv/buehne",
@@ -168,6 +185,22 @@
         ],
         "nachRechts": "woche",
         "nachLinks": "heute",
+        "einstieg": {
+          "marke": true,
+          "tag": "A",
+          "text": "Übersicht öffnen→",
+          "label": "Übersicht öffnen",
+          "pfeil": "→",
+          "href": "/tv/uebersicht",
+          "groesse": "312x56",
+          "zielOk": true,
+          "imBild": true
+        },
+        "uebersichtZiel": "/tv/uebersicht",
+        "uebersichtRueck": {
+          "pfad": "/tv",
+          "fokusAufEinstieg": true
+        },
         "ansichtKarten": "karten",
         "karten": [
           {
@@ -260,6 +293,7 @@
           "/tv/spiele",
           "/tv/haus"
         ],
+        "startUebersicht": "/tv/uebersicht",
         "startLobby": "/tv/lobby",
         "leiste": [
           "/tv/buehne",
@@ -315,6 +349,7 @@
       "/tv/spiele",
       "/tv/haus"
     ],
+    "startUebersicht": "/tv/uebersicht",
     "startLobby": "/tv/lobby",
     "leiste": [
       "/tv/buehne",
@@ -379,7 +414,7 @@
     "ok": true,
     "uebersicht": {
       "pfad": "/tv/uebersicht",
-      "aufStart": false,
+      "aufStart": true,
       "aufUebersicht": true
     },
     "nurUebersicht": [
@@ -391,7 +426,6 @@
       "/tv/offen",
       "/tv/pack",
       "/tv/sonntag",
-      "/tv/uebersicht",
       "/tv/zug"
     ],
     "nurStart": [
@@ -400,5 +434,47 @@
       "/tv/lobby",
       "/tv/spiele"
     ]
+  },
+  "fernbedienung": {
+    "ok": true,
+    "aktionen": [
+      {
+        "href": "/tv/haus",
+        "label": "Haus",
+        "w": 95,
+        "h": 48,
+        "sichtbar": true
+      },
+      {
+        "href": "/tv/chronik",
+        "label": "Chronik",
+        "w": 116,
+        "h": 48,
+        "sichtbar": true
+      },
+      {
+        "href": "/tv/rueckblick",
+        "label": "Rückblick",
+        "w": 130,
+        "h": 48,
+        "sichtbar": true
+      },
+      {
+        "href": "/tv/uebersicht",
+        "label": "Übersicht",
+        "w": 358,
+        "h": 48,
+        "sichtbar": true
+      }
+    ],
+    "labels": [
+      "Haus",
+      "Chronik",
+      "Rückblick",
+      "Übersicht"
+    ],
+    "uebersichtSichtbar": true,
+    "groesseOk": true,
+    "ziel": "/tv/uebersicht"
   }
 }

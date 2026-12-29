@@ -49,8 +49,8 @@ const CHECKS = [
   {
     name: "tv-erreichbarkeit-check",
     script: "scripts/tv-erreichbarkeit-check.mjs",
-    note: "TV erreichbar: Start mit sechs Ansichten, TV-Leiste, Übersichtskarten, Rückblick",
-    states: { TV_STATE: "tv" },
+    note: "TV erreichbar: Start mit sechs Ansichten, Einstieg Übersicht, TV-Leiste, Übersichtskarten, Rückblick, Handy-Aktion Übersicht",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
   { name: "handy-fehlwege-check", script: "scripts/handy-fehlwege-check.mjs", note: "Handy: falscher/abgelaufener Code, Netz weg, TV aus" },
   {
