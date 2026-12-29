@@ -153,6 +153,8 @@ export default function TvKeyart({
   }, [klassisch]);
 
   // Rückweg auch dann, wenn kein Inhalt den Fokus hält (z. B. Leerzustand).
+  // In der Capture-Phase am Fenster, damit der Rückweg Vorrang vor dem
+  // allgemeinen TvKeys-Zurück (feste Bühne) hat und nicht doppelt auslöst.
   useEffect(() => {
     const beiFensterTaste = (event: globalThis.KeyboardEvent) => {
       if (event.defaultPrevented) return;
@@ -168,10 +170,11 @@ export default function TvKeyart({
         return;
       }
       event.preventDefault();
+      event.stopPropagation();
       zurueck();
     };
-    window.addEventListener("keydown", beiFensterTaste);
-    return () => window.removeEventListener("keydown", beiFensterTaste);
+    window.addEventListener("keydown", beiFensterTaste, true);
+    return () => window.removeEventListener("keydown", beiFensterTaste, true);
   }, [zurueck]);
 
   function beiTaste(event: KeyboardEvent<HTMLElement>) {

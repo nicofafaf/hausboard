@@ -32,15 +32,18 @@ export default function TvOffenStart({ view }: { view: TvOffenView }) {
     return () => window.clearInterval(id);
   }, []);
 
-  // Rückweg auch dann, wenn kein Inhalt den Fokus hält.
+  // Rückweg auch dann, wenn kein Inhalt den Fokus hält. In der Capture-Phase
+  // am Fenster, damit der Rückweg Vorrang vor dem allgemeinen TvKeys-Zurück
+  // (feste Bühne) hat und nicht doppelt auslöst.
   useEffect(() => {
     const beiTaste = (event: globalThis.KeyboardEvent) => {
       if (event.key !== "Escape" && event.key !== "Backspace") return;
       event.preventDefault();
+      event.stopPropagation();
       zurueck();
     };
-    window.addEventListener("keydown", beiTaste);
-    return () => window.removeEventListener("keydown", beiTaste);
+    window.addEventListener("keydown", beiTaste, true);
+    return () => window.removeEventListener("keydown", beiTaste, true);
   }, [zurueck]);
 
   function beiTaste(event: KeyboardEvent<HTMLElement>) {

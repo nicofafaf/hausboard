@@ -247,16 +247,19 @@ export default function TvReminder({
   }
 
   // Ohne Karten hält keine Karte den Fokus: Zurück muss trotzdem ankommen.
+  // In der Capture-Phase am Fenster, damit der Rückweg Vorrang vor dem
+  // allgemeinen TvKeys-Zurück (feste Bühne) hat und nicht doppelt auslöst.
   useEffect(() => {
     if (anzahl > 0) return;
     const onKey = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Escape" || event.key === "Backspace") {
         event.preventDefault();
+        event.stopPropagation();
         zurueck();
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [anzahl, zurueck]);
 
   // ---------- Auto-Rückweg: 45 s oder Berührung außerhalb der Bedienfläche --
