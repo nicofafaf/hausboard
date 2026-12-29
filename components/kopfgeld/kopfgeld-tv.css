@@ -388,7 +388,9 @@ body.has-tvbar .kftv__lobby {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 8px;
-  padding: 82px 34px 8px;
+  /* Oben 82 px: unter der 76-px-TV-Leiste. Unten 24 px: der Ticker-Text
+     (z. B. „Der Ring öffnet sich.“) endete vorher 15,8 px über der Bildkante. */
+  padding: 82px 34px 24px;
 }
 
 .kftv__kopf {

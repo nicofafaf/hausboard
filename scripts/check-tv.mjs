@@ -77,6 +77,12 @@ const CHECKS = [
     note: "Alle 31 TV-Seiten: sichtbarer Text und Karten bleiben mindestens 24 px von der Bildkante entfernt (1280×720, 1920×1080)",
     states: { TV_STATE: "tv" },
   },
+  {
+    name: "kopfgeld-leiste-check",
+    script: "scripts/kopfgeld-leiste-check.mjs",
+    note: "Kopfgeld am TV mit zwei Handys: Lobby, Spiel (alle Phasen) und Finale liegen nicht unter der TV-Leiste und halten 24 px Rand ein (1280×720, 1920×1080)",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
 ];
 
 function parseArgs(argv) {
