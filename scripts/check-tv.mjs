@@ -105,7 +105,7 @@ const CHECKS = [
   {
     name: "schwarzmarkt-runde-check",
     script: "scripts/schwarzmarkt-runde-check.mjs",
-    note: "Schwarzmarkt am TV 1920×1080: Übersicht → Lobby (Länge Blitz, Edition Trink) → Handys (Start erst ab 3 Spielern) → Blitz-Runde bis GAME_OVER mit einer Seitenwette, Geboten mit Zuschlag und Schlucken der Trink-Edition: je Phase Text ≥ 28 px, Ziele ≥ 56 px, Leiste frei, keine Überdeckung, kein Scrollen, keine Fehler, kein Hänger",
+    note: "Schwarzmarkt am TV 1920×1080: Übersicht → Lobby (Länge Blitz, Edition Trink) → vier Handys (Start erst ab 3 Spielern) → Blitz-Runde bis GAME_OVER mit zwei gleichzeitigen Seitenwetten (Wahrheit und Bluff, verschiedene Handys), Zurückschieben mit Preis 20.000 €, Geboten mit Zuschlag und Schlucken der Trink-Edition: je Phase Text ≥ 28 px, Ziele ≥ 56 px, Leiste frei, keine Überdeckung, kein Scrollen, keine Fehler, kein Hänger",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
 ];

@@ -27,7 +27,9 @@ import { startTvCheck } from "./lib/tv-check-env.mjs";
 
 const OUT = path.join("screenshots", "durchlauf-2026-12-29");
 fs.mkdirSync(OUT, { recursive: true });
-const NAMEN = ["Anna", "Bernd", "Clara"];
+// Vier Spieler: Bei einer Entscheidung sind zwei Personen Geber und Ziel –
+// die beiden anderen können gleichzeitig je eine Seitenwette setzen.
+const NAMEN = ["Anna", "Bernd", "Clara", "Dora"];
 const SEED = "796";
 
 const results = [];
@@ -259,10 +261,15 @@ try {
       check("Mit zwei Spielern bleibt der Start gesperrt (Schwarzmarkt braucht drei).", await tv.locator("[data-sm-start]").isDisabled());
       await messe(tv, "lobby-2-spieler");
     }
+    if (i === 2) {
+      await warteBis(async () => (await tv.locator(".smtv__sitz.is-voll").count()) === 3, "3 Sitze am TV", 10000);
+      await schlaf(500);
+      check("Mit drei Spielern ist der Start frei.", !(await tv.locator("[data-sm-start]").isDisabled()));
+    }
   }
-  await warteBis(async () => (await tv.locator(".smtv__sitz.is-voll").count()) === 3, "3 Sitze am TV", 15000);
+  await warteBis(async () => (await tv.locator(".smtv__sitz.is-voll").count()) === 4, "4 Sitze am TV", 15000);
   await schlaf(600);
-  check("Mit drei Spielern ist der Start frei.", !(await tv.locator("[data-sm-start]").isDisabled()));
+  check("Mit vier Spielern ist der Start weiter frei (zwei Personen sind frei für Seitenwetten).", !(await tv.locator("[data-sm-start]").isDisabled()));
   // Länge „Blitz“ (8 Runden, 2 Leben, 75.000 €) und Edition „Trink“.
   await tv.locator('[data-sm-laenge="BLITZ"]').click().catch(() => {});
   await schlaf(400);
@@ -273,7 +280,7 @@ try {
     (await tv.locator('[data-sm-laenge="BLITZ"]').getAttribute("aria-pressed")) === "true" &&
       (await tv.locator('[data-sm-edition="TRINK"]').getAttribute("aria-pressed")) === "true",
   );
-  await messe(tv, "lobby-3-spieler-blitz-trink");
+  await messe(tv, "lobby-4-spieler-blitz-trink");
 
   // ---------------------------------------------------------------- Start --
   const ids = [];
@@ -292,7 +299,11 @@ try {
   let gesehen = new Set();
   const holeHand = (i) =>
     handy[i].evaluate(async (c) => (await fetch(`/api/schwarzmarkt/${c}/state?view=play`, { cache: "no-store" })).json(), code);
-  const wette = { gesetzt: false, runde: 0, tipp: null, einsatz: null, tvText: "", aufgeloest: false };
+  // Seitenwetten: bis zu zwei in einer Runde (WAHRHEIT 5.000 € und BLUFF
+  // 30.000 €), dazu einmal Zurückschieben mit Preis 20.000 €.
+  const wetten = [];
+  const wette = { einsText: "", zweiText: "", aufgeloest: false, posten: [], ausgang: null };
+  let zurueck = null;
   const gebote = [];
   const gebotenRunden = new Set();
   let zuschlag = null;
@@ -336,16 +347,24 @@ try {
         }
       }
     } else if (st.phase === "OFFER_DECISION" || st.phase === "SIDE_BET_WINDOW") {
-      // 1) Einmal eine Seitenwette setzen: Tipp „Wahrheit“, Einsatz 5.000 €.
-      if (!wette.gesetzt) {
-        for (let i = 0; i < handy.length; i += 1) {
+      // 1) Seitenwetten setzen: höchstens zwei, auf verschiedenen Handys –
+      //    einmal WAHRHEIT (5.000 €), einmal BLUFF (30.000 €).
+      if (wetten.length < 2) {
+        for (let i = 0; i < handy.length && wetten.length < 2; i += 1) {
           const setzen = handy[i].locator("[data-sm-wette-setzen]");
           if (!(await setzen.isVisible().catch(() => false))) continue;
-          const tipp = handy[i].locator('[data-sm-tipp="WAHRHEIT"]');
-          if (await tipp.isVisible().catch(() => false)) {
+          const hs0 = await holeHand(i);
+          if (hs0?.me?.meinTipp) continue;
+          for (const [tippWunsch, einsatzWunsch] of [
+            ["WAHRHEIT", 5000],
+            ["BLUFF", 30000],
+          ]) {
+            if (wetten.some((w) => w.tipp === tippWunsch && w.einsatzRunde === st.runde)) continue;
+            const tipp = handy[i].locator(`[data-sm-tipp="${tippWunsch}"]`);
+            if (!(await tipp.isVisible().catch(() => false))) continue;
             await tipp.click({ timeout: 2500 }).catch(() => {});
             let einsatz = null;
-            for (const e of [5000, 15000, 30000]) {
+            for (const e of [einsatzWunsch, 5000, 15000, 30000]) {
               const b = handy[i].locator(`[data-sm-einsatz="${e}"]`);
               if ((await b.isVisible().catch(() => false)) && !(await b.isDisabled().catch(() => true))) {
                 await b.click({ timeout: 2000 }).catch(() => {});
@@ -357,25 +376,61 @@ try {
             await schlaf(500);
             const hs = await holeHand(i);
             if (hs.me?.meinTipp) {
-              wette.gesetzt = true;
-              wette.runde = st.runde;
-              wette.tipp = hs.me.meinTipp;
-              wette.einsatz = hs.me.meinEinsatz ?? einsatz;
+              wetten.push({ runde: st.runde, einsatzRunde: st.runde, handy: NAMEN[i], tipp: hs.me.meinTipp, einsatz: hs.me.meinEinsatz ?? einsatz });
               aktionen += 1;
               await schlaf(400);
-              wette.tvText = (await tv.locator(".smtv").innerText()).replace(/\s+/g, " ");
-              await messe(tv, "OFFER_DECISION_WETTE");
+              if (wetten.length === 1) wette.einsText = (await tv.locator(".smtv").innerText()).replace(/\s+/g, " ");
+              if (wetten.length === 2) {
+                wette.zweiText = (await tv.locator(".smtv").innerText()).replace(/\s+/g, " ");
+                await messe(tv, "OFFER_DECISION_WETTE");
+              }
             }
             break;
           }
         }
       }
-      // 2) Das Ziel nimmt an (ohne Preis); damit geht es direkt zum Reveal.
-      for (let i = 0; i < handy.length; i += 1) {
-        const ann = handy[i].locator("[data-sm-annehmen]");
-        if (await ann.isVisible().catch(() => false)) {
-          const r = await ann.click({ timeout: 2500 }).then(() => true).catch(() => false);
-          if (r) aktionen += 1;
+      // 2) Einmal schiebt das Ziel zurück (Preis 20.000 €), der Geber zahlt.
+      if (!zurueck && wetten.length >= 2) {
+        for (let i = 0; i < handy.length; i += 1) {
+          const zs = handy[i].locator("[data-sm-zurueckschieben]");
+          if (!(await zs.isVisible().catch(() => false))) continue;
+          const preisBtn = handy[i].locator('[data-sm-preis="20000"]');
+          if (await preisBtn.isVisible().catch(() => false)) await preisBtn.click({ timeout: 2500 }).catch(() => {});
+          await zs.click({ timeout: 2500 }).catch(() => {});
+          aktionen += 1;
+          await schlaf(600);
+          const st2 = await holeTv(tv, code);
+          const ange = st2.angebot ?? {};
+          const tvText = (await tv.locator(".smtv").innerText().catch(() => "")).replace(/\s+/g, " ");
+          let geberText = "";
+          for (let k = 0; k < handy.length; k += 1) {
+            const gz = handy[k].locator("[data-sm-geber-zahlen]");
+            if (await gz.isVisible().catch(() => false)) {
+              geberText = ((await gz.innerText().catch(() => "")) || "").replace(/\s+/g, " ").trim();
+              await gz.click({ timeout: 2500 }).catch(() => {});
+              aktionen += 1;
+              break;
+            }
+          }
+          zurueck = {
+            runde: st2.runde ?? st.runde,
+            ziel: NAMEN[i],
+            zielEntscheidung: ange.zielEntscheidung ?? null,
+            preis: ange.preis ?? null,
+            tvText: tvText.slice(0, 240),
+            geberText,
+          };
+          await messe(tv, "OFFER_DECISION_ZURUECK");
+          break;
+        }
+      } else {
+        // 3) Das Ziel nimmt an (ohne Preis); damit geht es direkt zum Reveal.
+        for (let i = 0; i < handy.length; i += 1) {
+          const ann = handy[i].locator("[data-sm-annehmen]");
+          if (await ann.isVisible().catch(() => false)) {
+            const r = await ann.click({ timeout: 2500 }).then(() => true).catch(() => false);
+            if (r) aktionen += 1;
+          }
         }
       }
     } else if (st.phase === "AUCTION_ROUND" && st.auktion) {
@@ -418,7 +473,7 @@ try {
       }
     } else if (st.phase === "KOFFER_REVEAL" || st.phase === "ROUND_END") {
       // Auflösung der Seitenwette (nur einmal notieren, sobald sie steht).
-      if (wette.gesetzt && !wette.aufgeloest) {
+      if (wetten.length > 0 && !wette.aufgeloest) {
         // Der TV löst die Wette in der Koffer-Auflösung auf: Kopf „… · Seitenwetten:
         // Wahrheit|Bluff“ und je Person ein Posten mit +/− und Schlucken.
         const block = await tv
@@ -436,7 +491,9 @@ try {
           .catch(() => null);
         if (block && block.posten.length > 0) {
           wette.aufgeloest = true;
-          wettTexte.push(`${block.kopf} | ${block.posten.join(" ; ")}`.slice(0, 200));
+          wette.posten = block.posten;
+          wette.ausgang = /Seitenwetten: (Wahrheit|Bluff)/.exec(block.kopf)?.[1] ?? null;
+          wettTexte.push(`${block.kopf} | ${block.posten.join(" ; ")}`.slice(0, 240));
         }
       }
     }
@@ -448,18 +505,39 @@ try {
   await schlaf(600);
   await messe(tv, "GAME_OVER");
   const endeSt = await holeTv(tv, code);
-  check("GAME_OVER zeigt die Siegerehrung mit Podium und Rangliste.", (await tv.locator("[data-sm-podium]").count()) === 3 && (await tv.locator("[data-sm-rang]").count()) === 3 && Boolean(endeSt.spielEnde), {
+  check("GAME_OVER zeigt die Siegerehrung mit Podium und Rangliste (vier Spieler).", (await tv.locator("[data-sm-podium]").count()) >= 3 && (await tv.locator("[data-sm-rang]").count()) === 4 && Boolean(endeSt.spielEnde), {
     podium: await tv.locator("[data-sm-podium]").count(),
     rang: await tv.locator("[data-sm-rang]").count(),
     grund: endeSt.spielEnde?.grund,
     gewinner: endeSt.spielEnde?.gewinnerName,
   });
   check("„Nochmal“ ist am Ende sichtbar und bedienbar.", (await tv.locator("[data-sm-nochmal]").isVisible()) && (await tv.locator("[data-sm-nochmal]").isEnabled()));
-  check("Eine Seitenwette wurde gesetzt (Runde, Tipp, Einsatz) und lag am TV.", wette.gesetzt && /Seitenwetten?: 1 (Wette|Seitenwette)/.test(wette.tvText), wette);
   check(
-    "Die Seitenwette wurde am TV aufgelöst (Seitenwetten: Wahrheit oder Bluff, Posten mit +/−).",
-    wette.aufgeloest && wettTexte.some((t) => /Seitenwetten: (Wahrheit|Bluff)/.test(t) && /[+−]/.test(t)),
-    { wettTexte },
+    "Eine Seitenwette wurde gesetzt (Runde, Tipp, Einsatz) und lag am TV („Seitenwetten: 1 Wette liegen.“).",
+    wetten.length >= 1 && /Seitenwetten?: 1 (Wette|Seitenwette)/.test(wette.einsText),
+    { wetten },
+  );
+  check(
+    "Zwei Seitenwetten (Wahrheit und Bluff) lagen gleichzeitig am TV („Seitenwetten: 2 Wetten liegen.“).",
+    wetten.length >= 2 &&
+      new Set(wetten.map((w) => w.tipp)).size === 2 &&
+      new Set(wetten.map((w) => w.handy)).size === 2 &&
+      /Seitenwetten: 2 Wetten liegen/.test(wette.zweiText),
+    { wetten, zweiText: wette.zweiText.slice(0, 200) },
+  );
+  check(
+    "Zurückschieben: Das Ziel schiebt mit Preis 20.000 € zurück, der TV nennt den Preis, der Geber sieht „Zahlen · 20.000 €“ und zahlt.",
+    zurueck !== null &&
+      zurueck.zielEntscheidung === "ZURUECKSCHIEBEN" &&
+      zurueck.preis === 20000 &&
+      /schiebt zurück: 20\.000 €/.test(zurueck.tvText) &&
+      /20\.000 €/.test(zurueck.geberText),
+    zurueck,
+  );
+  check(
+    "Die Seitenwetten wurden am TV aufgelöst (Seitenwetten: Wahrheit oder Bluff, zwei Posten mit +/−).",
+    wette.aufgeloest && wette.posten.length === 2 && wette.ausgang !== null && wettTexte.some((t) => /[+−]/.test(t)),
+    { wettTexte, posten: wette.posten, ausgang: wette.ausgang },
   );
   check(
     "In der Auktion wurden Gebote abgegeben und der Zuschlag fiel an den Höchstbietenden.",
