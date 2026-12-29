@@ -186,7 +186,12 @@ export default function ActivityLobby({
             )}
           </div>
           <p className="act-lobby__hint">
-            Am Handy: <strong>{host}/verbinden</strong>
+            Am Handy:{" "}
+            <strong className="act-lobby__adresse">
+              <span className="act-lobby__host">{host}/</span>
+              <wbr />
+              <span className="act-lobby__pfad">verbinden</span>
+            </strong>
           </p>
           <p className="act-lobby__hint act-lobby__hint--sub">
             QR scannen oder den Code eingeben.

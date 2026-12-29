@@ -148,58 +148,59 @@ export default function TvKoppelPhone({ initialCode = "" }: { initialCode?: stri
           </p>
         ) : null}
 
-        {error === CONNECT_ERROR_TEXT.offline ? (
+        {error ? (
+          <div className="koppel__aktionen">
+            {error === CONNECT_ERROR_TEXT.offline ? (
+              <button
+                type="button"
+                className="koppel__go"
+                data-koppel-retry
+                disabled={busy}
+                onClick={() => void confirm()}
+              >
+                Nochmal versuchen
+              </button>
+            ) : null}
+            {error === CONNECT_ERROR_TEXT.offline ? (
+              <button
+                type="button"
+                className="koppel__again"
+                data-koppel-reenter
+                onClick={() => {
+                  setError(null);
+                  setCode("");
+                  inputRef.current?.focus();
+                }}
+              >
+                Code neu eingeben
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="koppel__go"
+                data-koppel-reenter
+                onClick={() => {
+                  setError(null);
+                  setCode("");
+                  inputRef.current?.focus();
+                }}
+              >
+                {error === CONNECT_ERROR_TEXT.locked || error === CONNECT_ERROR_TEXT.unauthenticated
+                  ? "Neu verbinden"
+                  : "Neuen Code eingeben"}
+              </button>
+            )}
+          </div>
+        ) : (
           <button
             type="button"
             className="koppel__go"
-            data-koppel-retry
             disabled={busy}
             onClick={() => void confirm()}
           >
-            Nochmal versuchen
+            {busy ? "Verbinde …" : "Verbinden"}
           </button>
-        ) : null}
-
-        {error ? (
-          error === CONNECT_ERROR_TEXT.offline ? (
-            <button
-              type="button"
-              className="koppel__again"
-              data-koppel-reenter
-              onClick={() => {
-                setError(null);
-                setCode("");
-                inputRef.current?.focus();
-              }}
-            >
-              Code neu eingeben
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="koppel__go"
-              data-koppel-reenter
-              onClick={() => {
-                setError(null);
-                setCode("");
-                inputRef.current?.focus();
-              }}
-            >
-              {error === CONNECT_ERROR_TEXT.locked || error === CONNECT_ERROR_TEXT.unauthenticated
-                ? "Neu verbinden"
-                : "Neuen Code eingeben"}
-            </button>
-          )
-        ) : null}
-
-        <button
-          type="button"
-          className="koppel__go"
-          disabled={busy}
-          onClick={() => void confirm()}
-        >
-          {busy ? "Verbinde …" : "Verbinden"}
-        </button>
+        )}
 
         <Link className="koppel__link" href="/">
           Zur Startseite

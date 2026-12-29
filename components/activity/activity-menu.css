@@ -305,6 +305,21 @@
   font-weight: 500;
 }
 
+/* Adresse und Pfad: Die Adresse steht als eigene Zeile, „verbinden“ bleibt
+   immer ganz. Gebrochen wird höchstens vor dem Pfad, nie mitten im Wort. */
+.act-lobby__adresse {
+  display: block;
+  max-width: 100%;
+}
+
+.act-lobby__host {
+  overflow-wrap: anywhere;
+}
+
+.act-lobby__pfad {
+  white-space: nowrap;
+}
+
 .act-lobby__head {
   display: flex;
   align-items: center;

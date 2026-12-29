@@ -89,7 +89,7 @@ async function main() {
 
   const stateFor = (file) => (file && fs.existsSync(file) ? file : undefined);
 
-  async function open(route, width, height, { state = AUTH_STATE } = {}) {
+  async function open(route, width, height, { state = AUTH_STATE, setup } = {}) {
     const ctx = await browser.newContext({
       viewport: { width, height },
       storageState: stateFor(state),
@@ -101,6 +101,7 @@ async function main() {
       } catch {}
     });
     const page = await ctx.newPage();
+    if (setup) await setup(ctx, page);
     const pageerrors = [];
     const consoleErrors = [];
     let crashed = false;
@@ -489,6 +490,345 @@ async function main() {
         koppelTop: layout.koppelTop,
         small: [...smallTargets(data, 44), ...layout.small].slice(0, 4),
       },
+    );
+    await ctx.close();
+  }
+
+  // ------------------------------- Koppelseite: Fehlerzustand passt in den Rahmen --
+  // Die Koppelseite ist bei 1280×720 auch mit Fehlermeldung und Wegen zurück
+  // ganz lesbar: keine abgeschnittene Meldung, kein halber „Verbinden“-Knopf,
+  // kein Scrollen. Am Handy bleiben alle Ziele ≥ 44 px.
+  const koppelFehlerBild = (page, minTarget) =>
+    page.evaluate((grenze) => {
+      const root = document.querySelector("main.koppel");
+      if (!root) return { missing: true };
+      const visible = (el) => {
+        if (!el) return false;
+        const cs = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        return cs.display !== "none" && cs.visibility !== "hidden" && r.width > 1 && r.height > 1;
+      };
+      const imBild = (el) => {
+        if (!el) return false;
+        const r = el.getBoundingClientRect();
+        return r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1;
+      };
+      const texte = [...root.querySelectorAll(".koppel__title, .koppel__who, .koppel__error, .koppel__go, .koppel__again, .koppel__link, .koppel__label")].filter(visible);
+      const abgeschnitten = texte
+        .filter((el) => el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2)
+        .map((el) => (el.textContent || "").trim().slice(0, 30));
+      const ziele = [...root.querySelectorAll("a[href], button, input")].filter(visible).map((el) => {
+        const r = el.getBoundingClientRect();
+        return {
+          text: (el.textContent || el.getAttribute("aria-label") || el.tagName).trim().slice(0, 26),
+          l: Math.round(r.left),
+          r: Math.round(r.right),
+          t: Math.round(r.top),
+          b: Math.round(r.bottom),
+          w: Math.round(r.width),
+          h: Math.round(r.height),
+        };
+      });
+      const ausserhalb = ziele.filter((z) => z.l < -1 || z.r > innerWidth + 1 || z.t < -1 || z.b > innerHeight + 1).map((z) => z.text);
+      const klein = ziele.filter((z) => z.w < grenze || z.h < grenze).map((z) => ({ text: z.text, w: z.w, h: z.h }));
+      const titel = root.querySelector(".koppel__title");
+      const fehler = root.querySelector(".koppel__error");
+      const link = root.querySelector(".koppel__link");
+      return {
+        docW: document.documentElement.scrollWidth,
+        docH: document.documentElement.scrollHeight,
+        innerW: innerWidth,
+        innerH: innerHeight,
+        titel: (titel?.textContent || "").trim(),
+        titelImBild: imBild(titel),
+        fehler: (fehler?.textContent || "").trim(),
+        fehlerImBild: imBild(fehler),
+        linkSichtbar: visible(link),
+        linkImBild: visible(link) ? imBild(link) : null,
+        retry: root.querySelectorAll("[data-koppel-retry]").length,
+        reenter: root.querySelectorAll("[data-koppel-reenter]").length,
+        verbindenKnopf: [...root.querySelectorAll(".koppel__go")].filter((el) => (el.textContent || "").trim() === "Verbinden").length,
+        abgeschnitten,
+        ausserhalb,
+        klein,
+      };
+    }, minTarget);
+
+  const koppelBildOk = (d, w, h, erwartet, netzWeg) =>
+    !d.missing &&
+      d.titel === "Mit dem TV verbinden" &&
+      d.titelImBild &&
+      d.fehler === erwartet &&
+      d.fehlerImBild &&
+      d.abgeschnitten.length === 0 &&
+      d.ausserhalb.length === 0 &&
+      d.klein.length === 0 &&
+      d.docW <= w &&
+      d.docH <= h &&
+      (w >= 1024 ? d.linkSichtbar === false : d.linkSichtbar === true && d.linkImBild === true) &&
+      d.reenter === 1 &&
+      d.verbindenKnopf === 0 &&
+      (netzWeg ? d.retry === 1 : d.retry === 0);
+
+  for (const [w, h, minTarget] of [
+    [390, 844, 44],
+    [1280, 720, 56],
+    [1920, 1080, 56],
+  ]) {
+    const A = await open("/fernbedienung", w, h, { state: normalState });
+    await A.page.waitForSelector(".koppel__input", { timeout: 15000 });
+    await A.page.fill(".koppel__input", "12");
+    await A.page.keyboard.press("Enter");
+    await A.page.waitForSelector(".koppel__error", { timeout: 5000 });
+    await A.page.waitForTimeout(250);
+    const code = await koppelFehlerBild(A.page, minTarget);
+    await shot(A.page, `fernbedienung-code-fehler-${w}x${h}.png`);
+    const Aerrors = [...A.pageerrors];
+    await A.ctx.close();
+
+    let aborted = true;
+    const B = await open("/fernbedienung", w, h, {
+      state: normalState,
+      setup: async (ctx) => {
+        await ctx.route("**/api/connect/redeem", (route) => (aborted ? route.abort() : route.continue()));
+      },
+    });
+    await B.page.waitForSelector(".koppel__input", { timeout: 15000 });
+    await B.page.fill(".koppel__input", "1234");
+    await B.page.waitForSelector("[data-koppel-retry]", { timeout: 8000 });
+    await B.page.waitForTimeout(250);
+    const offline = await koppelFehlerBild(B.page, minTarget);
+    await shot(B.page, `fernbedienung-netz-weg-${w}x${h}.png`);
+    const Berrors = [...B.pageerrors];
+    await B.ctx.close();
+    aborted = false;
+
+    const codeOk = koppelBildOk(code, w, h, "Der Code hat vier Ziffern. Tippe alle ein.", false);
+    const offlineOk = koppelBildOk(offline, w, h, "Keine Verbindung. Prüfe dein Netz und versuche es erneut.", true);
+    check(
+      `Wenn ich die Koppelseite bei ${w}×${h} öffne und erst einen unvollständigen Code, dann ohne Netz einen vollständigen Code eingebe, dann sehe ich beide Meldungen samt Wegen vollständig im Rahmen, ohne Scrollen und mit Zielen ab ${minTarget} px.`,
+      A.res?.status() === 200 &&
+        B.res?.status() === 200 &&
+        !A.crashed &&
+        !B.crashed &&
+        Aerrors.length === 0 &&
+        Berrors.length === 0 &&
+        codeOk &&
+        offlineOk,
+      {
+        msgs: [A.pageerrors, B.pageerrors],
+        code: { ...code, ok: codeOk },
+        offline: { ...offline, ok: offlineOk },
+      },
+    );
+  }
+
+  // ---------------------------------- Activity-Lobby: Beitritt am Handy sauber --
+  {
+    const ctx = await browser.newContext({
+      viewport: { width: 1280, height: 720 },
+      storageState: stateFor(TV_STATE),
+      reducedMotion: "reduce",
+    });
+    await ctx.addInitScript(() => {
+      try {
+        window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
+      } catch {}
+    });
+    const page = await ctx.newPage();
+    const pageerrors = [];
+    page.on("pageerror", (e) => pageerrors.push(String(e)));
+    const res = await page.goto(`${BASE}/tv/activity`, { waitUntil: "domcontentloaded", timeout: 30000 }).catch(() => null);
+    await page.waitForSelector("[data-act-menu='neu']", { timeout: 20000 });
+    await page.waitForTimeout(1200);
+    if ((await page.evaluate(() => document.activeElement?.getAttribute("data-act-menu"))) !== "neu") {
+      await page.locator("[data-act-menu='neu']").focus();
+    }
+    await page.keyboard.press("Enter");
+    await page.waitForSelector("[data-act-tv-phase='lobby']", { timeout: 15000 });
+    for (const [w, h] of [
+      [1280, 720],
+      [1920, 1080],
+    ]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.waitForTimeout(400);
+      const d = await page.evaluate(() => {
+        const join = document.querySelector(".act-lobby__join");
+        const hint = document.querySelector(".act-lobby__hint");
+        const host = document.querySelector(".act-lobby__host");
+        const pfad = document.querySelector(".act-lobby__pfad");
+        const imJoin = (el) => {
+          if (!el || !join) return false;
+          const r = el.getBoundingClientRect();
+          const j = join.getBoundingClientRect();
+          return r.left >= j.left - 1 && r.right <= j.right + 1 && r.top >= j.top - 1 && r.bottom <= j.bottom + 1;
+        };
+        const einzeilig = (el) => {
+          if (!el) return false;
+          const r = el.getBoundingClientRect();
+          const lh = parseFloat(getComputedStyle(el).lineHeight) || 32;
+          return r.height > 1 && r.height <= lh * 1.5;
+        };
+        return {
+          hint: (hint?.innerText || "").replace(/\s+/g, " ").trim(),
+          hostOneLine: einzeilig(host),
+          pfadLines: pfad?.getClientRects().length ?? 0,
+          pfadOneLine: einzeilig(pfad),
+          pfadText: (pfad?.textContent || "").trim(),
+          hostImJoin: imJoin(host),
+          pfadImJoin: imJoin(pfad),
+          overflowX: join ? join.scrollWidth - join.clientWidth : 99,
+          overflowY: join ? join.scrollHeight - join.clientHeight : 99,
+          joinW: join ? Math.round(join.getBoundingClientRect().width) : 0,
+          docW: document.documentElement.scrollWidth,
+          docH: document.documentElement.scrollHeight,
+          innerW: innerWidth,
+          innerH: innerHeight,
+        };
+      });
+      await shot(page, `activity-beitritt-${w}x${h}.png`);
+      check(
+        `Wenn ich am TV die Activity-Lobby öffne und der Hinweis für das Handy erscheint, dann stehen „Am Handy:“ und die Adresse bei ${w}×${h} vollständig in der Karte, „verbinden“ bleibt in einer Zeile (nie mitten im Wort gebrochen) und die Karte läuft weder waagerecht noch senkrecht über.`,
+        res?.status() === 200 &&
+          pageerrors.length === 0 &&
+          /^Am Handy: \S.*\/verbinden$/.test(d.hint) &&
+          d.pfadText === "verbinden" &&
+          d.pfadLines === 1 &&
+          d.pfadOneLine &&
+          d.hostOneLine &&
+          d.hostImJoin &&
+          d.pfadImJoin &&
+          d.overflowX <= 0 &&
+          d.overflowY <= 0 &&
+          d.docW <= d.innerW &&
+          d.docH <= d.innerH,
+        d,
+      );
+    }
+    await ctx.close();
+  }
+
+  // ---------------------------- Beitrittsseite /verbinden: lesbar, kein Überlauf --
+  const verbindenBild = (page, minTarget) =>
+    page.evaluate((grenze) => {
+      const root = document.querySelector(".verbinden__inner");
+      if (!root) return { missing: true };
+      const visible = (el) => {
+        const cs = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        return cs.display !== "none" && cs.visibility !== "hidden" && r.width > 1 && r.height > 1;
+      };
+      const imBild = (el) => {
+        const r = el.getBoundingClientRect();
+        return r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1;
+      };
+      const abgeschnitten = [...root.querySelectorAll("h1, p, label, button, a, input")]
+        .filter(visible)
+        .filter((el) => el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2)
+        .map((el) => (el.textContent || el.getAttribute("aria-label") || el.tagName).trim().slice(0, 30));
+      const ziele = [...root.querySelectorAll("a[href], button, input")].filter(visible).map((el) => {
+        const r = el.getBoundingClientRect();
+        return {
+          text: (el.textContent || el.getAttribute("aria-label") || el.tagName).trim().slice(0, 26),
+          l: Math.round(r.left),
+          r: Math.round(r.right),
+          t: Math.round(r.top),
+          b: Math.round(r.bottom),
+          w: Math.round(r.width),
+          h: Math.round(r.height),
+        };
+      });
+      const ausserhalb = ziele.filter((z) => z.l < -1 || z.r > innerWidth + 1 || z.t < -1 || z.b > innerHeight + 1).map((z) => z.text);
+      const klein = ziele.filter((z) => z.w < grenze || z.h < grenze).map((z) => ({ text: z.text, w: z.w, h: z.h }));
+      const fonts = [];
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const seen = new Set();
+      while (walker.nextNode()) {
+        const t = walker.currentNode;
+        const text = (t.textContent || "").trim();
+        if (!text) continue;
+        const el = t.parentElement;
+        if (!el || seen.has(el) || !visible(el)) continue;
+        seen.add(el);
+        fonts.push({ text: text.slice(0, 30), size: parseFloat(getComputedStyle(el).fontSize) });
+      }
+      const minFont = fonts.length ? Math.min(...fonts.map((f) => f.size)) : 0;
+      const titel = root.querySelector("h1");
+      return {
+        docW: document.documentElement.scrollWidth,
+        docH: document.documentElement.scrollHeight,
+        innerW: innerWidth,
+        innerH: innerHeight,
+        titel: (titel?.textContent || "").trim(),
+        titelImBild: imBild(titel),
+        abgeschnitten,
+        ausserhalb,
+        klein,
+        minFont,
+        minFontText: fonts.find((f) => f.size === minFont)?.text || "",
+      };
+    }, minTarget);
+
+  for (const [w, h] of [
+    [390, 844],
+    [1280, 720],
+    [1920, 1080],
+  ]) {
+    const { ctx, page, res, pageerrors, crashed } = await open("/verbinden", w, h);
+    await page.waitForSelector(".verbinden", { timeout: 15000 });
+    await page.waitForTimeout(500);
+    const d = await verbindenBild(page, 44);
+    await shot(page, `verbinden-${w}x${h}.png`);
+    check(
+      `Wenn ich die Beitrittsseite /verbinden bei ${w}×${h} öffne und den Code vom TV eintippe, dann sehe ich Titel, Eingabefeld und Hinweise vollständig, ohne waagerechtes Scrollen, ohne Überlauf und am Handy mit Zielen ab 44 px und Schrift ab 16 px.`,
+      res?.status() === 200 &&
+        !crashed &&
+        pageerrors.length === 0 &&
+        !d.missing &&
+        d.titel === "Verbinden" &&
+        d.titelImBild &&
+        d.abgeschnitten.length === 0 &&
+        d.ausserhalb.length === 0 &&
+        d.klein.length === 0 &&
+        d.docW <= w &&
+        d.docH <= h &&
+        (w >= 1024 || d.minFont >= 16),
+      { status: res?.status(), pageerrors, ...d },
+    );
+    await ctx.close();
+  }
+
+  {
+    const { ctx, page, res, pageerrors, crashed } = await open("/verbinden", 390, 844, { state: null });
+    await page.waitForSelector("#verbinden-code", { timeout: 15000 });
+    await page.fill("#verbinden-code", "1234");
+    await page.waitForSelector("[data-verbinden-name-step]", { timeout: 8000 });
+    await page.waitForTimeout(400);
+    const d = await verbindenBild(page, 44);
+    const namen = await page.evaluate(() => ({
+      chips: document.querySelectorAll("[data-verbinden-name-suggestion]").length,
+      weiter: (document.querySelector("[data-verbinden-name-submit]")?.textContent || "").trim(),
+      zurueck: (document.querySelector("[data-verbinden-name-back]")?.textContent || "").trim(),
+    }));
+    await shot(page, "verbinden-name-390x844.png");
+    check(
+      "Wenn ich die Beitrittsseite /verbinden am Handy bei 390×844 öffne und einen vierstelligen Code eingebe, dann erscheint der Namenschritt mit Vorschlägen, „Weiter“ und „Zurück“ vollständig, ohne Querscrollen und mit Zielen ab 44 px.",
+      res?.status() === 200 &&
+        !crashed &&
+        pageerrors.length === 0 &&
+        !d.missing &&
+        d.titel === "Dein Name" &&
+        d.titelImBild &&
+        d.abgeschnitten.length === 0 &&
+        d.ausserhalb.length === 0 &&
+        d.klein.length === 0 &&
+        d.docW <= 390 &&
+        d.docH <= 844 &&
+        d.minFont >= 16 &&
+        namen.chips >= 2 &&
+        namen.weiter.length > 0 &&
+        namen.zurueck.length > 0,
+      { status: res?.status(), pageerrors, namen, ...d },
     );
     await ctx.close();
   }
