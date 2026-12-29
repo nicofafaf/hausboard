@@ -131,7 +131,9 @@
   display: flex;
   min-width: 0;
   min-height: 0;
-  padding: clamp(6px, 1vh, 12px) clamp(8px, 1.2vw, 20px) clamp(8px, 1.4vh, 16px);
+  /* Rundum mindestens 24 px zur Bildkante: die Felder und ihre Namen sollen
+     am TV nicht am Rand kleben (1280×720: 24 px unten, 24 px seitlich). */
+  padding: clamp(6px, 1vh, 12px) clamp(24px, 2.2vw, 44px) clamp(24px, 2.8vh, 36px);
 }
 
 .act-brett__buehne {
@@ -142,7 +144,9 @@
   overflow: hidden;
   border: 2px solid #c9a227;
   border-radius: clamp(10px, 1.4vh, 18px);
-  background: #0b0d10 url("/assets/activity/board-topdown.jpg") center / cover no-repeat;
+  /* Das Tischbild wird vollständig gezeigt (contain), nicht beschnitten: sonst
+     fehlen im 2D-Rückfall die oberen und unteren Randfelder des Bildes. */
+  background: #0b0d10 url("/assets/activity/board-topdown.jpg") center / contain no-repeat;
   box-shadow: inset 0 0 0 1px rgba(201, 162, 39, 0.28);
 }
 
@@ -227,7 +231,7 @@
     linear-gradient(180deg, rgba(11, 13, 16, 0.68) 0%, rgba(11, 13, 16, 0.76) 55%, rgba(11, 13, 16, 0.86) 100%),
     url("/assets/activity/board-topdown.jpg");
   background-position: center;
-  background-size: cover;
+  background-size: contain;
   background-repeat: no-repeat;
 }
 
@@ -647,6 +651,50 @@
   .act-brett__feldname {
     letter-spacing: -0.02em;
     transform: scaleX(0.8);
+    transform-origin: center;
+  }
+}
+
+/* 1280×720: Mit 24 px Rand rundum wird die Bühne etwas niedriger. Damit
+   Symbol und Name weiter in ihr Feld passen, enger: kein Abstand zwischen
+   Symbol und Name, 1 px Polster oben/unten; das Feld bleibt dasselbe. */
+@media (max-height: 820px) {
+  .act-brett__brett {
+    padding: clamp(3px, 0.5vh, 6px);
+  }
+
+  .act-brett__feld {
+    gap: 0;
+    padding: 1px 3px;
+  }
+}
+
+/* Kleiner TV (1024×576): Neun Reihen lassen je Feld nur rund 49 px. Symbol
+   und Polster werden kleiner, der Name bleibt 28 px und steht vollständig im
+   Feld; die Zeichen werden nur waagerecht schmaler. */
+@media (max-height: 620px) {
+  .act-brett__symbol {
+    width: clamp(14px, 2.6vh, 20px);
+    height: clamp(14px, 2.6vh, 20px);
+  }
+
+  .act-brett__feld {
+    padding: 1px 2px;
+  }
+
+  .act-brett__feldname {
+    letter-spacing: -0.02em;
+    transform: scaleX(0.64);
+    transform-origin: center;
+  }
+}
+
+/* Ab 1100 px Breite ist die Feldspalte schmaler als das Wort „Beschreiben“;
+   die Beschriftung wird deshalb waagerecht stärker gestaucht (28 px hoch). */
+@media (max-width: 1100px) {
+  .act-brett__feldname {
+    letter-spacing: -0.02em;
+    transform: scaleX(0.64);
     transform-origin: center;
   }
 }

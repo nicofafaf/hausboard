@@ -65,6 +65,12 @@ const CHECKS = [
     note: "Durchlauf: Titelblock über Karten, Verbinden-Kasten, Handy-Start, Einstellungen",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
+  {
+    name: "activity-brett-rand-check",
+    script: "scripts/activity-brett-rand-check.mjs",
+    note: "Activity-Brett am TV: alle 32 Feldnamen stehen ganz in ihrem Feld und im Bild, nichts näher als 24 px an der Bildkante (1280×720, 1920×1080, 1024×576)",
+    states: { TV_STATE: "tv" },
+  },
 ];
 
 function parseArgs(argv) {
