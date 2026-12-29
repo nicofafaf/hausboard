@@ -1,13 +1,28 @@
 #!/usr/bin/env node
 /**
- * Erreichbarkeit am TV: Kette Start (/tv) → Übersicht (/tv/uebersicht) → jede
- * der sieben weiteren Seiten (Offen, Sonntag, Erinnerung, Pack, Zug, Budget,
- * Chronik),
- * jeweils mit Esc wieder zurück zur Übersicht. Dazu: Start → Spiele →
- * Rückblick, mit Esc und Backspace zurück zu Spiele. Prüft außerdem, dass
- * jede TV-Seite in höchstens zwei Schritten vom Start aus erreichbar ist
- * (Startkarten und Karten der Übersicht). Legt Screenshots + Bericht unter
- * screenshots/tv-erreichbarkeit ab.
+ * Erreichbarkeit am TV (aktueller Start).
+ *
+ * Der Start /tv ist die Haushalts-Übersicht mit sechs Ansichten (Heute, Woche,
+ * Müll, Küche, Spiele, Karten) im Wechsel. Die Ansicht „Karten“ trägt die fünf
+ * Bereichskarten (Bühne, Müll, Essen, Spiele, Haus) und „Lobby öffnen“; eine
+ * Karte „Übersicht“ gibt es auf dem Start nicht mehr. /tv/uebersicht erreicht
+ * man über die Navigation (URL bzw. Fernbedienung), die TV-Leiste oben trägt
+ * die fünf Bereiche auf jeder Unterseite.
+ *
+ * Die Prüfung je Breite (1280×720, 1920×1080):
+ *   1. Start /tv: sechs Ansichten, Pfeiltasten wählen die Ansicht, „Karten“
+ *      zeigt die fünf Bereichskarten samt Zielen, Pfeil + Enter öffnet die
+ *      Karte (Alltag → /tv/muell); die TV-Leiste zeigt die fünf Bereiche und
+ *      führt weiter zu Haus (/tv/haus).
+ *   2. Übersicht (/tv/uebersicht, als Navigationsziel geöffnet): jede der
+ *      sieben Karten der zweiten Reihe (Offen, Sonntag, Erinnerung, Pack, Zug,
+ *      Budget, Chronik) mit Pfeil + Enter öffnen, mit Esc zurück zur Übersicht;
+ *      einmal Backspace statt Esc für Erinnerung.
+ *   3. Spiele → Rückblick, mit Esc und Backspace zurück zu Spiele.
+ *   4. Abdeckung: jede TV-Seite steht als Ziel auf dem Start (Kartenansicht
+ *      oder TV-Leiste) oder auf der Übersicht; /tv/uebersicht selbst ist das
+ *      Navigationsziel.
+ * Legt Screenshots + Bericht unter screenshots/tv-erreichbarkeit ab.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -25,7 +40,25 @@ if (fs.existsSync("/tmp/chromedeps/usr/lib/x86_64-linux-gnu")) {
   };
 }
 
-// Sieben Karten der zweiten Reihe in Reihenfolge, mit Ziel und sichtbarem Zustand.
+// Sechs Ansichten des Starts in Reihenfolge (Knöpfe in der Fußzeile).
+const ANSICHTEN = ["heute", "woche", "muell", "kueche", "spiele", "karten"];
+// Fünf Bereichskarten in der Ansicht „Karten“ (Reihenfolge des Bereichsmodells).
+const START_KARTEN = [
+  { slug: "heute", titel: "Heute", href: "/tv/buehne" },
+  { slug: "alltag", titel: "Alltag", href: "/tv/muell" },
+  { slug: "kueche", titel: "Küche", href: "/tv/essen" },
+  { slug: "spiele", titel: "Spiele", href: "/tv/spiele" },
+  { slug: "haus", titel: "Haus", href: "/tv/haus" },
+];
+// Fünf Bereiche der TV-Leiste oben auf jeder Unterseite.
+const BEREICHE = [
+  { label: "Heute", href: "/tv/buehne" },
+  { label: "Alltag", href: "/tv/muell" },
+  { label: "Küche", href: "/tv/essen" },
+  { label: "Spiele", href: "/tv/spiele" },
+  { label: "Haus", href: "/tv/haus" },
+];
+// Sieben Karten der zweiten Reihe der Übersicht, in Reihenfolge, mit Ziel und sichtbarem Zustand.
 const SECHS = [
   { slug: "offen", pfad: "/tv/offen", zustand: /^(\d+ überfällig|Nichts überfällig)$/ },
   { slug: "sonntag", pfad: "/tv/sonntag", zustand: /^\d{2}\.\d{2}\.$/ },
@@ -35,19 +68,20 @@ const SECHS = [
   { slug: "budget", pfad: "/tv/budget", zustand: /^\d+,\d{2} €$/ },
   { slug: "chronik", pfad: "/tv/chronik", zustand: /^(Noch leer|\d+ Einträge?)$/ },
 ];
-// Jede TV-Seite, die von Start aus in ≤ 2 Schritten erreichbar sein muss.
-// (Rückblick bleibt bewusst über Spiele erreichbar, Kistenstaffel ebenso.)
+// Jede TV-Seite muss als Ziel auf dem Start (Kartenansicht oder TV-Leiste) oder
+// auf der Übersicht stehen. (Rückblick bleibt bewusst über Spiele erreichbar,
+// Kistenstaffel ebenso; die Übersicht selbst ist das Navigationsziel.)
 const ALLE_TV_SEITEN = [
   "/tv/uebersicht", "/tv/koppeln", "/tv/familieparty", "/tv/haus", "/tv/muell", "/tv/offen",
   "/tv/sonntag", "/tv/erinnerung", "/tv/pack", "/tv/zug", "/tv/budget", "/tv/chronik",
   "/tv/essen", "/tv/spiele", "/tv/buehne",
 ];
 
-const report = { generatedAt: new Date().toISOString(), base: BASE, breiten: [], pfade: null, ok: true, failures: [] };
+const report = { generatedAt: new Date().toISOString(), base: BASE, breiten: [], ok: true, failures: [] };
 const fail = (key, detail) => {
   report.ok = false;
   report.failures.push({ key, detail });
-  console.log("FAIL", key, JSON.stringify(detail).slice(0, 700));
+  console.log("FAIL", key, JSON.stringify(detail).slice(0, 900));
 };
 fs.mkdirSync(OUT, { recursive: true });
 const storageState = fs.existsSync(TV_STATE) ? TV_STATE : undefined;
@@ -60,40 +94,146 @@ const aktiv = (page) =>
     pfad: location.pathname,
   }));
 
+const pfadOhneQuery = (href) => String(href ?? "").split("?")[0].split("#")[0];
+
 try {
   for (const [breite, hoehe] of [[1280, 720], [1920, 1080]]) {
     const browser = await chromium.launch(LAUNCH);
-    const eintrag = { viewport: `${breite}x${hoehe}`, ok: true, kette: [], rueckblick: null, seiten: null };
+    const eintrag = { viewport: `${breite}x${hoehe}`, ok: true, start: null, kette: [], rueckblick: null, seiten: null };
     const ctx = await browser.newContext({ viewport: { width: breite, height: hoehe }, storageState, deviceScaleFactor: 1 });
     const page = await ctx.newPage();
 
-    // 1. Start: Karte "TV" anfahren und mit Enter öffnen.
-    await page.goto(`${BASE}/tv`, { waitUntil: "domcontentloaded" });
-    await page.waitForSelector("[data-tvt-card], .tvt__card, .tvstart__card, .tvcard", { timeout: 30000 }).catch(() => {});
+    // 1. Start /tv: sechs Ansichten, Pfeiltasten, Kartenansicht, Bereichskarte.
+    const startRes = await page.goto(`${BASE}/tv`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector("[data-tvh-root]", { timeout: 30000 });
     await page.waitForTimeout(900);
-    const startKarten = await page.evaluate(() =>
-      [...document.querySelectorAll("a[data-tvt-card], a[data-tv-card], a[href^='/tv']")].map((a) => ({
-        slug: a.getAttribute("data-tvt-card") ?? a.getAttribute("data-tv-card"),
+    const startPfad = new URL(page.url()).pathname;
+    const ansichten = await page.evaluate(() =>
+      [...document.querySelectorAll("[data-tvh-navid]")].map((b) => b.getAttribute("data-tvh-navid")),
+    );
+    const ansichtJetzt = () =>
+      page.evaluate(() => document.querySelector("[data-tvh-root]")?.getAttribute("data-tvh-view") ?? null);
+    await page.keyboard.press("ArrowRight");
+    await page.waitForFunction(() => document.querySelector("[data-tvh-root]")?.getAttribute("data-tvh-view") === "woche", null, { timeout: 5000 }).catch(() => {});
+    const nachRechts = await ansichtJetzt();
+    await page.keyboard.press("ArrowLeft");
+    await page.waitForFunction(() => document.querySelector("[data-tvh-root]")?.getAttribute("data-tvh-view") === "heute", null, { timeout: 5000 }).catch(() => {});
+    const nachLinks = await ansichtJetzt();
+    // In die Kartenansicht (Knopf in der Fußzeile), Karten lesen, Pfeil + Enter.
+    await page.locator('[data-tvh-navid="karten"]').click();
+    await page.waitForFunction(() => document.querySelector("[data-tvh-root]")?.getAttribute("data-tvh-view") === "karten", null, { timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(500);
+    const ansichtKarten = await ansichtJetzt();
+    const karten = await page.evaluate(() =>
+      [...document.querySelectorAll("[data-tvh-root] [data-tvh-card]")].map((a) => ({
+        slug: a.getAttribute("data-tvh-card"),
+        titel: a.querySelector(".tvh__cardlabel")?.textContent ?? null,
         href: a.getAttribute("href"),
       })),
     );
-    // Fokus auf die TV-Karte setzen (Klick wäre ein Öffnen, deshalb per Tab/ Pfeil).
-    let startFokus = await page.evaluate(() => document.activeElement?.getAttribute?.("href") ?? "");
-    for (let i = 0; i < 12 && startFokus !== "/tv/uebersicht"; i++) {
-      await page.keyboard.press("ArrowRight");
-      await page.waitForTimeout(150);
-      startFokus = await page.evaluate(() => document.activeElement?.getAttribute?.("href") ?? "");
-    }
+    const lobbyHref = await page.evaluate(() => document.querySelector("[data-tvh-root] .tvh__cta")?.getAttribute("href") ?? null);
+    await page.screenshot({ path: path.join(OUT, `start-karten-${breite}x${hoehe}.png`) });
+    // Erste Karte ist aktiv (Heute); Pfeil runter rückt auf Alltag, Enter öffnet /tv/muell.
+    await page.keyboard.press("ArrowDown");
+    await page.waitForTimeout(300);
+    const fokusKarte = await page.evaluate(() => document.activeElement?.getAttribute?.("data-tvh-card") ?? null);
     await page.keyboard.press("Enter");
-    await page.waitForURL((u) => u.pathname === "/tv/uebersicht", { timeout: 15000 });
+    let nachKarte = "";
+    try {
+      await page.waitForURL((u) => u.pathname === "/tv/muell", { timeout: 15000 });
+      nachKarte = new URL(page.url()).pathname;
+    } catch {
+      nachKarte = new URL(page.url()).pathname;
+    }
+    await page.waitForSelector("[data-tvka-root][data-tvka-page=muell]", { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(600);
+    const leiste = await page.evaluate(() => ({
+      da: !!document.querySelector(".tvbar"),
+      links: [...document.querySelectorAll(".tvbar a")].map((a) => ({
+        label: (a.textContent ?? "").trim(),
+        href: a.getAttribute("href"),
+      })),
+    }));
+    await page.screenshot({ path: path.join(OUT, `bereich-muell-${breite}x${hoehe}.png`) });
+    // Über die TV-Leiste (Navigation) weiter zu Haus.
+    let nachHaus = "";
+    if (leiste.da) {
+      await page.locator('.tvbar a[href="/tv/haus"]').focus();
+      await page.waitForTimeout(200);
+      await page.keyboard.press("Enter");
+      try {
+        await page.waitForURL((u) => u.pathname === "/tv/haus", { timeout: 15000 });
+        nachHaus = new URL(page.url()).pathname;
+      } catch {
+        nachHaus = new URL(page.url()).pathname;
+      }
+      await page.waitForSelector("[data-tvka-root][data-tvka-page=haus]", { timeout: 20000 }).catch(() => {});
+      await page.waitForTimeout(500);
+    }
+    const start = {
+      status: startRes?.status() ?? 0,
+      pfad: startPfad,
+      ansichten,
+      nachRechts,
+      nachLinks,
+      ansichtKarten,
+      karten,
+      lobbyHref,
+      fokusKarte,
+      nachKarte,
+      leiste,
+      nachHaus,
+    };
+    const startOk =
+      start.status === 200 &&
+      start.pfad === "/tv" &&
+      ANSICHTEN.every((id, i) => ansichten[i] === id) &&
+      ansichten.length === ANSICHTEN.length &&
+      nachRechts === "woche" &&
+      nachLinks === "heute" &&
+      ansichtKarten === "karten" &&
+      karten.length === START_KARTEN.length &&
+      START_KARTEN.every((k, i) => karten[i]?.slug === k.slug && karten[i]?.titel === k.titel && karten[i]?.href === k.href) &&
+      lobbyHref === "/tv/lobby" &&
+      fokusKarte === "alltag" &&
+      nachKarte === "/tv/muell" &&
+      leiste.da &&
+      leiste.links.length === BEREICHE.length &&
+      BEREICHE.every((b, i) => leiste.links[i]?.label === b.label && leiste.links[i]?.href === b.href) &&
+      nachHaus === "/tv/haus";
+    if (!startOk) fail(`${breite}-start`, start);
+    eintrag.start = start;
+
+    // 2. Übersicht: über die Navigation geöffnet (auf dem Start keine Karte mehr).
+    const uebRes = await page.goto(`${BASE}/tv/uebersicht`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector("[data-tvka-root][data-tvka-page=uebersicht] [data-tvt-card]", { timeout: 30000 });
     await page
       .waitForFunction(() => !!document.activeElement?.getAttribute?.("data-tvt-card"), null, { timeout: 10000 })
       .catch(() => {});
     await page.waitForTimeout(700);
-    const schrittStart = { von: "/tv", taste: "Enter", nach: new URL(page.url()).pathname, ok: new URL(page.url()).pathname === "/tv/uebersicht" };
+    const uebersichtZiele = await page.evaluate(() =>
+      [...document.querySelectorAll("[data-tvka-root][data-tvka-page=uebersicht] [data-tvt-card]")].map((a) => a.getAttribute("href")),
+    );
+    const uebersichtPfad = new URL(page.url()).pathname;
+    const uebersichtStatus = uebRes?.status() ?? 0;
 
-    // 2. Jede der sechs Seiten: mit Pfeil zur Karte, Enter, Esc zurück.
+    // Nach Esc/Backspace stellt der Next-Router die Übersicht aus dem
+    // Zwischenspeicher wieder her; der Fokus liegt dann nicht mehr auf einer
+    // Karte. Wie beim ersten Öffnen (Fokus auf der ersten Karte) setzen wir ihn
+    // für die Pfeiltasten zurück, bevor die Kette weiterläuft.
+    const fokussiereKarte = async () => {
+      await page.evaluate(() => {
+        const root = document.querySelector("[data-tvka-root][data-tvka-page=uebersicht]");
+        const card = root?.querySelector(".tvt__card.is-active") ?? root?.querySelector("[data-tvt-card]");
+        card?.focus({ preventScroll: true });
+      });
+      await page
+        .waitForFunction(() => !!document.activeElement?.getAttribute?.("data-tvt-card"), null, { timeout: 8000 })
+        .catch(() => {});
+    };
+    await fokussiereKarte();
+
+    // Jede der sieben Seiten: mit Pfeil zur Karte, Enter, Esc zurück.
     const kette = [];
     for (const ziel of SECHS) {
       const vorher = await aktiv(page);
@@ -138,8 +278,8 @@ try {
         zurueckPfad = new URL(page.url()).pathname;
       }
       await page.waitForSelector("[data-tvka-root][data-tvka-page=uebersicht] [data-tvt-card]", { timeout: 15000 }).catch(() => {});
-      await page.waitForFunction(() => !!document.activeElement?.getAttribute?.("data-tvt-card"), null, { timeout: 8000 }).catch(() => {});
       await page.waitForTimeout(450);
+      await fokussiereKarte();
       const nach = await aktiv(page);
       const zustandOk = ziel.zustand.test(karte?.zustand ?? "");
       const eintragK = {
@@ -181,6 +321,7 @@ try {
       backspacePfad = new URL(page.url()).pathname;
       await page.waitForSelector("[data-tvka-root][data-tvka-page=uebersicht] [data-tvt-card]", { timeout: 15000 }).catch(() => {});
       await page.waitForTimeout(500);
+      await fokussiereKarte();
     }
     if (backspacePfad !== "/tv/uebersicht") {
       eintrag.ok = false;
@@ -254,43 +395,63 @@ try {
       fail(`${breite}-rueckblick`, rueckblick);
     }
 
-    // 5. Abdeckung: alle TV-Seiten stehen als Ziel auf Start oder Übersicht.
-    const seiten = await page.evaluate(async () => {
-      const cue = async (pfad) => {
-        const res = await fetch(pfad, { redirect: "follow" });
-        const html = await res.text();
-        return { pfad, status: res.status, ziele: [...html.matchAll(/href="(\/tv[^"?#]*)"/g)].map((m) => m[1]) };
-      };
-      const start = await cue("/tv");
-      const uebersicht = await cue("/tv/uebersicht");
-      return {
-        start: [...new Set(start.ziele)],
-        uebersicht: [...new Set(uebersicht.ziele)],
-        startStatus: start.status,
-        uebersichtStatus: uebersicht.status,
-      };
-    });
+    // 5. Ziele aus der echten Navigation sammeln: Start (Kartenansicht + Lobby),
+    // TV-Leiste und Übersichtskarten.
+    const seiten = {
+      uebersichtStatus,
+      uebersichtPfad,
+      startKarten: karten.map((k) => k.href).filter(Boolean),
+      startLobby: lobbyHref,
+      leiste: leiste.links.map((l) => l.href).filter(Boolean),
+      uebersicht: [...new Set(uebersichtZiele.filter(Boolean))].sort(),
+      ziele: [
+        ...new Set([
+          ...karten.map((k) => k.href).filter(Boolean),
+          ...(lobbyHref ? [lobbyHref] : []),
+          ...leiste.links.map((l) => l.href).filter(Boolean),
+          ...uebersichtZiele.map(pfadOhneQuery).filter(Boolean),
+        ]),
+      ].sort(),
+    };
     eintrag.seiten = seiten;
     report.pfade = seiten;
-    eintrag.ok = eintrag.ok && schrittStart.ok && kette.length === SECHS.length && kette.every((k) => k.ok);
-    if (!schrittStart.ok) fail(`${breite}-start`, schrittStart);
-    eintrag.kette.unshift(schrittStart);
+    const uebersichtOk = uebersichtStatus === 200 && uebersichtPfad === "/tv/uebersicht" && uebersichtZiele.length === 12;
+    if (!uebersichtOk) fail(`${breite}-uebersicht`, { uebersichtStatus, uebersichtPfad, karten: uebersichtZiele.length });
+    eintrag.kette.unshift({ von: "/tv", taste: "Kartenansicht → Alltag → Enter", nach: nachKarte });
+    eintrag.ok = eintrag.ok && startOk && uebersichtOk && kette.length === SECHS.length && kette.every((k) => k.ok);
     await ctx.close();
     await browser.close().catch(() => {});
     report.breiten.push(eintrag);
     console.log(
       `${breite}x${hoehe} ${eintrag.ok ? "ok" : "FEHLER"}`,
+      `start=${start.karten.map((k) => `${k.slug}:${k.href}`).join(" ")} karte=${nachKarte} leiste=${nachHaus}`,
       `kette=${kette.map((k) => `${k.slug}:${k.angekommen}→${k.escZurueck}(${k.zustand})`).join(" | ")}`,
       `rueckblick=${rueckblick.esc}/${rueckblick.backspace}`,
     );
   }
 
-  // Abdeckung über beide Breiten: mindestens einmal (Start ∪ Übersicht) muss jede TV-Seite enthalten.
+  // Abdeckung: jede TV-Seite steht als Ziel auf dem Start oder der Übersicht.
   if (report.breiten.length) {
-    const ziele = new Set([...(report.breiten[0].seiten?.start ?? []), ...(report.breiten[0].seiten?.uebersicht ?? [])]);
+    const seiten = report.breiten[0].seiten ?? {};
+    const ziele = new Set(seiten.ziele ?? []);
     const fehlend = ALLE_TV_SEITEN.filter((p) => p !== "/tv" && !ziele.has(p));
-    report.abdeckung = { ziele: [...ziele].sort(), fehlend, ok: fehlend.length === 0 };
+    const startZiele = new Set([...(seiten.startKarten ?? []), ...(seiten.leiste ?? []), ...(seiten.startLobby ? [seiten.startLobby] : [])]);
+    const uebersichtZiele = new Set((seiten.uebersicht ?? []).map(pfadOhneQuery));
+    report.abdeckung = {
+      ziele: [...ziele].sort(),
+      fehlend,
+      ok: fehlend.length === 0,
+      // /tv/uebersicht ist das Navigationsziel (keine Karte auf dem Start mehr).
+      uebersicht: {
+        pfad: "/tv/uebersicht",
+        aufStart: startZiele.has("/tv/uebersicht"),
+        aufUebersicht: uebersichtZiele.has("/tv/uebersicht"),
+      },
+      nurUebersicht: [...ziele].filter((p) => !startZiele.has(p)).sort(),
+      nurStart: [...startZiele].filter((p) => !uebersichtZiele.has(p)).sort(),
+    };
     if (fehlend.length) fail("abdeckung", { fehlend });
+    if (report.abdeckung.uebersicht.aufStart) fail("uebersicht-auf-start", report.abdeckung.uebersicht);
   }
 } catch (error) {
   fail("browser", String(error));

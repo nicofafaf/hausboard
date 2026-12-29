@@ -1,16 +1,86 @@
 {
-  "generatedAt": "2026-12-26T00:46:45.824Z",
-  "base": "http://127.0.0.1:3017",
+  "generatedAt": "2026-12-29T03:32:40.611Z",
+  "base": "http://127.0.0.1:45753",
   "breiten": [
     {
       "viewport": "1280x720",
       "ok": true,
+      "start": {
+        "status": 200,
+        "pfad": "/tv",
+        "ansichten": [
+          "heute",
+          "woche",
+          "muell",
+          "kueche",
+          "spiele",
+          "karten"
+        ],
+        "nachRechts": "woche",
+        "nachLinks": "heute",
+        "ansichtKarten": "karten",
+        "karten": [
+          {
+            "slug": "heute",
+            "titel": "Heute",
+            "href": "/tv/buehne"
+          },
+          {
+            "slug": "alltag",
+            "titel": "Alltag",
+            "href": "/tv/muell"
+          },
+          {
+            "slug": "kueche",
+            "titel": "Küche",
+            "href": "/tv/essen"
+          },
+          {
+            "slug": "spiele",
+            "titel": "Spiele",
+            "href": "/tv/spiele"
+          },
+          {
+            "slug": "haus",
+            "titel": "Haus",
+            "href": "/tv/haus"
+          }
+        ],
+        "lobbyHref": "/tv/lobby",
+        "fokusKarte": "alltag",
+        "nachKarte": "/tv/muell",
+        "leiste": {
+          "da": true,
+          "links": [
+            {
+              "label": "Heute",
+              "href": "/tv/buehne"
+            },
+            {
+              "label": "Alltag",
+              "href": "/tv/muell"
+            },
+            {
+              "label": "Küche",
+              "href": "/tv/essen"
+            },
+            {
+              "label": "Spiele",
+              "href": "/tv/spiele"
+            },
+            {
+              "label": "Haus",
+              "href": "/tv/haus"
+            }
+          ]
+        },
+        "nachHaus": "/tv/haus"
+      },
       "kette": [
         {
           "von": "/tv",
-          "taste": "Enter",
-          "nach": "/tv/uebersicht",
-          "ok": true
+          "taste": "Kartenansicht → Alltag → Enter",
+          "nach": "/tv/muell"
         }
       ],
       "rueckblick": {
@@ -21,7 +91,7 @@
           "bildGeladen": true,
           "titel": "Rückblick",
           "karten": 3,
-          "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
+          "status": "KW 53 · 0 erledigt · 0 Punkte · 3 offen.",
           "feld": "0 Punkte",
           "scrollH": 720,
           "innerH": 720
@@ -31,40 +101,136 @@
         "spieleFokus": "/tv/rueckblick"
       },
       "seiten": {
-        "start": [
-          "/tv/koppeln",
+        "uebersichtStatus": 200,
+        "uebersichtPfad": "/tv/uebersicht",
+        "startKarten": [
           "/tv/buehne",
+          "/tv/muell",
           "/tv/essen",
-          "/tv/haus",
-          "/tv/uebersicht",
-          "/tv/spiele"
+          "/tv/spiele",
+          "/tv/haus"
+        ],
+        "startLobby": "/tv/lobby",
+        "leiste": [
+          "/tv/buehne",
+          "/tv/muell",
+          "/tv/essen",
+          "/tv/spiele",
+          "/tv/haus"
         ],
         "uebersicht": [
-          "/tv",
-          "/tv/koppeln",
+          "/tv/budget",
+          "/tv/chronik",
+          "/tv/erinnerung",
           "/tv/familieparty",
           "/tv/haus",
+          "/tv/koppeln",
           "/tv/muell",
-          "/tv/sonntag",
-          "/tv/erinnerung",
+          "/tv/offen",
           "/tv/pack",
-          "/tv/zug",
-          "/tv/budget",
-          "/tv/chronik"
+          "/tv/sonntag",
+          "/tv/uebersicht?ruhe=1",
+          "/tv/zug"
         ],
-        "startStatus": 200,
-        "uebersichtStatus": 200
+        "ziele": [
+          "/tv/budget",
+          "/tv/buehne",
+          "/tv/chronik",
+          "/tv/erinnerung",
+          "/tv/essen",
+          "/tv/familieparty",
+          "/tv/haus",
+          "/tv/koppeln",
+          "/tv/lobby",
+          "/tv/muell",
+          "/tv/offen",
+          "/tv/pack",
+          "/tv/sonntag",
+          "/tv/spiele",
+          "/tv/uebersicht",
+          "/tv/zug"
+        ]
       }
     },
     {
       "viewport": "1920x1080",
       "ok": true,
+      "start": {
+        "status": 200,
+        "pfad": "/tv",
+        "ansichten": [
+          "heute",
+          "woche",
+          "muell",
+          "kueche",
+          "spiele",
+          "karten"
+        ],
+        "nachRechts": "woche",
+        "nachLinks": "heute",
+        "ansichtKarten": "karten",
+        "karten": [
+          {
+            "slug": "heute",
+            "titel": "Heute",
+            "href": "/tv/buehne"
+          },
+          {
+            "slug": "alltag",
+            "titel": "Alltag",
+            "href": "/tv/muell"
+          },
+          {
+            "slug": "kueche",
+            "titel": "Küche",
+            "href": "/tv/essen"
+          },
+          {
+            "slug": "spiele",
+            "titel": "Spiele",
+            "href": "/tv/spiele"
+          },
+          {
+            "slug": "haus",
+            "titel": "Haus",
+            "href": "/tv/haus"
+          }
+        ],
+        "lobbyHref": "/tv/lobby",
+        "fokusKarte": "alltag",
+        "nachKarte": "/tv/muell",
+        "leiste": {
+          "da": true,
+          "links": [
+            {
+              "label": "Heute",
+              "href": "/tv/buehne"
+            },
+            {
+              "label": "Alltag",
+              "href": "/tv/muell"
+            },
+            {
+              "label": "Küche",
+              "href": "/tv/essen"
+            },
+            {
+              "label": "Spiele",
+              "href": "/tv/spiele"
+            },
+            {
+              "label": "Haus",
+              "href": "/tv/haus"
+            }
+          ]
+        },
+        "nachHaus": "/tv/haus"
+      },
       "kette": [
         {
           "von": "/tv",
-          "taste": "Enter",
-          "nach": "/tv/uebersicht",
-          "ok": true
+          "taste": "Kartenansicht → Alltag → Enter",
+          "nach": "/tv/muell"
         }
       ],
       "rueckblick": {
@@ -75,7 +241,7 @@
           "bildGeladen": true,
           "titel": "Rückblick",
           "karten": 3,
-          "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
+          "status": "KW 53 · 0 erledigt · 0 Punkte · 3 offen.",
           "feld": "0 Punkte",
           "scrollH": 1080,
           "innerH": 1080
@@ -85,62 +251,93 @@
         "spieleFokus": "/tv/rueckblick"
       },
       "seiten": {
-        "start": [
-          "/tv/koppeln",
+        "uebersichtStatus": 200,
+        "uebersichtPfad": "/tv/uebersicht",
+        "startKarten": [
           "/tv/buehne",
+          "/tv/muell",
           "/tv/essen",
-          "/tv/haus",
-          "/tv/uebersicht",
-          "/tv/spiele"
+          "/tv/spiele",
+          "/tv/haus"
+        ],
+        "startLobby": "/tv/lobby",
+        "leiste": [
+          "/tv/buehne",
+          "/tv/muell",
+          "/tv/essen",
+          "/tv/spiele",
+          "/tv/haus"
         ],
         "uebersicht": [
-          "/tv",
-          "/tv/koppeln",
+          "/tv/budget",
+          "/tv/chronik",
+          "/tv/erinnerung",
           "/tv/familieparty",
           "/tv/haus",
+          "/tv/koppeln",
           "/tv/muell",
-          "/tv/sonntag",
-          "/tv/erinnerung",
+          "/tv/offen",
           "/tv/pack",
-          "/tv/zug",
-          "/tv/budget",
-          "/tv/chronik"
+          "/tv/sonntag",
+          "/tv/uebersicht?ruhe=1",
+          "/tv/zug"
         ],
-        "startStatus": 200,
-        "uebersichtStatus": 200
+        "ziele": [
+          "/tv/budget",
+          "/tv/buehne",
+          "/tv/chronik",
+          "/tv/erinnerung",
+          "/tv/essen",
+          "/tv/familieparty",
+          "/tv/haus",
+          "/tv/koppeln",
+          "/tv/lobby",
+          "/tv/muell",
+          "/tv/offen",
+          "/tv/pack",
+          "/tv/sonntag",
+          "/tv/spiele",
+          "/tv/uebersicht",
+          "/tv/zug"
+        ]
       }
     }
   ],
-  "pfade": {
-    "start": [
-      "/tv/koppeln",
-      "/tv/buehne",
-      "/tv/essen",
-      "/tv/haus",
-      "/tv/uebersicht",
-      "/tv/spiele"
-    ],
-    "uebersicht": [
-      "/tv",
-      "/tv/koppeln",
-      "/tv/familieparty",
-      "/tv/haus",
-      "/tv/muell",
-      "/tv/sonntag",
-      "/tv/erinnerung",
-      "/tv/pack",
-      "/tv/zug",
-      "/tv/budget",
-      "/tv/chronik"
-    ],
-    "startStatus": 200,
-    "uebersichtStatus": 200
-  },
   "ok": true,
   "failures": [],
-  "abdeckung": {
+  "pfade": {
+    "uebersichtStatus": 200,
+    "uebersichtPfad": "/tv/uebersicht",
+    "startKarten": [
+      "/tv/buehne",
+      "/tv/muell",
+      "/tv/essen",
+      "/tv/spiele",
+      "/tv/haus"
+    ],
+    "startLobby": "/tv/lobby",
+    "leiste": [
+      "/tv/buehne",
+      "/tv/muell",
+      "/tv/essen",
+      "/tv/spiele",
+      "/tv/haus"
+    ],
+    "uebersicht": [
+      "/tv/budget",
+      "/tv/chronik",
+      "/tv/erinnerung",
+      "/tv/familieparty",
+      "/tv/haus",
+      "/tv/koppeln",
+      "/tv/muell",
+      "/tv/offen",
+      "/tv/pack",
+      "/tv/sonntag",
+      "/tv/uebersicht?ruhe=1",
+      "/tv/zug"
+    ],
     "ziele": [
-      "/tv",
       "/tv/budget",
       "/tv/buehne",
       "/tv/chronik",
@@ -149,7 +346,29 @@
       "/tv/familieparty",
       "/tv/haus",
       "/tv/koppeln",
+      "/tv/lobby",
       "/tv/muell",
+      "/tv/offen",
+      "/tv/pack",
+      "/tv/sonntag",
+      "/tv/spiele",
+      "/tv/uebersicht",
+      "/tv/zug"
+    ]
+  },
+  "abdeckung": {
+    "ziele": [
+      "/tv/budget",
+      "/tv/buehne",
+      "/tv/chronik",
+      "/tv/erinnerung",
+      "/tv/essen",
+      "/tv/familieparty",
+      "/tv/haus",
+      "/tv/koppeln",
+      "/tv/lobby",
+      "/tv/muell",
+      "/tv/offen",
       "/tv/pack",
       "/tv/sonntag",
       "/tv/spiele",
@@ -157,6 +376,29 @@
       "/tv/zug"
     ],
     "fehlend": [],
-    "ok": true
+    "ok": true,
+    "uebersicht": {
+      "pfad": "/tv/uebersicht",
+      "aufStart": false,
+      "aufUebersicht": true
+    },
+    "nurUebersicht": [
+      "/tv/budget",
+      "/tv/chronik",
+      "/tv/erinnerung",
+      "/tv/familieparty",
+      "/tv/koppeln",
+      "/tv/offen",
+      "/tv/pack",
+      "/tv/sonntag",
+      "/tv/uebersicht",
+      "/tv/zug"
+    ],
+    "nurStart": [
+      "/tv/buehne",
+      "/tv/essen",
+      "/tv/lobby",
+      "/tv/spiele"
+    ]
   }
 }
