@@ -159,7 +159,10 @@
   gap: 8px;
   width: 100%;
   min-height: 238px;
-  padding: 14px 24px 12px;
+  /* Oben 24 px: Wortzeichen und Uhr des gespiegelten TV-Bildes lagen bei
+     18,5–20 px (Padding 14 plus Zeilenhöhe), sobald der Spiegel eine Seite
+     mit Kopfzeile zeigte (z. B. „Haus“). */
+  padding: 24px 24px 12px;
 }
 
 .tvrc__bg {

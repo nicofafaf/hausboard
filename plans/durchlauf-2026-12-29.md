@@ -233,3 +233,118 @@ Gesamtläufe waren Zeit-/Lastfehler fremder Prüfungen, keine Rand-Treffer.
 | WebGL-Brett | Die Rand-Prüfung läuft mit `--disable-webgl` auf dem 2D-Rückfall (gleiches DOM-Raster, Foto-Hintergrund). Der 3D-Hintergrund (nur Holz) wurde nicht neu gerendert; Feldnamen und Felder sind DOM in beiden Fällen | nicht gemessen |
 | 1024×576 Brett | Namen werden bei ≤ 1100 px waagerecht auf 64 % gestaucht (28 px hoch). „Beschreiben“ passt in 105-px-Felder; es ist enger als bei 1280, aber vollständig im Feld (Rechteck-Messung und Screenshot) | geprüft |
 | TV-Fußzeile | Durch das untere Polster ist die Farbtasten-Zeile bei 720 4 px höher (72 statt 68 px); Inhaltsfläche 4 px kleiner, alle Seiten bleiben ohne Scrollen (Rand-Check und `tv-alle-seiten-check` grün) | geprüft |
+
+## Nachtrag 2: Kopfgeld-Leiste, Handy-Ränder, Familien-Rundgang (29.12.2026)
+
+Drei Punkte aus dem Nachtrag oben, je ein Commit mit eigener Prüfung in
+`npm run check:tv`. Branch `freebuff/stand-2026-12-22`, kein Deploy.
+
+### 1. Kopfgeld-Spielphasen unter der TV-Leiste (`26f7d643`)
+
+- Prüfung: `scripts/kopfgeld-leiste-check.mjs` (in `npm run check:tv`).
+  Ablauf: TV `/tv/kopfgeld` → Lobby-Code, Handy A (angemeldet, „Nico“) und
+  Gast „Oma“ über `/verbinden?code=` → `/kopfgeld/<code>`, Blitz 20, Start,
+  Handys würfeln/duellieren/banken, Treiber verfolgt den TV-Zustand. Jede
+  neue Phase wird bei 1280×720 und 1920×1080 gemessen (Text und Karten gegen
+  76-px-Leiste und 24-px-Bildkante), Screenshots in `screenshots/kopfgeld-leiste/`.
+- Befund: Die Leiste verdeckt in Lobby, Spiel und Finale **nichts** – Lobby
+  und Kopf beginnen bei 82 px (Lobby seit dem Lobby-Fix der Vorrunde,
+  `.kftv__spiel`/`.kftv--finale` haben 82 px oben). Rot war der Check trotzdem:
+  der Ticker-Text im Spiel („Der Ring öffnet sich.“) endete **15,8 px** über
+  der Unterkante (13 Treffer bei 720, 12 bei 1080; 18 gemessene Phasen).
+- Fix: `.kftv__spiel` unten 8 → **24 px** Polster (`components/kopfgeld/kopfgeld-tv.css`).
+- Vorher 4/6 Prüfungen grün (2 rot), nachher **6/6 grün**, 0 Treffer in allen
+  18 Phasen bei beiden Größen, 0 Seitenfehler, Runde in 65–115 s bis FINAL.
+
+### 2. Handy-Ränder (`e943fa4a`)
+
+- Prüfung: `scripts/handy-rand-check.mjs` (in `npm run check:tv`). 11 Seiten
+  bei 390×844 und 430×932: `/`, `/fernbedienung`, `/fernbedienung/steuern`
+  (gekoppelt), `/verbinden`, `/bereich/spiele`, `/muell`, `/woche`,
+  `/einstellungen`, `/mehr`, `/familieparty`, Activity-Lobby (`/activity/<code>`
+  nach Beitritt). Gemessen: sichtbarer Text und Ziele (`a, button, input,
+  [role=button] …`) gegen 24 px, `scrollWidth <= innerWidth`.
+- Regeln: Die Falz senkrecht scrollbarer Seiten zählt nicht als Rand (dort
+  darf Scrollinhalt angeschnitten sein, solange weiter unten Inhalt folgt);
+  die angeschnittene Nachbarkarte der Spiele-Hub-Leiste bleibt der seit
+  Runde „ruhe2“ gewollte Anschnitt (`[data-bp-card]:not(.is-active)`
+  ausgenommen, die aktive Karte wird geprüft).
+- Vorher: **131 Treffer je Größe auf allen 11 Seiten**, Querscrollen 0.
+  Nachher: **0 Treffer, 0 Querscrollen, 0 Seitenfehler** (beide Größen).
+
+| Seite | vorher (kleinster Abstand / Ursache) | Fix |
+|---|---|---|
+| `/` | 12 px (Kopf oben, Tasten unten 10), 12,6 px (aktive Karte), 16 px Polster, rechts 22,4/19,1 px (Spalte 1,6–4,9 px zu breit) | `--hs-pad` 24, Kopf oben 24, Reihe 5 px Innenabstand, Kopf enger bis 480 px, feste Spalte `minmax(0,1fr)`, untere Knöpfe 26 px über der Kante |
+| `/fernbedienung` | 16 px Polster | 24 px; unten 24 statt 40, damit die Seite im Fehlerzustand bei 390×844 ohne Scrollen passt (852 → 844 px) |
+| `/fernbedienung/steuern` | 14 px Polster, Karte 11,3 px, Leiste unten 10; im gespiegelten TV-Bild Wortzeichen/Uhr oben 18,5–20 px (Padding 14) | Spiegel/Detail 24, Spiegel oben 24, Kartenreihe 3 px Innenabstand, Leiste unten 26 |
+| `/verbinden` | 20 px Polster, Kopf oben 23 | 24 px, oben 24 |
+| `/bereich/spiele`, `/mehr` | Reiter oben 0,5 px (Text 13), links/rechts 8 px, Fußzeile unten 11,5 px | Reiter oben 24/Seiten 24 (Tabs 0 4 px), Fußzeile 24/26 |
+| `/muell`, `/woche` | 16 px Polster | 24 px |
+| `/einstellungen` | Kopf oben 14,5, Uhr rechts 12, Zurück/Aktion links 12–14, untere Leiste Ziele 0/Labels 11, TV-Knopf rechts 12 | Bühne 24, untere Leiste 96 hoch mit 24 Innenabstand (Fläche bis zur Kante), TV-Knopf rechts 24, Aktionsleiste 24 links / 175 rechts |
+| `/familieparty` | Kopf oben 13–14, links 16 | oben 26, Seiten 24 |
+| Activity-Lobby | 16 px Polster | 24 px |
+
+Screenshots: `screenshots/handy-rand/handy-rand-<seite>-{390x844,430x932}.png`
+(22 Bilder, angesehen).
+
+### 3. Familien-Rundgang am TV (`59b50564`)
+
+- Prüfung: `scripts/familien-runde-check.mjs` (in `npm run check:tv`).
+  **Activity**: `/tv/uebersicht` → `/tv/activity` → Lobby → Handy „Nico“
+  (angemeldet) und Gast „Oma“ über `/verbinden?code=` wählen Figur und Farbe
+  → Start → Runde mit festem Prüfwürfel (`HAUSBOARD_TEST_WURF=4`, setzt der
+  Lauf in `check:tv`) bis zum Sieg (Nico, 6 Züge, 77 s) → Lobby schließen →
+  zurück zur Übersicht. **Nullstunde**: Lobby → Start → Dossier → Tresor;
+  drei absichtlich falsche Ziffern (Code vorher aus den Hinweisen gelöst) →
+  Tresor explodiert, Protokoll, Runde beendet; zurück zur Übersicht.
+- Abweichung: Nullstunde verlangt laut Regel mindestens drei Spieler; darum
+  spielt dort ein drittes Gast-Handy „Lukas“ mit (zwei gingen nicht).
+- Gemessen in **17 Phasen** (725 Textstellen, 122 Ziele): Text ≥ 28 px,
+  Ziele ≥ 56 px, TV-Leiste frei, keine überlappenden Ziele, kein Scrollen;
+  dazu Seiten-/Konsolenfehler und Hänger (30 s ohne Zustandswechsel).
+- Befund: **alles 0** – kein zu kleiner Text, kein zu kleines Ziel, keine
+  Überdeckung, kein Scrollen, 0 Fehler, kein Hänger. Die Vollbild-Spiele
+  (Activity-Brett, Nullstunde) legen sich über die TV-Leiste; dort gibt es
+  keine Leiste, unter der etwas liegen könnte (Messung prüft das per
+  `elementFromPoint`), ihr eigener Kopf oben ist gewollt. Keine
+  Codeänderung nötig. Der Lauf misst den 2D-Rückfall des Bretts
+  (`--disable-webgl`), wie die übrigen Prüfungen.
+- Screenshots: `screenshots/durchlauf-2026-12-29/familie-01…17-*.png`
+  (17 Bilder, angesehen).
+
+### Prüfungen
+
+| Prüfung | Ergebnis |
+|---|---|
+| `npx tsc --noEmit` | 0 Fehler (nach jedem der drei Commits) |
+| `npm run build` | 0 (nach Punkt 1 und nach den CSS-Änderungen von Punkt 2) |
+| `npm run check:tv --only=kopfgeld-leiste-check` | 6/6 grün |
+| `node scripts/handy-rand-check.mjs` | 3/3 grün (0 Treffer, 0 Querscrollen, 0 Fehler) |
+| `node scripts/familien-runde-check.mjs` | 23/23 grün |
+| `npm run check:tv` (25 Prüfungen) | 23 grün, 2 rot (siehe Gesamtlauf); die zwei Roten behoben, Nachlauf 3/3 grün |
+
+### Offen (ehrlich)
+
+| Punkt | Beobachtung | Status |
+|---|---|---|
+| Spiele-Hub am Handy | Die Nachbarkarte bleibt bewusst angeschnitten (seit „ruhe2“); ihr Titel wird am Rand beschnitten. Nicht als Rand-Treffer gewertet | gewollt, ausgenommen |
+| Handy senkrechte Falz | Bei senkrecht scrollbaren Seiten (Müll, Woche, Einstellungen …) wird Scrollinhalt an der Unterkante angeschnitten; das ist kein Rand | bewusst nicht gewertet |
+| Handy-Flächen außerhalb der 11 | Andere Handy-Seiten (z. B. `/essen`, `/activity/<code>` Spielansicht) wurden mit diesem Check nicht geprüft; die Shell-Änderungen (untere Leiste, Bühne) gelten dort mit | nicht gemessen |
+| Desktop/Tablet | Rand-Check weiterhin nur TV + Handy; Desktop (≥ 1000 px) nicht neu gemessen | nicht gemessen |
+| Activity/Nullstunde am Handy | Der Familien-Rundgang misst am TV; die Handys wurden nur auf Seitenfehler und Bedienbarkeit geprüft, nicht auf Schriftgrößen | nicht gemessen |
+| WebGL-Brett | Familien-Rundgang läuft mit `--disable-webgl` auf dem 2D-Rückfall | nicht gemessen (3D) |
+| Schwarzmarkt | Als zweites Spiel wurde Nullstunde gewählt (kürzerer, deterministischer Weg bis zum Ende); Schwarzmarkt/Rundgang mit 4 Spielern nicht gespielt | offen |
+| `HAUSBOARD_TEST_WURF=4` | Gilt nur für den Prüf-Server von `npm run check:tv`; im Betrieb bleibt der Wert leer | Prüfwert |
+
+### Gesamtlauf `npm run check:tv` (25 Prüfungen)
+
+| Lauf | Ergebnis | Dauer | rot | Einordnung |
+|---|---|---|---|---|
+| 1 (nach Commit 3) | 23 grün, 2 rot | 21:23 min | `runde-ruhe2-check`, `handy-rand-check` | `runde-ruhe2-check`: `/fernbedienung` im Fehlerzustand 852 px hoch bei 844 px Fenster (mein unteres Polster 40 statt 28 nach dem 24-px-Rand) → unten 24, Seite 836 px. `handy-rand-check` (430×932): Der TV-Spiegel zeigte „Haus“ mit Wortzeichen/Uhr bei 18,5–20 px oben (Padding 14) → Spiegel oben 24. Beides eigene Folgen der Rand-Änderung, keine fremde Flake |
+| 2 (`--only=runde-ruhe2-check,fernbedienung-ruhig-check,handy-rand-check`) | **3 grün, 0 rot** | 3:17 min | – | `runde-ruhe2-check` 1:06, `fernbedienung-ruhig-check` 22 s (11/11, Seite scrollt nicht: scrollH 844), `handy-rand-check` 1:13 (0 Treffer bei 390 und 430) |
+
+`npx tsc --noEmit` 0 nach jedem Commit; `npm run build` 0 nach Punkt 1,
+nach Punkt 2 und nach den zwei Nachbesserungen. Die übrigen 23 Prüfungen
+des Gesamtlaufs (u. a. `tv-rand-check`, `activity-brett-rand-check`,
+`kopfgeld-leiste-check`, `familien-runde-check`, `durchlauf-check`,
+`handy-fehlwege-check`) waren im Gesamtlauf grün.
