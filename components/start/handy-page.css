@@ -13,6 +13,12 @@
   }
 }
 
+/* Die Bereiche-Leiste (BottomNav) liegt fest unten (72 px + Pfalz). Damit die
+   Kartenreihe am Handy nicht darunter rutscht, endet der Inhalt 16 px über ihr. */
+.hstart.hpage {
+  padding-bottom: calc(72px + 16px + env(safe-area-inset-bottom, 0px));
+}
+
 /* Dunkler Verlauf links und unten, dazu oben dunkel für den Kopf. */
 .hstart .hpage__scrim {
   background:

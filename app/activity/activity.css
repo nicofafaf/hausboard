@@ -15,7 +15,9 @@
   min-height: 100dvh;
   box-sizing: border-box;
   margin: 0;
-  padding: 24px 24px 32px;
+  /* Unten 112 px: die feste Verbunden-Leiste (56 px + 24 px Rand) verdeckt
+     sonst Begriff-Karte und Teamauswahl. */
+  padding: 24px 24px calc(112px + env(safe-area-inset-bottom, 0px));
   background: var(--act-bg);
   color: var(--act-light);
   font-family: "Inter Tight", var(--font-head, "Inter Tight"), "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -757,7 +759,7 @@
 
 @media (max-height: 780px) {
   .act-page {
-    padding: 12px 16px 16px;
+    padding: 12px 16px calc(96px + env(safe-area-inset-bottom, 0px));
   }
 
   .act-hand {

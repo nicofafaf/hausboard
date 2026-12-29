@@ -86,13 +86,19 @@ const CHECKS = [
   {
     name: "handy-rand-check",
     script: "scripts/handy-rand-check.mjs",
-    note: "11 Handy-Seiten (/, /fernbedienung, /fernbedienung/steuern, /verbinden, /bereich/spiele, /muell, /woche, /einstellungen, /mehr, /familieparty, Activity-Lobby): Text und Knöpfe halten 24 px Rand, nichts scrollt waagerecht (390×844, 430×932)",
+    note: "12 Handy-Seiten (/, /fernbedienung, /fernbedienung/steuern, /verbinden, /bereich/spiele, /muell, /woche, /einstellungen, /mehr, /familieparty, /essen, Activity-Lobby) und die Activity-Spielansicht einer laufenden Runde (Wurf, Warten, Begriff, Wertung): Text und Knöpfe halten 24 px Rand, nichts scrollt waagerecht (390×844, 430×932); Activity-Handyseiten: Text ≥ 16 px, Ziele ≥ 44 px (390×844)",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
   {
     name: "familien-runde-check",
     script: "scripts/familien-runde-check.mjs",
     note: "Familien-Rundgang am TV 1920×1080 mit zwei Handys (Activity bis zum Sieg, fester Würfel 4) und drei Handys (Nullstunde bis zum Rundenende): je Phase Text ≥ 28 px, Ziele ≥ 56 px, Leiste frei, keine Überdeckung, kein Scrollen, keine Fehler, kein Hänger",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
+  {
+    name: "schwarzmarkt-runde-check",
+    script: "scripts/schwarzmarkt-runde-check.mjs",
+    note: "Schwarzmarkt am TV 1920×1080: Übersicht → Lobby → Handys (Start erst ab 3 Spielern) → Blitz-Runde bis GAME_OVER: je Phase Text ≥ 28 px, Ziele ≥ 56 px, Leiste frei, keine Überdeckung, kein Scrollen, keine Fehler, kein Hänger",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
 ];
@@ -166,6 +172,11 @@ async function main() {
     // serverseitig, der Prüfwert macht den Lauf wiederholbar.
     if (selected.some((c) => c.name === "familien-runde-check") && !process.env.HAUSBOARD_TEST_WURF) {
       process.env.HAUSBOARD_TEST_WURF = "4";
+    }
+    // Fester Schwarzmarkt-Seed (796) für den Schwarzmarkt-Rundgang: Koffer und
+    // Umschläge sind damit wiederholbar, der Server muss mit demselben Seed laufen.
+    if (selected.some((c) => c.name === "schwarzmarkt-runde-check") && !process.env.SCHWARZMARKT_SEED) {
+      process.env.SCHWARZMARKT_SEED = "796";
     }
     kit = await startTvCheck({ testfehler: true, stateSpecs });
   } catch (error) {
