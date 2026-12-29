@@ -17,7 +17,8 @@
  *
  * Zusätzlich: Auf den Activity-Handyseiten (Lobby, Spielansicht, Wertung)
  * bei 390×844 Text unter 16 px und Ziele unter 44 px melden. Und als fester
- * Bestandteil dieselbe Randmessung auf Desktop 1440×900 (ohne isMobile).
+ * Bestandteil dieselbe Randmessung auf Desktop 1440×900 (ohne isMobile),
+ * dort mit /haus als dreizehnter Seite (nur Desktop).
  *
  * Bewusst ausgenommen: die angeschnittene Nachbarkarte der Spiele-Hub-Leiste
  * ([data-bp-card]:not(.is-active)) – der gewollte Anschnitt ist seit Runde
@@ -57,6 +58,10 @@ const SEITEN = [
   { label: "FamilieParty", pfad: "/familieparty", art: "auth" },
   { label: "Essen", pfad: "/essen", art: "auth" },
   { label: "Activity-Lobby", pfad: "", art: "activity" },
+  // /haus ist die Bühne für den großen Bildschirm und wird bei 1440×900
+  // dauerhaft mitgemessen; am Handy hat sie ihr eigenes Layout (nicht Teil
+  // der 12 Handy-Seiten aus Nachtrag 2/3).
+  { label: "Haus", pfad: "/haus", art: "auth", nurDesktop: true },
 ];
 
 const results = [];
@@ -238,7 +243,8 @@ try {
     let scrollFehler = 0;
     // Ab 1024 px ist es ein Rechner-Fenster: kein Handy-Layout, kein Touch.
     const mobil = w < 1024;
-    for (const seite of SEITEN) {
+    const seitenDerGroesse = SEITEN.filter((s) => !s.nurDesktop || !mobil);
+    for (const seite of seitenDerGroesse) {
       let ctx = null;
       let extra = null;
       try {
@@ -322,10 +328,10 @@ try {
     }
     bericht[`${w}x${h}`] = seiten;
     check(
-      `Wenn ich die ${SEITEN.length} Seiten bei ${w}×${h} öffne, und ich sichtbaren Text und Knöpfe gegen die Bildkante messe, dann berührt nichts den Rand (${RAND} px) und nichts scrollt waagerecht.`,
+      `Wenn ich die ${seitenDerGroesse.length} Seiten bei ${w}×${h} öffne, und ich sichtbaren Text und Knöpfe gegen die Bildkante messe, dann berührt nichts den Rand (${RAND} px) und nichts scrollt waagerecht.`,
       treffer === 0 && scrollFehler === 0,
       {
-        seiten: SEITEN.length,
+        seiten: seitenDerGroesse.length,
         seitenMitTreffer: Object.keys(seiten).length,
         treffer,
         querscroll: scrollFehler,

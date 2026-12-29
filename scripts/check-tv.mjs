@@ -87,13 +87,13 @@ const CHECKS = [
   {
     name: "handy-rand-check",
     script: "scripts/handy-rand-check.mjs",
-    note: "12 Seiten (/, /fernbedienung, /fernbedienung/steuern, /verbinden, /bereich/spiele, /muell, /woche, /einstellungen, /mehr, /familieparty, /essen, Activity-Lobby) bei 390×844, 430×932 und Desktop 1440×900 sowie die Activity-Spielansicht einer laufenden Runde (Wurf, Warten, Begriff, Wertung) bei den Handy-Größen: Text und Knöpfe halten 24 px Rand, nichts scrollt waagerecht; Activity-Handyseiten: Text ≥ 16 px, Ziele ≥ 44 px (390×844)",
+    note: "12 Seiten (/, /fernbedienung, /fernbedienung/steuern, /verbinden, /bereich/spiele, /muell, /woche, /einstellungen, /mehr, /familieparty, /essen, Activity-Lobby) bei 390×844 und 430×932, dazu Desktop 1440×900 mit 13 Seiten inkl. /haus sowie die Activity-Spielansicht einer laufenden Runde (Wurf, Warten, Begriff, Wertung) bei den Handy-Größen: Text und Knöpfe halten 24 px Rand, nichts scrollt waagerecht; Activity-Handyseiten: Text ≥ 16 px, Ziele ≥ 44 px (390×844)",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
   {
     name: "activity-handy-check",
     script: "scripts/activity-handy-check.mjs",
-    note: "Activity am Handy vollständig (Klassik, Offene Runden, Startfeld Clara=24, drei Runden): Lobby (Figur/Farbe), Risiko, Begriff, Joker, Buzzer auf dem anderen Team, Wertung, Sieg; Text ≥ 16 px, Ziele ≥ 44 px bei 390×844 und 430×932",
+    note: "Activity am Handy vollständig (Solo mit Ereigniskarte, Klassik mit Offenen Runden, Startfeld Clara=24): Lobby, Würfel, Ereigniskarte, Risiko, Begriff, Joker, Buzzer, TV-Verstoß, Wertung, Sieg, Nochmal; Text ≥ 16 px, Ziele ≥ 44 px bei 390×844 und 430×932",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
   {
