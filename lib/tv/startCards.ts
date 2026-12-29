@@ -56,6 +56,7 @@ export const TV_MIRROR_PATHS = [
   "/tv/essen/sammlung",
   "/tv/haus",
   "/tv/uebersicht",
+  "/tv/offen",
   "/tv/spiele",
   "/tv/kisten",
   "/tv/muell",

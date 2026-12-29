@@ -29,6 +29,9 @@ function configFor(pathname: string, search: string): HostConfig | null {
   if (pathname.startsWith("/tv/schwarzmarkt")) return null;
   // FamilieParty verbindet über die neue Lobby (Code + QR dort).
   if (pathname.startsWith("/tv/familieparty")) return null;
+  // Die ruhige Ansicht „Offen“ nennt alle Aufgaben auf einen Blick; der
+  // Verbinden-Kasten unten rechts würde sonst die letzten Zeilen verdecken.
+  if (pathname.startsWith("/tv/offen")) return null;
   if (pathname.startsWith("/tv/spiele")) return { context: "auto" };
   if (pathname.startsWith("/tv/buehne")) return { context: "buehne" };
   if (pathname.startsWith("/tv/erinnerung")) return { context: "erinnerung" };

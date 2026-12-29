@@ -60,10 +60,23 @@
   list-style: none;
 }
 
+/* Zweite Reihe: sieben Zeichen mit natürlicher Breite, ruhig über die Reihe
+   verteilt (dadurch bleibt jede Beschriftung lesbar, auch „Nichts überfällig“). */
 .tvt__row--zeichen {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  display: flex;
   align-items: stretch;
-  gap: clamp(8px, 1vw, 18px);
+  justify-content: space-between;
+  gap: clamp(12px, 1.4vw, 28px);
+}
+
+.tvt__row--zeichen .tvt__item {
+  flex: 0 0 auto;
+}
+
+.tvt__row--zeichen .tvt__card {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: 100%;
 }
 
 .tvt__item {

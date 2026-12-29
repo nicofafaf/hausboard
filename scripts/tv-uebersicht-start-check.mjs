@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * TV-Seite Übersicht (/tv/uebersicht): Keyart als Vollbild, gleicher Kopf, Titelblock
- * links, unten zwei Reihen Karten: fünf Bereiche mit eigenen Bildern und sechs
+ * links, unten zwei Reihen Karten: fünf Bereiche mit eigenen Bildern und sieben
  * weitere TV-Seiten mit eigenem Linienzeichen. Prüft bei 1920 × 1080 und
  * 1280 × 720 Pfeiltasten, Zurück (Esc/Backspace), Bildwechsel, Schrift, Ziele,
  * Kontrast, Überlauf, freie Karten und prefers-reduced-motion; legt Screenshots
@@ -21,6 +21,7 @@ const KARTEN = [
   { slug: "raeume", titel: "Räume", href: "/tv/haus", art: "/art/keyart/start/tv/raeume.jpg" },
   { slug: "ruhebildschirm", titel: "Ruhebildschirm", href: "/tv/uebersicht?ruhe=1", art: "/art/keyart/start/tv/ruhebildschirm.jpg" },
   { slug: "muell", titel: "Müll", href: "/tv/muell", art: "/art/keyart/start/tv/muell.jpg" },
+  { slug: "offen", titel: "Offen", href: "/tv/offen", symbol: "offen" },
   { slug: "sonntag", titel: "Sonntag", href: "/tv/sonntag", symbol: "sonntag" },
   { slug: "erinnerung", titel: "Erinnerung", href: "/tv/erinnerung", symbol: "erinnerung" },
   { slug: "pack", titel: "Pack", href: "/tv/pack", symbol: "pack" },
@@ -205,7 +206,7 @@ const measure = () => {
     arts: cards.map((c) => c.querySelector(".tvt__img")?.getAttribute("src") ?? null),
     frameKinds: cards.map((c) => (c.querySelector(".tvt__frame--zeichen") ? "zeichen" : c.querySelector(".tvt__img") ? "bild" : "?")),
     symbolMarkup: cards.map((c) => c.querySelector(".tvt__gsymbol")?.innerHTML ?? null),
-    symbolFramesQuadrat: zeichenRahmen.length === 6 && zeichenRahmen.every((f) => f.w === f.h && f.w >= 44),
+    symbolFramesQuadrat: zeichenRahmen.length === 7 && zeichenRahmen.every((f) => f.w === f.h && f.w >= 44),
     bildFrames16zu9: bildRahmen.length === 5 && bildRahmen.every((f) => Math.abs(f.w / f.h - 16 / 9) < 0.01),
     geometrie,
     imagesLoaded: [...root.querySelectorAll("img")].every((img) => img.complete && img.naturalWidth > 0),
@@ -223,6 +224,10 @@ const measure = () => {
     bgRect: bgR,
     rule: ruleCs ? { w: Math.round(rule.getBoundingClientRect().width), h: Math.round(rule.getBoundingClientRect().height), bg: ruleCs.backgroundColor } : null,
     activeWidth: activeR?.w ?? null,
+    // Eigene Breite der aktiven Karte ohne Fokus-Skalierung (Zweite Reihe:
+    // Karten haben natürliche Breite, deshalb nicht mit einer Nachbarkarte
+    // vergleichen).
+    activeBaseW: active ? active.offsetWidth : null,
     inactiveWidth: other ? Math.round(other.getBoundingClientRect().width) : null,
     activeRect: activeR,
     inactiveRect: other ? rect(other) : null,
@@ -307,7 +312,7 @@ try {
       continue;
     }
 
-    // Alle fünf Karten per Pfeiltaste, je Karte messen und Screenshot.
+    // Alle zwölf Karten per Pfeiltaste, je Karte messen und Screenshot.
     const schritte = [];
     for (let i = 0; i < KARTEN.length; i++) {
       const k = KARTEN[i];
@@ -331,7 +336,7 @@ try {
         titel: s.title,
         feld: s.field,
         art: istZeichen ? "zeichen" : "bild",
-        groesser: s.activeWidth >= s.inactiveWidth * 1.07 && s.activeWidth <= s.inactiveWidth * 1.09,
+        groesser: s.activeWidth >= s.activeBaseW * 1.07 && s.activeWidth <= s.activeBaseW * 1.09,
         hoeher: !!s.activeRect && !!s.inactiveRect && s.activeRect.y < s.inactiveRect.y,
         rahmen: s.activeFrameBorder === "rgb(201, 162, 39)" && s.activeFrameBorderW === "2px",
         name: s.activeLabelColor === "rgb(201, 162, 39)" && s.inactiveLabelColor === "rgb(154, 163, 173)",
@@ -342,8 +347,8 @@ try {
           s.activeSlug === k.slug &&
           s.focused === k.slug &&
           s.imagesLoaded &&
-          s.activeWidth >= s.inactiveWidth * 1.07 &&
-          s.activeWidth <= s.inactiveWidth * 1.09 &&
+          s.activeWidth >= s.activeBaseW * 1.07 &&
+          s.activeWidth <= s.activeBaseW * 1.09 &&
           !!s.activeRect &&
           !!s.inactiveRect &&
           s.activeRect.y < s.inactiveRect.y &&
@@ -376,7 +381,7 @@ try {
 
     const check = {
       status200: res?.status() === 200 && page.url().replace(BASE, "") === "/tv/uebersicht",
-      elfKarten: m.cardCount === 11,
+      zwoelfKarten: m.cardCount === 12,
       reihenfolge: KARTEN.every(
         (k, i) =>
           m.slugs[i] === k.slug &&
@@ -386,7 +391,7 @@ try {
           (m.arts[i] ?? null) === (k.art ?? null),
       ),
       eigeneBilder: new Set(m.arts.filter(Boolean)).size === 5 && m.imagesLoaded,
-      eigeneZeichen: m.symbolMarkup.filter(Boolean).length === 6 && new Set(m.symbolMarkup.filter(Boolean)).size === 6,
+      eigeneZeichen: m.symbolMarkup.filter(Boolean).length === 7 && new Set(m.symbolMarkup.filter(Boolean)).size === 7,
       titelTv: m.title === "TV",
       messingstrich: m.rule?.h === 3 && m.rule?.bg === "rgb(201, 162, 39)",
       statusSatz: (m.status ?? "").length > 8,
@@ -397,7 +402,7 @@ try {
       uhr: /^\d{2}:\d{2}$/.test(m.clock ?? ""),
       hintergrundDeckt: m.bgSrc === BG && m.bgRect?.x === 0 && m.bgRect?.y === 0 && m.bgRect?.w === m.innerW && m.bgRect?.h === m.innerH,
       einFokus: m.activeCount === 1 && m.focused === m.activeSlug,
-      aktiveGroesser: m.activeWidth >= m.inactiveWidth * 1.07 && m.activeWidth <= m.inactiveWidth * 1.09,
+      aktiveGroesser: m.activeWidth >= m.activeBaseW * 1.07 && m.activeWidth <= m.activeBaseW * 1.09,
       aktiveHoeher: !!m.activeRect && !!m.inactiveRect && m.activeRect.y < m.inactiveRect.y,
       karten16zu9: m.bildFrames16zu9 && m.symbolFramesQuadrat,
       messingrand2: m.activeFrameBorder === "rgb(201, 162, 39)" && m.activeFrameBorderW === "2px",
@@ -435,7 +440,8 @@ try {
       inaktiveKarte: m.inactiveRect,
       aktiveBreite: m.activeWidth,
       inaktiveBreite: m.inactiveWidth,
-      skala: Number((m.activeWidth / m.inactiveWidth).toFixed(3)),
+      aktiveBasisBreite: m.activeBaseW,
+      skala: Number((m.activeWidth / m.activeBaseW).toFixed(3)),
       minSchrift: m.minFont,
       minSchriftText: m.minFontText,
       minZiel: m.minTarget,
@@ -554,7 +560,7 @@ try {
     report.breiten.push(eintrag);
     console.log(
       `${breite}x${hoehe} ${eintrag.ok ? "ok" : "FEHLER"}`,
-      `karten=${m.cardCount} skala=${(m.activeWidth / m.inactiveWidth).toFixed(2)}`,
+      `karten=${m.cardCount} skala=${(m.activeWidth / m.activeBaseW).toFixed(2)}`,
       `schrift=${m.minFont}(${m.minFontText}) ziel=${m.minTarget.w}x${m.minTarget.h}`,
       `kontrast=${eintrag.werte.kontrastMin} scroll=${m.docScrollW}x${m.docScrollH}/${m.innerW}x${m.innerH}`,
       `zurueck=${escUrl}/${backUrl}`,

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Erreichbarkeit am TV: Kette Start (/tv) → Übersicht (/tv/uebersicht) → jede
- * der sechs weiteren Seiten (Sonntag, Erinnerung, Pack, Zug, Budget, Chronik),
+ * der sieben weiteren Seiten (Offen, Sonntag, Erinnerung, Pack, Zug, Budget,
+ * Chronik),
  * jeweils mit Esc wieder zurück zur Übersicht. Dazu: Start → Spiele →
  * Rückblick, mit Esc und Backspace zurück zu Spiele. Prüft außerdem, dass
  * jede TV-Seite in höchstens zwei Schritten vom Start aus erreichbar ist
@@ -24,8 +25,9 @@ if (fs.existsSync("/tmp/chromedeps/usr/lib/x86_64-linux-gnu")) {
   };
 }
 
-// Sechs neue Karten der Übersicht in Reihenfolge, mit Ziel und sichtbarem Zustand.
+// Sieben Karten der zweiten Reihe in Reihenfolge, mit Ziel und sichtbarem Zustand.
 const SECHS = [
+  { slug: "offen", pfad: "/tv/offen", zustand: /^(\d+ überfällig|Nichts überfällig)$/ },
   { slug: "sonntag", pfad: "/tv/sonntag", zustand: /^\d{2}\.\d{2}\.$/ },
   { slug: "erinnerung", pfad: "/tv/erinnerung", zustand: /^(\d+ offen|Nichts offen)$/ },
   { slug: "pack", pfad: "/tv/pack", zustand: /^(\d+ verdeckt|Alle aufgedeckt|Kein Pack)$/ },
@@ -36,7 +38,7 @@ const SECHS = [
 // Jede TV-Seite, die von Start aus in ≤ 2 Schritten erreichbar sein muss.
 // (Rückblick bleibt bewusst über Spiele erreichbar, Kistenstaffel ebenso.)
 const ALLE_TV_SEITEN = [
-  "/tv/uebersicht", "/tv/koppeln", "/tv/familieparty", "/tv/haus", "/tv/muell",
+  "/tv/uebersicht", "/tv/koppeln", "/tv/familieparty", "/tv/haus", "/tv/muell", "/tv/offen",
   "/tv/sonntag", "/tv/erinnerung", "/tv/pack", "/tv/zug", "/tv/budget", "/tv/chronik",
   "/tv/essen", "/tv/spiele", "/tv/buehne",
 ];

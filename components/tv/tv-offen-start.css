@@ -1,0 +1,356 @@
+/*
+ * TV-Seite Offen (/tv/offen): ruhige Ansicht für offene und überfällige
+ * Aufgaben. Oben groß die Zahlen („7 überfällig“, „28 offen“), darunter ein
+ * Satz, was jetzt zu tun ist, und höchstens fünf Aufgaben, älteste zuerst.
+ * Kein Scrollen am TV, kein Leuchtschein, keine Bewegung.
+ * Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad (Tönungen nur als Alpha).
+ * Text ab 28 px, Ziele ab 56 px, Kontrast ab 4,5:1.
+ */
+
+.tvof {
+  --tvof-bg: #0b0d10;
+  --tvof-brass: #c9a227;
+  --tvof-light: #f2efe9;
+  --tvof-muted: #9aa3ad;
+  --tvof-sans: "Inter Tight", var(--font-head, "Inter Tight"), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --tvof-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia,
+    "Liberation Serif", "DejaVu Serif", "Times New Roman", serif;
+
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding: clamp(10px, 1.6vh, 22px) clamp(32px, 3.4vw, 68px) clamp(12px, 1.8vh, 24px);
+  overflow: hidden;
+  background: var(--tvof-bg);
+  color: var(--tvof-light);
+  font-family: var(--tvof-sans);
+  font-size: 28px;
+  line-height: 1.2;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tvof *,
+.tvof *::before,
+.tvof *::after {
+  box-sizing: border-box;
+}
+
+/* Mit der TV-Leiste oben beginnt die feste Seite 76 px tiefer, wie TvKeyart. */
+body.has-tvbar .tvof {
+  top: 76px;
+  height: calc(100vh - 76px);
+  height: calc(100dvh - 76px);
+}
+
+/* ---------- Hintergrund: ruhiges Keyart, links und unten dunkel ----------- */
+
+.tvof__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--tvof-bg);
+}
+
+.tvof__bgimg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.tvof__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(11, 13, 16, 0.88) 0%, rgba(11, 13, 16, 0.7) 8%, rgba(11, 13, 16, 0.32) 18%, rgba(11, 13, 16, 0) 30%),
+    linear-gradient(90deg, rgba(11, 13, 16, 0.94) 0%, rgba(11, 13, 16, 0.88) 34%, rgba(11, 13, 16, 0.58) 62%, rgba(11, 13, 16, 0.18) 90%),
+    linear-gradient(0deg, rgba(11, 13, 16, 0.97) 0%, rgba(11, 13, 16, 0.84) 28%, rgba(11, 13, 16, 0.34) 56%, rgba(11, 13, 16, 0.08) 80%),
+    radial-gradient(120% 120% at 50% 42%, rgba(11, 13, 16, 0) 42%, rgba(11, 13, 16, 0.66) 100%),
+    radial-gradient(60% 80% at 86% 34%, rgba(201, 162, 39, 0.2) 0%, rgba(201, 162, 39, 0) 68%);
+}
+
+/* ---------- Kopf: Wortzeichen links, Uhr rechts --------------------------- */
+
+.tvof__head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex: 0 0 auto;
+  min-height: 56px;
+}
+
+.tvof__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 56px;
+  color: var(--tvof-light);
+  text-decoration: none;
+  outline: none;
+}
+
+.tvof__brand:focus,
+.tvof__brand:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.tvof__mark {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  border-radius: 2px;
+  background: var(--tvof-brass);
+  transform: rotate(45deg);
+}
+
+.tvof__word {
+  font-family: var(--tvof-serif);
+  font-size: clamp(28px, 1.9vw, 34px);
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tvof__clock {
+  color: var(--tvof-light);
+  font-family: var(--tvof-serif);
+  font-size: clamp(32px, 2.3vw, 42px);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* ---------- Oben: Datum, große Zahlen, ruhiger Satz ----------------------- */
+
+.tvof__hero {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  margin-top: auto;
+  padding-top: clamp(2px, 0.8vh, 10px);
+}
+
+.tvof__datum {
+  margin: 0;
+  color: var(--tvof-brass);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+}
+
+.tvof__zahlen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: clamp(8px, 0.8vh, 14px) clamp(22px, 3vw, 56px);
+  margin-top: clamp(2px, 0.8vh, 10px);
+}
+
+.tvof__zahl {
+  display: inline-flex;
+  align-items: baseline;
+  gap: clamp(10px, 0.9vw, 18px);
+  margin: 0;
+  font-family: var(--tvof-serif);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tvof__zahl--ueber {
+  color: var(--tvof-brass);
+}
+
+.tvof__zahl--offen {
+  color: var(--tvof-light);
+}
+
+.tvof__zahlwert {
+  font-family: var(--tvof-serif);
+  font-size: clamp(62px, 5.6vw, 100px);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.95;
+}
+
+.tvof__zahlwort {
+  font-family: var(--tvof-serif);
+  font-size: clamp(30px, 2.2vw, 42px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+/* Nichts überfällig: ein klarer Satz statt der Zahl. */
+.tvof__zahl--ruhig {
+  color: var(--tvof-light);
+  font-size: clamp(48px, 4.4vw, 82px);
+  line-height: 1;
+  letter-spacing: 0.005em;
+}
+
+.tvof__satz {
+  max-width: 74ch;
+  margin: clamp(6px, 1vh, 12px) 0 0;
+  color: var(--tvof-light);
+  font-size: clamp(28px, 1.8vw, 34px);
+  font-weight: 400;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Unten: höchstens fünf Aufgaben ------------------------------- */
+
+.tvof__liste-wrap {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  margin-top: clamp(10px, 2.2vh, 28px);
+  margin-bottom: auto;
+  min-height: 0;
+}
+
+.tvof__liste {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(5px, 0.8vh, 10px);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tvof__task {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: clamp(16px, 2vw, 36px);
+  min-height: 56px;
+  padding: clamp(6px, 1vh, 12px) clamp(16px, 1.6vw, 24px);
+  border: 1px solid rgba(154, 163, 173, 0.22);
+  border-radius: 14px;
+  background: rgba(11, 13, 16, 0.78);
+}
+
+.tvof__titel {
+  min-width: 0;
+  color: var(--tvof-light);
+  font-family: var(--tvof-serif);
+  font-size: clamp(28px, 1.75vw, 34px);
+  font-weight: 500;
+  line-height: 1.14;
+  letter-spacing: 0.005em;
+  overflow-wrap: anywhere;
+}
+
+.tvof__meta {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  column-gap: 0;
+  color: var(--tvof-muted);
+  font-size: clamp(28px, 1.5vw, 30px);
+  font-weight: 400;
+  line-height: 1.15;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tvof__punkt {
+  color: var(--tvof-muted);
+  white-space: pre;
+}
+
+.tvof__seit {
+  color: var(--tvof-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tvof__task:first-child .tvof__seit--ueber,
+.tvof__seit--ueber {
+  color: var(--tvof-brass);
+}
+
+.tvof__leer {
+  margin: 0;
+  padding: clamp(16px, 2vw, 28px) clamp(18px, 2vw, 32px);
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  border-radius: 16px;
+  background: rgba(11, 13, 16, 0.78);
+  color: var(--tvof-light);
+  font-size: clamp(28px, 2vw, 36px);
+  line-height: 1.25;
+}
+
+/* ---------- Handy: direkt geöffnet ruhig scrollbar, ohne Querscrollen ----- */
+
+@media (max-width: 900px) {
+  .tvof {
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 16px 20px 24px;
+  }
+
+  .tvof__word {
+    letter-spacing: 0.2em;
+  }
+
+  .tvof__zahl--ruhig {
+    font-size: 46px;
+  }
+
+  .tvof__satz {
+    font-size: 28px;
+  }
+
+  .tvof__hero {
+    margin-top: 0;
+  }
+
+  .tvof__liste-wrap {
+    margin-top: 18px;
+    margin-bottom: 0;
+  }
+
+  .tvof__task {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+    padding: 12px 16px;
+  }
+
+  .tvof__meta {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    text-align: left;
+    white-space: normal;
+  }
+}
+
+/* ---------- Reduzierte Bewegung: nichts läuft, nichts wechselt ------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .tvof,
+  .tvof * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

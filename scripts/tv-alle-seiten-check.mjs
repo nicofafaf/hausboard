@@ -44,6 +44,7 @@ const ROUTES = [
   ["/tv/spiele", "Spiele"],
   ["/tv/haus", "Haus"],
   ["/tv/koppeln", "Koppeln"],
+  ["/tv/offen", "Offen"],
   ["/tv/erinnerung", "Erinnerung"],
   ["/tv/erinnerung/abend", "Erinnerung Abend"],
   ["/tv/zug", "Wochenzug"],

@@ -7,6 +7,7 @@ import { getTvPageViewer } from "@/lib/auth";
 import { addDays, todayKey, weekKeyOf, weekdayIndex } from "@/lib/date";
 import { runningRooms } from "@/lib/games/runtime";
 import { buildTvHouse } from "@/lib/haushalt/tvHouse";
+import { buildTvOffen } from "@/lib/haushalt/tvOffen";
 import { buildWasteView, wastePickupsBetween } from "@/lib/haushalt/waste";
 import { wasteReminderItems } from "@/lib/haushalt/wasteReminder";
 import { loadChronik } from "@/lib/mythic/chronik";
@@ -60,6 +61,7 @@ export default async function TvUebersichtPage({
   const dayKey = todayKey();
   const snapshot = await loadSnapshot(dayKey);
   const house = buildTvHouse(snapshot);
+  const tvOffen = buildTvOffen(snapshot);
   const running = runningRooms(Date.now(), "familieparty")[0] ?? null;
   const abholung = await naechsteAbholung(dayKey);
   const gekoppelt = (await countPairedRemotes()) > 0;
@@ -118,6 +120,8 @@ export default async function TvUebersichtPage({
       ? `Nächste Abholung: ${abholung.short} ${tageText(abholung.inDays)}.`
       : "Gerade läuft nichts.";
   const feld = offen === 0 ? "Alles erledigt" : offen === 1 ? "1 Aufgabe offen" : `${offen} Aufgaben offen`;
+  const offenText =
+    tvOffen.ueberfaellig === 0 ? "Nichts überfällig" : `${tvOffen.ueberfaellig} überfällig`;
 
   const karten: TvKarte[] = [
     {
@@ -154,6 +158,13 @@ export default async function TvUebersichtPage({
       text: abholung ? tageText(abholung.inDays) : "Nichts geplant",
       href: "/tv/muell",
       art: "/art/keyart/start/tv/muell.jpg",
+    },
+    {
+      slug: "offen",
+      titel: "Offen",
+      text: offenText,
+      href: "/tv/offen",
+      symbol: "offen",
     },
     {
       slug: "sonntag",

@@ -6,8 +6,8 @@
  * und ein ruhiges Feld mit der wichtigsten Zahl. Unten die Karten: in der
  * ersten Reihe die bisherigen Bereiche mit eigenen Bildern (Fernbedienung,
  * FamilieParty, Räume, Ruhebildschirm, Müll), in der zweiten Reihe die weiteren
- * TV-Seiten mit eigenem Linienzeichen (Sonntag, Erinnerung, Pack, Zug, Budget,
- * Chronik).
+ * TV-Seiten mit eigenem Linienzeichen (Offen, Sonntag, Erinnerung, Pack, Zug,
+ * Budget, Chronik).
  * Pfeiltasten wechseln mit Umlauf, OK/Enter öffnet, Zurück (Esc/Backspace)
  * führt zum Start. Kein Scrollen, keine Tastaturhinweise, kein Leuchtschein.
  * Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad.
@@ -20,6 +20,7 @@ import "./tv-uebersicht-start.css";
 import { heroBild } from "@/lib/bild/hero";
 
 export type UebersichtSymbol =
+  | "offen"
   | "sonntag"
   | "erinnerung"
   | "pack"
@@ -51,6 +52,12 @@ function Zeichen({ art }: { art: UebersichtSymbol }) {
       strokeLinejoin="round"
       aria-hidden="true"
     >
+      {art === "offen" ? (
+        <>
+          <path d="M9 13h22M9 24h30M9 35h16" />
+          <path d="M31 36l4 4 9-11" />
+        </>
+      ) : null}
       {art === "sonntag" ? (
         <>
           <path d="M8 38h32" />
