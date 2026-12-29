@@ -6101,6 +6101,15 @@ body.r-stage .footer {
   background: linear-gradient(180deg, rgba(11, 13, 16, 0), #0b0d10 42%);
 }
 
+/* Am Handy teilt sich die feste Aktionsleiste den Platz mit „TV steuern“
+   (rechts, 143 px + 12 px Rand + 8 px Abstand). Vorher lag der TV-Knopf über
+   dem rechten Ende des Hauptknopfs (z. B. „Einrichten“ in den Einstellungen). */
+@media (max-width: 999px) {
+  .pageaction {
+    padding-right: 163px;
+  }
+}
+
 .pageaction > * {
   display: flex;
   align-items: center;

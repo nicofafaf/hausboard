@@ -298,6 +298,49 @@ for (const [w, h] of [
   await ctx.close();
 }
 
+// ------------------------------------------------ 4. Handy Einstellungen -----
+{
+  const { ctx, page, res, pageerrors } = await open("/einstellungen", 390, 844, kit.states.AUTH_STATE);
+  await page.waitForSelector(".pageaction > *", { timeout: 15000 }).catch(() => {});
+  await page.waitForTimeout(500);
+  const m = await page.evaluate(() => {
+    const box = (el) => {
+      if (!el) return null;
+      const b = el.getBoundingClientRect();
+      return { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom), w: Math.round(b.width), h: Math.round(b.height) };
+    };
+    const aktion = document.querySelector(".pageaction > *");
+    const tv = document.querySelector(".bottomnav__tv");
+    const a = aktion?.getBoundingClientRect();
+    const t = tv?.getBoundingClientRect();
+    const ueber = a && t ? Math.max(0, Math.min(a.right, t.right) - Math.max(a.left, t.left)) * Math.max(0, Math.min(a.bottom, t.bottom) - Math.max(a.top, t.top)) : 0;
+    return {
+      aktion: box(aktion),
+      aktionText: (aktion?.textContent || "").trim(),
+      tv: box(tv),
+      ueberFlaeche: Math.round(ueber),
+      scrollW: document.documentElement.scrollWidth,
+      innen: `${innerWidth}x${innerHeight}`,
+    };
+  });
+  await page.screenshot({ path: path.join(OUT, "check-handy-einstellungen-390x844.png") }).catch(() => {});
+  check(
+    "Wenn ich die Einstellungen am Handy bei 390×844 öffne, und unten der Knopf „Einrichten“ steht, dann überdeckt „TV steuern“ den Knopf nicht, beide stehen vollständig im Bild und die Seite scrollt nicht waagerecht.",
+    res?.status() === 200 &&
+      pageerrors.length === 0 &&
+      m.aktionText === "Einrichten" &&
+      m.aktion &&
+      m.aktion.w >= 44 &&
+      m.aktion.h >= 44 &&
+      m.aktion.l >= 0 &&
+      m.aktion.r <= 390 &&
+      m.ueberFlaeche === 0 &&
+      m.scrollW <= 390,
+    { ...m, pageerrors },
+  );
+  await ctx.close();
+}
+
 await browser.close();
 await kit.cleanup();
 
