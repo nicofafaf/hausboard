@@ -217,6 +217,50 @@ body.has-tvbar .tvof {
   overflow-wrap: anywhere;
 }
 
+/* ---------- Ansage: dringendste überfällige Aufgabe zuerst ---------------- */
+
+.tvof__ansage {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  margin-top: clamp(8px, 1.4vh, 20px);
+  padding: clamp(8px, 1.1vh, 16px) clamp(16px, 1.6vw, 24px);
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  border-left: 6px solid var(--tvof-brass);
+  border-radius: 14px;
+  background: rgba(11, 13, 16, 0.82);
+}
+
+.tvof__ansage-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin: 0;
+  font-size: clamp(28px, 1.5vw, 30px);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.tvof__ansage-raum,
+.tvof__ansage-dauer {
+  color: var(--tvof-brass);
+  white-space: nowrap;
+}
+
+.tvof__ansage-wer {
+  color: var(--tvof-light);
+  white-space: nowrap;
+}
+
+.tvof__ansage-satz {
+  margin: clamp(2px, 0.6vh, 8px) 0 0;
+  font-family: var(--tvof-serif);
+  font-size: clamp(28px, 1.75vw, 36px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.005em;
+}
+
 /* ---------- Unten: höchstens fünf Aufgaben ------------------------------- */
 
 .tvof__liste-wrap {
@@ -342,6 +386,11 @@ body.has-tvbar .tvof {
     justify-content: flex-start;
     text-align: left;
     white-space: normal;
+  }
+
+  .tvof__ansage {
+    margin-top: 18px;
+    padding: 12px 16px;
   }
 }
 

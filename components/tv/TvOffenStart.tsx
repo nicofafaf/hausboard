@@ -2,17 +2,21 @@
 
 /**
  * TV-Seite Offen (/tv/offen): ruhige Ansicht für offene und überfällige
- * Aufgaben. Oben groß die Zahlen („7 überfällig“, „28 offen“), darunter der
- * ruhige Satz, was jetzt zu tun ist, und höchstens fünf Aufgaben, älteste
- * zuerst. Ist nichts überfällig, steht dort „Nichts überfällig“ und die
- * nächsten fälligen Aufgaben. Esc/Backspace führen über TvBackMemory zurück.
- * Kein Scrollen, keine Bewegung, keine Tastenhinweise.
+ * Aufgaben. Oben groß die Zahlen („7 überfällig“, „28 offen“). Sind Aufgaben
+ * überfällig, steht direkt darunter als oberster Block die Ansage der
+ * dringendsten Aufgabe: Raum, zuständige Person, Dauer („seit 3 Tagen offen“)
+ * und der Handlungssatz („Selina: Müll rausbringen, heute noch erledigen.“).
+ * Darunter folgen die weiteren überfälligen Aufgaben, dringendste zuerst,
+ * höchstens fünf insgesamt. Ist nichts überfällig, steht oben „Nichts
+ * überfällig“ und darunter die nächsten fälligen Aufgaben. Esc/Backspace
+ * führen über TvBackMemory zurück. Kein Scrollen, keine Bewegung, keine
+ * Tastenhinweise.
  */
 import Link from "next/link";
 import { useEffect, useState, type KeyboardEvent } from "react";
 import { datumLangJetzt, uhrzeitJetzt, useTvKeyartBack } from "@/components/tv/TvKeyart";
 import { heroBild } from "@/lib/bild/hero";
-import type { TvOffenView } from "@/lib/haushalt/tvOffen";
+import { TV_OFFEN_MAX, type TvOffenView } from "@/lib/haushalt/tvOffen";
 import "./tv-offen-start.css";
 
 const BG = "/art/keyart/start/haus-detail.jpg";
@@ -54,7 +58,12 @@ export default function TvOffenStart({ view }: { view: TvOffenView }) {
   }
 
   const ueberfaellig = view.ueberfaellig > 0;
-  const liste = ueberfaellig ? view.aufgaben : view.naechste;
+  // Ansage: die dringendste überfällige Aufgabe. Die normale Liste zeigt danach
+  // die weiteren überfälligen (dringendste zuerst) – zusammen höchstens fünf.
+  const ansage = ueberfaellig ? (view.aufgaben[0] ?? null) : null;
+  const weitere = ueberfaellig ? view.aufgaben.slice(1, TV_OFFEN_MAX) : [];
+  const liste = ueberfaellig ? weitere : view.naechste;
+  const listeZeigen = !ueberfaellig || liste.length > 0;
   const bg = heroBild(BG);
 
   return (
@@ -111,49 +120,78 @@ export default function TvOffenStart({ view }: { view: TvOffenView }) {
             <span className="tvof__zahlwort">{" "}offen</span>
           </p>
         </div>
-        <p className="tvof__satz" data-tvof-satz>
-          {view.satz}
-        </p>
+        {!ueberfaellig ? (
+          <p className="tvof__satz" data-tvof-satz>
+            {view.satz}
+          </p>
+        ) : null}
       </section>
 
-      <section
-        className="tvof__liste-wrap"
-        aria-label={ueberfaellig ? "Überfällige Aufgaben, älteste zuerst" : "Nächste fällige Aufgaben"}
-      >
-        {liste.length === 0 ? (
-          <p className="tvof__leer" data-tvof-leer>
-            Alles ist erledigt.
+      {ansage ? (
+        <section className="tvof__ansage" data-tvof-ansage={ansage.id} aria-label="Das ist jetzt zu tun">
+          <p className="tvof__ansage-meta" data-tvof-ansage-meta>
+            <span className="tvof__ansage-raum" data-tvof-ansage-raum>
+              {ansage.raum}
+            </span>
+            <span className="tvof__punkt" aria-hidden="true">
+              {" · "}
+            </span>
+            <span className="tvof__ansage-wer" data-tvof-ansage-wer>
+              {ansage.wer}
+            </span>
+            <span className="tvof__punkt" aria-hidden="true">
+              {" · "}
+            </span>
+            <span className="tvof__ansage-dauer" data-tvof-ansage-dauer>
+              {ansage.zustand}
+            </span>
           </p>
-        ) : (
-          <ul className="tvof__liste" data-tvof-liste role="list">
-            {liste.map((task, index) => (
-              <li
-                key={task.id}
-                className="tvof__task"
-                data-tvof-task={task.id}
-                data-tvof-rang={index + 1}
-              >
-                <span className="tvof__titel" data-tvof-titel>
-                  {task.titel}
-                </span>
-                <span className="tvof__meta" data-tvof-meta>
-                  <span className="tvof__raum">{task.raum}</span>
-                  <span className="tvof__punkt" aria-hidden="true">
-                    {" · "}
+          <p className="tvof__satz tvof__ansage-satz" data-tvof-satz>
+            {view.satz}
+          </p>
+        </section>
+      ) : null}
+
+      {listeZeigen ? (
+        <section
+          className="tvof__liste-wrap"
+          aria-label={ueberfaellig ? "Weitere überfällige Aufgaben, älteste zuerst" : "Nächste fällige Aufgaben"}
+        >
+          {liste.length === 0 ? (
+            <p className="tvof__leer" data-tvof-leer>
+              Alles ist erledigt.
+            </p>
+          ) : (
+            <ul className="tvof__liste" data-tvof-liste role="list">
+              {liste.map((task, index) => (
+                <li
+                  key={task.id}
+                  className="tvof__task"
+                  data-tvof-task={task.id}
+                  data-tvof-rang={ueberfaellig ? index + 2 : index + 1}
+                >
+                  <span className="tvof__titel" data-tvof-titel>
+                    {task.titel}
                   </span>
-                  <span className="tvof__wer">{task.wer}</span>
-                  <span className="tvof__punkt" aria-hidden="true">
-                    {" · "}
+                  <span className="tvof__meta" data-tvof-meta>
+                    <span className="tvof__raum">{task.raum}</span>
+                    <span className="tvof__punkt" aria-hidden="true">
+                      {" · "}
+                    </span>
+                    <span className="tvof__wer">{task.wer}</span>
+                    <span className="tvof__punkt" aria-hidden="true">
+                      {" · "}
+                    </span>
+                    <span className={task.ueberfaelligTage !== null ? "tvof__seit tvof__seit--ueber" : "tvof__seit"}>
+                      {task.zustand}
+                    </span>
                   </span>
-                  <span className={task.ueberfaelligTage !== null ? "tvof__seit tvof__seit--ueber" : "tvof__seit"}>
-                    {task.zustand}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : null}
     </main>
   );
 }
