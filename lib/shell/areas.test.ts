@@ -119,6 +119,20 @@ describe("Startkarten", () => {
     expect(START_CARDS.map((card) => card.startArt)).toEqual(AREAS.map((area) => area.art));
   });
 
+  it("gibt der Fernbedienung alle Aktionen einer Karte mit, auch die Haus-Übersicht", () => {
+    for (const card of START_CARDS) {
+      const area = AREAS.find((entry) => entry.id === card.slug);
+      expect(card.aktionen).toEqual((area?.tvSubs ?? []).map((sub) => ({ label: sub.label, href: sub.href })));
+    }
+    // Die Haus-Aktion „Übersicht“ darf nicht mehr hinter slice(0, 3) fallen.
+    expect(startCard("haus").aktionen).toEqual([
+      { label: "Haus", href: "/tv/haus" },
+      { label: "Chronik", href: "/tv/chronik" },
+      { label: "Rückblick", href: "/tv/rueckblick" },
+      { label: "Übersicht", href: "/tv/uebersicht" },
+    ]);
+  });
+
   it("kennt jede Karte der Fernbedienung und führt sie zu einer Bühne", () => {
     for (const id of START_CARD_IDS) {
       expect(isStartCard(id)).toBe(true);

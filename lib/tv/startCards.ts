@@ -27,7 +27,11 @@ export interface StartCard {
   bg: string;
   /** Keyart 16:9 der Karte für TV-Start, Spiegel und Kartenfläche. */
   startArt: string;
-  /** Aktionen dieser Karte, die das Handy direkt am TV öffnen kann. */
+  /**
+   * Alle Aktionen dieser Karte (ihre TV-Unterseiten), die das Handy direkt am
+   * TV öffnen kann – vollständig, nicht abgeschnitten. So bleibt auch die
+   * Haus-Aktion „Übersicht“ in der Fernbedienung erreichbar.
+   */
   aktionen: StartCardAction[];
 }
 
@@ -42,7 +46,7 @@ export const START_CARDS: StartCard[] = [...AREAS]
     art: area.art,
     bg: area.art,
     startArt: area.art,
-    aktionen: area.tvSubs.slice(0, 3).map((sub) => ({ label: sub.label, href: sub.href })),
+    aktionen: area.tvSubs.map((sub) => ({ label: sub.label, href: sub.href })),
   }));
 
 /**
