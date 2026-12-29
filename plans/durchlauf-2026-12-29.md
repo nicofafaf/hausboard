@@ -679,3 +679,93 @@ Prüfungen außer den drei von der Seed-Kollision betroffenen grün.
 | Schwarzmarkt: Zurückschieben, mehrere Wetten | Rundgang setzt eine Wette, bietet in einer Auktion, spielt Trink; Zurückschieben und mehrere Wetten prüft weiter `schwarzmarkt-spiel-check.mjs` | nicht im Rundgang |
 | 3D-WebGL in den übrigen Läufen | Nur `activity-brett-rand-check` misst 3D (Vorschau-Brett, ohne Figuren); Runde/Sieg/Karte am TV laufen weiter auf dem 2D-Rückfall | teilweise gemessen |
 | `tv-offen`-Flake | Ursache (Fernbedienung kurz „Verbindung verloren“ unter Last) durch Warten auf den stabilen Zustand umgangen; ein voller Lauf mit 27 Prüfungen ist der Belastungstest | Nachweis im Gesamtlauf |
+
+---
+
+## Nachtrag 5 – 29.12.2026: ein voller Lauf, Zustands-Isolation, Handy-Ereignis/Verstoß/„Nochmal“, Schwarzmarkt-Restpfade, 3D-Runde
+
+### Ursache des Runner-Abbruchs (belegt, nicht vermutet)
+
+| Verdacht | Prüfung | Ergebnis |
+|---|---|---|
+| Speicher (OOM) | `/proc/meminfo` vor/mitten/nach den Läufen; 16 GB RAM, 4 Kerne, kein Swap | kein OOM: MemAvailable ~15 GB, im vollen Lauf nie unter 14,7 GB |
+| Hänger / Zeitüberschreitung einer Prüfung | Zeitmarken im Log, letzte Zeile vor dem Abbruch | keine Prüfung hing: Abbruch bei 11/26 bzw. 26/27 mitten in einer laufenden Prüfung |
+| Prozess-Leak (offene Browser, node) | `ps -eo pid=,args=` nach den Läufen | keine Chromium-/node-Reste; Log eines vollen Laufs nur ~127 KB |
+| VM-Neustart | `/proc/uptime`, Dateien in `/tmp` nach dem Abbruch | VM lief weiter (Uptime > 1 Tag), `/tmp`-Dateien blieben |
+| **Runner-Neustart** | Tool-Fehler `runner_restart` („Cloud runner restarted“) in beiden Fällen; beide Abbrüche lagen während langer SYNC-Polling-Befehle; die per `setsid` gestarteten Hintergrund-Jobs waren danach tot | **Ursache**: Der Agent-Runner (nicht das Projekt) startete neu und riss den Hintergrund-Job mit |
+
+Gegenmittel für den Nachweis: Der volle Lauf startet in der geteilten Terminal-Sitzung (überlebt einen Runner-Neustart) und wird mit kurzen Polls (≤ 100 s) beobachtet. Zusätzlich protokolliert `check:tv` jetzt je Prüfung RAM frei, Chromium- und node-Prozesse.
+
+### Punkt 1 – Zustands-Isolation in `check:tv`
+
+- `scripts/lib/tv-reset.mjs` (neu): `resetTvState(base, statePath)` ruft `POST /api/lobby/close` mit der TV-Sitzung auf und liest `GET /api/lobby/state` zurück (`{ok, closed, lobby}`); `ressourcen()` liefert RAM frei (MemAvailable), Chromium- und node-Anzahl.
+- `lib/activity/runtime.ts`: `listActivityRooms()` (alle Activity-Räume). `lib/lobby/service.ts`: `closeLobby` schließt jetzt **alle** offenen Activity-Räume des Actors (vorher nur den jüngsten – der vorige tauchte danach wieder als Lobby auf). Probe mit 1 Raum, 2 nacheinander, 2 gleichzeitig: jedes Mal `{ok:true, closed:true, lobby:false}`, nochmal `{ok:true, closed:false, lobby:false}`.
+- `scripts/check-tv.mjs`: vor jeder Prüfung Reset (mit Log „vor X: offene Lobby/Runde geschlossen“ bzw. WARNUNG), nach jeder Prüfung Reset + Zeile `[Zustand: … · RAM frei X MB · Chromium N · node N]`; TV-Sitzung (`TV_STATE`) ist immer gesetzt.
+- Startfeld-Seam: nur noch Gast-Namen der jeweiligen Prüfung – `Clara=24` (activity-handy), `Lukas=28` (activity-3d); Oma (handy-rand, familien) und Nico bleiben unberührt.
+
+### Punkt 2 – Activity am Handy und `/haus`
+
+`scripts/activity-handy-check.mjs` (neu aufgebaut, zwei Runden):
+- Teil A Modus Solo, Würfel 4: Nico 0 → 4 (Doppel-Karte), Clara 24 → 28 (Ereignisfeld): Handy zeigt „Ereignis: Nochmal würfeln.“, TV den Ereignis-Schritt; danach würfelt Clara automatisch erneut (28 + 4 = 32 → Ziel 31) → Sieg am TV.
+- Teil B Klassik mit Offenen Runden, 4 Runden: Risiko 3/4/5 (anderes Handy wartet), Begriff, Joker (einmal, danach „Joker verbraucht“), Offene Runde mit Buzzer („Clara buzzert zuerst!“, „Du warst zuerst.“), TV-Verstoß (24 → 23, 0 Punkte), Wertung, Sieg („Clara gewinnt“), „Nochmal“ (alle auf Start 0/0, Zug 1 Risiko-Wahl, Sieg-Brett weg), Runde schließen.
+- Messung bei 390×844 und 430×932: Text ≥ 16 px, Ziele ≥ 44 px – **0 Funde** (alle Stellen: Lobby, Würfel, Ereignis, Karte, Risiko, Buzzer, Wertung, Sieg, Nochmal). Screenshots in `screenshots/activity-handy/` selbst angesehen.
+- `/haus` bei 1440×900 dauerhaft als 13. Seite in `scripts/handy-rand-check.mjs` (Handy-Größen weiter 12 Seiten): **0 Funde** (24 px Rand, kein Querscrollen); Screenshot `screenshots/handy-rand/handy-rand-haus-1440x900.png` angesehen.
+
+### Punkt 3 – Schwarzmarkt: Zurückschieben und mehrere Wetten
+
+`scripts/schwarzmarkt-runde-check.mjs` läuft jetzt mit vier Handys (Anna, Bernd, Clara, Dora), damit bei einer Entscheidung zwei Personen frei für Seitenwetten sind:
+- Runde 1: Clara setzt WAHRHEIT 5.000 €, Dora BLUFF 30.000 €; TV „Seitenwetten: 1 Wette liegen.“ → „Seitenwetten: 2 Wetten liegen.“; das Ziel (Bernd) wählt Preis 20.000 € und schiebt zurück (TV „Bernd schiebt zurück: 20.000 €“, `angebot.zielEntscheidung=ZURUECKSCHIEBEN`, `preis=20000`), der Geber sieht „Zahlen · 20.000 €“ und zahlt; Auflösung „Seitenwetten: Bluff | Clara−5.000 € 1 Schlucke ; Dora+30.000 €“ (2 Posten).
+- Lauf `--only=schwarzmarkt-runde-check`: grün, 2:00 min (im vollen Lauf 2:05 min).
+
+### Punkt 4 – 3D-Runde am TV
+
+Neue Prüfung `scripts/activity-3d-runde-check.mjs` (in `check:tv`, jetzt 28 Prüfungen): Chromium mit `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist` – WebGL 2.0, Renderer „ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)“, TV **ohne** reduzierte Bewegung (sonst wählt die Bühne 2D). Zwei Handys (Nico, Gast Lukas auf Index 28), Modus Solo, je Größe 1920×1080 und 1280×720 eine volle Runde:
+- Wurf → Zug (Lukas 28 + 4 = 32 → Ziel 31) → Karte → Wertung → Sieg; in jedem Brett-Schritt `data-act-brett-ansicht="3d"`, Szene-Canvas vorhanden, 1 Draw Call / 2 Dreiecke (die Holztischplatte; Felder/Figuren sind die SVG-Ebene darüber), 0 WebGL-Kontextverluste, kein Rückfall auf 2D; am Ende Sieg-Brett.
+- Je Phase: Text ≥ 28 px, Ziele ≥ 56 px, TV-Leiste frei, keine Überdeckung, kein Scrollen – 0 Funde; keine Seiten-/Konsolenfehler.
+- **Die Runde bricht im 3D-Modus nicht.** Gefunden und in der Prüfung behoben: die Szene wird per dynamic import nachgeladen (im ersten Wurf-Schritt noch kein Canvas/0 Draw Calls → Prüfung wartet jetzt auf Canvas + Kennzahlen), und der TV-Klick „Richtig“ übersprang die Wertung, bevor sie gemessen war (Klick erst nach der Messung). Screenshots `screenshots/activity-3d/` (wurf, zug, karte, wertung, sieg × 2 Größen) angesehen: Holztisch, Karte, Wertung, Sieg-Brett korrekt.
+- Lauf `--only=activity-3d-runde-check`: grün, 1:07 min (im vollen Lauf 1:13 min).
+
+### Gesamtlauf `npm run check:tv` – ein Lauf, 28 Prüfungen (29.12.2026)
+
+Gestartet in der geteilten Terminal-Sitzung, Log `/tmp/log-checktv6`: **28 grün, 0 rot, Dauer 28:36 min, EXIT=0**. Kein Runner-Neustart.
+
+| # | Prüfung | Zeit | | # | Prüfung | Zeit |
+|---|---|---|---|---|---|---|
+| 1 | runde-58-check | 0 s | | 15 | tv-alle-seiten-check | 2:16 min |
+| 2 | runde-59-check | 3 s | | 16 | tv-uebersicht-start-check | 44 s |
+| 3 | runde-60-check | 4 s | | 17 | tv-erreichbarkeit-check | 1:46 min |
+| 4 | runde-60b-check | 5 s | | 18 | handy-fehlwege-check | 2:15 min |
+| 5 | runde-61-check | 53 s | | 19 | tv-spieluebergang-check | 15 s |
+| 6 | runde-62-check | 29 s | | 20 | durchlauf-check | 3:07 min |
+| 7 | runde-63-check | 7 s | | 21 | activity-brett-rand-check | 17 s |
+| 8 | runde-ruhe-check | 18 s | | 22 | tv-rand-check | 1:24 min |
+| 9 | runde-ruhe2-check | 1:01 min | | 23 | kopfgeld-leiste-check | 2:04 min |
+| 10 | keyart-karten-check | 1:01 min | | 24 | handy-rand-check | 2:29 min |
+| 11 | fernbedienung-ruhig-check | 23 s | | 25 | activity-handy-check | 1:09 min |
+| 12 | fernbedienung-aufgaben-check | 17 s | | 26 | activity-3d-runde-check | 1:13 min |
+| 13 | tv-offen-check | 23 s | | 27 | familien-runde-check | 2:01 min |
+| 14 | tv-ueberfaellig-check | 22 s | | 28 | schwarzmarkt-runde-check | 2:05 min |
+
+Zustandsprotokoll: 28 Zeilen `[Zustand: …]` – 20× „nichts offen“, 8× „geschlossen“ (die Prüfung selbst hinterließ eine offene Lobby, die der Lauf danach schloss), 0× „NOCH OFFEN“, 0 WARNUNGEN, 0 „RAM frei“ unter 14.723 MB (max 15.041 MB), max 0 Chromium- und 1 node-Prozess nach jeder Prüfung.
+
+`npx tsc --noEmit` 0 (11 s), `npm run build` 0 (im `check:tv`-Lauf gebaut), alle Läufe grün.
+
+### Commits (Branch `freebuff/stand-2026-12-22`, kein Deploy)
+
+| Hash | Punkt | Inhalt |
+|---|---|---|
+| `462bb394` | 1 | check:tv-Zustands-Isolation, `tv-reset.mjs`, `closeLobby` schließt alle Activity-Räume, `listActivityRooms`, Ressourcen-Log |
+| `efc7a2ff` | 2 | activity-handy-check (Ereigniskarte, TV-Verstoß, „Nochmal“), `/haus` bei 1440 in handy-rand |
+| `8606f545` | 3 | schwarzmarkt-runde-check: Zurückschieben 20.000 €, zwei gleichzeitige Seitenwetten (vier Handys) |
+| `66dd5913` | 4 | activity-3d-runde-check: volle Runde im 3D-Modus bei 1920×1080 und 1280×720 |
+| (dieser) | Bericht | Nachtrag 5 + Screenshots des vollen Laufs |
+
+### Offen (ehrlich)
+
+| Punkt | Beobachtung | Status |
+|---|---|---|
+| Activity 3D im Klassik-Modus | Die 3D-Runde ist im Modus Solo gemessen (Wurf, Zug, Karte, Wertung, Sieg); Klassik am TV mit 3D ist nicht eigens gemessen | teilweise gemessen |
+| 3D-Szene | Die 3D-Ebene ist die Holztischplatte (1 Draw Call, 2 Dreiecke); Felder, Symbole und Figuren bleiben SVG darüber – so ist der Aufbau gewollt | bewusst |
+| Sieg-Brett: Podium | Am Sieg-Brett steht „Lukas gewinnt.“ (Ziel erreicht), die Reihenfolge darunter sortiert nach Punkten (Nico 2, Lukas 0) | Anzeige wie vorhanden, nicht geändert |
+| Schwarzmarkt mit 3 Spielern | Mit drei Spielern ist pro Entscheidung nur eine Person frei für Seitenwetten; zwei gleichzeitige Wetten brauchen vier Handys (so in der Prüfung) | bewusst |
+| Runner-Neustart | Ursache liegt im Agent-Runner, nicht im Projekt; der volle Lauf über die geteilte Terminal-Sitzung lief ohne Abbruch durch | Nachweis erbracht, Gegenmittel dokumentiert |
