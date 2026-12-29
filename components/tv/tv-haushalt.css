@@ -146,13 +146,49 @@
   color: var(--tvh-light);
 }
 
-/* ---------- Titelzeile ---------------------------------------------------- */
+/* ---------- Titelzeile: Titel links, Einstieg „Übersicht öffnen“ rechts --- */
 
 .tvh__hero {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+}
+
+.tvh__herotext {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
+  min-width: 0;
+}
+
+.tvh__uebersicht {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  gap: 12px;
+  min-height: 56px;
+  min-width: 56px;
+  padding: 0 clamp(18px, 1.6vw, 26px);
+  border: 2px solid rgba(201, 162, 39, 0.75);
+  border-radius: 999px;
+  background: rgba(11, 13, 16, 0.6);
+  color: var(--tvh-light);
+  font-size: clamp(28px, 1.5vw, 32px);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tvh__uebersichtspfeil {
+  color: var(--tvh-brass);
+  font-family: var(--tvh-serif);
+  line-height: 1;
 }
 
 .tvh__title {
@@ -813,5 +849,10 @@
 
   .tvh__head {
     flex-wrap: wrap;
+  }
+
+  .tvh__hero {
+    flex-wrap: wrap;
+    row-gap: 8px;
   }
 }

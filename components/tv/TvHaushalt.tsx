@@ -284,6 +284,7 @@ export default function TvHaushalt({ data }: { data: TvOverviewData }) {
   const lastFocusRef = useRef<string | null>(null);
   const cardRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const hintRef = useRef<HTMLAnchorElement | null>(null);
+  const uebersichtRef = useRef<HTMLAnchorElement | null>(null);
 
   useEffect(() => {
     viewRef.current = view;
@@ -309,6 +310,21 @@ export default function TvHaushalt({ data }: { data: TvOverviewData }) {
     tickClock();
     const id = window.setInterval(tickClock, 10_000);
     return () => window.clearInterval(id);
+  }, []);
+
+  // Rückweg von /tv/uebersicht (Esc/Backspace): Der Fokus landet wieder auf
+  // dem Einstieg „Übersicht öffnen“ – gemerkt von TvKeyart als "tv:fokus".
+  useEffect(() => {
+    let ziel: string | null = null;
+    try {
+      ziel = sessionStorage.getItem("tv:fokus");
+      if (ziel) sessionStorage.removeItem("tv:fokus");
+    } catch {
+      ziel = null;
+    }
+    if (ziel === "uebersicht") {
+      uebersichtRef.current?.focus({ preventScroll: true });
+    }
   }, []);
 
   // Reduzierte Bewegung: kein automatischer Wechsel, nur per Taste.
@@ -359,15 +375,21 @@ export default function TvHaushalt({ data }: { data: TvOverviewData }) {
       const interactive = target?.closest("a, button, [role='button']") ?? null;
       if (isActivate && interactive) return; // nativer Klick auf Link/Knopf
 
-      // Kopfzeilen-Hinweis auf überfällige Aufgaben: liegt der Fokus auf dem
-      // Hinweis, gibt ein Pfeil hoch/runter ihn wieder frei; Enter öffnet
-      // nativ /tv/offen. Ohne Fokus holt hoch/runter (außer auf „Karten“) den
-      // Hinweis in den Fokus.
-      const hint = hintRef.current;
-      const aufHinweis = hint !== null && target?.closest("[data-tvh-overdue]") === hint;
-      if (aufHinweis && (key === "ArrowUp" || key === "ArrowDown")) {
+      // Aktionen im Kopf- und Titelbereich (Hinweis auf überfällige Aufgaben,
+      // „Übersicht öffnen“): Liegt der Fokus auf einer Aktion, wechselt Pfeil
+      // hoch/runter mit Umlauf zur nächsten; Enter öffnet nativ. Ohne Fokus
+      // holt hoch/runter (außer auf „Karten“) die Aktionen in den Fokus.
+      const aktionen = [hintRef.current, uebersichtRef.current].filter(
+        (el): el is HTMLAnchorElement => el !== null,
+      );
+      const fokusAktion =
+        target?.closest<HTMLAnchorElement>("[data-tvh-overdue], [data-tvh-uebersicht]") ?? null;
+      if (fokusAktion && aktionen.includes(fokusAktion) && (key === "ArrowUp" || key === "ArrowDown")) {
         event.preventDefault();
-        hint.blur();
+        const dir = key === "ArrowDown" ? 1 : -1;
+        const index = aktionen.indexOf(fokusAktion);
+        const next = (index + dir + aktionen.length) % aktionen.length;
+        aktionen[next]?.focus({ preventScroll: true });
         return;
       }
 
@@ -391,9 +413,9 @@ export default function TvHaushalt({ data }: { data: TvOverviewData }) {
           setActiveCard(next);
           activeCardRef.current = next;
           cardRefs.current[next]?.focus({ preventScroll: true });
-        } else if (hint && !interactive) {
+        } else if (!interactive && aktionen.length > 0) {
           event.preventDefault();
-          hint.focus({ preventScroll: true });
+          (dir === 1 ? aktionen[0] : aktionen[aktionen.length - 1])?.focus({ preventScroll: true });
         }
         return;
       }
@@ -548,10 +570,25 @@ export default function TvHaushalt({ data }: { data: TvOverviewData }) {
       </header>
 
       <section className="tvh__hero">
-        <h1 className="tvh__title" data-tvh-title>
-          {current.title}
-        </h1>
-        <span className="tvh__rule" aria-hidden="true" />
+        <div className="tvh__herotext">
+          <h1 className="tvh__title" data-tvh-title>
+            {current.title}
+          </h1>
+          <span className="tvh__rule" aria-hidden="true" />
+        </div>
+        <Link
+          ref={uebersichtRef}
+          href="/tv/uebersicht"
+          className="tvh__uebersicht"
+          data-tvh-uebersicht
+          onFocus={touch}
+          onClick={touch}
+        >
+          <span className="tvh__uebersichtstext">Übersicht öffnen</span>
+          <span className="tvh__uebersichtspfeil" aria-hidden="true">
+            →
+          </span>
+        </Link>
       </section>
 
       <section
