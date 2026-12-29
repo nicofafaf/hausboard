@@ -311,8 +311,14 @@
 
 @media (max-width: 899px) {
   .bp {
-    --bp-cardw: min(54vw, 280px);
-    --bp-gap: 14px;
+    /* Handy: eine Karte pro Blick, dazu ein schmaler, bewusster Blick auf die
+       nächste Karte. Der Rahmen der aktiven Karte wächst um 4 % je Seite
+       (Skala 1,08) und braucht links 42 px, damit der Fokusring mit 3 px
+       Abstand nie am Rand oder im Verlauf klebt. Rechts läuft die
+       angeschnittene Karte über 28 px in den Randverlauf aus; links blendet
+       dieselbe Kante die vorige Karte aus, sobald die Reihe gewischt ist. */
+    --bp-cardw: min(calc(100vw - 114px), 320px);
+    --bp-gap: 20px;
     --bp-pad: 16px;
     font-family: "Inter", var(--font-body, "Inter"), ui-sans-serif, system-ui, sans-serif;
   }
@@ -338,12 +344,47 @@
     padding: 4px 0;
   }
 
+  .bp__row {
+    position: relative;
+  }
+
+  /* Die Randverläufe schließen die angeschnittenen Nachbarkarten weich ab:
+     gleicher Radius, klarer Abstand, kein harter Schnitt, keine Klicks. */
+  .bp__row::before,
+  .bp__row::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .bp__row::before {
+    left: 0;
+    width: 24px;
+    background: linear-gradient(90deg, #0b0d10 15%, rgba(11, 13, 16, 0) 100%);
+  }
+
+  .bp__row::after {
+    right: 0;
+    width: 28px;
+    background: linear-gradient(90deg, rgba(11, 13, 16, 0) 0%, #0b0d10 85%);
+  }
+
+  /* Oben und unten Luft für das Wachsen der aktiven Karte; links 42 px für
+     den Fokusring und den linken Verlauf, rechts 72 px, damit auch die letzte
+     Karte auf derselben linken Kante einrastet. Mandatory-Snap hält nach jedem
+     Wischen dieselbe Kante, ohne Layoutsprung. */
   .bp__rowlist {
-    padding: 14px var(--bp-pad);
+    padding: 28px 72px 30px 42px;
+    scroll-padding-left: 42px;
+    scroll-padding-right: 72px;
+    scroll-snap-type: x mandatory;
   }
 
   .bp__title {
-    font-size: 18px;
+    font-size: 20px;
   }
 
   .bp__foot {

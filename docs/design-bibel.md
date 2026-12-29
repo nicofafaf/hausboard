@@ -79,7 +79,9 @@ Dauerschrift, kein Laufband, keine Schrift in Bildern.
 - Keyart und Hintergrund: 16:9, 1920 × 1080 px, auch in 1280 × 720 px.
 - Symbol: 24 × 24 px, Strich 1,75 px, runde Enden, Farbe erbt über
   `currentColor`.
-- Kartenreihe: Handy eine Karte pro Blick mit angeschnittener nächster Karte;
+- Kartenreihe: Handy eine Karte pro Blick mit angeschnittener nächster Karte,
+  die am Rand bewusst ausläuft (28 px rechts, 24 px links, Radius 16 px,
+  mindestens 4 px Abstand zur aktiven Karte, Pflicht-Snap auf die linke Kante);
   TV drei bis vier Karten, Abstand 24 px. Die Reihe scrollt nie die Seite.
 
 ## 5. Formen und Flächen

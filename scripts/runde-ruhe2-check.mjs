@@ -369,6 +369,224 @@ async function main() {
     },
   });
 
+  // ------------------------------------------- /bereich/spiele: Kartenreihe --
+  // Handy: eine Karte pro Blick, die nächste Karte ist ein schmaler, bewusster
+  // Anschnitt mit Randverlauf; aktive Karte samt Fokusring im sicheren Rand.
+  // TV: alle fünf Karten stehen vollständig, ohne Verlauf und ohne Scrollen.
+  const spieleBild = (page) =>
+    page.evaluate(() => {
+      const row = document.querySelector(".bp__rowlist");
+      if (!row) return { missing: true };
+      const rr = row.getBoundingClientRect();
+      const cs = getComputedStyle(row);
+      const kartenEls = [...document.querySelectorAll("[data-bp-card]")];
+      const cards = kartenEls.map((c) => {
+        const item = c.parentElement;
+        const ib = item.getBoundingClientRect();
+        const frame = c.querySelector(".bp__frame");
+        const fb = frame?.getBoundingClientRect();
+        const tit = c.querySelector(".bp__title");
+        return {
+          slug: c.getAttribute("data-bp-card"),
+          itemL: Math.round(ib.left),
+          itemR: Math.round(ib.right),
+          offTop: item.offsetTop,
+          offH: item.offsetHeight,
+          offW: item.offsetWidth,
+          frameL: fb ? Math.round(fb.left) : null,
+          frameR: fb ? Math.round(fb.right) : null,
+          frameT: fb ? Math.round(fb.top) : null,
+          frameB: fb ? Math.round(fb.bottom) : null,
+          radius: frame ? getComputedStyle(frame).borderTopLeftRadius : null,
+          titelClip: tit ? tit.scrollWidth > tit.clientWidth + 2 || tit.scrollHeight > tit.clientHeight + 2 : true,
+        };
+      });
+      const akt = kartenEls.find((c) => c.classList.contains("is-active"));
+      const vor = getComputedStyle(row.parentElement, "::before");
+      const nach = getComputedStyle(row.parentElement, "::after");
+      const aktFrame = akt?.querySelector(".bp__frame");
+      return {
+        docW: document.documentElement.scrollWidth,
+        docH: document.documentElement.scrollHeight,
+        innerW: innerWidth,
+        innerH: innerHeight,
+        rowTop: Math.round(rr.top),
+        rowBottom: Math.round(rr.bottom),
+        rowH: Math.round(rr.height),
+        rowScrollW: row.scrollWidth,
+        rowClientW: row.clientWidth,
+        rowLeft: Math.round(row.scrollLeft),
+        scrollSnap: cs.scrollSnapType,
+        padLeft: cs.paddingLeft,
+        padRight: cs.paddingRight,
+        gap: cs.columnGap,
+        cards,
+        active: akt?.getAttribute("data-bp-card") ?? null,
+        activeTitle: (akt?.querySelector(".bp__title")?.textContent || "").trim(),
+        ring: aktFrame ? getComputedStyle(aktFrame).boxShadow : "",
+        fade: {
+          before: { content: vor.content, w: vor.width, bg: vor.backgroundImage, pe: vor.pointerEvents },
+          after: { content: nach.content, w: nach.width, bg: nach.backgroundImage, pe: nach.pointerEvents },
+        },
+        laufend: document.getAnimations().filter((a) => a.playState === "running").length,
+      };
+    });
+
+  const kartenLayout = (d) => JSON.stringify(d.cards.map((c) => [c.slug, c.offTop, c.offH, c.offW]));
+  const verlaufOk = (f, breite) =>
+    f.content !== "none" &&
+    f.w === `${breite}px` &&
+    /linear-gradient/.test(f.bg) &&
+    f.pe === "none";
+
+  for (const [w, h] of [
+    [390, 844],
+    [1280, 720],
+    [1920, 1080],
+  ]) {
+    const { ctx, page, res, pageerrors, crashed } = await open("/bereich/spiele", w, h);
+    await page.waitForSelector("[data-bp-card]", { timeout: 15000 });
+    await page.waitForTimeout(500);
+    const d = await spieleBild(page);
+    await shot(page, `spiele-hub-${w}x${h}.png`);
+    const handy = w < 900;
+    const naechste = d.cards?.[1];
+    const akt = d.cards?.find((c) => c.slug === d.active);
+    const keinTitelClip = (d.cards || []).every((c) => c.titelClip === false);
+    const handyOk =
+      d.scrollSnap === "x mandatory" &&
+      d.ring.includes("rgb(201, 162, 39)") &&
+      akt &&
+      akt.frameL - 3 >= 16 &&
+      akt.frameT - 3 >= d.rowTop &&
+      akt.frameB + 3 <= d.rowBottom &&
+      akt.frameR + 3 <= w - 28 &&
+      akt.radius === "16px" &&
+      naechste &&
+      naechste.itemL < w &&
+      naechste.itemL - (akt.frameR + 3) >= 4 &&
+      w - naechste.itemL >= 24 &&
+      w - naechste.itemL <= 72 &&
+      verlaufOk(d.fade.after, 28) &&
+      verlaufOk(d.fade.before, 24);
+    const tvOk =
+      d.cards?.length === 5 &&
+      d.rowScrollW === d.rowClientW &&
+      (d.cards || []).every((c) => c.itemL >= 16 && c.itemR <= w - 16) &&
+      d.fade.after.content === "none" &&
+      d.fade.before.content === "none";
+    check(
+      handy
+        ? "Wenn ich den Spiele-Hub am Handy bei 390×844 öffne und die Kartenreihe erscheint, dann steht die aktive Karte mit Fokusring im sicheren Rand und die nächste Karte ist ein bewusster Anschnitt mit Radius 16 px, mindestens 4 px Abstand und 28-px-Randverlauf, ohne Überlauf."
+        : `Wenn ich den Spiele-Hub am TV bei ${w}×${h} öffne und die Kartenreihe erscheint, dann stehen alle fünf Karten vollständig und ohne Randverlauf da, die Reihe scrollt nicht und die Seite läuft weder waagerecht noch senkrecht über.`,
+      res?.status() === 200 &&
+        !crashed &&
+        pageerrors.length === 0 &&
+        !d.missing &&
+        d.cards?.length === 5 &&
+        d.active === "familieparty" &&
+        d.activeTitle === "FamilieParty" &&
+        keinTitelClip &&
+        d.docW <= w &&
+        d.docH <= h &&
+        d.laufend === 0 &&
+        (handy ? handyOk : tvOk),
+      {
+        msgs: pageerrors,
+        scroll: `${d.docW}x${d.docH}/${w}x${h}`,
+        row: `${d.rowScrollW}/${d.rowClientW} l=${d.rowLeft}`,
+        snap: d.scrollSnap,
+        pad: [d.padLeft, d.padRight, d.gap],
+        akt: akt ? { l: akt.frameL, r: akt.frameR, t: akt.frameT, b: akt.frameB, radius: akt.radius } : null,
+        naechste: naechste ? { itemL: naechste.itemL, peek: w - naechste.itemL } : null,
+        fade: d.fade,
+        titelClip: (d.cards || []).filter((c) => c.titelClip).map((c) => c.slug),
+      },
+    );
+    await ctx.close();
+  }
+
+  {
+    // Wischen (nativer Scroll mit Snap) und Weitergehen mit den Pfeiltasten:
+    // Die Karten behalten Höhe und Position, die Seitenhöhe bleibt gleich.
+    const { ctx, page, res, pageerrors, crashed } = await open("/bereich/spiele", 390, 844);
+    await page.waitForSelector("[data-bp-card]", { timeout: 15000 });
+    await page.waitForTimeout(500);
+    const basis = await spieleBild(page);
+    const layoutBasis = kartenLayout(basis);
+    const seiteBasis = `${basis.docW}x${basis.docH}`;
+
+    await page.evaluate(() => {
+      document.querySelector(".bp__rowlist").scrollBy({ left: 160, behavior: "auto" });
+    });
+    await page.waitForTimeout(800);
+    const nachWisch = await spieleBild(page);
+    await shot(page, "spiele-hub-390x844-gewischt.png");
+
+    await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(450);
+    const nachPfeil = await spieleBild(page);
+    const aktPfeil = nachPfeil.cards.find((c) => c.slug === nachPfeil.active);
+    await shot(page, "spiele-hub-390x844-aktiv2.png");
+
+    const aktWisch = nachWisch.cards.find((c) => c.slug === nachWisch.active);
+    for (let i = 0; i < 2; i += 1) {
+      await page.keyboard.press("ArrowRight");
+      await page.waitForTimeout(350);
+    }
+    const letzte = await spieleBild(page);
+    const aktLetzte = letzte.cards.find((c) => c.slug === letzte.active);
+    await shot(page, "spiele-hub-390x844-letzte.png");
+
+    const rastet = (sl) => {
+      const schritt = 296;
+      return Math.abs(sl / schritt - Math.round(sl / schritt)) <= 0.01;
+    };
+    const stabil = (d) =>
+      kartenLayout(d) === layoutBasis &&
+      `${d.docW}x${d.docH}` === seiteBasis &&
+      d.docW <= 390 &&
+      d.docH <= 844 &&
+      d.rowH === basis.rowH;
+    check(
+      "Wenn ich den Spiele-Hub am Handy bei 390×844 öffne und erst wische, dann mit den Pfeiltasten bis zur letzten Karte weitergehe, dann rastet die Reihe an derselben Kartenkante ein, der Fokusring wandert mit der sichtbaren Karte, keine angeschnittene Karte trägt einen halben Rahmen und Kartenhöhen sowie Seitenhöhe springen nicht.",
+      res?.status() === 200 &&
+        !crashed &&
+        pageerrors.length === 0 &&
+        !basis.missing &&
+        rastet(nachWisch.rowLeft) &&
+        rastet(nachPfeil.rowLeft) &&
+        rastet(letzte.rowLeft) &&
+        stabil(nachWisch) &&
+        stabil(nachPfeil) &&
+        stabil(letzte) &&
+        nachWisch.active === "activity" &&
+        aktWisch &&
+        aktWisch.frameL - 3 >= 16 &&
+        aktWisch.frameR + 3 <= 390 - 28 &&
+        nachWisch.cards[0].itemR <= 24 &&
+        nachPfeil.active === "solo" &&
+        aktPfeil &&
+        aktPfeil.frameL - 3 >= 16 &&
+        aktPfeil.frameR + 3 <= 390 - 28 &&
+        letzte.active === "bestenliste" &&
+        aktLetzte &&
+        aktLetzte.frameL - 3 >= 16 &&
+        aktLetzte.frameR + 3 <= 390 - 28 &&
+        verlaufOk(nachPfeil.fade.before, 24) &&
+        verlaufOk(nachPfeil.fade.after, 28),
+      {
+        msgs: pageerrors,
+        basis: { rowLeft: basis.rowLeft, rowH: basis.rowH, seite: seiteBasis },
+        nachWisch: { rowLeft: nachWisch.rowLeft, active: nachWisch.active, l: aktWisch?.frameL, r: aktWisch?.frameR, vorigeRechts: nachWisch.cards[0].itemR },
+        nachPfeil: { rowLeft: nachPfeil.rowLeft, active: nachPfeil.active, l: aktPfeil?.frameL, r: aktPfeil?.frameR },
+        letzte: { rowLeft: letzte.rowLeft, active: letzte.active, l: aktLetzte?.frameL, r: aktLetzte?.frameR },
+        stabil: [stabil(nachWisch), stabil(nachPfeil), stabil(letzte)],
+      },
+    );
+    await ctx.close();
+  }
+
   // ----------------------------------------------- /fernbedienung (normal) --
   const normalState = null;
   for (const [w, h] of [

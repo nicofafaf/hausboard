@@ -52,6 +52,7 @@ export default function Buehne({ bereich, reihen }: { bereich: Bereich; reihen: 
   // Index in der flachen Kartenliste; 0 ist die erste Karte.
   const [aktiv, setAktiv] = useState(0);
   const refs = useRef<Array<HTMLAnchorElement | null>>([]);
+  const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const karte = alle[Math.min(aktiv, Math.max(alle.length - 1, 0))];
 
   // Fokus zuerst: Die erste Karte ist beim Laden aktiv und hat den Fokus.
@@ -60,6 +61,34 @@ export default function Buehne({ bereich, reihen }: { bereich: Bereich; reihen: 
     if (el) el.focus({ preventScroll: true });
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (scrollTimer.current) clearTimeout(scrollTimer.current);
+    };
+  }, []);
+
+  // Am Handy ist die Reihe ein Karussell mit Pflicht-Snap. Nach dem Wischen
+  // wird die Karte aktiv, die links auf der Snap-Kante steht. So bleibt der
+  // Fokusring auf der sichtbaren Karte und nie halb am Rand stehen.
+  function beiReiheScroll(start: number, row: HTMLUListElement | null) {
+    if (!row || !window.matchMedia("(max-width: 899px)").matches) return;
+    if (scrollTimer.current) clearTimeout(scrollTimer.current);
+    scrollTimer.current = setTimeout(() => {
+      const padLeft = parseFloat(getComputedStyle(row).paddingLeft) || 0;
+      const kante = row.getBoundingClientRect().left + padLeft;
+      let best = -1;
+      let dist = Infinity;
+      [...row.querySelectorAll<HTMLElement>(".bp__item")].forEach((item, i) => {
+        const d = Math.abs(item.getBoundingClientRect().left - kante);
+        if (d < dist) {
+          dist = d;
+          best = i;
+        }
+      });
+      if (best >= 0) setAktiv(start + best);
+    }, 140);
+  }
+
   function geheZu(index: number) {
     if (alle.length === 0) return;
     const n = (index + alle.length) % alle.length;
@@ -67,7 +96,11 @@ export default function Buehne({ bereich, reihen }: { bereich: Bereich; reihen: 
     const el = refs.current[n];
     if (el) {
       el.focus({ preventScroll: true });
-      el.scrollIntoView({ block: "nearest", inline: "nearest" });
+      // Am Handy richtet der Snap die Karte auf die linke Kante aus (42 px
+      // Rand); „start“ springt direkt dorthin, ohne dass der Snap danach
+      // noch nachzieht. Am TV bleibt „nearest“ schonend für volle Reihen.
+      const schmal = window.matchMedia("(max-width: 899px)").matches;
+      el.scrollIntoView({ block: "nearest", inline: schmal ? "start" : "nearest" });
     }
   }
 
@@ -88,7 +121,11 @@ export default function Buehne({ bereich, reihen }: { bereich: Bereich; reihen: 
     return (
       <section key={reihe.titel} className="bp__row" aria-label={reihe.titel}>
         <h2 className="bp__sr">{reihe.titel}</h2>
-        <ul className="bp__rowlist" role="list">
+        <ul
+          className="bp__rowlist"
+          role="list"
+          onScroll={(event) => beiReiheScroll(start, event.currentTarget)}
+        >
           {reihe.karten.map((k, i) => {
             const index = start + i;
             const istAktiv = index === aktiv;
