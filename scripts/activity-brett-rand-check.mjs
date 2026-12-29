@@ -9,6 +9,12 @@
  * und 1024×576 (kleiner TV), Vorschau-Brett über /tv/activity → Neu → Lobby
  * → „Brett“ (dieselbe Brettfläche wie in der Runde).
  *
+ * Dazu dasselbe Brett mit echtem WebGL: Chromium mit SwiftShader
+ * (--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader),
+ * ohne reduzierte Bewegung. Die Bühne muss dann data-act-brett-ansicht="3d"
+ * mit Draw Calls > 0 zeigen; die Messung läuft bei 1280×720, 1920×1080 und
+ * 1024×576.
+ *
  * Aufruf: node scripts/activity-brett-rand-check.mjs
  * oder alle TV-Prüfungen: npm run check:tv
  */
@@ -180,8 +186,120 @@ try {
       },
     );
   }
-  fs.writeFileSync(path.join("tmp", "activity-brett-rand-check.json"), JSON.stringify({ results, failures, bericht }, null, 2));
   await ctx.close();
+
+  // ===== 3D: dasselbe Brett mit echtem WebGL (SwiftShader) ====================
+  // Der 2D-Teil oben läuft bewusst ohne WebGL und mit reduzierter Bewegung.
+  // Hier rendert Chromium mit SwiftShader (Software-WebGL 2.0), ohne
+  // reduzierte Bewegung – die Bühne muss dann wirklich die 3D-Szene zeigen
+  // (data-act-brett-ansicht="3d", Draw Calls > 0) und dieselbe Messung bestehen.
+  let browser3d = null;
+  try {
+    browser3d = await chromium.launch({
+      headless: true,
+      args: [
+        "--no-sandbox",
+        "--disable-dev-shm-usage",
+        "--use-gl=angle",
+        "--use-angle=swiftshader",
+        "--enable-unsafe-swiftshader",
+        "--ignore-gpu-blocklist",
+      ],
+      env: launchEnv,
+    });
+    const ctx3 = await browser3d.newContext({
+      viewport: { width: 1280, height: 720 },
+      storageState: TV_STATE,
+      deviceScaleFactor: 1,
+      locale: "de-DE",
+    });
+    const p3 = await ctx3.newPage();
+    const errs3 = [];
+    p3.on("pageerror", (e) => errs3.push(String(e).slice(0, 160)));
+    await p3.goto(`${BASE}/tv/activity`, { waitUntil: "domcontentloaded", timeout: 30000 });
+    await p3.waitForSelector("[data-act-tv-phase]", { timeout: 30000 });
+    await p3.waitForTimeout(500);
+    const ph3 = await p3.evaluate(() => document.querySelector("[data-act-tv-phase]")?.getAttribute("data-act-tv-phase"));
+    if (ph3 === "menue" || ph3 === "menu") {
+      await p3.locator("[data-act-menu='neu']").focus();
+      await p3.keyboard.press("Enter");
+    }
+    await p3.waitForSelector("[data-act-tv-phase='lobby']", { timeout: 20000 });
+    await p3.waitForSelector("[data-act-brett-open]", { timeout: 15000 });
+    await p3.waitForTimeout(300);
+    await p3.locator("[data-act-brett-open]").focus();
+    await p3.keyboard.press("Enter");
+    await p3.waitForSelector("[data-act-brett-board]", { timeout: 30000 });
+    await p3.waitForSelector(".act-brett__feldname", { timeout: 15000 });
+    await p3
+      .waitForFunction(
+        () => {
+          const b = document.querySelector("[data-act-brett-ansicht]");
+          return (
+            b?.getAttribute("data-act-brett-ansicht") === "3d" &&
+            Number(b.getAttribute("data-act-brett-drawcalls") || "0") > 0 &&
+            b.getAttribute("data-act-brett-intro") !== "an"
+          );
+        },
+        null,
+        { timeout: 90000 },
+      )
+      .catch(() => {});
+    await p3.waitForTimeout(700);
+    const szene = await p3.evaluate(() => {
+      const b = document.querySelector("[data-act-brett-ansicht]");
+      const c = document.createElement("canvas");
+      const g = c.getContext("webgl2") || c.getContext("webgl");
+      const d = g?.getExtension("WEBGL_debug_renderer_info");
+      return {
+        ansicht: b?.getAttribute("data-act-brett-ansicht") ?? "",
+        drawcalls: Number(b?.getAttribute("data-act-brett-drawcalls") || "0"),
+        triangles: Number(b?.getAttribute("data-act-brett-triangles") || "0"),
+        renderer: g ? (d ? g.getParameter(d.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)) : null,
+      };
+    });
+    bericht.groessen["3d"] = szene;
+    for (const [w, h] of GROESSEN) {
+      await p3.setViewportSize({ width: w, height: h });
+      await p3.waitForTimeout(500);
+      const m = await p3.evaluate(MESSEN, RAND);
+      bericht.groessen[`3d-${w}x${h}`] = m;
+      await p3.screenshot({ path: path.join(OUT, `brett-rand-3d-${w}x${h}.png`) });
+      const ok =
+        szene.ansicht === "3d" &&
+        szene.drawcalls > 0 &&
+        m.felder === 32 &&
+        m.anzahl.namenRaus === 0 &&
+        m.anzahl.namenRand === 0 &&
+        m.anzahl.felderRaus === 0 &&
+        m.anzahl.felderRand === 0 &&
+        m.anzahl.nameAusserFeld === 0 &&
+        m.anzahl.nameAusserBuehne === 0 &&
+        m.scroll.sw <= m.scroll.w &&
+        m.scroll.sh <= m.scroll.h &&
+        errs3.length === 0;
+      check(
+        `Wenn ich am TV das Activity-Brett mit echtem WebGL (3D, SwiftShader) bei ${w}×${h} messe, dann zeigen die 32 Felder und Feldnamen dieselbe Messung wie im 2D-Rückfall (alles im Bild, nichts abgeschnitten).`,
+        ok,
+        {
+          ansicht: szene.ansicht,
+          drawcalls: szene.drawcalls,
+          triangles: szene.triangles,
+          renderer: szene.renderer,
+          felder: m.felder,
+          anzahl: m.anzahl,
+          nameAusserFeld: m.nameAusserFeld.slice(0, 2),
+          pageerrors: errs3.slice(0, 2),
+        },
+      );
+    }
+    await ctx3.close();
+  } catch (error) {
+    check("Wenn ich das Activity-Brett mit echtem WebGL (3D) messe, dann läuft die Messung ohne Fehler durch.", false, String(error?.stack ?? error).slice(0, 700));
+  } finally {
+    await browser3d?.close().catch(() => {});
+  }
+  fs.writeFileSync(path.join("tmp", "activity-brett-rand-check.json"), JSON.stringify({ results, failures, bericht }, null, 2));
 } catch (error) {
   check("Wenn ich das Activity-Brett öffne, dann läuft die Messung ohne Fehler durch.", false, String(error?.stack ?? error).slice(0, 700));
 } finally {

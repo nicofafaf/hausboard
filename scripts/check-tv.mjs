@@ -68,7 +68,7 @@ const CHECKS = [
   {
     name: "activity-brett-rand-check",
     script: "scripts/activity-brett-rand-check.mjs",
-    note: "Activity-Brett am TV: alle 32 Feldnamen stehen ganz in ihrem Feld und im Bild, nichts näher als 24 px an der Bildkante (1280×720, 1920×1080, 1024×576)",
+    note: "Activity-Brett am TV: alle 32 Feldnamen stehen ganz in ihrem Feld und im Bild, nichts näher als 24 px an der Bildkante (1280×720, 1920×1080, 1024×576) – im 2D-Rückfall und mit echtem WebGL (3D über SwiftShader, data-act-brett-ansicht=3d, Draw Calls > 0)",
     states: { TV_STATE: "tv" },
   },
   {
