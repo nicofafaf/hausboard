@@ -632,6 +632,15 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
                 ))}
               </div>
             ) : null}
+            <button
+              type="button"
+              className="tvrc__offen"
+              data-tvrc-open-offen
+              aria-disabled={!canControl}
+              onClick={() => runAction("/tv/offen")}
+            >
+              Offene Aufgaben am TV
+            </button>
           </div>
         ) : null}
       </section>
