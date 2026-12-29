@@ -10,7 +10,8 @@
   --hs-brass: #c9a227;
   --hs-light: #f2efe9;
   --hs-muted: #9aa3ad;
-  --hs-pad: 16px;
+  /* 24 px Rand: Text und Knöpfe halten 24 px Abstand zur Bildkante. */
+  --hs-pad: 24px;
   --hs-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --hs-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia,
     "Liberation Serif", "DejaVu Serif", "Times New Roman", serif;
@@ -20,6 +21,10 @@
   z-index: 60;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto auto;
+  /* Eine Spalte genau so breit wie der Innenraum: sonst wuchs die Spalte um
+     die Mindestbreite des Kopfes (1,6–4,9 px) und schob „TV steuern“ und
+     „Start“ über den rechten Rand hinaus. */
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
   height: 100vh;
   height: 100dvh;
@@ -89,7 +94,7 @@
   justify-content: space-between;
   gap: 12px;
   min-height: 44px;
-  padding-top: 12px;
+  padding-top: 24px;
 }
 
 .hstart__brand {
@@ -238,7 +243,9 @@
   gap: 10px 8px;
   width: 100%;
   margin: 0;
-  padding: 0;
+  /* 5 px mehr je Seite: die aktive Karte wächst um 3 % je Seite (Skala
+     1,06) und bleibt mit ihrem Rahmen trotzdem 24 px vom Rand entfernt. */
+  padding: 0 5px;
   list-style: none;
 }
 
@@ -365,7 +372,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin: 0 calc(var(--hs-pad) * -1);
-  padding: 10px var(--hs-pad) calc(10px + env(safe-area-inset-bottom, 0px));
+  padding: 10px var(--hs-pad) calc(26px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid rgba(242, 239, 233, 0.14);
   background: rgba(11, 13, 16, 0.96);
 }
@@ -428,10 +435,9 @@
   }
 }
 
-/* Schmale Handys (390 px): Marke, Uhr und „TV steuern“ passen nur mit
-   engeren Abständen nebeneinander. Vorher lief der Knopf rechts 13 px über
-   den Rand und wurde abgeschnitten. */
-@media (max-width: 420px) {
+/* Schmale Handys (bis 480 px, auch 390 und 430): Marke, Uhr und „TV steuern“
+   passen nur mit engeren Abständen nebeneinander und in den 24-px-Rand. */
+@media (max-width: 480px) {
   .hstart__head {
     gap: 8px;
   }

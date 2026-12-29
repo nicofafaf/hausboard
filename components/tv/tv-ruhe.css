@@ -568,7 +568,7 @@ html body .rhp :where(a[href], button) {
     min-height: 100vh;
     min-height: 100dvh;
     overflow: visible;
-    padding: 10px 16px 28px;
+    padding: 24px 24px 28px;
     gap: 10px;
   }
 

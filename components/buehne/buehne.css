@@ -324,8 +324,10 @@
   }
 
   .bp__top {
-    min-height: 50px;
-    padding: 0 8px;
+    /* 24 px Rand und 24 px über der Oberkante: die Reiter hielten vorher nur
+       8 px links/rechts und 0,5 px oben. */
+    min-height: 0;
+    padding: 24px 24px 6px;
   }
 
   .bp__tabs {
@@ -335,7 +337,7 @@
   }
 
   .bp__tab {
-    padding: 0 10px;
+    padding: 0 4px;
     font-size: 16px;
   }
 
@@ -388,8 +390,9 @@
   }
 
   .bp__foot {
+    /* Die Tasten der Fußzeile endeten 11,5 px über der Unterkante. */
     min-height: 44px;
-    padding: 4px var(--bp-pad);
+    padding: 8px 24px calc(26px + env(safe-area-inset-bottom, 0px));
     gap: 6px 18px;
   }
 

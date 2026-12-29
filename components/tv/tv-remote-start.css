@@ -28,7 +28,7 @@
 .tvrc--plain {
   align-content: center;
   gap: 16px;
-  padding: 24px 20px;
+  padding: 24px 24px;
 }
 
 .tvrc__brand {
@@ -159,7 +159,7 @@
   gap: 8px;
   width: 100%;
   min-height: 238px;
-  padding: 10px 14px 12px;
+  padding: 14px 24px 12px;
 }
 
 .tvrc__bg {
@@ -298,7 +298,8 @@
   align-items: end;
   gap: 6px;
   width: 100%;
-  padding-top: 8px;
+  /* 3 px mehr je Seite: die aktive Karte (Skala 1,08) bleibt 24 px vom Rand. */
+  padding: 8px 3px 0;
 }
 
 .tvrc__card {
@@ -404,7 +405,7 @@
   flex-direction: column;
   gap: 8px;
   min-height: 0;
-  padding: 12px 16px 8px;
+  padding: 12px 24px 8px;
   background: #0b0d10;
 }
 
@@ -552,7 +553,7 @@
   gap: 8px;
   flex: 0 0 auto;
   margin-top: auto;
-  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  padding: 10px 24px calc(26px + env(safe-area-inset-bottom));
   border-top: 1px solid rgba(242, 239, 233, 0.14);
   background: #0b0d10;
 }
@@ -633,7 +634,7 @@
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
-  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  padding: 10px 24px calc(26px + env(safe-area-inset-bottom));
   background: #0b0d10;
   color: #f2efe9;
   overflow: hidden;

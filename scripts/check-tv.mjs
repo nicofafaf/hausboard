@@ -83,6 +83,12 @@ const CHECKS = [
     note: "Kopfgeld am TV mit zwei Handys: Lobby, Spiel (alle Phasen) und Finale liegen nicht unter der TV-Leiste und halten 24 px Rand ein (1280×720, 1920×1080)",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
+  {
+    name: "handy-rand-check",
+    script: "scripts/handy-rand-check.mjs",
+    note: "11 Handy-Seiten (/, /fernbedienung, /fernbedienung/steuern, /verbinden, /bereich/spiele, /muell, /woche, /einstellungen, /mehr, /familieparty, Activity-Lobby): Text und Knöpfe halten 24 px Rand, nichts scrollt waagerecht (390×844, 430×932)",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
 ];
 
 function parseArgs(argv) {

@@ -2298,7 +2298,8 @@ body.r-stage .footer {
 @media (max-width: 899px) {
   .stage {
     gap: 10px;
-    padding: 12px 12px calc(10px + env(safe-area-inset-bottom));
+    /* 24 px Rand: Kopf, Zurück-Link und Karten berührten vorher den Rand. */
+    padding: 24px 24px calc(26px + env(safe-area-inset-bottom));
   }
 
   .stage__head {
@@ -9045,5 +9046,35 @@ body.r-stage .footer {
   body.has-deskrail .hstart {
     left: 184px;
     width: auto;
+  }
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Handy-Rand 24 px: Text und Ziele der unteren Leiste berührten den   */
+/* unteren Rand (Ziele 0 px, Beschriftung 11 px). Die Fläche der Leiste */
+/* reicht weiter bis zur Kante, ihr Inhalt hält 24 px Abstand.          */
+/* ------------------------------------------------------------------ */
+@media (max-width: 899px) {
+  .bottomnav {
+    height: calc(96px + env(safe-area-inset-bottom));
+    padding: 0 24px calc(24px + env(safe-area-inset-bottom));
+  }
+
+  .bottomnav__tv {
+    right: 24px;
+    bottom: calc(104px + env(safe-area-inset-bottom));
+  }
+
+  /* Die Bühne endet über der höheren Leiste (96 statt 72 px). */
+  .stage {
+    padding-bottom: calc(108px + env(safe-area-inset-bottom));
+  }
+
+  /* Die feste Aktionsleiste rückt mit der Leiste hoch und hält links 24 px;
+     rechts bleibt Platz für „TV steuern“ (143 px + 24 px Rand + 8 px). */
+  .pageaction {
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    padding: 8px 175px 8px 24px;
   }
 }
