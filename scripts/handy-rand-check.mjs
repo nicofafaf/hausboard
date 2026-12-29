@@ -15,8 +15,9 @@
  * Warten, Begriff, Wertung) bei beiden Größen – mit zwei Handys über die
  * TV-Lobby gestartet.
  *
- * Zusätzlich (Aufgabe 3): Auf den Activity-Handyseiten (Lobby, Spielansicht,
- * Wertung) bei 390×844 Text unter 16 px und Ziele unter 44 px melden.
+ * Zusätzlich: Auf den Activity-Handyseiten (Lobby, Spielansicht, Wertung)
+ * bei 390×844 Text unter 16 px und Ziele unter 44 px melden. Und als fester
+ * Bestandteil dieselbe Randmessung auf Desktop 1440×900 (ohne isMobile).
  *
  * Bewusst ausgenommen: die angeschnittene Nachbarkarte der Spiele-Hub-Leiste
  * ([data-bp-card]:not(.is-active)) – der gewollte Anschnitt ist seit Runde
@@ -34,12 +35,15 @@ import { pairRemote } from "./lib/tv-remote-pair.mjs";
 const OUT = path.join("screenshots", "handy-rand");
 fs.mkdirSync(OUT, { recursive: true });
 const RAND = 24;
-// Standard: die zwei Handy-Größen. Für eine einmalige Desktop-Messung z. B.
-// HANDY_RAND_GROESSEN=1440x900 (dann ohne isMobile/hasTouch).
-const GROESSEN = (process.env.HANDY_RAND_GROESSEN ?? "390x844,430x932")
+// Fester Bestandteil: die zwei Handy-Größen und Desktop 1440×900 (ohne
+// isMobile/hasTouch). HANDY_RAND_GROESSEN überschreibt die Liste nur für
+// Einzelmessungen.
+const GROESSEN = (process.env.HANDY_RAND_GROESSEN ?? "390x844,430x932,1440x900")
   .split(",")
   .map((s) => s.trim().split("x").map(Number))
   .filter(([w, h]) => w > 0 && h > 0);
+// Die Activity-Spielansicht ist eine Handy-Ansicht: dort nur die Handy-Größen.
+const HANDY_GROESSEN = GROESSEN.filter(([w]) => w < 1024);
 const SEITEN = [
   { label: "Startseite", pfad: "/", art: "auth" },
   { label: "Fernbedienung", pfad: "/fernbedienung", art: "auth" },
@@ -318,7 +322,7 @@ try {
     }
     bericht[`${w}x${h}`] = seiten;
     check(
-      `Wenn ich die ${SEITEN.length} Handy-Seiten bei ${w}×${h} öffne, und ich sichtbaren Text und Knöpfe gegen die Bildkante messe, dann berührt nichts den Rand (${RAND} px) und nichts scrollt waagerecht.`,
+      `Wenn ich die ${SEITEN.length} Seiten bei ${w}×${h} öffne, und ich sichtbaren Text und Knöpfe gegen die Bildkante messe, dann berührt nichts den Rand (${RAND} px) und nichts scrollt waagerecht.`,
       treffer === 0 && scrollFehler === 0,
       {
         seiten: SEITEN.length,
@@ -397,7 +401,7 @@ try {
       await a.locator("[data-act-wurf]").waitFor({ state: "visible", timeout: 20000 });
       const stand = {};
       const miss = async (titel, phone, kennung) => {
-        for (const [w, h] of GROESSEN) {
+        for (const [w, h] of HANDY_GROESSEN) {
           await phone.setViewportSize({ width: w, height: h });
           await schlaf(450);
           const m = await phone.evaluate(MESSEN, RAND);

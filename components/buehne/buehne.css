@@ -106,7 +106,9 @@
   display: flex;
   align-items: center;
   min-height: 64px;
-  padding: 0 var(--bp-pad);
+  /* 24 px Rand: Reiter und Text halten 24 px Abstand zur oberen Bildkante.
+     Am Handy gilt der eigene Block weiter unten (24 px oben, 6 px unten). */
+  padding: 24px var(--bp-pad) 16px;
   background: var(--bp-bg);
   border-bottom: 1px solid var(--bp-line);
 }
@@ -276,7 +278,8 @@
   align-items: center;
   gap: 8px 28px;
   min-height: 52px;
-  padding: 6px var(--bp-pad);
+  /* 24 px Rand: die Tastenhinweise halten 24 px Abstand zur unteren Bildkante. */
+  padding: 16px var(--bp-pad) 24px;
   background: var(--bp-bg);
   border-top: 1px solid var(--bp-line);
   color: var(--bp-muted);

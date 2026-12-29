@@ -1183,7 +1183,8 @@ body.r-stage .footer {
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: clamp(8px, 1.2vh, 16px);
   min-height: 100dvh;
-  padding: clamp(16px, 2.2vh, 26px) clamp(16px, 3vw, 54px) clamp(10px, 1.8vh, 22px);
+  /* 24 px oben und unten: Kopf („Nico“, Uhr) und Leiste halten 24 px Rand. */
+  padding: clamp(24px, 2.2vh, 26px) clamp(16px, 3vw, 54px) 24px;
   background:
     radial-gradient(62% 52% at 50% 44%, rgba(201, 162, 39, 0.17), transparent 72%),
     radial-gradient(120% 80% at 50% 118%, rgba(201, 162, 39, 0.08), transparent 62%),
@@ -6098,7 +6099,8 @@ body.r-stage .footer {
   right: 0;
   bottom: calc(72px + env(safe-area-inset-bottom));
   z-index: 55;
-  padding: 8px 14px;
+  /* 24 px Rand links und rechts (am Handy unten weiter unten eigener Block). */
+  padding: 8px 24px;
   background: linear-gradient(180deg, rgba(11, 13, 16, 0), #0b0d10 42%);
 }
 
