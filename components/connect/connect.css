@@ -25,10 +25,15 @@
   box-sizing: border-box;
 }
 
+/* Im TV-Rahmen steht der Kasten oben rechts unter der Uhr. Unten rechts lag er
+   über den Karten der klassischen Seiten (Übersicht, Bühne, Müll, Essen, Haus)
+   und verdeckte Beschriftungen. Rechts ist neben dem Titelblock jeder
+   Keyart-Seite Platz. */
 .tvconn--inmain {
-  position: absolute;
-  right: clamp(16px, 2.4vw, 36px);
-  bottom: 14px;
+  position: fixed;
+  top: calc(76px + clamp(56px, 11vh, 110px));
+  right: clamp(28px, 3.4vw, 64px);
+  bottom: auto;
 }
 
 .tvconn__qr {
