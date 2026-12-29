@@ -338,7 +338,11 @@
 
 .tvka[data-tvka-klassisch="true"] {
   --ka-pad: clamp(40px, 4.4vw, 88px);
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  /* Kopf, Titelblock in natürlicher Höhe, Bühne bekommt den Rest. Vorher stand
+     der Titelblock in minmax(0, 1fr) und wurde bei hohem Bühneninhalt (z. B.
+     zwei Kartenreihen) zusammengedrückt; sein Inhalt lief dann unter die
+     Karten. */
+  grid-template-rows: auto auto minmax(0, 1fr);
   padding: 0 var(--ka-pad) clamp(24px, 4vh, 52px);
 }
 
@@ -407,8 +411,31 @@
 .tvka[data-tvka-klassisch="true"] .tvka__stage {
   display: flex;
   align-items: flex-end;
+  min-height: 0;
   padding-top: clamp(16px, 3vh, 36px);
   overflow: visible;
+}
+
+/* Kurze Bildschirme (1280×720): Auf den klassischen Seiten bleibt neben dem
+   Kopf zu wenig Höhe für Titelblock und Bühne. Titel, Strich, Feld und
+   Bühnenabstand werden deshalb etwas kleiner; Spiele und Übersicht regeln
+   ihre zwei Kartenreihen zusätzlich in ihrer eigenen CSS. */
+@media (max-height: 820px) {
+  .tvka[data-tvka-klassisch="true"]:not([data-tvka-page="spiele"]):not([data-tvka-page="uebersicht"]) .tvka__title {
+    font-size: clamp(56px, 5.6vw, 96px);
+  }
+
+  .tvka[data-tvka-klassisch="true"]:not([data-tvka-page="spiele"]):not([data-tvka-page="uebersicht"]) .tvka__rule {
+    margin: 8px 0;
+  }
+
+  .tvka[data-tvka-klassisch="true"]:not([data-tvka-page="spiele"]):not([data-tvka-page="uebersicht"]) .tvka__pill {
+    margin-top: 8px;
+  }
+
+  .tvka[data-tvka-klassisch="true"]:not([data-tvka-page="spiele"]):not([data-tvka-page="uebersicht"]) .tvka__stage {
+    padding-top: 16px;
+  }
 }
 
 /* ---------- Reduzierte Bewegung ------------------------------------------- */

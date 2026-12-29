@@ -59,6 +59,12 @@ const CHECKS = [
     note: "TV-Spieleübergänge: ruhiger Zwischenschritt, Dauer, reduzierte Bewegung",
     states: { TV_STATE: "tv" },
   },
+  {
+    name: "durchlauf-check",
+    script: "scripts/durchlauf-check.mjs",
+    note: "Durchlauf: Titelblock über Karten, Verbinden-Kasten, Handy-Start, Einstellungen",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
 ];
 
 function parseArgs(argv) {
