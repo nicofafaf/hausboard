@@ -2,7 +2,7 @@
 /**
  * Activity am Handy vollständig: Lobby (Figur und Farbe), Spielansicht mit
  * Risiko, Begriff, Joker und Buzzer, Wertung und Sieg – durchgespielt mit
- * zwei Handys (Nico angemeldet, Oma als Gast) an einer TV-Lobby im Modus
+ * zwei Handys (Nico angemeldet, Clara als Gast) an einer TV-Lobby im Modus
  * Klassik mit Offenen Runden.
  *
  * Szene: „Wenn ich Activity am Handy vom Lobby-Beitritt über Risiko, Begriff,
@@ -10,10 +10,13 @@
  * dann ist Text mindestens 16 px und jedes Ziel mindestens 44 px groß.“
  *
  * Damit der Lauf ohne Zufall auskommt, startet das Skript (ohne BASE) seinen
- * Server mit den Test-Seams HAUSBOARD_TEST_START_FELD=Nico=4,Oma=29:
- * - Nico steht auf Feld 5 (Doppel) → seine Runde ist offen, Oma kann buzzern.
- * - Oma steht auf Feld 30 (ein Feld vor dem Ziel) → nach „Richtig“ gewinnt
- *   sie als Rate-Team sofort, die Partie endet nach einer Runde.
+ * Server mit dem Test-Seam HAUSBOARD_TEST_START_FELD=Clara=24 (Gast Clara,
+ * nicht Oma – so bleiben handy-rand und familien-runde-check mit ihren
+ * eigenen Startfeldern unberührt):
+ * - Runde 1: Nico (Start) wählt Risiko 4 → 0 → 4 (Doppel-Feld), Joker.
+ * - Runde 2: Clara (24) wählt Risiko 3 → 24 → 27.
+ * - Runde 3: Nico steht auf dem Doppel-Feld, seine Runde ist offen, Clara
+ *   buzzert; nach „Richtig“ bekommt sie als Rate-Team 4 Felder → 31 = Ziel → Sieg.
  * In check-tv.mjs setzt der Lauf dieselbe Startfeld-Angabe, wenn diese
  * Prüfung gewählt ist.
  *
@@ -28,7 +31,7 @@ import { startTvCheck } from "./lib/tv-check-env.mjs";
 const OUT = path.join("screenshots", "activity-handy");
 fs.mkdirSync(OUT, { recursive: true });
 fs.mkdirSync("tmp", { recursive: true });
-const START_FELD = "Nico=4,Oma=29";
+const START_FELD = "Clara=24";
 if (!process.env.BASE && !process.env.HAUSBOARD_TEST_START_FELD) {
   process.env.HAUSBOARD_TEST_START_FELD = START_FELD;
 }
@@ -102,6 +105,21 @@ const MESSEN_SCHRIFT = () => {
 const schlaf = (ms) => new Promise((r) => setTimeout(r, ms));
 const sichtbar = (page, sel) => page.locator(sel).first().isVisible().catch(() => false);
 const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+// Schließt die Activity-Runde über denselben Aufruf wie „Lobby schließen“ am TV,
+// damit keine laufende Partie liegen bleibt (auch wenn die Prüfung abbricht).
+const schliesseRunde = (tv, code) =>
+  tv
+    .evaluate(async (c) => {
+      const res = await fetch("/api/lobby/control", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ code: c, action: "close" }),
+        cache: "no-store",
+      });
+      const d = await res.json().catch(() => null);
+      return Boolean(res.ok && d?.ok);
+    }, code)
+    .catch(() => false);
 
 let kit = null;
 let browser = null;
@@ -127,6 +145,7 @@ try {
   let ctxTv = null;
   let ctxA = null;
   let ctxB = null;
+  let offeneRunde = null;
   try {
     ctxTv = await browser.newContext({ viewport: { width: 1920, height: 1080 }, storageState: TV_STATE, reducedMotion: "reduce", locale: "de-DE" });
     const tv = await ctxTv.newPage();
@@ -146,6 +165,7 @@ try {
       await tv.locator("[data-act-offen]").click();
     }
     const code = await tv.evaluate(() => (document.querySelector("[data-act-lobby-code-value]")?.textContent || document.querySelector("[data-act-tv-code]")?.textContent || "").replace(/\D/g, "").slice(0, 4));
+    offeneRunde = { tv, code };
     const mach = async (storage, gast) => {
       const c = await browser.newContext({ viewport: { width: 390, height: 844 }, ...(storage ? { storageState: storage } : {}), reducedMotion: "reduce", deviceScaleFactor: 1, locale: "de-DE", isMobile: true, hasTouch: true });
       await c.addInitScript((n) => {
@@ -157,7 +177,7 @@ try {
       return c;
     };
     ctxA = await mach(AUTH_STATE, "");
-    ctxB = await mach(null, "Oma");
+    ctxB = await mach(null, "Clara");
     const a = await ctxA.newPage();
     const b = await ctxB.newPage();
     watch(a, "Handy Activity A");
@@ -169,7 +189,7 @@ try {
     for (let i = 0; i < 40; i++) {
       if (b.url().includes("/activity/")) break;
       if (await b.locator("[data-verbinden-name-input]").isVisible().catch(() => false)) {
-        await b.locator("[data-verbinden-name-input]").fill("Oma");
+        await b.locator("[data-verbinden-name-input]").fill("Clara");
         await b.locator("[data-verbinden-name-submit]").click();
       }
       await schlaf(400);
@@ -215,90 +235,122 @@ try {
     const modusOk =
       (await tv.locator("[data-act-mode-anzeige]").getAttribute("data-act-mode-anzeige")) === "klassik" &&
       (await tv.locator("[data-act-offen]").getAttribute("aria-pressed")) === "true";
-    check("Lobby: Nico (angemeldet) und Oma (Gast) sind bereit, Modus Klassik mit Offenen Runden ist gewählt.", modusOk && /^\d{4}$/.test(code), { code, modusOk });
+    check("Lobby: Nico (angemeldet) und Clara (Gast) sind bereit, Modus Klassik mit Offenen Runden ist gewählt.", modusOk && /^\d{4}$/.test(code), { code, modusOk });
 
-    // Runde 1: Nico auf Doppel-Feld 5 (Index 4), Oma auf Feld 30 (Index 29).
+    // Drei Runden Klassik mit Startfeld Clara=24 (Nico startet auf 0):
+    // R1 Nico 0 → 4 (Doppel-Feld), R2 Clara 24 → 27, R3 Nico auf dem Doppel-Feld
+    // (Offene Runde, Clara buzzert) → Clara 27 + 4 = 31 erreicht das Ziel → Sieg.
     await tv.locator("[data-act-lobby-start]").click();
-    await tv.waitForSelector("[data-act-tv-step='risiko']", { timeout: 15000 });
-    await a.locator("[data-act-risiko='4']").waitFor({ state: "visible", timeout: 10000 });
-    const risikoOk =
-      (await a.locator("[data-act-risiko]").count()) === 3 &&
-      (await sichtbar(b, "[data-act-risiko-wait]")) &&
-      !(await sichtbar(b, "[data-act-risiko]"));
-    await messe("risiko", a, "a");
-    await messe("risiko-wartet", b, "b");
-    await a.locator("[data-act-risiko='4']").click();
-
-    // Karte: Begriff zeigen, Joker einmal, Buzzer auf dem anderen Team.
-    await a.locator("[data-act-term-zeigen]").waitFor({ state: "visible", timeout: 12000 });
-    await messe("karte-verdeckt", a, "a");
-    await a.locator("[data-act-term-zeigen]").click();
-    await a.locator("[data-act-term]").waitFor({ state: "visible", timeout: 5000 });
-    const term1 = (await a.locator("[data-act-term]").innerText()).trim();
-    await messe("karte-begriff", a, "a");
-    await messe("wartet-karte", b, "b");
+    const runden = [
+      { nr: 1, akt: a, ander: b, ka: "a", kb: "b", stufe: 4, joker: true, buzzer: false },
+      { nr: 2, akt: b, ander: a, ka: "b", kb: "a", stufe: 3, joker: false, buzzer: false },
+      { nr: 3, akt: a, ander: b, ka: "a", kb: "b", stufe: 4, joker: false, buzzer: true },
+    ];
+    let risikoOk = true;
+    let wertungOk = true;
     let jokerGewechselt = false;
-    let term2 = term1;
     let jokerText = "";
-    const joker = a.locator("[data-act-joker]");
-    if ((await joker.count()) > 0 && (await joker.first().isVisible()) && !(await joker.first().isDisabled())) {
-      await joker.first().click();
-      // Nach dem Tausch blendet das Handy den neuen Begriff wieder aus:
-      // erneut „Begriff zeigen“, dann muss dort ein anderer Begriff stehen.
-      await schlaf(400);
-      if (await sichtbar(a, "[data-act-term-zeigen]")) {
-        await a.locator("[data-act-term-zeigen]").click();
+    let term1 = "";
+    let term2 = "";
+    let buzzerText = "";
+    let tvBuzzer = "";
+    let offenerHinweis = "";
+    for (const r of runden) {
+      await tv.waitForSelector("[data-act-tv-step='risiko']", { timeout: 15000 });
+      await r.akt.locator(`[data-act-risiko='${r.stufe}']`).waitFor({ state: "visible", timeout: 10000 });
+      risikoOk =
+        risikoOk &&
+        (await r.akt.locator("[data-act-risiko]").count()) === 3 &&
+        (await sichtbar(r.ander, "[data-act-risiko-wait]")) &&
+        !(await sichtbar(r.ander, "[data-act-risiko]"));
+      await messe("risiko", r.akt, r.ka);
+      await messe("risiko-wartet", r.ander, r.kb);
+      await r.akt.locator(`[data-act-risiko='${r.stufe}']`).click();
+
+      // Karte: Begriff zeigen; in Runde 1 der Joker, in Runde 3 der Buzzer.
+      await r.akt.locator("[data-act-term-zeigen]").waitFor({ state: "visible", timeout: 12000 });
+      await messe("karte-verdeckt", r.akt, r.ka);
+      await r.akt.locator("[data-act-term-zeigen]").click();
+      await r.akt.locator("[data-act-term]").waitFor({ state: "visible", timeout: 5000 });
+      const t1 = ((await r.akt.locator("[data-act-term]").innerText()) || "").trim();
+      await messe("karte-begriff", r.akt, r.ka);
+      await messe("wartet-karte", r.ander, r.kb);
+      if (r.joker) {
+        term1 = t1;
+        const joker = r.akt.locator("[data-act-joker]");
+        if ((await joker.count()) > 0 && (await joker.first().isVisible()) && !(await joker.first().isDisabled())) {
+          await joker.first().click();
+          // Nach dem Tausch blendet das Handy den neuen Begriff wieder aus:
+          // erneut „Begriff zeigen“, dann muss dort ein anderer Begriff stehen.
+          await schlaf(400);
+          if (await sichtbar(r.akt, "[data-act-term-zeigen]")) {
+            await r.akt.locator("[data-act-term-zeigen]").click();
+          }
+          await r.akt
+            .waitForFunction(
+              (alt) => {
+                const el = document.querySelector("[data-act-term]");
+                return Boolean(el && el.getClientRects().length > 0 && (el.textContent ?? "").trim() !== alt);
+              },
+              term1,
+              { timeout: 6000 },
+            )
+            .catch(() => {});
+          await schlaf(250);
+          term2 = ((await r.akt.locator("[data-act-term]").innerText().catch(() => "")) || "").trim();
+          jokerGewechselt = term2.length > 0 && term2 !== term1;
+          jokerText = ((await joker.first().innerText().catch(() => "")) || "").trim();
+          await messe("karte-joker", r.akt, r.ka);
+        }
       }
-      await a
-        .waitForFunction(
-          (alt) => {
-            const el = document.querySelector("[data-act-term]");
-            return Boolean(el && el.getClientRects().length > 0 && (el.textContent ?? "").trim() !== alt);
-          },
-          term1,
-          { timeout: 6000 },
-        )
-        .catch(() => {});
-      await schlaf(250);
-      term2 = ((await a.locator("[data-act-term]").innerText().catch(() => "")) || "").trim();
-      jokerGewechselt = term2.length > 0 && term2 !== term1;
-      jokerText = ((await joker.first().innerText().catch(() => "")) || "").trim();
-      await messe("karte-joker", a, "a");
+      if (r.buzzer) {
+        await r.ander.locator("[data-act-buzzer]").waitFor({ state: "visible", timeout: 6000 });
+        offenerHinweis = ((await r.akt.locator("[data-act-offen-hinweis]").innerText().catch(() => "")) || "").replace(/\s+/g, " ").trim();
+        await messe("buzzer", r.ander, r.kb);
+        await r.ander.locator("[data-act-buzzer]").click();
+        await r.ander.locator("[data-act-buzzer-ergebnis]").waitFor({ state: "visible", timeout: 6000 });
+        buzzerText = ((await r.ander.locator("[data-act-buzzer-ergebnis]").innerText()) || "").replace(/\s+/g, " ").trim();
+        await tv.waitForSelector("[data-act-tv-buzzer]", { timeout: 6000 }).catch(() => {});
+        tvBuzzer = ((await tv.locator("[data-act-tv-buzzer]").innerText().catch(() => "")) || "").replace(/\s+/g, " ").trim();
+        await messe("buzzer-ergebnis", r.ander, r.kb);
+      }
+
+      // Wertung: die Person am Zug beendet die Karte, der TV fragt Richtig oder Weiter.
+      await r.akt.locator("[data-act-fertig]").click();
+      await tv.waitForSelector("[data-act-tv-step='wertung']", { timeout: 12000 });
+      await r.akt.locator("[data-act-step='wertung']").waitFor({ state: "visible", timeout: 8000 });
+      await r.ander.locator("[data-act-step='wertung']").waitFor({ state: "visible", timeout: 8000 });
+      await schlaf(300);
+      await messe("wertung", r.akt, r.ka);
+      await messe("wertung", r.ander, r.kb);
+      wertungOk =
+        wertungOk && (await sichtbar(r.akt, "[data-act-step='wertung']")) && (await sichtbar(r.ander, "[data-act-step='wertung']"));
+      await tv.locator("[data-act-tv-answer='richtig']").click();
+      if (r.nr < runden.length) await schlaf(400);
     }
+
+    check(
+      "Risiko: In jeder Runde wählt die Person am Zug am Handy 3/4/5 Punkte, das andere Handy wartet.",
+      risikoOk,
+      { risikoOk },
+    );
     check(
       "Joker: Der Joker tauscht den Begriff genau einmal; danach ist er verbraucht.",
       jokerGewechselt && /verbraucht/i.test(jokerText),
       { term1, term2, jokerText },
     );
-
-    // Buzzer: Oma (anderes Team) buzzert die offene Runde.
-    await b.locator("[data-act-buzzer]").waitFor({ state: "visible", timeout: 6000 });
-    await messe("buzzer", b, "b");
-    await b.locator("[data-act-buzzer]").click();
-    await b.locator("[data-act-buzzer-ergebnis]").waitFor({ state: "visible", timeout: 6000 });
-    const buzzerText = ((await b.locator("[data-act-buzzer-ergebnis]").innerText()) || "").replace(/\s+/g, " ").trim();
-    await tv.waitForSelector("[data-act-tv-buzzer]", { timeout: 6000 }).catch(() => {});
-    const tvBuzzer = ((await tv.locator("[data-act-tv-buzzer]").innerText().catch(() => "")) || "").replace(/\s+/g, " ").trim();
-    await messe("buzzer-ergebnis", b, "b");
     check(
-      "Buzzer: Oma (anderes Team) sieht in der offenen Runde den Buzzer, drückt ihn, bekommt die Rückmeldung und der TV zeigt „Oma“.",
-      /zuerst/i.test(buzzerText) && /Oma/.test(tvBuzzer),
-      { buzzerText, tvBuzzer },
+      "Buzzer: In der Offenen Runde sieht Clara (anderes Team) den Buzzer, der TV bestätigt „Clara buzzert zuerst!“, das Handy meldet „Du warst zuerst.“.",
+      /zuerst/i.test(buzzerText) && /Clara/.test(tvBuzzer) && /Offenes Feld/i.test(offenerHinweis),
+      { buzzerText, tvBuzzer, offenerHinweis },
+    );
+    check(
+      "Wertung: In jeder Runde zeigen beide Handys die Wertung, während der TV Richtig oder Weiter fragt.",
+      wertungOk,
+      { wertungOk },
     );
 
-    // Wertung: Nico beendet die Karte, der TV fragt Richtig oder Weiter.
-    await a.locator("[data-act-fertig]").click();
-    await tv.waitForSelector("[data-act-tv-step='wertung']", { timeout: 12000 });
-    await a.locator("[data-act-step='wertung']").waitFor({ state: "visible", timeout: 8000 });
-    await b.locator("[data-act-step='wertung']").waitFor({ state: "visible", timeout: 8000 });
-    await schlaf(300);
-    await messe("wertung", a, "a");
-    await messe("wertung", b, "b");
-    const wertungOk = (await sichtbar(a, "[data-act-step='wertung']")) && (await sichtbar(b, "[data-act-step='wertung']"));
-    check("Wertung: Beide Handys zeigen die Wertung, während der TV Richtig oder Weiter fragt.", risikoOk && wertungOk, { risikoOk, wertungOk });
-
-    // Richtig: Omas Figur (Feld 30) erreicht das Ziel → Sieg.
-    await tv.locator("[data-act-tv-answer='richtig']").click();
+    // Richtig in Runde 3: Claras Figur (27 + 4) erreicht das Ziel → Sieg.
     await tv.waitForSelector("[data-act-brett-sieg]", { timeout: 12000 });
     await schlaf(700);
     await a.locator("[data-act-hand-ergebnis]").waitFor({ state: "visible", timeout: 10000 });
@@ -308,22 +360,13 @@ try {
     await messe("sieg", a, "a");
     await messe("sieg", b, "b");
     check(
-      "Sieg: Nach „Richtig“ gewinnt Oma; der TV zeigt das Sieg-Brett, beide Handys zeigen „Oma gewinnt“ mit Punkten.",
-      /Oma/.test(siegA) && /Oma/.test(siegB) && (await sichtbar(a, "[data-act-hand-punkte]")) && (await sichtbar(tv, "[data-act-brett-sieg]")),
+      "Sieg: Nach „Richtig“ gewinnt Clara; der TV zeigt das Sieg-Brett, beide Handys zeigen „Clara gewinnt“ mit Punkten.",
+      /Clara/.test(siegA) && /Clara/.test(siegB) && (await sichtbar(a, "[data-act-hand-punkte]")) && (await sichtbar(tv, "[data-act-brett-sieg]")),
       { siegA, siegB },
     );
 
     // Aufräumen: Runde schließen (derselbe Aufruf wie „Lobby schließen“ am TV).
-    const geschlossen = await tv.evaluate(async (c) => {
-      const res = await fetch("/api/lobby/control", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ code: c, action: "close" }),
-        cache: "no-store",
-      });
-      const d = await res.json().catch(() => null);
-      return Boolean(res.ok && d?.ok);
-    }, code);
+    const geschlossen = await schliesseRunde(tv, code);
     await tv.goto(`${BASE}/tv/activity`, { waitUntil: "domcontentloaded" }).catch(() => {});
     await tv.waitForSelector("[data-act-menu='neu']", { timeout: 15000 }).catch(() => {});
     check(
@@ -346,6 +389,7 @@ try {
       },
     );
   } catch (error) {
+    if (offeneRunde) await schliesseRunde(offeneRunde.tv, offeneRunde.code);
     check("Activity am Handy durchspielen: Der Lauf geht ohne Fehler bis zum Ende durch.", false, String(error?.stack ?? error).slice(0, 600));
   } finally {
     await ctxA?.close().catch(() => {});

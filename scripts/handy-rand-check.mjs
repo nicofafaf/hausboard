@@ -338,6 +338,7 @@ try {
     let extra = null;
     let ctxA = null;
     let ctxB = null;
+    let rundeSchliessen = null;
     try {
       extra = await browser.newContext({ viewport: { width: 1280, height: 720 }, storageState: TV_STATE, reducedMotion: "reduce", locale: "de-DE" });
       const tv = await extra.newPage();
@@ -351,6 +352,21 @@ try {
       }
       await tv.waitForSelector("[data-act-tv-phase='lobby']", { timeout: 20000 });
       const code = await tv.evaluate(() => (document.querySelector("[data-act-lobby-code-value]")?.textContent || document.querySelector("[data-act-tv-code]")?.textContent || "").replace(/\D/g, "").slice(0, 4));
+      // Runde schließen (derselbe Aufruf wie „Lobby schließen“ am TV) – auch
+      // wenn die Messung abbricht, damit keine laufende Partie liegen bleibt.
+      rundeSchliessen = () =>
+        tv
+          .evaluate(async (c) => {
+            const res = await fetch("/api/lobby/control", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ code: c, action: "close" }),
+              cache: "no-store",
+            });
+            const d = await res.json().catch(() => null);
+            return Boolean(res.ok && d?.ok);
+          }, code)
+          .catch(() => false);
       const mach = async (storage, gast) => {
         const c = await browser.newContext({ viewport: { width: 390, height: 844 }, ...(storage ? { storageState: storage } : {}), reducedMotion: "reduce", deviceScaleFactor: 1, locale: "de-DE", isMobile: true, hasTouch: true });
         await c.addInitScript((n) => {
@@ -431,16 +447,7 @@ try {
       // TV, aber direkt über die API – der Knopf liegt in der Wertung unter
       // der Wertungsfläche), damit die nächste Prüfung am selben Server wieder
       // das frische Menü statt der laufenden Partie sieht.
-      const geschlossen = await tv.evaluate(async (c) => {
-        const res = await fetch("/api/lobby/control", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ code: c, action: "close" }),
-          cache: "no-store",
-        });
-        const d = await res.json().catch(() => null);
-        return Boolean(res.ok && d?.ok);
-      }, code);
+      const geschlossen = await rundeSchliessen();
       await tv.goto(`${BASE}/tv/activity`, { waitUntil: "domcontentloaded" }).catch(() => {});
       await tv.waitForSelector("[data-act-menu='neu']", { timeout: 15000 }).catch(() => {});
       check(
@@ -464,6 +471,7 @@ try {
       );
     } catch (error) {
       check("Wenn die Activity-Runde am Handy läuft, dann läuft die Messung ohne Fehler durch.", false, String(error?.stack ?? error).slice(0, 500));
+      if (rundeSchliessen) await rundeSchliessen();
     } finally {
       await ctxA?.close().catch(() => {});
       await ctxB?.close().catch(() => {});

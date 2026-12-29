@@ -92,7 +92,7 @@ const CHECKS = [
   {
     name: "activity-handy-check",
     script: "scripts/activity-handy-check.mjs",
-    note: "Activity am Handy vollständig (Klassik, Offene Runden, Startfeld Nico=4/Oma=29): Lobby (Figur/Farbe), Risiko, Begriff, Joker, Buzzer auf dem anderen Team, Wertung, Sieg; Text ≥ 16 px, Ziele ≥ 44 px bei 390×844 und 430×932",
+    note: "Activity am Handy vollständig (Klassik, Offene Runden, Startfeld Clara=24, drei Runden): Lobby (Figur/Farbe), Risiko, Begriff, Joker, Buzzer auf dem anderen Team, Wertung, Sieg; Text ≥ 16 px, Ziele ≥ 44 px bei 390×844 und 430×932",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
   {
@@ -179,10 +179,10 @@ async function main() {
     if (selected.some((c) => c.name === "familien-runde-check" || c.name === "activity-handy-check") && !process.env.HAUSBOARD_TEST_WURF) {
       process.env.HAUSBOARD_TEST_WURF = "4";
     }
-    // Feste Startfelder für die Activity-Handy-Prüfung (Doppel-Feld für den
-    // Buzzer, ein Feld vor dem Ziel für den Sieg); ohne die Prüfung leer.
+    // Festes Startfeld für die Activity-Handy-Prüfung (Gast Clara auf 24: nach drei
+    // Runden Doppel/Buzzer und Sieg; Oma bleibt unberührt, ohne die Prüfung leer).
     if (selected.some((c) => c.name === "activity-handy-check") && !process.env.HAUSBOARD_TEST_START_FELD) {
-      process.env.HAUSBOARD_TEST_START_FELD = "Nico=4,Oma=29";
+      process.env.HAUSBOARD_TEST_START_FELD = "Clara=24";
     }
     // Fester Schwarzmarkt-Seed (796) für den Schwarzmarkt-Rundgang: Koffer und
     // Umschläge sind damit wiederholbar, der Server muss mit demselben Seed laufen.
