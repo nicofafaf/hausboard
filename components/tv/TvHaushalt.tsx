@@ -283,6 +283,7 @@ export default function TvHaushalt({ data }: { data: TvOverviewData }) {
   const activeCardRef = useRef(0);
   const lastFocusRef = useRef<string | null>(null);
   const cardRefs = useRef<Array<HTMLAnchorElement | null>>([]);
+  const hintRef = useRef<HTMLAnchorElement | null>(null);
 
   useEffect(() => {
     viewRef.current = view;
@@ -358,6 +359,18 @@ export default function TvHaushalt({ data }: { data: TvOverviewData }) {
       const interactive = target?.closest("a, button, [role='button']") ?? null;
       if (isActivate && interactive) return; // nativer Klick auf Link/Knopf
 
+      // Kopfzeilen-Hinweis auf überfällige Aufgaben: liegt der Fokus auf dem
+      // Hinweis, gibt ein Pfeil hoch/runter ihn wieder frei; Enter öffnet
+      // nativ /tv/offen. Ohne Fokus holt hoch/runter (außer auf „Karten“) den
+      // Hinweis in den Fokus.
+      const hint = hintRef.current;
+      const aufHinweis = hint !== null && target?.closest("[data-tvh-overdue]") === hint;
+      if (aufHinweis && (key === "ArrowUp" || key === "ArrowDown")) {
+        event.preventDefault();
+        hint.blur();
+        return;
+      }
+
       if (key === "ArrowLeft") {
         event.preventDefault();
         goTo(viewRef.current - 1);
@@ -378,6 +391,9 @@ export default function TvHaushalt({ data }: { data: TvOverviewData }) {
           setActiveCard(next);
           activeCardRef.current = next;
           cardRefs.current[next]?.focus({ preventScroll: true });
+        } else if (hint && !interactive) {
+          event.preventDefault();
+          hint.focus({ preventScroll: true });
         }
         return;
       }
@@ -507,6 +523,22 @@ export default function TvHaushalt({ data }: { data: TvOverviewData }) {
           <span className="tvh__mark" aria-hidden="true" />
           <span>HAUSBOARD</span>
         </p>
+        {data.offenHinweis ? (
+          <Link
+            ref={hintRef}
+            href={data.offenHinweis.href}
+            className="tvh__overdue"
+            data-tvh-overdue={data.offenHinweis.anzahl}
+            onFocus={touch}
+            onClick={touch}
+          >
+            <span className="tvh__overduezahl">{data.offenHinweis.text}</span>
+            <span className="tvh__overduepunkt" aria-hidden="true">
+              {" · "}
+            </span>
+            <span className="tvh__overdueaktion">{data.offenHinweis.aktion}</span>
+          </Link>
+        ) : null}
         <div className="tvh__headmeta">
           <p className="tvh__date">{data.dateLabel}</p>
           <time className="tvh__clock" dateTime={uhr} aria-label={`Uhrzeit ${uhr}`}>
