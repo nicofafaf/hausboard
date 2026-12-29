@@ -28,8 +28,17 @@ import { MinispielErgebnis, Rundenstart, Zwischenstand } from "./tvstage/Ablauf"
 import HeilbronnStage from "./HeilbronnStage";
 import RecordTone from "./RecordTone";
 import ZugSequenz from "./ZugSequenz";
-import BrettLive from "./brett3d/BrettLive";
+import dynamic from "next/dynamic";
+import BrettPlatzhalter from "./brett3d/BrettPlatzhalter";
 import FeedbackSchalter from "./FeedbackSchalter";
+
+// Das 3D-Brett (BrettScene mit three) braucht nur die Bühne, nicht der
+// Startbildschirm und nicht die 2D-Ansichten. Deshalb als eigenes Paket
+// nachladen; der ruhige Platzhalter hält die Fläche in derselben Größe.
+const BrettLive = dynamic(() => import("./brett3d/BrettLive"), {
+  ssr: false,
+  loading: () => <BrettPlatzhalter />,
+});
 import { useFeedback } from "./useFeedback";
 import { spieleKlang, teppichHoehe } from "./klang-spiel";
 import { armHausAudio, spieleHausTon } from "@/lib/audio/toene";

@@ -4603,6 +4603,17 @@
   overflow: hidden;
   background: #0b0d10;
 }
+
+/* Platzhalter, während das 3D-Brett (BrettLive) nachgeladen wird: dieselbe
+   Fläche und Mindesthöhe wie .fp-live, dunkel mit Messingkante, ruhig –
+   kein Text, kein Spinner, keine Animation, damit der Bildschirm nicht springt. */
+.fp-live--laedt {
+  display: block;
+  background:
+    radial-gradient(120% 90% at 50% 100%, rgba(201, 162, 39, 0.1), transparent 62%),
+    #0b0d10;
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 39, 0.42);
+}
 .fp-live__stage {
   position: absolute;
   inset: 0;
