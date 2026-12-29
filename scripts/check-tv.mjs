@@ -35,6 +35,18 @@ const CHECKS = [
   { name: "fernbedienung-aufgaben-check", script: "scripts/fernbedienung-aufgaben-check.mjs", note: "Fernbedienung: Aufgabenliste, Suche, Filter, Blättern" },
   { name: "tv-offen-check", script: "scripts/tv-offen-check.mjs", note: "TV Offen: Zahlen, überfällige Aufgaben, nichts überfällig, Handy-Knopf" },
   { name: "tv-alle-seiten-check", script: "scripts/tv-alle-seiten-check.mjs", note: "Alle TV-Seiten: 28/56 px, Kontrast, kein Scrollen" },
+  {
+    name: "tv-uebersicht-start-check",
+    script: "scripts/tv-uebersicht-start-check.mjs",
+    note: "TV-Übersicht: 12 Karten, Pfeile, Esc/Backspace, Maße, TV-Leiste",
+    states: { TV_STATE: "tv" },
+  },
+  {
+    name: "tv-erreichbarkeit-check",
+    script: "scripts/tv-erreichbarkeit-check.mjs",
+    note: "TV erreichbar: Start mit sechs Ansichten, TV-Leiste, Übersichtskarten, Rückblick",
+    states: { TV_STATE: "tv" },
+  },
   { name: "handy-fehlwege-check", script: "scripts/handy-fehlwege-check.mjs", note: "Handy: falscher/abgelaufener Code, Netz weg, TV aus" },
   {
     name: "tv-spieluebergang-check",
