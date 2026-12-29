@@ -97,6 +97,12 @@ const CHECKS = [
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
   {
+    name: "activity-3d-runde-check",
+    script: "scripts/activity-3d-runde-check.mjs",
+    note: "Activity am TV im 3D-Modus (WebGL über SwiftShader): volle Runde Wurf, Zug, Karte, Wertung, Sieg bei 1920×1080 und 1280×720 mit zwei Handys (Gast Lukas auf Startfeld 28), 3D-Bühne rendert (Ansicht 3d, Draw Calls > 0, kein Kontextverlust, kein Rückfall auf 2D): je Phase Text ≥ 28 px, Ziele ≥ 56 px, Leiste frei, keine Überdeckung, kein Scrollen, keine Fehler",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
+  {
     name: "familien-runde-check",
     script: "scripts/familien-runde-check.mjs",
     note: "Familien-Rundgang am TV 1920×1080 mit zwei Handys (Activity bis zum Sieg, fester Würfel 4) und drei Handys (Nullstunde bis zum Rundenende): je Phase Text ≥ 28 px, Ziele ≥ 56 px, Leiste frei, keine Überdeckung, kein Scrollen, keine Fehler, kein Hänger",
@@ -180,13 +186,21 @@ async function main() {
     if (!stateSpecs.TV_STATE) stateSpecs.TV_STATE = "tv";
     // Fester Prüfwürfel (4) für den Familien-Rundgang: Activity würfelt
     // serverseitig, der Prüfwert macht den Lauf wiederholbar.
-    if (selected.some((c) => c.name === "familien-runde-check" || c.name === "activity-handy-check") && !process.env.HAUSBOARD_TEST_WURF) {
+    if (
+      selected.some((c) => c.name === "familien-runde-check" || c.name === "activity-handy-check" || c.name === "activity-3d-runde-check") &&
+      !process.env.HAUSBOARD_TEST_WURF
+    ) {
       process.env.HAUSBOARD_TEST_WURF = "4";
     }
-    // Festes Startfeld für die Activity-Handy-Prüfung (Gast Clara auf 24: nach drei
-    // Runden Doppel/Buzzer und Sieg; Oma bleibt unberührt, ohne die Prüfung leer).
-    if (selected.some((c) => c.name === "activity-handy-check") && !process.env.HAUSBOARD_TEST_START_FELD) {
-      process.env.HAUSBOARD_TEST_START_FELD = "Clara=24";
+    // Festes Startfeld nur für Gäste der Activity-Prüfungen: Clara auf Index 24
+    // (Handy: nach drei Runden Doppel/Buzzer und Sieg) und Lukas auf Index 28
+    // (3D-Runde am TV: Zug 2 erreicht mit 4 das Ziel 31). Oma, Nico und familien-
+    // check bleiben unberührt; jede Prüfung nennt nur ihren eigenen Gast.
+    const startFelder = [];
+    if (selected.some((c) => c.name === "activity-handy-check")) startFelder.push("Clara=24");
+    if (selected.some((c) => c.name === "activity-3d-runde-check")) startFelder.push("Lukas=28");
+    if (startFelder.length && !process.env.HAUSBOARD_TEST_START_FELD) {
+      process.env.HAUSBOARD_TEST_START_FELD = startFelder.join(",");
     }
     // Fester Schwarzmarkt-Seed (796) für den Schwarzmarkt-Rundgang: Koffer und
     // Umschläge sind damit wiederholbar, der Server muss mit demselben Seed laufen.
