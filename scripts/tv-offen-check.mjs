@@ -585,9 +585,29 @@ try {
       adminState: kit.states.AUTH_STATE,
       tvState: kit.states.TV_STATE,
     });
-    await phone.waitForSelector("[data-tvrc-open-offen]", { timeout: 15000 });
-    await sleep(500);
-    const handy = await phone.evaluate(() => {
+    // Auf den ruhigen Zustand warten statt fester Zeit: Die Fernbedienung
+    // zeigt unter Last kurz „Verbindung verloren“ (Neu verbinden) oder noch
+    // keinen Karten-Detailblock; dann fehlt der Knopf. Erst messen, wenn der
+    // Knopf da und sichtbar ist (bis zu 15 s).
+    const warteAufKnopf = async () => {
+      await phone.waitForSelector("[data-tvrc-open-offen]", { timeout: 15000 });
+      await phone.waitForFunction(
+        () => {
+          const root = document.querySelector("[data-tvrc]");
+          if (!root || root.getAttribute("data-tvrc-connection") !== "ok") return false;
+          if (document.querySelector("[data-tvrc-lost]")) return false;
+          const btn = document.querySelector("[data-tvrc-open-offen]");
+          if (!btn) return false;
+          const r = btn.getBoundingClientRect();
+          const cs = getComputedStyle(btn);
+          return r.width > 1 && r.height > 1 && cs.display !== "none" && cs.visibility !== "hidden" && Number(cs.opacity) > 0;
+        },
+        null,
+        { timeout: 15000 },
+      );
+    };
+    const messeHandy = () =>
+      phone.evaluate(() => {
       const btn = document.querySelector("[data-tvrc-open-offen]");
       const r = btn?.getBoundingClientRect();
       const cs = btn ? getComputedStyle(btn) : null;
@@ -624,6 +644,13 @@ try {
         hasEmoji: /\p{Extended_Pictographic}|\uFE0F/u.test(document.body.innerText ?? ""),
       };
     });
+    let handy = null;
+    for (let versuch = 0; versuch < 5; versuch += 1) {
+      await warteAufKnopf();
+      await sleep(400);
+      handy = await messeHandy();
+      if (handy.sichtbar) break;
+    }
     await phone.screenshot({ path: path.join(OUT, "handy-fernbedienung-390x844.png") });
     metrics.handy = handy;
 
