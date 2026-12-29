@@ -95,3 +95,141 @@ startete die Runde sofort.
   `tmp/strip-overlap-vorher.json` (25 von 38 Messungen mit Treffern).
 - Abschluss: `npx tsc --noEmit`, `npm run build`, `npm run check:tv` (alle
   Skripte inklusive `durchlauf-check`) – Ergebnis siehe Schlussbericht.
+## Nachtrag: Rand am TV – Activity-Brett und alle TV-Seiten
+
+Auftrag: Am TV darf nichts am Bildrand kleben oder angeschnitten sein; auf
+keinem Gerät darf Text oder eine Karte den Rand berühren. Commit 1
+`0298287c` (Activity-Brett), Commit 2 `62781fa0` (alle TV-Seiten), Commit 3
+(Bericht + Screenshots).
+
+### 1. Activity-Würfelbrett (`/tv/activity`, Würfelbrett-Ansicht)
+
+Gemessen mit `scripts/activity-brett-rand-check.mjs` (Playwright): echte
+Rechtecke der 32 Felder (`[data-act-brett-feld]`) und ihrer Namen
+(`.act-brett__feldname`) gegen die Bildkante, an der Bühne
+(`.act-brett__buehne`) und gegeneinander. Weg: `/tv/activity` → „Neu“ →
+Lobby → „Brett“ (dieselbe Brettfläche wie in der Runde), ein TV-Kontext,
+Viewport nacheinander 1280×720, 1920×1080, 1024×576.
+
+| Größe | Namen kleinster Abstand zum Rand | Felder kleinster Abstand | Namen außerhalb ihres Felds | Namen über die Bühne | Treffer |
+|---|---|---|---|---|---|
+| 1280×720 vorher | 19,2 px (unten) | 16,4 px (unten), 21,7 seitlich | 0 | 0 | 9 Namen + 25 Felder < 24 px |
+| 1280×720 nachher | 32,6 px (unten), 119 px oben | 29,6 unten, 33,8 seitlich, 85,8 oben | 0 | 0 | 0 |
+| 1920×1080 vorher | ≥ 24 px (167,9 oben) | 23,6 px (unten) | 0 | 0 | 9 Felder < 24 px |
+| 1920×1080 nachher | 50,4 unten, 167 oben | 38,7 unten, 50,7 seitlich, 107,3 oben | 0 | 0 | 0 |
+| 1024×576 vorher | 9,2 px (unten) | 13,5 px (unten), 17,7 seitlich | 32 (Inhalt 1,6 px höher als die ~49-px-Reihe) | 3 (geklippt) | 15 Namen + 25 Felder < 24 px |
+| 1024×576 nachher | 32,1 px (unten), 102 px oben | 29 px (unten/seitlich), 84 px oben | 0 | 0 | 0 |
+
+Befund zur Ursache: Die DOM-Felder und -Namen waren oben nicht abgeschnitten
+(Namen-Oberkante 121,4 px bei 720, 167,9 px bei 1080). Der Eindruck „oben
+angeschnitten“ in `flow-12` kam vom 2D-Rückfall (ohne WebGL): Das Tischfoto
+`public/assets/activity/board-topdown.jpg` (quadratisch, Ring + Kerzen) lief
+mit `background-size: cover` über die rund 2:1 breite Bühne und wurde oben
+und unten beschnitten. Die Namensrechtecke klebten unten (19,2 / 9,2 px) und
+bei 1024×576 ragten 11 Namen waagerecht über ihr Feld (Feld 107,5 px,
+„Beschreiben“ 119,1 px).
+
+Geändert (`components/activity/brett/activity-brett.css`): Rahmen-Polster
+des Bretts `clamp(6px,1vh,12px) clamp(24px,2.2vw,44px) clamp(24px,2.8vh,36px)`
+(statt 8–20 px seitlich, 8–16 px unten) → Bühne und Felder rücken rundum auf
+mindestens 24 px ein; Tischfoto `contain` statt `cover` (Bühne und 2D-Holz);
+bei `max-height: 820px` Feldpolster 1 px und Abstand Symbol–Name 0;
+bei `max-height: 620px` Symbol `clamp(14px,2.6vh,20px)` und Polster 1px 2px;
+bei `max-width: 1100px` Namen waagerecht `scaleX(0.64)` (28 px hoch, wie
+schon bei ≤ 1500 px mit 0,8). Karten, Farben, Raster (9×9, 32 Felder) und die
+Lage im Raum bleiben gleich; das Brett ist nur etwas mittiger/kleiner.
+
+Bilder: `brett-vorher-1280x720.png`, `brett-vorher-1024x576.png` (Namen
+überlappen), `brett-vorher-crop-unten.png`, `flow12-2d-vorher-crop-oben.png`
+/ `-unten.png` (Foto beschnitten), `brett-nachher-1280x720.png`,
+`brett-nachher-1920x1080.png`, `brett-nachher-1024x576.png`.
+
+Rot vor dem Fix: `node scripts/activity-brett-rand-check.mjs` → 3× FAIL,
+EXIT=1 (`/tmp/log-brettcheck-vorher`). Nach dem Fix: 3× OK (6 s).
+
+### 2. Allgemeiner Rand-Check über alle TV-Seiten
+
+`scripts/tv-rand-check.mjs` (Playwright) öffnet 31 Routen (Startseite, `/tv`,
+`/tv/uebersicht`, `?ruhe=1`, offen, muell, essen, spiele, haus, buehne,
+activity, nullstunde, schwarzmarkt, kopfgeld, familieparty, koppeln, pack,
+budget, zug, sonntag, chronik, erinnerung, erinnerung/abend, rueckblick,
+kisten, lobby, essen/duell, essen/sammlung, essen/alltag, sonntag/ritual,
+zug/ziehen) bei 1280×720 und 1920×1080 und misst den sichtbaren Teil jedes
+Textknotens (echte Zeilenrechtecke) und jeder Karte/jedes Knopfs/jedes Links
+außerhalb der festen TV-Leiste (die Leiste zählt über ihren Text) gegen die
+Bildkante; Regel: mindestens 24 px.
+
+| Größe | Treffer vorher | Seiten mit Treffer | Treffer nachher | Seiten mit Treffer |
+|---|---|---|---|---|
+| 1280×720 | 212 | 31 von 31 | 0 | 0 |
+| 1920×1080 | 185 | 31 von 31 | 0 | 0 |
+
+Was vorher zu nah war und wie es eingerückt wurde (kleinste Abstände
+vorher → nachher):
+
+| Seite(n) | Element | vorher | Änderung |
+|---|---|---|---|
+| 29 Seiten mit TV-Leiste | `tvbar__label` oben (145× je Größe) | 20,1 px | `.tvbar` Polster oben 14 px, unten 6 px (Leiste bleibt 76 px hoch) |
+| `/tv`, Sonntagsritual, Zug ziehen | `tvkeys` (Farbtasten) unten | 16,5 / 20,5 px | Fußzeile unten 16 px, 720-Block 14 px (statt 4 px) |
+| `/tv` | Wortzeichen, Datum, Uhr oben | 17,5 / 17,5 / 18,1 px (720), 23,3 / 23,4 / 20,9 px (1080) | `.tvh` Polster oben `clamp(20px,2.6vh,30px)` |
+| Übersicht | 2. Kartenreihe, Beschriftungen unten | 21,6 / 22,2 px (720) | Seitenpolster unten `clamp(26px,3.2vh,44px)` (beide Reihen rücken 4–5 px hoch) |
+| Erinnerung Abend | Karte unten | 20,4 px (720) | `.tvka` Polster unten `clamp(24px,2.8vh,32px)` |
+| Pack | Tageskarten unten | 17,3 px (1080) | Seitenpolster unten `clamp(24px,2.4vh,32px)` |
+| Sammlung | „Kisten“, „‹ Zurück“, „Weiter ›“, Zähler | 10,1–22,7 px (720), 15,1 px (1080) | Seitenpolster unten `clamp(24px,2.4vh,32px)` |
+| Startseite `/` | Wortzeichen `.brand` oben | 14 px (beide) | `.topbar` Polster 24 px oben |
+| Lobby `/tv/lobby` | Marke/Version oben, linke Spalte (Titel, „verbinden“, „Verbunden“, „Noch niemand“) | 10 px oben, 22 px links (720); 21,8 px oben (1080) | Lobby beginnt unter der TV-Leiste (`top: 76px`), Polster oben 26–36 px / seitlich ab 28 px, 720-Block 28/28/14 px |
+| Schwarzmarkt | Hinweis unten | 10,1 px (720), 17,2 px (1080) | Polster unten 28 px; 720-Block: Spalte oben 4 px, rechte Spalte gap 5 px (statt 10) |
+| Nullstunde | Hinweis unten | 18,9 px (720) | Polster 12 px oben / 28 px unten (statt 20/20) |
+| Kopfgeld | Hinweis unten; Lobby lag unter der TV-Leiste (Kopf „Spieler“ und oberste Sitzreihe verdeckt, Kopftext bei 24 px) | 8,8 px (720) | Lobby beginnt unter der Leiste (`top: 76px`), Polster unten 28 px; 720-Block: Polster 8/48/24 px, Spaltenabstand 6 px, Kastenpolster enger, Sitzplätze 56 px hoch (statt 64), Aktionen gap 4 px |
+
+Farben, Karten, Reihenfolge und Aufbau sind unverändert; nur Polster,
+Abstände und bei den drei Spiel-Lobbys für 720 einige Innenabstände sind
+kleiner. Screenshots (angesehen): `rand-tv-1280x720.png` (720) und
+`-1920x1080.png`, `rand-tv-uebersicht-1280x720.png` / `-1920x1080.png`,
+`rand-tv-spiele-1280x720.png`, `rand-tv-pack-1280x720.png` /
+`-1920x1080.png`, `rand-tv-buehne-1280x720.png`, `rand-kopfgeld-1280x720.png`,
+`rand-lobby-1280x720.png`, `rand-schwarzmarkt-1280x720.png`,
+`rand-nullstunde-1280x720.png`.
+
+### 3. Prüfskripte in `npm run check:tv`
+
+`scripts/check-tv.mjs` hat jetzt 22 Prüfungen (vorher 20):
+- `activity-brett-rand-check` (6 s): 3 Szenen „Wenn ich am TV das
+  Activity-Brett bei 1280×720 / 1920×1080 / 1024×576 öffne, und ich die 32
+  Feldnamen und Felder gegen die Bildkante messe, dann stehen alle Namen
+  vollständig in ihrem Feld und im Bild, nichts ist abgeschnitten, und alles
+  ist mindestens 24 px vom Rand entfernt.“ Zustand `TV_STATE=tv`.
+- `tv-rand-check` (1:13–1:32 min): 2 Szenen „Wenn ich alle 31 TV-Seiten bei
+  1280×720 (1920×1080) öffne, und ich sichtbaren Text und Karten gegen die
+  Bildkante messe, dann kommt nichts näher als 24 px an den Rand und nichts
+  ragt darüber hinaus.“ Zustand `TV_STATE=tv`.
+
+Beide waren vor dem Fix rot (`/tmp/log-brettcheck-vorher`: 3× FAIL, EXIT=1;
+`/tmp/log-randcheck-vorher`: 0/2, 212 bzw. 185 Treffer, EXIT=1) und danach
+grün (Brett 3/3; Rand 2/2, 0 Treffer, 0 Seitenfehler).
+
+### 4. Vollständige Läufe von `npm run check:tv`
+
+| Lauf | Ergebnis | Dauer | rot | Einordnung |
+|---|---|---|---|---|
+| 1 | abgebrochen | – | – | Runner-Neustart während Prüfung 22; 21 Prüfungen waren grün, nicht gewertet |
+| 2 | 21 grün, 1 rot | 16:23 min | `fernbedienung-ruhig-check` | Takt der Abfragen 423–435 ms statt ~400 ms (Last auf dem geteilten Rechner): in 2,2 s nur 4 statt 5–7 Abfragen. Einzeln: 1/1 grün (24 s). Hängt nicht an den Änderungen (nur CSS-Polster, keine Abfrage-Logik) |
+| 3 | 21 grün, 1 rot | 17:36 min | `tv-rand-check` (1920) | Messrennen in der neuen Prüfung: Pack wurde vor dem Laden gemessen (Uhr „--:--“, `has-tvbar` noch nicht am `body`), Kopf bei 20,6 / 23,6 px. Prüfung wartet jetzt auf `load` + `has-tvbar` + 600 ms |
+| 4 | 20 grün, 2 rot | 21:07 min | `fernbedienung-aufgaben-check`, `tv-erreichbarkeit-check` | Zeitüberschreitungen unter Last (Erreichbarkeit 6:41 statt 1:31 min, Seiten kamen nicht an); einzeln 2/2 grün (17 s, 1:46 min) |
+| 5 | 21 grün, 1 rot | 15:08 min | `tv-spieluebergang-check` | Übergangsdauer bei reduzierter Bewegung 561 ms statt 300–500 ms (Last); einzeln 1/1 grün (11 s) |
+| 6 | **22 grün, 0 rot** | 16:25 min | – | Abschlusslauf, EXIT=0; `activity-brett-rand-check` 6 s, `tv-rand-check` 1:13 min |
+
+`npx tsc --noEmit` 0 Fehler (nach Commit 1 und nach Commit 2). `npm run build` 0
+(nach Commit 1 und nach den CSS-Änderungen von Punkt 2). Die geteilte VM lief
+während der Läufe mit Last 2–3 auf 4 Kernen; die roten Prüfungen der
+Gesamtläufe waren Zeit-/Lastfehler fremder Prüfungen, keine Rand-Treffer.
+
+### Offen / Beobachtungen (ehrlich)
+
+| Punkt | Beobachtung | Status |
+|---|---|---|
+| Kopfgeld-Spielphasen | Unter der TV-Leiste lag auch der Lobby-Kopf. Behoben ist die Lobby (`top: 76px` nur für `.kftv__lobby`). Die Spiel- und Bühnenphasen von Kopfgeld wurden nicht nachgemessen (Start braucht zwei Spieler); ob dort die Leiste etwas verdeckt, ist offen | offen |
+| Rand-Check-Geräte | Gemessen sind 1280×720 und 1920×1080 (TV). Handy 390×844 und Desktop wurden mit diesem Check nicht auf Ränder geprüft; die `.topbar`-Änderung (24 px oben) gilt auch dort | nicht gemessen |
+| WebGL-Brett | Die Rand-Prüfung läuft mit `--disable-webgl` auf dem 2D-Rückfall (gleiches DOM-Raster, Foto-Hintergrund). Der 3D-Hintergrund (nur Holz) wurde nicht neu gerendert; Feldnamen und Felder sind DOM in beiden Fällen | nicht gemessen |
+| 1024×576 Brett | Namen werden bei ≤ 1100 px waagerecht auf 64 % gestaucht (28 px hoch). „Beschreiben“ passt in 105-px-Felder; es ist enger als bei 1280, aber vollständig im Feld (Rechteck-Messung und Screenshot) | geprüft |
+| TV-Fußzeile | Durch das untere Polster ist die Farbtasten-Zeile bei 720 4 px höher (72 statt 68 px); Inhaltsfläche 4 px kleiner, alle Seiten bleiben ohne Scrollen (Rand-Check und `tv-alle-seiten-check` grün) | geprüft |
