@@ -34,6 +34,21 @@ sind nicht mit eingecheckt).
 | Handy `/` (Start), 390×844 | „TV steuern“ im Kopf lag 13 px über dem rechten Rand (rechts 403 statt 390), Text angeschnitten. Vorher: `handy-root-390x844.png` | mittel | ja | `b9e0cd44` | `durchlauf-check`: „Wenn ich den Handy-Start bei 390×844 öffne, und der Kopf Marke, Uhr und „TV steuern“ zeigt, dann steht „TV steuern“ vollständig im Bild (ab 44 px Ziel), der Kopf läuft nicht über den rechten Rand und die Seite scrollt nicht waagerecht.“ (vorher rot, jetzt grün); Nachher: `check-handy-start-390x844.png` |
 | Handy `/einstellungen`, 390×844 | Schwebender Knopf „TV steuern“ überdeckte das rechte Ende des Hauptknopfs „Einrichten“ (Überdeckung 85×48 px). Vorher: `einstellungen-390x844.png` | mittel | ja | `1fa75beb` | `durchlauf-check`: „Wenn ich die Einstellungen am Handy bei 390×844 öffne, und unten der Knopf „Einrichten“ steht, dann überdeckt „TV steuern“ den Knopf nicht, beide stehen vollständig im Bild und die Seite scrollt nicht waagerecht.“ (vorher rot, jetzt grün); Nachher: `check-handy-einstellungen-390x844.png` |
 
+## Nachtrag: Folgen der ersten Fassung (gefunden von `npm run check:tv`)
+
+Der volle `npm run check:tv`-Lauf machte zwei Folgen meiner ersten Fix-Fassung
+sichtbar; beides ist im letzten Fix-Commit behoben und nachgeprüft:
+
+| Seite/Gerät | Befund | Schwere | behoben | Commit | Prüfung |
+|---|---|---|---|---|---|
+| TV `/tv/uebersicht`, 1280×720 | Meine erste 720er-Regel drückte die Bildrahmen auf 2,25:1 statt 16:9 (`karten16zu9` rot) und ließ die aktive Karte der zweiten Reihe in die erste wachsen (`tastatur` rot: `frei:false`). Jetzt 16:9-Rahmen, 50-px-Titel, 21 px Reihenabstand, Zeichenrahmen 46 px; aktive Karte oben 347, Feld unten 331, Reihe 1 372..563, Reihe 2 584..698. Nachher: `check-keyart-uebersicht-1280x720.png` | mittel (von mir eingeführt) | ja | `fe1287bf` | `tv-uebersicht-start-check` (1280/1920 grün) + `durchlauf-check` Keyart |
+| TV `/tv/pack`, 1280×720 | Sobald ein Wochenpack läuft (7 Tageskarten), ragten die Karten 9 px in den Titelblock (`kartenOben 360 < heroUnten 369`); nur im Prüfstand mit Pack-Zustand sichtbar. Jetzt kompakter Titelblock und engere Karten | mittel (von mir eingeführt) | ja | `fe1287bf` | `durchlauf-check` Keyart (15 Seiten × 2 Größen, 0 Treffer) |
+
+Hinweis zur Reihenfolge: Der Rebase auf den inzwischen weitergelaufenen
+Branch-Stand (`5efd4a13`, drei Commits von anderer Hand: Fotos verkleinert,
+Bündel geteilt, TV-Abfragen gebündelt) verlief ohne Konflikt; alle Prüfungen
+unten laufen auf diesem Stand.
+
 ## Bekannt aus früheren Läufen – nachgeprüft
 
 | Seite/Gerät | Befund | Schwere | behoben | Commit | Prüfung |
