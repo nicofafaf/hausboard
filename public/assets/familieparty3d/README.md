@@ -84,7 +84,7 @@ Die LOD-Dateien brauchen drei glTF-Erweiterungen:
 - `KHR_mesh_quantization` – quantisierte Attribute, die drei ebenfalls dekodiert.
 - `EXT_texture_webp` – jeder aktuelle Browser kann WebP lesen.
 
-Draco und `public/vendor/draco/` werden vom Brett nicht mehr geladen.
+Draco wird nicht mehr genutzt: Das Brett dekodiert seit Runde 64 mit Meshopt (`MeshoptDecoder`), und ein Draco-Ordner unter `public/vendor/` ist dafür nicht nötig.
 
 ## Welle 1: Figuren-Sockel und zwei Wegweiser
 
