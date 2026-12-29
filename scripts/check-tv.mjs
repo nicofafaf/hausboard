@@ -89,6 +89,12 @@ const CHECKS = [
     note: "11 Handy-Seiten (/, /fernbedienung, /fernbedienung/steuern, /verbinden, /bereich/spiele, /muell, /woche, /einstellungen, /mehr, /familieparty, Activity-Lobby): Text und Knöpfe halten 24 px Rand, nichts scrollt waagerecht (390×844, 430×932)",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
+  {
+    name: "familien-runde-check",
+    script: "scripts/familien-runde-check.mjs",
+    note: "Familien-Rundgang am TV 1920×1080 mit zwei Handys (Activity bis zum Sieg, fester Würfel 4) und drei Handys (Nullstunde bis zum Rundenende): je Phase Text ≥ 28 px, Ziele ≥ 56 px, Leiste frei, keine Überdeckung, kein Scrollen, keine Fehler, kein Hänger",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
 ];
 
 function parseArgs(argv) {
@@ -156,6 +162,11 @@ async function main() {
     }
     const stateSpecs = {};
     for (const check of selected) Object.assign(stateSpecs, check.states ?? {});
+    // Fester Prüfwürfel (4) für den Familien-Rundgang: Activity würfelt
+    // serverseitig, der Prüfwert macht den Lauf wiederholbar.
+    if (selected.some((c) => c.name === "familien-runde-check") && !process.env.HAUSBOARD_TEST_WURF) {
+      process.env.HAUSBOARD_TEST_WURF = "4";
+    }
     kit = await startTvCheck({ testfehler: true, stateSpecs });
   } catch (error) {
     console.error(`FEHLER: ${error.message}`);
@@ -168,6 +179,7 @@ async function main() {
     DATABASE_URL: kit.env.DATABASE_URL,
     SESSION_SECRET: kit.env.SESSION_SECRET,
     HAUSBOARD_FERNBED_TESTFEHLER: "1",
+    ...(process.env.HAUSBOARD_TEST_WURF ? { HAUSBOARD_TEST_WURF: process.env.HAUSBOARD_TEST_WURF } : {}),
     TV_CHECK_SERVER_TESTFEHLER: "1",
     TV_CHECK_PARENT: "1",
     // Datenbank hat der Lauf schon vorbereitet; die Skripte nutzen sie nur.
