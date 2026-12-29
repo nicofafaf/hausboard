@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import {
   familiepartyLobbyPracticeAction,
@@ -18,8 +19,11 @@ import { PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import type { PublicRoom } from "@/lib/games/engine";
 import { GAMES } from "@/lib/games/types";
 import { useRoom } from "./useRoom";
-import FamiliePartyPad from "../familieparty/FamiliePartyPad";
 import WoLiegtWasPad from "../welt/WoLiegtWasPad";
+
+// Partie-Handy nur für Familie Party laden; die anderen Spiele brauchen die
+// Minispiel- und Brettpakete nicht im Start-Bundle.
+const FamiliePartyPad = dynamic(() => import("../familieparty/FamiliePartyPad"));
 
 interface RoomControllerProps {
   code: string;

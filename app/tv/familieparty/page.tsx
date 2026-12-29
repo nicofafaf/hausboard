@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { forbidden, redirect } from "next/navigation";
 import TvPagePresence from "@/components/tv/TvPagePresence";
 import TvFamiliePartyStart, { type FamiliePartyKarte } from "@/components/tv/TvFamiliePartyStart";
-import FamiliePartyStage from "@/components/familieparty/stage/FamiliePartyStage";
+import TvFamiliePartyStage from "@/components/tv/TvFamiliePartyStage";
 import { getRoom } from "@/lib/games/runtime";
 import { publicRoom } from "@/lib/games/engine";
 import { creditPartyTaler } from "@/lib/familieparty/taler";
@@ -41,7 +41,7 @@ export default async function TvFamiliePartyPage({
     await creditPartyTaler(requestedRoom);
     const viewer = await getViewer();
     return (
-      <FamiliePartyStage
+      <TvFamiliePartyStage
         viewerName={viewer ? (viewer.kind === "family" ? viewer.name : "Gast") : null}
         viewerGuest={viewer?.kind === "guest"}
         viewerId={viewer && viewer.kind === "family" ? `p:${viewer.personId}` : null}
