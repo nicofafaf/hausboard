@@ -509,3 +509,173 @@ Nachlauf grün.
 | Activity-Spielansicht | Gemessen: Wurf, Warten, Begriff, Warten-Karte, Wertung; nicht: Buzzer, Joker/Tausch, Ereigniskarte, Sieg am Handy | nicht gemessen |
 | `/haus` | Nicht im Check (nur Gegenprobe 390×844/430×932 per Einzelmessung, ohne Überstand/Scrollen) | nicht dauerhaft geprüft |
 | WebGL | Alle Läufe mit `--disable-webgl` auf dem 2D-Rückfall | 3D nicht gemessen |
+
+## Nachtrag 4: Desktop-Rahmenwerk, Schwarzmarkt vollständig, Activity am Handy, tv-offen-Flake, 3D-WebGL (29.12.2026)
+
+Die fünf offenen Punkte aus Nachtrag 3, jeder mit eigener Prüfung und
+eigenem Commit. Branch `freebuff/stand-2026-12-22`, kein Deploy
+(Ausrollen macht der Nutzer). Basis `17536a31`.
+
+### 1. Desktop-Rahmenwerk 1440×900 (`6526df47`)
+
+Echte Treffer behoben, Desktop-Bühne nicht neu erfunden (nur Polster):
+
+| Datei / Stelle | vorher | nachher |
+|---|---|---|
+| `components/buehne/buehne.css` `.bp__top` (Reiterleiste) | Padding `0 var(--bp-pad)` → Text 17 px, Knopf 13,5 px oben | Padding `24px var(--bp-pad) 16px` → 24 px |
+| `components/buehne/buehne.css` `.bp__foot` (Tastenhinweise) | Padding `6px var(--bp-pad)` → 14,5 px unten | Padding `16px var(--bp-pad) 24px` → 24 px |
+| `app/(shell)/shell.css` `.stage` | Padding oben `clamp(16px, 2.2vh, 26px)`, unten `clamp(10px, 1.8vh, 22px)` → `.stage__head` 22,8 px oben | `clamp(24px, 2.2vh, 26px) … 24px` → ≥ 24 px |
+| `app/(shell)/shell.css` `.pageaction` („Einrichten“-Leiste) | Padding `8px 14px` → 14 px rechts | Padding `8px 24px` → 24 px |
+
+Mobile- und TV-Medienblöcke unverändert; die Desktop-Bühne behält ihre
+Geometrie (gleiche Leisten, nur Polster).
+
+| Seite (1440×900) | vorher Treffer | nachher Treffer |
+|---|---|---|
+| `/bereich/spiele` | 15 | 0 |
+| `/mehr` | 17 | 0 |
+| `/einstellungen` | 3 | 0 |
+| die übrigen 9 | 0 | 0 |
+| **Summe** | **35** | **0** (0 Querscrollen, 0 Seitenfehler) |
+
+- Messung jetzt **fester Bestandteil** von `scripts/handy-rand-check.mjs`:
+  `GROESSEN` = 390×844, 430×932, **1440×900** (ohne `isMobile`/`hasTouch`);
+  die Activity-Spielansicht läuft nur bei den Handy-Größen.
+- Screenshots `screenshots/handy-rand/handy-rand-*-1440x900.png` neu
+  erzeugt und angesehen (`/bereich/spiele`, `/mehr`, `/einstellungen`:
+  Reiter oben 24 px, Tastenhinweise unten 24 px, „Nico“/Uhr 24 px oben,
+  „Einrichten“ 24 px vom rechten Rand).
+
+### 2. Schwarzmarkt vollständig (`d602e949`)
+
+`scripts/schwarzmarkt-runde-check.mjs` erweitert (weiter mit Seed 796,
+Gast-Handys Anna/Bernd/Clara, Länge Blitz):
+
+- **Edition Trink** in der Lobby gewählt (`[data-sm-edition="TRINK"]`,
+  `aria-pressed`), Phase „Lobby 3 Spieler · Blitz · Trink“.
+- **Seitenwette**: einmal auf einem Handy Tipp `WAHRHEIT` + ersten freien
+  Einsatz (5.000 €) gesetzt, `meinTipp` geprüft, am TV „Seitenwetten:
+  1 Wette liegen.“; Auflösung am TV über `[data-sm-wettliste]`
+  („… · Seitenwetten: Wahrheit|Bluff“, Posten mit +/− und Schlucken).
+- **Gebote**: in der Auktion bietet Handy 1 den Mindestbetrag, Handy 2
+  einmal +1 Schritt; Zuschlag mit Titel, Gewinner und Betrag am TV.
+- **Trink**: Schlucke über den Spielstand (9 Schlucke: Anna 6, Bernd 3,
+  Clara 0).
+- Neue Messphasen `OFFER_DECISION_WETTE`, `AUCTION_ROUND_GEBOT`,
+  `AUCTION_ROUND_ZUSCHLAG` (jetzt 13 Phasen): alle grün, **keine Funde**,
+  keine Codeänderung am Spiel nötig. Erster Lauf 25/26 (die Auflösung
+  suchte den falschen Wortlaut „Wette gewonnen/verloren“; der TV schreibt
+  „Seitenwetten: Wahrheit/Bluff“ mit +/−-Posten) → Prüfung angepasst,
+  **26/26 grün** in 1:15 min.
+
+### 3. Activity am Handy vollständig (`892e7073`, Nachbesserung `1d8f93df`)
+
+Neue Prüfung `scripts/activity-handy-check.mjs` (in `check-tv` eingetragen):
+Nico (angemeldet) und Gast **Clara** spielen **drei Klassik-Runden mit
+Offenen Runden** am TV, mit Test-Seam `HAUSBOARD_TEST_START_FELD=Clara=24`
+(setzt `check-tv` nur, wenn diese Prüfung gewählt ist):
+Runde 1 Nico 0 → 4 (Doppel-Feld, Joker), Runde 2 Clara 24 → 27, Runde 3
+Nico auf dem Doppel-Feld (Offene Runde, Clara buzzert) → nach „Richtig“
+Clara 27 + 4 = 31 = Ziel → Sieg.
+
+Durchgespielt und an beiden Handys gemessen: Lobby (Figur/Farbe wählen,
+„Figur wählen“, beide bereit), Risikowahl an der Person am Zug + Warten am
+anderen Handy (jede Runde), Begriff zeigen, **Joker** (tauscht den Begriff
+genau einmal – z. B. „Nachbarschaft“ → „Hafen“ – danach „Joker
+verbraucht“), **Buzzer** auf dem anderen Team (Clara: „Ich weiß es“ → „Du
+warst zuerst. Der TV löst auf.“, TV: „Clara buzzert zuerst!“, Hinweis
+„Offenes Feld: Alle anderen Teams buzzern.“), **Wertung** an beiden Handys
+(jede Runde), **Sieg** („Clara gewinnt“ mit Punkten an beiden Handys,
+Sieg-Brett am TV), Runde schließen.
+
+| Stelle (je 390×844 und 430×932) | Text < 16 px | Ziele < 44 px |
+|---|---|---|
+| Lobby (Figur/Farbe, bereit) | 0 | 0 |
+| Risiko, Risiko wartet | 0 | 0 |
+| Begriff verdeckt, Begriff, Warten, Begriff nach Joker | 0 | 0 |
+| Buzzer, Buzzer-Rückmeldung | 0 | 0 |
+| Wertung (beide Handys) | 0 | 0 |
+| Sieg (beide Handys) | 0 | 0 |
+
+- Befund: **alles 0**, 0 Seitenfehler, keine Codeänderung am Spiel nötig.
+  9/9 grün in 38 s. Screenshots `screenshots/activity-handy/*.png`
+  (angesehen: Lobby, Begriff, Joker, Buzzer, Wertung, Sieg).
+- Hinweis: Nach dem Joker blendet das Handy den neuen Begriff wieder aus
+  („Begriff zeigen“ erneut) – gewolltes Verhalten, die Prüfung klickt neu.
+- **Kollision im ersten vollen Lauf (24/27)**: `HAUSBOARD_TEST_START_FELD`
+  gilt am gemeinsamen Prüf-Server für alle Prüfungen. Mit dem zuerst
+  gewählten `Nico=4,Oma=29` landete `handy-rand-check` (Würfel 4) auf
+  „Pech“ → Ereignis statt Karte (kein Begriff zum Messen), und die offen
+  gebliebene Runde ließ die zwei folgenden Prüfungen am TV ohne Menü/Lobby
+  laufen. Behoben in `1d8f93df`: Gast heißt **Clara**, Startfeld `Clara=24`
+  (Oma und Nico bleiben auf 0 – `handy-rand-check` und
+  `familien-runde-check` unberührt, Familie wieder 6 Züge / 76 s); beide
+  Activity-Prüfungen schließen ihre Runde über `/api/lobby/control` jetzt
+  auch bei Abbruch. Nachlauf 3/3 grün (5:02 min).
+
+### 4. `tv-offen-check`-Flake (`6cb733bb`)
+
+Die Handy-Fernbedienung zeigt unter Last kurz „Verbindung verloren / Neu
+verbinden“ (`[data-tvrc-lost]`), dann fehlt der Knopf. Statt
+`waitForSelector` + fester 500 ms wartet die Prüfung jetzt auf den stabilen
+Zustand: `[data-tvrc]` meldet `data-tvrc-connection="ok"`, kein
+`[data-tvrc-lost]`, Knopf `[data-tvrc-open]` sichtbar; die Messung
+wiederholt sich bis zu 5× (400 ms). Einzellauf 15/15 grün in 25 s.
+
+### 5. 3D-Brett mit echtem WebGL (`6a8fda4d`)
+
+SwiftShader-WebGL ist in der VM verfügbar (`chromium --use-gl=angle
+--use-angle=swiftshader --enable-unsafe-swiftshader` → „ANGLE (Google,
+Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)“, WebGL
+2.0). `scripts/activity-brett-rand-check.mjs` misst das Brett deshalb
+zusätzlich in einem zweiten Chromium mit diesen Schaltern und ohne
+reduzierte Bewegung: Die Bühne muss `data-act-brett-ansicht="3d"` mit Draw
+Calls > 0 zeigen (2 Draw Calls, 98 Dreiecke), dann läuft dieselbe Messung
+der 32 Felder/Feldnamen bei 1280×720, 1920×1080 und 1024×576.
+
+- Ergebnis: 3D-Bühne rendert tatsächlich (vorher nur 2D-Rückfall), 32
+  Felder, 0 Namen/Felder außerhalb, 0 Seitenfehler – **6/6 grün in 17 s**.
+  Screenshot `screenshots/activity/brett-rand/brett-rand-3d-1920x1080.png`
+  (angesehen: Tisch mit Goldring aus der 3D-Szene).
+- Die übrigen Prüfungen bleiben bewusst auf dem 2D-Rückfall
+  (`--disable-webgl`, reduzierte Bewegung) – der 3D-Fall ist damit
+  zusätzlich abgedeckt, nicht ersetzt.
+
+### Prüfungen
+
+| Prüfung | Ergebnis |
+|---|---|
+| `npx tsc --noEmit` | 0 Fehler (nach allen Änderungen) |
+| `npm run build` | 0 |
+| `node scripts/handy-rand-check.mjs` (im Lauf) | 7/7 grün (390, 430, 1440: 0 Treffer je Größe) |
+| `node scripts/check-tv.mjs --only=tv-offen-check,schwarzmarkt-runde-check` | tv-offen 15/15, schwarzmarkt 25/26 → Fix → 26/26 (1:15 min) |
+| `node scripts/check-tv.mjs --only=activity-handy-check` | 8/8 grün, 29 s (vor der Umstellung auf drei Runden); danach 9/9, 37–38 s |
+| `node scripts/check-tv.mjs --only=activity-brett-rand-check` | 6/6 grün, 17 s (2D + 3D WebGL) |
+| `node scripts/check-tv.mjs` (voller Lauf, 27 Prüfungen) | Lauf 1: 24/27 → Fix `1d8f93df` → Nachlauf 3/3 grün; Lauf 2: 25/27 grün, Runner-Neustart, Nachlauf 2/2 grün (siehe unten) |
+
+### Gesamtlauf `npm run check:tv` (27 Prüfungen)
+
+| Lauf | Ergebnis | Dauer | rot | Einordnung |
+|---|---|---|---|---|
+| 1 (nach `6a8fda4d`) | 24 grün, 3 rot | 23:32 min | `handy-rand-check`, `activity-handy-check`, `familien-runde-check` | Seed-Kollision der Test-Seams: `HAUSBOARD_TEST_START_FELD=Nico=4,Oma=29` galt für alle Prüfungen am gemeinsamen Server. `handy-rand-check` (Würfel 4, Nico 4→8 = Pech) bekam ein Ereignis statt einer Karte (kein Begriff zum Messen), die Runde blieb offen, und die zwei folgenden Prüfungen fanden am TV weder Menü noch Lobby. Die übrigen 24 Prüfungen grün (u. a. `tv-offen-check` 21 s, `activity-brett-rand-check` 17 s mit 3D-WebGL, `schwarzmarkt-runde-check` 1:15) |
+| Nachlauf (`--only=activity-handy-check,handy-rand-check,familien-runde-check`, nach `1d8f93df`) | **3 grün, 0 rot** | 5:02 min | – | handy-rand 2:24, activity-handy 38 s, familien 1:59 (wieder 6 Züge / 76 s) |
+| 2 (nach `1d8f93df`, voller Lauf) | bis 25/27 grün, dann abgebrochen | – | – | Der Runner ist beim 26. (`familien-runde-check`) neu gestartet; die ersten 25 Prüfungen waren grün: `handy-rand-check` 2:07, `activity-handy-check` 37 s, `tv-offen-check` 18 s, `activity-brett-rand-check` 17 s, `schwarzmarkt-runde-check` 1:15 |
+| Nachlauf (`--only=familien-runde-check,schwarzmarkt-runde-check`) | **2 grün, 0 rot** | 3:09 min | – | familien 1:57, schwarzmarkt 1:12 |
+
+`npx tsc --noEmit` 0, `npm run build` 0. Ein einzelner vollständig
+durchgelaufener 27er-Lauf mit dem Endstand liegt nicht vor (Runner-Neustart
+beim 26.); die Prüfungen 1–25 liefen mit dem Endstand grün, 26 und 27 im
+Nachlauf (familien 1:57, schwarzmarkt 1:12). Im Lauf 1 davor waren alle
+Prüfungen außer den drei von der Seed-Kollision betroffenen grün.
+
+
+### Offen (ehrlich)
+
+| Punkt | Beobachtung | Status |
+|---|---|---|
+| `/haus` | Nicht in `handy-rand-check` (die `.stage`/`.pageaction`-Polster wirken dort mit; 12 andere Seiten bei 1440×900 gemessen) | nicht dauerhaft geprüft |
+| Activity-Handy bei 1440×900 | Activity ist eine Handy-Ansicht; 1440×900 misst die 12 Shell-Seiten, nicht die Activity-Spielansicht | bewusst ausgenommen |
+| Activity am Handy: Ereigniskarte, Verstoß, „Nochmal“ | Prüfung spielt Klassik mit einer Runde (Risiko, Begriff, Joker, Buzzer, Wertung, Sieg); Ereigniskarte, TV-Verstoß und „Nochmal“ am Handy nicht durchgespielt | nicht gemessen |
+| Schwarzmarkt: Zurückschieben, mehrere Wetten | Rundgang setzt eine Wette, bietet in einer Auktion, spielt Trink; Zurückschieben und mehrere Wetten prüft weiter `schwarzmarkt-spiel-check.mjs` | nicht im Rundgang |
+| 3D-WebGL in den übrigen Läufen | Nur `activity-brett-rand-check` misst 3D (Vorschau-Brett, ohne Figuren); Runde/Sieg/Karte am TV laufen weiter auf dem 2D-Rückfall | teilweise gemessen |
+| `tv-offen`-Flake | Ursache (Fernbedienung kurz „Verbindung verloren“ unter Last) durch Warten auf den stabilen Zustand umgangen; ein voller Lauf mit 27 Prüfungen ist der Belastungstest | Nachweis im Gesamtlauf |
