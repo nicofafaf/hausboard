@@ -175,38 +175,38 @@
 }
 
 /* 1280×720: Zwei Kartenreihen brauchen unter dem Titelblock Platz. Titel,
-   Abstände und die Bildrahmen der ersten Reihe werden dafür etwas kleiner,
-   damit Feld und Karten sich nicht berühren. 1920×1080 bleibt unverändert. */
+   Abstände und Bühnenabstand werden dafür kleiner; die Bildrahmen bleiben
+   16:9. 1920×1080 bleibt unverändert. */
 @media (max-height: 820px) {
   .tvka[data-tvka-page="uebersicht"] .tvka__hero {
     padding-top: 0;
   }
 
   .tvka[data-tvka-page="uebersicht"] .tvka__title {
-    font-size: clamp(56px, 5.6vw, 72px);
+    font-size: 50px;
   }
 
   .tvka[data-tvka-page="uebersicht"] .tvka__rule {
-    margin: 4px 0;
+    margin: 2px 0;
   }
 
   .tvka[data-tvka-page="uebersicht"] .tvka__pill {
     min-height: 56px;
-    margin-top: 6px;
+    margin-top: 2px;
   }
 
+  /* 21 px Reihenabstand: die aktive Karte der zweiten Reihe wächst um 8 %
+     nach oben (rund 9 px) und hebt sich 10 px; so bleibt sie unter der
+     ersten Reihe. Die Zeichenrahmen bleiben 46 px (Prüfung: ab 44 px). */
   .tvka[data-tvka-page="uebersicht"] .tvka__stage {
-    gap: 12px;
-    padding-top: 18px;
-  }
-
-  .tvka[data-tvka-page="uebersicht"] .tvt__row:not(.tvt__row--zeichen) .tvt__frame {
-    aspect-ratio: 2.25 / 1;
+    gap: 21px;
+    padding-top: 8px;
   }
 
   .tvka[data-tvka-page="uebersicht"] .tvt__label {
-    padding-top: 6px;
+    padding-top: 2px;
   }
+
 }
 
 /* ---------- Ruhebildschirm: nur Uhr und Haus ------------------------------ */

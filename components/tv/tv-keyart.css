@@ -421,19 +421,19 @@
    Bühnenabstand werden deshalb etwas kleiner; Spiele und Übersicht regeln
    ihre zwei Kartenreihen zusätzlich in ihrer eigenen CSS. */
 @media (max-height: 820px) {
-  .tvka[data-tvka-klassisch="true"]:not([data-tvka-page="spiele"]):not([data-tvka-page="uebersicht"]) .tvka__title {
+  .tvka[data-tvka-klassisch="true"]:not([data-tvka-page="spiele"]):not([data-tvka-page="uebersicht"]):not([data-tvka-page="pack"]) .tvka__title {
     font-size: clamp(56px, 5.6vw, 96px);
   }
 
-  .tvka[data-tvka-klassisch="true"]:not([data-tvka-page="spiele"]):not([data-tvka-page="uebersicht"]) .tvka__rule {
+  .tvka[data-tvka-klassisch="true"]:not([data-tvka-page="spiele"]):not([data-tvka-page="uebersicht"]):not([data-tvka-page="pack"]) .tvka__rule {
     margin: 8px 0;
   }
 
-  .tvka[data-tvka-klassisch="true"]:not([data-tvka-page="spiele"]):not([data-tvka-page="uebersicht"]) .tvka__pill {
+  .tvka[data-tvka-klassisch="true"]:not([data-tvka-page="spiele"]):not([data-tvka-page="uebersicht"]):not([data-tvka-page="pack"]) .tvka__pill {
     margin-top: 8px;
   }
 
-  .tvka[data-tvka-klassisch="true"]:not([data-tvka-page="spiele"]):not([data-tvka-page="uebersicht"]) .tvka__stage {
+  .tvka[data-tvka-klassisch="true"]:not([data-tvka-page="spiele"]):not([data-tvka-page="uebersicht"]):not([data-tvka-page="pack"]) .tvka__stage {
     padding-top: 16px;
   }
 }

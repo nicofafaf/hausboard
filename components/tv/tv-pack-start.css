@@ -139,6 +139,49 @@
   color: var(--ka-light);
 }
 
+/* 1280×720: Zwei Kartenreihen (7 Tageskarten in vier Spalten) brauchen unter
+   dem Titelblock Platz. Titel, Abstände, Kartenpolster und Zeichen werden
+   dafür etwas kleiner; Schrift bleibt ab 28 px, Karten bleiben Ziele ab 56 px.
+   1920×1080 bleibt unverändert. */
+@media (max-height: 820px) {
+  .tvka[data-tvka-klassisch="true"][data-tvka-page="pack"] .tvka__title {
+    font-size: 56px;
+  }
+
+  .tvka[data-tvka-klassisch="true"][data-tvka-page="pack"] .tvka__rule {
+    margin: 4px 0;
+  }
+
+  .tvka[data-tvka-klassisch="true"][data-tvka-page="pack"] .tvka__pill {
+    margin: 4px 0 0;
+  }
+
+  .tvka[data-tvka-klassisch="true"][data-tvka-page="pack"] .tvka__stage {
+    padding-top: 6px;
+  }
+
+  .tvka[data-tvka-klassisch="true"][data-tvka-page="pack"] .tvpa__row {
+    gap: 8px;
+  }
+
+  .tvka[data-tvka-klassisch="true"][data-tvka-page="pack"] .tvpa__card {
+    padding: 8px 12px;
+  }
+
+  .tvka[data-tvka-klassisch="true"][data-tvka-page="pack"] .tvpa__symbol {
+    width: 34px;
+    height: 34px;
+  }
+
+  .tvka[data-tvka-klassisch="true"][data-tvka-page="pack"] .tvpa__label {
+    padding-top: 2px;
+  }
+
+  .tvka[data-tvka-klassisch="true"][data-tvka-page="pack"] .tvpa__stand {
+    padding-top: 2px;
+  }
+}
+
 /* ---------- Reduzierte Bewegung ------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
