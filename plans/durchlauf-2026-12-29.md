@@ -348,3 +348,164 @@ nach Punkt 2 und nach den zwei Nachbesserungen. Die übrigen 23 Prüfungen
 des Gesamtlaufs (u. a. `tv-rand-check`, `activity-brett-rand-check`,
 `kopfgeld-leiste-check`, `familien-runde-check`, `durchlauf-check`,
 `handy-fehlwege-check`) waren im Gesamtlauf grün.
+
+## Nachtrag 3: /essen, Activity-Spielansicht, Schwarzmarkt-Rundgang, Activity-Schrift (29.12.2026)
+
+Die drei letzten Lücken aus Nachtrag 2, dazu die optionale Desktop-Messung.
+Branch `freebuff/stand-2026-12-22`, kein Deploy. Drei Commits: `a9c4afc5`
+(Handy-Rand, Activity-Schrift), `6402ee56` (Schwarzmarkt-Rundgang) und
+`d1df890b` (Nachbesserung am Prüfskript nach dem Gesamtlauf).
+
+### 1. Handy-Rand: `/essen` und Activity-Spielansicht (`a9c4afc5`)
+
+- Prüfung: `scripts/handy-rand-check.mjs` erweitert. **12 Seiten** bei
+  390×844 und 430×932 (neu: `/essen`), dazu die **Activity-Spielansicht**
+  einer laufenden Runde: TV `/tv/activity` → neue Lobby → Handy „Nico“
+  (angemeldet) und Gast „Oma“ wählen Figur und Farbe → Start → gemessen
+  werden die Zustände Wurf (Nico), Warten (Oma), Begriff (Nico), Warten-Karte
+  (Oma) und Wertung (beide) bei beiden Größen (10 Messungen).
+- Zwei Messfehler im Werkzeug selbst behoben: Zugeklappte `<details>`
+  („Team“ am Activity-Handy) liefern in Chromium trotzdem Maße für nicht
+  gemalten Inhalt und wurden als Treffer gezählt („Team Licht“ 0 px,
+  „Teamwechsel geht nur in der Lobby.“ 0,5 px) – sie werden jetzt
+  übersprungen.
+- Fixes:
+  - `.hstart.hpage` (`components/start/handy-page.css`): `padding-bottom:
+    calc(72px + 16px + env(safe-area-inset-bottom))` – die feste
+    Bereiche-Leiste (72 px) überdeckte auf `/essen` die zweite Kartenreihe
+    (Budget, Sammlung).
+  - `.connectbar` (`components/connect/connect.css`): Rand 12 → **24 px**
+    links, rechts und unten („Trennen“ lag 21 px über der Unterkante; gilt
+    für alle Verbunden-Leisten: Activity, Schwarzmarkt, Nullstunde, Kopfgeld,
+    Spiele).
+  - `.act-page` (`app/activity/activity.css`): unten 32 → **112 px** Polster
+    (im Block bis 780 px Höhe 16 → 96 px) – Begriff-Karte und Teamauswahl
+    lagen unter der festen Verbunden-Leiste.
+
+| Seite / Zustand | vorher | Fix | nachher |
+|---|---|---|---|
+| `/essen` 390×844 | 4 Treffer: „Budget“/„Sammlung“ 19,6 px über der Unterkante, Karten 12 px (unter der Bereiche-Leiste) | `.hstart.hpage` endet 16 px über der Leiste | 0 |
+| `/essen` 430×932 | 4 Treffer (dieselben Karten bei 853–920 px) | wie oben | 0 |
+| Activity Wurf / Warten / Warten-Karte / Wertung (je Größe) | je 1 Treffer: „Trennen“ 21 px unten | `.connectbar` 24 px Rand | 0 |
+| Activity Begriff 390×844 und 430×932 | je 3 Treffer: „Trennen“ + 2 aus dem zugeklappten Team-Menü (Messfehler) | `.connectbar`; zugeklappte `<details>` nicht mehr messen | 0 |
+| Activity Begriff: Inhalt unter der Verbunden-Leiste | Begriff-Karte bis 690 px, Leiste ab 752 px; Team-Auswahl darunter verdeckt | `.act-page` unten 112 px | Karte und „Team“ enden über der Leiste |
+
+- Nachher: **0 Treffer, 0 Querscrollen, 0 Seitenfehler** bei 390×844 und
+  430×932 (12 Seiten + 10 Activity-Zustände). `handy-rand-check` hat jetzt
+  6 Prüfungen (2 Größen, Activity-Spielansicht, Activity-Schrift, Seitenfehler,
+  und dass die gemessene Runde danach geschlossen ist).
+- Nachbesserung nach dem Gesamtlauf (`d1df890b`): Die neue Spielansicht
+  startet eine echte Activity-Runde. Die blieb offen, und die folgende
+  Prüfung `familien-runde-check` fand am selben Server kein frisches Menü
+  mehr. Das Skript schließt die Runde jetzt am Ende über
+  `/api/lobby/control` (`action: close`, derselbe Aufruf wie „Lobby
+  schließen“) und lädt `/tv/activity` neu; eigene Prüfung dazu.
+- Gegenprobe `/haus` (gleiche Komponente `hpage`, nicht im Check, per
+  Einzelmessung): 390×844 Karten 550–686, Links 696–744, Leiste 748–844,
+  `scrollHeight` 844; 430×932 Karten 623–774, Links 784–832, Leiste 836–932 –
+  kein Überstand, kein Scrollen.
+- Screenshots: `screenshots/handy-rand/handy-rand-essen-{390x844,430x932}.png`,
+  `handy-rand-activity-spiel-{wurf-a,wartet-b,begriff-a,wartet-karte-b,wertung-a,wertung-b}-{390x844,430x932}.png`
+  (14 Bilder, angesehen), die 22 übrigen Seitenbilder neu erzeugt.
+
+### 2. Activity-Schriftgrößen am Handy (`a9c4afc5`)
+
+- Messung in `handy-rand-check` neu: an den Activity-Handyseiten bei
+  390×844 Text unter 16 px und Ziele unter 44 px melden (`MESSEN_SCHRIFT`,
+  gleiche Sichtbarkeitsregeln wie die Randmessung). Messpunkte:
+  Activity-Lobby (Figur/Farbe wählen) sowie Spielansicht Wurf, Warten,
+  Begriff, Warten-Karte und Wertung (beide Handys).
+- Befund: **0 Textstellen unter 16 px, 0 Ziele unter 44 px** (7 Messpunkte:
+  Lobby 1, Spielansicht 6) – nichts zu beheben. Die Grundschrift ist 17 px,
+  Knöpfe sind mindestens 44 px hoch.
+
+| Stelle (390×844) | vorher | nachher |
+|---|---|---|
+| Activity-Lobby: Texte < 16 px / Ziele < 44 px | 0 / 0 | 0 / 0 |
+| Activity-Spielansicht + Wertung: Texte < 16 px / Ziele < 44 px | 0 / 0 | 0 / 0 |
+
+### 3. Schwarzmarkt-Rundgang am TV (`6402ee56`)
+
+- Prüfung: `scripts/schwarzmarkt-runde-check.mjs` (in `npm run check:tv`,
+  damit **26 Prüfungen**). Ablauf: `/tv/uebersicht` → Schwarzmarkt-Kachel →
+  `/tv/schwarzmarkt` → Lobby-Code → Gast-Handy „Anna“ und „Bernd“ über
+  `/verbinden?code=` → Start bleibt gesperrt → Gast-Handy „Clara“ → Länge
+  „Blitz“ (8 Runden, 2 Leben, 75.000 €) → Start → jede Runde wählt der Geber
+  ein Ziel, das Ziel nimmt an; jede dritte Runde läuft die Auktion (ohne
+  Gebot) ab → GAME_OVER.
+- Abweichung von der Vorgabe „zwei Spieler“: Schwarzmarkt verlangt laut Regel
+  mindestens drei Spieler (`SM_MIN_PLAYERS = 3`); mit zwei bleibt der Start
+  gesperrt (eigene Prüfung). Darum spielt ein drittes Gast-Handy mit – wie
+  bei der Nullstunde in Nachtrag 2.
+- Seed: `SCHWARZMARKT_SEED=796` (setzt der Lauf in `check:tv`), damit Koffer
+  und Umschläge wiederholbar sind.
+- Gemessen in **10 Phasen** bei 1920×1080 (Übersicht, leere Lobby, Lobby mit
+  2 Spielern, Lobby mit 3 Spielern + Blitz, KOFFER_INSIGHT, OFFER_DECISION,
+  KOFFER_REVEAL, ROUND_END, AUCTION_ROUND, GAME_OVER): Text ≥ 28 px, Ziele
+  ≥ 56 px, nichts unter der TV-Leiste, keine überlappenden Ziele, kein
+  Scrollen; dazu Seiten-/Konsolenfehler.
+- Befund: **alles 0, 18/18 Prüfungen grün im ersten Lauf** – kein zu kleiner
+  Text, kein zu kleines Ziel, keine Überdeckung, kein Scrollen, 0 Fehler.
+  Keine Codeänderung nötig. Die Partie lief über das Rundenlimit: **Clara
+  gewinnt mit 175.000 €**, Bernd 75.000 €, Anna 75.000 € (Runde 8, Ende).
+  Der 2D-Rückfall (`--disable-webgl`) ist wie bei den übrigen Läufen gesetzt.
+- Screenshots: `screenshots/durchlauf-2026-12-29/schwarzmarkt-01…10-*.png`
+  (10 Bilder, angesehen).
+
+### 4. Desktop 1440×900 (einmalig, nicht in `check:tv`)
+
+- `HANDY_RAND_GROESSEN=1440x900 node scripts/handy-rand-check.mjs`: dieselbe
+  Logik, ohne `isMobile`/`hasTouch`, 12 Seiten. Ergebnis: **35 Treffer auf 3
+  von 12 Seiten**, 0 Querscrollen, 0 Seitenfehler.
+- Einordnung – alles Rahmenwerk der Desktop-Bühne, keine Handy-Seite, kein
+  Layoutfehler:
+
+| Seite | Treffer | was | Einordnung |
+|---|---|---|---|
+| `/bereich/spiele` | 15 | Reiterleiste `.bp__top` oben (Text 17 px, Knöpfe 13,5 px), Tastenhinweis-Leiste unten („← → wählen · Enter öffnen“) 14,5 px | Desktop-Rahmen (wie `.tvbar` am TV): am Handy hat `.bp__top` 24 px, auf dem Rechner ist es eine 64-px-Leiste mit zentriertem Inhalt |
+| `/mehr` | 17 | dieselbe Reiterleiste und Tastenhinweis-Leiste | wie oben |
+| `/einstellungen` | 3 | `.stage__head` („Nico“, Uhr) 22,8 px oben, „Einrichten“-Leiste 14 px rechts | `.stage`-Polster `clamp(16px, 2.2vh, 26px)` der Desktop-Bühne; Leiste ist eine volle Breite unten |
+| die übrigen 9 | 0 | – | – |
+
+- Nicht gefixt: Die 24-px-Regel gilt am Handy (dort sind Reiterleiste und
+  Tastenhinweis 24/26 px); die Desktop-Bühne hat ihre eigene Geometrie, ein
+  Eingriff dort würde gerätebreit alle Desktop-Seiten verschieben und ist
+  nicht Teil dieser Runde. Als offen notiert.
+- Screenshots: `screenshots/handy-rand/handy-rand-*-1440x900.png`.
+
+### Prüfungen
+
+| Prüfung | Ergebnis |
+|---|---|
+| `npx tsc --noEmit` | 0 Fehler |
+| `npm run build` | 0 (nach den CSS-Änderungen) |
+| `node scripts/handy-rand-check.mjs` | 6/6 grün (12 Seiten 0 Treffer je Größe, Activity-Spielansicht 10 Zustände 0, Schrift 0/0, 0 Fehler, Runde geschlossen) |
+| `node scripts/schwarzmarkt-runde-check.mjs` | 18/18 grün |
+| `HANDY_RAND_GROESSEN=1440x900 node scripts/handy-rand-check.mjs` | 1 rot (35 Treffer, 3 Seiten; Rahmenwerk, siehe 4), 0 Fehler |
+| `node scripts/check-tv.mjs --only=tv-offen-check,handy-rand-check,familien-runde-check,schwarzmarkt-runde-check` | 4/4 grün (tv-offen 15/15, handy-rand 6/6, familien 23/23, schwarzmarkt 18/18), 6:11 min |
+
+### Gesamtlauf `npm run check:tv` (26 Prüfungen)
+
+| Lauf | Ergebnis | Dauer | rot | Einordnung |
+|---|---|---|---|---|
+| 1 (nach `6402ee56`) | 24 grün, 2 rot | 22:50 min | `tv-offen-check`, `familien-runde-check` | `tv-offen-check`: Am Handy-Knopf der Fernbedienung war das Handy gerade auf dem Reiter „Bereiche“ statt „Aufgaben“ (`sichtbar: false`, Knopf fehlte); der Tipp eine Prüfung später war grün. Im Nachlauf allein 15/15 grün – Flake unter Last. `familien-runde-check`: brach bei 28 s ab, weil `handy-rand-check` die neue Activity-Runde offen ließ (siehe 1) – eigener Fehler, behoben in `d1df890b` |
+| 2 (nach `d1df890b`, als voller Lauf gestartet) | nach 11/26 abgebrochen | – | – | Der Runner ist mitten im Lauf neu gestartet; die ersten 11 Prüfungen (bis `fernbedienung-aufgaben-check`) waren grün |
+| Nachlauf (`--only=`, 4 Prüfungen) | **4 grün, 0 rot** | 6:11 min | – | `tv-offen-check` 15/15 (27 s), `handy-rand-check` 6/6 (1:43), `familien-runde-check` 23/23 (2:04), `schwarzmarkt-runde-check` 18/18 (1:57) |
+
+`npx tsc --noEmit` 0, `npm run build` 0. Die übrigen 22 Prüfungen des
+Gesamtlaufs 1 waren grün (u. a. `runde-ruhe2-check`, `tv-rand-check`,
+`activity-brett-rand-check`, `kopfgeld-leiste-check`, `durchlauf-check`,
+`handy-fehlwege-check`). Ein zweiter vollständiger 26er-Lauf liegt nicht vor
+(Runner-Neustart); die von den Änderungen berührten Prüfungen sind im
+Nachlauf grün.
+
+### Offen (ehrlich)
+
+| Punkt | Beobachtung | Status |
+|---|---|---|
+| Desktop 1440×900 | 35 Treffer in der Reiterleiste, Tastenhinweis-Leiste und `.stage__head`/„Einrichten“-Leiste (Rahmenwerk der Desktop-Bühne) | gemessen, nicht geändert |
+| Schwarzmarkt-Auktion | Der Rundgang spielt jede dritte Runde ohne Gebot ab (Umschlag wandert zurück); Gebote, Zuschlag, Seitenwetten, Zurückschieben und die Trink-Edition prüft weiter `scripts/schwarzmarkt-spiel-check.mjs` (nicht in `check:tv`) | nicht im Rundgang abgedeckt |
+| Activity-Schrift am Handy | Nur bei 390×844 gemessen (430×932 nur 24-px-Rand) | 430 nicht gemessen |
+| Activity-Spielansicht | Gemessen: Wurf, Warten, Begriff, Warten-Karte, Wertung; nicht: Buzzer, Joker/Tausch, Ereigniskarte, Sieg am Handy | nicht gemessen |
+| `/haus` | Nicht im Check (nur Gegenprobe 390×844/430×932 per Einzelmessung, ohne Überstand/Scrollen) | nicht dauerhaft geprüft |
+| WebGL | Alle Läufe mit `--disable-webgl` auf dem 2D-Rückfall | 3D nicht gemessen |
