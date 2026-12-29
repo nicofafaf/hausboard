@@ -1,363 +1,751 @@
 #!/usr/bin/env node
 /**
- * Playwright-Prüfung „TV offen“: Der TV-Bereich öffnet in einem normalen
- * Browser wie ein Fernseher im Wohnzimmer – ohne Anmeldung und ohne Code.
+ * TV-Seite Offen (/tv/offen): eigene ruhige Ansicht für offene und überfällige
+ * Aufgaben, verlinkt aus /tv/uebersicht, mit Knopf in der Handy-Fernbedienung.
  *
- * 1. Desktop 1440×900 ohne Login: /tv/lobby zeigt sofort Activity-Lobby mit
- *    Code und QR, keine „kein Zugang“-Seite.
- * 2. /tv, /tv/activity, /tv/familieparty, /tv/koppeln öffnen alle ohne
- *    Anmeldung, kein „kein Zugang“.
- * 3. Auch ein Browser mit normaler Familien-Anmeldung (kein TV-Gerät) sieht
- *    die Lobby statt „kein Zugang“.
- * 4. Handy /verbinden mit dem Code kommt rein; Gast ohne Anmeldung geht mit
- *    seinem Namen durch; der TV sieht das Gerät.
- * 5. Haushalt-/Admin-Seiten bleiben geschützt (frischer Browser und FAMILY).
- * 6. Alte /fernbedienung-Kopplung mit Code 22012 (Nico) funktioniert weiter.
+ * Prüft im Stil „Wenn ich … und …, dann sieht der andere …“:
+ *  - überfällig vorhanden (Testdaten: sechs Aufgaben mit alten Erledigungen):
+ *    Übersicht → Karte „Offen“ per Pfeiltasten → /tv/offen; oben „6 überfällig“
+ *    und „28 offen“, darunter der ruhige Satz und fünf Aufgaben, älteste zuerst,
+ *    jede mit Name, Raum, Person und „seit N Tagen“; keine Gäste, keine
+ *    privaten Aufgaben; 1280×720 und 1920×1080 ohne Scrollen, Schrift ab 28 px,
+ *    Ziele ab 56 px, Kontrast ab 4,5:1, nur Palettenfarben, kein Blau, keine
+ *    Emojis, ruhig bei reduzierter Bewegung; Esc führt zurück zum Start.
+ *  - Handy 390×844: Knopf „Offene Aufgaben am TV“ in der Fernbedienung, Ziel
+ *    ab 44 px, kein Querscrollen; Tippen öffnet am TV /tv/offen.
+ *  - nichts überfällig (Testdaten wieder entfernt): „Nichts überfällig“, die
+ *    Zahl der offenen Aufgaben und die nächsten fälligen Aufgaben; dieselben
+ *    Maße und Grenzen bei 1280×720 und 1920×1080; Karte in der Übersicht sagt
+ *    „Nichts überfällig“.
  *
- * Aufruf: BASE=http://127.0.0.1:3018 node scripts/tv-offen-check.mjs
+ * Die Testdaten (alte Erledigungen) werden nur für diesen Lauf in die
+ * Prüf-Datenbank geschrieben und danach wieder entfernt (bestehende Zeilen
+ * werden wiederhergestellt).
+ *
+ * Aufruf: node scripts/tv-offen-check.mjs
+ * oder alle TV-Prüfungen: npm run check:tv
  */
-import { PrismaClient } from "@prisma/client";
-import { createHash, randomBytes, randomInt, scryptSync } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
-import path from "node:path";
 import { chromium } from "playwright";
+import fs from "node:fs";
+import path from "node:path";
+import { PrismaClient } from "@prisma/client";
+import { startTvCheck } from "./lib/tv-check-env.mjs";
+import { pairRemote } from "./lib/tv-remote-pair.mjs";
 
-const BASE = process.env.BASE ?? "http://127.0.0.1:3018";
-const OUT = process.env.OUT ?? path.join("screenshots", "tv-offen");
-mkdirSync(OUT, { recursive: true });
+const OUT = path.join("screenshots", "tv-offen");
+fs.mkdirSync(OUT, { recursive: true });
 
-for (const file of [".env.local", ".env"]) {
-  try {
-    for (const line of readFileSync(file, "utf8").split("\n")) {
-      const i = line.indexOf("=");
-      if (i > 0 && !process.env[line.slice(0, i).trim()]) {
-        process.env[line.slice(0, i).trim()] = line
-          .slice(i + 1)
-          .trim()
-          .replace(/^["']|["']$/g, "");
-      }
-    }
-  } catch {
-    // Ohne Datei gelten die gesetzten Umgebungsvariablen.
-  }
+const results = [];
+const failures = [];
+const metrics = {};
+
+function check(sentence, cond, detail) {
+  const ok = Boolean(cond);
+  results.push({ sentence, ok, detail });
+  if (!ok) failures.push({ sentence, detail });
+  console.log(`${ok ? "OK  " : "FAIL"} ${sentence}${detail === undefined ? "" : ` ${JSON.stringify(detail)}`}`);
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const prisma = new PrismaClient();
-const hash = (token) =>
-  createHash("sha256")
-    .update(`${process.env.SESSION_SECRET ?? ""}:${token}`)
-    .digest("hex");
 
-const results = [];
-let failed = 0;
-function check(name, ok, detail = "") {
-  results.push({ name, ok: Boolean(ok), detail });
-  console.log(`${ok ? "OK  " : "FAIL"} ${name}${detail ? ` · ${detail}` : ""}`);
-  if (!ok) failed += 1;
-}
-
-const DEVICE = "TV-Offen-Prüfung";
-const QA_FAMILY_ID = "qa-familie-tv-offen";
-await prisma.session.deleteMany({ where: { deviceName: DEVICE } });
-await prisma.session.deleteMany({ where: { personId: QA_FAMILY_ID } });
-await prisma.person.deleteMany({ where: { id: QA_FAMILY_ID } }).catch(() => undefined);
-
-const people = await prisma.person.findMany({ where: { name: { in: ["Nico"] } } });
-const nico = people.find((p) => p.name === "Nico");
-if (!nico) throw new Error("Seed fehlt (Nico).");
-// Für die alte /fernbedienung-Kopplung gilt der bekannte Code 22012; der
-// ursprüngliche Hash wird am Ende wiederhergestellt.
-const nicoCodeHashBefore = nico.codeHash;
-const SCRYPT = { N: 16384, r: 8, p: 1 };
-function codeHashFor(code) {
-  const salt = randomBytes(16);
-  const hash = scryptSync(code, salt, 32, SCRYPT);
-  return ["s1", SCRYPT.N, SCRYPT.r, SCRYPT.p, salt.toString("base64url"), hash.toString("base64url")].join("$");
-}
-await prisma.person.update({ where: { id: nico.id }, data: { codeHash: codeHashFor("22012") } });
-
-await prisma.person.create({
-  data: { id: QA_FAMILY_ID, name: "QA Familie", role: "FAMILY", active: true, canConfirm: false, earnsPoints: false, getsReminders: false },
-});
-
-async function createSession(personId, role) {
-  const token = randomBytes(32).toString("base64url");
-  await prisma.session.create({
-    data: {
-      tokenHash: hash(token),
-      personId,
-      role,
-      deviceName: DEVICE,
-      expiresAt: new Date(Date.now() + 2 * 60 * 60 * 1000),
-      remembered: true,
-    },
-  });
-  return token;
-}
-
-const nicoToken = await createSession(nico.id, "ADMIN");
-const familyToken = await createSession(QA_FAMILY_ID, "FAMILY");
-
-const LAUNCH_ENV = { ...process.env };
-if (existsSync("/tmp/chromedeps/usr/lib/x86_64-linux-gnu")) {
-  LAUNCH_ENV.LD_LIBRARY_PATH =
-    "/tmp/chromedeps/usr/lib/x86_64-linux-gnu:/tmp/chromedeps/lib/x86_64-linux-gnu";
-}
-if (existsSync("/tmp/fonts.conf")) LAUNCH_ENV.FONTCONFIG_FILE = "/tmp/fonts.conf";
-
-const browser = await chromium.launch({
-  headless: true,
-  args: ["--no-sandbox", "--disable-dev-shm-usage"],
-  env: LAUNCH_ENV,
-});
-
-async function makeContext(cookieName, token, viewport) {
-  const ctx = await browser.newContext({
-    viewport,
-    deviceScaleFactor: 1,
-    locale: "de-DE",
-    hasTouch: viewport.width < 800,
-  });
-  if (token) {
-    await ctx.addCookies([{ name: cookieName, value: token, url: BASE, httpOnly: true, sameSite: "Lax" }]);
+async function waitFor(fn, timeoutMs = 8000, stepMs = 100) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (await fn()) return true;
+    await sleep(stepMs);
   }
-  return ctx;
+  return false;
 }
 
-async function qrLoaded(page, selector) {
-  const loc = page.locator(selector).first();
-  await loc.waitFor({ state: "visible", timeout: 20000 });
-  return loc
-    .evaluate(
-      (img) =>
-        new Promise((resolve) => {
-          if (img.complete && img.naturalWidth > 0) return resolve(true);
-          img.addEventListener("load", () => resolve(true), { once: true });
-          img.addEventListener("error", () => resolve(false), { once: true });
-          setTimeout(() => resolve(false), 8000);
-        }),
-    )
-    .catch(() => false);
-}
+// --- Datum wie die App (Europe/Berlin) --------------------------------------
 
-const TYPE_ERROR = /Du hast keinen Zugang|Frag eine berechtigte Person/;
-const pageErrors = [];
-let anonCtx;
-
-try {
-  // Sauberer Anfang: eine offene Wohnzimmer-Lobby vom letzten Lauf schließen.
-  anonCtx = await makeContext(null, null, { width: 1440, height: 900 });
-  await anonCtx.request.post(`${BASE}/api/lobby/close`, { data: {}, headers: { "content-type": "application/json" } });
-  const anon = await anonCtx.newPage();
-  anon.setDefaultTimeout(30000);
-  anon.on("pageerror", (e) => pageErrors.push(`anon: ${e.message.slice(0, 160)}`));
-
-  // ===== 1. Desktop 1440×900 ohne Login: /tv/lobby ==========================
-  console.log("\n— Desktop ohne Login —");
-  const resLobby = await anon.goto(`${BASE}/tv/lobby`, { waitUntil: "domcontentloaded" });
-  await anon.locator("[data-lobby-open-view]").waitFor({ state: "visible", timeout: 20000 });
-  const lobbyText = await anon.locator("body").innerText();
-  const code = await anon.locator("[data-lobby-code]").first().getAttribute("data-lobby-code");
-  const kindAttr = await anon.locator("[data-lobby-open-view]").first().getAttribute("data-lobby-kind");
-  check("Desktop 1440×900 ohne Login: /tv/lobby öffnet (Status 200)", resLobby?.status() === 200 && anon.url().endsWith("/tv/lobby"), anon.url());
-  check("Desktop: keine „kein Zugang“-Seite", !TYPE_ERROR.test(lobbyText), lobbyText.slice(0, 80).replace(/\n/g, " "));
-  check("Desktop: Lobby zeigt Code und QR", /^\d{4}$/.test(code ?? "") && kindAttr === "activity" && (await qrLoaded(anon, "[data-lobby-qr]")), `${code} · ${kindAttr}`);
-  const codeBox = await anon.locator("[data-lobby-code-value]").evaluate((el) => {
-    const r = el.getBoundingClientRect();
-    const wrap = el.closest(".lobbytv__codewrap")?.getBoundingClientRect();
-    const join = el.closest(".lobbytv__join")?.getBoundingClientRect();
-    return { right: r.right, wrapRight: wrap?.right ?? 0, joinRight: join?.right ?? 0, scrollW: el.scrollWidth, clientW: el.clientWidth };
-  });
-  check(
-    "Desktop 1440×900: Code und QR stehen ganz im Bild (nicht abgeschnitten)",
-    codeBox.right <= codeBox.wrapRight + 1 && codeBox.right <= codeBox.joinRight + 1 && codeBox.scrollW <= codeBox.clientW + 1 && codeBox.wrapRight <= 1440,
-    JSON.stringify(codeBox),
-  );
-  await anon.screenshot({ path: path.join(OUT, "01-tv-lobby-offen-1440.png") });
-
-  // ===== 2. Alle TV-Seiten öffnen ohne Anmeldung ===========================
-  console.log("\n— TV-Seiten —");
-  await anon.goto(`${BASE}/tv`, { waitUntil: "domcontentloaded" });
-  await anon.locator("[data-tv-lobby-open]").waitFor({ state: "visible", timeout: 20000 });
-  const tvText = await anon.locator("body").innerText();
-  const openHref = await anon.locator("[data-tv-lobby-open]").getAttribute("href");
-  check("TV: /tv öffnet ohne Code mit „Lobby öffnen“", openHref === "/tv/lobby" && !TYPE_ERROR.test(tvText), openHref ?? "");
-  await anon.screenshot({ path: path.join(OUT, "02-tv-start-1440.png") });
-
-  await anon.goto(`${BASE}/tv/koppeln`, { waitUntil: "domcontentloaded" });
-  await anon.locator(".tvpair").waitFor({ state: "visible", timeout: 20000 });
-  await anon.locator("[data-tv-pair-code]").waitFor({ state: "visible", timeout: 15000 }).catch(() => {});
-  const pairCode = await anon.locator("[data-tv-pair-code]").first().innerText().catch(() => "");
-  const pairText = await anon.locator("body").innerText();
-  check("TV: /tv/koppeln öffnet ohne „kein Zugang“ und zeigt Code", /^\d{4}$/.test(pairCode.trim()) && !TYPE_ERROR.test(pairText), pairCode.trim());
-  await anon.screenshot({ path: path.join(OUT, "03-tv-koppeln-1440.png") });
-
-  await anon.goto(`${BASE}/tv/activity`, { waitUntil: "domcontentloaded" });
-  await anon.locator("[data-lobby-open-view]").waitFor({ state: "visible", timeout: 20000 });
-  const actKind = await anon.locator("[data-lobby-open-view]").first().getAttribute("data-lobby-kind");
-  check("TV: /tv/activity führt zur offenen Activity-Lobby", anon.url().includes("/tv/lobby?kind=activity") && actKind === "activity" && !TYPE_ERROR.test(await anon.locator("body").innerText()), anon.url());
-
-  await anon.goto(`${BASE}/tv/familieparty`, { waitUntil: "domcontentloaded" });
-  await anon.locator("[data-tvka-root]").waitFor({ state: "visible", timeout: 20000 });
-  const fpText = await anon.locator("body").innerText();
-  check("TV: /tv/familieparty öffnet ohne „kein Zugang“", !TYPE_ERROR.test(fpText) && (await anon.locator('[data-tvfa-card="partie"]').count()) === 1, anon.url());
-  await anon.screenshot({ path: path.join(OUT, "04-tv-familieparty-1440.png") });
-
-  // ===== 3. Normaler Browser mit Familien-Anmeldung ========================
-  console.log("\n— Familien-Browser (kein TV-Gerät) —");
-  const nicoCtx = await makeContext("hausboard_session", nicoToken, { width: 1440, height: 900 });
-  const nicoDesk = await nicoCtx.newPage();
-  nicoDesk.setDefaultTimeout(30000);
-  nicoDesk.on("pageerror", (e) => pageErrors.push(`nico-desk: ${e.message.slice(0, 160)}`));
-  await nicoDesk.goto(`${BASE}/tv/lobby`, { waitUntil: "domcontentloaded" });
-  await nicoDesk.locator("[data-lobby-open-view]").waitFor({ state: "visible", timeout: 20000 });
-  const nicoDeskText = await nicoDesk.locator("body").innerText();
-  const nicoDeskCode = await nicoDesk.locator("[data-lobby-code]").first().getAttribute("data-lobby-code");
-  check(
-    "Familien-Browser: /tv/lobby zeigt Lobby statt „kein Zugang“",
-    !TYPE_ERROR.test(nicoDeskText) && /^\d{4}$/.test(nicoDeskCode ?? "") && (await qrLoaded(nicoDesk, "[data-lobby-qr]")),
-    `${nicoDeskCode} · ${nicoDeskText.slice(0, 60).replace(/\n/g, " ")}`,
-  );
-  await nicoDesk.screenshot({ path: path.join(OUT, "05-tv-lobby-familienbrowser-1440.png") });
-
-  // ===== 4. Handy /verbinden mit Code + Gast ohne Anmeldung ================
-  console.log("\n— Handy und Gast —");
-  const phoneCtx = await makeContext(null, null, { width: 390, height: 844 });
-  const phone = await phoneCtx.newPage();
-  phone.setDefaultTimeout(30000);
-  phone.on("pageerror", (e) => pageErrors.push(`phone: ${e.message.slice(0, 160)}`));
-  await phone.goto(`${BASE}/verbinden`, { waitUntil: "domcontentloaded" });
-  await phone.locator('[data-verbinden-ready="true"]').waitFor({ state: "attached", timeout: 20000 });
-  await phone.locator("#verbinden-code").fill(code);
-  await phone.locator("[data-verbinden-name-step]").waitFor({ state: "visible", timeout: 10000 });
-  const suggestions = await phone.locator("[data-verbinden-name-suggestion]").allInnerTexts();
-  check("Handy: /verbinden mit Code fragt Gast nach dem Namen", suggestions.includes("Gast") && suggestions.includes("Nico"), suggestions.join(", "));
-  await phone.locator('[data-verbinden-name-suggestion="Gast"]').click();
-  await phone.locator("[data-verbinden-name-submit]").click();
-  await phone.waitForURL((url) => url.pathname === `/activity/${code}`, { timeout: 20000 });
-  await phone.locator(".act-hand").waitFor({ state: "visible", timeout: 15000 });
-  const phoneText = await phone.locator("body").innerText();
-  check("Gast ohne Anmeldung: kommt mit Code und Name in die Lobby", /Gast/.test(phoneText), `${phone.url()} · ${phoneText.slice(0, 60).replace(/\n/g, " ")}`);
-  await phone.screenshot({ path: path.join(OUT, "06-handy-gast-activity-390.png") });
-  await anon.waitForFunction((n) => document.querySelectorAll("[data-lobby-device]").length >= n, 1, { timeout: 10000 }).catch(() => {});
-  await anon.goto(`${BASE}/tv/lobby`, { waitUntil: "domcontentloaded" });
-  await anon.locator("[data-lobby-open-view]").waitFor({ state: "visible", timeout: 15000 });
-  await anon.locator("[data-lobby-device]").first().waitFor({ state: "visible", timeout: 10000 });
-  const tvDevicesText = await anon.locator("[data-lobby-devices]").innerText();
-  check("TV: Gast-Gerät erscheint in der Lobby", /Gast/.test(tvDevicesText), tvDevicesText.replace(/\n/g, " | ").slice(0, 100));
-  await anon.screenshot({ path: path.join(OUT, "07-tv-lobby-gast-1440.png") });
-
-  // ===== 5. Admin-Seiten bleiben geschützt =================================
-  console.log("\n— Schutz der Admin-Seiten —");
-  const ohneCtx = await makeContext(null, null, { width: 1440, height: 900 });
-  const ohne = await ohneCtx.newPage();
-  ohne.setDefaultTimeout(30000);
-  await ohne.goto(`${BASE}/verwalten`, { waitUntil: "domcontentloaded" });
-  await sleep(500);
-  // Begrüßung beim ersten Öffnen schließt sich wie beim Menschen.
-  const firstVisit = ohne.locator('[data-firstvisit="open"] button');
-  if (await firstVisit.count()) await firstVisit.first().click().catch(() => {});
-  await sleep(200);
-  const ohneText = await ohne.locator("body").innerText();
-  check(
-    "Ohne Login: /verwalten bleibt zu (Anmeldung statt Verwaltung)",
-    new URL(ohne.url()).pathname === "/" && /Wer bist du\?/.test(ohneText) && !/Personen anlegen|Rollen verwalten/.test(ohneText),
-    `${new URL(ohne.url()).pathname} · ${ohneText.slice(0, 90).replace(/\n/g, " ")}`,
-  );
-  await ohne.goto(`${BASE}/einstellungen`, { waitUntil: "domcontentloaded" });
-  await sleep(300);
-  check("Ohne Login: /einstellungen bleibt zu", new URL(ohne.url()).pathname === "/", new URL(ohne.url()).pathname);
-
-  // Der verbundene Gast (ohne Familiencode) kommt ebenfalls nicht in Admin-Seiten.
-  await phone.goto(`${BASE}/verwalten`, { waitUntil: "domcontentloaded" });
-  await sleep(400);
-  const gastAdminText = await phone.locator("body").innerText();
-  check(
-    "Gast ohne Anmeldung: /verwalten bleibt zu",
-    new URL(phone.url()).pathname !== "/verwalten" && !/Personen anlegen|Rollen verwalten/i.test(gastAdminText),
-    `${new URL(phone.url()).pathname} · ${gastAdminText.slice(0, 60).replace(/\n/g, " ")}`,
-  );
-
-  {
-    const famCtx = await makeContext("hausboard_session", familyToken, { width: 1440, height: 900 });
-    const fam = await famCtx.newPage();
-    fam.setDefaultTimeout(30000);
-    await fam.goto(`${BASE}/verwalten`, { waitUntil: "domcontentloaded" });
-    await sleep(500);
-    const famText = await fam.locator("body").innerText();
-    check(
-      "Familie (kein Admin): /verwalten bleibt zu",
-      new URL(fam.url()).pathname === "/" && !/Personen anlegen|Rollen verwalten/.test(famText),
-      `${new URL(fam.url()).pathname} · ${famText.slice(0, 90).replace(/\n/g, " ")}`,
-    );
-    await fam.goto(`${BASE}/tv/lobby`, { waitUntil: "domcontentloaded" });
-    await fam.locator("[data-lobby-open-view]").waitFor({ state: "visible", timeout: 20000 });
-    check("Familie: /tv/lobby öffnet mit Code und QR", !TYPE_ERROR.test(await fam.locator("body").innerText()) && (await fam.locator("[data-lobby-code]").count()) === 1, fam.url());
-    await famCtx.close();
-  }
-
-  // ===== 6. Alte /fernbedienung-Kopplung mit Code 22012 ====================
-  console.log("\n— Alte Fernbedienung (Code 22012) —");
-  const remoteCtx = await makeContext(null, null, { width: 390, height: 844 });
-  const remotePage = await remoteCtx.newPage();
-  remotePage.setDefaultTimeout(30000);
-  remotePage.on("pageerror", (e) => pageErrors.push(`remote: ${e.message.slice(0, 160)}`));
-  await remotePage.goto(`${BASE}/fernbedienung`, { waitUntil: "domcontentloaded" });
-  await remotePage.locator(".login__people").waitFor({ state: "visible", timeout: 20000 });
-  await remotePage.locator(".login__person", { hasText: "Nico" }).first().click();
-  await remotePage.locator('[data-login-step="code"]').waitFor({ state: "visible", timeout: 10000 });
-  for (const digit of "22012") {
-    await remotePage.locator(`button[aria-label="Ziffer ${digit}"]`).first().click();
-    await sleep(80);
-  }
-  await remotePage.getByRole("button", { name: "Öffnen", exact: true }).click();
-  await remotePage.waitForURL((url) => url.pathname !== "/fernbedienung", { timeout: 20000 }).catch(() => {});
-  let cookies = await remoteCtx.cookies();
-  for (let i = 0; i < 20 && !cookies.some((c) => c.name === "hausboard_session"); i += 1) {
-    await sleep(250);
-    cookies = await remoteCtx.cookies();
-  }
-  const loginText = await remotePage.locator("body").innerText();
-  check(
-    "Fernbedienung: Anmeldung mit Code 22012 klappt",
-    cookies.some((c) => c.name === "hausboard_session") && !/Code passt nicht|Zu viele Versuche/.test(loginText),
-    `${new URL(remotePage.url()).pathname} · ${loginText.slice(0, 60).replace(/\n/g, " ")}`,
-  );
-  await remotePage.goto(`${BASE}/fernbedienung/steuern`, { waitUntil: "domcontentloaded" });
-  await remotePage.locator(".tvrc").waitFor({ state: "visible", timeout: 20000 });
-  const remoteText = await remotePage.locator("body").innerText();
-  check(
-    "Fernbedienung: /fernbedienung/steuern öffnet (keine „kein Zugang“-Seite)",
-    new URL(remotePage.url()).pathname === "/fernbedienung/steuern" && /TV steuern|Mit dem TV verbinden/.test(remoteText) && !TYPE_ERROR.test(remoteText),
-    `${new URL(remotePage.url()).pathname} · ${remoteText.slice(0, 60).replace(/\n/g, " ")}`,
-  );
-  await remotePage.screenshot({ path: path.join(OUT, "08-fernbedienung-nach-login-390.png") });
-  await remoteCtx.close();
-  await ohneCtx.close();
-  await phoneCtx.close();
-  await nicoCtx.close();
-
-  check("Keine JS-Fehler in den geprüften Seiten", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
-} catch (error) {
-  check("Ablauf ohne Abbruch", false, error instanceof Error ? error.message.slice(0, 400) : String(error));
-} finally {
-  await anonCtx
-    ?.request.post(`${BASE}/api/lobby/close`, { data: {}, headers: { "content-type": "application/json" } })
-    .catch(() => undefined);
-  await browser.close().catch(() => undefined);
-  await prisma.person
-    .update({ where: { id: nico.id }, data: { codeHash: nicoCodeHashBefore } })
-    .catch(() => undefined);
-  await prisma.session.deleteMany({ where: { deviceName: DEVICE } }).catch(() => undefined);
-  await prisma.session.deleteMany({ where: { personId: QA_FAMILY_ID } }).catch(() => undefined);
-  await prisma.person.deleteMany({ where: { id: QA_FAMILY_ID } }).catch(() => undefined);
-  await prisma.$disconnect().catch(() => undefined);
-}
-
-writeFileSync(
-  path.join(OUT, "messung.json"),
-  JSON.stringify({ generatedAt: new Date().toISOString(), ok: failed === 0, checks: results, failed, total: results.length }, null, 2),
+const teile = Object.fromEntries(
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" })
+    .formatToParts(new Date())
+    .map((p) => [p.type, p.value]),
 );
-console.log(`\n${results.length - failed} von ${results.length} Prüfungen grün.`);
-process.exit(failed === 0 ? 0 : 1);
+const DAY = `${teile.year}-${teile.month}-${teile.day}`;
+
+function addDays(dayKey, delta) {
+  const [y, m, d] = dayKey.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  dt.setUTCDate(dt.getUTCDate() + delta);
+  return dt.toISOString().slice(0, 10);
+}
+
+function weekKeyOf(dayKey) {
+  const [y, m, d] = dayKey.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  const dayNum = (dt.getUTCDay() + 6) % 7;
+  dt.setUTCDate(dt.getUTCDate() - dayNum + 3);
+  const isoYear = dt.getUTCFullYear();
+  const firstThursday = new Date(Date.UTC(isoYear, 0, 4));
+  const fDay = (firstThursday.getUTCDay() + 6) % 7;
+  firstThursday.setUTCDate(firstThursday.getUTCDate() - fDay + 3);
+  const week = 1 + Math.round((dt - firstThursday) / (7 * 86400000));
+  return `${isoYear}-W${String(week).padStart(2, "0")}`;
+}
+
+// --- Messung einer TV-Ansicht ------------------------------------------------
+
+const analyse = () => {
+  const root = document.querySelector("[data-tvof-root]");
+  if (!root) return { missing: true, text: document.body.innerText.slice(0, 200) };
+  const parse = (v) => {
+    const m = String(v).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/);
+    return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])] : null;
+  };
+  const palette = [
+    [11, 13, 16],
+    [201, 162, 39],
+    [242, 239, 233],
+    [154, 163, 173],
+  ];
+  const inPalette = (c) => palette.some((p) => p[0] === c[0] && p[1] === c[1] && p[2] === c[2]);
+  const lum = (c) => {
+    const f = (x) => {
+      x /= 255;
+      return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+  };
+  const visible = (el) => {
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    return r.width > 1 && r.height > 1 && cs.display !== "none" && cs.visibility !== "hidden" && Number(cs.opacity) > 0;
+  };
+  const rect = (el) => {
+    const r = el.getBoundingClientRect();
+    return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), b: Math.round(r.bottom), r: Math.round(r.right) };
+  };
+  const bgOf = (el) => {
+    let cur = el;
+    const layers = [];
+    while (cur && cur !== document.documentElement) {
+      const c = parse(getComputedStyle(cur).backgroundColor);
+      if (c && c[3] > 0) {
+        layers.push(c);
+        if (c[3] >= 0.999) break;
+      }
+      cur = cur.parentElement;
+    }
+    let base = [11, 13, 16];
+    for (let i = layers.length - 1; i >= 0; i--) {
+      const c = layers[i];
+      base = [c[0] * c[3] + base[0] * (1 - c[3]), c[1] * c[3] + base[1] * (1 - c[3]), c[2] * c[3] + base[2] * (1 - c[3])];
+    }
+    return base;
+  };
+
+  const textInfo = [];
+  const seen = new Set();
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const text = (walker.currentNode.textContent ?? "").trim();
+    if (!text) continue;
+    const el = walker.currentNode.parentElement;
+    if (!el || seen.has(el) || !visible(el)) continue;
+    seen.add(el);
+    const cs = getComputedStyle(el);
+    const fg = parse(cs.color);
+    if (!fg) continue;
+    const bg = bgOf(el);
+    const mixed = [fg[0] * fg[3] + bg[0] * (1 - fg[3]), fg[1] * fg[3] + bg[1] * (1 - fg[3]), fg[2] * fg[3] + bg[2] * (1 - fg[3])];
+    const L1 = lum(mixed);
+    const L2 = lum(bg);
+    const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+    textInfo.push({ text: text.slice(0, 26), px: parseFloat(cs.fontSize), color: cs.color, ratio: Number(ratio.toFixed(2)) });
+  }
+
+  const badColors = [];
+  const blue = [];
+  for (const el of [root, ...root.querySelectorAll("*")]) {
+    if (!visible(el) || el.closest(".tvof__backdrop")) continue;
+    const cs = getComputedStyle(el);
+    for (const prop of ["color", "backgroundColor", "borderTopColor", "borderBottomColor", "borderLeftColor", "borderRightColor", "outlineColor"]) {
+      if (prop === "outlineColor" && cs.outlineStyle === "none") continue;
+      const c = parse(cs[prop]);
+      if (!c || c[3] <= 0.05) continue;
+      if (!inPalette(c)) badColors.push({ cls: String(el.className || el.tagName).slice(0, 28), prop, value: cs[prop] });
+      if (c[2] > 120 && c[2] > c[0] + 40 && c[2] > c[1] + 20) {
+        blue.push({ cls: String(el.className || el.tagName).slice(0, 28), prop, value: cs[prop] });
+      }
+    }
+  }
+
+  const targets = [...root.querySelectorAll("a[href], button")]
+    .filter(visible)
+    .map((el) => ({ label: (el.textContent || el.getAttribute("aria-label") || el.tagName).trim().slice(0, 26), ...rect(el) }));
+  const smallTargets = targets.filter((t) => t.w < 56 || t.h < 56);
+
+  const cut = [];
+  for (const el of root.querySelectorAll("*")) {
+    if (!visible(el) || el.closest(".tvof__backdrop")) continue;
+    const r = el.getBoundingClientRect();
+    if (r.left < -0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) {
+      cut.push({ cls: String(el.className || el.tagName).slice(0, 40), ...rect(el) });
+    }
+  }
+
+  const txt = (sel) => (root.querySelector(sel)?.textContent ?? "").replace(/\s+/g, " ").trim();
+  const rows = [...root.querySelectorAll("[data-tvof-task]")].map((li) => ({
+    id: li.getAttribute("data-tvof-task"),
+    rang: Number(li.getAttribute("data-tvof-rang")),
+    titel: (li.querySelector("[data-tvof-titel]")?.textContent ?? "").trim(),
+    raum: (li.querySelector(".tvof__raum")?.textContent ?? "").trim(),
+    wer: (li.querySelector(".tvof__wer")?.textContent ?? "").trim(),
+    seit: (li.querySelector(".tvof__seit")?.textContent ?? "").trim(),
+    meta: (li.querySelector("[data-tvof-meta]")?.textContent ?? "").replace(/\s+/g, " ").trim(),
+    rect: rect(li),
+  }));
+
+  return {
+    zustand: root.getAttribute("data-tvof-zustand"),
+    zahlUeber: txt("[data-tvof-ueberfaellig]"),
+    zahlUeberAttr: root.querySelector("[data-tvof-ueberfaellig]")?.getAttribute("data-tvof-ueberfaellig") ?? null,
+    zahlOffen: txt("[data-tvof-offen]"),
+    zahlOffenAttr: root.querySelector("[data-tvof-offen]")?.getAttribute("data-tvof-offen") ?? null,
+    satz: txt("[data-tvof-satz]"),
+    datum: txt("[data-tvof-datum]"),
+    uhr: txt(".tvof__clock"),
+    leer: txt("[data-tvof-leer]"),
+    rows,
+    minFont: Math.min(...textInfo.map((t) => t.px)),
+    minFontText: textInfo.find((t) => t.px === Math.min(...textInfo.map((x) => x.px)))?.text ?? "",
+    kontrastMin: Math.min(...textInfo.map((t) => t.ratio)),
+    lowContrast: textInfo.filter((t) => t.ratio < 4.5),
+    badColors: badColors.slice(0, 6),
+    blue: blue.slice(0, 4),
+    targets,
+    smallTargets,
+    cut: cut.slice(0, 4),
+    hasEmoji: /\p{Extended_Pictographic}|\uFE0F/u.test(root.innerText + root.innerHTML),
+    docScrollW: document.documentElement.scrollWidth,
+    docScrollH: document.documentElement.scrollHeight,
+    rootScrollW: root.scrollWidth,
+    rootScrollH: root.scrollHeight,
+    rootClientW: root.clientWidth,
+    rootClientH: root.clientHeight,
+    innerW: window.innerWidth,
+    innerH: window.innerHeight,
+    text: root.innerText,
+  };
+};
+
+/** Misst und prüft die strengen TV-Grenzen; gibt die Messwerte zurück. */
+function tvGrenzen(w, h, m) {
+  return (
+    m.docScrollW <= m.innerW &&
+    m.docScrollH <= m.innerH &&
+    m.rootScrollW <= m.rootClientW &&
+    m.rootScrollH <= m.rootClientH &&
+    m.minFont >= 28 &&
+    m.smallTargets.length === 0 &&
+    m.lowContrast.length === 0 &&
+    m.badColors.length === 0 &&
+    m.blue.length === 0 &&
+    m.hasEmoji === false &&
+    m.cut.length === 0 &&
+    m.innerW === w &&
+    m.innerH === h
+  );
+}
+
+function grenzenWerte(m) {
+  return {
+    scroll: `doc ${m.docScrollW}x${m.docScrollH} / view ${m.innerW}x${m.innerH} · wurzel ${m.rootScrollW}x${m.rootScrollH} / ${m.rootClientW}x${m.rootClientH}`,
+    minFont: m.minFont,
+    minFontText: m.minFontText,
+    minZiel: m.targets.reduce((a, t) => ({ w: Math.min(a.w, t.w), h: Math.min(a.h, t.h) }), { w: 9999, h: 9999 }),
+    smallTargets: m.smallTargets,
+    kontrastMin: m.kontrastMin,
+    badColors: m.badColors,
+    blue: m.blue,
+    cut: m.cut,
+    hasEmoji: m.hasEmoji,
+  };
+}
+
+const LAUNCH = { headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] };
+if (fs.existsSync("/tmp/chromedeps/usr/lib/x86_64-linux-gnu")) {
+  LAUNCH.env = {
+    ...process.env,
+    LD_LIBRARY_PATH: "/tmp/chromedeps/usr/lib/x86_64-linux-gnu:/tmp/chromedeps/lib/x86_64-linux-gnu",
+    FONTCONFIG_PATH: "/tmp/chromedeps/etc/fonts",
+  };
+}
+
+const kit = await startTvCheck({
+  stateSpecs: { TV_STATE: "tv", AUTH_STATE: "admin" },
+}).catch((err) => {
+  console.error(`FEHLER: ${err.message}`);
+  process.exit(1);
+});
+const BASE = kit.base;
+const TV_STATE = kit.states.TV_STATE;
+
+const prisma = new PrismaClient({ datasourceUrl: kit.env.DATABASE_URL });
+
+// --- Testdaten: sechs Aufgaben überfällig machen ---------------------------
+
+const gesichert = [];
+const eingefuegt = [];
+const plan = [];
+
+async function backlogVorbereiten() {
+  const admin = await prisma.person.findFirst({ where: { role: "ADMIN", name: { in: ["Nico", "Selina", "Lukas"] } }, orderBy: { rotationOrder: "asc" } });
+  const shared = await prisma.task.findMany({
+    where: { archivedAt: null, deletedAt: null, scope: "SHARED" },
+    include: { area: { include: { owners: true } } },
+    orderBy: { sortOrder: "asc" },
+  });
+  const sichtbar = shared.filter((t) => t.area.type === "SHARED");
+  const nimm = (rhythm, anzahl, ab) => {
+    const treffer = sichtbar.filter((t) => t.rhythm === rhythm && !plan.some((p) => p.task.id === t.id)).slice(0, anzahl);
+    if (treffer.length < anzahl) throw new Error(`Zu wenige Aufgaben mit Rhythmus ${rhythm} für die Testdaten`);
+    treffer.forEach((task, i) => {
+      const daysAgo = ab[i];
+      const interval = { every_4_weeks: 28, every_2_weeks: 14, weekly_rotation: 7, every_3_months: 90 }[rhythm];
+      plan.push({ task, daysAgo, tage: daysAgo - interval, index: plan.length });
+    });
+  };
+  nimm("weekly_rotation", 2, [21, 28]);
+  nimm("every_4_weeks", 2, [40, 47]);
+  nimm("every_2_weeks", 1, [30]);
+  nimm("every_3_months", 1, [100]);
+
+  for (const e of plan) {
+    const alt = await prisma.taskCompletion.findMany({ where: { taskId: e.task.id } });
+    gesichert.push(...alt);
+    await prisma.taskCompletion.deleteMany({ where: { taskId: e.task.id } });
+    const completedOn = addDays(DAY, -e.daysAgo);
+    const neu = await prisma.taskCompletion.create({
+      data: {
+        taskId: e.task.id,
+        personId: admin.id,
+        completedOn,
+        weekKey: weekKeyOf(completedOn),
+        occurrenceKey: completedOn,
+        points: 1,
+        source: "NORMAL",
+        status: "CONFIRMED",
+      },
+    });
+    eingefuegt.push(neu.id);
+    e.titel = e.task.title;
+    e.raum = e.task.area.name;
+    e.completedOn = completedOn;
+  }
+}
+
+async function backlogEntfernen() {
+  if (eingefuegt.length) await prisma.taskCompletion.deleteMany({ where: { id: { in: eingefuegt } } });
+  eingefuegt.length = 0;
+  for (const c of gesichert) {
+    await prisma.taskCompletion.create({ data: c }).catch(() => undefined);
+  }
+  gesichert.length = 0;
+}
+
+async function oeffneTv(browser, breite, hoehe, pfad = "/tv/offen") {
+  const ctx = await browser.newContext({ viewport: { width: breite, height: hoehe }, storageState: TV_STATE, deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  const res = await page.goto(`${BASE}${pfad}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  if (pfad === "/tv/offen") {
+    await page.waitForSelector("[data-tvof-root]", { timeout: 30000 });
+    await page.waitForFunction(() => (document.querySelector("[data-tvof-datum]")?.textContent ?? "").trim().length > 0, null, { timeout: 8000 }).catch(() => {});
+    await page.waitForTimeout(400);
+  }
+  return { ctx, page, res, errors };
+}
+
+let browser;
+try {
+  await backlogVorbereiten();
+  const ueberSoll = plan.length;
+  const aelteste = [...plan].sort((a, b) => b.tage - a.tage);
+  const sichtbar = aelteste.slice(0, 5);
+  const versteckt = aelteste.slice(5);
+  metrics.testdaten = { plan: aelteste.map((p) => ({ titel: p.titel, tage: p.tage, completedOn: p.completedOn })) };
+
+  // Gäste und private Aufgaben: dürfen auf der Seite nicht auftauchen.
+  const gaeste = (await prisma.person.findMany({ where: { role: "GUEST" } })).map((p) => p.name).filter(Boolean);
+  const privatTitel = (
+    await prisma.task.findMany({ where: { archivedAt: null, deletedAt: null, scope: "PRIVATE" }, select: { title: true } })
+  ).map((t) => t.title);
+  browser = await chromium.launch(LAUNCH);
+
+  // ---------------------------------------------- 1. Übersicht → Karte Offen --
+  {
+    const { ctx, page, errors } = await oeffneTv(browser, 1280, 720, "/tv/uebersicht");
+    await page.waitForSelector("[data-tvt-card]", { timeout: 30000 });
+    await page.waitForFunction(() => document.activeElement?.getAttribute?.("data-tvt-card") === "fernbedienung", null, { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(400);
+    let schritte = 0;
+    let aktiv = await page.evaluate(() => document.querySelector(".tvt__card.is-active")?.getAttribute("data-tvt-card") ?? null);
+    while (aktiv !== "offen" && schritte < 14) {
+      await page.keyboard.press("ArrowRight");
+      await page.waitForTimeout(240);
+      aktiv = await page.evaluate(() => document.querySelector(".tvt__card.is-active")?.getAttribute("data-tvt-card") ?? null);
+      schritte += 1;
+    }
+    const karte = await page.evaluate(() => {
+      const el = document.querySelector('[data-tvt-card="offen"]');
+      if (!el) return null;
+      return {
+        titel: el.querySelector(".tvt__label")?.textContent?.trim() ?? "",
+        note: el.querySelector(".tvt__note")?.textContent?.trim() ?? "",
+        href: el.getAttribute("href"),
+        zeichen: Boolean(el.querySelector("svg.tvt__gsymbol")),
+      };
+    });
+    await page.screenshot({ path: path.join(OUT, "uebersicht-karte-offen-1280x720.png") });
+    await page.keyboard.press("Enter");
+    let zielPfad = "";
+    try {
+      await page.waitForURL((u) => u.pathname === "/tv/offen", { timeout: 15000 });
+      zielPfad = new URL(page.url()).pathname;
+    } catch {
+      zielPfad = new URL(page.url()).pathname;
+    }
+    await page.waitForSelector("[data-tvof-root]", { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(400);
+    const m = await page.evaluate(analyse);
+    metrics.uebersicht = { schritte, aktiv, karte, zielPfad, zahlUeber: m.zahlUeber, zahlOffen: m.zahlOffen };
+    check(
+      "Wenn ich in der Übersicht mit den Pfeiltasten zur Karte „Offen“ gehe und Enter drücke, dann sieht der andere am TV die Ansicht /tv/offen mit den überfälligen Aufgaben.",
+      Boolean(karte) &&
+        karte.href === "/tv/offen" &&
+        karte.zeichen &&
+        karte.titel === "Offen" &&
+        karte.note === `${ueberSoll} überfällig` &&
+        zielPfad === "/tv/offen" &&
+        !m.missing &&
+        m.zahlUeber === `${ueberSoll} überfällig`,
+      metrics.uebersicht,
+    );
+
+    // Esc führt ruhig zurück: von der Übersicht gekommen → wieder Übersicht.
+    await page.keyboard.press("Escape");
+    let escPfad = "";
+    try {
+      await page.waitForURL((u) => u.pathname === "/tv/uebersicht", { timeout: 15000 });
+      escPfad = new URL(page.url()).pathname;
+    } catch {
+      escPfad = new URL(page.url()).pathname;
+    }
+    metrics.esc = { escPfad, errors };
+    check(
+      "Wenn ich von der Übersicht auf /tv/offen gehe und Escape drücke, dann führt der Rückweg ohne Seitenfehler ruhig zurück zur Übersicht.",
+      escPfad === "/tv/uebersicht" && errors.length === 0,
+      metrics.esc,
+    );
+    await ctx.close();
+  }
+
+  // ------------------------------------ 2. Überfällig vorhanden: 1280 / 1920 --
+  for (const [w, h] of [
+    [1280, 720],
+    [1920, 1080],
+  ]) {
+    const { ctx, page, res, errors } = await oeffneTv(browser, w, h);
+    const m = await page.evaluate(analyse);
+    await page.screenshot({ path: path.join(OUT, `ueberfaellig-${w}x${h}.png`) });
+
+    const tage = m.rows.map((r) => Number((/(\d+)/.exec(r.seit) ?? [])[1] ?? NaN));
+    const absteigend = tage.every((n, i) => Number.isFinite(n) && n >= 1 && (i === 0 || tage[i - 1] >= n));
+    const erste = sichtbar[0];
+    const metaOk = m.rows.every(
+      (r) =>
+        r.titel.length > 0 &&
+        r.raum.length > 0 &&
+        ["Nico", "Selina", "Lukas", "Gemeinsam"].includes(r.wer) &&
+        /^seit \d+ (Tag|Tagen)$/.test(r.seit) &&
+        r.meta === `${r.raum} · ${r.wer} · ${r.seit}`,
+    );
+    const titel = m.rows.map((r) => r.titel);
+    const reihenfolgeOk = sichtbar.every((s, i) => titel[i] === s.titel && m.rows[i].seit === `seit ${s.tage} ${s.tage === 1 ? "Tag" : "Tagen"}`);
+    const verstecktOk = versteckt.every((s) => !titel.includes(s.titel));
+    const keineGaeste = gaeste.every((name) => !m.text.includes(name));
+    const keinePrivat = privatTitel.every((t) => !m.text.includes(t));
+    metrics[`ueberfaellig-${w}x${h}`] = {
+      status: res?.status(),
+      zustand: m.zustand,
+      zahlUeber: m.zahlUeber,
+      zahlOffen: m.zahlOffen,
+      satz: m.satz,
+      rows: m.rows.map((r) => ({ rang: r.rang, titel: r.titel, meta: r.meta })),
+      grenzen: grenzenWerte(m),
+    };
+
+    check(
+      `Wenn ich /tv/offen bei ${w}×${h} öffne und ${ueberSoll} Aufgaben überfällig sind, dann stehen oben „${ueberSoll} überfällig“ und „${m.zahlOffenAttr} offen“, darunter der ruhige Satz und fünf Aufgaben, älteste zuerst, jede mit Name, Raum, Person und „seit N Tagen“.`,
+      res?.status() === 200 &&
+        errors.length === 0 &&
+        m.zustand === "ueberfaellig" &&
+        m.datum.length > 8 &&
+        m.zahlUeber === `${ueberSoll} überfällig` &&
+        m.zahlUeberAttr === String(ueberSoll) &&
+        /^\d+ offen$/.test(m.zahlOffen) &&
+        m.zahlOffenAttr === (/\d+/.exec(m.zahlOffen) ?? [""])[0] &&
+        m.satz === `Zuerst die älteste erledigen: „${erste.titel}“.` &&
+        m.rows.length === 5 &&
+        m.rows.every((r) => r.rang >= 1 && r.rang <= 5) &&
+        absteigend &&
+        reihenfolgeOk &&
+        metaOk &&
+        verstecktOk &&
+        keineGaeste &&
+        keinePrivat,
+      {
+        zahlUeber: m.zahlUeber,
+        zahlOffen: m.zahlOffen,
+        satz: m.satz,
+        rows: m.rows,
+        gaeste,
+        versteckt: versteckt.map((v) => v.titel),
+      },
+    );
+
+    check(
+      `Wenn ich /tv/offen bei ${w}×${h} ansehe und Aufgaben überfällig sind, dann bleibt die Seite ohne Scrollen, mit Schrift ab 28 px, Zielen ab 56 px, Kontrast ab 4,5:1, nur Palettenfarben, ohne Blau und ohne Emojis.`,
+      tvGrenzen(w, h, m),
+      grenzenWerte(m),
+    );
+
+    // prefers-reduced-motion: nichts läuft, nichts wechselt.
+    const rmCtx = await browser.newContext({
+      viewport: { width: w, height: h },
+      storageState: TV_STATE,
+      reducedMotion: "reduce",
+      deviceScaleFactor: 1,
+    });
+    const rmPage = await rmCtx.newPage();
+    await rmPage.goto(`${BASE}/tv/offen`, { waitUntil: "domcontentloaded", timeout: 30000 });
+    await rmPage.waitForSelector("[data-tvof-root]", { timeout: 30000 });
+    await rmPage.waitForTimeout(400);
+    const rm = await rmPage.evaluate(() => {
+      const laufend = document.getAnimations().filter((a) => a.playState === "running").length;
+      const proben = [".tvof__task", ".tvof__zahlwert", ".tvof__titel"].map((sel) => {
+        const el = document.querySelector(sel);
+        const cs = el ? getComputedStyle(el) : null;
+        return { sel, transition: cs ? cs.transitionDuration : null, animation: cs ? cs.animationName : null };
+      });
+      return { laufend, proben };
+    });
+    metrics[`reduziert-${w}x${h}`] = rm;
+    check(
+      `Wenn ich /tv/offen bei ${w}×${h} mit reduzierter Bewegung öffne und die Aufgaben überfällig sind, dann läuft keine Animation und kein Übergang.`,
+      rm.laufend === 0 && rm.proben.every((p) => p.animation === "none" && parseFloat(String(p.transition)) < 0.001),
+      rm,
+    );
+    await rmCtx.close();
+    await ctx.close();
+  }
+
+  // ------------------------------------ 3. Handy 390×844: Knopf in der Fernbedienung
+  {
+    const { phone, phoneCtx, tvCtx } = await pairRemote(browser, BASE, {
+      adminState: kit.states.AUTH_STATE,
+      tvState: kit.states.TV_STATE,
+    });
+    await phone.waitForSelector("[data-tvrc-open-offen]", { timeout: 15000 });
+    await sleep(500);
+    const handy = await phone.evaluate(() => {
+      const btn = document.querySelector("[data-tvrc-open-offen]");
+      const r = btn?.getBoundingClientRect();
+      const cs = btn ? getComputedStyle(btn) : null;
+      const visible = (el) => {
+        const b = el.getBoundingClientRect();
+        const c = getComputedStyle(el);
+        return b.width > 1 && b.height > 1 && c.display !== "none" && c.visibility !== "hidden" && Number(c.opacity) > 0;
+      };
+      const ziele = [...document.querySelectorAll(".tvrc a[href], .tvrc button")]
+        .filter(visible)
+        .map((el) => {
+          const b = el.getBoundingClientRect();
+          return { label: (el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 24), w: Math.round(b.width), h: Math.round(b.height) };
+        });
+      return {
+        sichtbar: Boolean(btn && visible(btn)),
+        label: (btn?.textContent ?? "").trim(),
+        box: r ? { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) } : null,
+        font: cs ? parseFloat(cs.fontSize) : 0,
+        scrollW: document.documentElement.scrollWidth,
+        scrollH: document.documentElement.scrollHeight,
+        innerW: innerWidth,
+        innerH: innerHeight,
+        ziele,
+        klein: ziele.filter((z) => z.w < 44 || z.h < 44),
+        blue: [...document.querySelectorAll(".tvrc, .tvrc *")].some((el) => {
+          if (!visible(el)) return false;
+          const cs2 = getComputedStyle(el);
+          return [cs2.color, cs2.backgroundColor, cs2.borderTopColor].some((v) => {
+            const c = String(v).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+            return c && Number(c[3]) > 120 && Number(c[3]) > Number(c[1]) + 40 && Number(c[3]) > Number(c[2]) + 20;
+          });
+        }),
+        hasEmoji: /\p{Extended_Pictographic}|\uFE0F/u.test(document.body.innerText ?? ""),
+      };
+    });
+    await phone.screenshot({ path: path.join(OUT, "handy-fernbedienung-390x844.png") });
+    metrics.handy = handy;
+
+    check(
+      "Wenn die Fernbedienung am Handy bei 390×844 offen ist und ich den Knopf „Offene Aufgaben am TV“ sehe, dann ist er mindestens 44 px groß, die Schrift ab 16 px, die Seite ohne Querscrollen, ohne Blau und ohne Emojis.",
+      handy.sichtbar &&
+        handy.label === "Offene Aufgaben am TV" &&
+        handy.box.w >= 44 &&
+        handy.box.h >= 44 &&
+        handy.box.x >= 0 &&
+        handy.box.y >= 0 &&
+        handy.box.x + handy.box.w <= 390 &&
+        handy.font >= 16 &&
+        handy.scrollW <= 390 &&
+        handy.klein.length === 0 &&
+        handy.blue === false &&
+        handy.hasEmoji === false,
+      handy,
+    );
+
+    // Tippen: der TV öffnet /tv/offen.
+    const tvPage = await tvCtx.newPage();
+    await tvPage.goto(`${BASE}/tv`, { waitUntil: "domcontentloaded", timeout: 30000 }).catch(() => undefined);
+    await tvPage.waitForSelector("[data-tv-start] , main", { timeout: 15000 }).catch(() => undefined);
+    await sleep(700);
+    await phone.locator("[data-tvrc-open-offen]").click();
+    let tvPfad = "";
+    try {
+      await tvPage.waitForURL((u) => u.pathname === "/tv/offen", { timeout: 15000 });
+      tvPfad = new URL(tvPage.url()).pathname;
+    } catch {
+      tvPfad = new URL(tvPage.url()).pathname;
+    }
+    await tvPage.waitForSelector("[data-tvof-root]", { timeout: 15000 }).catch(() => undefined);
+    await tvPage.waitForTimeout(500);
+    const tvM = await tvPage.evaluate(analyse);
+    await tvPage.screenshot({ path: path.join(OUT, "handy-tv-offen-1280x720.png") });
+    metrics.handyTv = { tvPfad, zahlUeber: tvM.zahlUeber, zahlOffen: tvM.zahlOffen, satz: tvM.satz };
+    check(
+      "Wenn ich am Handy in der Fernbedienung auf „Offene Aufgaben am TV“ tippe, dann sieht der andere am TV die Ansicht /tv/offen mit den überfälligen Aufgaben.",
+      tvPfad === "/tv/offen" &&
+        !tvM.missing &&
+        tvM.zustand === "ueberfaellig" &&
+        tvM.zahlUeber === `${ueberSoll} überfällig` &&
+        tvM.rows.length === 5,
+      metrics.handyTv,
+    );
+    await tvCtx.close();
+    await phoneCtx.close();
+  }
+
+  // ------------------------------------ 4. Nichts überfällig: 1280 / 1920 -----
+  await backlogEntfernen();
+  await sleep(300);
+
+  for (const [w, h] of [
+    [1280, 720],
+    [1920, 1080],
+  ]) {
+    const { ctx, page, res, errors } = await oeffneTv(browser, w, h);
+    const m = await page.evaluate(analyse);
+    await page.screenshot({ path: path.join(OUT, `nichts-ueberfaellig-${w}x${h}.png`) });
+
+    const offenZahl = Number(m.zahlOffenAttr);
+    const erwartet = offenZahl > 0 ? 5 : 0;
+    const metaOk = m.rows.every(
+      (r) =>
+        r.titel.length > 0 &&
+        r.raum.length > 0 &&
+        ["Nico", "Selina", "Lukas", "Gemeinsam"].includes(r.wer) &&
+        r.seit.length > 0 &&
+        !/^seit \d+ (Tag|Tagen)$/.test(r.seit) &&
+        r.meta === `${r.raum} · ${r.wer} · ${r.seit}`,
+    );
+    const keineGaeste = gaeste.every((name) => !m.text.includes(name));
+    const keinePrivat = privatTitel.every((t) => !m.text.includes(t));
+    metrics[`nichts-${w}x${h}`] = {
+      status: res?.status(),
+      zustand: m.zustand,
+      zahlUeber: m.zahlUeber,
+      zahlOffen: m.zahlOffen,
+      satz: m.satz,
+      leer: m.leer,
+      rows: m.rows.map((r) => ({ rang: r.rang, titel: r.titel, meta: r.meta })),
+      grenzen: grenzenWerte(m),
+    };
+
+    check(
+      `Wenn ich /tv/offen bei ${w}×${h} öffne und nichts überfällig ist, dann steht oben ruhig „Nichts überfällig“ mit der Zahl der offenen Aufgaben und darunter stehen die nächsten fälligen Aufgaben mit Name, Raum, Person und Zustand.`,
+      res?.status() === 200 &&
+        errors.length === 0 &&
+        m.zustand === "ruhig" &&
+        m.zahlUeber === "Nichts überfällig" &&
+        m.zahlUeberAttr === "0" &&
+        /^\d+ offen$/.test(m.zahlOffen) &&
+        Number.isFinite(offenZahl) &&
+        m.satz.startsWith("Nichts überfällig. ") &&
+        (offenZahl === 0
+          ? m.rows.length === 0 && m.leer === "Alles ist erledigt."
+          : m.rows.length === erwartet && m.satz === `Nichts überfällig. Als Nächstes dran: „${m.rows[0].titel}“.`) &&
+        metaOk &&
+        keineGaeste &&
+        keinePrivat,
+      {
+        zahlUeber: m.zahlUeber,
+        zahlOffen: m.zahlOffen,
+        satz: m.satz,
+        leer: m.leer,
+        rows: m.rows,
+      },
+    );
+
+    check(
+      `Wenn ich die Ansicht /tv/offen bei ${w}×${h} ansehe und nichts überfällig ist, dann bleibt die Seite ohne Scrollen, mit Schrift ab 28 px, Zielen ab 56 px, Kontrast ab 4,5:1, nur Palettenfarben, ohne Blau und ohne Emojis.`,
+      tvGrenzen(w, h, m),
+      grenzenWerte(m),
+    );
+    await ctx.close();
+  }
+
+  // Übersicht: die Karte sagt jetzt „Nichts überfällig“.
+  {
+    const { ctx, page } = await oeffneTv(browser, 1280, 720, "/tv/uebersicht");
+    await page.waitForSelector('[data-tvt-card="offen"]', { timeout: 30000 });
+    await page.waitForTimeout(400);
+    const note = await page.evaluate(() => document.querySelector('[data-tvt-card="offen"] .tvt__note')?.textContent?.trim() ?? "");
+    metrics.uebersichtRuhig = { note };
+    check(
+      "Wenn ich die Übersicht öffne und nichts überfällig ist, dann sagt die Karte „Offen“ ruhig „Nichts überfällig“.",
+      note === "Nichts überfällig",
+      metrics.uebersichtRuhig,
+    );
+    await ctx.close();
+  }
+} catch (error) {
+  check("Wenn der Prüflauf durchläuft, dann endet er ohne unerwarteten Fehler.", false, { error: String(error?.stack ?? error) });
+} finally {
+  await backlogEntfernen().catch(() => undefined);
+  if (browser) await browser.close().catch(() => undefined);
+  await prisma.$disconnect().catch(() => undefined);
+  await kit.cleanup().catch(() => undefined);
+}
+
+const report = {
+  ok: failures.length === 0,
+  checkedAt: new Date().toISOString(),
+  base: BASE,
+  tag: DAY,
+  counts: { checks: results.length, ok: results.length - failures.length, failed: failures.length },
+  metrics,
+  failures,
+  results,
+};
+fs.writeFileSync(path.join("tmp", "tv-offen-check.json"), JSON.stringify(report, null, 2));
+console.log(JSON.stringify(report.counts));
+if (failures.length) {
+  console.error(JSON.stringify(failures.map((f) => f.sentence), null, 2));
+  process.exit(1);
+}
