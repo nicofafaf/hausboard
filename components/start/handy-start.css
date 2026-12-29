@@ -427,3 +427,25 @@
     transition: none;
   }
 }
+
+/* Schmale Handys (390 px): Marke, Uhr und „TV steuern“ passen nur mit
+   engeren Abständen nebeneinander. Vorher lief der Knopf rechts 13 px über
+   den Rand und wurde abgeschnitten. */
+@media (max-width: 420px) {
+  .hstart__head {
+    gap: 8px;
+  }
+
+  .hstart__brand {
+    gap: 8px;
+  }
+
+  .hstart__word {
+    letter-spacing: 0.2em;
+  }
+
+  .hstart__head .hstart__tvbtn {
+    margin-left: 0;
+    padding: 0 10px;
+  }
+}

@@ -255,6 +255,49 @@ for (const [w, h] of [
   );
 }
 
+// ------------------------------------------------------- 3. Handy-Start / ----
+{
+  const { ctx, page, res, pageerrors } = await open("/", 390, 844, kit.states.AUTH_STATE);
+  await page.waitForSelector("[data-hstart]", { timeout: 15000 }).catch(() => {});
+  await page.waitForTimeout(500);
+  const m = await page.evaluate(() => {
+    const box = (sel) => {
+      const el = document.querySelector(sel);
+      if (!el) return null;
+      const b = el.getBoundingClientRect();
+      return { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom), w: Math.round(b.width), h: Math.round(b.height) };
+    };
+    const head = document.querySelector(".hstart__head");
+    return {
+      head: box(".hstart__head"),
+      knopf: box(".hstart__tvbtn"),
+      marke: box(".hstart__brand"),
+      uhr: box(".hstart__clock"),
+      headBreite: head ? { scroll: head.scrollWidth, client: head.clientWidth } : null,
+      scrollW: document.documentElement.scrollWidth,
+      scrollH: document.documentElement.scrollHeight,
+      innen: `${innerWidth}x${innerHeight}`,
+    };
+  });
+  await page.screenshot({ path: path.join(OUT, "check-handy-start-390x844.png") }).catch(() => {});
+  check(
+    "Wenn ich den Handy-Start bei 390×844 öffne, und der Kopf Marke, Uhr und „TV steuern“ zeigt, dann steht „TV steuern“ vollständig im Bild (ab 44 px Ziel), der Kopf läuft nicht über den rechten Rand und die Seite scrollt nicht waagerecht.",
+    res?.status() === 200 &&
+      pageerrors.length === 0 &&
+      m.knopf &&
+      m.knopf.l >= 0 &&
+      m.knopf.r <= 390 &&
+      m.knopf.t >= 0 &&
+      m.knopf.w >= 44 &&
+      m.knopf.h >= 44 &&
+      m.headBreite &&
+      m.headBreite.scroll <= m.headBreite.client &&
+      m.scrollW <= 390,
+    { ...m, pageerrors },
+  );
+  await ctx.close();
+}
+
 await browser.close();
 await kit.cleanup();
 
