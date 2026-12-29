@@ -7,6 +7,7 @@
 import { addDays, diffDays, weekdayShort, type DayKey } from "../date";
 import type { TaskView } from "../haushalt/board";
 import { focusRank } from "../haushalt/board";
+import type { TvOffenHinweis } from "../haushalt/tvOffen";
 import { residents } from "../haushalt/residents";
 import { assigneeForWeek, isPausedOn } from "../haushalt/rotation";
 import {
@@ -375,6 +376,8 @@ export interface TvOverviewData {
   waste: TvOverviewWaste;
   food: TvOverviewFood;
   games: TvOverviewGameCard[];
+  /** Kopfzeilen-Hinweis auf überfällige Aufgaben; null, wenn nichts überfällig ist. */
+  offenHinweis: TvOffenHinweis | null;
 }
 
 export function emptyOverviewWaste(): TvOverviewWaste {

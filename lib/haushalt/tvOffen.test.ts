@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { buildTvOffen, tvOffenListe } from "./tvOffen";
+import {
+  buildTvOffen,
+  dauerText,
+  handlungText,
+  TV_OFFEN_HINWEIS_AKTION,
+  TV_OFFEN_HINWEIS_HREF,
+  tvOffenHinweis,
+  tvOffenListe,
+} from "./tvOffen";
 import type { CompletionRecord, Snapshot, TaskRecord } from "../types";
 
 const DAY = "2026-12-29";
@@ -103,20 +111,79 @@ describe("TV-Ansicht Offen", () => {
     expect(view.aufgaben[0]).toMatchObject({
       raum: "Wohnzimmer",
       wer: "Nico",
-      zustand: "seit 16 Tagen",
+      zustand: "seit 16 Tagen offen",
       ueberfaelligTage: 16,
+      handlung: "Nico: Fenster putzen, heute noch erledigen.",
     });
-    expect(view.aufgaben[2]).toMatchObject({ raum: "Küche", wer: "Selina", zustand: "seit 12 Tagen" });
+    expect(view.aufgaben[2]).toMatchObject({ raum: "Küche", wer: "Selina", zustand: "seit 12 Tagen offen" });
     expect(["Nico", "Selina", "Lukas"]).toContain(view.aufgaben[1].wer);
-    expect(view.aufgaben[3]).toMatchObject({ raum: "Bad UG", wer: "Gemeinsam", zustand: "seit 9 Tagen" });
-    expect(view.aufgaben[4]).toMatchObject({ raum: "Küche", wer: "Gemeinsam", zustand: "seit 7 Tagen" });
+    expect(view.aufgaben[3]).toMatchObject({
+      raum: "Bad UG",
+      wer: "Gemeinsam",
+      zustand: "seit 9 Tagen offen",
+      handlung: "Gemeinsam: Dusche entkalken, heute noch erledigen.",
+    });
+    expect(view.aufgaben[4]).toMatchObject({ raum: "Küche", wer: "Gemeinsam", zustand: "seit 7 Tagen offen" });
+    // Jede überfällige Aufgabe nennt Raum, Person, Dauer und einen eigenen Handlungssatz.
+    expect(
+      view.aufgaben.every(
+        (a) =>
+          a.raum.length > 0 &&
+          a.wer.length > 0 &&
+          a.zustand === dauerText(a.ueberfaelligTage ?? 0) &&
+          a.handlung === handlungText(a.wer, a.titel),
+      ),
+    ).toBe(true);
     expect(view.aussage).toBe("6 überfällig");
-    expect(view.satz).toBe("Zuerst die älteste erledigen: „Fenster putzen“.");
+    // Der ruhige Satz ist der Handlungssatz der dringendsten Aufgabe.
+    expect(view.satz).toBe("Nico: Fenster putzen, heute noch erledigen.");
+    expect(view.satz).toBe(view.aufgaben[0].handlung);
     // Die tägliche Aufgabe ist offen, aber nie überfällig: sie steht nur in „naechste“.
     expect(view.naechste.map((a) => a.titel)).toEqual(["Arbeitsflächen abwischen"]);
+    expect(view.naechste[0].handlung).toBeNull();
     expect(tvOffenListe(view)).toBe(view.aufgaben);
     // Die 6. überfällige Aufgabe („Abfluss prüfen“) fällt aus der Liste, bleibt aber offen gezählt.
     expect(view.aufgaben.some((a) => a.titel === "Abfluss prüfen")).toBe(false);
+  });
+
+  it("sagt bei mehreren Überfälligen die dringendste zuerst an, jede mit Dauer und Handlungssatz", () => {
+    const view = buildTvOffen(
+      snapshot(
+        [
+          // 1 Tag überfällig: einmalig, fällig am 28.12.
+          aufgabe("bad-once", "bad_ug", "Abfluss prüfen", { type: "once", dueOn: "2026-12-28" }, { assigneeId: "selina" }),
+          // 12 Tage überfällig (alle 4 Wochen, zuletzt vor 40 Tagen erledigt).
+          aufgabe("kueche-4w", "kueche", "Müll rausbringen", { type: "every_4_weeks" }),
+          // 14 Tage überfällig (alle 2 Wochen, zuletzt vor 28 Tagen erledigt, über der Frist).
+          aufgabe("wohn-2w", "wohnzimmer", "Fenster putzen", { type: "every_2_weeks" }, { assigneeId: "lukas" }),
+        ],
+        [erledigt("kueche-4w", "2026-11-19"), erledigt("wohn-2w", "2026-12-01")],
+      ),
+    );
+
+    expect(view.ueberfaellig).toBe(3);
+    expect(view.aufgaben.map((a) => ({ titel: a.titel, tage: a.ueberfaelligTage }))).toEqual([
+      { titel: "Fenster putzen", tage: 14 },
+      { titel: "Müll rausbringen", tage: 12 },
+      { titel: "Abfluss prüfen", tage: 1 },
+    ]);
+    expect(view.aufgaben.map((a) => a.zustand)).toEqual([
+      "seit 14 Tagen offen",
+      "seit 12 Tagen offen",
+      "seit 1 Tag offen",
+    ]);
+    expect(view.aufgaben.map((a) => a.handlung)).toEqual([
+      "Lukas: Fenster putzen, heute noch erledigen.",
+      "Gemeinsam: Müll rausbringen, heute noch erledigen.",
+      "Selina: Abfluss prüfen, heute noch erledigen.",
+    ]);
+    // Raum, Person und Dauer stehen je Aufgabe bereit; die dringendste ist die Ansage.
+    expect(view.aufgaben.map((a) => [a.raum, a.wer])).toEqual([
+      ["Wohnzimmer", "Lukas"],
+      ["Küche", "Gemeinsam"],
+      ["Bad UG", "Selina"],
+    ]);
+    expect(view.satz).toBe("Lukas: Fenster putzen, heute noch erledigen.");
   });
 
   it("sagt „Nichts überfällig“ und zeigt die nächsten fälligen Aufgaben, ohne Gäste und ohne private Bereiche", () => {
@@ -141,7 +208,8 @@ describe("TV-Ansicht Offen", () => {
       "Arbeitsflächen abwischen",
     ]);
     expect(["Nico", "Selina", "Lukas"]).toContain(view.naechste[0].wer);
-    expect(view.naechste[2]).toMatchObject({ raum: "Küche", wer: "Gemeinsam", zustand: "täglich fällig" });
+    expect(view.naechste[2]).toMatchObject({ raum: "Küche", wer: "Gemeinsam", zustand: "täglich fällig", handlung: null });
+    expect(view.naechste.every((a) => a.handlung === null)).toBe(true);
     const text = JSON.stringify(view);
     expect(text).not.toContain("Gast Max");
     expect(text).not.toContain("Zimmer aufräumen");
@@ -163,5 +231,41 @@ describe("TV-Ansicht Offen", () => {
     expect(view.naechste).toEqual([]);
     expect(view.aussage).toBe("Nichts überfällig");
     expect(view.satz).toBe("Nichts überfällig. Alles ist erledigt.");
+  });
+});
+
+describe("Hinweis für die Kopfzeile von /tv", () => {
+  const ueberfaellig = (anzahl: number) => ({ ueberfaellig: anzahl });
+
+  it("gibt bei mindestens einer überfälligen Aufgabe Anzahl, Text und Aktion nach /tv/offen", () => {
+    expect(tvOffenHinweis(ueberfaellig(3))).toEqual({
+      anzahl: 3,
+      text: "3 überfällig",
+      aktion: TV_OFFEN_HINWEIS_AKTION,
+      href: TV_OFFEN_HINWEIS_HREF,
+    });
+    expect(tvOffenHinweis(ueberfaellig(1))).toEqual({
+      anzahl: 1,
+      text: "1 überfällig",
+      aktion: "Offen ansehen",
+      href: "/tv/offen",
+    });
+  });
+
+  it("gibt keinen Hinweis, wenn nichts überfällig ist", () => {
+    expect(tvOffenHinweis(ueberfaellig(0))).toBeNull();
+    expect(tvOffenHinweis(ueberfaellig(-2))).toBeNull();
+    // Auch aus der echten Sicht ohne überfällige Aufgabe entsteht kein Hinweis.
+    const ruhig = buildTvOffen(
+      snapshot([aufgabe("kueche-d", "kueche", "Arbeitsflächen abwischen", { type: "daily" })]),
+    );
+    expect(ruhig.ueberfaellig).toBe(0);
+    expect(tvOffenHinweis(ruhig)).toBeNull();
+  });
+
+  it("nennt die Dauer in Tagen und den Handlungssatz in einem festen Muster", () => {
+    expect(dauerText(1)).toBe("seit 1 Tag offen");
+    expect(dauerText(3)).toBe("seit 3 Tagen offen");
+    expect(handlungText("Selina", "Müll rausbringen")).toBe("Selina: Müll rausbringen, heute noch erledigen.");
   });
 });

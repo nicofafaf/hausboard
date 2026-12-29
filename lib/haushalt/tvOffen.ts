@@ -5,6 +5,11 @@
  * Reine Funktion auf einem Snapshot. Dieselbe Sicht wie buildTvHouse:
  * nur sichtbare, gemeinsame Pflichtaufgaben der Haushaltsmitglieder – private
  * Bereiche, freiwillige Aufgaben und Gäste tauchen nicht auf.
+ *
+ * Jede überfällige Aufgabe trägt Raum, zuständige Person, Dauer („seit 3 Tagen
+ * offen“) und einen kurzen Handlungssatz („Selina: Müll rausbringen, heute
+ * noch erledigen.“). Die dringendste steht vorn. Für die Kopfzeile von /tv
+ * gibt es den Hinweis nur, wenn mindestens eine Aufgabe überfällig ist.
  */
 import { diffDays } from "../date";
 import { buildTaskViews, type TaskView } from "./board";
@@ -19,10 +24,12 @@ export interface TvOffenTask {
   raum: string;
   /** Wer dran ist: Name eines Haushaltsmitglieds oder „Gemeinsam“. */
   wer: string;
-  /** Kurzer Zustand: „seit 12 Tagen“ (überfällig) bzw. „diese Woche offen“. */
+  /** Kurzer Zustand: „seit 12 Tagen offen“ (überfällig) bzw. „diese Woche offen“. */
   zustand: string;
   /** Nur bei überfälligen Aufgaben: volle Tage über der Fälligkeit. */
   ueberfaelligTage: number | null;
+  /** Nur bei überfälligen Aufgaben: kurzer Satz zur Handlung, z. B. „Selina: Müll rausbringen, heute noch erledigen.“ */
+  handlung: string | null;
 }
 
 export interface TvOffenView {
@@ -30,18 +37,32 @@ export interface TvOffenView {
   offen: number;
   /** Davon überfällig. */
   ueberfaellig: number;
-  /** Die überfälligsten Aufgaben, älteste zuerst, höchstens fünf. */
+  /** Die überfälligsten Aufgaben, dringendste zuerst, höchstens fünf. */
   aufgaben: TvOffenTask[];
   /** Wenn nichts überfällig ist: die nächsten fälligen Aufgaben, höchstens fünf. */
   naechste: TvOffenTask[];
-  /** Ruhiger Satz, was jetzt zu tun ist. */
+  /** Ruhiger Satz, was jetzt zu tun ist: Handlungssatz der dringendsten Aufgabe bzw. „Nichts überfällig. …“. */
   satz: string;
   /** Klare Aussage für oben: „7 überfällig“ oder „Nichts überfällig“. */
   aussage: string;
 }
 
-/** Obergrenze der Liste am TV. */
+/** Dezenter Hinweis für die Kopfzeile von /tv (/tv/offen als Ziel). */
+export interface TvOffenHinweis {
+  /** Anzahl der überfälligen Aufgaben, immer mindestens 1. */
+  anzahl: number;
+  /** Kurzer Text: „3 überfällig“. */
+  text: string;
+  /** Drückbare Aktion: „Offen ansehen“. */
+  aktion: string;
+  /** Ziel der Aktion: „/tv/offen“. */
+  href: string;
+}
+
+/** Obergrenze der Liste am TV (Ansage + weitere Reihen). */
 export const TV_OFFEN_MAX = 5;
+export const TV_OFFEN_HINWEIS_HREF = "/tv/offen";
+export const TV_OFFEN_HINWEIS_AKTION = "Offen ansehen";
 
 /** Wie viele Tage eine Aufgabe über ihre Fälligkeit hinaus offen ist. */
 function overdueDays(task: TaskView, dayKey: string): number {
@@ -90,8 +111,14 @@ function nextSlack(task: TaskView): number {
   return Math.max(0, dueAt - since);
 }
 
-function tagText(tage: number): string {
-  return `seit ${tage} ${tage === 1 ? "Tag" : "Tagen"}`;
+/** „seit 1 Tag offen“ / „seit 3 Tagen offen“ – aus den echten Tagen über der Fälligkeit. */
+export function dauerText(tage: number): string {
+  return `seit ${tage} ${tage === 1 ? "Tag" : "Tagen"} offen`;
+}
+
+/** Kurzer Satz zur Handlung: „Selina: Müll rausbringen, heute noch erledigen.“ */
+export function handlungText(wer: string, titel: string): string {
+  return `${wer}: ${titel}, heute noch erledigen.`;
 }
 
 function werText(task: TaskView): string {
@@ -114,6 +141,7 @@ export function buildTvOffen(snapshot: Snapshot): TvOffenView {
       !task.completedInPeriod,
   );
 
+  // Dringendste zuerst: die am längsten überfällige Aufgabe steht vorn.
   const overdue = open
     .filter((task) => task.overdue)
     .map((task) => ({ task, tage: overdueDays(task, snapshot.dayKey) }))
@@ -124,14 +152,18 @@ export function buildTvOffen(snapshot: Snapshot): TvOffenView {
         a.task.id.localeCompare(b.task.id),
     );
 
-  const aufgaben: TvOffenTask[] = overdue.slice(0, TV_OFFEN_MAX).map(({ task, tage }) => ({
-    id: task.id,
-    titel: task.title,
-    raum: task.areaName,
-    wer: werText(task),
-    zustand: tagText(tage),
-    ueberfaelligTage: tage,
-  }));
+  const aufgaben: TvOffenTask[] = overdue.slice(0, TV_OFFEN_MAX).map(({ task, tage }) => {
+    const wer = werText(task);
+    return {
+      id: task.id,
+      titel: task.title,
+      raum: task.areaName,
+      wer,
+      zustand: dauerText(tage),
+      ueberfaelligTage: tage,
+      handlung: handlungText(wer, task.title),
+    };
+  });
 
   const naechste: TvOffenTask[] = open
     .filter((task) => !task.overdue)
@@ -150,6 +182,7 @@ export function buildTvOffen(snapshot: Snapshot): TvOffenView {
       wer: werText(task),
       zustand: task.statusReason,
       ueberfaelligTage: null,
+      handlung: null,
     }));
 
   const ueberfaellig = overdue.length;
@@ -157,7 +190,7 @@ export function buildTvOffen(snapshot: Snapshot): TvOffenView {
 
   const satz =
     ueberfaellig > 0
-      ? `Zuerst die älteste erledigen: „${aufgaben[0].titel}“.`
+      ? (aufgaben[0].handlung ?? handlungText(aufgaben[0].wer, aufgaben[0].titel))
       : naechste.length > 0
         ? `Nichts überfällig. Als Nächstes dran: „${naechste[0].titel}“.`
         : "Nichts überfällig. Alles ist erledigt.";
@@ -170,4 +203,19 @@ export function buildTvOffen(snapshot: Snapshot): TvOffenView {
 /** Die Aufgaben, die die TV-Ansicht zeigt: überfällige oder die nächsten fälligen. */
 export function tvOffenListe(view: TvOffenView): TvOffenTask[] {
   return view.ueberfaellig > 0 ? view.aufgaben : view.naechste;
+}
+
+/**
+ * Hinweis für die Kopfzeile von /tv: nur wenn mindestens eine Aufgabe
+ * überfällig ist, sonst null (dann bleibt die Kopfzeile ruhig).
+ */
+export function tvOffenHinweis(view: Pick<TvOffenView, "ueberfaellig">): TvOffenHinweis | null {
+  const anzahl = Number.isFinite(view.ueberfaellig) ? Math.max(0, Math.floor(view.ueberfaellig)) : 0;
+  if (anzahl === 0) return null;
+  return {
+    anzahl,
+    text: `${anzahl} überfällig`,
+    aktion: TV_OFFEN_HINWEIS_AKTION,
+    href: TV_OFFEN_HINWEIS_HREF,
+  };
 }

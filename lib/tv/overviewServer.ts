@@ -15,6 +15,7 @@ import {
 } from "../date";
 import { runningRooms } from "../games/runtime";
 import { buildTaskViews, type TaskView } from "../haushalt/board";
+import { buildTvOffen, tvOffenHinweis, type TvOffenHinweis } from "../haushalt/tvOffen";
 import type { ShoppingItemView } from "../haushalt/shopping";
 import { buildWeekSummary } from "../haushalt/weekSummary";
 import { loadKistenOverview } from "../kisten/store";
@@ -195,6 +196,16 @@ export async function loadTvOverview(dayKey: DayKey = todayKey()): Promise<TvOve
   const food = buildOverviewFood(dayKey, pack, items);
   const games = await loadGames(dayKey, snapshot);
 
+  // Hinweis in der Kopfzeile: dieselbe Sicht wie /tv/offen, nur wenn etwas überfällig ist.
+  let offenHinweis: TvOffenHinweis | null = null;
+  if (snapshot) {
+    try {
+      offenHinweis = tvOffenHinweis(buildTvOffen(snapshot));
+    } catch {
+      offenHinweis = null;
+    }
+  }
+
   return {
     dayKey,
     dateLabel: formatLongDate(dayKey),
@@ -203,5 +214,6 @@ export async function loadTvOverview(dayKey: DayKey = todayKey()): Promise<TvOve
     waste,
     food,
     games,
+    offenHinweis,
   };
 }
