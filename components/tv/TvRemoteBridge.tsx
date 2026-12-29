@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { isStartCard, isTvMirrorPath, startCard } from "@/lib/tv/startCards";
+import { abonniereTvBuehne } from "@/lib/tv/buehneClient";
 
 const POLL_MS = 150;
 
@@ -32,17 +33,8 @@ export default function TvRemoteBridge() {
   }, [pathname]);
 
   useEffect(() => {
-    let alive = true;
-    let inflight = false;
-    const tick = async () => {
-      if (document.visibilityState !== "visible" || inflight) return;
-      inflight = true;
-      try {
-        const res = await fetch("/api/tv/buehne", { cache: "no-store" });
-        if (!res.ok || !alive) return;
-        const data = (await res.json()) as { remote?: RemoteNavView };
-        if (!alive) return;
-        const remote = data.remote;
+    return abonniereTvBuehne((data) => {
+        const remote = data.remote as RemoteNavView | undefined;
         if (!remote || typeof remote.seq !== "number") return;
         if (lastSeq.current === null) {
           lastSeq.current = remote.seq;
@@ -83,18 +75,7 @@ export default function TvRemoteBridge() {
           router.push(prev);
           return;
         }
-      } catch {
-        // Kein Netz: nächster Versuch.
-      } finally {
-        inflight = false;
-      }
-    };
-    void tick();
-    const id = window.setInterval(() => void tick(), POLL_MS);
-    return () => {
-      alive = false;
-      window.clearInterval(id);
-    };
+    }, POLL_MS);
   }, [router]);
 
   return null;

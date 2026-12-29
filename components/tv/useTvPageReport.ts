@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { abonniereTvBuehne } from "@/lib/tv/buehneClient";
 
 const REPORT_MS = 1000;
 const POLL_MS = 400;
@@ -57,52 +58,36 @@ export function useTvPageReport(
   }, [title, hint]);
 
   useEffect(() => {
-    let alive = true;
     const reportId = window.setInterval(() => void send(), REPORT_MS);
-    const tick = async () => {
-      if (document.visibilityState !== "visible") return;
-      try {
-        const res = await fetch("/api/tv/buehne", { cache: "no-store" });
-        if (!res.ok) return;
-        const data = (await res.json()) as {
-          stage?: string;
-          remote?: { seq?: number; mode?: string; volume?: number; paused?: boolean; screenOn?: boolean };
+    const abmelden = abonniereTvBuehne((data) => {
+      const remote = data.remote;
+      if (remote?.mode === "start") return;
+      if (remote) {
+        remoteRef.current = {
+          volume: typeof remote.volume === "number" ? remote.volume : 6,
+          paused: remote.paused === true,
+          screenOn: remote.screenOn !== false,
         };
-        if (!alive) return;
-        const remote = data.remote;
-        if (remote?.mode === "start") return;
-        if (remote) {
-          remoteRef.current = {
-            volume: typeof remote.volume === "number" ? remote.volume : 6,
-            paused: remote.paused === true,
-            screenOn: remote.screenOn !== false,
-          };
-          setScreenOn(remoteRef.current.screenOn);
-        }
-        if (data.stage === stage) seenStage.current = true;
-        else if (seenStage.current) {
-          router.push("/tv/buehne");
-          return;
-        }
-        const seq = typeof remote?.seq === "number" ? remote.seq : null;
-        if (seq === null) return;
-        if (seqRef.current === null) {
-          seqRef.current = seq;
-          return;
-        }
-        if (seq !== seqRef.current) {
-          router.push("/tv/buehne");
-        }
-      } catch {
-        // Netz weg: nächster Versuch.
+        setScreenOn(remoteRef.current.screenOn);
       }
-    };
-    void tick();
-    const pollId = window.setInterval(() => void tick(), POLL_MS);
+      if (data.stage === stage) seenStage.current = true;
+      else if (seenStage.current) {
+        router.push("/tv/buehne");
+        return;
+      }
+      const seq = typeof remote?.seq === "number" ? remote.seq : null;
+      if (seq === null) return;
+      if (seqRef.current === null) {
+        seqRef.current = seq;
+        return;
+      }
+      if (seq !== seqRef.current) {
+        router.push("/tv/buehne");
+      }
+    }, POLL_MS);
     return () => {
-      alive = false;
       window.clearInterval(reportId);
-      window.clearInterval(pollId);
+      abmelden();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage, router]);

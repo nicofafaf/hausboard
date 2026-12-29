@@ -14,6 +14,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "re
 import type { BuehneKarte } from "./Buehne";
 import { isStartCard, type StartCardId } from "@/lib/tv/startCards";
 import { startArt } from "@/lib/tv/startArt";
+import { abonniereTvBuehne } from "@/lib/tv/buehneClient";
 import "./tv-start.css";
 
 const REPORT_MS = 1000;
@@ -150,30 +151,14 @@ export default function TvStart({
 
   // Fokus vom Handy spiegeln: Wischen ändert die aktive Karte auch am TV.
   useEffect(() => {
-    let alive = true;
-    const tick = async () => {
-      if (document.visibilityState !== "visible") return;
-      try {
-        const res = await fetch("/api/tv/buehne", { cache: "no-store" });
-        if (!res.ok) return;
-        const data = (await res.json()) as { remote?: RemoteStartState };
-        if (!alive) return;
-        const remote = data.remote;
-        if (!remote || remote.mode !== "start" || !isStartCard(remote.focus)) return;
-        if (Date.now() < lokalBisRef.current) return;
-        const index = indexOfCard(remote.focus);
-        if (index < 0 || index === aktivRef.current) return;
-        setzeAktiv(index, true);
-      } catch {
-        // Netz weg: nächster Versuch.
-      }
-    };
-    void tick();
-    const id = window.setInterval(() => void tick(), SYNC_MS);
-    return () => {
-      alive = false;
-      window.clearInterval(id);
-    };
+    return abonniereTvBuehne((data) => {
+      const remote = data.remote as RemoteStartState | undefined;
+      if (!remote || remote.mode !== "start" || !isStartCard(remote.focus)) return;
+      if (Date.now() < lokalBisRef.current) return;
+      const index = indexOfCard(remote.focus);
+      if (index < 0 || index === aktivRef.current) return;
+      setzeAktiv(index, true);
+    }, SYNC_MS);
   }, [indexOfCard, setzeAktiv]);
 
   function beiTaste(event: KeyboardEvent<HTMLElement>) {

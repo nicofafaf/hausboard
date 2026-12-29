@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { isTvStage, tvStagePath } from "@/lib/tv/buehne";
+import { abonniereTvBuehne } from "@/lib/tv/buehneClient";
 
 const REPORT_MS = 1000;
 const SYNC_MS = 400;
@@ -49,33 +50,19 @@ export default function TvPagePresence({
 
   useEffect(() => {
     if (!sync) return;
-    let alive = true;
-    const tick = async () => {
-      try {
-        const res = await fetch("/api/tv/buehne", { cache: "no-store" });
-        if (!res.ok) return;
-        const data = (await res.json()) as { stage?: string; remote?: { mode?: string } };
-        // Bei der Kartenfernbedienung führt die Brücke die Navigation aus;
-        // diese Seite soll dann nicht dazwischenfunken.
-        if (data.remote?.mode === "start") return;
-        if (!alive || !isTvStage(data.stage)) return;
-        if (baseline.current === null) {
-          baseline.current = data.stage;
-          return;
-        }
-        if (data.stage === baseline.current) return;
-        const target = tvStagePath(data.stage);
-        if (target !== pathname) router.push(target);
-      } catch {
-        // Kein Netz: nächster Versuch.
+    return abonniereTvBuehne((data) => {
+      // Bei der Kartenfernbedienung führt die Brücke die Navigation aus;
+      // diese Seite soll dann nicht dazwischenfunken.
+      if (data.remote?.mode === "start") return;
+      if (!isTvStage(data.stage)) return;
+      if (baseline.current === null) {
+        baseline.current = data.stage;
+        return;
       }
-    };
-    const id = window.setInterval(() => void tick(), SYNC_MS);
-    void tick();
-    return () => {
-      alive = false;
-      window.clearInterval(id);
-    };
+      if (data.stage === baseline.current) return;
+      const target = tvStagePath(data.stage);
+      if (target !== pathname) router.push(target);
+    }, SYNC_MS);
   }, [sync, pathname, router]);
 
   return null;

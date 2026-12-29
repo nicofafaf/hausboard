@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CONTROLLER_MS } from "@/lib/tv/remote";
+import { abonniereTvBuehne } from "@/lib/tv/buehneClient";
 
 /**
  * „Nico steuert“ auf jeder TV-Seite: Die Bühne zeigt es selbst, alle anderen
@@ -18,32 +19,14 @@ export default function TvControllerNotice() {
 
   useEffect(() => {
     if (ownNotice) return;
-    let alive = true;
-    const tick = async () => {
-      if (document.visibilityState !== "visible") return;
-      try {
-        const res = await fetch("/api/tv/buehne", { cache: "no-store" });
-        if (!res.ok) return;
-        const data = (await res.json()) as {
-          remote?: { controllerName?: string | null; controllerAt?: number | null };
-        };
-        if (!alive) return;
-        const controller = data.remote?.controllerName ?? null;
-        const at = data.remote?.controllerAt;
-        const now = Date.now();
-        const fresh =
-          typeof at === "number" && now - at <= CONTROLLER_MS && at - now <= 2000;
-        setName(controller && fresh ? controller : null);
-      } catch {
-        // Kein Netz: nächster Versuch.
-      }
-    };
-    void tick();
-    const id = window.setInterval(() => void tick(), POLL_MS);
-    return () => {
-      alive = false;
-      window.clearInterval(id);
-    };
+    return abonniereTvBuehne((data) => {
+      const controller = data.remote?.controllerName ?? null;
+      const at = data.remote?.controllerAt;
+      const now = Date.now();
+      const fresh =
+        typeof at === "number" && now - at <= CONTROLLER_MS && at - now <= 2000;
+      setName(controller && fresh ? controller : null);
+    }, POLL_MS);
   }, [ownNotice]);
 
   if (ownNotice || !name) return null;

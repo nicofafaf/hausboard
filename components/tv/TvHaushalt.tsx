@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isStartCard, START_CARDS, type StartCardId } from "@/lib/tv/startCards";
 import { startArt } from "@/lib/tv/startArt";
+import { abonniereTvBuehne } from "@/lib/tv/buehneClient";
 import type {
   TvOverviewBoard,
   TvOverviewColumn,
@@ -472,8 +473,6 @@ export default function TvHaushalt({ data }: { data: TvOverviewData }) {
 
   // Wisch vom Handy: Der Fernbedienungs-Fokus wandert und wechselt die Ansicht.
   useEffect(() => {
-    let alive = true;
-    let inflight = false;
     const applyRemote = (remote: {
       mode?: string;
       focus?: string;
@@ -504,28 +503,11 @@ export default function TvHaushalt({ data }: { data: TvOverviewData }) {
         }
       }
     };
-    const poll = async () => {
-      if (document.visibilityState !== "visible" || inflight) return;
-      inflight = true;
-      try {
-        const res = await fetch("/api/tv/buehne", { cache: "no-store" });
-        if (!res.ok || !alive) return;
-        const payload = (await res.json()) as {
-          remote?: { mode?: string; focus?: string; nav?: string | null };
-        };
-        if (alive && payload.remote) applyRemote(payload.remote);
-      } catch {
-        // Kein Netz: nächster Versuch.
-      } finally {
-        inflight = false;
+    return abonniereTvBuehne((payload) => {
+      if (payload.remote) {
+        applyRemote(payload.remote as { mode?: string; focus?: string; nav?: string | null });
       }
-    };
-    void poll();
-    const id = window.setInterval(() => void poll(), REMOTE_POLL_MS);
-    return () => {
-      alive = false;
-      window.clearInterval(id);
-    };
+    }, REMOTE_POLL_MS);
   }, [touch]);
 
   const current = VIEWS[view] ?? VIEWS[0];

@@ -6,6 +6,7 @@ import { armAudio, playTone } from "@/lib/sound/tones";
 import { isTvStage, tvStagePath } from "@/lib/tv/buehne";
 import type { ZugView } from "@/lib/zug/view";
 import TvKeyart from "@/components/tv/TvKeyart";
+import { abonniereTvBuehne } from "@/lib/tv/buehneClient";
 import "./zug-tv.css";
 
 const BG = "/art/keyart/start/zug-ziehen-detail.jpg";
@@ -278,42 +279,25 @@ export default function TvZug({
 
   // Fernbedienung: OK überspringt die Animation, Bereichswechsel führt zurück.
   useEffect(() => {
-    let alive = true;
     let lastSeq: number | null = null;
     let wasZug = false;
-    const tick = async () => {
-      try {
-        const res = await fetch("/api/tv/buehne", { cache: "no-store" });
-        if (!res.ok) return;
-        const data = (await res.json()) as {
-          stage?: string;
-          remote?: { seq?: number };
-        };
-        if (!alive) return;
-        if (data.stage === "zug") wasZug = true;
-        else if (wasZug) {
-          router.push(isTvStage(data.stage) ? tvStagePath(data.stage) : "/tv/buehne");
-          return;
-        }
-        const seq = typeof data.remote?.seq === "number" ? data.remote.seq : null;
-        if (seq === null) return;
-        if (lastSeq === null) {
-          lastSeq = seq;
-          return;
-        }
-        if (seq !== lastSeq) {
-          lastSeq = seq;
-          if (phaseRef.current !== "result" && phaseRef.current !== "leer") skipRef.current();
-        }
-      } catch {
-        // Netz weg: nächster Versuch.
+    return abonniereTvBuehne((data) => {
+      if (data.stage === "zug") wasZug = true;
+      else if (wasZug) {
+        router.push(isTvStage(data.stage) ? tvStagePath(data.stage) : "/tv/buehne");
+        return;
       }
-    };
-    const id = window.setInterval(() => void tick(), POLL_REMOTE_MS);
-    return () => {
-      alive = false;
-      window.clearInterval(id);
-    };
+      const seq = typeof data.remote?.seq === "number" ? data.remote.seq : null;
+      if (seq === null) return;
+      if (lastSeq === null) {
+        lastSeq = seq;
+        return;
+      }
+      if (seq !== lastSeq) {
+        lastSeq = seq;
+        if (phaseRef.current !== "result" && phaseRef.current !== "leer") skipRef.current();
+      }
+    }, POLL_REMOTE_MS);
   }, [router]);
 
   // Karte fliegt zur Person: Ziel aus der Karte/Personenfläche messen.
