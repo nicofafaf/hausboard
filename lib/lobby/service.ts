@@ -19,6 +19,7 @@ import {
   getActivityRoom,
   judgeBoardActivityRoom,
   latestActivityRoom,
+  listActivityRooms,
   openTvActivityRoom,
   removeActivityPlayerFromRoom,
   renameActivityPlayerInRoom,
@@ -469,8 +470,12 @@ export function closeLobby(tvId: string, code?: string | null): boolean {
   const now = Date.now();
   const actor = activityActorId(tvId);
 
-  const room = latestActivityRoom();
-  if (room && !room.closed && (!code || room.code === code) && room.hostId === actor) {
+  // Alle offenen Activity-Räume dieses Fernsehers schließen – nicht nur den
+  // jüngsten, sonst taucht nach dem Schließen der vorige Raum wieder als
+  // Lobby auf (z. B. wenn eine Prüfung mitten in der Runde abbricht).
+  for (const room of listActivityRooms()) {
+    if (room.closed || room.hostId !== actor) continue;
+    if (code && room.code !== code) continue;
     const session = getSessionByKey(`activity:${room.code}`);
     if (session && session.endedAt === null) {
       revokeSessionDevices(session);

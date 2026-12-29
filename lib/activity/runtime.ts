@@ -337,6 +337,12 @@ export function latestActivityRoom(): ActivityRoom | null {
   return best;
 }
 
+/** Alle laufenden Activity-Räume – für das Aufräumen offener Lobbys am TV. */
+export function listActivityRooms(): ActivityRoom[] {
+  ensureHydrated();
+  return [...rooms.values()];
+}
+
 /** Jüngster lebender Raum, in dem diese Person schon mitspielt (für „Weiter zur Runde“). */
 export function activityRoomForPlayer(playerId: string): ActivityRoom | null {
   ensureHydrated();

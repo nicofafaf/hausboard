@@ -19,6 +19,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { ROOT, ensureDatabase, startTvCheck } from "./lib/tv-check-env.mjs";
+import { resetTvState, ressourcen } from "./lib/tv-reset.mjs";
 
 const CHECKS = [
   { name: "runde-58-check", script: "scripts/runde-58-check.mjs", note: "Design-Bibel und Assets" },
@@ -174,6 +175,9 @@ async function main() {
     }
     const stateSpecs = {};
     for (const check of selected) Object.assign(stateSpecs, check.states ?? {});
+    // Die TV-Sitzung braucht der Lauf immer: damit setzt er vor und nach jeder
+    // Prüfung die Lobby zurück (offene Lobbys/Runden schließen, Gäste trennen).
+    if (!stateSpecs.TV_STATE) stateSpecs.TV_STATE = "tv";
     // Fester Prüfwürfel (4) für den Familien-Rundgang: Activity würfelt
     // serverseitig, der Prüfwert macht den Lauf wiederholbar.
     if (selected.some((c) => c.name === "familien-runde-check" || c.name === "activity-handy-check") && !process.env.HAUSBOARD_TEST_WURF) {
@@ -212,12 +216,27 @@ async function main() {
   console.log(`\nTV-Prüfungen (${selected.length}) gegen ${kit.base}\n`);
   const startedAll = Date.now();
   const results = [];
+  const start = ressourcen();
+  console.log(`[tv-check] Start: RAM frei ${start.mb} MB, Chromium ${start.chromium}, node ${start.node}`);
   for (let i = 0; i < selected.length; i++) {
     const check = selected[i];
     console.log(`\n===== [${i + 1}/${selected.length}] ${check.name} – ${check.note} =====`);
+    // Zustands-Isolation: Jede Prüfung beginnt mit leerer Lobby und leerer
+    // Gast-Liste, auch wenn die vorige mitten in einer Runde abgebrochen ist.
+    const vor = await resetTvState(kit.base, kit.states.TV_STATE);
+    if (!vor.ok || vor.lobby) {
+      console.log(`[tv-check] WARNUNG vor ${check.name}: Lobby-Reset ${vor.ok ? "ok" : "fehlgeschlagen"}, Lobby ${vor.lobby ? "noch offen" : "leer"}`);
+    } else if (vor.closed) {
+      console.log(`[tv-check] vor ${check.name}: offene Lobby/Runde aus der vorigen Prüfung geschlossen`);
+    }
     const result = await runCheck(check, childEnv);
     results.push({ ...check, ...result });
-    console.log(`===== ${result.ok ? "OK" : "ROT"}: ${check.name} (${clock(result.seconds)}) =====`);
+    const nach = await resetTvState(kit.base, kit.states.TV_STATE);
+    const r = ressourcen();
+    console.log(
+      `===== ${result.ok ? "OK" : "ROT"}: ${check.name} (${clock(result.seconds)}) =====` +
+        `  [Zustand: ${nach.closed ? "geschlossen" : "nichts offen"}${nach.lobby ? ", Lobby NOCH OFFEN" : ""} · RAM frei ${r.mb} MB · Chromium ${r.chromium} · node ${r.node}]`,
+    );
   }
 
   const totalSeconds = (Date.now() - startedAll) / 1000;
