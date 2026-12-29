@@ -9,7 +9,8 @@
  * TV-Seiten mit eigenem Linienzeichen (Offen, Sonntag, Erinnerung, Pack, Zug,
  * Budget, Chronik).
  * Pfeiltasten wechseln mit Umlauf, OK/Enter öffnet, Zurück (Esc/Backspace)
- * führt zum Start. Kein Scrollen, keine Tastaturhinweise, kein Leuchtschein.
+ * führt zum Start und setzt dort den Fokus wieder auf „Übersicht öffnen“.
+ * Kein Scrollen, keine Tastaturhinweise, kein Leuchtschein.
  * Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad.
  */
 import Link from "next/link";
@@ -224,6 +225,7 @@ export default function TvUebersichtStart({
     <TvKeyart
       page="uebersicht"
       klassisch
+      backFocus="uebersicht"
       bg={BG}
       titel={titel}
       status={status}

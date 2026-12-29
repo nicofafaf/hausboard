@@ -104,6 +104,12 @@ export interface TvKeyartProps {
   /** Ziel der Marke oben links (Standard /tv; Startseite /tv/koppeln). */
   homeHref?: string;
   homeLabel?: string;
+  /**
+   * Wohin der Fokus auf /tv nach dem Rückweg (Esc/Backspace) gehört, z. B.
+   * "uebersicht" für den Einstieg „Übersicht öffnen“. Wird nur beim Rückweg
+   * gemerkt und vom Start wieder gelesen.
+   */
+  backFocus?: string;
   /** Datenkennung der aktiven Karte für Prüfungen. */
   aktiv?: string;
   /** Zusätzliche Zeile zwischen Status und Feld (z. B. Haus-Gesamtzahl). */
@@ -129,6 +135,7 @@ export default function TvKeyart({
   klassisch = false,
   homeHref = "/tv",
   homeLabel = "HausBoard Start",
+  backFocus,
   aktiv = "",
   extra,
   ariaLabel,
@@ -140,7 +147,17 @@ export default function TvKeyart({
 }: TvKeyartProps) {
   const [uhr, setUhr] = useState("--:--");
   const [datum, setDatum] = useState("");
-  const zurueck = useTvKeyartBack();
+  const zurueckRoh = useTvKeyartBack();
+  const zurueck = useCallback(() => {
+    if (backFocus) {
+      try {
+        sessionStorage.setItem("tv:fokus", backFocus);
+      } catch {
+        /* Ohne Speicher bleibt der ruhige Standardfokus. */
+      }
+    }
+    zurueckRoh();
+  }, [backFocus, zurueckRoh]);
 
   useEffect(() => {
     const tick = () => {
