@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-26T00:45:30.591Z",
-  "base": "http://127.0.0.1:3017",
+  "generatedAt": "2026-12-29T03:31:57.202Z",
+  "base": "http://127.0.0.1:45753",
   "breiten": [
     {
       "viewport": "1920x1080",
@@ -8,13 +8,14 @@
       "karten": [
         {
           "slug": "fernbedienung",
-          "cardCount": 11,
+          "cardCount": 12,
           "slugs": [
             "fernbedienung",
             "familieparty",
             "raeume",
             "ruhebildschirm",
             "muell",
+            "offen",
             "sonntag",
             "erinnerung",
             "pack",
@@ -28,6 +29,7 @@
             "Räume",
             "Ruhebildschirm",
             "Müll",
+            "Offen",
             "Sonntag",
             "Erinnerung",
             "Pack",
@@ -41,12 +43,13 @@
             "28 offen",
             "Nach 2 Minuten",
             "heute",
-            "27.12.",
-            "3 offen",
-            "5 verdeckt",
+            "Nichts überfällig",
+            "03.01.",
+            "1 offen",
+            "7 verdeckt",
             "Kein Zug",
-            "112,30 €",
-            "5 Einträge"
+            "0,00 €",
+            "Noch leer"
           ],
           "hrefs": [
             "/tv/koppeln",
@@ -54,6 +57,7 @@
             "/tv/haus",
             "/tv/uebersicht?ruhe=1",
             "/tv/muell",
+            "/tv/offen",
             "/tv/sonntag",
             "/tv/erinnerung",
             "/tv/pack",
@@ -72,6 +76,7 @@
             null,
             null,
             null,
+            null,
             null
           ],
           "frameKinds": [
@@ -85,6 +90,7 @@
             "zeichen",
             "zeichen",
             "zeichen",
+            "zeichen",
             "zeichen"
           ],
           "symbolMarkup": [
@@ -93,6 +99,7 @@
             null,
             null,
             null,
+            "<path d=\"M9 13h22M9 24h30M9 35h16\"></path><path d=\"M31 36l4 4 9-11\"></path>",
             "<path d=\"M8 38h32\"></path><circle cx=\"24\" cy=\"22\" r=\"8\"></circle><path d=\"M24 6v5M9 13l4 4M39 13l-4 4M4 26h4M40 26h4\"></path>",
             "<path d=\"M12 33c3-3 4-6 4-12a8 8 0 0 1 16 0c0 6 1 9 4 12z\"></path><path d=\"M20 38a4 4 0 0 0 8 0\"></path><path d=\"M24 8V6\"></path>",
             "<path d=\"M11 17h26l-2 23H13z\"></path><path d=\"M18 17v-4a6 6 0 0 1 12 0v4\"></path><path d=\"M17 25h14\"></path>",
@@ -103,7 +110,9 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 414,
+            "barH": 76,
+            "pillOben": 432,
+            "pillUnten": 490,
             "reihe1Oben": 616,
             "reihe1Unten": 890,
             "reihe2Oben": 918,
@@ -111,7 +120,8 @@
             "aktiveReihe": 0,
             "aktiveOben": 584,
             "aktiveUnten": 880,
-            "luft": 170,
+            "luft": 94,
+            "ueberstand": -126,
             "ok": true
           },
           "imagesLoaded": true,
@@ -119,27 +129,29 @@
           "activeCount": 1,
           "focused": "fernbedienung",
           "title": "TV",
-          "status": "Nächste Abholung: Papier heute.",
+          "status": "Nächste Abholung: Bio heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "01:45",
+          "clock": "04:31",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
           "bgRect": {
             "x": 0,
-            "y": 0,
+            "y": 76,
             "w": 1920,
-            "h": 1080,
+            "h": 1004,
             "r": 1920,
             "b": 1080
           },
+          "barH": 76,
           "rule": {
             "w": 96,
             "h": 3,
             "bg": "rgb(201, 162, 39)"
           },
           "activeWidth": 354,
+          "activeBaseW": 328,
           "inactiveWidth": 328,
           "activeRect": {
             "x": 71,
@@ -179,13 +191,13 @@
               "contrast": 16.95
             },
             {
-              "text": "01:45",
+              "text": "04:31",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Samstag, 26. Dezember",
+              "text": "Dienstag, 29. Dezember",
               "px": 32,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -197,7 +209,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Nächste Abholung: Papier heu",
+              "text": "Nächste Abholung: Bio heute.",
               "px": 36,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -269,13 +281,25 @@
               "contrast": 7.61
             },
             {
+              "text": "Offen",
+              "px": 28.8,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts überfällig",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
               "text": "Sonntag",
               "px": 28.8,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
             },
             {
-              "text": "27.12.",
+              "text": "03.01.",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -287,7 +311,7 @@
               "contrast": 7.61
             },
             {
-              "text": "3 offen",
+              "text": "1 offen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -299,7 +323,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 verdeckt",
+              "text": "7 verdeckt",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -323,7 +347,7 @@
               "contrast": 7.61
             },
             {
-              "text": "112,30 €",
+              "text": "0,00 €",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -335,7 +359,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 Einträge",
+              "text": "Noch leer",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -345,7 +369,7 @@
           "lowContrast": [],
           "smallTargets": [],
           "minTarget": {
-            "w": 277,
+            "w": 87,
             "h": 56
           },
           "cut": [],
@@ -355,21 +379,22 @@
           "docScrollH": 1080,
           "bodyScrollH": 1080,
           "rootScrollW": 1920,
-          "rootScrollH": 1080,
+          "rootScrollH": 1004,
           "rootClientW": 1920,
-          "rootClientH": 1080,
+          "rootClientH": 1004,
           "innerW": 1920,
           "innerH": 1080
         },
         {
           "slug": "familieparty",
-          "cardCount": 11,
+          "cardCount": 12,
           "slugs": [
             "fernbedienung",
             "familieparty",
             "raeume",
             "ruhebildschirm",
             "muell",
+            "offen",
             "sonntag",
             "erinnerung",
             "pack",
@@ -383,6 +408,7 @@
             "Räume",
             "Ruhebildschirm",
             "Müll",
+            "Offen",
             "Sonntag",
             "Erinnerung",
             "Pack",
@@ -396,12 +422,13 @@
             "28 offen",
             "Nach 2 Minuten",
             "heute",
-            "27.12.",
-            "3 offen",
-            "5 verdeckt",
+            "Nichts überfällig",
+            "03.01.",
+            "1 offen",
+            "7 verdeckt",
             "Kein Zug",
-            "112,30 €",
-            "5 Einträge"
+            "0,00 €",
+            "Noch leer"
           ],
           "hrefs": [
             "/tv/koppeln",
@@ -409,6 +436,7 @@
             "/tv/haus",
             "/tv/uebersicht?ruhe=1",
             "/tv/muell",
+            "/tv/offen",
             "/tv/sonntag",
             "/tv/erinnerung",
             "/tv/pack",
@@ -427,6 +455,7 @@
             null,
             null,
             null,
+            null,
             null
           ],
           "frameKinds": [
@@ -440,6 +469,7 @@
             "zeichen",
             "zeichen",
             "zeichen",
+            "zeichen",
             "zeichen"
           ],
           "symbolMarkup": [
@@ -448,6 +478,7 @@
             null,
             null,
             null,
+            "<path d=\"M9 13h22M9 24h30M9 35h16\"></path><path d=\"M31 36l4 4 9-11\"></path>",
             "<path d=\"M8 38h32\"></path><circle cx=\"24\" cy=\"22\" r=\"8\"></circle><path d=\"M24 6v5M9 13l4 4M39 13l-4 4M4 26h4M40 26h4\"></path>",
             "<path d=\"M12 33c3-3 4-6 4-12a8 8 0 0 1 16 0c0 6 1 9 4 12z\"></path><path d=\"M20 38a4 4 0 0 0 8 0\"></path><path d=\"M24 8V6\"></path>",
             "<path d=\"M11 17h26l-2 23H13z\"></path><path d=\"M18 17v-4a6 6 0 0 1 12 0v4\"></path><path d=\"M17 25h14\"></path>",
@@ -458,7 +489,9 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 414,
+            "barH": 76,
+            "pillOben": 432,
+            "pillUnten": 490,
             "reihe1Oben": 616,
             "reihe1Unten": 890,
             "reihe2Oben": 918,
@@ -466,7 +499,8 @@
             "aktiveReihe": 0,
             "aktiveOben": 584,
             "aktiveUnten": 880,
-            "luft": 170,
+            "luft": 94,
+            "ueberstand": -126,
             "ok": true
           },
           "imagesLoaded": true,
@@ -474,27 +508,29 @@
           "activeCount": 1,
           "focused": "familieparty",
           "title": "TV",
-          "status": "Nächste Abholung: Papier heute.",
+          "status": "Nächste Abholung: Bio heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "01:45",
+          "clock": "04:31",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
           "bgRect": {
             "x": 0,
-            "y": 0,
+            "y": 76,
             "w": 1920,
-            "h": 1080,
+            "h": 1004,
             "r": 1920,
             "b": 1080
           },
+          "barH": 76,
           "rule": {
             "w": 96,
             "h": 3,
             "bg": "rgb(201, 162, 39)"
           },
           "activeWidth": 354,
+          "activeBaseW": 328,
           "inactiveWidth": 328,
           "activeRect": {
             "x": 427,
@@ -534,13 +570,13 @@
               "contrast": 16.95
             },
             {
-              "text": "01:45",
+              "text": "04:31",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Samstag, 26. Dezember",
+              "text": "Dienstag, 29. Dezember",
               "px": 32,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -552,7 +588,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Nächste Abholung: Papier heu",
+              "text": "Nächste Abholung: Bio heute.",
               "px": 36,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -624,13 +660,25 @@
               "contrast": 7.61
             },
             {
+              "text": "Offen",
+              "px": 28.8,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts überfällig",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
               "text": "Sonntag",
               "px": 28.8,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
             },
             {
-              "text": "27.12.",
+              "text": "03.01.",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -642,7 +690,7 @@
               "contrast": 7.61
             },
             {
-              "text": "3 offen",
+              "text": "1 offen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -654,7 +702,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 verdeckt",
+              "text": "7 verdeckt",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -678,7 +726,7 @@
               "contrast": 7.61
             },
             {
-              "text": "112,30 €",
+              "text": "0,00 €",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -690,7 +738,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 Einträge",
+              "text": "Noch leer",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -700,7 +748,7 @@
           "lowContrast": [],
           "smallTargets": [],
           "minTarget": {
-            "w": 277,
+            "w": 87,
             "h": 56
           },
           "cut": [],
@@ -710,21 +758,22 @@
           "docScrollH": 1080,
           "bodyScrollH": 1080,
           "rootScrollW": 1920,
-          "rootScrollH": 1080,
+          "rootScrollH": 1004,
           "rootClientW": 1920,
-          "rootClientH": 1080,
+          "rootClientH": 1004,
           "innerW": 1920,
           "innerH": 1080
         },
         {
           "slug": "raeume",
-          "cardCount": 11,
+          "cardCount": 12,
           "slugs": [
             "fernbedienung",
             "familieparty",
             "raeume",
             "ruhebildschirm",
             "muell",
+            "offen",
             "sonntag",
             "erinnerung",
             "pack",
@@ -738,6 +787,7 @@
             "Räume",
             "Ruhebildschirm",
             "Müll",
+            "Offen",
             "Sonntag",
             "Erinnerung",
             "Pack",
@@ -751,12 +801,13 @@
             "28 offen",
             "Nach 2 Minuten",
             "heute",
-            "27.12.",
-            "3 offen",
-            "5 verdeckt",
+            "Nichts überfällig",
+            "03.01.",
+            "1 offen",
+            "7 verdeckt",
             "Kein Zug",
-            "112,30 €",
-            "5 Einträge"
+            "0,00 €",
+            "Noch leer"
           ],
           "hrefs": [
             "/tv/koppeln",
@@ -764,6 +815,7 @@
             "/tv/haus",
             "/tv/uebersicht?ruhe=1",
             "/tv/muell",
+            "/tv/offen",
             "/tv/sonntag",
             "/tv/erinnerung",
             "/tv/pack",
@@ -782,6 +834,7 @@
             null,
             null,
             null,
+            null,
             null
           ],
           "frameKinds": [
@@ -795,6 +848,7 @@
             "zeichen",
             "zeichen",
             "zeichen",
+            "zeichen",
             "zeichen"
           ],
           "symbolMarkup": [
@@ -803,6 +857,7 @@
             null,
             null,
             null,
+            "<path d=\"M9 13h22M9 24h30M9 35h16\"></path><path d=\"M31 36l4 4 9-11\"></path>",
             "<path d=\"M8 38h32\"></path><circle cx=\"24\" cy=\"22\" r=\"8\"></circle><path d=\"M24 6v5M9 13l4 4M39 13l-4 4M4 26h4M40 26h4\"></path>",
             "<path d=\"M12 33c3-3 4-6 4-12a8 8 0 0 1 16 0c0 6 1 9 4 12z\"></path><path d=\"M20 38a4 4 0 0 0 8 0\"></path><path d=\"M24 8V6\"></path>",
             "<path d=\"M11 17h26l-2 23H13z\"></path><path d=\"M18 17v-4a6 6 0 0 1 12 0v4\"></path><path d=\"M17 25h14\"></path>",
@@ -813,7 +868,9 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 414,
+            "barH": 76,
+            "pillOben": 432,
+            "pillUnten": 490,
             "reihe1Oben": 616,
             "reihe1Unten": 890,
             "reihe2Oben": 918,
@@ -821,7 +878,8 @@
             "aktiveReihe": 0,
             "aktiveOben": 584,
             "aktiveUnten": 880,
-            "luft": 170,
+            "luft": 94,
+            "ueberstand": -126,
             "ok": true
           },
           "imagesLoaded": true,
@@ -829,27 +887,29 @@
           "activeCount": 1,
           "focused": "raeume",
           "title": "TV",
-          "status": "Nächste Abholung: Papier heute.",
+          "status": "Nächste Abholung: Bio heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "01:45",
+          "clock": "04:31",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
           "bgRect": {
             "x": 0,
-            "y": 0,
+            "y": 76,
             "w": 1920,
-            "h": 1080,
+            "h": 1004,
             "r": 1920,
             "b": 1080
           },
+          "barH": 76,
           "rule": {
             "w": 96,
             "h": 3,
             "bg": "rgb(201, 162, 39)"
           },
           "activeWidth": 354,
+          "activeBaseW": 328,
           "inactiveWidth": 328,
           "activeRect": {
             "x": 783,
@@ -889,13 +949,13 @@
               "contrast": 16.95
             },
             {
-              "text": "01:45",
+              "text": "04:31",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Samstag, 26. Dezember",
+              "text": "Dienstag, 29. Dezember",
               "px": 32,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -907,7 +967,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Nächste Abholung: Papier heu",
+              "text": "Nächste Abholung: Bio heute.",
               "px": 36,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -979,13 +1039,25 @@
               "contrast": 7.61
             },
             {
+              "text": "Offen",
+              "px": 28.8,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts überfällig",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
               "text": "Sonntag",
               "px": 28.8,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
             },
             {
-              "text": "27.12.",
+              "text": "03.01.",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -997,7 +1069,7 @@
               "contrast": 7.61
             },
             {
-              "text": "3 offen",
+              "text": "1 offen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1009,7 +1081,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 verdeckt",
+              "text": "7 verdeckt",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1033,7 +1105,7 @@
               "contrast": 7.61
             },
             {
-              "text": "112,30 €",
+              "text": "0,00 €",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1045,7 +1117,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 Einträge",
+              "text": "Noch leer",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1055,7 +1127,7 @@
           "lowContrast": [],
           "smallTargets": [],
           "minTarget": {
-            "w": 277,
+            "w": 87,
             "h": 56
           },
           "cut": [],
@@ -1065,21 +1137,22 @@
           "docScrollH": 1080,
           "bodyScrollH": 1080,
           "rootScrollW": 1920,
-          "rootScrollH": 1080,
+          "rootScrollH": 1004,
           "rootClientW": 1920,
-          "rootClientH": 1080,
+          "rootClientH": 1004,
           "innerW": 1920,
           "innerH": 1080
         },
         {
           "slug": "ruhebildschirm",
-          "cardCount": 11,
+          "cardCount": 12,
           "slugs": [
             "fernbedienung",
             "familieparty",
             "raeume",
             "ruhebildschirm",
             "muell",
+            "offen",
             "sonntag",
             "erinnerung",
             "pack",
@@ -1093,6 +1166,7 @@
             "Räume",
             "Ruhebildschirm",
             "Müll",
+            "Offen",
             "Sonntag",
             "Erinnerung",
             "Pack",
@@ -1106,12 +1180,13 @@
             "28 offen",
             "Nach 2 Minuten",
             "heute",
-            "27.12.",
-            "3 offen",
-            "5 verdeckt",
+            "Nichts überfällig",
+            "03.01.",
+            "1 offen",
+            "7 verdeckt",
             "Kein Zug",
-            "112,30 €",
-            "5 Einträge"
+            "0,00 €",
+            "Noch leer"
           ],
           "hrefs": [
             "/tv/koppeln",
@@ -1119,6 +1194,7 @@
             "/tv/haus",
             "/tv/uebersicht?ruhe=1",
             "/tv/muell",
+            "/tv/offen",
             "/tv/sonntag",
             "/tv/erinnerung",
             "/tv/pack",
@@ -1137,6 +1213,7 @@
             null,
             null,
             null,
+            null,
             null
           ],
           "frameKinds": [
@@ -1150,6 +1227,7 @@
             "zeichen",
             "zeichen",
             "zeichen",
+            "zeichen",
             "zeichen"
           ],
           "symbolMarkup": [
@@ -1158,6 +1236,7 @@
             null,
             null,
             null,
+            "<path d=\"M9 13h22M9 24h30M9 35h16\"></path><path d=\"M31 36l4 4 9-11\"></path>",
             "<path d=\"M8 38h32\"></path><circle cx=\"24\" cy=\"22\" r=\"8\"></circle><path d=\"M24 6v5M9 13l4 4M39 13l-4 4M4 26h4M40 26h4\"></path>",
             "<path d=\"M12 33c3-3 4-6 4-12a8 8 0 0 1 16 0c0 6 1 9 4 12z\"></path><path d=\"M20 38a4 4 0 0 0 8 0\"></path><path d=\"M24 8V6\"></path>",
             "<path d=\"M11 17h26l-2 23H13z\"></path><path d=\"M18 17v-4a6 6 0 0 1 12 0v4\"></path><path d=\"M17 25h14\"></path>",
@@ -1168,7 +1247,9 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 414,
+            "barH": 76,
+            "pillOben": 432,
+            "pillUnten": 490,
             "reihe1Oben": 616,
             "reihe1Unten": 890,
             "reihe2Oben": 918,
@@ -1176,7 +1257,8 @@
             "aktiveReihe": 0,
             "aktiveOben": 584,
             "aktiveUnten": 880,
-            "luft": 170,
+            "luft": 94,
+            "ueberstand": -126,
             "ok": true
           },
           "imagesLoaded": true,
@@ -1184,27 +1266,29 @@
           "activeCount": 1,
           "focused": "ruhebildschirm",
           "title": "TV",
-          "status": "Nächste Abholung: Papier heute.",
+          "status": "Nächste Abholung: Bio heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "01:45",
+          "clock": "04:31",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
           "bgRect": {
             "x": 0,
-            "y": 0,
+            "y": 76,
             "w": 1920,
-            "h": 1080,
+            "h": 1004,
             "r": 1920,
             "b": 1080
           },
+          "barH": 76,
           "rule": {
             "w": 96,
             "h": 3,
             "bg": "rgb(201, 162, 39)"
           },
           "activeWidth": 354,
+          "activeBaseW": 328,
           "inactiveWidth": 328,
           "activeRect": {
             "x": 1139,
@@ -1244,13 +1328,13 @@
               "contrast": 16.95
             },
             {
-              "text": "01:45",
+              "text": "04:31",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Samstag, 26. Dezember",
+              "text": "Dienstag, 29. Dezember",
               "px": 32,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -1262,7 +1346,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Nächste Abholung: Papier heu",
+              "text": "Nächste Abholung: Bio heute.",
               "px": 36,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1334,13 +1418,25 @@
               "contrast": 7.61
             },
             {
+              "text": "Offen",
+              "px": 28.8,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts überfällig",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
               "text": "Sonntag",
               "px": 28.8,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
             },
             {
-              "text": "27.12.",
+              "text": "03.01.",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1352,7 +1448,7 @@
               "contrast": 7.61
             },
             {
-              "text": "3 offen",
+              "text": "1 offen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1364,7 +1460,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 verdeckt",
+              "text": "7 verdeckt",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1388,7 +1484,7 @@
               "contrast": 7.61
             },
             {
-              "text": "112,30 €",
+              "text": "0,00 €",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1400,7 +1496,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 Einträge",
+              "text": "Noch leer",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1410,7 +1506,7 @@
           "lowContrast": [],
           "smallTargets": [],
           "minTarget": {
-            "w": 277,
+            "w": 87,
             "h": 56
           },
           "cut": [],
@@ -1420,21 +1516,22 @@
           "docScrollH": 1080,
           "bodyScrollH": 1080,
           "rootScrollW": 1920,
-          "rootScrollH": 1080,
+          "rootScrollH": 1004,
           "rootClientW": 1920,
-          "rootClientH": 1080,
+          "rootClientH": 1004,
           "innerW": 1920,
           "innerH": 1080
         },
         {
           "slug": "muell",
-          "cardCount": 11,
+          "cardCount": 12,
           "slugs": [
             "fernbedienung",
             "familieparty",
             "raeume",
             "ruhebildschirm",
             "muell",
+            "offen",
             "sonntag",
             "erinnerung",
             "pack",
@@ -1448,6 +1545,7 @@
             "Räume",
             "Ruhebildschirm",
             "Müll",
+            "Offen",
             "Sonntag",
             "Erinnerung",
             "Pack",
@@ -1461,12 +1559,13 @@
             "28 offen",
             "Nach 2 Minuten",
             "heute",
-            "27.12.",
-            "3 offen",
-            "5 verdeckt",
+            "Nichts überfällig",
+            "03.01.",
+            "1 offen",
+            "7 verdeckt",
             "Kein Zug",
-            "112,30 €",
-            "5 Einträge"
+            "0,00 €",
+            "Noch leer"
           ],
           "hrefs": [
             "/tv/koppeln",
@@ -1474,6 +1573,7 @@
             "/tv/haus",
             "/tv/uebersicht?ruhe=1",
             "/tv/muell",
+            "/tv/offen",
             "/tv/sonntag",
             "/tv/erinnerung",
             "/tv/pack",
@@ -1492,6 +1592,7 @@
             null,
             null,
             null,
+            null,
             null
           ],
           "frameKinds": [
@@ -1505,6 +1606,7 @@
             "zeichen",
             "zeichen",
             "zeichen",
+            "zeichen",
             "zeichen"
           ],
           "symbolMarkup": [
@@ -1513,6 +1615,7 @@
             null,
             null,
             null,
+            "<path d=\"M9 13h22M9 24h30M9 35h16\"></path><path d=\"M31 36l4 4 9-11\"></path>",
             "<path d=\"M8 38h32\"></path><circle cx=\"24\" cy=\"22\" r=\"8\"></circle><path d=\"M24 6v5M9 13l4 4M39 13l-4 4M4 26h4M40 26h4\"></path>",
             "<path d=\"M12 33c3-3 4-6 4-12a8 8 0 0 1 16 0c0 6 1 9 4 12z\"></path><path d=\"M20 38a4 4 0 0 0 8 0\"></path><path d=\"M24 8V6\"></path>",
             "<path d=\"M11 17h26l-2 23H13z\"></path><path d=\"M18 17v-4a6 6 0 0 1 12 0v4\"></path><path d=\"M17 25h14\"></path>",
@@ -1523,7 +1626,9 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 414,
+            "barH": 76,
+            "pillOben": 432,
+            "pillUnten": 490,
             "reihe1Oben": 616,
             "reihe1Unten": 890,
             "reihe2Oben": 918,
@@ -1531,7 +1636,8 @@
             "aktiveReihe": 0,
             "aktiveOben": 584,
             "aktiveUnten": 880,
-            "luft": 170,
+            "luft": 94,
+            "ueberstand": -126,
             "ok": true
           },
           "imagesLoaded": true,
@@ -1539,27 +1645,29 @@
           "activeCount": 1,
           "focused": "muell",
           "title": "TV",
-          "status": "Nächste Abholung: Papier heute.",
+          "status": "Nächste Abholung: Bio heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "01:45",
+          "clock": "04:31",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
           "bgRect": {
             "x": 0,
-            "y": 0,
+            "y": 76,
             "w": 1920,
-            "h": 1080,
+            "h": 1004,
             "r": 1920,
             "b": 1080
           },
+          "barH": 76,
           "rule": {
             "w": 96,
             "h": 3,
             "bg": "rgb(201, 162, 39)"
           },
           "activeWidth": 354,
+          "activeBaseW": 328,
           "inactiveWidth": 328,
           "activeRect": {
             "x": 1495,
@@ -1599,13 +1707,13 @@
               "contrast": 16.95
             },
             {
-              "text": "01:45",
+              "text": "04:31",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Samstag, 26. Dezember",
+              "text": "Dienstag, 29. Dezember",
               "px": 32,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -1617,7 +1725,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Nächste Abholung: Papier heu",
+              "text": "Nächste Abholung: Bio heute.",
               "px": 36,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1689,13 +1797,25 @@
               "contrast": 16.95
             },
             {
+              "text": "Offen",
+              "px": 28.8,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts überfällig",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
               "text": "Sonntag",
               "px": 28.8,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
             },
             {
-              "text": "27.12.",
+              "text": "03.01.",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1707,7 +1827,7 @@
               "contrast": 7.61
             },
             {
-              "text": "3 offen",
+              "text": "1 offen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1719,7 +1839,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 verdeckt",
+              "text": "7 verdeckt",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1743,7 +1863,7 @@
               "contrast": 7.61
             },
             {
-              "text": "112,30 €",
+              "text": "0,00 €",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1755,7 +1875,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 Einträge",
+              "text": "Noch leer",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -1765,7 +1885,7 @@
           "lowContrast": [],
           "smallTargets": [],
           "minTarget": {
-            "w": 277,
+            "w": 87,
             "h": 56
           },
           "cut": [],
@@ -1775,21 +1895,22 @@
           "docScrollH": 1080,
           "bodyScrollH": 1080,
           "rootScrollW": 1920,
-          "rootScrollH": 1080,
+          "rootScrollH": 1004,
           "rootClientW": 1920,
-          "rootClientH": 1080,
+          "rootClientH": 1004,
           "innerW": 1920,
           "innerH": 1080
         },
         {
-          "slug": "sonntag",
-          "cardCount": 11,
+          "slug": "offen",
+          "cardCount": 12,
           "slugs": [
             "fernbedienung",
             "familieparty",
             "raeume",
             "ruhebildschirm",
             "muell",
+            "offen",
             "sonntag",
             "erinnerung",
             "pack",
@@ -1803,6 +1924,7 @@
             "Räume",
             "Ruhebildschirm",
             "Müll",
+            "Offen",
             "Sonntag",
             "Erinnerung",
             "Pack",
@@ -1816,12 +1938,13 @@
             "28 offen",
             "Nach 2 Minuten",
             "heute",
-            "27.12.",
-            "3 offen",
-            "5 verdeckt",
+            "Nichts überfällig",
+            "03.01.",
+            "1 offen",
+            "7 verdeckt",
             "Kein Zug",
-            "112,30 €",
-            "5 Einträge"
+            "0,00 €",
+            "Noch leer"
           ],
           "hrefs": [
             "/tv/koppeln",
@@ -1829,6 +1952,7 @@
             "/tv/haus",
             "/tv/uebersicht?ruhe=1",
             "/tv/muell",
+            "/tv/offen",
             "/tv/sonntag",
             "/tv/erinnerung",
             "/tv/pack",
@@ -1847,6 +1971,7 @@
             null,
             null,
             null,
+            null,
             null
           ],
           "frameKinds": [
@@ -1860,6 +1985,7 @@
             "zeichen",
             "zeichen",
             "zeichen",
+            "zeichen",
             "zeichen"
           ],
           "symbolMarkup": [
@@ -1868,6 +1994,7 @@
             null,
             null,
             null,
+            "<path d=\"M9 13h22M9 24h30M9 35h16\"></path><path d=\"M31 36l4 4 9-11\"></path>",
             "<path d=\"M8 38h32\"></path><circle cx=\"24\" cy=\"22\" r=\"8\"></circle><path d=\"M24 6v5M9 13l4 4M39 13l-4 4M4 26h4M40 26h4\"></path>",
             "<path d=\"M12 33c3-3 4-6 4-12a8 8 0 0 1 16 0c0 6 1 9 4 12z\"></path><path d=\"M20 38a4 4 0 0 0 8 0\"></path><path d=\"M24 8V6\"></path>",
             "<path d=\"M11 17h26l-2 23H13z\"></path><path d=\"M18 17v-4a6 6 0 0 1 12 0v4\"></path><path d=\"M17 25h14\"></path>",
@@ -1878,7 +2005,9 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 414,
+            "barH": 76,
+            "pillOben": 432,
+            "pillUnten": 490,
             "reihe1Oben": 616,
             "reihe1Unten": 890,
             "reihe2Oben": 918,
@@ -1887,6 +2016,386 @@
             "aktiveOben": 898,
             "aktiveUnten": 1038,
             "luft": 8,
+            "ueberstand": -126,
+            "ok": true
+          },
+          "imagesLoaded": true,
+          "activeSlug": "offen",
+          "activeCount": 1,
+          "focused": "offen",
+          "title": "TV",
+          "status": "Nächste Abholung: Bio heute.",
+          "field": "28 Aufgaben offen",
+          "total": null,
+          "clock": "04:31",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/tv-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 76,
+            "w": 1920,
+            "h": 1004,
+            "r": 1920,
+            "b": 1080
+          },
+          "barH": 76,
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 211,
+          "activeBaseW": 195,
+          "inactiveWidth": 99,
+          "activeRect": {
+            "x": 77,
+            "y": 898,
+            "w": 211,
+            "h": 140,
+            "r": 287,
+            "b": 1038
+          },
+          "inactiveRect": {
+            "x": 427,
+            "y": 918,
+            "w": 99,
+            "h": 129,
+            "r": 526,
+            "b": 1048
+          },
+          "frameRatio": 1,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": null,
+          "inactiveImgFilter": null,
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "inactiveSymbolColor": "rgb(154, 163, 173)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Gekoppelt",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "04:31",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Dienstag, 29. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "TV",
+              "px": 122.88,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nächste Abholung: Bio heute.",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "28 Aufgaben offen",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Fernbedienung",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gekoppelt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "FamilieParty",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Startet am Handy",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Räume",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "28 offen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Ruhebildschirm",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nach 2 Minuten",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Müll",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "heute",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Offen",
+              "px": 28.8,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Nichts überfällig",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Sonntag",
+              "px": 28.8,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "03.01.",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Erinnerung",
+              "px": 28.8,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "1 offen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Pack",
+              "px": 28.8,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "7 verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Zug",
+              "px": 28.8,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Kein Zug",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Budget",
+              "px": 28.8,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "0,00 €",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Chronik",
+              "px": 28.8,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch leer",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 87,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1004,
+          "rootClientW": 1920,
+          "rootClientH": 1004,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "sonntag",
+          "cardCount": 12,
+          "slugs": [
+            "fernbedienung",
+            "familieparty",
+            "raeume",
+            "ruhebildschirm",
+            "muell",
+            "offen",
+            "sonntag",
+            "erinnerung",
+            "pack",
+            "zug",
+            "budget",
+            "chronik"
+          ],
+          "titles": [
+            "Fernbedienung",
+            "FamilieParty",
+            "Räume",
+            "Ruhebildschirm",
+            "Müll",
+            "Offen",
+            "Sonntag",
+            "Erinnerung",
+            "Pack",
+            "Zug",
+            "Budget",
+            "Chronik"
+          ],
+          "notes": [
+            "Gekoppelt",
+            "Startet am Handy",
+            "28 offen",
+            "Nach 2 Minuten",
+            "heute",
+            "Nichts überfällig",
+            "03.01.",
+            "1 offen",
+            "7 verdeckt",
+            "Kein Zug",
+            "0,00 €",
+            "Noch leer"
+          ],
+          "hrefs": [
+            "/tv/koppeln",
+            "/tv/familieparty",
+            "/tv/haus",
+            "/tv/uebersicht?ruhe=1",
+            "/tv/muell",
+            "/tv/offen",
+            "/tv/sonntag",
+            "/tv/erinnerung",
+            "/tv/pack",
+            "/tv/zug",
+            "/tv/budget",
+            "/tv/chronik"
+          ],
+          "arts": [
+            "/art/keyart/start/tv/fernbedienung.jpg",
+            "/art/keyart/start/tv/familieparty.jpg",
+            "/art/keyart/start/tv/raeume.jpg",
+            "/art/keyart/start/tv/ruhebildschirm.jpg",
+            "/art/keyart/start/tv/muell.jpg",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "frameKinds": [
+            "bild",
+            "bild",
+            "bild",
+            "bild",
+            "bild",
+            "zeichen",
+            "zeichen",
+            "zeichen",
+            "zeichen",
+            "zeichen",
+            "zeichen",
+            "zeichen"
+          ],
+          "symbolMarkup": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            "<path d=\"M9 13h22M9 24h30M9 35h16\"></path><path d=\"M31 36l4 4 9-11\"></path>",
+            "<path d=\"M8 38h32\"></path><circle cx=\"24\" cy=\"22\" r=\"8\"></circle><path d=\"M24 6v5M9 13l4 4M39 13l-4 4M4 26h4M40 26h4\"></path>",
+            "<path d=\"M12 33c3-3 4-6 4-12a8 8 0 0 1 16 0c0 6 1 9 4 12z\"></path><path d=\"M20 38a4 4 0 0 0 8 0\"></path><path d=\"M24 8V6\"></path>",
+            "<path d=\"M11 17h26l-2 23H13z\"></path><path d=\"M18 17v-4a6 6 0 0 1 12 0v4\"></path><path d=\"M17 25h14\"></path>",
+            "<path d=\"M10 18h28l-6-6\"></path><path d=\"M38 30H10l6 6\"></path>",
+            "<circle cx=\"24\" cy=\"24\" r=\"16\"></circle><path d=\"M30 17a9 9 0 1 0 0 14\"></path><path d=\"M15 21h11M15 27h11\"></path>",
+            "<path d=\"M24 13c-4-3-9-4-14-4v24c5 0 10 1 14 4 4-3 9-4 14-4V9c-5 0-10 1-14 4z\"></path><path d=\"M24 13v24\"></path><path d=\"M15 18h4M15 24h4M29 18h4M29 24h4\"></path>"
+          ],
+          "symbolFramesQuadrat": true,
+          "bildFrames16zu9": true,
+          "geometrie": {
+            "barH": 76,
+            "pillOben": 432,
+            "pillUnten": 490,
+            "reihe1Oben": 616,
+            "reihe1Unten": 890,
+            "reihe2Oben": 918,
+            "reihe2Unten": 1048,
+            "aktiveReihe": 1,
+            "aktiveOben": 898,
+            "aktiveUnten": 1038,
+            "luft": 8,
+            "ueberstand": -126,
             "ok": true
           },
           "imagesLoaded": true,
@@ -1894,42 +2403,44 @@
           "activeCount": 1,
           "focused": "sonntag",
           "title": "TV",
-          "status": "Nächste Abholung: Papier heute.",
+          "status": "Nächste Abholung: Bio heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "01:45",
+          "clock": "04:31",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
           "bgRect": {
             "x": 0,
-            "y": 0,
+            "y": 76,
             "w": 1920,
-            "h": 1080,
+            "h": 1004,
             "r": 1920,
             "b": 1080
           },
+          "barH": 76,
           "rule": {
             "w": 96,
             "h": 3,
             "bg": "rgb(201, 162, 39)"
           },
-          "activeWidth": 299,
-          "inactiveWidth": 277,
+          "activeWidth": 107,
+          "activeBaseW": 99,
+          "inactiveWidth": 195,
           "activeRect": {
-            "x": 73,
+            "x": 423,
             "y": 898,
-            "w": 299,
+            "w": 107,
             "h": 140,
-            "r": 372,
+            "r": 530,
             "b": 1038
           },
           "inactiveRect": {
-            "x": 379,
+            "x": 84,
             "y": 918,
-            "w": 277,
+            "w": 195,
             "h": 129,
-            "r": 656,
+            "r": 279,
             "b": 1048
           },
           "frameRatio": 1,
@@ -1954,13 +2465,13 @@
               "contrast": 16.95
             },
             {
-              "text": "01:45",
+              "text": "04:31",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Samstag, 26. Dezember",
+              "text": "Dienstag, 29. Dezember",
               "px": 32,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -1972,7 +2483,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Nächste Abholung: Papier heu",
+              "text": "Nächste Abholung: Bio heute.",
               "px": 36,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -2044,13 +2555,25 @@
               "contrast": 7.61
             },
             {
+              "text": "Offen",
+              "px": 28.8,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts überfällig",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
               "text": "Sonntag",
               "px": 28.8,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
             },
             {
-              "text": "27.12.",
+              "text": "03.01.",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -2062,7 +2585,7 @@
               "contrast": 7.61
             },
             {
-              "text": "3 offen",
+              "text": "1 offen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -2074,7 +2597,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 verdeckt",
+              "text": "7 verdeckt",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -2098,7 +2621,7 @@
               "contrast": 7.61
             },
             {
-              "text": "112,30 €",
+              "text": "0,00 €",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -2110,7 +2633,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 Einträge",
+              "text": "Noch leer",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -2120,7 +2643,7 @@
           "lowContrast": [],
           "smallTargets": [],
           "minTarget": {
-            "w": 277,
+            "w": 87,
             "h": 56
           },
           "cut": [],
@@ -2130,21 +2653,22 @@
           "docScrollH": 1080,
           "bodyScrollH": 1080,
           "rootScrollW": 1920,
-          "rootScrollH": 1080,
+          "rootScrollH": 1004,
           "rootClientW": 1920,
-          "rootClientH": 1080,
+          "rootClientH": 1004,
           "innerW": 1920,
           "innerH": 1080
         },
         {
           "slug": "erinnerung",
-          "cardCount": 11,
+          "cardCount": 12,
           "slugs": [
             "fernbedienung",
             "familieparty",
             "raeume",
             "ruhebildschirm",
             "muell",
+            "offen",
             "sonntag",
             "erinnerung",
             "pack",
@@ -2158,6 +2682,7 @@
             "Räume",
             "Ruhebildschirm",
             "Müll",
+            "Offen",
             "Sonntag",
             "Erinnerung",
             "Pack",
@@ -2171,12 +2696,13 @@
             "28 offen",
             "Nach 2 Minuten",
             "heute",
-            "27.12.",
-            "3 offen",
-            "5 verdeckt",
+            "Nichts überfällig",
+            "03.01.",
+            "1 offen",
+            "7 verdeckt",
             "Kein Zug",
-            "112,30 €",
-            "5 Einträge"
+            "0,00 €",
+            "Noch leer"
           ],
           "hrefs": [
             "/tv/koppeln",
@@ -2184,6 +2710,7 @@
             "/tv/haus",
             "/tv/uebersicht?ruhe=1",
             "/tv/muell",
+            "/tv/offen",
             "/tv/sonntag",
             "/tv/erinnerung",
             "/tv/pack",
@@ -2202,6 +2729,7 @@
             null,
             null,
             null,
+            null,
             null
           ],
           "frameKinds": [
@@ -2215,6 +2743,7 @@
             "zeichen",
             "zeichen",
             "zeichen",
+            "zeichen",
             "zeichen"
           ],
           "symbolMarkup": [
@@ -2223,6 +2752,7 @@
             null,
             null,
             null,
+            "<path d=\"M9 13h22M9 24h30M9 35h16\"></path><path d=\"M31 36l4 4 9-11\"></path>",
             "<path d=\"M8 38h32\"></path><circle cx=\"24\" cy=\"22\" r=\"8\"></circle><path d=\"M24 6v5M9 13l4 4M39 13l-4 4M4 26h4M40 26h4\"></path>",
             "<path d=\"M12 33c3-3 4-6 4-12a8 8 0 0 1 16 0c0 6 1 9 4 12z\"></path><path d=\"M20 38a4 4 0 0 0 8 0\"></path><path d=\"M24 8V6\"></path>",
             "<path d=\"M11 17h26l-2 23H13z\"></path><path d=\"M18 17v-4a6 6 0 0 1 12 0v4\"></path><path d=\"M17 25h14\"></path>",
@@ -2233,7 +2763,9 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 414,
+            "barH": 76,
+            "pillOben": 432,
+            "pillUnten": 490,
             "reihe1Oben": 616,
             "reihe1Unten": 890,
             "reihe2Oben": 918,
@@ -2242,6 +2774,7 @@
             "aktiveOben": 898,
             "aktiveUnten": 1038,
             "luft": 8,
+            "ueberstand": -126,
             "ok": true
           },
           "imagesLoaded": true,
@@ -2249,42 +2782,44 @@
           "activeCount": 1,
           "focused": "erinnerung",
           "title": "TV",
-          "status": "Nächste Abholung: Papier heute.",
+          "status": "Nächste Abholung: Bio heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "01:45",
+          "clock": "04:31",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
           "bgRect": {
             "x": 0,
-            "y": 0,
+            "y": 76,
             "w": 1920,
-            "h": 1080,
+            "h": 1004,
             "r": 1920,
             "b": 1080
           },
+          "barH": 76,
           "rule": {
             "w": 96,
             "h": 3,
             "bg": "rgb(201, 162, 39)"
           },
-          "activeWidth": 299,
-          "inactiveWidth": 277,
+          "activeWidth": 148,
+          "activeBaseW": 137,
+          "inactiveWidth": 195,
           "activeRect": {
-            "x": 368,
+            "x": 668,
             "y": 898,
-            "w": 299,
+            "w": 148,
             "h": 140,
-            "r": 667,
+            "r": 816,
             "b": 1038
           },
           "inactiveRect": {
             "x": 84,
             "y": 918,
-            "w": 277,
+            "w": 195,
             "h": 129,
-            "r": 361,
+            "r": 279,
             "b": 1048
           },
           "frameRatio": 1,
@@ -2309,13 +2844,13 @@
               "contrast": 16.95
             },
             {
-              "text": "01:45",
+              "text": "04:31",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Samstag, 26. Dezember",
+              "text": "Dienstag, 29. Dezember",
               "px": 32,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -2327,7 +2862,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Nächste Abholung: Papier heu",
+              "text": "Nächste Abholung: Bio heute.",
               "px": 36,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -2399,13 +2934,25 @@
               "contrast": 7.61
             },
             {
+              "text": "Offen",
+              "px": 28.8,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts überfällig",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
               "text": "Sonntag",
               "px": 28.8,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
             },
             {
-              "text": "27.12.",
+              "text": "03.01.",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -2417,7 +2964,7 @@
               "contrast": 8.04
             },
             {
-              "text": "3 offen",
+              "text": "1 offen",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -2429,7 +2976,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 verdeckt",
+              "text": "7 verdeckt",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -2453,7 +3000,7 @@
               "contrast": 7.61
             },
             {
-              "text": "112,30 €",
+              "text": "0,00 €",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -2465,7 +3012,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 Einträge",
+              "text": "Noch leer",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -2475,7 +3022,7 @@
           "lowContrast": [],
           "smallTargets": [],
           "minTarget": {
-            "w": 277,
+            "w": 87,
             "h": 56
           },
           "cut": [],
@@ -2485,21 +3032,22 @@
           "docScrollH": 1080,
           "bodyScrollH": 1080,
           "rootScrollW": 1920,
-          "rootScrollH": 1080,
+          "rootScrollH": 1004,
           "rootClientW": 1920,
-          "rootClientH": 1080,
+          "rootClientH": 1004,
           "innerW": 1920,
           "innerH": 1080
         },
         {
           "slug": "pack",
-          "cardCount": 11,
+          "cardCount": 12,
           "slugs": [
             "fernbedienung",
             "familieparty",
             "raeume",
             "ruhebildschirm",
             "muell",
+            "offen",
             "sonntag",
             "erinnerung",
             "pack",
@@ -2513,6 +3061,7 @@
             "Räume",
             "Ruhebildschirm",
             "Müll",
+            "Offen",
             "Sonntag",
             "Erinnerung",
             "Pack",
@@ -2526,12 +3075,13 @@
             "28 offen",
             "Nach 2 Minuten",
             "heute",
-            "27.12.",
-            "3 offen",
-            "5 verdeckt",
+            "Nichts überfällig",
+            "03.01.",
+            "1 offen",
+            "7 verdeckt",
             "Kein Zug",
-            "112,30 €",
-            "5 Einträge"
+            "0,00 €",
+            "Noch leer"
           ],
           "hrefs": [
             "/tv/koppeln",
@@ -2539,6 +3089,7 @@
             "/tv/haus",
             "/tv/uebersicht?ruhe=1",
             "/tv/muell",
+            "/tv/offen",
             "/tv/sonntag",
             "/tv/erinnerung",
             "/tv/pack",
@@ -2557,6 +3108,7 @@
             null,
             null,
             null,
+            null,
             null
           ],
           "frameKinds": [
@@ -2570,6 +3122,7 @@
             "zeichen",
             "zeichen",
             "zeichen",
+            "zeichen",
             "zeichen"
           ],
           "symbolMarkup": [
@@ -2578,6 +3131,7 @@
             null,
             null,
             null,
+            "<path d=\"M9 13h22M9 24h30M9 35h16\"></path><path d=\"M31 36l4 4 9-11\"></path>",
             "<path d=\"M8 38h32\"></path><circle cx=\"24\" cy=\"22\" r=\"8\"></circle><path d=\"M24 6v5M9 13l4 4M39 13l-4 4M4 26h4M40 26h4\"></path>",
             "<path d=\"M12 33c3-3 4-6 4-12a8 8 0 0 1 16 0c0 6 1 9 4 12z\"></path><path d=\"M20 38a4 4 0 0 0 8 0\"></path><path d=\"M24 8V6\"></path>",
             "<path d=\"M11 17h26l-2 23H13z\"></path><path d=\"M18 17v-4a6 6 0 0 1 12 0v4\"></path><path d=\"M17 25h14\"></path>",
@@ -2588,7 +3142,9 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 414,
+            "barH": 76,
+            "pillOben": 432,
+            "pillUnten": 490,
             "reihe1Oben": 616,
             "reihe1Unten": 890,
             "reihe2Oben": 918,
@@ -2597,6 +3153,7 @@
             "aktiveOben": 898,
             "aktiveUnten": 1038,
             "luft": 8,
+            "ueberstand": -126,
             "ok": true
           },
           "imagesLoaded": true,
@@ -2604,42 +3161,44 @@
           "activeCount": 1,
           "focused": "pack",
           "title": "TV",
-          "status": "Nächste Abholung: Papier heute.",
+          "status": "Nächste Abholung: Bio heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "01:45",
+          "clock": "04:31",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
           "bgRect": {
             "x": 0,
-            "y": 0,
+            "y": 76,
             "w": 1920,
-            "h": 1080,
+            "h": 1004,
             "r": 1920,
             "b": 1080
           },
+          "barH": 76,
           "rule": {
             "w": 96,
             "h": 3,
             "bg": "rgb(201, 162, 39)"
           },
-          "activeWidth": 299,
-          "inactiveWidth": 277,
+          "activeWidth": 137,
+          "activeBaseW": 127,
+          "inactiveWidth": 195,
           "activeRect": {
-            "x": 663,
+            "x": 953,
             "y": 898,
-            "w": 299,
+            "w": 137,
             "h": 140,
-            "r": 962,
+            "r": 1090,
             "b": 1038
           },
           "inactiveRect": {
             "x": 84,
             "y": 918,
-            "w": 277,
+            "w": 195,
             "h": 129,
-            "r": 361,
+            "r": 279,
             "b": 1048
           },
           "frameRatio": 1,
@@ -2664,13 +3223,13 @@
               "contrast": 16.95
             },
             {
-              "text": "01:45",
+              "text": "04:31",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Samstag, 26. Dezember",
+              "text": "Dienstag, 29. Dezember",
               "px": 32,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -2682,7 +3241,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Nächste Abholung: Papier heu",
+              "text": "Nächste Abholung: Bio heute.",
               "px": 36,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -2754,13 +3313,25 @@
               "contrast": 7.61
             },
             {
+              "text": "Offen",
+              "px": 28.8,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts überfällig",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
               "text": "Sonntag",
               "px": 28.8,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
             },
             {
-              "text": "27.12.",
+              "text": "03.01.",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -2772,7 +3343,7 @@
               "contrast": 7.61
             },
             {
-              "text": "3 offen",
+              "text": "1 offen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -2784,7 +3355,7 @@
               "contrast": 8.04
             },
             {
-              "text": "5 verdeckt",
+              "text": "7 verdeckt",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -2808,7 +3379,7 @@
               "contrast": 7.61
             },
             {
-              "text": "112,30 €",
+              "text": "0,00 €",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -2820,7 +3391,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 Einträge",
+              "text": "Noch leer",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -2830,7 +3401,7 @@
           "lowContrast": [],
           "smallTargets": [],
           "minTarget": {
-            "w": 277,
+            "w": 87,
             "h": 56
           },
           "cut": [],
@@ -2840,21 +3411,22 @@
           "docScrollH": 1080,
           "bodyScrollH": 1080,
           "rootScrollW": 1920,
-          "rootScrollH": 1080,
+          "rootScrollH": 1004,
           "rootClientW": 1920,
-          "rootClientH": 1080,
+          "rootClientH": 1004,
           "innerW": 1920,
           "innerH": 1080
         },
         {
           "slug": "zug",
-          "cardCount": 11,
+          "cardCount": 12,
           "slugs": [
             "fernbedienung",
             "familieparty",
             "raeume",
             "ruhebildschirm",
             "muell",
+            "offen",
             "sonntag",
             "erinnerung",
             "pack",
@@ -2868,6 +3440,7 @@
             "Räume",
             "Ruhebildschirm",
             "Müll",
+            "Offen",
             "Sonntag",
             "Erinnerung",
             "Pack",
@@ -2881,12 +3454,13 @@
             "28 offen",
             "Nach 2 Minuten",
             "heute",
-            "27.12.",
-            "3 offen",
-            "5 verdeckt",
+            "Nichts überfällig",
+            "03.01.",
+            "1 offen",
+            "7 verdeckt",
             "Kein Zug",
-            "112,30 €",
-            "5 Einträge"
+            "0,00 €",
+            "Noch leer"
           ],
           "hrefs": [
             "/tv/koppeln",
@@ -2894,6 +3468,7 @@
             "/tv/haus",
             "/tv/uebersicht?ruhe=1",
             "/tv/muell",
+            "/tv/offen",
             "/tv/sonntag",
             "/tv/erinnerung",
             "/tv/pack",
@@ -2912,6 +3487,7 @@
             null,
             null,
             null,
+            null,
             null
           ],
           "frameKinds": [
@@ -2925,6 +3501,7 @@
             "zeichen",
             "zeichen",
             "zeichen",
+            "zeichen",
             "zeichen"
           ],
           "symbolMarkup": [
@@ -2933,6 +3510,7 @@
             null,
             null,
             null,
+            "<path d=\"M9 13h22M9 24h30M9 35h16\"></path><path d=\"M31 36l4 4 9-11\"></path>",
             "<path d=\"M8 38h32\"></path><circle cx=\"24\" cy=\"22\" r=\"8\"></circle><path d=\"M24 6v5M9 13l4 4M39 13l-4 4M4 26h4M40 26h4\"></path>",
             "<path d=\"M12 33c3-3 4-6 4-12a8 8 0 0 1 16 0c0 6 1 9 4 12z\"></path><path d=\"M20 38a4 4 0 0 0 8 0\"></path><path d=\"M24 8V6\"></path>",
             "<path d=\"M11 17h26l-2 23H13z\"></path><path d=\"M18 17v-4a6 6 0 0 1 12 0v4\"></path><path d=\"M17 25h14\"></path>",
@@ -2943,7 +3521,9 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 414,
+            "barH": 76,
+            "pillOben": 432,
+            "pillUnten": 490,
             "reihe1Oben": 616,
             "reihe1Unten": 890,
             "reihe2Oben": 918,
@@ -2952,6 +3532,7 @@
             "aktiveOben": 898,
             "aktiveUnten": 1038,
             "luft": 8,
+            "ueberstand": -126,
             "ok": true
           },
           "imagesLoaded": true,
@@ -2959,42 +3540,44 @@
           "activeCount": 1,
           "focused": "zug",
           "title": "TV",
-          "status": "Nächste Abholung: Papier heute.",
+          "status": "Nächste Abholung: Bio heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "01:45",
+          "clock": "04:32",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
           "bgRect": {
             "x": 0,
-            "y": 0,
+            "y": 76,
             "w": 1920,
-            "h": 1080,
+            "h": 1004,
             "r": 1920,
             "b": 1080
           },
+          "barH": 76,
           "rule": {
             "w": 96,
             "h": 3,
             "bg": "rgb(201, 162, 39)"
           },
-          "activeWidth": 299,
-          "inactiveWidth": 277,
+          "activeWidth": 113,
+          "activeBaseW": 105,
+          "inactiveWidth": 195,
           "activeRect": {
-            "x": 958,
+            "x": 1228,
             "y": 898,
-            "w": 299,
+            "w": 113,
             "h": 140,
-            "r": 1257,
+            "r": 1341,
             "b": 1038
           },
           "inactiveRect": {
             "x": 84,
             "y": 918,
-            "w": 277,
+            "w": 195,
             "h": 129,
-            "r": 361,
+            "r": 279,
             "b": 1048
           },
           "frameRatio": 1,
@@ -3019,13 +3602,13 @@
               "contrast": 16.95
             },
             {
-              "text": "01:45",
+              "text": "04:32",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Samstag, 26. Dezember",
+              "text": "Dienstag, 29. Dezember",
               "px": 32,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -3037,7 +3620,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Nächste Abholung: Papier heu",
+              "text": "Nächste Abholung: Bio heute.",
               "px": 36,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -3109,13 +3692,25 @@
               "contrast": 7.61
             },
             {
+              "text": "Offen",
+              "px": 28.8,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts überfällig",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
               "text": "Sonntag",
               "px": 28.8,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
             },
             {
-              "text": "27.12.",
+              "text": "03.01.",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -3127,7 +3722,7 @@
               "contrast": 7.61
             },
             {
-              "text": "3 offen",
+              "text": "1 offen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -3139,7 +3734,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 verdeckt",
+              "text": "7 verdeckt",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -3163,7 +3758,7 @@
               "contrast": 7.61
             },
             {
-              "text": "112,30 €",
+              "text": "0,00 €",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -3175,7 +3770,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 Einträge",
+              "text": "Noch leer",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -3185,7 +3780,7 @@
           "lowContrast": [],
           "smallTargets": [],
           "minTarget": {
-            "w": 277,
+            "w": 87,
             "h": 56
           },
           "cut": [],
@@ -3195,21 +3790,22 @@
           "docScrollH": 1080,
           "bodyScrollH": 1080,
           "rootScrollW": 1920,
-          "rootScrollH": 1080,
+          "rootScrollH": 1004,
           "rootClientW": 1920,
-          "rootClientH": 1080,
+          "rootClientH": 1004,
           "innerW": 1920,
           "innerH": 1080
         },
         {
           "slug": "budget",
-          "cardCount": 11,
+          "cardCount": 12,
           "slugs": [
             "fernbedienung",
             "familieparty",
             "raeume",
             "ruhebildschirm",
             "muell",
+            "offen",
             "sonntag",
             "erinnerung",
             "pack",
@@ -3223,6 +3819,7 @@
             "Räume",
             "Ruhebildschirm",
             "Müll",
+            "Offen",
             "Sonntag",
             "Erinnerung",
             "Pack",
@@ -3236,12 +3833,13 @@
             "28 offen",
             "Nach 2 Minuten",
             "heute",
-            "27.12.",
-            "3 offen",
-            "5 verdeckt",
+            "Nichts überfällig",
+            "03.01.",
+            "1 offen",
+            "7 verdeckt",
             "Kein Zug",
-            "112,30 €",
-            "5 Einträge"
+            "0,00 €",
+            "Noch leer"
           ],
           "hrefs": [
             "/tv/koppeln",
@@ -3249,6 +3847,7 @@
             "/tv/haus",
             "/tv/uebersicht?ruhe=1",
             "/tv/muell",
+            "/tv/offen",
             "/tv/sonntag",
             "/tv/erinnerung",
             "/tv/pack",
@@ -3267,6 +3866,7 @@
             null,
             null,
             null,
+            null,
             null
           ],
           "frameKinds": [
@@ -3280,6 +3880,7 @@
             "zeichen",
             "zeichen",
             "zeichen",
+            "zeichen",
             "zeichen"
           ],
           "symbolMarkup": [
@@ -3288,6 +3889,7 @@
             null,
             null,
             null,
+            "<path d=\"M9 13h22M9 24h30M9 35h16\"></path><path d=\"M31 36l4 4 9-11\"></path>",
             "<path d=\"M8 38h32\"></path><circle cx=\"24\" cy=\"22\" r=\"8\"></circle><path d=\"M24 6v5M9 13l4 4M39 13l-4 4M4 26h4M40 26h4\"></path>",
             "<path d=\"M12 33c3-3 4-6 4-12a8 8 0 0 1 16 0c0 6 1 9 4 12z\"></path><path d=\"M20 38a4 4 0 0 0 8 0\"></path><path d=\"M24 8V6\"></path>",
             "<path d=\"M11 17h26l-2 23H13z\"></path><path d=\"M18 17v-4a6 6 0 0 1 12 0v4\"></path><path d=\"M17 25h14\"></path>",
@@ -3298,7 +3900,9 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 414,
+            "barH": 76,
+            "pillOben": 432,
+            "pillUnten": 490,
             "reihe1Oben": 616,
             "reihe1Unten": 890,
             "reihe2Oben": 918,
@@ -3307,6 +3911,7 @@
             "aktiveOben": 898,
             "aktiveUnten": 1038,
             "luft": 8,
+            "ueberstand": -126,
             "ok": true
           },
           "imagesLoaded": true,
@@ -3314,42 +3919,44 @@
           "activeCount": 1,
           "focused": "budget",
           "title": "TV",
-          "status": "Nächste Abholung: Papier heute.",
+          "status": "Nächste Abholung: Bio heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "01:45",
+          "clock": "04:32",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
           "bgRect": {
             "x": 0,
-            "y": 0,
+            "y": 76,
             "w": 1920,
-            "h": 1080,
+            "h": 1004,
             "r": 1920,
             "b": 1080
           },
+          "barH": 76,
           "rule": {
             "w": 96,
             "h": 3,
             "bg": "rgb(201, 162, 39)"
           },
-          "activeWidth": 299,
-          "inactiveWidth": 277,
+          "activeWidth": 94,
+          "activeBaseW": 87,
+          "inactiveWidth": 195,
           "activeRect": {
-            "x": 1253,
+            "x": 1481,
             "y": 898,
-            "w": 299,
+            "w": 94,
             "h": 140,
-            "r": 1552,
+            "r": 1575,
             "b": 1038
           },
           "inactiveRect": {
             "x": 84,
             "y": 918,
-            "w": 277,
+            "w": 195,
             "h": 129,
-            "r": 361,
+            "r": 279,
             "b": 1048
           },
           "frameRatio": 1,
@@ -3374,13 +3981,13 @@
               "contrast": 16.95
             },
             {
-              "text": "01:45",
+              "text": "04:32",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Samstag, 26. Dezember",
+              "text": "Dienstag, 29. Dezember",
               "px": 32,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -3392,7 +3999,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Nächste Abholung: Papier heu",
+              "text": "Nächste Abholung: Bio heute.",
               "px": 36,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -3464,13 +4071,25 @@
               "contrast": 7.61
             },
             {
+              "text": "Offen",
+              "px": 28.8,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts überfällig",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
               "text": "Sonntag",
               "px": 28.8,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
             },
             {
-              "text": "27.12.",
+              "text": "03.01.",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -3482,7 +4101,7 @@
               "contrast": 7.61
             },
             {
-              "text": "3 offen",
+              "text": "1 offen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -3494,7 +4113,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 verdeckt",
+              "text": "7 verdeckt",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -3518,7 +4137,7 @@
               "contrast": 8.04
             },
             {
-              "text": "112,30 €",
+              "text": "0,00 €",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -3530,7 +4149,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 Einträge",
+              "text": "Noch leer",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -3540,7 +4159,7 @@
           "lowContrast": [],
           "smallTargets": [],
           "minTarget": {
-            "w": 277,
+            "w": 94,
             "h": 56
           },
           "cut": [],
@@ -3550,21 +4169,22 @@
           "docScrollH": 1080,
           "bodyScrollH": 1080,
           "rootScrollW": 1920,
-          "rootScrollH": 1080,
+          "rootScrollH": 1004,
           "rootClientW": 1920,
-          "rootClientH": 1080,
+          "rootClientH": 1004,
           "innerW": 1920,
           "innerH": 1080
         },
         {
           "slug": "chronik",
-          "cardCount": 11,
+          "cardCount": 12,
           "slugs": [
             "fernbedienung",
             "familieparty",
             "raeume",
             "ruhebildschirm",
             "muell",
+            "offen",
             "sonntag",
             "erinnerung",
             "pack",
@@ -3578,6 +4198,7 @@
             "Räume",
             "Ruhebildschirm",
             "Müll",
+            "Offen",
             "Sonntag",
             "Erinnerung",
             "Pack",
@@ -3591,12 +4212,13 @@
             "28 offen",
             "Nach 2 Minuten",
             "heute",
-            "27.12.",
-            "3 offen",
-            "5 verdeckt",
+            "Nichts überfällig",
+            "03.01.",
+            "1 offen",
+            "7 verdeckt",
             "Kein Zug",
-            "112,30 €",
-            "5 Einträge"
+            "0,00 €",
+            "Noch leer"
           ],
           "hrefs": [
             "/tv/koppeln",
@@ -3604,6 +4226,7 @@
             "/tv/haus",
             "/tv/uebersicht?ruhe=1",
             "/tv/muell",
+            "/tv/offen",
             "/tv/sonntag",
             "/tv/erinnerung",
             "/tv/pack",
@@ -3622,6 +4245,7 @@
             null,
             null,
             null,
+            null,
             null
           ],
           "frameKinds": [
@@ -3635,6 +4259,7 @@
             "zeichen",
             "zeichen",
             "zeichen",
+            "zeichen",
             "zeichen"
           ],
           "symbolMarkup": [
@@ -3643,6 +4268,7 @@
             null,
             null,
             null,
+            "<path d=\"M9 13h22M9 24h30M9 35h16\"></path><path d=\"M31 36l4 4 9-11\"></path>",
             "<path d=\"M8 38h32\"></path><circle cx=\"24\" cy=\"22\" r=\"8\"></circle><path d=\"M24 6v5M9 13l4 4M39 13l-4 4M4 26h4M40 26h4\"></path>",
             "<path d=\"M12 33c3-3 4-6 4-12a8 8 0 0 1 16 0c0 6 1 9 4 12z\"></path><path d=\"M20 38a4 4 0 0 0 8 0\"></path><path d=\"M24 8V6\"></path>",
             "<path d=\"M11 17h26l-2 23H13z\"></path><path d=\"M18 17v-4a6 6 0 0 1 12 0v4\"></path><path d=\"M17 25h14\"></path>",
@@ -3653,7 +4279,9 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 414,
+            "barH": 76,
+            "pillOben": 432,
+            "pillUnten": 490,
             "reihe1Oben": 616,
             "reihe1Unten": 890,
             "reihe2Oben": 918,
@@ -3662,6 +4290,7 @@
             "aktiveOben": 898,
             "aktiveUnten": 1038,
             "luft": 8,
+            "ueberstand": -126,
             "ok": true
           },
           "imagesLoaded": true,
@@ -3669,42 +4298,44 @@
           "activeCount": 1,
           "focused": "chronik",
           "title": "TV",
-          "status": "Nächste Abholung: Papier heute.",
+          "status": "Nächste Abholung: Bio heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "01:45",
+          "clock": "04:32",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
           "bgRect": {
             "x": 0,
-            "y": 0,
+            "y": 76,
             "w": 1920,
-            "h": 1080,
+            "h": 1004,
             "r": 1920,
             "b": 1080
           },
+          "barH": 76,
           "rule": {
             "w": 96,
             "h": 3,
             "bg": "rgb(201, 162, 39)"
           },
-          "activeWidth": 299,
-          "inactiveWidth": 277,
+          "activeWidth": 126,
+          "activeBaseW": 117,
+          "inactiveWidth": 195,
           "activeRect": {
-            "x": 1548,
+            "x": 1714,
             "y": 898,
-            "w": 299,
+            "w": 126,
             "h": 140,
-            "r": 1847,
+            "r": 1840,
             "b": 1038
           },
           "inactiveRect": {
             "x": 84,
             "y": 918,
-            "w": 277,
+            "w": 195,
             "h": 129,
-            "r": 361,
+            "r": 279,
             "b": 1048
           },
           "frameRatio": 1,
@@ -3729,13 +4360,13 @@
               "contrast": 16.95
             },
             {
-              "text": "01:45",
+              "text": "04:32",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Samstag, 26. Dezember",
+              "text": "Dienstag, 29. Dezember",
               "px": 32,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -3747,7 +4378,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Nächste Abholung: Papier heu",
+              "text": "Nächste Abholung: Bio heute.",
               "px": 36,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -3819,13 +4450,25 @@
               "contrast": 7.61
             },
             {
+              "text": "Offen",
+              "px": 28.8,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts überfällig",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
               "text": "Sonntag",
               "px": 28.8,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
             },
             {
-              "text": "27.12.",
+              "text": "03.01.",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -3837,7 +4480,7 @@
               "contrast": 7.61
             },
             {
-              "text": "3 offen",
+              "text": "1 offen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -3849,7 +4492,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 verdeckt",
+              "text": "7 verdeckt",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -3873,7 +4516,7 @@
               "contrast": 7.61
             },
             {
-              "text": "112,30 €",
+              "text": "0,00 €",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -3885,7 +4528,7 @@
               "contrast": 8.04
             },
             {
-              "text": "5 Einträge",
+              "text": "Noch leer",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -3895,7 +4538,7 @@
           "lowContrast": [],
           "smallTargets": [],
           "minTarget": {
-            "w": 277,
+            "w": 87,
             "h": 56
           },
           "cut": [],
@@ -3905,16 +4548,16 @@
           "docScrollH": 1080,
           "bodyScrollH": 1080,
           "rootScrollW": 1920,
-          "rootScrollH": 1080,
+          "rootScrollH": 1004,
           "rootClientW": 1920,
-          "rootClientH": 1080,
+          "rootClientH": 1004,
           "innerW": 1920,
           "innerH": 1080
         }
       ],
       "checks": {
         "status200": true,
-        "elfKarten": true,
+        "zwoelfKarten": true,
         "reihenfolge": true,
         "eigeneBilder": true,
         "eigeneZeichen": true,
@@ -3950,6 +4593,7 @@
           "raeume",
           "ruhebildschirm",
           "muell",
+          "offen",
           "sonntag",
           "erinnerung",
           "pack",
@@ -3963,15 +4607,19 @@
           "Räume · 28 offen",
           "Ruhebildschirm · Nach 2 Minuten",
           "Müll · heute",
-          "Sonntag · 27.12.",
-          "Erinnerung · 3 offen",
-          "Pack · 5 verdeckt",
+          "Offen · Nichts überfällig",
+          "Sonntag · 03.01.",
+          "Erinnerung · 1 offen",
+          "Pack · 7 verdeckt",
           "Zug · Kein Zug",
-          "Budget · 112,30 €",
-          "Chronik · 5 Einträge"
+          "Budget · 0,00 €",
+          "Chronik · Noch leer"
         ],
+        "leiste": 76,
         "geometrie": {
-          "pillUnten": 414,
+          "barH": 76,
+          "pillOben": 432,
+          "pillUnten": 490,
           "reihe1Oben": 616,
           "reihe1Unten": 890,
           "reihe2Oben": 918,
@@ -3979,7 +4627,8 @@
           "aktiveReihe": 0,
           "aktiveOben": 584,
           "aktiveUnten": 880,
-          "luft": 170,
+          "luft": 94,
+          "ueberstand": -126,
           "ok": true
         },
         "aktiveKarte": {
@@ -4000,32 +4649,33 @@
         },
         "aktiveBreite": 354,
         "inaktiveBreite": 328,
+        "aktiveBasisBreite": 328,
         "skala": 1.079,
         "minSchrift": 28,
         "minSchriftText": "Gekoppelt",
         "minZiel": {
-          "w": 277,
+          "w": 87,
           "h": 56
         },
         "kontrastMin": 7.61,
         "farben": [],
-        "scroll": "doc 1920x1080 / view 1920x1080 · wurzel 1920x1080 / 1920x1080",
+        "scroll": "doc 1920x1080 / view 1920x1080 · wurzel 1920x1004 / 1920x1004",
         "hintergrund": {
           "src": "/art/keyart/start/tv-detail.jpg",
           "rect": {
             "x": 0,
-            "y": 0,
+            "y": 76,
             "w": 1920,
-            "h": 1080,
+            "h": 1004,
             "r": 1920,
             "b": 1080
           }
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "01:45",
+          "uhr": "04:31",
           "titel": "TV",
-          "status": "Nächste Abholung: Papier heute.",
+          "status": "Nächste Abholung: Bio heute.",
           "feld": "28 Aufgaben offen"
         },
         "fokus": {
@@ -4110,6 +4760,22 @@
             "titel": "TV",
             "feld": "28 Aufgaben offen",
             "art": "bild",
+            "groesser": true,
+            "hoeher": true,
+            "rahmen": true,
+            "name": true,
+            "zeichenMessing": true,
+            "bildHell": true,
+            "frei": true,
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "offen",
+            "aktiv": "offen",
+            "titel": "TV",
+            "feld": "28 Aufgaben offen",
+            "art": "zeichen",
             "groesser": true,
             "hoeher": true,
             "rahmen": true,
@@ -4236,7 +4902,7 @@
         "card": "1e-05s"
       },
       "rest": {
-        "clock": "01:45",
+        "clock": "04:32",
         "esc": "/tv",
         "ok": true,
         "ziel": "/tv"
@@ -4248,13 +4914,14 @@
       "karten": [
         {
           "slug": "fernbedienung",
-          "cardCount": 11,
+          "cardCount": 12,
           "slugs": [
             "fernbedienung",
             "familieparty",
             "raeume",
             "ruhebildschirm",
             "muell",
+            "offen",
             "sonntag",
             "erinnerung",
             "pack",
@@ -4268,6 +4935,7 @@
             "Räume",
             "Ruhebildschirm",
             "Müll",
+            "Offen",
             "Sonntag",
             "Erinnerung",
             "Pack",
@@ -4281,12 +4949,13 @@
             "28 offen",
             "Nach 2 Minuten",
             "heute",
-            "27.12.",
-            "3 offen",
-            "5 verdeckt",
+            "Nichts überfällig",
+            "03.01.",
+            "1 offen",
+            "7 verdeckt",
             "Kein Zug",
-            "112,30 €",
-            "5 Einträge"
+            "0,00 €",
+            "Noch leer"
           ],
           "hrefs": [
             "/tv/koppeln",
@@ -4294,6 +4963,7 @@
             "/tv/haus",
             "/tv/uebersicht?ruhe=1",
             "/tv/muell",
+            "/tv/offen",
             "/tv/sonntag",
             "/tv/erinnerung",
             "/tv/pack",
@@ -4312,6 +4982,7 @@
             null,
             null,
             null,
+            null,
             null
           ],
           "frameKinds": [
@@ -4325,6 +4996,7 @@
             "zeichen",
             "zeichen",
             "zeichen",
+            "zeichen",
             "zeichen"
           ],
           "symbolMarkup": [
@@ -4333,6 +5005,7 @@
             null,
             null,
             null,
+            "<path d=\"M9 13h22M9 24h30M9 35h16\"></path><path d=\"M31 36l4 4 9-11\"></path>",
             "<path d=\"M8 38h32\"></path><circle cx=\"24\" cy=\"22\" r=\"8\"></circle><path d=\"M24 6v5M9 13l4 4M39 13l-4 4M4 26h4M40 26h4\"></path>",
             "<path d=\"M12 33c3-3 4-6 4-12a8 8 0 0 1 16 0c0 6 1 9 4 12z\"></path><path d=\"M20 38a4 4 0 0 0 8 0\"></path><path d=\"M24 8V6\"></path>",
             "<path d=\"M11 17h26l-2 23H13z\"></path><path d=\"M18 17v-4a6 6 0 0 1 12 0v4\"></path><path d=\"M17 25h14\"></path>",
@@ -4343,7 +5016,9 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 319,
+            "barH": 76,
+            "pillOben": 337,
+            "pillUnten": 395,
             "reihe1Oben": 349,
             "reihe1Unten": 549,
             "reihe2Oben": 575,
@@ -4351,7 +5026,8 @@
             "aktiveReihe": 0,
             "aktiveOben": 323,
             "aktiveUnten": 539,
-            "luft": 4,
+            "luft": -72,
+            "ueberstand": 46,
             "ok": true
           },
           "imagesLoaded": true,
@@ -4359,27 +5035,29 @@
           "activeCount": 1,
           "focused": "fernbedienung",
           "title": "TV",
-          "status": "Nächste Abholung: Papier heute.",
+          "status": "Nächste Abholung: Bio heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "01:45",
+          "clock": "04:32",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
           "bgRect": {
             "x": 0,
-            "y": 0,
+            "y": 76,
             "w": 1280,
-            "h": 720,
+            "h": 644,
             "r": 1280,
             "b": 720
           },
+          "barH": 76,
           "rule": {
             "w": 72,
             "h": 3,
             "bg": "rgb(201, 162, 39)"
           },
           "activeWidth": 236,
+          "activeBaseW": 218,
           "inactiveWidth": 218,
           "activeRect": {
             "x": 48,
@@ -4419,13 +5097,13 @@
               "contrast": 16.95
             },
             {
-              "text": "01:45",
+              "text": "04:32",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Samstag, 26. Dezember",
+              "text": "Dienstag, 29. Dezember",
               "px": 28,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -4437,7 +5115,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Nächste Abholung: Papier heu",
+              "text": "Nächste Abholung: Bio heute.",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -4509,13 +5187,25 @@
               "contrast": 7.61
             },
             {
+              "text": "Offen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts überfällig",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
               "text": "Sonntag",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
             },
             {
-              "text": "27.12.",
+              "text": "03.01.",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -4527,7 +5217,7 @@
               "contrast": 7.61
             },
             {
-              "text": "3 offen",
+              "text": "1 offen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -4539,7 +5229,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 verdeckt",
+              "text": "7 verdeckt",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -4563,7 +5253,7 @@
               "contrast": 7.61
             },
             {
-              "text": "112,30 €",
+              "text": "0,00 €",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -4575,7 +5265,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 Einträge",
+              "text": "Noch leer",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -4585,7 +5275,7 @@
           "lowContrast": [],
           "smallTargets": [],
           "minTarget": {
-            "w": 184,
+            "w": 83,
             "h": 56
           },
           "cut": [],
@@ -4595,21 +5285,22 @@
           "docScrollH": 720,
           "bodyScrollH": 720,
           "rootScrollW": 1280,
-          "rootScrollH": 720,
+          "rootScrollH": 644,
           "rootClientW": 1280,
-          "rootClientH": 720,
+          "rootClientH": 644,
           "innerW": 1280,
           "innerH": 720
         },
         {
           "slug": "familieparty",
-          "cardCount": 11,
+          "cardCount": 12,
           "slugs": [
             "fernbedienung",
             "familieparty",
             "raeume",
             "ruhebildschirm",
             "muell",
+            "offen",
             "sonntag",
             "erinnerung",
             "pack",
@@ -4623,6 +5314,7 @@
             "Räume",
             "Ruhebildschirm",
             "Müll",
+            "Offen",
             "Sonntag",
             "Erinnerung",
             "Pack",
@@ -4636,12 +5328,13 @@
             "28 offen",
             "Nach 2 Minuten",
             "heute",
-            "27.12.",
-            "3 offen",
-            "5 verdeckt",
+            "Nichts überfällig",
+            "03.01.",
+            "1 offen",
+            "7 verdeckt",
             "Kein Zug",
-            "112,30 €",
-            "5 Einträge"
+            "0,00 €",
+            "Noch leer"
           ],
           "hrefs": [
             "/tv/koppeln",
@@ -4649,6 +5342,7 @@
             "/tv/haus",
             "/tv/uebersicht?ruhe=1",
             "/tv/muell",
+            "/tv/offen",
             "/tv/sonntag",
             "/tv/erinnerung",
             "/tv/pack",
@@ -4667,6 +5361,7 @@
             null,
             null,
             null,
+            null,
             null
           ],
           "frameKinds": [
@@ -4680,6 +5375,7 @@
             "zeichen",
             "zeichen",
             "zeichen",
+            "zeichen",
             "zeichen"
           ],
           "symbolMarkup": [
@@ -4688,6 +5384,7 @@
             null,
             null,
             null,
+            "<path d=\"M9 13h22M9 24h30M9 35h16\"></path><path d=\"M31 36l4 4 9-11\"></path>",
             "<path d=\"M8 38h32\"></path><circle cx=\"24\" cy=\"22\" r=\"8\"></circle><path d=\"M24 6v5M9 13l4 4M39 13l-4 4M4 26h4M40 26h4\"></path>",
             "<path d=\"M12 33c3-3 4-6 4-12a8 8 0 0 1 16 0c0 6 1 9 4 12z\"></path><path d=\"M20 38a4 4 0 0 0 8 0\"></path><path d=\"M24 8V6\"></path>",
             "<path d=\"M11 17h26l-2 23H13z\"></path><path d=\"M18 17v-4a6 6 0 0 1 12 0v4\"></path><path d=\"M17 25h14\"></path>",
@@ -4698,7 +5395,9 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 319,
+            "barH": 76,
+            "pillOben": 337,
+            "pillUnten": 395,
             "reihe1Oben": 349,
             "reihe1Unten": 549,
             "reihe2Oben": 575,
@@ -4706,7 +5405,8 @@
             "aktiveReihe": 0,
             "aktiveOben": 323,
             "aktiveUnten": 539,
-            "luft": 4,
+            "luft": -72,
+            "ueberstand": 46,
             "ok": true
           },
           "imagesLoaded": true,
@@ -4714,27 +5414,29 @@
           "activeCount": 1,
           "focused": "familieparty",
           "title": "TV",
-          "status": "Nächste Abholung: Papier heute.",
+          "status": "Nächste Abholung: Bio heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "01:45",
+          "clock": "04:32",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
           "bgRect": {
             "x": 0,
-            "y": 0,
+            "y": 76,
             "w": 1280,
-            "h": 720,
+            "h": 644,
             "r": 1280,
             "b": 720
           },
+          "barH": 76,
           "rule": {
             "w": 72,
             "h": 3,
             "bg": "rgb(201, 162, 39)"
           },
           "activeWidth": 236,
+          "activeBaseW": 218,
           "inactiveWidth": 218,
           "activeRect": {
             "x": 285,
@@ -4774,13 +5476,13 @@
               "contrast": 16.95
             },
             {
-              "text": "01:45",
+              "text": "04:32",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Samstag, 26. Dezember",
+              "text": "Dienstag, 29. Dezember",
               "px": 28,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -4792,7 +5494,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Nächste Abholung: Papier heu",
+              "text": "Nächste Abholung: Bio heute.",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -4864,13 +5566,25 @@
               "contrast": 7.61
             },
             {
+              "text": "Offen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts überfällig",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
               "text": "Sonntag",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
             },
             {
-              "text": "27.12.",
+              "text": "03.01.",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -4882,7 +5596,7 @@
               "contrast": 7.61
             },
             {
-              "text": "3 offen",
+              "text": "1 offen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -4894,7 +5608,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 verdeckt",
+              "text": "7 verdeckt",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -4918,7 +5632,7 @@
               "contrast": 7.61
             },
             {
-              "text": "112,30 €",
+              "text": "0,00 €",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -4930,7 +5644,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 Einträge",
+              "text": "Noch leer",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -4940,7 +5654,7 @@
           "lowContrast": [],
           "smallTargets": [],
           "minTarget": {
-            "w": 184,
+            "w": 83,
             "h": 56
           },
           "cut": [],
@@ -4950,21 +5664,22 @@
           "docScrollH": 720,
           "bodyScrollH": 720,
           "rootScrollW": 1280,
-          "rootScrollH": 720,
+          "rootScrollH": 644,
           "rootClientW": 1280,
-          "rootClientH": 720,
+          "rootClientH": 644,
           "innerW": 1280,
           "innerH": 720
         },
         {
           "slug": "raeume",
-          "cardCount": 11,
+          "cardCount": 12,
           "slugs": [
             "fernbedienung",
             "familieparty",
             "raeume",
             "ruhebildschirm",
             "muell",
+            "offen",
             "sonntag",
             "erinnerung",
             "pack",
@@ -4978,6 +5693,7 @@
             "Räume",
             "Ruhebildschirm",
             "Müll",
+            "Offen",
             "Sonntag",
             "Erinnerung",
             "Pack",
@@ -4991,12 +5707,13 @@
             "28 offen",
             "Nach 2 Minuten",
             "heute",
-            "27.12.",
-            "3 offen",
-            "5 verdeckt",
+            "Nichts überfällig",
+            "03.01.",
+            "1 offen",
+            "7 verdeckt",
             "Kein Zug",
-            "112,30 €",
-            "5 Einträge"
+            "0,00 €",
+            "Noch leer"
           ],
           "hrefs": [
             "/tv/koppeln",
@@ -5004,6 +5721,7 @@
             "/tv/haus",
             "/tv/uebersicht?ruhe=1",
             "/tv/muell",
+            "/tv/offen",
             "/tv/sonntag",
             "/tv/erinnerung",
             "/tv/pack",
@@ -5022,6 +5740,7 @@
             null,
             null,
             null,
+            null,
             null
           ],
           "frameKinds": [
@@ -5035,6 +5754,7 @@
             "zeichen",
             "zeichen",
             "zeichen",
+            "zeichen",
             "zeichen"
           ],
           "symbolMarkup": [
@@ -5043,6 +5763,7 @@
             null,
             null,
             null,
+            "<path d=\"M9 13h22M9 24h30M9 35h16\"></path><path d=\"M31 36l4 4 9-11\"></path>",
             "<path d=\"M8 38h32\"></path><circle cx=\"24\" cy=\"22\" r=\"8\"></circle><path d=\"M24 6v5M9 13l4 4M39 13l-4 4M4 26h4M40 26h4\"></path>",
             "<path d=\"M12 33c3-3 4-6 4-12a8 8 0 0 1 16 0c0 6 1 9 4 12z\"></path><path d=\"M20 38a4 4 0 0 0 8 0\"></path><path d=\"M24 8V6\"></path>",
             "<path d=\"M11 17h26l-2 23H13z\"></path><path d=\"M18 17v-4a6 6 0 0 1 12 0v4\"></path><path d=\"M17 25h14\"></path>",
@@ -5053,7 +5774,9 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 319,
+            "barH": 76,
+            "pillOben": 337,
+            "pillUnten": 395,
             "reihe1Oben": 349,
             "reihe1Unten": 549,
             "reihe2Oben": 575,
@@ -5061,7 +5784,8 @@
             "aktiveReihe": 0,
             "aktiveOben": 323,
             "aktiveUnten": 539,
-            "luft": 4,
+            "luft": -72,
+            "ueberstand": 46,
             "ok": true
           },
           "imagesLoaded": true,
@@ -5069,27 +5793,29 @@
           "activeCount": 1,
           "focused": "raeume",
           "title": "TV",
-          "status": "Nächste Abholung: Papier heute.",
+          "status": "Nächste Abholung: Bio heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "01:45",
+          "clock": "04:32",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
           "bgRect": {
             "x": 0,
-            "y": 0,
+            "y": 76,
             "w": 1280,
-            "h": 720,
+            "h": 644,
             "r": 1280,
             "b": 720
           },
+          "barH": 76,
           "rule": {
             "w": 72,
             "h": 3,
             "bg": "rgb(201, 162, 39)"
           },
           "activeWidth": 236,
+          "activeBaseW": 218,
           "inactiveWidth": 218,
           "activeRect": {
             "x": 522,
@@ -5129,13 +5855,13 @@
               "contrast": 16.95
             },
             {
-              "text": "01:45",
+              "text": "04:32",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Samstag, 26. Dezember",
+              "text": "Dienstag, 29. Dezember",
               "px": 28,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -5147,7 +5873,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Nächste Abholung: Papier heu",
+              "text": "Nächste Abholung: Bio heute.",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -5219,13 +5945,25 @@
               "contrast": 7.61
             },
             {
+              "text": "Offen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts überfällig",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
               "text": "Sonntag",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
             },
             {
-              "text": "27.12.",
+              "text": "03.01.",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -5237,7 +5975,7 @@
               "contrast": 7.61
             },
             {
-              "text": "3 offen",
+              "text": "1 offen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -5249,7 +5987,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 verdeckt",
+              "text": "7 verdeckt",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -5273,7 +6011,7 @@
               "contrast": 7.61
             },
             {
-              "text": "112,30 €",
+              "text": "0,00 €",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -5285,7 +6023,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 Einträge",
+              "text": "Noch leer",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -5295,7 +6033,7 @@
           "lowContrast": [],
           "smallTargets": [],
           "minTarget": {
-            "w": 184,
+            "w": 83,
             "h": 56
           },
           "cut": [],
@@ -5305,21 +6043,22 @@
           "docScrollH": 720,
           "bodyScrollH": 720,
           "rootScrollW": 1280,
-          "rootScrollH": 720,
+          "rootScrollH": 644,
           "rootClientW": 1280,
-          "rootClientH": 720,
+          "rootClientH": 644,
           "innerW": 1280,
           "innerH": 720
         },
         {
           "slug": "ruhebildschirm",
-          "cardCount": 11,
+          "cardCount": 12,
           "slugs": [
             "fernbedienung",
             "familieparty",
             "raeume",
             "ruhebildschirm",
             "muell",
+            "offen",
             "sonntag",
             "erinnerung",
             "pack",
@@ -5333,6 +6072,7 @@
             "Räume",
             "Ruhebildschirm",
             "Müll",
+            "Offen",
             "Sonntag",
             "Erinnerung",
             "Pack",
@@ -5346,12 +6086,13 @@
             "28 offen",
             "Nach 2 Minuten",
             "heute",
-            "27.12.",
-            "3 offen",
-            "5 verdeckt",
+            "Nichts überfällig",
+            "03.01.",
+            "1 offen",
+            "7 verdeckt",
             "Kein Zug",
-            "112,30 €",
-            "5 Einträge"
+            "0,00 €",
+            "Noch leer"
           ],
           "hrefs": [
             "/tv/koppeln",
@@ -5359,6 +6100,7 @@
             "/tv/haus",
             "/tv/uebersicht?ruhe=1",
             "/tv/muell",
+            "/tv/offen",
             "/tv/sonntag",
             "/tv/erinnerung",
             "/tv/pack",
@@ -5377,6 +6119,7 @@
             null,
             null,
             null,
+            null,
             null
           ],
           "frameKinds": [
@@ -5390,6 +6133,7 @@
             "zeichen",
             "zeichen",
             "zeichen",
+            "zeichen",
             "zeichen"
           ],
           "symbolMarkup": [
@@ -5398,6 +6142,7 @@
             null,
             null,
             null,
+            "<path d=\"M9 13h22M9 24h30M9 35h16\"></path><path d=\"M31 36l4 4 9-11\"></path>",
             "<path d=\"M8 38h32\"></path><circle cx=\"24\" cy=\"22\" r=\"8\"></circle><path d=\"M24 6v5M9 13l4 4M39 13l-4 4M4 26h4M40 26h4\"></path>",
             "<path d=\"M12 33c3-3 4-6 4-12a8 8 0 0 1 16 0c0 6 1 9 4 12z\"></path><path d=\"M20 38a4 4 0 0 0 8 0\"></path><path d=\"M24 8V6\"></path>",
             "<path d=\"M11 17h26l-2 23H13z\"></path><path d=\"M18 17v-4a6 6 0 0 1 12 0v4\"></path><path d=\"M17 25h14\"></path>",
@@ -5408,7 +6153,9 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 319,
+            "barH": 76,
+            "pillOben": 337,
+            "pillUnten": 395,
             "reihe1Oben": 349,
             "reihe1Unten": 549,
             "reihe2Oben": 575,
@@ -5416,7 +6163,8 @@
             "aktiveReihe": 0,
             "aktiveOben": 323,
             "aktiveUnten": 539,
-            "luft": 4,
+            "luft": -72,
+            "ueberstand": 46,
             "ok": true
           },
           "imagesLoaded": true,
@@ -5424,27 +6172,29 @@
           "activeCount": 1,
           "focused": "ruhebildschirm",
           "title": "TV",
-          "status": "Nächste Abholung: Papier heute.",
+          "status": "Nächste Abholung: Bio heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "01:45",
+          "clock": "04:32",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
           "bgRect": {
             "x": 0,
-            "y": 0,
+            "y": 76,
             "w": 1280,
-            "h": 720,
+            "h": 644,
             "r": 1280,
             "b": 720
           },
+          "barH": 76,
           "rule": {
             "w": 72,
             "h": 3,
             "bg": "rgb(201, 162, 39)"
           },
           "activeWidth": 236,
+          "activeBaseW": 218,
           "inactiveWidth": 218,
           "activeRect": {
             "x": 760,
@@ -5484,13 +6234,13 @@
               "contrast": 16.95
             },
             {
-              "text": "01:45",
+              "text": "04:32",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Samstag, 26. Dezember",
+              "text": "Dienstag, 29. Dezember",
               "px": 28,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -5502,7 +6252,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Nächste Abholung: Papier heu",
+              "text": "Nächste Abholung: Bio heute.",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -5574,13 +6324,25 @@
               "contrast": 7.61
             },
             {
+              "text": "Offen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts überfällig",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
               "text": "Sonntag",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
             },
             {
-              "text": "27.12.",
+              "text": "03.01.",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -5592,7 +6354,7 @@
               "contrast": 7.61
             },
             {
-              "text": "3 offen",
+              "text": "1 offen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -5604,7 +6366,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 verdeckt",
+              "text": "7 verdeckt",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -5628,7 +6390,7 @@
               "contrast": 7.61
             },
             {
-              "text": "112,30 €",
+              "text": "0,00 €",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -5640,7 +6402,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 Einträge",
+              "text": "Noch leer",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -5650,7 +6412,7 @@
           "lowContrast": [],
           "smallTargets": [],
           "minTarget": {
-            "w": 184,
+            "w": 83,
             "h": 56
           },
           "cut": [],
@@ -5660,21 +6422,22 @@
           "docScrollH": 720,
           "bodyScrollH": 720,
           "rootScrollW": 1280,
-          "rootScrollH": 720,
+          "rootScrollH": 644,
           "rootClientW": 1280,
-          "rootClientH": 720,
+          "rootClientH": 644,
           "innerW": 1280,
           "innerH": 720
         },
         {
           "slug": "muell",
-          "cardCount": 11,
+          "cardCount": 12,
           "slugs": [
             "fernbedienung",
             "familieparty",
             "raeume",
             "ruhebildschirm",
             "muell",
+            "offen",
             "sonntag",
             "erinnerung",
             "pack",
@@ -5688,6 +6451,7 @@
             "Räume",
             "Ruhebildschirm",
             "Müll",
+            "Offen",
             "Sonntag",
             "Erinnerung",
             "Pack",
@@ -5701,12 +6465,13 @@
             "28 offen",
             "Nach 2 Minuten",
             "heute",
-            "27.12.",
-            "3 offen",
-            "5 verdeckt",
+            "Nichts überfällig",
+            "03.01.",
+            "1 offen",
+            "7 verdeckt",
             "Kein Zug",
-            "112,30 €",
-            "5 Einträge"
+            "0,00 €",
+            "Noch leer"
           ],
           "hrefs": [
             "/tv/koppeln",
@@ -5714,6 +6479,7 @@
             "/tv/haus",
             "/tv/uebersicht?ruhe=1",
             "/tv/muell",
+            "/tv/offen",
             "/tv/sonntag",
             "/tv/erinnerung",
             "/tv/pack",
@@ -5732,6 +6498,7 @@
             null,
             null,
             null,
+            null,
             null
           ],
           "frameKinds": [
@@ -5745,6 +6512,7 @@
             "zeichen",
             "zeichen",
             "zeichen",
+            "zeichen",
             "zeichen"
           ],
           "symbolMarkup": [
@@ -5753,6 +6521,7 @@
             null,
             null,
             null,
+            "<path d=\"M9 13h22M9 24h30M9 35h16\"></path><path d=\"M31 36l4 4 9-11\"></path>",
             "<path d=\"M8 38h32\"></path><circle cx=\"24\" cy=\"22\" r=\"8\"></circle><path d=\"M24 6v5M9 13l4 4M39 13l-4 4M4 26h4M40 26h4\"></path>",
             "<path d=\"M12 33c3-3 4-6 4-12a8 8 0 0 1 16 0c0 6 1 9 4 12z\"></path><path d=\"M20 38a4 4 0 0 0 8 0\"></path><path d=\"M24 8V6\"></path>",
             "<path d=\"M11 17h26l-2 23H13z\"></path><path d=\"M18 17v-4a6 6 0 0 1 12 0v4\"></path><path d=\"M17 25h14\"></path>",
@@ -5763,7 +6532,9 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 319,
+            "barH": 76,
+            "pillOben": 337,
+            "pillUnten": 395,
             "reihe1Oben": 349,
             "reihe1Unten": 549,
             "reihe2Oben": 575,
@@ -5771,7 +6542,8 @@
             "aktiveReihe": 0,
             "aktiveOben": 323,
             "aktiveUnten": 539,
-            "luft": 4,
+            "luft": -72,
+            "ueberstand": 46,
             "ok": true
           },
           "imagesLoaded": true,
@@ -5779,27 +6551,29 @@
           "activeCount": 1,
           "focused": "muell",
           "title": "TV",
-          "status": "Nächste Abholung: Papier heute.",
+          "status": "Nächste Abholung: Bio heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "01:45",
+          "clock": "04:32",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
           "bgRect": {
             "x": 0,
-            "y": 0,
+            "y": 76,
             "w": 1280,
-            "h": 720,
+            "h": 644,
             "r": 1280,
             "b": 720
           },
+          "barH": 76,
           "rule": {
             "w": 72,
             "h": 3,
             "bg": "rgb(201, 162, 39)"
           },
           "activeWidth": 236,
+          "activeBaseW": 218,
           "inactiveWidth": 218,
           "activeRect": {
             "x": 997,
@@ -5839,13 +6613,13 @@
               "contrast": 16.95
             },
             {
-              "text": "01:45",
+              "text": "04:32",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Samstag, 26. Dezember",
+              "text": "Dienstag, 29. Dezember",
               "px": 28,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -5857,7 +6631,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Nächste Abholung: Papier heu",
+              "text": "Nächste Abholung: Bio heute.",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -5929,13 +6703,25 @@
               "contrast": 16.95
             },
             {
+              "text": "Offen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts überfällig",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
               "text": "Sonntag",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
             },
             {
-              "text": "27.12.",
+              "text": "03.01.",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -5947,7 +6733,7 @@
               "contrast": 7.61
             },
             {
-              "text": "3 offen",
+              "text": "1 offen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -5959,7 +6745,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 verdeckt",
+              "text": "7 verdeckt",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -5983,7 +6769,7 @@
               "contrast": 7.61
             },
             {
-              "text": "112,30 €",
+              "text": "0,00 €",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -5995,7 +6781,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 Einträge",
+              "text": "Noch leer",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -6005,7 +6791,7 @@
           "lowContrast": [],
           "smallTargets": [],
           "minTarget": {
-            "w": 184,
+            "w": 83,
             "h": 56
           },
           "cut": [],
@@ -6015,21 +6801,22 @@
           "docScrollH": 720,
           "bodyScrollH": 720,
           "rootScrollW": 1280,
-          "rootScrollH": 720,
+          "rootScrollH": 644,
           "rootClientW": 1280,
-          "rootClientH": 720,
+          "rootClientH": 644,
           "innerW": 1280,
           "innerH": 720
         },
         {
-          "slug": "sonntag",
-          "cardCount": 11,
+          "slug": "offen",
+          "cardCount": 12,
           "slugs": [
             "fernbedienung",
             "familieparty",
             "raeume",
             "ruhebildschirm",
             "muell",
+            "offen",
             "sonntag",
             "erinnerung",
             "pack",
@@ -6043,6 +6830,7 @@
             "Räume",
             "Ruhebildschirm",
             "Müll",
+            "Offen",
             "Sonntag",
             "Erinnerung",
             "Pack",
@@ -6056,12 +6844,13 @@
             "28 offen",
             "Nach 2 Minuten",
             "heute",
-            "27.12.",
-            "3 offen",
-            "5 verdeckt",
+            "Nichts überfällig",
+            "03.01.",
+            "1 offen",
+            "7 verdeckt",
             "Kein Zug",
-            "112,30 €",
-            "5 Einträge"
+            "0,00 €",
+            "Noch leer"
           ],
           "hrefs": [
             "/tv/koppeln",
@@ -6069,6 +6858,7 @@
             "/tv/haus",
             "/tv/uebersicht?ruhe=1",
             "/tv/muell",
+            "/tv/offen",
             "/tv/sonntag",
             "/tv/erinnerung",
             "/tv/pack",
@@ -6087,6 +6877,7 @@
             null,
             null,
             null,
+            null,
             null
           ],
           "frameKinds": [
@@ -6100,6 +6891,7 @@
             "zeichen",
             "zeichen",
             "zeichen",
+            "zeichen",
             "zeichen"
           ],
           "symbolMarkup": [
@@ -6108,6 +6900,7 @@
             null,
             null,
             null,
+            "<path d=\"M9 13h22M9 24h30M9 35h16\"></path><path d=\"M31 36l4 4 9-11\"></path>",
             "<path d=\"M8 38h32\"></path><circle cx=\"24\" cy=\"22\" r=\"8\"></circle><path d=\"M24 6v5M9 13l4 4M39 13l-4 4M4 26h4M40 26h4\"></path>",
             "<path d=\"M12 33c3-3 4-6 4-12a8 8 0 0 1 16 0c0 6 1 9 4 12z\"></path><path d=\"M20 38a4 4 0 0 0 8 0\"></path><path d=\"M24 8V6\"></path>",
             "<path d=\"M11 17h26l-2 23H13z\"></path><path d=\"M18 17v-4a6 6 0 0 1 12 0v4\"></path><path d=\"M17 25h14\"></path>",
@@ -6118,7 +6911,9 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 319,
+            "barH": 76,
+            "pillOben": 337,
+            "pillUnten": 395,
             "reihe1Oben": 349,
             "reihe1Unten": 549,
             "reihe2Oben": 575,
@@ -6127,6 +6922,386 @@
             "aktiveOben": 555,
             "aktiveUnten": 688,
             "luft": 6,
+            "ueberstand": 46,
+            "ok": true
+          },
+          "imagesLoaded": true,
+          "activeSlug": "offen",
+          "activeCount": 1,
+          "focused": "offen",
+          "title": "TV",
+          "status": "Nächste Abholung: Bio heute.",
+          "field": "28 Aufgaben offen",
+          "total": null,
+          "clock": "04:32",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/tv-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 76,
+            "w": 1280,
+            "h": 644,
+            "r": 1280,
+            "b": 720
+          },
+          "barH": 76,
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 211,
+          "activeBaseW": 195,
+          "inactiveWidth": 94,
+          "activeRect": {
+            "x": 49,
+            "y": 555,
+            "w": 211,
+            "h": 133,
+            "r": 259,
+            "b": 688
+          },
+          "inactiveRect": {
+            "x": 304,
+            "y": 575,
+            "w": 94,
+            "h": 123,
+            "r": 398,
+            "b": 698
+          },
+          "frameRatio": 1,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": null,
+          "inactiveImgFilter": null,
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "inactiveSymbolColor": "rgb(154, 163, 173)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "04:32",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Dienstag, 29. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "TV",
+              "px": 81.92,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nächste Abholung: Bio heute.",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "28 Aufgaben offen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Fernbedienung",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gekoppelt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "FamilieParty",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Startet am Handy",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Räume",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "28 offen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Ruhebildschirm",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nach 2 Minuten",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Müll",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "heute",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Offen",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Nichts überfällig",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Sonntag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "03.01.",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Erinnerung",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "1 offen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Pack",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "7 verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Zug",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Kein Zug",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Budget",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "0,00 €",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Chronik",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch leer",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 83,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 644,
+          "rootClientW": 1280,
+          "rootClientH": 644,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "sonntag",
+          "cardCount": 12,
+          "slugs": [
+            "fernbedienung",
+            "familieparty",
+            "raeume",
+            "ruhebildschirm",
+            "muell",
+            "offen",
+            "sonntag",
+            "erinnerung",
+            "pack",
+            "zug",
+            "budget",
+            "chronik"
+          ],
+          "titles": [
+            "Fernbedienung",
+            "FamilieParty",
+            "Räume",
+            "Ruhebildschirm",
+            "Müll",
+            "Offen",
+            "Sonntag",
+            "Erinnerung",
+            "Pack",
+            "Zug",
+            "Budget",
+            "Chronik"
+          ],
+          "notes": [
+            "Gekoppelt",
+            "Startet am Handy",
+            "28 offen",
+            "Nach 2 Minuten",
+            "heute",
+            "Nichts überfällig",
+            "03.01.",
+            "1 offen",
+            "7 verdeckt",
+            "Kein Zug",
+            "0,00 €",
+            "Noch leer"
+          ],
+          "hrefs": [
+            "/tv/koppeln",
+            "/tv/familieparty",
+            "/tv/haus",
+            "/tv/uebersicht?ruhe=1",
+            "/tv/muell",
+            "/tv/offen",
+            "/tv/sonntag",
+            "/tv/erinnerung",
+            "/tv/pack",
+            "/tv/zug",
+            "/tv/budget",
+            "/tv/chronik"
+          ],
+          "arts": [
+            "/art/keyart/start/tv/fernbedienung.jpg",
+            "/art/keyart/start/tv/familieparty.jpg",
+            "/art/keyart/start/tv/raeume.jpg",
+            "/art/keyart/start/tv/ruhebildschirm.jpg",
+            "/art/keyart/start/tv/muell.jpg",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "frameKinds": [
+            "bild",
+            "bild",
+            "bild",
+            "bild",
+            "bild",
+            "zeichen",
+            "zeichen",
+            "zeichen",
+            "zeichen",
+            "zeichen",
+            "zeichen",
+            "zeichen"
+          ],
+          "symbolMarkup": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            "<path d=\"M9 13h22M9 24h30M9 35h16\"></path><path d=\"M31 36l4 4 9-11\"></path>",
+            "<path d=\"M8 38h32\"></path><circle cx=\"24\" cy=\"22\" r=\"8\"></circle><path d=\"M24 6v5M9 13l4 4M39 13l-4 4M4 26h4M40 26h4\"></path>",
+            "<path d=\"M12 33c3-3 4-6 4-12a8 8 0 0 1 16 0c0 6 1 9 4 12z\"></path><path d=\"M20 38a4 4 0 0 0 8 0\"></path><path d=\"M24 8V6\"></path>",
+            "<path d=\"M11 17h26l-2 23H13z\"></path><path d=\"M18 17v-4a6 6 0 0 1 12 0v4\"></path><path d=\"M17 25h14\"></path>",
+            "<path d=\"M10 18h28l-6-6\"></path><path d=\"M38 30H10l6 6\"></path>",
+            "<circle cx=\"24\" cy=\"24\" r=\"16\"></circle><path d=\"M30 17a9 9 0 1 0 0 14\"></path><path d=\"M15 21h11M15 27h11\"></path>",
+            "<path d=\"M24 13c-4-3-9-4-14-4v24c5 0 10 1 14 4 4-3 9-4 14-4V9c-5 0-10 1-14 4z\"></path><path d=\"M24 13v24\"></path><path d=\"M15 18h4M15 24h4M29 18h4M29 24h4\"></path>"
+          ],
+          "symbolFramesQuadrat": true,
+          "bildFrames16zu9": true,
+          "geometrie": {
+            "barH": 76,
+            "pillOben": 337,
+            "pillUnten": 395,
+            "reihe1Oben": 349,
+            "reihe1Unten": 549,
+            "reihe2Oben": 575,
+            "reihe2Unten": 698,
+            "aktiveReihe": 1,
+            "aktiveOben": 555,
+            "aktiveUnten": 688,
+            "luft": 6,
+            "ueberstand": 46,
             "ok": true
           },
           "imagesLoaded": true,
@@ -6134,42 +7309,44 @@
           "activeCount": 1,
           "focused": "sonntag",
           "title": "TV",
-          "status": "Nächste Abholung: Papier heute.",
+          "status": "Nächste Abholung: Bio heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "01:45",
+          "clock": "04:32",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
           "bgRect": {
             "x": 0,
-            "y": 0,
+            "y": 76,
             "w": 1280,
-            "h": 720,
+            "h": 644,
             "r": 1280,
             "b": 720
           },
+          "barH": 76,
           "rule": {
             "w": 72,
             "h": 3,
             "bg": "rgb(201, 162, 39)"
           },
-          "activeWidth": 199,
-          "inactiveWidth": 184,
+          "activeWidth": 101,
+          "activeBaseW": 94,
+          "inactiveWidth": 195,
           "activeRect": {
-            "x": 49,
+            "x": 301,
             "y": 555,
-            "w": 199,
+            "w": 101,
             "h": 133,
-            "r": 248,
+            "r": 402,
             "b": 688
           },
           "inactiveRect": {
-            "x": 253,
+            "x": 56,
             "y": 575,
-            "w": 184,
+            "w": 195,
             "h": 123,
-            "r": 437,
+            "r": 251,
             "b": 698
           },
           "frameRatio": 1,
@@ -6194,13 +7371,13 @@
               "contrast": 16.95
             },
             {
-              "text": "01:45",
+              "text": "04:32",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Samstag, 26. Dezember",
+              "text": "Dienstag, 29. Dezember",
               "px": 28,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -6212,7 +7389,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Nächste Abholung: Papier heu",
+              "text": "Nächste Abholung: Bio heute.",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -6284,13 +7461,25 @@
               "contrast": 7.61
             },
             {
+              "text": "Offen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts überfällig",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
               "text": "Sonntag",
               "px": 28,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
             },
             {
-              "text": "27.12.",
+              "text": "03.01.",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -6302,7 +7491,7 @@
               "contrast": 7.61
             },
             {
-              "text": "3 offen",
+              "text": "1 offen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -6314,7 +7503,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 verdeckt",
+              "text": "7 verdeckt",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -6338,7 +7527,7 @@
               "contrast": 7.61
             },
             {
-              "text": "112,30 €",
+              "text": "0,00 €",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -6350,7 +7539,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 Einträge",
+              "text": "Noch leer",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -6360,7 +7549,7 @@
           "lowContrast": [],
           "smallTargets": [],
           "minTarget": {
-            "w": 184,
+            "w": 83,
             "h": 56
           },
           "cut": [],
@@ -6370,21 +7559,22 @@
           "docScrollH": 720,
           "bodyScrollH": 720,
           "rootScrollW": 1280,
-          "rootScrollH": 720,
+          "rootScrollH": 644,
           "rootClientW": 1280,
-          "rootClientH": 720,
+          "rootClientH": 644,
           "innerW": 1280,
           "innerH": 720
         },
         {
           "slug": "erinnerung",
-          "cardCount": 11,
+          "cardCount": 12,
           "slugs": [
             "fernbedienung",
             "familieparty",
             "raeume",
             "ruhebildschirm",
             "muell",
+            "offen",
             "sonntag",
             "erinnerung",
             "pack",
@@ -6398,6 +7588,7 @@
             "Räume",
             "Ruhebildschirm",
             "Müll",
+            "Offen",
             "Sonntag",
             "Erinnerung",
             "Pack",
@@ -6411,12 +7602,13 @@
             "28 offen",
             "Nach 2 Minuten",
             "heute",
-            "27.12.",
-            "3 offen",
-            "5 verdeckt",
+            "Nichts überfällig",
+            "03.01.",
+            "1 offen",
+            "7 verdeckt",
             "Kein Zug",
-            "112,30 €",
-            "5 Einträge"
+            "0,00 €",
+            "Noch leer"
           ],
           "hrefs": [
             "/tv/koppeln",
@@ -6424,6 +7616,7 @@
             "/tv/haus",
             "/tv/uebersicht?ruhe=1",
             "/tv/muell",
+            "/tv/offen",
             "/tv/sonntag",
             "/tv/erinnerung",
             "/tv/pack",
@@ -6442,6 +7635,7 @@
             null,
             null,
             null,
+            null,
             null
           ],
           "frameKinds": [
@@ -6455,6 +7649,7 @@
             "zeichen",
             "zeichen",
             "zeichen",
+            "zeichen",
             "zeichen"
           ],
           "symbolMarkup": [
@@ -6463,6 +7658,7 @@
             null,
             null,
             null,
+            "<path d=\"M9 13h22M9 24h30M9 35h16\"></path><path d=\"M31 36l4 4 9-11\"></path>",
             "<path d=\"M8 38h32\"></path><circle cx=\"24\" cy=\"22\" r=\"8\"></circle><path d=\"M24 6v5M9 13l4 4M39 13l-4 4M4 26h4M40 26h4\"></path>",
             "<path d=\"M12 33c3-3 4-6 4-12a8 8 0 0 1 16 0c0 6 1 9 4 12z\"></path><path d=\"M20 38a4 4 0 0 0 8 0\"></path><path d=\"M24 8V6\"></path>",
             "<path d=\"M11 17h26l-2 23H13z\"></path><path d=\"M18 17v-4a6 6 0 0 1 12 0v4\"></path><path d=\"M17 25h14\"></path>",
@@ -6473,7 +7669,9 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 319,
+            "barH": 76,
+            "pillOben": 337,
+            "pillUnten": 395,
             "reihe1Oben": 349,
             "reihe1Unten": 549,
             "reihe2Oben": 575,
@@ -6482,6 +7680,7 @@
             "aktiveOben": 555,
             "aktiveUnten": 688,
             "luft": 6,
+            "ueberstand": 46,
             "ok": true
           },
           "imagesLoaded": true,
@@ -6489,42 +7688,44 @@
           "activeCount": 1,
           "focused": "erinnerung",
           "title": "TV",
-          "status": "Nächste Abholung: Papier heute.",
+          "status": "Nächste Abholung: Bio heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "01:45",
+          "clock": "04:32",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
           "bgRect": {
             "x": 0,
-            "y": 0,
+            "y": 76,
             "w": 1280,
-            "h": 720,
+            "h": 644,
             "r": 1280,
             "b": 720
           },
+          "barH": 76,
           "rule": {
             "w": 72,
             "h": 3,
             "bg": "rgb(201, 162, 39)"
           },
-          "activeWidth": 199,
-          "inactiveWidth": 184,
+          "activeWidth": 138,
+          "activeBaseW": 128,
+          "inactiveWidth": 195,
           "activeRect": {
-            "x": 246,
+            "x": 446,
             "y": 555,
-            "w": 199,
+            "w": 138,
             "h": 133,
-            "r": 444,
+            "r": 585,
             "b": 688
           },
           "inactiveRect": {
             "x": 56,
             "y": 575,
-            "w": 184,
+            "w": 195,
             "h": 123,
-            "r": 240,
+            "r": 251,
             "b": 698
           },
           "frameRatio": 1,
@@ -6549,13 +7750,13 @@
               "contrast": 16.95
             },
             {
-              "text": "01:45",
+              "text": "04:32",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Samstag, 26. Dezember",
+              "text": "Dienstag, 29. Dezember",
               "px": 28,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -6567,7 +7768,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Nächste Abholung: Papier heu",
+              "text": "Nächste Abholung: Bio heute.",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -6639,13 +7840,25 @@
               "contrast": 7.61
             },
             {
+              "text": "Offen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts überfällig",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
               "text": "Sonntag",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
             },
             {
-              "text": "27.12.",
+              "text": "03.01.",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -6657,7 +7870,7 @@
               "contrast": 8.04
             },
             {
-              "text": "3 offen",
+              "text": "1 offen",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -6669,7 +7882,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 verdeckt",
+              "text": "7 verdeckt",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -6693,7 +7906,7 @@
               "contrast": 7.61
             },
             {
-              "text": "112,30 €",
+              "text": "0,00 €",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -6705,7 +7918,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 Einträge",
+              "text": "Noch leer",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -6715,7 +7928,7 @@
           "lowContrast": [],
           "smallTargets": [],
           "minTarget": {
-            "w": 184,
+            "w": 83,
             "h": 56
           },
           "cut": [],
@@ -6725,21 +7938,22 @@
           "docScrollH": 720,
           "bodyScrollH": 720,
           "rootScrollW": 1280,
-          "rootScrollH": 720,
+          "rootScrollH": 644,
           "rootClientW": 1280,
-          "rootClientH": 720,
+          "rootClientH": 644,
           "innerW": 1280,
           "innerH": 720
         },
         {
           "slug": "pack",
-          "cardCount": 11,
+          "cardCount": 12,
           "slugs": [
             "fernbedienung",
             "familieparty",
             "raeume",
             "ruhebildschirm",
             "muell",
+            "offen",
             "sonntag",
             "erinnerung",
             "pack",
@@ -6753,6 +7967,7 @@
             "Räume",
             "Ruhebildschirm",
             "Müll",
+            "Offen",
             "Sonntag",
             "Erinnerung",
             "Pack",
@@ -6766,12 +7981,13 @@
             "28 offen",
             "Nach 2 Minuten",
             "heute",
-            "27.12.",
-            "3 offen",
-            "5 verdeckt",
+            "Nichts überfällig",
+            "03.01.",
+            "1 offen",
+            "7 verdeckt",
             "Kein Zug",
-            "112,30 €",
-            "5 Einträge"
+            "0,00 €",
+            "Noch leer"
           ],
           "hrefs": [
             "/tv/koppeln",
@@ -6779,6 +7995,7 @@
             "/tv/haus",
             "/tv/uebersicht?ruhe=1",
             "/tv/muell",
+            "/tv/offen",
             "/tv/sonntag",
             "/tv/erinnerung",
             "/tv/pack",
@@ -6797,6 +8014,7 @@
             null,
             null,
             null,
+            null,
             null
           ],
           "frameKinds": [
@@ -6810,6 +8028,7 @@
             "zeichen",
             "zeichen",
             "zeichen",
+            "zeichen",
             "zeichen"
           ],
           "symbolMarkup": [
@@ -6818,6 +8037,7 @@
             null,
             null,
             null,
+            "<path d=\"M9 13h22M9 24h30M9 35h16\"></path><path d=\"M31 36l4 4 9-11\"></path>",
             "<path d=\"M8 38h32\"></path><circle cx=\"24\" cy=\"22\" r=\"8\"></circle><path d=\"M24 6v5M9 13l4 4M39 13l-4 4M4 26h4M40 26h4\"></path>",
             "<path d=\"M12 33c3-3 4-6 4-12a8 8 0 0 1 16 0c0 6 1 9 4 12z\"></path><path d=\"M20 38a4 4 0 0 0 8 0\"></path><path d=\"M24 8V6\"></path>",
             "<path d=\"M11 17h26l-2 23H13z\"></path><path d=\"M18 17v-4a6 6 0 0 1 12 0v4\"></path><path d=\"M17 25h14\"></path>",
@@ -6828,7 +8048,9 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 319,
+            "barH": 76,
+            "pillOben": 337,
+            "pillUnten": 395,
             "reihe1Oben": 349,
             "reihe1Unten": 549,
             "reihe2Oben": 575,
@@ -6837,6 +8059,7 @@
             "aktiveOben": 555,
             "aktiveUnten": 688,
             "luft": 6,
+            "ueberstand": 46,
             "ok": true
           },
           "imagesLoaded": true,
@@ -6844,42 +8067,44 @@
           "activeCount": 1,
           "focused": "pack",
           "title": "TV",
-          "status": "Nächste Abholung: Papier heute.",
+          "status": "Nächste Abholung: Bio heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "01:45",
+          "clock": "04:32",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
           "bgRect": {
             "x": 0,
-            "y": 0,
+            "y": 76,
             "w": 1280,
-            "h": 720,
+            "h": 644,
             "r": 1280,
             "b": 720
           },
+          "barH": 76,
           "rule": {
             "w": 72,
             "h": 3,
             "bg": "rgb(201, 162, 39)"
           },
-          "activeWidth": 199,
-          "inactiveWidth": 184,
+          "activeWidth": 137,
+          "activeBaseW": 127,
+          "inactiveWidth": 195,
           "activeRect": {
-            "x": 442,
+            "x": 627,
             "y": 555,
-            "w": 199,
+            "w": 137,
             "h": 133,
-            "r": 641,
+            "r": 765,
             "b": 688
           },
           "inactiveRect": {
             "x": 56,
             "y": 575,
-            "w": 184,
+            "w": 195,
             "h": 123,
-            "r": 240,
+            "r": 251,
             "b": 698
           },
           "frameRatio": 1,
@@ -6904,13 +8129,13 @@
               "contrast": 16.95
             },
             {
-              "text": "01:45",
+              "text": "04:32",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Samstag, 26. Dezember",
+              "text": "Dienstag, 29. Dezember",
               "px": 28,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -6922,7 +8147,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Nächste Abholung: Papier heu",
+              "text": "Nächste Abholung: Bio heute.",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -6994,13 +8219,25 @@
               "contrast": 7.61
             },
             {
+              "text": "Offen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts überfällig",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
               "text": "Sonntag",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
             },
             {
-              "text": "27.12.",
+              "text": "03.01.",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -7012,7 +8249,7 @@
               "contrast": 7.61
             },
             {
-              "text": "3 offen",
+              "text": "1 offen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -7024,7 +8261,7 @@
               "contrast": 8.04
             },
             {
-              "text": "5 verdeckt",
+              "text": "7 verdeckt",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -7048,7 +8285,7 @@
               "contrast": 7.61
             },
             {
-              "text": "112,30 €",
+              "text": "0,00 €",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -7060,7 +8297,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 Einträge",
+              "text": "Noch leer",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -7070,7 +8307,7 @@
           "lowContrast": [],
           "smallTargets": [],
           "minTarget": {
-            "w": 184,
+            "w": 83,
             "h": 56
           },
           "cut": [],
@@ -7080,21 +8317,22 @@
           "docScrollH": 720,
           "bodyScrollH": 720,
           "rootScrollW": 1280,
-          "rootScrollH": 720,
+          "rootScrollH": 644,
           "rootClientW": 1280,
-          "rootClientH": 720,
+          "rootClientH": 644,
           "innerW": 1280,
           "innerH": 720
         },
         {
           "slug": "zug",
-          "cardCount": 11,
+          "cardCount": 12,
           "slugs": [
             "fernbedienung",
             "familieparty",
             "raeume",
             "ruhebildschirm",
             "muell",
+            "offen",
             "sonntag",
             "erinnerung",
             "pack",
@@ -7108,6 +8346,7 @@
             "Räume",
             "Ruhebildschirm",
             "Müll",
+            "Offen",
             "Sonntag",
             "Erinnerung",
             "Pack",
@@ -7121,12 +8360,13 @@
             "28 offen",
             "Nach 2 Minuten",
             "heute",
-            "27.12.",
-            "3 offen",
-            "5 verdeckt",
+            "Nichts überfällig",
+            "03.01.",
+            "1 offen",
+            "7 verdeckt",
             "Kein Zug",
-            "112,30 €",
-            "5 Einträge"
+            "0,00 €",
+            "Noch leer"
           ],
           "hrefs": [
             "/tv/koppeln",
@@ -7134,6 +8374,7 @@
             "/tv/haus",
             "/tv/uebersicht?ruhe=1",
             "/tv/muell",
+            "/tv/offen",
             "/tv/sonntag",
             "/tv/erinnerung",
             "/tv/pack",
@@ -7152,6 +8393,7 @@
             null,
             null,
             null,
+            null,
             null
           ],
           "frameKinds": [
@@ -7165,6 +8407,7 @@
             "zeichen",
             "zeichen",
             "zeichen",
+            "zeichen",
             "zeichen"
           ],
           "symbolMarkup": [
@@ -7173,6 +8416,7 @@
             null,
             null,
             null,
+            "<path d=\"M9 13h22M9 24h30M9 35h16\"></path><path d=\"M31 36l4 4 9-11\"></path>",
             "<path d=\"M8 38h32\"></path><circle cx=\"24\" cy=\"22\" r=\"8\"></circle><path d=\"M24 6v5M9 13l4 4M39 13l-4 4M4 26h4M40 26h4\"></path>",
             "<path d=\"M12 33c3-3 4-6 4-12a8 8 0 0 1 16 0c0 6 1 9 4 12z\"></path><path d=\"M20 38a4 4 0 0 0 8 0\"></path><path d=\"M24 8V6\"></path>",
             "<path d=\"M11 17h26l-2 23H13z\"></path><path d=\"M18 17v-4a6 6 0 0 1 12 0v4\"></path><path d=\"M17 25h14\"></path>",
@@ -7183,7 +8427,9 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 319,
+            "barH": 76,
+            "pillOben": 337,
+            "pillUnten": 395,
             "reihe1Oben": 349,
             "reihe1Unten": 549,
             "reihe2Oben": 575,
@@ -7192,6 +8438,7 @@
             "aktiveOben": 555,
             "aktiveUnten": 688,
             "luft": 6,
+            "ueberstand": 46,
             "ok": true
           },
           "imagesLoaded": true,
@@ -7199,42 +8446,44 @@
           "activeCount": 1,
           "focused": "zug",
           "title": "TV",
-          "status": "Nächste Abholung: Papier heute.",
+          "status": "Nächste Abholung: Bio heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "01:45",
+          "clock": "04:32",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
           "bgRect": {
             "x": 0,
-            "y": 0,
+            "y": 76,
             "w": 1280,
-            "h": 720,
+            "h": 644,
             "r": 1280,
             "b": 720
           },
+          "barH": 76,
           "rule": {
             "w": 72,
             "h": 3,
             "bg": "rgb(201, 162, 39)"
           },
-          "activeWidth": 199,
-          "inactiveWidth": 184,
+          "activeWidth": 113,
+          "activeBaseW": 105,
+          "inactiveWidth": 195,
           "activeRect": {
-            "x": 639,
+            "x": 809,
             "y": 555,
-            "w": 199,
+            "w": 113,
             "h": 133,
-            "r": 838,
+            "r": 922,
             "b": 688
           },
           "inactiveRect": {
             "x": 56,
             "y": 575,
-            "w": 184,
+            "w": 195,
             "h": 123,
-            "r": 240,
+            "r": 251,
             "b": 698
           },
           "frameRatio": 1,
@@ -7259,13 +8508,13 @@
               "contrast": 16.95
             },
             {
-              "text": "01:45",
+              "text": "04:32",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Samstag, 26. Dezember",
+              "text": "Dienstag, 29. Dezember",
               "px": 28,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -7277,7 +8526,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Nächste Abholung: Papier heu",
+              "text": "Nächste Abholung: Bio heute.",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -7349,13 +8598,25 @@
               "contrast": 7.61
             },
             {
+              "text": "Offen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts überfällig",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
               "text": "Sonntag",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
             },
             {
-              "text": "27.12.",
+              "text": "03.01.",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -7367,7 +8628,7 @@
               "contrast": 7.61
             },
             {
-              "text": "3 offen",
+              "text": "1 offen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -7379,7 +8640,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 verdeckt",
+              "text": "7 verdeckt",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -7403,7 +8664,7 @@
               "contrast": 7.61
             },
             {
-              "text": "112,30 €",
+              "text": "0,00 €",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -7415,7 +8676,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 Einträge",
+              "text": "Noch leer",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -7425,7 +8686,7 @@
           "lowContrast": [],
           "smallTargets": [],
           "minTarget": {
-            "w": 184,
+            "w": 83,
             "h": 56
           },
           "cut": [],
@@ -7435,21 +8696,22 @@
           "docScrollH": 720,
           "bodyScrollH": 720,
           "rootScrollW": 1280,
-          "rootScrollH": 720,
+          "rootScrollH": 644,
           "rootClientW": 1280,
-          "rootClientH": 720,
+          "rootClientH": 644,
           "innerW": 1280,
           "innerH": 720
         },
         {
           "slug": "budget",
-          "cardCount": 11,
+          "cardCount": 12,
           "slugs": [
             "fernbedienung",
             "familieparty",
             "raeume",
             "ruhebildschirm",
             "muell",
+            "offen",
             "sonntag",
             "erinnerung",
             "pack",
@@ -7463,6 +8725,7 @@
             "Räume",
             "Ruhebildschirm",
             "Müll",
+            "Offen",
             "Sonntag",
             "Erinnerung",
             "Pack",
@@ -7476,12 +8739,13 @@
             "28 offen",
             "Nach 2 Minuten",
             "heute",
-            "27.12.",
-            "3 offen",
-            "5 verdeckt",
+            "Nichts überfällig",
+            "03.01.",
+            "1 offen",
+            "7 verdeckt",
             "Kein Zug",
-            "112,30 €",
-            "5 Einträge"
+            "0,00 €",
+            "Noch leer"
           ],
           "hrefs": [
             "/tv/koppeln",
@@ -7489,6 +8753,7 @@
             "/tv/haus",
             "/tv/uebersicht?ruhe=1",
             "/tv/muell",
+            "/tv/offen",
             "/tv/sonntag",
             "/tv/erinnerung",
             "/tv/pack",
@@ -7507,6 +8772,7 @@
             null,
             null,
             null,
+            null,
             null
           ],
           "frameKinds": [
@@ -7520,6 +8786,7 @@
             "zeichen",
             "zeichen",
             "zeichen",
+            "zeichen",
             "zeichen"
           ],
           "symbolMarkup": [
@@ -7528,6 +8795,7 @@
             null,
             null,
             null,
+            "<path d=\"M9 13h22M9 24h30M9 35h16\"></path><path d=\"M31 36l4 4 9-11\"></path>",
             "<path d=\"M8 38h32\"></path><circle cx=\"24\" cy=\"22\" r=\"8\"></circle><path d=\"M24 6v5M9 13l4 4M39 13l-4 4M4 26h4M40 26h4\"></path>",
             "<path d=\"M12 33c3-3 4-6 4-12a8 8 0 0 1 16 0c0 6 1 9 4 12z\"></path><path d=\"M20 38a4 4 0 0 0 8 0\"></path><path d=\"M24 8V6\"></path>",
             "<path d=\"M11 17h26l-2 23H13z\"></path><path d=\"M18 17v-4a6 6 0 0 1 12 0v4\"></path><path d=\"M17 25h14\"></path>",
@@ -7538,7 +8806,9 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 319,
+            "barH": 76,
+            "pillOben": 337,
+            "pillUnten": 395,
             "reihe1Oben": 349,
             "reihe1Unten": 549,
             "reihe2Oben": 575,
@@ -7547,6 +8817,7 @@
             "aktiveOben": 555,
             "aktiveUnten": 688,
             "luft": 6,
+            "ueberstand": 46,
             "ok": true
           },
           "imagesLoaded": true,
@@ -7554,42 +8825,44 @@
           "activeCount": 1,
           "focused": "budget",
           "title": "TV",
-          "status": "Nächste Abholung: Papier heute.",
+          "status": "Nächste Abholung: Bio heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "01:45",
+          "clock": "04:32",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
           "bgRect": {
             "x": 0,
-            "y": 0,
+            "y": 76,
             "w": 1280,
-            "h": 720,
+            "h": 644,
             "r": 1280,
             "b": 720
           },
+          "barH": 76,
           "rule": {
             "w": 72,
             "h": 3,
             "bg": "rgb(201, 162, 39)"
           },
-          "activeWidth": 199,
-          "inactiveWidth": 184,
+          "activeWidth": 89,
+          "activeBaseW": 83,
+          "inactiveWidth": 195,
           "activeRect": {
-            "x": 836,
+            "x": 968,
             "y": 555,
-            "w": 199,
+            "w": 89,
             "h": 133,
-            "r": 1034,
+            "r": 1057,
             "b": 688
           },
           "inactiveRect": {
             "x": 56,
             "y": 575,
-            "w": 184,
+            "w": 195,
             "h": 123,
-            "r": 240,
+            "r": 251,
             "b": 698
           },
           "frameRatio": 1,
@@ -7614,13 +8887,13 @@
               "contrast": 16.95
             },
             {
-              "text": "01:45",
+              "text": "04:32",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Samstag, 26. Dezember",
+              "text": "Dienstag, 29. Dezember",
               "px": 28,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -7632,7 +8905,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Nächste Abholung: Papier heu",
+              "text": "Nächste Abholung: Bio heute.",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -7704,13 +8977,25 @@
               "contrast": 7.61
             },
             {
+              "text": "Offen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts überfällig",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
               "text": "Sonntag",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
             },
             {
-              "text": "27.12.",
+              "text": "03.01.",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -7722,7 +9007,7 @@
               "contrast": 7.61
             },
             {
-              "text": "3 offen",
+              "text": "1 offen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -7734,7 +9019,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 verdeckt",
+              "text": "7 verdeckt",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -7758,7 +9043,7 @@
               "contrast": 8.04
             },
             {
-              "text": "112,30 €",
+              "text": "0,00 €",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -7770,7 +9055,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 Einträge",
+              "text": "Noch leer",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -7780,7 +9065,7 @@
           "lowContrast": [],
           "smallTargets": [],
           "minTarget": {
-            "w": 184,
+            "w": 89,
             "h": 56
           },
           "cut": [],
@@ -7790,21 +9075,22 @@
           "docScrollH": 720,
           "bodyScrollH": 720,
           "rootScrollW": 1280,
-          "rootScrollH": 720,
+          "rootScrollH": 644,
           "rootClientW": 1280,
-          "rootClientH": 720,
+          "rootClientH": 644,
           "innerW": 1280,
           "innerH": 720
         },
         {
           "slug": "chronik",
-          "cardCount": 11,
+          "cardCount": 12,
           "slugs": [
             "fernbedienung",
             "familieparty",
             "raeume",
             "ruhebildschirm",
             "muell",
+            "offen",
             "sonntag",
             "erinnerung",
             "pack",
@@ -7818,6 +9104,7 @@
             "Räume",
             "Ruhebildschirm",
             "Müll",
+            "Offen",
             "Sonntag",
             "Erinnerung",
             "Pack",
@@ -7831,12 +9118,13 @@
             "28 offen",
             "Nach 2 Minuten",
             "heute",
-            "27.12.",
-            "3 offen",
-            "5 verdeckt",
+            "Nichts überfällig",
+            "03.01.",
+            "1 offen",
+            "7 verdeckt",
             "Kein Zug",
-            "112,30 €",
-            "5 Einträge"
+            "0,00 €",
+            "Noch leer"
           ],
           "hrefs": [
             "/tv/koppeln",
@@ -7844,6 +9132,7 @@
             "/tv/haus",
             "/tv/uebersicht?ruhe=1",
             "/tv/muell",
+            "/tv/offen",
             "/tv/sonntag",
             "/tv/erinnerung",
             "/tv/pack",
@@ -7862,6 +9151,7 @@
             null,
             null,
             null,
+            null,
             null
           ],
           "frameKinds": [
@@ -7875,6 +9165,7 @@
             "zeichen",
             "zeichen",
             "zeichen",
+            "zeichen",
             "zeichen"
           ],
           "symbolMarkup": [
@@ -7883,6 +9174,7 @@
             null,
             null,
             null,
+            "<path d=\"M9 13h22M9 24h30M9 35h16\"></path><path d=\"M31 36l4 4 9-11\"></path>",
             "<path d=\"M8 38h32\"></path><circle cx=\"24\" cy=\"22\" r=\"8\"></circle><path d=\"M24 6v5M9 13l4 4M39 13l-4 4M4 26h4M40 26h4\"></path>",
             "<path d=\"M12 33c3-3 4-6 4-12a8 8 0 0 1 16 0c0 6 1 9 4 12z\"></path><path d=\"M20 38a4 4 0 0 0 8 0\"></path><path d=\"M24 8V6\"></path>",
             "<path d=\"M11 17h26l-2 23H13z\"></path><path d=\"M18 17v-4a6 6 0 0 1 12 0v4\"></path><path d=\"M17 25h14\"></path>",
@@ -7893,7 +9185,9 @@
           "symbolFramesQuadrat": true,
           "bildFrames16zu9": true,
           "geometrie": {
-            "pillUnten": 319,
+            "barH": 76,
+            "pillOben": 337,
+            "pillUnten": 395,
             "reihe1Oben": 349,
             "reihe1Unten": 549,
             "reihe2Oben": 575,
@@ -7902,6 +9196,7 @@
             "aktiveOben": 555,
             "aktiveUnten": 688,
             "luft": 6,
+            "ueberstand": 46,
             "ok": true
           },
           "imagesLoaded": true,
@@ -7909,42 +9204,44 @@
           "activeCount": 1,
           "focused": "chronik",
           "title": "TV",
-          "status": "Nächste Abholung: Papier heute.",
+          "status": "Nächste Abholung: Bio heute.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "01:45",
+          "clock": "04:32",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
           "bgRect": {
             "x": 0,
-            "y": 0,
+            "y": 76,
             "w": 1280,
-            "h": 720,
+            "h": 644,
             "r": 1280,
             "b": 720
           },
+          "barH": 76,
           "rule": {
             "w": 72,
             "h": 3,
             "bg": "rgb(201, 162, 39)"
           },
-          "activeWidth": 199,
-          "inactiveWidth": 184,
+          "activeWidth": 126,
+          "activeBaseW": 117,
+          "inactiveWidth": 195,
           "activeRect": {
-            "x": 1032,
+            "x": 1102,
             "y": 555,
-            "w": 199,
+            "w": 126,
             "h": 133,
-            "r": 1231,
+            "r": 1228,
             "b": 688
           },
           "inactiveRect": {
             "x": 56,
             "y": 575,
-            "w": 184,
+            "w": 195,
             "h": 123,
-            "r": 240,
+            "r": 251,
             "b": 698
           },
           "frameRatio": 1,
@@ -7969,13 +9266,13 @@
               "contrast": 16.95
             },
             {
-              "text": "01:45",
+              "text": "04:32",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "Samstag, 26. Dezember",
+              "text": "Dienstag, 29. Dezember",
               "px": 28,
               "color": "rgb(201, 162, 39)",
               "contrast": 8.04
@@ -7987,7 +9284,7 @@
               "contrast": 16.95
             },
             {
-              "text": "Nächste Abholung: Papier heu",
+              "text": "Nächste Abholung: Bio heute.",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -8059,13 +9356,25 @@
               "contrast": 7.61
             },
             {
+              "text": "Offen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts überfällig",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
               "text": "Sonntag",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
             },
             {
-              "text": "27.12.",
+              "text": "03.01.",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -8077,7 +9386,7 @@
               "contrast": 7.61
             },
             {
-              "text": "3 offen",
+              "text": "1 offen",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -8089,7 +9398,7 @@
               "contrast": 7.61
             },
             {
-              "text": "5 verdeckt",
+              "text": "7 verdeckt",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -8113,7 +9422,7 @@
               "contrast": 7.61
             },
             {
-              "text": "112,30 €",
+              "text": "0,00 €",
               "px": 28,
               "color": "rgb(154, 163, 173)",
               "contrast": 7.61
@@ -8125,7 +9434,7 @@
               "contrast": 8.04
             },
             {
-              "text": "5 Einträge",
+              "text": "Noch leer",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -8135,7 +9444,7 @@
           "lowContrast": [],
           "smallTargets": [],
           "minTarget": {
-            "w": 184,
+            "w": 83,
             "h": 56
           },
           "cut": [],
@@ -8145,16 +9454,16 @@
           "docScrollH": 720,
           "bodyScrollH": 720,
           "rootScrollW": 1280,
-          "rootScrollH": 720,
+          "rootScrollH": 644,
           "rootClientW": 1280,
-          "rootClientH": 720,
+          "rootClientH": 644,
           "innerW": 1280,
           "innerH": 720
         }
       ],
       "checks": {
         "status200": true,
-        "elfKarten": true,
+        "zwoelfKarten": true,
         "reihenfolge": true,
         "eigeneBilder": true,
         "eigeneZeichen": true,
@@ -8190,6 +9499,7 @@
           "raeume",
           "ruhebildschirm",
           "muell",
+          "offen",
           "sonntag",
           "erinnerung",
           "pack",
@@ -8203,15 +9513,19 @@
           "Räume · 28 offen",
           "Ruhebildschirm · Nach 2 Minuten",
           "Müll · heute",
-          "Sonntag · 27.12.",
-          "Erinnerung · 3 offen",
-          "Pack · 5 verdeckt",
+          "Offen · Nichts überfällig",
+          "Sonntag · 03.01.",
+          "Erinnerung · 1 offen",
+          "Pack · 7 verdeckt",
           "Zug · Kein Zug",
-          "Budget · 112,30 €",
-          "Chronik · 5 Einträge"
+          "Budget · 0,00 €",
+          "Chronik · Noch leer"
         ],
+        "leiste": 76,
         "geometrie": {
-          "pillUnten": 319,
+          "barH": 76,
+          "pillOben": 337,
+          "pillUnten": 395,
           "reihe1Oben": 349,
           "reihe1Unten": 549,
           "reihe2Oben": 575,
@@ -8219,7 +9533,8 @@
           "aktiveReihe": 0,
           "aktiveOben": 323,
           "aktiveUnten": 539,
-          "luft": 4,
+          "luft": -72,
+          "ueberstand": 46,
           "ok": true
         },
         "aktiveKarte": {
@@ -8240,32 +9555,33 @@
         },
         "aktiveBreite": 236,
         "inaktiveBreite": 218,
+        "aktiveBasisBreite": 218,
         "skala": 1.083,
         "minSchrift": 28,
         "minSchriftText": "HAUSBOARD",
         "minZiel": {
-          "w": 184,
+          "w": 83,
           "h": 56
         },
         "kontrastMin": 7.61,
         "farben": [],
-        "scroll": "doc 1280x720 / view 1280x720 · wurzel 1280x720 / 1280x720",
+        "scroll": "doc 1280x720 / view 1280x720 · wurzel 1280x644 / 1280x644",
         "hintergrund": {
           "src": "/art/keyart/start/tv-detail.jpg",
           "rect": {
             "x": 0,
-            "y": 0,
+            "y": 76,
             "w": 1280,
-            "h": 720,
+            "h": 644,
             "r": 1280,
             "b": 720
           }
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "01:45",
+          "uhr": "04:32",
           "titel": "TV",
-          "status": "Nächste Abholung: Papier heute.",
+          "status": "Nächste Abholung: Bio heute.",
           "feld": "28 Aufgaben offen"
         },
         "fokus": {
@@ -8350,6 +9666,22 @@
             "titel": "TV",
             "feld": "28 Aufgaben offen",
             "art": "bild",
+            "groesser": true,
+            "hoeher": true,
+            "rahmen": true,
+            "name": true,
+            "zeichenMessing": true,
+            "bildHell": true,
+            "frei": true,
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "offen",
+            "aktiv": "offen",
+            "titel": "TV",
+            "feld": "28 Aufgaben offen",
+            "art": "zeichen",
             "groesser": true,
             "hoeher": true,
             "rahmen": true,
@@ -8476,7 +9808,7 @@
         "card": "1e-05s"
       },
       "rest": {
-        "clock": "01:46",
+        "clock": "04:32",
         "esc": "/tv",
         "ok": true,
         "ziel": "/tv"

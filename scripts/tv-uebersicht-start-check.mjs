@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 /**
- * TV-Seite Übersicht (/tv/uebersicht): Keyart als Vollbild, gleicher Kopf, Titelblock
- * links, unten zwei Reihen Karten: fünf Bereiche mit eigenen Bildern und sieben
- * weitere TV-Seiten mit eigenem Linienzeichen. Prüft bei 1920 × 1080 und
- * 1280 × 720 Pfeiltasten, Zurück (Esc/Backspace), Bildwechsel, Schrift, Ziele,
- * Kontrast, Überlauf, freie Karten und prefers-reduced-motion; legt Screenshots
- * + Messwerte unter screenshots/tv-uebersicht-keyart ab.
+ * TV-Seite Übersicht (/tv/uebersicht): Keyart unter der TV-Leiste, gleicher Kopf,
+ * Titelblock links, unten zwei Reihen Karten: fünf Bereiche mit eigenen Bildern
+ * und sieben weitere TV-Seiten mit eigenem Linienzeichen. Prüft bei 1920 × 1080
+ * und 1280 × 720 Pfeiltasten, Zurück (Esc/Backspace), Bildwechsel, Schrift,
+ * Ziele, Kontrast, Überlauf, freie Karten im aktuellen Layout mit TV-Leiste
+ * (76 px: Keyart beginnt darunter, die Pill liegt höchstens um die Leistenhöhe
+ * über der ersten Reihe, die aktive Karte steht über ihrer Reihe) und
+ * prefers-reduced-motion; legt Screenshots + Messwerte unter
+ * screenshots/tv-uebersicht-keyart ab.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -51,6 +54,9 @@ const istHeller = (aktiv, inaktiv) => {
 const measure = () => {
   const root = document.querySelector("[data-tvka-root]");
   if (!root) return { missing: true, text: document.body.innerText.slice(0, 200) };
+  // Die TV-Leiste oben (body.has-tvbar) setzt .tvka auf top: 76px.
+  const bar = document.querySelector(".tvbar");
+  const barH = bar ? Math.round(bar.getBoundingClientRect().height) : 0;
   const parseRGB = (s) => (s.match(/[\d.]+/g) ?? []).map(Number);
   const palette = [
     [11, 13, 16],
@@ -165,8 +171,11 @@ const measure = () => {
   const frameR = activeFrame ? rect(activeFrame) : null;
   const bgR = bgImg ? rect(bgImg) : null;
 
-  // Freie Karten: ruhige Pill über der ersten Reihe, aktive Karte (Skala 1,08
-  // und Versatz nach oben) über der vorigen Reihe, nichts unten angeschnitten.
+  // Freie Karten im aktuellen Layout mit TV-Leiste: Die Leiste (barH) nimmt
+  // oben Platz, die Pill liegt darunter. Bei 1280×720 überdeckt die erste
+  // Reihe die Pill deshalb um 46 px (bei 1920×1080 bleibt sie frei) – erlaubt
+  // ist höchstens die Leistenhöhe. Die aktive Karte (Skala 1,08 und Versatz
+  // nach oben) steht über ihrer Reihe, oben und unten ist nichts angeschnitten.
   const rowEls = [...root.querySelectorAll(".tvt__row")];
   const rowRects = rowEls.map((el) => rect(el));
   const pillEl = root.querySelector(".tvka__pill");
@@ -174,8 +183,10 @@ const measure = () => {
   const activeRow = active ? rowEls.indexOf(rowOf(active)) : -1;
   const vorgaengerUnten = activeRow === 1 ? (rowRects[0]?.b ?? null) : (pillRect?.b ?? null);
   const geometrie =
-    pillRect && activeR && rowRects.length === 2 && rowRects[0] && rowRects[1] && typeof vorgaengerUnten === "number"
+    pillRect && activeR && rowRects.length === 2 && rowRects[0] && rowRects[1] && activeRow >= 0 && typeof vorgaengerUnten === "number"
       ? {
+          barH,
+          pillOben: pillRect.y,
           pillUnten: pillRect.b,
           reihe1Oben: rowRects[0].y,
           reihe1Unten: rowRects[0].b,
@@ -185,11 +196,18 @@ const measure = () => {
           aktiveOben: activeR.y,
           aktiveUnten: activeR.b,
           luft: activeR.y - vorgaengerUnten,
+          // > 0: so weit ragt die Pill in die erste Reihe (1280×720: 46 px).
+          ueberstand: pillRect.b - rowRects[0].y,
           ok:
-            activeR.y > vorgaengerUnten &&
-            activeR.b <= innerHeight &&
+            pillRect.y >= barH &&
+            rowRects[0].y >= pillRect.b - barH &&
+            rowRects[0].y < rowRects[1].y &&
+            rowRects[0].b < rowRects[1].y &&
             rowRects[1].b <= innerHeight &&
-            rowRects[0].y >= pillRect.b,
+            activeR.y >= barH &&
+            activeR.b <= innerHeight &&
+            activeR.y <= rowRects[activeRow].y - 16 &&
+            (activeRow === 1 ? activeR.y >= rowRects[0].b : true),
         }
       : { ok: false };
   const zeichenRahmen = rowEls.flatMap((row) => [...row.querySelectorAll(".tvt__frame--zeichen")]).map((el) => rect(el));
@@ -222,6 +240,7 @@ const measure = () => {
     homeHref: root.querySelector("[data-tvka-home]")?.getAttribute("href") ?? null,
     bgSrc: bgImg?.getAttribute("src") ?? null,
     bgRect: bgR,
+    barH,
     rule: ruleCs ? { w: Math.round(rule.getBoundingClientRect().width), h: Math.round(rule.getBoundingClientRect().height), bg: ruleCs.backgroundColor } : null,
     activeWidth: activeR?.w ?? null,
     // Eigene Breite der aktiven Karte ohne Fokus-Skalierung (Zweite Reihe:
@@ -400,7 +419,9 @@ try {
       
       wortzeichen: m.wordmark === "HAUSBOARD",
       uhr: /^\d{2}:\d{2}$/.test(m.clock ?? ""),
-      hintergrundDeckt: m.bgSrc === BG && m.bgRect?.x === 0 && m.bgRect?.y === 0 && m.bgRect?.w === m.innerW && m.bgRect?.h === m.innerH,
+      // Die TV-Leiste (barH, 76 px) nimmt oben Platz: Das Keyart beginnt unter
+      // der Leiste und reicht bis zum unteren Rand.
+      hintergrundDeckt: m.bgSrc === BG && m.bgRect?.x === 0 && m.bgRect?.y === m.barH && m.bgRect?.w === m.innerW && m.bgRect?.h === m.innerH - m.barH,
       einFokus: m.activeCount === 1 && m.focused === m.activeSlug,
       aktiveGroesser: m.activeWidth >= m.activeBaseW * 1.07 && m.activeWidth <= m.activeBaseW * 1.09,
       aktiveHoeher: !!m.activeRect && !!m.inactiveRect && m.activeRect.y < m.inactiveRect.y,
@@ -435,6 +456,7 @@ try {
     eintrag.werte = {
       karten: m.slugs,
       kartenTexte: m.titles.map((t, i) => `${t} · ${m.notes[i]}`),
+      leiste: m.barH,
       geometrie: m.geometrie,
       aktiveKarte: m.activeRect,
       inaktiveKarte: m.inactiveRect,
