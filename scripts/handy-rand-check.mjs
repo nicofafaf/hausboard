@@ -199,6 +199,7 @@ const MESSEN_SCHRIFT = () => {
 };
 
 const schlaf = (ms) => new Promise((r) => setTimeout(r, ms));
+const sichtbar = (page, sel) => page.locator(sel).first().isVisible().catch(() => false);
 
 let kit = null;
 let browser = null;
@@ -422,6 +423,27 @@ try {
       await schlaf(300);
       await miss("wertung", a, "a");
       await miss("wertung", b, "b");
+      // Aufräumen: Runde schließen (derselbe Aufruf wie „Lobby schließen“ am
+      // TV, aber direkt über die API – der Knopf liegt in der Wertung unter
+      // der Wertungsfläche), damit die nächste Prüfung am selben Server wieder
+      // das frische Menü statt der laufenden Partie sieht.
+      const geschlossen = await tv.evaluate(async (c) => {
+        const res = await fetch("/api/lobby/control", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ code: c, action: "close" }),
+          cache: "no-store",
+        });
+        const d = await res.json().catch(() => null);
+        return Boolean(res.ok && d?.ok);
+      }, code);
+      await tv.goto(`${BASE}/tv/activity`, { waitUntil: "domcontentloaded" }).catch(() => {});
+      await tv.waitForSelector("[data-act-menu='neu']", { timeout: 15000 }).catch(() => {});
+      check(
+        "Wenn die Activity-Runde am Handy gemessen ist, dann wird sie geschlossen und das TV-Menü steht wieder (frische Lobby für die nächste Prüfung).",
+        geschlossen && (await sichtbar(tv, "[data-act-menu='neu']")),
+        { geschlossen },
+      );
       let treffer = 0;
       let querN = 0;
       const probleme = {};
