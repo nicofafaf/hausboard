@@ -34,6 +34,11 @@ const CHECKS = [
   { name: "fernbedienung-ruhig-check", script: "scripts/fernbedienung-ruhig-check.mjs", note: "Fernbedienung: Takt, Pause, Backoff, Maße" },
   { name: "fernbedienung-aufgaben-check", script: "scripts/fernbedienung-aufgaben-check.mjs", note: "Fernbedienung: Aufgabenliste, Suche, Filter, Blättern" },
   { name: "tv-offen-check", script: "scripts/tv-offen-check.mjs", note: "TV Offen: Zahlen, überfällige Aufgaben, nichts überfällig, Handy-Knopf" },
+  {
+    name: "tv-ueberfaellig-check",
+    script: "scripts/tv-ueberfaellig-check.mjs",
+    note: "TV überfällig: Ansage mit Raum, Person, Dauer, Handlungssatz; Hinweis auf /tv; Pfeil + Enter, Esc",
+  },
   { name: "tv-alle-seiten-check", script: "scripts/tv-alle-seiten-check.mjs", note: "Alle TV-Seiten: 28/56 px, Kontrast, kein Scrollen" },
   {
     name: "tv-uebersicht-start-check",

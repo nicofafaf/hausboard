@@ -6,8 +6,10 @@
  * Prüft im Stil „Wenn ich … und …, dann sieht der andere …“:
  *  - überfällig vorhanden (Testdaten: sechs Aufgaben mit alten Erledigungen):
  *    Übersicht → Karte „Offen“ per Pfeiltasten → /tv/offen; oben „6 überfällig“
- *    und „28 offen“, darunter der ruhige Satz und fünf Aufgaben, älteste zuerst,
- *    jede mit Name, Raum, Person und „seit N Tagen“; keine Gäste, keine
+ *    und „28 offen“, darunter als oberster Block vor der Liste die Ansage der
+ *    dringendsten Aufgabe (Raum, Person, Dauer, Handlungssatz) und vier weitere
+ *    Aufgaben, älteste zuerst, jede mit Name, Raum, Person und „seit N Tagen
+ *    offen“; keine Gäste, keine
  *    privaten Aufgaben; 1280×720 und 1920×1080 ohne Scrollen, Schrift ab 28 px,
  *    Ziele ab 56 px, Kontrast ab 4,5:1, nur Palettenfarben, kein Blau, keine
  *    Emojis, ruhig bei reduzierter Bewegung; Esc führt zurück zum Start.
@@ -199,8 +201,23 @@ const analyse = () => {
     rect: rect(li),
   }));
 
+  const ansageEl = root.querySelector("[data-tvof-ansage]");
+  const ansage = ansageEl
+    ? {
+        id: ansageEl.getAttribute("data-tvof-ansage"),
+        raum: (ansageEl.querySelector("[data-tvof-ansage-raum]")?.textContent ?? "").trim(),
+        wer: (ansageEl.querySelector("[data-tvof-ansage-wer]")?.textContent ?? "").trim(),
+        dauer: (ansageEl.querySelector("[data-tvof-ansage-dauer]")?.textContent ?? "").trim(),
+        meta: (ansageEl.querySelector("[data-tvof-ansage-meta]")?.textContent ?? "").replace(/\s+/g, " ").trim(),
+        satz: (ansageEl.querySelector("[data-tvof-satz]")?.textContent ?? "").replace(/\s+/g, " ").trim(),
+        rect: rect(ansageEl),
+      }
+    : null;
+
   return {
     zustand: root.getAttribute("data-tvof-zustand"),
+    ansage,
+    ansageVorListe: ansage ? rows.length === 0 || ansage.rect.b <= rows[0].rect.y : null,
     zahlUeber: txt("[data-tvof-ueberfaellig]"),
     zahlUeberAttr: root.querySelector("[data-tvof-ueberfaellig]")?.getAttribute("data-tvof-ueberfaellig") ?? null,
     zahlOffen: txt("[data-tvof-offen]"),
@@ -454,20 +471,33 @@ try {
     const m = await page.evaluate(analyse);
     await page.screenshot({ path: path.join(OUT, `ueberfaellig-${w}x${h}.png`) });
 
+    const dauerVon = (anzahl) => `seit ${anzahl} ${anzahl === 1 ? "Tag" : "Tagen"} offen`;
     const tage = m.rows.map((r) => Number((/(\d+)/.exec(r.seit) ?? [])[1] ?? NaN));
     const absteigend = tage.every((n, i) => Number.isFinite(n) && n >= 1 && (i === 0 || tage[i - 1] >= n));
     const erste = sichtbar[0];
+    const rest = sichtbar.slice(1);
+    // Oberster Block vor der normalen Liste: die dringendste Aufgabe mit Raum,
+    // Person, Dauer und Handlungssatz.
+    const ansageOk =
+      m.ansage !== null &&
+      m.ansage.id === erste.task.id &&
+      m.ansage.raum === erste.raum &&
+      ["Nico", "Selina", "Lukas", "Gemeinsam"].includes(m.ansage.wer) &&
+      m.ansage.dauer === dauerVon(erste.tage) &&
+      m.ansage.satz === `${m.ansage.wer}: ${erste.titel}, heute noch erledigen.` &&
+      m.satz === m.ansage.satz &&
+      m.ansageVorListe === true;
     const metaOk = m.rows.every(
       (r) =>
         r.titel.length > 0 &&
         r.raum.length > 0 &&
         ["Nico", "Selina", "Lukas", "Gemeinsam"].includes(r.wer) &&
-        /^seit \d+ (Tag|Tagen)$/.test(r.seit) &&
+        /^seit \d+ (Tag|Tagen) offen$/.test(r.seit) &&
         r.meta === `${r.raum} · ${r.wer} · ${r.seit}`,
     );
     const titel = m.rows.map((r) => r.titel);
-    const reihenfolgeOk = sichtbar.every((s, i) => titel[i] === s.titel && m.rows[i].seit === `seit ${s.tage} ${s.tage === 1 ? "Tag" : "Tagen"}`);
-    const verstecktOk = versteckt.every((s) => !titel.includes(s.titel));
+    const reihenfolgeOk = rest.every((s, i) => titel[i] === s.titel && m.rows[i].seit === dauerVon(s.tage));
+    const verstecktOk = versteckt.every((s) => !titel.includes(s.titel) && !(m.ansage?.satz ?? "").includes(s.titel));
     const keineGaeste = gaeste.every((name) => !m.text.includes(name));
     const keinePrivat = privatTitel.every((t) => !m.text.includes(t));
     metrics[`ueberfaellig-${w}x${h}`] = {
@@ -476,12 +506,14 @@ try {
       zahlUeber: m.zahlUeber,
       zahlOffen: m.zahlOffen,
       satz: m.satz,
+      ansage: m.ansage,
+      ansageVorListe: m.ansageVorListe,
       rows: m.rows.map((r) => ({ rang: r.rang, titel: r.titel, meta: r.meta })),
       grenzen: grenzenWerte(m),
     };
 
     check(
-      `Wenn ich /tv/offen bei ${w}×${h} öffne und ${ueberSoll} Aufgaben überfällig sind, dann stehen oben „${ueberSoll} überfällig“ und „${m.zahlOffenAttr} offen“, darunter der ruhige Satz und fünf Aufgaben, älteste zuerst, jede mit Name, Raum, Person und „seit N Tagen“.`,
+      `Wenn ich /tv/offen bei ${w}×${h} öffne und ${ueberSoll} Aufgaben überfällig sind, dann stehen oben „${ueberSoll} überfällig“ und „${m.zahlOffenAttr} offen“, darunter als oberster Block vor der Liste die Ansage der dringendsten Aufgabe mit Raum, Person, Dauer und Handlungssatz und danach vier weitere Aufgaben, älteste zuerst, jede mit Name, Raum, Person und „seit N Tagen offen“.`,
       res?.status() === 200 &&
         errors.length === 0 &&
         m.zustand === "ueberfaellig" &&
@@ -490,9 +522,9 @@ try {
         m.zahlUeberAttr === String(ueberSoll) &&
         /^\d+ offen$/.test(m.zahlOffen) &&
         m.zahlOffenAttr === (/\d+/.exec(m.zahlOffen) ?? [""])[0] &&
-        m.satz === `Zuerst die älteste erledigen: „${erste.titel}“.` &&
-        m.rows.length === 5 &&
-        m.rows.every((r) => r.rang >= 1 && r.rang <= 5) &&
+        ansageOk &&
+        m.rows.length === 4 &&
+        m.rows.every((r) => r.rang >= 2 && r.rang <= 5) &&
         absteigend &&
         reihenfolgeOk &&
         metaOk &&
@@ -503,6 +535,8 @@ try {
         zahlUeber: m.zahlUeber,
         zahlOffen: m.zahlOffen,
         satz: m.satz,
+        ansage: m.ansage,
+        ansageVorListe: m.ansageVorListe,
         rows: m.rows,
         gaeste,
         versteckt: versteckt.map((v) => v.titel),
@@ -627,14 +661,15 @@ try {
     await tvPage.waitForTimeout(500);
     const tvM = await tvPage.evaluate(analyse);
     await tvPage.screenshot({ path: path.join(OUT, "handy-tv-offen-1280x720.png") });
-    metrics.handyTv = { tvPfad, zahlUeber: tvM.zahlUeber, zahlOffen: tvM.zahlOffen, satz: tvM.satz };
+    metrics.handyTv = { tvPfad, zahlUeber: tvM.zahlUeber, zahlOffen: tvM.zahlOffen, satz: tvM.satz, ansage: tvM.ansage };
     check(
       "Wenn ich am Handy in der Fernbedienung auf „Offene Aufgaben am TV“ tippe, dann sieht der andere am TV die Ansicht /tv/offen mit den überfälligen Aufgaben.",
       tvPfad === "/tv/offen" &&
         !tvM.missing &&
         tvM.zustand === "ueberfaellig" &&
         tvM.zahlUeber === `${ueberSoll} überfällig` &&
-        tvM.rows.length === 5,
+        tvM.ansage !== null &&
+        tvM.rows.length === 4,
       metrics.handyTv,
     );
     await tvCtx.close();
@@ -672,6 +707,7 @@ try {
       zahlUeber: m.zahlUeber,
       zahlOffen: m.zahlOffen,
       satz: m.satz,
+      ansage: m.ansage,
       leer: m.leer,
       rows: m.rows.map((r) => ({ rang: r.rang, titel: r.titel, meta: r.meta })),
       grenzen: grenzenWerte(m),
@@ -682,6 +718,7 @@ try {
       res?.status() === 200 &&
         errors.length === 0 &&
         m.zustand === "ruhig" &&
+        m.ansage === null &&
         m.zahlUeber === "Nichts überfällig" &&
         m.zahlUeberAttr === "0" &&
         /^\d+ offen$/.test(m.zahlOffen) &&

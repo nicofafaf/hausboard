@@ -1,0 +1,784 @@
+#!/usr/bin/env node
+/**
+ * TV-Ansage überfälliger Aufgaben (/tv/offen und /tv).
+ *
+ * Prüft im Stil „Wenn … und …, dann …“:
+ *  - überfällig vorhanden (Testdaten: eine Wochenrotations-Aufgabe vor 40 Tagen
+ *    erledigt und fest Selina zugeteilt → 33 Tage überfällig; eine 4-Wochen-
+ *    Aufgabe vor 47 Tagen erledigt ohne Zuständigkeit → 19 Tage überfällig,
+ *    Gemeinsam):
+ *    Auf /tv/offen steht als oberster Block vor der normalen Liste die Ansage
+ *    der dringendsten Aufgabe mit Raum, Person, „seit 33 Tagen offen“ und dem
+ *    Handlungssatz „Selina: …, heute noch erledigen.“; darunter die weitere
+ *    überfällige Aufgabe (Gemeinsam, „seit 19 Tagen offen“), dringendste zuerst.
+ *  - auf /tv erscheint der dezente Hinweis in der Kopfzeile („2 überfällig ·
+ *    Offen ansehen“) mit Ziel /tv/offen; Pfeil runter holt ihn in den Fokus,
+ *    Enter öffnet /tv/offen mit der Ansage, Escape führt zurück zu /tv.
+ *  - 1280×720 und 1920×1080: kein Scrollen, Schrift ab 28 px, Ziele ab 56 px,
+ *    Kontrast ab 4,5:1, nur Palettenfarben, kein Blau, keine Emojis, ruhig bei
+ *    reduzierter Bewegung.
+ *  - Testdaten wieder entfernt (nichts überfällig): /tv zeigt keinen Hinweis,
+ *    /tv/offen zeigt keine Ansage, sondern „Nichts überfällig“.
+ *
+ * Die Testdaten (alte Erledigungen, vorübergehende Zuständigkeit) werden nur
+ * für diesen Lauf in die Prüf-Datenbank geschrieben und danach wieder
+ * entfernt (bestehende Zeilen werden wiederhergestellt).
+ *
+ * Aufruf: node scripts/tv-ueberfaellig-check.mjs
+ * oder alle TV-Prüfungen: npm run check:tv
+ */
+import { chromium } from "playwright";
+import fs from "node:fs";
+import path from "node:path";
+import { PrismaClient } from "@prisma/client";
+import { startTvCheck } from "./lib/tv-check-env.mjs";
+
+const OUT = path.join("screenshots", "tv-ueberfaellig");
+fs.mkdirSync(OUT, { recursive: true });
+
+const results = [];
+const failures = [];
+const metrics = {};
+
+function check(sentence, cond, detail) {
+  const ok = Boolean(cond);
+  results.push({ sentence, ok, detail });
+  if (!ok) failures.push({ sentence, detail });
+  console.log(`${ok ? "OK  " : "FAIL"} ${sentence}${detail === undefined ? "" : ` ${JSON.stringify(detail)}`}`);
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function waitFor(fn, timeoutMs = 8000, stepMs = 100) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (await fn()) return true;
+    await sleep(stepMs);
+  }
+  return false;
+}
+
+// --- Datum wie die App (Europe/Berlin) --------------------------------------
+
+const teile = Object.fromEntries(
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" })
+    .formatToParts(new Date())
+    .map((p) => [p.type, p.value]),
+);
+const DAY = `${teile.year}-${teile.month}-${teile.day}`;
+
+function addDays(dayKey, delta) {
+  const [y, m, d] = dayKey.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  dt.setUTCDate(dt.getUTCDate() + delta);
+  return dt.toISOString().slice(0, 10);
+}
+
+function weekKeyOf(dayKey) {
+  const [y, m, d] = dayKey.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  const dayNum = (dt.getUTCDay() + 6) % 7;
+  dt.setUTCDate(dt.getUTCDate() - dayNum + 3);
+  const isoYear = dt.getUTCFullYear();
+  const firstThursday = new Date(Date.UTC(isoYear, 0, 4));
+  const fDay = (firstThursday.getUTCDay() + 6) % 7;
+  firstThursday.setUTCDate(firstThursday.getUTCDate() - fDay + 3);
+  const week = 1 + Math.round((dt - firstThursday) / (7 * 86400000));
+  return `${isoYear}-W${String(week).padStart(2, "0")}`;
+}
+
+// --- Messung einer TV-Seite (/tv/offen oder /tv) -----------------------------
+
+const analyse = (kind) => {
+  const root =
+    kind === "offen"
+      ? document.querySelector("[data-tvof-root]")
+      : document.querySelector(".tvh[data-tvh-root]");
+  if (!root) return { missing: true, kind, text: document.body.innerText.slice(0, 200) };
+  const parse = (v) => {
+    const m = String(v).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/);
+    return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])] : null;
+  };
+  const palette = [
+    [11, 13, 16],
+    [201, 162, 39],
+    [242, 239, 233],
+    [154, 163, 173],
+  ];
+  const inPalette = (c) => palette.some((p) => p[0] === c[0] && p[1] === c[1] && p[2] === c[2]);
+  const lum = (c) => {
+    const f = (x) => {
+      x /= 255;
+      return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+  };
+  const visible = (el) => {
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    return r.width > 1 && r.height > 1 && cs.display !== "none" && cs.visibility !== "hidden" && Number(cs.opacity) > 0;
+  };
+  const rect = (el) => {
+    const r = el.getBoundingClientRect();
+    return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), b: Math.round(r.bottom), r: Math.round(r.right) };
+  };
+  const bgOf = (el) => {
+    let cur = el;
+    const layers = [];
+    while (cur && cur !== document.documentElement) {
+      const c = parse(getComputedStyle(cur).backgroundColor);
+      if (c && c[3] > 0) {
+        layers.push(c);
+        if (c[3] >= 0.999) break;
+      }
+      cur = cur.parentElement;
+    }
+    let base = [11, 13, 16];
+    for (let i = layers.length - 1; i >= 0; i--) {
+      const c = layers[i];
+      base = [c[0] * c[3] + base[0] * (1 - c[3]), c[1] * c[3] + base[1] * (1 - c[3]), c[2] * c[3] + base[2] * (1 - c[3])];
+    }
+    return base;
+  };
+
+  const textInfo = [];
+  const seen = new Set();
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const text = (walker.currentNode.textContent ?? "").trim();
+    if (!text) continue;
+    const el = walker.currentNode.parentElement;
+    if (!el || seen.has(el) || !visible(el)) continue;
+    seen.add(el);
+    const cs = getComputedStyle(el);
+    const fg = parse(cs.color);
+    if (!fg) continue;
+    const bg = bgOf(el);
+    const mixed = [fg[0] * fg[3] + bg[0] * (1 - fg[3]), fg[1] * fg[3] + bg[1] * (1 - fg[3]), fg[2] * fg[3] + bg[2] * (1 - fg[3])];
+    const L1 = lum(mixed);
+    const L2 = lum(bg);
+    const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+    textInfo.push({ text: text.slice(0, 26), px: parseFloat(cs.fontSize), color: cs.color, ratio: Number(ratio.toFixed(2)) });
+  }
+
+  const badColors = [];
+  const blue = [];
+  for (const el of [root, ...root.querySelectorAll("*")]) {
+    if (!visible(el) || el.closest(".tvof__backdrop")) continue;
+    const cs = getComputedStyle(el);
+    for (const prop of ["color", "backgroundColor", "borderTopColor", "borderBottomColor", "borderLeftColor", "borderRightColor", "outlineColor"]) {
+      if (prop === "outlineColor" && cs.outlineStyle === "none") continue;
+      const c = parse(cs[prop]);
+      if (!c || c[3] <= 0.05) continue;
+      if (!inPalette(c)) badColors.push({ cls: String(el.className || el.tagName).slice(0, 28), prop, value: cs[prop] });
+      if (c[2] > 120 && c[2] > c[0] + 40 && c[2] > c[1] + 20) {
+        blue.push({ cls: String(el.className || el.tagName).slice(0, 28), prop, value: cs[prop] });
+      }
+    }
+  }
+
+  const targets = [...root.querySelectorAll("a[href], button")]
+    .filter(visible)
+    .map((el) => ({ label: (el.textContent || el.getAttribute("aria-label") || el.tagName).replace(/\s+/g, " ").trim().slice(0, 40), ...rect(el) }));
+  const smallTargets = targets.filter((t) => t.w < 56 || t.h < 56);
+
+  const cut = [];
+  for (const el of root.querySelectorAll("*")) {
+    if (!visible(el) || el.closest(".tvof__backdrop")) continue;
+    const r = el.getBoundingClientRect();
+    if (r.left < -0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) {
+      cut.push({ cls: String(el.className || el.tagName).slice(0, 40), ...rect(el) });
+    }
+  }
+
+  const txt = (el, sel) => (el.querySelector(sel)?.textContent ?? "").replace(/\s+/g, " ").trim();
+  const basis = {
+    kind,
+    minFont: Math.min(...textInfo.map((t) => t.px)),
+    minFontText: textInfo.find((t) => t.px === Math.min(...textInfo.map((x) => x.px)))?.text ?? "",
+    kontrastMin: Math.min(...textInfo.map((t) => t.ratio)),
+    lowContrast: textInfo.filter((t) => t.ratio < 4.5),
+    badColors: badColors.slice(0, 6),
+    blue: blue.slice(0, 4),
+    targets,
+    smallTargets,
+    cut: cut.slice(0, 4),
+    hasEmoji: /\p{Extended_Pictographic}|\uFE0F/u.test(root.innerText + root.innerHTML),
+    docScrollW: document.documentElement.scrollWidth,
+    docScrollH: document.documentElement.scrollHeight,
+    rootScrollW: root.scrollWidth,
+    rootScrollH: root.scrollHeight,
+    rootClientW: root.clientWidth,
+    rootClientH: root.clientHeight,
+    innerW: window.innerWidth,
+    innerH: window.innerHeight,
+    text: root.innerText,
+  };
+
+  if (kind === "offen") {
+    const ansageEl = root.querySelector("[data-tvof-ansage]");
+    const ansage = ansageEl
+      ? {
+          id: ansageEl.getAttribute("data-tvof-ansage"),
+          raum: txt(ansageEl, "[data-tvof-ansage-raum]"),
+          wer: txt(ansageEl, "[data-tvof-ansage-wer]"),
+          dauer: txt(ansageEl, "[data-tvof-ansage-dauer]"),
+          meta: txt(ansageEl, "[data-tvof-ansage-meta]"),
+          satz: txt(ansageEl, "[data-tvof-satz]"),
+          rect: rect(ansageEl),
+        }
+      : null;
+    const rows = [...root.querySelectorAll("[data-tvof-task]")].map((li) => ({
+      id: li.getAttribute("data-tvof-task"),
+      rang: Number(li.getAttribute("data-tvof-rang")),
+      titel: txt(li, "[data-tvof-titel]"),
+      raum: txt(li, ".tvof__raum"),
+      wer: txt(li, ".tvof__wer"),
+      seit: txt(li, ".tvof__seit"),
+      meta: txt(li, "[data-tvof-meta]"),
+      rect: rect(li),
+    }));
+    return {
+      ...basis,
+      zustand: root.getAttribute("data-tvof-zustand"),
+      zahlUeber: txt(root, "[data-tvof-ueberfaellig]"),
+      zahlUeberAttr: root.querySelector("[data-tvof-ueberfaellig]")?.getAttribute("data-tvof-ueberfaellig") ?? null,
+      satz: txt(root, "[data-tvof-satz]"),
+      ansage,
+      ansageVorListe: ansage ? rows.length === 0 || ansage.rect.b <= rows[0].rect.y : null,
+      rows,
+    };
+  }
+
+  const head = root.querySelector(".tvh__head");
+  const hintEl = root.querySelector("[data-tvh-overdue]");
+  const dateEl = root.querySelector(".tvh__date");
+  const markEl = root.querySelector(".tvh__mark");
+  const hint = hintEl
+    ? {
+        anzahl: hintEl.getAttribute("data-tvh-overdue"),
+        text: (hintEl.textContent ?? "").replace(/\s+/g, " ").trim(),
+        href: hintEl.getAttribute("href"),
+        tag: hintEl.tagName,
+        px: parseFloat(getComputedStyle(hintEl).fontSize),
+        rect: rect(hintEl),
+        imKopf: Boolean(head && head.contains(hintEl)),
+      }
+    : null;
+  return {
+    ...basis,
+    hint,
+    fokusAufHinweis: hintEl !== null && document.activeElement === hintEl,
+    kopf: head
+      ? {
+          rect: rect(head),
+          text: (head.innerText ?? "").replace(/\s+/g, " ").trim(),
+          overflowX: head.scrollWidth - head.clientWidth,
+          datumGekuerzt: dateEl ? dateEl.scrollWidth > dateEl.clientWidth + 1 : null,
+          datum: txt(head, ".tvh__date"),
+          uhr: txt(head, ".tvh__clock"),
+          marke: markEl ? txt(head, ".tvh__mark") || "marke" : null,
+        }
+      : null,
+    ansicht: root.getAttribute("data-tvh-view"),
+  };
+};
+
+/** Misst und prüft die strengen TV-Grenzen; gibt die Messwerte zurück. */
+function tvGrenzen(w, h, m) {
+  return (
+    m.docScrollW <= m.innerW &&
+    m.docScrollH <= m.innerH &&
+    m.rootScrollW <= m.rootClientW &&
+    m.rootScrollH <= m.rootClientH &&
+    m.minFont >= 28 &&
+    m.smallTargets.length === 0 &&
+    m.lowContrast.length === 0 &&
+    m.badColors.length === 0 &&
+    m.blue.length === 0 &&
+    m.hasEmoji === false &&
+    m.cut.length === 0 &&
+    m.innerW === w &&
+    m.innerH === h
+  );
+}
+
+function grenzenWerte(m) {
+  return {
+    minFont: m.minFont,
+    minFontText: m.minFontText,
+    minZiel: m.targets.reduce((a, t) => ({ w: Math.min(a.w, t.w), h: Math.min(a.h, t.h) }), { w: 9999, h: 9999 }),
+    smallTargets: m.smallTargets,
+    kontrastMin: m.kontrastMin,
+    lowContrast: m.lowContrast,
+    badColors: m.badColors,
+    blue: m.blue,
+    cut: m.cut,
+    hasEmoji: m.hasEmoji,
+    scroll: `doc ${m.docScrollW}x${m.docScrollH} / view ${m.innerW}x${m.innerH} · wurzel ${m.rootScrollW}x${m.rootScrollH} / ${m.rootClientW}x${m.rootClientH}`,
+  };
+}
+
+const LAUNCH = { headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] };
+if (fs.existsSync("/tmp/chromedeps/usr/lib/x86_64-linux-gnu")) {
+  LAUNCH.env = {
+    ...process.env,
+    LD_LIBRARY_PATH: "/tmp/chromedeps/usr/lib/x86_64-linux-gnu:/tmp/chromedeps/lib/x86_64-linux-gnu",
+    FONTCONFIG_PATH: "/tmp/chromedeps/etc/fonts",
+  };
+}
+
+const kit = await startTvCheck({
+  stateSpecs: { TV_STATE: "tv", AUTH_STATE: "admin" },
+}).catch((err) => {
+  console.error(`FEHLER: ${err.message}`);
+  process.exit(1);
+});
+const BASE = kit.base;
+const TV_STATE = kit.states.TV_STATE;
+
+const prisma = new PrismaClient({ datasourceUrl: kit.env.DATABASE_URL });
+
+// --- Testdaten: zwei Aufgaben überfällig machen ------------------------------
+
+const gesichert = [];
+const eingefuegt = [];
+const umgestellt = [];
+let daten = null;
+
+async function backlogVorbereiten() {
+  const selina =
+    (await prisma.person.findFirst({ where: { role: "ADMIN", name: "Selina" } })) ??
+    (await prisma.person.findFirst({ where: { role: "ADMIN" }, orderBy: { rotationOrder: "asc" } }));
+  if (!selina) throw new Error("Keine ADMIN-Person für die Testdaten gefunden");
+  const alle = await prisma.task.findMany({
+    where: { archivedAt: null, deletedAt: null, scope: "SHARED" },
+    include: { area: true },
+    orderBy: { sortOrder: "asc" },
+  });
+  const sichtbar = alle.filter((t) => t.area.type === "SHARED");
+  // A: Wochenrotation, kurzer Titel, fest Selina zugeteilt (33 Tage überfällig).
+  const a =
+    sichtbar.find((t) => t.rhythm === "weekly_rotation" && t.title.length <= 34) ??
+    sichtbar.find((t) => t.rhythm === "weekly_rotation");
+  if (!a) throw new Error("Keine Wochenrotations-Aufgabe für die Testdaten gefunden");
+  // B: alle 4 Wochen, anderer Raum, ohne Zuständigkeit (19 Tage überfällig, Gemeinsam).
+  const b =
+    sichtbar.find((t) => t.rhythm === "every_4_weeks" && t.areaId !== a.areaId) ??
+    sichtbar.find((t) => t.rhythm === "every_4_weeks" && t.id !== a.id);
+  if (!b) throw new Error("Keine 4-Wochen-Aufgabe für die Testdaten gefunden");
+
+  const plan = [
+    { task: a, daysAgo: 40, tage: 33, wer: selina.name, assigneeId: selina.id, interval: 7 },
+    { task: b, daysAgo: 47, tage: 19, wer: "Gemeinsam", assigneeId: null, interval: 28 },
+  ];
+
+  for (const e of plan) {
+    umgestellt.push({ id: e.task.id, assigneeId: e.task.assigneeId });
+    await prisma.task.update({ where: { id: e.task.id }, data: { assigneeId: e.assigneeId } });
+    const alt = await prisma.taskCompletion.findMany({ where: { taskId: e.task.id } });
+    gesichert.push(...alt);
+    await prisma.taskCompletion.deleteMany({ where: { taskId: e.task.id } });
+    const completedOn = addDays(DAY, -e.daysAgo);
+    const neu = await prisma.taskCompletion.create({
+      data: {
+        taskId: e.task.id,
+        personId: selina.id,
+        completedOn,
+        weekKey: weekKeyOf(completedOn),
+        occurrenceKey: completedOn,
+        points: 1,
+        source: "NORMAL",
+        status: "CONFIRMED",
+      },
+    });
+    eingefuegt.push(neu.id);
+    e.id = e.task.id;
+    e.titel = e.task.title;
+    e.raum = e.task.area.name;
+    e.completedOn = completedOn;
+    e.dauer = `seit ${e.tage} Tagen offen`;
+    e.satz = `${e.wer}: ${e.titel}, heute noch erledigen.`;
+    e.meta = `${e.raum} · ${e.wer} · ${e.dauer}`;
+  }
+
+  plan.sort((x, y) => y.tage - x.tage);
+  daten = { a: plan[0], b: plan[1], anzahl: plan.length };
+  metrics.testdaten = plan.map((p) => ({
+    titel: p.titel,
+    raum: p.raum,
+    wer: p.wer,
+    tage: p.tage,
+    completedOn: p.completedOn,
+  }));
+}
+
+async function backlogEntfernen() {
+  if (eingefuegt.length) await prisma.taskCompletion.deleteMany({ where: { id: { in: eingefuegt } } });
+  eingefuegt.length = 0;
+  for (const c of gesichert) {
+    await prisma.taskCompletion.create({ data: c }).catch(() => undefined);
+  }
+  gesichert.length = 0;
+  for (const u of umgestellt) {
+    await prisma.task.update({ where: { id: u.id }, data: { assigneeId: u.assigneeId } }).catch(() => undefined);
+  }
+  umgestellt.length = 0;
+}
+
+async function oeffne(browser, breite, hoehe, pfad, extra = {}) {
+  const ctx = await browser.newContext({
+    viewport: { width: breite, height: hoehe },
+    storageState: TV_STATE,
+    deviceScaleFactor: 1,
+    ...extra,
+  });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  const res = await page.goto(`${BASE}${pfad}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  if (pfad === "/tv/offen") {
+    await page.waitForSelector("[data-tvof-root]", { timeout: 30000 });
+    await page.waitForFunction(() => (document.querySelector("[data-tvof-datum]")?.textContent ?? "").trim().length > 0, null, { timeout: 8000 }).catch(() => {});
+  } else {
+    await page.waitForSelector(".tvh[data-tvh-root]", { timeout: 30000 });
+    await page.waitForFunction(() => (document.querySelector(".tvh__clock")?.textContent ?? "").trim().length > 0, null, { timeout: 8000 }).catch(() => {});
+  }
+  await page.waitForTimeout(400);
+  return { ctx, page, res, errors };
+}
+
+let browser;
+try {
+  await backlogVorbereiten();
+  const a = daten.a;
+  const b = daten.b;
+  const ueberSoll = daten.anzahl;
+  browser = await chromium.launch(LAUNCH);
+
+  // ------------------------------- 1. /tv/offen mit überfälligen Aufgaben ---
+  for (const [w, h] of [
+    [1280, 720],
+    [1920, 1080],
+  ]) {
+    const { ctx, page, res, errors } = await oeffne(browser, w, h, "/tv/offen");
+    const m = await page.evaluate(analyse, "offen");
+    await page.screenshot({ path: path.join(OUT, `ueberfaellig-tv-offen-${w}x${h}.png`) });
+
+    const ansageOk =
+      m.ansage !== null &&
+      m.ansage.id === a.id &&
+      m.ansage.raum === a.raum &&
+      m.ansage.wer === a.wer &&
+      m.ansage.dauer === a.dauer &&
+      m.ansage.satz === a.satz &&
+      m.ansage.meta === a.meta &&
+      m.ansageVorListe === true;
+    const row = m.rows[0] ?? null;
+    const reiheOk =
+      m.rows.length === 1 &&
+      row !== null &&
+      row.rang === 2 &&
+      row.id === b.id &&
+      row.titel === b.titel &&
+      row.raum === b.raum &&
+      row.wer === b.wer &&
+      row.seit === b.dauer &&
+      row.meta === b.meta &&
+      m.ansage !== null &&
+      m.ansage.rect.b <= row.rect.y;
+    metrics[`offen-${w}x${h}`] = {
+      status: res?.status(),
+      zustand: m.zustand,
+      zahlUeber: m.zahlUeber,
+      satz: m.satz,
+      ansage: m.ansage,
+      ansageVorListe: m.ansageVorListe,
+      rows: m.rows.map((r) => ({ rang: r.rang, titel: r.titel, meta: r.meta })),
+      grenzen: grenzenWerte(m),
+    };
+
+    check(
+      `Wenn eine Aufgabe überfällig ist und ich am TV bei ${w}×${h} auf /tv/offen bin, dann sehe ich als obersten Block vor der Liste Raum („${a.raum}“), Person („${a.wer}“), Dauer („${a.dauer}“) und den Handlungssatz („${a.satz}“) der dringendsten Aufgabe und darunter die weitere überfällige Aufgabe, dringendste zuerst.`,
+      res?.status() === 200 &&
+        errors.length === 0 &&
+        m.zustand === "ueberfaellig" &&
+        m.zahlUeberAttr === String(ueberSoll) &&
+        m.zahlUeber === `${ueberSoll} überfällig` &&
+        m.satz === a.satz &&
+        ansageOk &&
+        reiheOk,
+      {
+        zahlUeber: m.zahlUeber,
+        ansage: m.ansage,
+        ansageVorListe: m.ansageVorListe,
+        rows: m.rows,
+        expected: { a, b },
+      },
+    );
+
+    check(
+      `Wenn ich die Ansage auf /tv/offen bei ${w}×${h} ansehe, dann bleibt die Seite ohne Scrollen, mit Schrift ab 28 px, Zielen ab 56 px, Kontrast ab 4,5:1, nur Palettenfarben, ohne Blau und ohne Emojis.`,
+      tvGrenzen(w, h, m),
+      grenzenWerte(m),
+    );
+
+    // prefers-reduced-motion: nichts läuft, nichts wechselt.
+    const rmCtx = await browser.newContext({
+      viewport: { width: w, height: h },
+      storageState: TV_STATE,
+      reducedMotion: "reduce",
+      deviceScaleFactor: 1,
+    });
+    const rmPage = await rmCtx.newPage();
+    await rmPage.goto(`${BASE}/tv/offen`, { waitUntil: "domcontentloaded", timeout: 30000 });
+    await rmPage.waitForSelector("[data-tvof-root]", { timeout: 30000 });
+    await rmPage.waitForTimeout(400);
+    const rm = await rmPage.evaluate(() => {
+      const laufend = document.getAnimations().filter((a2) => a2.playState === "running").length;
+      const proben = [".tvof__ansage", ".tvof__task", ".tvof__titel"].map((sel) => {
+        const el = document.querySelector(sel);
+        const cs = el ? getComputedStyle(el) : null;
+        return { sel, transition: cs ? cs.transitionDuration : null, animation: cs ? cs.animationName : null };
+      });
+      return { laufend, proben };
+    });
+    metrics[`reduziert-offen-${w}x${h}`] = rm;
+    check(
+      `Wenn ich /tv/offen bei ${w}×${h} mit reduzierter Bewegung öffne und die Ansage steht, dann läuft keine Animation und kein Übergang.`,
+      rm.laufend === 0 && rm.proben.every((p) => p.animation === "none" && parseFloat(String(p.transition)) < 0.001),
+      rm,
+    );
+    await rmCtx.close();
+    await ctx.close();
+  }
+
+  // ------------------------------- 2. /tv: Hinweis in der Kopfzeile ---------
+  for (const [w, h] of [
+    [1280, 720],
+    [1920, 1080],
+  ]) {
+    const { ctx, page, res, errors } = await oeffne(browser, w, h, "/tv");
+    await page.waitForSelector("[data-tvh-overdue]", { timeout: 15000 }).catch(() => undefined);
+    await page.waitForTimeout(300);
+    const m = await page.evaluate(analyse, "start");
+    await page.screenshot({ path: path.join(OUT, `hinweis-tv-start-${w}x${h}.png`) });
+
+    const hintOk =
+      m.hint !== null &&
+      m.hint.tag === "A" &&
+      m.hint.anzahl === String(ueberSoll) &&
+      m.hint.text === `${ueberSoll} überfällig · Offen ansehen` &&
+      m.hint.href === "/tv/offen" &&
+      m.hint.imKopf === true &&
+      m.hint.rect.w >= 56 &&
+      m.hint.rect.h >= 56 &&
+      m.hint.px >= 28 &&
+      m.kopf !== null &&
+      m.kopf.overflowX <= 1 &&
+      m.kopf.datumGekuerzt === false &&
+      m.kopf.datum.length > 8 &&
+      m.kopf.text.includes(`${ueberSoll} überfällig`) &&
+      m.kopf.text.includes("Offen ansehen");
+    metrics[`start-${w}x${h}`] = {
+      status: res?.status(),
+      hint: m.hint,
+      kopf: m.kopf,
+      ansicht: m.ansicht,
+      grenzen: grenzenWerte(m),
+    };
+
+    check(
+      `Wenn mindestens eine Aufgabe überfällig ist und ich am TV bei ${w}×${h} auf /tv bin, dann sehe ich in der Kopfzeile den dezenten Hinweis „${ueberSoll} überfällig · Offen ansehen“ mit Ziel /tv/offen, ganz im Bild und ohne Überlauf.`,
+      res?.status() === 200 && errors.length === 0 && hintOk,
+      { hint: m.hint, kopf: m.kopf, errors },
+    );
+
+    check(
+      `Wenn ich den Hinweis auf /tv bei ${w}×${h} sehe, dann bleibt die Seite ohne Scrollen, mit Schrift ab 28 px, Zielen ab 56 px, Kontrast ab 4,5:1, nur Palettenfarben, ohne Blau und ohne Emojis.`,
+      tvGrenzen(w, h, m),
+      grenzenWerte(m),
+    );
+
+    if (w === 1280) {
+      // Reduzierte Bewegung: auch der Hinweis steht ruhig.
+      const rmCtx = await browser.newContext({
+        viewport: { width: w, height: h },
+        storageState: TV_STATE,
+        reducedMotion: "reduce",
+        deviceScaleFactor: 1,
+      });
+      const rmPage = await rmCtx.newPage();
+      await rmPage.goto(`${BASE}/tv`, { waitUntil: "domcontentloaded", timeout: 30000 });
+      await rmPage.waitForSelector("[data-tvh-overdue]", { timeout: 15000 }).catch(() => undefined);
+      await rmPage.waitForTimeout(400);
+      const rm = await rmPage.evaluate(() => {
+        const laufend = document.getAnimations().filter((a2) => a2.playState === "running").length;
+        const proben = [".tvh__overdue", ".tvh__navbtn", ".tvh__title"].map((sel) => {
+          const el = document.querySelector(sel);
+          const cs = el ? getComputedStyle(el) : null;
+          return { sel, transition: cs ? cs.transitionDuration : null, animation: cs ? cs.animationName : null };
+        });
+        return { laufend, proben };
+      });
+      metrics["reduziert-start-1280x720"] = rm;
+      check(
+        "Wenn ich /tv mit dem Hinweis bei 1280×720 und reduzierter Bewegung öffne, dann läuft keine Animation und kein Übergang.",
+        rm.laufend === 0 && rm.proben.every((p) => p.animation === "none" && parseFloat(String(p.transition)) < 0.001),
+        rm,
+      );
+      await rmCtx.close();
+    }
+    await ctx.close();
+  }
+
+  // ------------------------------- 3. Fernbedienung: Pfeil + Enter, Esc -----
+  {
+    const { ctx, page, errors } = await oeffne(browser, 1280, 720, "/tv");
+    await page.waitForSelector("[data-tvh-overdue]", { timeout: 15000 });
+    await page.waitForTimeout(300);
+    await page.keyboard.press("ArrowDown");
+    const fokusOk = await waitFor(
+      () => page.evaluate(() => document.activeElement?.hasAttribute?.("data-tvh-overdue") === true),
+      4000,
+    );
+    await page.screenshot({ path: path.join(OUT, "hinweis-fokus-1280x720.png") });
+    await page.keyboard.press("Enter");
+    let zielPfad = "";
+    try {
+      await page.waitForURL((u) => u.pathname === "/tv/offen", { timeout: 15000 });
+      zielPfad = new URL(page.url()).pathname;
+    } catch {
+      zielPfad = new URL(page.url()).pathname;
+    }
+    await page.waitForSelector("[data-tvof-root]", { timeout: 15000 }).catch(() => undefined);
+    await page.waitForTimeout(500);
+    const mOffen = await page.evaluate(analyse, "offen");
+    await page.screenshot({ path: path.join(OUT, "hinweis-enter-tv-offen-1280x720.png") });
+    await page.keyboard.press("Escape");
+    let zurueckPfad = "";
+    try {
+      await page.waitForURL((u) => u.pathname === "/tv", { timeout: 15000 });
+      zurueckPfad = new URL(page.url()).pathname;
+    } catch {
+      zurueckPfad = new URL(page.url()).pathname;
+    }
+    await page.waitForSelector(".tvh[data-tvh-root]", { timeout: 15000 }).catch(() => undefined);
+    await page.waitForSelector("[data-tvh-overdue]", { timeout: 15000 }).catch(() => undefined);
+    await page.waitForTimeout(400);
+    const mZurueck = await page.evaluate(analyse, "start");
+    metrics.fernbedienung = {
+      fokusOk,
+      zielPfad,
+      ansage: mOffen.ansage,
+      ansageVorListe: mOffen.ansageVorListe,
+      zurueckPfad,
+      hinweisZurueck: mZurueck.hint,
+      errors,
+    };
+    check(
+      "Wenn eine Aufgabe überfällig ist und ich am TV auf /tv den Pfeil nach unten und Enter drücke, dann öffnet sich /tv/offen mit der Ansage, und Escape führt ruhig zurück zu /tv mit dem Hinweis.",
+      fokusOk &&
+        zielPfad === "/tv/offen" &&
+        !mOffen.missing &&
+        mOffen.ansage !== null &&
+        mOffen.ansage.satz === a.satz &&
+        mOffen.ansageVorListe === true &&
+        zurueckPfad === "/tv" &&
+        mZurueck.hint !== null &&
+        mZurueck.hint.anzahl === String(ueberSoll) &&
+        errors.length === 0,
+      metrics.fernbedienung,
+    );
+    await ctx.close();
+  }
+
+  // ------------------------------- 4. Nichts überfällig: kein Hinweis -------
+  await backlogEntfernen();
+  await sleep(300);
+
+  for (const [w, h] of [
+    [1280, 720],
+    [1920, 1080],
+  ]) {
+    const { ctx, page, res, errors } = await oeffne(browser, w, h, "/tv");
+    await page.waitForTimeout(500);
+    const m = await page.evaluate(analyse, "start");
+    await page.screenshot({ path: path.join(OUT, `ohne-hinweis-tv-start-${w}x${h}.png`) });
+
+    const kopfRuhig =
+      m.hint === null &&
+      m.kopf !== null &&
+      !m.kopf.text.includes("überfällig") &&
+      !m.kopf.text.includes("Offen ansehen") &&
+      m.kopf.text.includes("HAUSBOARD") &&
+      m.kopf.datum.length > 8 &&
+      m.kopf.uhr.length >= 4 &&
+      m.kopf.overflowX <= 1 &&
+      m.kopf.datumGekuerzt === false;
+    metrics[`ohne-${w}x${h}`] = {
+      status: res?.status(),
+      hint: m.hint,
+      kopf: m.kopf,
+      grenzen: grenzenWerte(m),
+    };
+
+    check(
+      `Wenn keine Aufgabe überfällig ist, dann erscheint auf /tv bei ${w}×${h} kein Hinweis in der Kopfzeile, und Wortzeichen, Datum und Uhr stehen ruhig wie zuvor.`,
+      res?.status() === 200 && errors.length === 0 && kopfRuhig && tvGrenzen(w, h, m),
+      { hint: m.hint, kopf: m.kopf, grenzen: grenzenWerte(m), errors },
+    );
+    await ctx.close();
+  }
+
+  {
+    const { ctx, page, res, errors } = await oeffne(browser, 1280, 720, "/tv/offen");
+    const m = await page.evaluate(analyse, "offen");
+    await page.screenshot({ path: path.join(OUT, "ohne-ueberfaellig-tv-offen-1280x720.png") });
+    metrics.ohneOffen = {
+      status: res?.status(),
+      zustand: m.zustand,
+      zahlUeber: m.zahlUeber,
+      satz: m.satz,
+      ansage: m.ansage,
+      rows: m.rows.length,
+      grenzen: grenzenWerte(m),
+    };
+    check(
+      "Wenn keine Aufgabe überfällig ist und ich am TV auf /tv/offen bin, dann erscheint keine Ansage, sondern ruhig „Nichts überfällig“.",
+      res?.status() === 200 &&
+        errors.length === 0 &&
+        m.zustand === "ruhig" &&
+        m.ansage === null &&
+        m.zahlUeber === "Nichts überfällig" &&
+        m.satz.startsWith("Nichts überfällig") &&
+        tvGrenzen(1280, 720, m),
+      metrics.ohneOffen,
+    );
+    await ctx.close();
+  }
+} catch (error) {
+  check("Wenn der Prüflauf durchläuft, dann endet er ohne unerwarteten Fehler.", false, { error: String(error?.stack ?? error) });
+} finally {
+  await backlogEntfernen().catch(() => undefined);
+  if (browser) await browser.close().catch(() => undefined);
+  await prisma.$disconnect().catch(() => undefined);
+  await kit.cleanup().catch(() => undefined);
+}
+
+const report = {
+  ok: failures.length === 0,
+  checkedAt: new Date().toISOString(),
+  base: BASE,
+  tag: DAY,
+  counts: { checks: results.length, ok: results.length - failures.length, failed: failures.length },
+  metrics,
+  failures,
+  results,
+};
+fs.writeFileSync(path.join("tmp", "tv-ueberfaellig-check.json"), JSON.stringify(report, null, 2));
+console.log(JSON.stringify(report.counts));
+if (failures.length) {
+  console.error(JSON.stringify(failures.map((f) => f.sentence), null, 2));
+  process.exit(1);
+}
