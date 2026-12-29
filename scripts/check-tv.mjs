@@ -86,7 +86,13 @@ const CHECKS = [
   {
     name: "handy-rand-check",
     script: "scripts/handy-rand-check.mjs",
-    note: "12 Handy-Seiten (/, /fernbedienung, /fernbedienung/steuern, /verbinden, /bereich/spiele, /muell, /woche, /einstellungen, /mehr, /familieparty, /essen, Activity-Lobby) und die Activity-Spielansicht einer laufenden Runde (Wurf, Warten, Begriff, Wertung): Text und Knöpfe halten 24 px Rand, nichts scrollt waagerecht (390×844, 430×932); Activity-Handyseiten: Text ≥ 16 px, Ziele ≥ 44 px (390×844)",
+    note: "12 Seiten (/, /fernbedienung, /fernbedienung/steuern, /verbinden, /bereich/spiele, /muell, /woche, /einstellungen, /mehr, /familieparty, /essen, Activity-Lobby) bei 390×844, 430×932 und Desktop 1440×900 sowie die Activity-Spielansicht einer laufenden Runde (Wurf, Warten, Begriff, Wertung) bei den Handy-Größen: Text und Knöpfe halten 24 px Rand, nichts scrollt waagerecht; Activity-Handyseiten: Text ≥ 16 px, Ziele ≥ 44 px (390×844)",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
+  {
+    name: "activity-handy-check",
+    script: "scripts/activity-handy-check.mjs",
+    note: "Activity am Handy vollständig (Klassik, Offene Runden, Startfeld Nico=4/Oma=29): Lobby (Figur/Farbe), Risiko, Begriff, Joker, Buzzer auf dem anderen Team, Wertung, Sieg; Text ≥ 16 px, Ziele ≥ 44 px bei 390×844 und 430×932",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
   {
@@ -98,7 +104,7 @@ const CHECKS = [
   {
     name: "schwarzmarkt-runde-check",
     script: "scripts/schwarzmarkt-runde-check.mjs",
-    note: "Schwarzmarkt am TV 1920×1080: Übersicht → Lobby → Handys (Start erst ab 3 Spielern) → Blitz-Runde bis GAME_OVER: je Phase Text ≥ 28 px, Ziele ≥ 56 px, Leiste frei, keine Überdeckung, kein Scrollen, keine Fehler, kein Hänger",
+    note: "Schwarzmarkt am TV 1920×1080: Übersicht → Lobby (Länge Blitz, Edition Trink) → Handys (Start erst ab 3 Spielern) → Blitz-Runde bis GAME_OVER mit einer Seitenwette, Geboten mit Zuschlag und Schlucken der Trink-Edition: je Phase Text ≥ 28 px, Ziele ≥ 56 px, Leiste frei, keine Überdeckung, kein Scrollen, keine Fehler, kein Hänger",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
 ];
@@ -170,8 +176,13 @@ async function main() {
     for (const check of selected) Object.assign(stateSpecs, check.states ?? {});
     // Fester Prüfwürfel (4) für den Familien-Rundgang: Activity würfelt
     // serverseitig, der Prüfwert macht den Lauf wiederholbar.
-    if (selected.some((c) => c.name === "familien-runde-check") && !process.env.HAUSBOARD_TEST_WURF) {
+    if (selected.some((c) => c.name === "familien-runde-check" || c.name === "activity-handy-check") && !process.env.HAUSBOARD_TEST_WURF) {
       process.env.HAUSBOARD_TEST_WURF = "4";
+    }
+    // Feste Startfelder für die Activity-Handy-Prüfung (Doppel-Feld für den
+    // Buzzer, ein Feld vor dem Ziel für den Sieg); ohne die Prüfung leer.
+    if (selected.some((c) => c.name === "activity-handy-check") && !process.env.HAUSBOARD_TEST_START_FELD) {
+      process.env.HAUSBOARD_TEST_START_FELD = "Nico=4,Oma=29";
     }
     // Fester Schwarzmarkt-Seed (796) für den Schwarzmarkt-Rundgang: Koffer und
     // Umschläge sind damit wiederholbar, der Server muss mit demselben Seed laufen.
