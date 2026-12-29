@@ -79,16 +79,38 @@ try {
       await phone.waitForSelector("[data-tvrc-tasks]", { timeout: 8000 });
     }
   };
+  // Wartet, bis die Aufgabenfläche wirklich fertig geladen hat: data-busy der
+  // Fläche ist „false“ und Karten, Leer- oder Fehlerzustand stehen da. Der
+  // kurze Takt vor der Abfrage ist damit nie ein leerer Zustand – auch nicht
+  // beim ersten Öffnen auf kalter Datenbank.
   const waitListSettled = async () => {
-    await waitFor(async () => {
-      const state = await phone.evaluate(() => ({
-        busy: (document.querySelector("[data-tvrc-task-count]")?.textContent ?? "").includes("Lade Aufgaben"),
+    const ok = await waitFor(async () => {
+      const state = await phone.evaluate(() => {
+        const panel = document.querySelector("[data-tvrc-tasks]");
+        const busyAttr = panel?.getAttribute("data-busy") ?? "true";
+        return {
+          offen: Boolean(panel),
+          busy:
+            busyAttr !== "false" ||
+            (document.querySelector("[data-tvrc-task-count]")?.textContent ?? "").includes("Lade Aufgaben"),
+          cards: document.querySelectorAll("[data-tvrc-task]").length,
+          empty: Boolean(document.querySelector("[data-tvrc-task-empty]")),
+          error: Boolean(document.querySelector("[data-tvrc-task-error]")),
+        };
+      });
+      return state.offen && !state.busy && (state.cards > 0 || state.empty || state.error);
+    }, 20000, 100);
+    if (!ok) {
+      const stand = await phone.evaluate(() => ({
+        panel: Boolean(document.querySelector("[data-tvrc-tasks]")),
+        busy: document.querySelector("[data-tvrc-tasks]")?.getAttribute("data-busy") ?? null,
+        count: (document.querySelector("[data-tvrc-task-count]")?.textContent ?? "").trim(),
         cards: document.querySelectorAll("[data-tvrc-task]").length,
         empty: Boolean(document.querySelector("[data-tvrc-task-empty]")),
-        error: Boolean(document.querySelector("[data-tvrc-task-error]")),
+        error: (document.querySelector("[data-tvrc-task-error]")?.textContent ?? "").trim() || null,
       }));
-      return !state.busy && (state.cards > 0 || state.empty || state.error);
-    }, 8000, 80);
+      throw new Error(`Aufgabenliste wurde nicht fertig geladen (20 s): ${JSON.stringify(stand)}`);
+    }
     await sleep(150);
   };
 

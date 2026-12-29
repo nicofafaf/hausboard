@@ -300,6 +300,9 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
   // Beim Öffnen, bei jeder Suche und jedem Filter: kurz warten, dann neu laden.
   useEffect(() => {
     if (!tasksOpen || !poll.paired) return;
+    // Sofort als „lädt“ kennzeichnen: der kurze Takt vor der Abfrage darf
+    // nicht als leerer Zustand erscheinen (weder am Handy noch in Prüfungen).
+    setTaskBusy(true);
     const id = window.setTimeout(() => {
       void loadTasksRef.current(0, false);
     }, 220);
@@ -357,6 +360,12 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
     if (!canControl) return;
     void send({ kind: "back" });
   }, [canControl, send]);
+
+  const openTasks = useCallback(() => {
+    setTaskBusy(true);
+    setTaskError(null);
+    setTasksOpen(true);
+  }, []);
 
   const resetTrack = () => {
     const s = track.current;
@@ -655,6 +664,8 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
         <section
           className="tvrc__tasks"
           data-tvrc-tasks
+          data-busy={taskBusy ? "true" : "false"}
+          aria-busy={taskBusy}
           role="dialog"
           aria-modal="true"
           aria-label="Aufgaben"
@@ -870,7 +881,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
           data-tvrc-tasks-open
           aria-haspopup="dialog"
           aria-expanded={tasksOpen}
-          onClick={() => setTasksOpen(true)}
+          onClick={openTasks}
         >
           Aufgaben
         </button>
