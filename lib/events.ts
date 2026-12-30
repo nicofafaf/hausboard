@@ -34,7 +34,12 @@ export function publishChange(reaktion?: HausReaktionMeldung): void {
  * Der TV lädt daraufhin sofort neu, statt im 150-ms-Takt zu fragen. Der Kanal
  * ist von "change" getrennt, damit andere SSE-Zuhörer nicht unnötig neu laden.
  */
-type BuehneListener = () => void;
+export interface BuehneSignal {
+  /** Nur bei Gast-Sperre/Freigabe gesetzt: der neue Stand für die Handys. */
+  guestControl?: boolean;
+}
+
+type BuehneListener = (signal?: BuehneSignal) => void;
 
 const globalForBuehne = globalThis as unknown as { hausboardBuehneListeners?: Set<BuehneListener> };
 const buehneListeners = (globalForBuehne.hausboardBuehneListeners ??= new Set<BuehneListener>());
@@ -46,10 +51,10 @@ export function subscribeBuehne(listener: BuehneListener): () => void {
   };
 }
 
-export function publishBuehne(): void {
+export function publishBuehne(signal?: BuehneSignal): void {
   for (const listener of buehneListeners) {
     try {
-      listener();
+      listener(signal);
     } catch {
       // Ein toter Stream darf die anderen nicht blockieren.
     }

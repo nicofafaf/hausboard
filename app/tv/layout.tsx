@@ -11,6 +11,7 @@ import TvIdleRest from "@/components/tv/TvIdleRest";
 import TvConnectHost from "@/components/connect/TvConnectHost";
 import TvSpielUebergang from "@/components/tv/TvSpielUebergang";
 import "./tv-base.css";
+import "./tv-aufgabe.css";
 import "./tv-wave-i.css";
 import "./tv-hb.css";
 import "./tv-controller.css";

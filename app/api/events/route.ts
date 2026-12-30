@@ -44,7 +44,13 @@ export async function GET(request: Request) {
       unsubscribe = subscribe((reaktion) =>
         send({ type: "change", at: Date.now(), ...(reaktion ? { reaction: reaktion } : {}) }),
       );
-      unsubscribeBuehne = subscribeBuehne(() => send({ type: "buehne", at: Date.now() }));
+      unsubscribeBuehne = subscribeBuehne((signal) =>
+        send({
+          type: "buehne",
+          at: Date.now(),
+          ...(signal && typeof signal.guestControl === "boolean" ? { guestControl: signal.guestControl } : {}),
+        }),
+      );
       heartbeat = setInterval(() => send({ type: "ping", at: Date.now() }), 25_000);
       if (request.signal.aborted) aufraeumen();
       else request.signal.addEventListener("abort", aufraeumen, { once: true });

@@ -982,3 +982,11 @@
     transition: none;
   }
 }
+
+/* Jede Berührung zeigt sofort Rückmeldung: gelber Ring und heller Knopf für
+   180 ms (data-tvrc-gedrueckt setzt TvRemote beim Herunterdrücken). */
+.tvrc [data-tvrc-gedrueckt] {
+  filter: brightness(1.35);
+  outline: 3px solid #c9a227;
+  outline-offset: 2px;
+}

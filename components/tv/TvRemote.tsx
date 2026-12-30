@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { BrandLockup } from "@/components/brand";
 import TvClock from "@/components/tv/TvClock";
 import {
@@ -186,8 +186,33 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
     }
     strom.onmessage = (event) => {
       try {
-        const payload = JSON.parse(event.data) as { type?: string };
-        if (payload.type === "buehne") void sofort();
+        const payload = JSON.parse(event.data) as { type?: string; guestControl?: boolean };
+        if (payload.type !== "buehne") return;
+        if (payload.guestControl === false) {
+          // Sperre sofort anzeigen: Der Server hat sie gerade verfügt und
+          // schickt den neuen Stand mit dem Signal. So wartet das Handy nicht
+          // auf eine weitere Runde zur Abfrage. Jeder Befehl wird ohnehin am
+          // Server geprüft. Laufende Abfragen von vorher werden verworfen.
+          letzteGen.current = ++pollGen.current;
+          pending.current = 0;
+          setPoll((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  allowed: false,
+                  access: "guest-locked",
+                  guestControl: false,
+                  paired: false,
+                  state: null,
+                  preview: null,
+                  controllerName: null,
+                }
+              : prev,
+          );
+          setState(null);
+          return;
+        }
+        void sofort();
       } catch {
         // Heartbeat oder kaputte Nachricht ignorieren.
       }
@@ -256,13 +281,6 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
   const send = useCallback(
     async (command: TvRemoteCommand) => {
       if (!canControl) return;
-      try {
-        if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
-          navigator.vibrate(8);
-        }
-      } catch {
-        // Kein Vibrationsmotor: egal.
-      }
       setNotice(null);
       setState((prev) => (prev ? applyRemoteCommand(prev, command).state : prev));
       pending.current += 1;
@@ -408,10 +426,38 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
     [canControl, focus, send],
   );
 
+  // Kein toter Knopf: Steht der TV am Start (nav null/start/back), führt
+  // „Zurück“ zur ersten Karte („Heute“), wenn eine andere Karte fokussiert
+  // ist. Steht er dort schon auf „Heute“, sind „Zurück“ und „Start“ sichtbar
+  // abgeschaltet (aria-disabled) statt wirkungslos.
+  const navAmStart = state?.nav === null || state?.nav === "start" || state?.nav === "back";
+  const backAktiv = canControl && !(navAmStart && focus === "heute");
+  const startAktiv = canControl && !(navAmStart && focus === "heute");
   const goBack = useCallback(() => {
-    if (!canControl) return;
-    void send({ kind: "back" });
-  }, [canControl, send]);
+    if (!backAktiv) return;
+    void send(navAmStart ? { kind: "card", card: "heute" } : { kind: "back" });
+  }, [backAktiv, navAmStart, send]);
+
+  // Jede Berührung auf einem Knopf zeigt sofort einen gedrückt-Zustand
+  // (data-tvrc-gedrueckt, gelb umrandet, 180 ms) und vibriert, wo das Gerät
+  // es kann – auch bei Knöpfen, die keinen TV-Befehl schicken.
+  const tippFeedback = useCallback((event: ReactPointerEvent<HTMLElement>) => {
+    const ziel = (event.target as Element | null)?.closest?.("button, a");
+    if (!ziel) return;
+    try {
+      if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") navigator.vibrate(8);
+    } catch {
+      // Kein Vibrationsmotor: egal.
+    }
+    const alt = ziel.getAttribute("data-tvrc-gedrueckt-timer");
+    if (alt) window.clearTimeout(Number(alt));
+    ziel.setAttribute("data-tvrc-gedrueckt", "");
+    const timer = window.setTimeout(() => {
+      ziel.removeAttribute("data-tvrc-gedrueckt");
+      ziel.removeAttribute("data-tvrc-gedrueckt-timer");
+    }, 180);
+    ziel.setAttribute("data-tvrc-gedrueckt-timer", String(timer));
+  }, []);
 
   const openTasks = useCallback(() => {
     setTaskBusy(true);
@@ -562,7 +608,13 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
   };
 
   return (
-    <main className="tvrc" data-tvrc data-locked={canControl ? "false" : "true"} data-tvrc-connection={connection}>
+    <main
+      className="tvrc"
+      data-tvrc
+      data-locked={canControl ? "false" : "true"}
+      data-tvrc-connection={connection}
+      onPointerDownCapture={tippFeedback}
+    >
       {!canControl ? (
         <p className="tvrc__lock" role="status" data-tvrc-lock>
           {lockedBy ? `${lockedBy} steuert gerade` : "Ein anderes Handy steuert gerade"}
@@ -952,7 +1004,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
           type="button"
           className="tvrc__top"
           data-tvrc-back
-          aria-disabled={!canControl}
+          aria-disabled={!backAktiv}
           onClick={goBack}
         >
           Zurück
@@ -971,9 +1023,9 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
           type="button"
           className="tvrc__top"
           data-tvrc-start
-          aria-disabled={!canControl}
+          aria-disabled={!startAktiv}
           onClick={() => {
-            if (canControl) void send({ kind: "start" });
+            if (startAktiv) void send({ kind: "start" });
           }}
         >
           Start

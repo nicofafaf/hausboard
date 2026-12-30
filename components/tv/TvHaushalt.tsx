@@ -2,7 +2,7 @@
 
 /**
  * Übersicht für alle am Fernseher (/tv): sechs ruhige Ansichten im Wechsel.
- * Ohne Eingabe geht es alle 90 Sekunden weiter (Heute → Woche/Alltag → Müll →
+ * Ohne Eingabe geht es alle 45 Sekunden weiter (Heute → Woche/Alltag → Müll →
  * Küche/Essen → Spiele → Karten). Jede Pfeiltaste, OK, ein Tipp oder ein Wisch
  * vom Handy setzt den 90-Sekunden-Timer zurück. Bei reduzierter Bewegung
  * wechselt nichts von selbst: „Wechsel nur per Taste“.
@@ -20,7 +20,7 @@ import type {
 } from "@/lib/tv/overview";
 import "./tv-haushalt.css";
 
-export const TV_OVERVIEW_AUTO_MS = 90_000;
+export const TV_OVERVIEW_AUTO_MS = 45_000;
 
 const VIEWS = [
   { id: "heute", label: "Heute", title: "Heute" },
@@ -337,7 +337,8 @@ export default function TvHaushalt({ data }: { data: TvOverviewData }) {
     return () => query.removeEventListener?.("change", apply);
   }, []);
 
-  // Automatischer Wechsel alle 90 Sekunden, ohne Eingabe.
+  // Automatischer Wechsel alle 45 Sekunden, ohne Eingabe. Jede Berührung und
+  // jede Taste setzt den Timer zurück: die Ruhe pausiert und läuft danach weiter.
   useEffect(() => {
     if (reduced) return;
     const id = window.setTimeout(() => {
@@ -668,7 +669,7 @@ export default function TvHaushalt({ data }: { data: TvOverviewData }) {
           })}
         </nav>
         <p className="tvh__hint" data-tvh-hint>
-          {reduced ? "Wechsel nur per Taste" : "Wechselt alle 90 Sekunden"}
+          {reduced ? "Wechsel nur per Taste" : "Wechselt alle 45 Sekunden"}
         </p>
       </footer>
     </main>

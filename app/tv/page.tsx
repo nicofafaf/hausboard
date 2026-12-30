@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "TV · HausBoard" };
 /**
  * /tv ist die Haushalts-Übersicht für alle: ohne Anmeldung, ohne
  * Kopplungscode und ohne Fernbedienungs-Seite dazwischen. Die sechs Ansichten
- * wechseln alle 90 Sekunden von selbst; Koppeln liegt weiter unter /tv/koppeln.
+ * wechseln alle 45 Sekunden von selbst; Koppeln liegt weiter unter /tv/koppeln.
  */
 export default async function TvPage() {
   const viewer = await getTvPageViewer();

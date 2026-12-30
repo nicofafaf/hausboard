@@ -1,0 +1,42 @@
+/* „Aufgabe am Fernseher“: ruhige Karte über dem TV-Bild (TvRemoteBridge).
+   Titel 56 px, Meta 28 px, Palette Gold/Elfenbein auf Dunkel, Kontrast > 9:1. */
+.tvaufgabe {
+  position: fixed;
+  left: 50%;
+  bottom: 4vh;
+  transform: translateX(-50%);
+  z-index: 250;
+  max-width: min(86vw, 1100px);
+  padding: 28px 44px 30px;
+  border: 3px solid #c9a227;
+  border-radius: 22px;
+  background: #0b0d10;
+  color: #f2efe9;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  text-align: center;
+}
+
+.tvaufgabe__label {
+  margin: 0 0 10px;
+  color: #c9a227;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tvaufgabe__titel {
+  margin: 0;
+  color: #f2efe9;
+  font-size: 56px;
+  line-height: 1.12;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.tvaufgabe__meta {
+  margin: 12px 0 0;
+  color: #9aa3ad;
+  font-size: 28px;
+  line-height: 1.25;
+}

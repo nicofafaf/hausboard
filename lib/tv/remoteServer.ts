@@ -122,7 +122,7 @@ export async function writeGuestControl(allow: boolean): Promise<boolean> {
     create: { key: GUEST_CONTROL_KEY, value: allow ? "1" : "0" },
     update: { value: allow ? "1" : "0" },
   });
-  publishBuehne();
+  publishBuehne({ guestControl: allow });
   return allow;
 }
 
