@@ -1341,3 +1341,69 @@ Commit `44c2cfaf`.
 - Echter Gerätetest Sony-TV/iPhone nur mit Hardware; INP ohne RUM nicht messbar.
 - Punkte 19, 25, 26, 28, 29, 30 brauchen Dienste/Betrieb und bleiben bewusst außen vor.
 - Fehler beim Bauen einmalig: paralleler zweiter `next build` (perf-Messung) und erster Build kollidierten (`ENOENT … page.js.nft.json`); danach `.next` gelöscht und sauber neu gebaut → Exit 0.
+
+---
+
+## Nachtrag 13 – 30.12.2026 (Runde 13: Live-Nachprüfung, Geräteweg-Check, Gerätetest auf 4 Handgriffe)
+
+Ausgangslage: Live `58a1c4ab` (Merge von `2fad1cc3`, neue Titelzeilen-CSS live), Branch `freebuff/stand-2026-12-22`, HEAD vor der Runde `2fad1cc3`. Kein Deploy durch Freebuff.
+
+### 1. Live-Nachprüfung gegen https://hausnsu.de (30.12., ca. 10:45–11:45 UTC)
+
+- **`tv-ueberfaellig-check` live (`LIVE_BASE`, `LIVE_ADMIN_STATE`): 5/5 grün** (Exit 0, `/tmp/r13-ueber-live.log`), inklusive der beiden Langtitel-Fälle:
+  - 1280×720: Kopf **44 px**, Datum nicht gekürzt, Hinweis **56 px** hoch, Titel **1 Zeile**, gekürzt (`scrollWidth > clientWidth`), Titelzeile 56 px, keine Überläufe.
+  - 1920×1080: Kopf **44 px**, Datum ganz, Hinweis **56 px**, Titel **1 Zeile**, gekürzt, Titelzeile 63 px, keine Überläufe.
+  - `/tv/offen` live: vollständiger Titel im Handlungssatz; Testaufgaben danach entfernt („Aufgabe im Papierkorb. 30 Tage zurückholbar.“), `/tv/offen` wieder „Nichts überfällig“, `/tv` ohne Hinweis.
+- **`live-push-check` 2 Läufe: 7/7 und 7/7** (je Exit 0, `/tmp/r13-push-1.log`, `/tmp/r13-push-2.log`):
+  - Lauf 1: Leerlauf **1 Abfrage `/api/tv/buehne` in 10 s**; Kartenwahlen gesamt [278, 351, 235, 241, 237] ms, nach Antwort [137, 176, 105, 115, 112] ms, Bereicheingabe „Spiele“ **384 ms**.
+  - Lauf 2: Leerlauf **1 Abfrage in 10 s**; Kartenwahlen gesamt [248, 339, 254, 259, 287] ms, nach Antwort [115, 110, 115, 122, 108] ms, „Spiele“ **372 ms**.
+- **Seitenprüfung:** 31 Adressen (29 Routen unter `app/tv` plus `/` und `/fernbedienung/steuern`) **alle 200**; `/api/health` 200 `{"status":"ok","app":"ok","db":"ok"}`; `/api/tv/remote/testgeraete` ohne Anmeldung **403** (`tmp/r13-seiten.json`).
+- **Kopplungszahl:** vorher **7 gesamt / 0 Test**, nachher **7 gesamt / 0 Test** (`testgeraete-aufraeumen.mjs --zeigen`, auch nach dem Live-Lauf des neuen Checks).
+
+### 2. Befund: frischer TV-Browser war kein TV-Gerät
+
+`createTvDevice`/`pairTvAction` in `lib/tv/deviceActions.ts` hatten keinen Aufrufer. Ein frischer Browser auf `/tv/koppeln` (so wie ein echter Fernseher ohne Bewohner-Konto) bekam deshalb nie das Geräte-Cookie `hausboard_tv` (auf Live nachgestellt: Cookies `[]`); der Gastschalter braucht aber `getTvViewer` → er blieb auf „Wird geladen“/`unknown`. `/verbinden` erkannte ein TV-Gerät ebenfalls nicht und bot den Bewohner-Beitritt an.
+
+### 3. Geräte-Cookie verdrahtet
+
+- Neu `app/api/tv/geraet/route.ts`: `POST` → `createTvDevice()` (setzt `hausboard_tv`, 180 Tage, `httpOnly`; idempotent: vorhandenes Cookie bleibt, keine zweite Sitzung), `DELETE` → `destroyTvDevice()` (200 `{ok:true,device:false}`), `Cache-Control: no-store`.
+- Neu `components/tv/TvDeviceKopplung.tsx`: ruft beim Einhängen leise `POST /api/tv/geraet`; in `app/tv/layout.tsx` neben `<TvPresencePing />` eingehängt (jede `/tv`-Seite).
+- `app/verbinden/page.tsx`: leitet auf `/tv` um, wenn `getTvViewer()` ein Geräte-Cookie findet (vorher nur Rolle `TV` aus dem Bewohner-Login).
+
+### 4. Neuer Check `geraeteweg-check` (lokal und live)
+
+`scripts/geraeteweg-check.mjs`, in `scripts/check-tv.mjs` als 35. Check registriert (`states: { AUTH_STATE: "admin" }`). Ablauf mit drei getrennten Browser-Kontexten: **TV** (frisch, ohne Konto, Geräte-Cookie), **Handy** (Admin-Zustand bzw. live `LIVE_ADMIN_STATE`, UA `HausBoard-Test-Handy/1.0 (geraeteweg)`, tritt über `/verbinden?code=…` bei), **Gast** (frisch, ohne Konto, tritt über `/verbinden?code=…` mit Namen „Gast“ bei). Aufräumen: TV `DELETE /api/tv/geraet`, live Admin `DELETE /api/tv/remote/testgeraete`. Ausgaben `tmp/geraeteweg-check.json` bzw. `tmp/geraeteweg-live.json`, Bilder `screenshots/geraeteweg/` bzw. `tmp/geraeteweg-live/`.
+
+**Test zuerst rot** (vor der Route, `/tmp/r13-geraeteweg-red.log`, damals 5 Prüfungen): 2 OK (Beitritt über `/verbinden?code=…` landet auf `/fernbedienung/steuern`, TV auf `/tv`; Karte „Spiele“ → `/tv/spiele`), 2 FAIL (kein `hausboard_tv`-Cookie; `/verbinden` bleibt) und 1 Fehler (Gastschalter bleibt `unknown`).
+
+**Lokal grün: 7/7** (`node scripts/check-tv.mjs --only=geraeteweg-check`, 15 s, `/tmp/r13-geraeteweg-green3.log`):
+1. `/tv/koppeln` frisch: `POST /api/tv/geraet` 200, Cookie `hausboard_tv` 180 Tage, 4-stelliger Code + QR (`/api/qr?text=…/verbinden?code=…`), Gastschalter sichtbar („Gäste sind gesperrt“ / „Gast freigeben“), kein Scrollen (720 = 720).
+2. TV-Gerät öffnet `/verbinden` → **`/tv`** (kein Bewohner-Beitritt).
+3. Handy tritt über `/verbinden?code=…` bei → `/fernbedienung/steuern` mit Karten `heute, alltag, kueche, spiele, haus`, kein Gastschalter; TV wechselt von selbst auf `/tv`.
+4. Karte „Spiele“ → TV `/tv/spiele` in **222 ms** (Grenze 1500 ms), Text enthält „Spiele“ und „Activity“.
+5. „Gast freigeben“ → TV binnen **~2,4 s** „Gäste dürfen steuern“ / „Gäste sperren“; Gast tritt über `/verbinden?code=…` bei (Name „Gast“) → `/fernbedienung/steuern`, `data-guest-allowed=false`, kein Gastschalter.
+6. „Gäste sperren“ → TV binnen **~2,2 s** wieder „Gäste sind gesperrt“ / „Gast freigeben“ (TV vorher zurück auf `/tv/koppeln`, weil der Beitritt des Gastes ihn auf `/tv` geschaltet hatte); Gast liest „Der TV ist für Gäste gesperrt. Ein Bewohner kann ihn freigeben.“, sein Drücken → **403** `locked`.
+7. Keine Seitenfehler auf TV, Handy, Gast.
+
+**Live (heute, Stand `58a1c4ab`): 2/5, 3 rot** (`/tmp/r13-geraeteweg-live.log`) – **erwartet**, weil Live die neue Route noch nicht hat: OK sind Beitritt über `/verbinden?code=…` + TV auf `/tv` und Karte „Spiele“ → `/tv/spiele`; rot sind Geräte-Cookie/`/verbinden`-Umleitung und der Gastschalter (bleibt `unknown`). Nach dem Ausrollen ist der Lauf grün zu erwarten; Kopplungen danach 7/0. Erste Läufe lokal: rot 4/7 (Gastschalter zu früh gelesen, `/verbinden` leitete nicht um, Gast blieb am Namensschritt hängen, TV nach Gastbeitritt auf `/tv` statt `/tv/koppeln`) – im Check bzw. in `app/verbinden/page.tsx` behoben, keine Schwelle gesenkt.
+
+### 5. `plans/geraetetest.md` gekürzt
+
+Neu: Vorbereitung (TV auf `https://hausnsu.de/tv`, iPhone auf `https://hausnsu.de`) und genau vier Handgriffe, je mit Link, Handlung, Soll-Bild, „Soll danach“, „Fehler wäre“:
+1. **Koppeln** – TV `https://hausnsu.de/tv/koppeln`, iPhone `https://hausnsu.de/verbinden?code=<Code>` (oder QR), Soll-Bild `screenshots/geraeteweg/koppeln-tv-1280x720.png`.
+2. **Fernbedienung** – iPhone `https://hausnsu.de/fernbedienung/steuern`, Soll-Bild `screenshots/geraeteweg/fernbedienung-handy-390x844.png`.
+3. **Kartenwahl** – Karte „Spiele“, Soll-Bild `screenshots/geraeteweg/karte-spiele-tv-1280x720.png`.
+4. **Gäste-Sperre** – Gast-Handy im privaten Fenster `https://hausnsu.de/verbinden?code=<Code>` mit Namen „Gast“; Soll-Bilder `screenshots/geraeteweg/gast-frei-tv-koppeln-1280x720.png` und `…/gast-gesperrt-tv-koppeln-1280x720.png`.
+Die fünf Bilder sind die vom Check erzeugten und angesehen; was nur Hardware zeigt (Gefühl aus 3 m, echtes iPhone, Sony-Bild), steht in der Einleitung.
+
+### 6. Prüfungen, Commits, Offen
+
+- `npx tsc --noEmit`: **0 Fehler** (`/tmp/r13-tsc2.log`).
+- `geraeteweg-check` lokal: **7/7 grün**, 15 s (Fokuskauf in `check:tv`).
+- Voller `check:tv`-Lauf #21 (35 Checks, `/tmp/r13-checktv21`, HEAD `104ed829`): **35 Prüfungen, 35 grün, 0 rot**, Exit 0, Dauer **29:23 min**; `geraeteweg-check` 13 s grün (7/7), `gaeste-freigabe-check` 10 s, `testgeraete-check` 5 s, `tv-ueberfaellig-check` 26 s – die automatische `POST /api/tv/geraet` stört keinen bestehenden Check.
+- Commits: `5d592d07` (Geräte-Cookie + `/verbinden`-Umleitung), `5b467095` (`geraeteweg-check` + Registrierung + Soll-Bilder), `104ed829` (`geraetetest.md`), dieser Nachtrag.
+- Screenshots nach den Läufen zurückgesetzt (`git checkout -- screenshots`, neue Ordner/Dateien entfernt); `tmp/` nicht gestagen.
+
+**Offen (ehrlich):**
+- Ausrollen; danach `geraeteweg-check` live erneut laufen lassen (heute 2/5 rot, weil `/api/tv/geraet` auf Live fehlt).
+- Echter Gerätetest Sony-TV/iPhone nur mit Hardware (4 Handgriffe in `plans/geraetetest.md`); INP ohne RUM nicht messbar.
