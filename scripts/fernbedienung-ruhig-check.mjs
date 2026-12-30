@@ -69,31 +69,55 @@ try {
     if (m.type() === "error") consoleErrors.push(m.text().slice(0, 160));
   });
 
-  // GET-Abfragen der Fernbedienung zählen.
+  // GET-Abfragen der Fernbedienung zählen – mit Start und Ende je Abfrage.
+  // Der Takt der Fernbedienung ist „400 ms Ruhe nach der Antwort“: der Abstand
+  // zwischen zwei Anfragen ist 400 ms + Antwortzeit. Deshalb wird die Ruhe
+  // zwischen Antwortende und nächster Anfrage gemessen, nicht eine feste
+  // Zeitfenster-Zählung (die bei langsamer Antwort zu wenige Abfragen sieht).
   const polls = [];
   phone.on("request", (req) => {
     try {
       const u = new URL(req.url());
-      if (u.pathname === "/api/tv/remote" && req.method() === "GET") polls.push(Date.now());
+      if (u.pathname === "/api/tv/remote" && req.method() === "GET") {
+        polls.push({ req, start: Date.now(), end: null, failed: false });
+      }
     } catch {
       // Fremde URL: egal.
+    }
+  });
+  phone.on("requestfailed", (req) => {
+    const rec = polls.find((p) => p.req === req);
+    if (rec && rec.end === null) {
+      rec.end = Date.now();
+      rec.failed = true;
     }
   });
   const lastPollBody = { text: "", bytes: 0 };
   phone.on("response", async (res) => {
     try {
       const u = new URL(res.url());
-      if (u.pathname === "/api/tv/remote" && res.request().method() === "GET" && res.ok()) {
-        const text = await res.text().catch(() => "");
-        if (text) {
-          lastPollBody.text = text;
-          lastPollBody.bytes = Buffer.byteLength(text, "utf8");
+      if (u.pathname === "/api/tv/remote" && res.request().method() === "GET") {
+        const rec = polls.find((p) => p.req === res.request());
+        if (rec && rec.end === null) rec.end = Date.now();
+        if (res.ok()) {
+          const text = await res.text().catch(() => "");
+          if (text) {
+            lastPollBody.text = text;
+            lastPollBody.bytes = Buffer.byteLength(text, "utf8");
+          }
         }
       }
     } catch {
       // Antwort kann beim Schließen abbrechen.
     }
   });
+  /** Ruhe zwischen Antwortende und nächster Anfrage, plus Anfrageabstand und Antwortzeit. */
+  const takt = (folge) => {
+    const ruheMs = folge.slice(1).map((p, i) => p.start - folge[i].end);
+    const abstandMs = folge.slice(1).map((p, i) => p.start - folge[i].start);
+    const antwortMs = folge.map((p) => (p.end === null ? null : p.end - p.start));
+    return { anfragen: folge.length, ruheMs, abstandMs, antwortMs };
+  };
   const setHidden = (value) =>
     phone.evaluate((v) => {
       window.__hbVisibility = v;
@@ -107,20 +131,32 @@ try {
     phone.evaluate(() => document.querySelector("[data-tvrc]")?.getAttribute("data-tvrc-connection") ?? null);
 
   // ------------------------------------------------------------ sichtbar -----
-  // Kurz aufwärmen: die erste Abfrage nach dem Koppeln kann durch Seitenaufbau
-  // und erste Hydrierung später kommen. Sie wird nicht bewertet; gemessen wird
-  // erst der eingeschwungene 400-ms-Takt.
+  // Aufwärmen: die erste Abfrage nach dem Koppeln kann durch Seitenaufbau und
+  // erste Hydrierung später kommen. Danach wird ereignisbasiert auf sechs
+  // aufeinanderfolgende Abfragen (fünf volle Takte) gewartet – hartes Timeout
+  // 8 s –, statt ein festes Zeitfenster zu zählen.
   await waitFor(() => polls.length > 0, 3000, 50);
-  await sleep(500);
+  await sleep(300);
   polls.length = 0;
-  await sleep(2200);
-  const visiblePolls = polls.length;
-  const visibleGaps = polls.slice(1).map((t, i) => t - polls[i]);
-  metrics.sichtbar = { anfragen: visiblePolls, intervalleMs: visibleGaps };
+  const SICHTBAR_TAKTE = 5;
+  const sichtbarDa = await waitFor(
+    () => polls.length >= SICHTBAR_TAKTE + 1 && polls.slice(0, SICHTBAR_TAKTE + 1).every((p) => p.end !== null),
+    8000,
+    20,
+  );
+  const sichtbarFolge = polls.slice(0, SICHTBAR_TAKTE + 1);
+  const sichtbar = takt(sichtbarFolge);
+  const taktOk =
+    sichtbarDa &&
+    sichtbar.ruheMs.length === SICHTBAR_TAKTE &&
+    sichtbar.ruheMs.every((r) => r >= 380 && r <= 700) &&
+    sichtbar.antwortMs.every((a) => a !== null) &&
+    sichtbarFolge.every((p) => !p.failed);
+  metrics.sichtbar = { ereignisse: sichtbarDa, timeoutMs: 8000, ...sichtbar };
   check(
-    "Wenn die Fernbedienung sichtbar offen ist und 2,2 s vergehen, dann fragt sie etwa alle 400 ms ab (5 bis 7 Abfragen).",
-    visiblePolls >= 5 && visiblePolls <= 7,
-    { anfragen: visiblePolls, intervalleMs: visibleGaps },
+    "Wenn die Fernbedienung sichtbar offen ist, dann fragt sie im Takt ab: nach jeder Antwort 400 ms Ruhe (gemessen 380–700 ms), sechs Abfragen in Folge in unter 8 s, nie eine neue Anfrage vor dem Antwortende (die Ruhe liegt nie unter 380 ms).",
+    taktOk,
+    metrics.sichtbar,
   );
   await phone.waitForTimeout(200);
   const bodyText = lastPollBody.text;
@@ -158,13 +194,14 @@ try {
   const returnedAt = Date.now();
   await setHidden("visible");
   await waitFor(() => polls.length > 0, 900, 20);
-  const firstAfterReturn = polls.length > 0 ? polls[0] - returnedAt : null;
-  await sleep(1100);
+  const firstAfterReturn = polls.length > 0 ? polls[0].start - returnedAt : null;
+  // Auf die zweite Abfrage warten (ereignisbasiert, hartes Timeout 3 s).
+  const zweiteDa = await waitFor(() => polls.length >= 2 && polls[1].end !== null, 3000, 20);
   const afterReturn = polls.length;
-  metrics.zurueck = { ersteMs: firstAfterReturn, anfragenInFolge: afterReturn };
+  metrics.zurueck = { ersteMs: firstAfterReturn, zweiteDa, anfragenInFolge: afterReturn, takt: takt(polls.slice(0, 2)) };
   check(
     "Wenn das Fenster zurückkommt, dann lädt die Fernbedienung sofort einmal nach (unter 500 ms) und fragt danach weiter ab.",
-    firstAfterReturn !== null && firstAfterReturn < 500 && afterReturn >= 2,
+    firstAfterReturn !== null && firstAfterReturn < 500 && afterReturn >= 2 && zweiteDa,
     metrics.zurueck,
   );
 
@@ -182,7 +219,7 @@ try {
     window.dispatchEvent(new PageTransitionEvent("pageshow"));
   });
   await waitFor(() => polls.length > 0, 900, 20);
-  const firstAfterShow = polls.length > 0 ? polls[0] - shownAt : null;
+  const firstAfterShow = polls.length > 0 ? polls[0].start - shownAt : null;
   metrics.pagehide = { anfragenVersteckt: pageHidePolls, ersteNachShowMs: firstAfterShow };
   check(
     "Wenn die Seite pagehide sieht und 1,6 s vergehen, dann gibt es keine Abfrage; nach pageshow kommt sofort eine (unter 500 ms).",
@@ -212,13 +249,15 @@ try {
   await phoneCtx.route("**/api/tv/remote", slowRoute);
   await sleep(300);
   slowStarts.length = 0;
-  await sleep(3200);
+  // Auf zwei langsame Abfragen warten (ereignisbasiert, hartes Timeout 5 s).
+  const langsamDa = await waitFor(() => slowStarts.length >= 2, 5000, 20);
+  await sleep(150);
   await phoneCtx.unroute("**/api/tv/remote", slowRoute);
   await sleep(200);
-  metrics.langsam = { maxGleichzeitig: maxActive, anfragen: slowStarts.length };
+  metrics.langsam = { maxGleichzeitig: maxActive, anfragen: slowStarts.length, langsamDa };
   check(
     "Wenn eine Abfrage 900 ms braucht, dann läuft nie eine zweite gleichzeitig; die nächste wartet auf die Antwort.",
-    maxActive === 1 && slowStarts.length >= 2 && slowStarts.length <= 4,
+    maxActive === 1 && langsamDa && slowStarts.length >= 2 && slowStarts.length <= 4,
     metrics.langsam,
   );
 
@@ -236,7 +275,7 @@ try {
   const errorStart = Date.now();
   polls.length = 0;
   await sleep(4200);
-  const errorTimes = polls.filter((t) => t >= errorStart).map((t) => t - errorStart);
+  const errorTimes = polls.filter((p) => p.start >= errorStart).map((p) => p.start - errorStart);
   const errorGaps = errorTimes.slice(1).map((t, i) => t - errorTimes[i]);
   metrics.fehler = {
     zustand: lostOk ? "lost" : await connection(),
