@@ -5,7 +5,7 @@
  * Uhr), damit der Lauf Sekunden statt Minuten dauert.
  *
  *  - Ohne Eingabe: nach 44 s steht die Ansicht noch, nach 46 s ist sie weiter.
- *  - Der Hinweis in der Kopfzeile sagt „Wechselt alle 45 Sekunden“.
+ *  - Kein Hinweistext („Wechselt alle 45 Sekunden“ ist entfernt).
  *  - Eine Berührung (pointerdown) setzt den Timer zurück: 40 s nach der
  *    Berührung (also 70 s nach dem letzten Wechsel) steht die Ansicht noch;
  *    6 s später wechselt sie; danach läuft es weiter (nächster Wechsel nach
@@ -55,7 +55,7 @@ try {
   await page.waitForSelector("[data-tvh-root]", { timeout: 30000 });
   await sleep(250);
   const view = () => page.getAttribute("[data-tvh-root]", "data-tvh-view");
-  const hint = (await page.textContent("[data-tvh-hint]").catch(() => ""))?.trim();
+  const hintDa = await page.locator("[data-tvh-hint]").count();
 
   // 1. 45 Sekunden: nach 44 s noch nicht, nach 46 s weiter.
   const start = await view();
@@ -65,10 +65,10 @@ try {
   await page.clock.fastForward(2_000);
   await sleep(200);
   const bei46 = await view();
-  metrics.takt = { AUTO_MS, start, bei44, bei46, hinweis: hint };
+  metrics.takt = { AUTO_MS, start, bei44, bei46, hinweisDa: hintDa };
   check(
-    "Wenn 45 Sekunden ohne Eingabe vergehen, dann wechselt /tv von selbst weiter (nach 44 s noch nicht, nach 46 s ja), und der Hinweis sagt „Wechselt alle 45 Sekunden“.",
-    start === "heute" && bei44 === "heute" && bei46 !== "heute" && hint === "Wechselt alle 45 Sekunden",
+    "Wenn 45 Sekunden ohne Eingabe vergehen, dann wechselt /tv von selbst weiter (nach 44 s noch nicht, nach 46 s ja), und kein Hinweistext steht in der Kopfzeile.",
+    start === "heute" && bei44 === "heute" && bei46 !== "heute" && hintDa === 0,
     metrics.takt,
   );
 
@@ -77,8 +77,8 @@ try {
   await page.clock.fastForward(30_000);
   await sleep(150);
   const vorBeruehrung = await view();
-  const box = await page.locator("[data-tvh-hint]").boundingBox();
-  await page.mouse.click(box ? box.x + Math.min(20, box.width / 2) : 640, box ? box.y + box.height / 2 : 700);
+  const foot = await page.locator(".tvh__foot").boundingBox();
+  await page.mouse.click(foot ? foot.x + foot.width - 40 : 640, foot ? foot.y + foot.height / 2 : 700);
   await sleep(200);
   const nachBeruehrung = await view();
   // 40 s nach der Berührung = 70 s nach dem letzten Wechsel: noch keine.

@@ -177,7 +177,19 @@ const CHECKS = [
   {
     name: "tv-ruhe-takt-check",
     script: "scripts/tv-ruhe-takt-check.mjs",
-    note: "Ruhe-Zustand am TV mit vorgestellter Uhr: automatischer Wechsel alle 45 s (nach 44 s noch nicht, nach 46 s ja), Hinweis „Wechselt alle 45 Sekunden“, Berührung pausiert (40 s danach noch kein Wechsel, 46 s danach schon) und danach läuft es weiter; voller Umlauf aller Ansichten zurück zu „Heute“.",
+    note: "Ruhe-Zustand am TV mit vorgestellter Uhr: automatischer Wechsel alle 45 s (nach 44 s noch nicht, nach 46 s ja), kein Hinweistext, Berührung pausiert",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
+  {
+    name: "tv-fotos-17-check",
+    script: "scripts/tv-fotos-17-check.mjs",
+    note: "Runde 17, sechs Fotofälle vom Sony-TV bei 1280×720 und 1920×1080: /tv, /tv/koppeln, /tv/muell, /tv/essen, /tv/spiele, /tv/activity – feste Zeilen ohne Überlappung, kein Scrollen, kein abgeschnittener Inhalt, QR nur auf /tv/koppeln (dort nur QR, Code, Gast-Schalter), keine Hinweistexte, Text ≥ 28 px, Ziele ≥ 56 px",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
+  {
+    name: "activity-durchlauf-check",
+    script: "scripts/activity-durchlauf-check.mjs",
+    note: "Activity komplett mit TV und zwei Handys (Bewohner und Gast): Neue Partie, Beitritt beider, Klassik-Runde starten, Begriff, Punkte, Runde beenden, Lobby schließen, zurück zu /tv; Rundenansicht am TV ohne Überlappung bei 1280×720 und 1920×1080",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
 ];

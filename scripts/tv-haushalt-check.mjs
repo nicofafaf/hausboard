@@ -611,11 +611,11 @@ try {
       await sleep(180);
       sequence.push(await view());
     }
-    const hint = (await page.textContent("[data-tvh-hint]"))?.trim();
+    const hint = await page.locator("[data-tvh-hint], .tvh__hint").count();
     check(
-      "Wenn der Wechsel weiterläuft, dann geht es Müll → Küche → Spiele → Karten → zurück zu Heute.",
-      sequence.join(">") === "woche>muell>kueche>spiele>karten" && hint === "Wechselt alle 45 Sekunden",
-      `${sequence.join(">")} · Hinweis: ${hint}`,
+      "Wenn der Wechsel weiterläuft, dann geht es Müll → Küche → Spiele → Karten → zurück zu Heute, ohne Hinweistext.",
+      sequence.join(">") === "woche>muell>kueche>spiele>karten" && hint === 0,
+      `${sequence.join(">")} · Hinweis-Elemente: ${hint}`,
     );
 
     // Pfeiltaste setzt den Timer zurück.
@@ -666,7 +666,7 @@ try {
     await page.goto(`${BASE}/tv`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector("[data-tvh-root]");
     await sleep(250);
-    const hint = (await page.textContent("[data-tvh-hint]"))?.trim();
+    const hint = await page.locator("[data-tvh-hint], .tvh__hint").count();
     const start = await page.getAttribute("[data-tvh-root]", "data-tvh-view");
     await page.clock.fastForward(180_000);
     await sleep(200);
@@ -675,8 +675,8 @@ try {
     await sleep(150);
     const manual = await page.getAttribute("[data-tvh-root]", "data-tvh-view");
     check(
-      "Wenn reduzierte Bewegung eingestellt ist, dann wechselt /tv nicht von selbst, der Hinweis sagt „Wechsel nur per Taste“ und Pfeiltasten blättern weiter.",
-      hint === "Wechsel nur per Taste" && start === "heute" && still === "heute" && manual === "woche",
+      "Wenn reduzierte Bewegung eingestellt ist, dann wechselt /tv nicht von selbst (kein Hinweistext) und Pfeiltasten blättern weiter.",
+      hint === 0 && start === "heute" && still === "heute" && manual === "woche",
       `Hinweis: ${hint}; nach 180 s: ${still}; nach Taste: ${manual}`,
     );
     await context.close();

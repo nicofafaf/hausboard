@@ -180,78 +180,35 @@ for (const [w, h] of [
 }
 
 // ------------------------------------------------------ 2. Verbinden-Kasten --
+// Runde 17: Der Verbinden-Kasten mit QR und Code steht nur auf /tv/koppeln
+// (eigener großer QR). Auf keiner anderen TV-Seite liegt er über Text, Karten
+// oder Knöpfen.
 const STRIP_ROUTES = [
   "/tv/uebersicht", "/tv/buehne", "/tv/muell", "/tv/essen", "/tv/essen/duell", "/tv/essen/sammlung", "/tv/essen/alltag",
   "/tv/haus", "/tv/erinnerung", "/tv/erinnerung/abend", "/tv/zug", "/tv/zug/ziehen", "/tv/budget", "/tv/chronik",
   "/tv/kisten", "/tv/pack", "/tv/rueckblick", "/tv/sonntag", "/tv/sonntag/ritual",
 ];
-const stripMessung = () => {
-  const strip = document.querySelector(".tvconn--inmain");
-  if (!strip) return { fehlt: true };
-  const sr = strip.getBoundingClientRect();
-  const sichtbar = (el) => {
-    const b = el.getBoundingClientRect();
-    if (b.width <= 1 || b.height <= 1) return false;
-    if (typeof el.checkVisibility === "function" && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
-    let cur = el;
-    while (cur && cur !== document.documentElement) {
-      const cs = getComputedStyle(cur);
-      if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) <= 0.05) return false;
-      cur = cur.parentElement;
-    }
-    return true;
-  };
-  const ueber = (b) => Math.min(sr.right, b.right) - Math.max(sr.left, b.left) > 2 && Math.min(sr.bottom, b.bottom) - Math.max(sr.top, b.top) > 2;
-  const textTreffer = [];
-  const seen = new Set();
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  while (walker.nextNode()) {
-    const t = walker.currentNode;
-    const text = (t.textContent || "").trim();
-    if (!text || strip.contains(t)) continue;
-    const el = t.parentElement;
-    if (!el || seen.has(el) || el.closest(".tvlive") || !sichtbar(el)) continue;
-    seen.add(el);
-    if (ueber(el.getBoundingClientRect())) textTreffer.push(text.slice(0, 26));
-  }
-  const zielTreffer = [...document.querySelectorAll("a[href], button, [role='button']")]
-    .filter((el) => !strip.contains(el) && sichtbar(el) && ueber(el.getBoundingClientRect()))
-    .map((el) => (el.textContent || el.getAttribute("aria-label") || el.tagName).trim().replace(/\s+/g, " ").slice(0, 24));
-  return {
-    rect: { l: Math.round(sr.left), t: Math.round(sr.top), r: Math.round(sr.right), b: Math.round(sr.bottom) },
-    imBild: sr.left >= 0 && sr.top >= 76 && sr.right <= innerWidth && sr.bottom <= innerHeight,
-    qr: !!strip.querySelector("[data-tv-connect-qr]"),
-    code: /^\d{4}$/.test((strip.querySelector("[data-tv-connect-code]")?.textContent || "").trim()),
-    textTreffer,
-    zielTreffer,
-    innen: `${innerWidth}x${innerHeight}`,
-  };
-};
 for (const [w, h] of [
   [1280, 720],
   [1920, 1080],
 ]) {
   const probleme = [];
-  const gesehen = [];
   for (const route of STRIP_ROUTES) {
     const { ctx, page, pageerrors } = await open(route, w, h, kit.states.TV_STATE);
-    await page.waitForSelector(".tvconn--inmain", { timeout: 8000 }).catch(() => {});
-    const m = await page.evaluate(stripMessung);
-    if (!m.fehlt) {
-      gesehen.push(route);
-      if ((route === "/tv/uebersicht" || route === "/tv/haus" || route === "/tv/buehne" || route === "/tv/muell" || route === "/tv/essen") && w === 1280) {
-        await page.screenshot({ path: path.join(OUT, `check-verbinden-${route.replace(/\//g, "-").slice(1)}-${w}x${h}.png`) }).catch(() => {});
-      }
-      if (!m.imBild || m.textTreffer.length || m.zielTreffer.length || !m.qr || !m.code || pageerrors.length) {
-        probleme.push({ route, fehler: pageerrors, ...m });
-      }
-    }
+    await page.waitForTimeout(350);
+    const m = await page.evaluate(() => {
+      const strip = document.querySelector(".tvconn--inmain");
+      if (!strip) return { frei: true };
+      const b = strip.getBoundingClientRect();
+      return { frei: false, rect: { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom) } };
+    });
+    if (!m.frei || pageerrors.length) probleme.push({ route, fehler: pageerrors, ...m });
     await ctx.close();
   }
   check(
-    `Wenn ich die TV-Seiten bei ${w}×${h} öffne, und der Verbinden-Kasten mit QR und Code erscheint, dann überdeckt er auf keiner Seite Text, Karten oder Knöpfe und steht vollständig unter der Leiste im Bild.`,
-    probleme.length === 0 && gesehen.length >= 10,
-    { mitKasten: gesehen.length, probleme },
+    `Wenn ich eine TV-Seite außer /tv/koppeln bei ${w}×${h} öffne, dann steht dort kein Verbinden-Kasten mit QR und Code über Text, Karten oder Knöpfen.`,
+    probleme.length === 0,
+    { seiten: STRIP_ROUTES.length, probleme },
   );
 }
 

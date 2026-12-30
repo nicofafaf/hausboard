@@ -371,8 +371,20 @@ try {
           await messe(s);
           // Die Bühne muss in jedem Brett-Schritt die 3D-Szene zeigen (kein Rückfall auf 2D).
           if (s !== "sieg") {
-            const ansicht = await tv.evaluate(() => document.querySelector("[data-act-brett-ansicht]")?.getAttribute("data-act-brett-ansicht") ?? "");
-            if (ansicht !== "3d") dreiDImmer = false;
+            // Beim Übergang zur Wertung → Sieg unmountet das Brett, bevor das
+            // Siegesbild erscheint (Portal). In diesem Moment ist keine Bühne
+            // da: das ist kein Rückfall auf 2D. Ein Rückfall zählt nur, solange
+            // das Brett (`[data-act-brett-board]`) noch steht und nicht „3d“ meldet.
+            const zustand = await tv.evaluate(() => ({
+              ansicht: document.querySelector("[data-act-brett-ansicht]")?.getAttribute("data-act-brett-ansicht") ?? "",
+              sieg: Boolean(document.querySelector("[data-act-brett-sieg]")),
+              board: Boolean(document.querySelector("[data-act-brett-board]")),
+            }));
+            if (zustand.sieg) {
+              sieg = true;
+              break;
+            }
+            if (zustand.ansicht !== "3d" && zustand.board) dreiDImmer = false;
           }
         }
         for (const ph of [a, b]) {
