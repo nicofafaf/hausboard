@@ -7,6 +7,7 @@ import {
   TV_OFFEN_HINWEIS_HREF,
   tvOffenHinweis,
   tvOffenListe,
+  type TvOffenTask,
 } from "./tvOffen";
 import type { CompletionRecord, Snapshot, TaskRecord } from "../types";
 
@@ -235,26 +236,54 @@ describe("TV-Ansicht Offen", () => {
 });
 
 describe("Hinweis für die Kopfzeile von /tv", () => {
-  const ueberfaellig = (anzahl: number) => ({ ueberfaellig: anzahl });
+  const ueberfaellig = (anzahl: number, aufgabe: string | null = "Müll rausbringen") => ({
+    ueberfaellig: anzahl,
+    aufgaben: anzahl > 0 && aufgabe !== null ? ([{ titel: aufgabe }] as TvOffenTask[]) : [],
+  });
 
-  it("gibt bei mindestens einer überfälligen Aufgabe Anzahl, Text und Aktion nach /tv/offen", () => {
+  it("gibt bei mindestens einer überfälligen Aufgabe Anzahl, Aufgabe, Text und Aktion nach /tv/offen", () => {
     expect(tvOffenHinweis(ueberfaellig(3))).toEqual({
       anzahl: 3,
       text: "3 überfällig",
+      aufgabe: "Müll rausbringen",
       aktion: TV_OFFEN_HINWEIS_AKTION,
       href: TV_OFFEN_HINWEIS_HREF,
     });
-    expect(tvOffenHinweis(ueberfaellig(1))).toEqual({
+    expect(tvOffenHinweis(ueberfaellig(1, "Abfluss prüfen"))).toEqual({
       anzahl: 1,
       text: "1 überfällig",
+      aufgabe: "Abfluss prüfen",
       aktion: "Offen ansehen",
       href: "/tv/offen",
     });
   });
 
+  it("nennt dieselbe Aufgabe wie die Ansage auf /tv/offen", () => {
+    const view = buildTvOffen(
+      snapshot(
+        [
+          aufgabe("wohn-2w", "wohnzimmer", "Fenster putzen", { type: "every_2_weeks" }, { assigneeId: "lukas" }),
+          aufgabe("kueche-4w", "kueche", "Müll rausbringen", { type: "every_4_weeks" }),
+          aufgabe("bad-once", "bad_ug", "Abfluss prüfen", { type: "once", dueOn: "2026-12-28" }, { assigneeId: "selina" }),
+        ],
+        [erledigt("kueche-4w", "2026-11-19"), erledigt("wohn-2w", "2026-12-01")],
+      ),
+    );
+    const hinweis = tvOffenHinweis(view);
+    expect(view.aufgaben[0].titel).toBe("Fenster putzen");
+    expect(hinweis).toMatchObject({
+      anzahl: 3,
+      aufgabe: view.aufgaben[0].titel,
+      text: "3 überfällig",
+      aktion: "Offen ansehen",
+      href: "/tv/offen",
+    });
+    expect(view.satz).toContain(hinweis!.aufgabe);
+  });
+
   it("gibt keinen Hinweis, wenn nichts überfällig ist", () => {
     expect(tvOffenHinweis(ueberfaellig(0))).toBeNull();
-    expect(tvOffenHinweis(ueberfaellig(-2))).toBeNull();
+    expect(tvOffenHinweis(ueberfaellig(-2, null))).toBeNull();
     // Auch aus der echten Sicht ohne überfällige Aufgabe entsteht kein Hinweis.
     const ruhig = buildTvOffen(
       snapshot([aufgabe("kueche-d", "kueche", "Arbeitsflächen abwischen", { type: "daily" })]),

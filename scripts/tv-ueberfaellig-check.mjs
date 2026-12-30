@@ -236,6 +236,7 @@ const analyse = (kind) => {
       wer: txt(li, ".tvof__wer"),
       seit: txt(li, ".tvof__seit"),
       meta: txt(li, "[data-tvof-meta]"),
+      handlung: txt(li, "[data-tvof-handlung]"),
       rect: rect(li),
     }));
     return {
@@ -251,18 +252,21 @@ const analyse = (kind) => {
   }
 
   const head = root.querySelector(".tvh__head");
+  const hero = root.querySelector(".tvh__hero");
   const hintEl = root.querySelector("[data-tvh-overdue]");
   const dateEl = root.querySelector(".tvh__date");
   const markEl = root.querySelector(".tvh__mark");
   const hint = hintEl
     ? {
         anzahl: hintEl.getAttribute("data-tvh-overdue"),
+        aufgabe: txt(hintEl, "[data-tvh-overdue-aufgabe]"),
         text: (hintEl.textContent ?? "").replace(/\s+/g, " ").trim(),
         href: hintEl.getAttribute("href"),
         tag: hintEl.tagName,
         px: parseFloat(getComputedStyle(hintEl).fontSize),
         rect: rect(hintEl),
-        imKopf: Boolean(head && head.contains(hintEl)),
+        // Kopfbereich: Wortzeichen-/Datum-Zeile oder Titelzeile mit „Heute“.
+        imKopf: Boolean((head && head.contains(hintEl)) || (hero && hero.contains(hintEl))),
       }
     : null;
   return {
@@ -278,6 +282,13 @@ const analyse = (kind) => {
           datum: txt(head, ".tvh__date"),
           uhr: txt(head, ".tvh__clock"),
           marke: markEl ? txt(head, ".tvh__mark") || "marke" : null,
+        }
+      : null,
+    hero: hero
+      ? {
+          rect: rect(hero),
+          text: (hero.innerText ?? "").replace(/\s+/g, " ").trim(),
+          overflowX: hero.scrollWidth - hero.clientWidth,
         }
       : null,
     ansicht: root.getAttribute("data-tvh-view"),
@@ -449,6 +460,7 @@ async function oeffne(browser, breite, hoehe, pfad, extra = {}) {
 }
 
 let browser;
+let tempId = null;
 try {
   await backlogVorbereiten();
   const a = daten.a;
@@ -485,6 +497,7 @@ try {
       row.wer === b.wer &&
       row.seit === b.dauer &&
       row.meta === b.meta &&
+      row.handlung === b.satz &&
       m.ansage !== null &&
       m.ansage.rect.b <= row.rect.y;
     metrics[`offen-${w}x${h}`] = {
@@ -499,7 +512,7 @@ try {
     };
 
     check(
-      `Wenn eine Aufgabe überfällig ist und ich am TV bei ${w}×${h} auf /tv/offen bin, dann sehe ich als obersten Block vor der Liste Raum („${a.raum}“), Person („${a.wer}“), Dauer („${a.dauer}“) und den Handlungssatz („${a.satz}“) der dringendsten Aufgabe und darunter die weitere überfällige Aufgabe, dringendste zuerst.`,
+      `Wenn eine Aufgabe überfällig ist und ich am TV bei ${w}×${h} auf /tv/offen bin, dann sehe ich als obersten Block vor der Liste Raum („${a.raum}“), Person („${a.wer}“), Dauer („${a.dauer}“) und den Handlungssatz („${a.satz}“) der dringendsten Aufgabe und darunter die weitere überfällige Aufgabe mit Aufgabe, Raum, Person, Dauer und eigenem Handlungssatz („${b.satz}“), dringendste zuerst.`,
       res?.status() === 200 &&
         errors.length === 0 &&
         m.zustand === "ueberfaellig" &&
@@ -568,7 +581,8 @@ try {
       m.hint !== null &&
       m.hint.tag === "A" &&
       m.hint.anzahl === String(ueberSoll) &&
-      m.hint.text === `${ueberSoll} überfällig · Offen ansehen` &&
+      m.hint.aufgabe === a.titel &&
+      m.hint.text === `${ueberSoll} überfällig · ${a.titel} · Offen ansehen` &&
       m.hint.href === "/tv/offen" &&
       m.hint.imKopf === true &&
       m.hint.rect.w >= 56 &&
@@ -578,8 +592,10 @@ try {
       m.kopf.overflowX <= 1 &&
       m.kopf.datumGekuerzt === false &&
       m.kopf.datum.length > 8 &&
-      m.kopf.text.includes(`${ueberSoll} überfällig`) &&
-      m.kopf.text.includes("Offen ansehen");
+      m.hero !== null &&
+      m.hero.overflowX <= 1 &&
+      m.hero.text.includes(a.titel) &&
+      m.hero.text.includes("Offen ansehen");
     metrics[`start-${w}x${h}`] = {
       status: res?.status(),
       hint: m.hint,
@@ -589,7 +605,7 @@ try {
     };
 
     check(
-      `Wenn mindestens eine Aufgabe überfällig ist und ich am TV bei ${w}×${h} auf /tv bin, dann sehe ich in der Kopfzeile den dezenten Hinweis „${ueberSoll} überfällig · Offen ansehen“ mit Ziel /tv/offen, ganz im Bild und ohne Überlauf.`,
+      `Wenn mindestens eine Aufgabe überfällig ist und ich am TV bei ${w}×${h} auf /tv bin, dann sehe ich im Kopfbereich (Titelzeile) den dezenten Hinweis „${ueberSoll} überfällig · ${a.titel} · Offen ansehen“ mit Ziel /tv/offen, ganz im Bild und ohne Überlauf.`,
       res?.status() === 200 && errors.length === 0 && hintOk,
       { hint: m.hint, kopf: m.kopf, errors },
     );
@@ -693,9 +709,96 @@ try {
     await ctx.close();
   }
 
-  // ------------------------------- 4. Nichts überfällig: kein Hinweis -------
+  // --------------------------- 3b. Genau zwei Tage überfällig: eigene Ansage --
   await backlogEntfernen();
   await sleep(300);
+  {
+    const selina =
+      (await prisma.person.findFirst({ where: { role: "ADMIN", name: "Selina" } })) ??
+      (await prisma.person.findFirst({ where: { role: "ADMIN" }, orderBy: { rotationOrder: "asc" } }));
+    const bereich = await prisma.area.findFirst({ where: { type: "SHARED" }, orderBy: { sortOrder: "asc" } });
+    if (!selina || !bereich) throw new Error("Keine Daten für die Zwei-Tage-Aufgabe gefunden");
+    tempId = `test-ueberfaellig-${Date.now()}`;
+    const titel = "Testaufgabe zwei Tage";
+    await prisma.task.create({
+      data: {
+        id: tempId,
+        areaId: bereich.id,
+        scope: "SHARED",
+        title: titel,
+        points: 1,
+        mandatory: true,
+        rhythm: "once",
+        dueOn: addDays(DAY, -2),
+        assigneeId: selina.id,
+        sortOrder: 999,
+      },
+    });
+    const erwartet = {
+      id: tempId,
+      raum: bereich.name,
+      wer: selina.name,
+      dauer: "seit 2 Tagen offen",
+      satz: `${selina.name}: ${titel}, heute noch erledigen.`,
+    };
+
+    const offen = await oeffne(browser, 1280, 720, "/tv/offen");
+    const mO = await offen.page.evaluate(analyse, "offen");
+    await offen.page.screenshot({ path: path.join(OUT, "zwei-tage-tv-offen-1280x720.png") });
+    const start = await oeffne(browser, 1280, 720, "/tv");
+    await start.page.waitForSelector("[data-tvh-overdue]", { timeout: 15000 }).catch(() => undefined);
+    await start.page.waitForTimeout(300);
+    const mS = await start.page.evaluate(analyse, "start");
+    await start.page.screenshot({ path: path.join(OUT, "zwei-tage-tv-start-1280x720.png") });
+    metrics.zweiTage = {
+      erwartet,
+      offen: { zustand: mO.zustand, zahlUeber: mO.zahlUeber, ansage: mO.ansage, ansageVorListe: mO.ansageVorListe },
+      start: { hint: mS.hint, kopf: mS.kopf },
+      grenzenOffen: grenzenWerte(mO),
+      grenzenStart: grenzenWerte(mS),
+    };
+    check(
+      "Wenn ich eine Aufgabe zwei Tage überfällig setze und /tv/offen öffne, dann stehen Raum, Person, Dauer („seit 2 Tagen offen“) und der Handlungssatz der Aufgabe da, und der Kopfhinweis auf /tv nennt dieselbe Aufgabe.",
+      offen.res?.status() === 200 &&
+        offen.errors.length === 0 &&
+        start.res?.status() === 200 &&
+        start.errors.length === 0 &&
+        mO.zustand === "ueberfaellig" &&
+        mO.zahlUeberAttr === "1" &&
+        mO.zahlUeber === "1 überfällig" &&
+        mO.ansage !== null &&
+        mO.ansage.id === erwartet.id &&
+        mO.ansage.raum === erwartet.raum &&
+        mO.ansage.wer === erwartet.wer &&
+        mO.ansage.dauer === erwartet.dauer &&
+        mO.ansage.satz === erwartet.satz &&
+        mO.ansage.satz.includes(titel) &&
+        mO.ansageVorListe === true &&
+        mS.hint !== null &&
+        mS.hint.anzahl === "1" &&
+        mS.hint.aufgabe === titel &&
+        mS.hint.text === `1 überfällig · ${titel} · Offen ansehen` &&
+        mS.hint.href === "/tv/offen" &&
+        mS.hint.imKopf === true &&
+        mS.kopf !== null &&
+        mS.kopf.overflowX <= 1 &&
+        mS.kopf.datumGekuerzt === false &&
+        mS.hero !== null &&
+        mS.hero.overflowX <= 1 &&
+        mS.hero.text.includes(titel) &&
+        tvGrenzen(1280, 720, mO) &&
+        tvGrenzen(1280, 720, mS),
+      metrics.zweiTage,
+    );
+    await offen.ctx.close();
+    await start.ctx.close();
+    await prisma.task.delete({ where: { id: tempId } }).catch(() => undefined);
+    tempId = null;
+    await sleep(300);
+  }
+
+  // ------------------------------- 4. Nichts überfällig: kein Hinweis -------
+  await sleep(150);
 
   for (const [w, h] of [
     [1280, 720],
@@ -715,7 +818,11 @@ try {
       m.kopf.datum.length > 8 &&
       m.kopf.uhr.length >= 4 &&
       m.kopf.overflowX <= 1 &&
-      m.kopf.datumGekuerzt === false;
+      m.kopf.datumGekuerzt === false &&
+      m.hero !== null &&
+      m.hero.overflowX <= 1 &&
+      !m.hero.text.includes("überfällig") &&
+      !m.hero.text.includes("Offen ansehen");
     metrics[`ohne-${w}x${h}`] = {
       status: res?.status(),
       hint: m.hint,
@@ -760,6 +867,7 @@ try {
 } catch (error) {
   check("Wenn der Prüflauf durchläuft, dann endet er ohne unerwarteten Fehler.", false, { error: String(error?.stack ?? error) });
 } finally {
+  if (tempId) await prisma.task.delete({ where: { id: tempId } }).catch(() => undefined);
   await backlogEntfernen().catch(() => undefined);
   if (browser) await browser.close().catch(() => undefined);
   await prisma.$disconnect().catch(() => undefined);

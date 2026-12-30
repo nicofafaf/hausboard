@@ -55,14 +55,18 @@
 /* ---------- Kopf: Wortzeichen, Datum, Uhr --------------------------------- */
 
 .tvh__head {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+  column-gap: 20px;
+  row-gap: 6px;
   min-height: 44px;
 }
 
+
 .tvh__brand {
+  grid-column: 1;
+  grid-row: 1;
   display: inline-flex;
   align-items: center;
   gap: 12px;
@@ -87,10 +91,13 @@
 }
 
 .tvh__headmeta {
+  grid-column: 2;
+  grid-row: 1;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: clamp(14px, 2vw, 32px);
+  flex: 0 0 auto;
   min-width: 0;
 }
 
@@ -115,28 +122,33 @@
   white-space: nowrap;
 }
 
-/* Dezenter Hinweis auf überfällige Aufgaben: Anzahl + drückbare Aktion. */
+/* Dezenter Hinweis auf überfällige Aufgaben: Anzahl, Aufgabe + drückbare Aktion.
+   Steht in der Titelzeile zwischen „Heute“ und „Übersicht öffnen“ – so wächst
+   der Kopf nicht und das Brett darunter behält seine Höhe. */
 
 .tvh__overdue {
   display: inline-flex;
-  align-items: baseline;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
   flex: 0 1 auto;
   min-height: 56px;
   min-width: 56px;
-  padding: 0 clamp(14px, 1.4vw, 22px);
+  max-width: 100%;
+  padding: 4px clamp(14px, 1.4vw, 22px);
   border: 2px solid rgba(201, 162, 39, 0.6);
-  border-radius: 999px;
+  border-radius: 28px;
   background: rgba(201, 162, 39, 0.12);
   color: var(--tvh-light);
   font-size: clamp(28px, 1.45vw, 30px);
-  line-height: 1;
-  white-space: nowrap;
+  line-height: 1.1;
   cursor: pointer;
 }
 
 .tvh__overduezahl {
   color: var(--tvh-brass);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .tvh__overduepunkt {
@@ -144,8 +156,17 @@
   white-space: pre;
 }
 
+/* Die dringendste Aufgabe: bei langem Titel umbrechen statt abschneiden. */
+.tvh__overdueaufgabe {
+  max-width: 100%;
+  color: var(--tvh-light);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
 .tvh__overdueaktion {
   color: var(--tvh-light);
+  white-space: nowrap;
 }
 
 /* ---------- Titelzeile: Titel links, Einstieg „Übersicht öffnen“ rechts --- */

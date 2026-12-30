@@ -7,7 +7,8 @@
  * dringendsten Aufgabe: Raum, zuständige Person, Dauer („seit 3 Tagen offen“)
  * und der Handlungssatz („Selina: Müll rausbringen, heute noch erledigen.“).
  * Darunter folgen die weiteren überfälligen Aufgaben, dringendste zuerst,
- * höchstens fünf insgesamt. Ist nichts überfällig, steht oben „Nichts
+ * höchstens fünf insgesamt, jede mit Aufgabe, Raum, Person, Dauer und ihrem
+ * eigenen Handlungssatz. Ist nichts überfällig, steht oben „Nichts
  * überfällig“ und darunter die nächsten fälligen Aufgaben. Esc/Backspace
  * führen über TvBackMemory zurück. Kein Scrollen, keine Bewegung, keine
  * Tastenhinweise.
@@ -16,7 +17,7 @@ import Link from "next/link";
 import { useEffect, useState, type KeyboardEvent } from "react";
 import { datumLangJetzt, uhrzeitJetzt, useTvKeyartBack } from "@/components/tv/TvKeyart";
 import { heroBild } from "@/lib/bild/hero";
-import { TV_OFFEN_MAX, type TvOffenView } from "@/lib/haushalt/tvOffen";
+import { HANDLUNG_ENDE, TV_OFFEN_MAX, type TvOffenView } from "@/lib/haushalt/tvOffen";
 import "./tv-offen-start.css";
 
 const BG = "/art/keyart/start/haus-detail.jpg";
@@ -166,13 +167,23 @@ export default function TvOffenStart({ view }: { view: TvOffenView }) {
               {liste.map((task, index) => (
                 <li
                   key={task.id}
-                  className="tvof__task"
+                  className={task.handlung ? "tvof__task tvof__task--ueber" : "tvof__task"}
                   data-tvof-task={task.id}
                   data-tvof-rang={ueberfaellig ? index + 2 : index + 1}
                 >
-                  <span className="tvof__titel" data-tvof-titel>
-                    {task.titel}
-                  </span>
+                  {task.handlung ? (
+                    <span className="tvof__handlung" data-tvof-handlung>
+                      {task.wer}:{" "}
+                      <span className="tvof__titel" data-tvof-titel>
+                        {task.titel}
+                      </span>
+                      {HANDLUNG_ENDE}
+                    </span>
+                  ) : (
+                    <span className="tvof__titel" data-tvof-titel>
+                      {task.titel}
+                    </span>
+                  )}
                   <span className="tvof__meta" data-tvof-meta>
                     <span className="tvof__raum">{task.raum}</span>
                     <span className="tvof__punkt" aria-hidden="true">

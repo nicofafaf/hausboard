@@ -198,6 +198,7 @@ const analyse = () => {
     wer: (li.querySelector(".tvof__wer")?.textContent ?? "").trim(),
     seit: (li.querySelector(".tvof__seit")?.textContent ?? "").trim(),
     meta: (li.querySelector("[data-tvof-meta]")?.textContent ?? "").replace(/\s+/g, " ").trim(),
+    handlung: (li.querySelector("[data-tvof-handlung]")?.textContent ?? "").replace(/\s+/g, " ").trim(),
     rect: rect(li),
   }));
 
@@ -493,7 +494,8 @@ try {
         r.raum.length > 0 &&
         ["Nico", "Selina", "Lukas", "Gemeinsam"].includes(r.wer) &&
         /^seit \d+ (Tag|Tagen) offen$/.test(r.seit) &&
-        r.meta === `${r.raum} · ${r.wer} · ${r.seit}`,
+        r.meta === `${r.raum} · ${r.wer} · ${r.seit}` &&
+        r.handlung === `${r.wer}: ${r.titel}, heute noch erledigen.`,
     );
     const titel = m.rows.map((r) => r.titel);
     const reihenfolgeOk = rest.every((s, i) => titel[i] === s.titel && m.rows[i].seit === dauerVon(s.tage));
@@ -513,7 +515,7 @@ try {
     };
 
     check(
-      `Wenn ich /tv/offen bei ${w}×${h} öffne und ${ueberSoll} Aufgaben überfällig sind, dann stehen oben „${ueberSoll} überfällig“ und „${m.zahlOffenAttr} offen“, darunter als oberster Block vor der Liste die Ansage der dringendsten Aufgabe mit Raum, Person, Dauer und Handlungssatz und danach vier weitere Aufgaben, älteste zuerst, jede mit Name, Raum, Person und „seit N Tagen offen“.`,
+      `Wenn ich /tv/offen bei ${w}×${h} öffne und ${ueberSoll} Aufgaben überfällig sind, dann stehen oben „${ueberSoll} überfällig“ und „${m.zahlOffenAttr} offen“, darunter als oberster Block vor der Liste die Ansage der dringendsten Aufgabe mit Raum, Person, Dauer und Handlungssatz und danach vier weitere Aufgaben, älteste zuerst, jede mit Name, Raum, Person, „seit N Tagen offen“ und eigenem Handlungssatz.`,
       res?.status() === 200 &&
         errors.length === 0 &&
         m.zustand === "ueberfaellig" &&
@@ -724,7 +726,8 @@ try {
         ["Nico", "Selina", "Lukas", "Gemeinsam"].includes(r.wer) &&
         r.seit.length > 0 &&
         !/^seit \d+ (Tag|Tagen)$/.test(r.seit) &&
-        r.meta === `${r.raum} · ${r.wer} · ${r.seit}`,
+        r.meta === `${r.raum} · ${r.wer} · ${r.seit}` &&
+        r.handlung === "",
     );
     const keineGaeste = gaeste.every((name) => !m.text.includes(name));
     const keinePrivat = privatTitel.every((t) => !m.text.includes(t));

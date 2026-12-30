@@ -18,12 +18,18 @@
  *
  * Aufruf: node scripts/gaeste-freigabe-check.mjs
  * oder alle TV-Prüfungen: npm run check:tv
+ *
+ * Gegen die Live-Seite: LIVE_BASE=https://hausnsu.de LIVE_ADMIN_STATE=tmp/am-live-state.json
+ * node scripts/gaeste-freigabe-check.mjs
+ * (dann ohne eigenen Server und ohne Prisma: der Anfangszustand kommt vom TV-Schalter,
+ *  Test-Handys tragen die Kennung „HausBoard-Test-Handy/1.0 (gaeste-freigabe)“ und werden
+ *  am Ende über DELETE /api/tv/remote/testgeraete entfernt)
  */
 import { chromium } from "playwright";
 import fs from "node:fs";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
-import { startTvCheck } from "./lib/tv-check-env.mjs";
+import { ensureChromium, startTvCheck } from "./lib/tv-check-env.mjs";
 
 const GESPERRT = "Der TV ist für Gäste gesperrt. Ein Bewohner kann ihn freigeben.";
 
@@ -38,16 +44,42 @@ function check(sentence, cond, detail) {
   console.log(`${ok ? "OK  " : "FAIL"} ${sentence}${detail === undefined ? "" : ` ${JSON.stringify(detail)}`}`);
 }
 
-const kit = await startTvCheck({ stateSpecs: { TV_STATE: "tv", AUTH_STATE: "admin" } }).catch((err) => {
-  console.error(`FEHLER: ${err.message}`);
-  process.exit(1);
-});
-const base = kit.base;
-const prisma = new PrismaClient({ datasourceUrl: kit.env.DATABASE_URL });
+const LIVE_BASE = process.env.LIVE_BASE ? process.env.LIVE_BASE.replace(/\/+$/, "") : null;
+const LIVE = LIVE_BASE !== null;
+const LIVE_ADMIN_STATE = process.env.LIVE_ADMIN_STATE ?? "tmp/am-live-state.json";
+const TEST_HANDY_UA = "HausBoard-Test-Handy/1.0 (gaeste-freigabe)";
 
-/** Standard ist gesperrt: Einstellung entfernen (kein Wert = gesperrt). */
+if (LIVE && !fs.existsSync(LIVE_ADMIN_STATE)) {
+  console.error(`FEHLER: Admin-Zustand fehlt: ${LIVE_ADMIN_STATE}`);
+  process.exit(1);
+}
+
+let kit = null;
+let prisma = null;
+let base;
+let TV_STATE;
+let AUTH_STATE;
+if (LIVE) {
+  base = LIVE_BASE;
+  // Ohne TV-Geräte-Cookie auf der Live-Seite tritt der TV-Kontext als
+  // angemeldeter Bewohner an (derselbe Schalter, dieselbe Seite /tv/koppeln).
+  // Den reinen TV-Geräteweg deckt der lokale Lauf mit TV_STATE ab.
+  TV_STATE = LIVE_ADMIN_STATE;
+  AUTH_STATE = LIVE_ADMIN_STATE;
+} else {
+  kit = await startTvCheck({ stateSpecs: { TV_STATE: "tv", AUTH_STATE: "admin" } }).catch((err) => {
+    console.error(`FEHLER: ${err.message}`);
+    process.exit(1);
+  });
+  base = kit.base;
+  TV_STATE = kit.states.TV_STATE;
+  AUTH_STATE = kit.states.AUTH_STATE;
+  prisma = new PrismaClient({ datasourceUrl: kit.env.DATABASE_URL });
+}
+
+/** Standard ist gesperrt: Einstellung entfernen (kein Wert = gesperrt). Live: nur über den Schalter. */
 async function sperren() {
-  await prisma.setting.deleteMany({ where: { key: "tv.guestControl" } }).catch(() => undefined);
+  if (prisma) await prisma.setting.deleteMany({ where: { key: "tv.guestControl" } }).catch(() => undefined);
 }
 
 const guestStand = (page) =>
@@ -58,8 +90,12 @@ const textVon = (page, sel) =>
   page.evaluate((s) => (document.querySelector(s)?.textContent ?? "").replace(/\s+/g, " ").trim(), sel);
 
 /** Kleide den TV wie im Betrieb an (Gerätezustand), Handy wie ein Gast ohne Anmeldung. */
-async function neuerKontext(browser, { storageState, viewport }) {
-  const ctx = await browser.newContext({ viewport, storageState });
+async function neuerKontext(browser, { storageState, viewport, userAgent }) {
+  const ctx = await browser.newContext({
+    viewport,
+    ...(storageState ? { storageState } : {}),
+    ...(userAgent ? { userAgent } : {}),
+  });
   await ctx.addInitScript(() => {
     try {
       window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
@@ -73,12 +109,13 @@ async function neuerKontext(browser, { storageState, viewport }) {
 let browser;
 try {
   await sperren();
+  await ensureChromium();
   browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
   const pageErrors = [];
 
   // ------------------------------------------------------------------ TV -----
   const tvCtx = await neuerKontext(browser, {
-    storageState: kit.states.TV_STATE,
+    storageState: TV_STATE,
     viewport: { width: 1280, height: 720 },
   });
   const tv = await tvCtx.newPage();
@@ -90,6 +127,17 @@ try {
     undefined,
     { timeout: 10000 },
   );
+  // Live gibt es keine Prüf-Datenbank: Steht der Schalter auf frei, sperrt ihn
+  // der TV einmal über seinen eigenen Knopf (derselbe Weg wie im Betrieb).
+  if (LIVE && (await tvStand(tv)) === "true") {
+    await tv.locator("[data-tv-guest-toggle]").click();
+    await tv.waitForFunction(
+      () => document.querySelector("[data-tv-guest]")?.getAttribute("data-guest-allowed") === "false",
+      undefined,
+      { timeout: 8000 },
+    );
+    await tv.waitForTimeout(300);
+  }
   const code1 = (await tv.locator("[data-tv-connect-code]").innerText()).replace(/\D/g, "").slice(0, 4);
   const tvBild = await tv.evaluate(() => {
     const box = (sel) => {
@@ -123,7 +171,10 @@ try {
 
   // --------------------------------------------------------------- Gast ------
   // Ein Gast ohne Anmeldung (frischer Browser ohne Konto) gibt den Code ein.
-  const gastCtx = await neuerKontext(browser, { viewport: { width: 390, height: 844 } });
+  const gastCtx = await neuerKontext(browser, {
+    viewport: { width: 390, height: 844 },
+    ...(LIVE ? { userAgent: TEST_HANDY_UA } : {}),
+  });
   const gast = await gastCtx.newPage();
   gast.on("pageerror", (e) => pageErrors.push(`Gast: ${String(e).slice(0, 160)}`));
   await gast.goto(`${base}/fernbedienung?code=${code1}`, { waitUntil: "domcontentloaded", timeout: 30000 });
@@ -141,8 +192,9 @@ try {
 
   // ---------------------------------------------------- Bewohner (Handy) -----
   const adminCtx = await neuerKontext(browser, {
-    storageState: kit.states.AUTH_STATE,
+    storageState: AUTH_STATE,
     viewport: { width: 390, height: 844 },
+    ...(LIVE ? { userAgent: TEST_HANDY_UA } : {}),
   });
   const admin = await adminCtx.newPage();
   admin.on("pageerror", (e) => pageErrors.push(`Bewohner: ${String(e).slice(0, 160)}`));
@@ -384,8 +436,30 @@ try {
   if (browser) await browser.close().catch(() => undefined);
 }
 await sperren().catch(() => undefined);
-await prisma.$disconnect().catch(() => undefined);
-await kit.cleanup?.();
+if (prisma) await prisma.$disconnect().catch(() => undefined);
+await kit?.cleanup?.();
+
+// Live: Test-Handys (Kennung „HausBoard-Test-Handy/…“) wieder entfernen, echte bleiben.
+if (LIVE) {
+  let b = null;
+  try {
+    b = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+    const c = await b.newContext({ storageState: AUTH_STATE });
+    const p = await c.newPage();
+    await p.goto(`${base}/`, { waitUntil: "domcontentloaded", timeout: 30000 });
+    const auf = await p.evaluate(async () => {
+      const r = await fetch("/api/tv/remote/testgeraete", { method: "DELETE", cache: "no-store" });
+      const body = await r.json().catch(() => null);
+      return { status: r.status, body };
+    });
+    metrics.liveAufraeumen = auf;
+    console.log(`[live] Testkopplungen aufgeräumt: ${JSON.stringify(auf)}`);
+  } catch (error) {
+    console.error(`[live] Aufräumen fehlgeschlagen: ${String(error?.message ?? error).slice(0, 200)}`);
+  } finally {
+    await b?.close().catch(() => undefined);
+  }
+}
 
 const report = {
   ok: failures.length === 0,
@@ -397,7 +471,8 @@ const report = {
   results,
 };
 fs.mkdirSync("tmp", { recursive: true });
-fs.writeFileSync(path.join("tmp", "gaeste-freigabe-check.json"), JSON.stringify(report, null, 2));
+const OUT = process.env.LIVE_OUT ?? (LIVE ? "tmp/gaeste-freigabe-live.json" : "tmp/gaeste-freigabe-check.json");
+fs.writeFileSync(OUT, JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report.counts));
 if (failures.length) {
   console.error(JSON.stringify(failures, null, 2));

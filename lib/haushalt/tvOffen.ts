@@ -53,6 +53,8 @@ export interface TvOffenHinweis {
   anzahl: number;
   /** Kurzer Text: „3 überfällig“. */
   text: string;
+  /** Die dringendste überfällige Aufgabe (Titel) – dieselbe wie die Ansage auf /tv/offen. */
+  aufgabe: string;
   /** Drückbare Aktion: „Offen ansehen“. */
   aktion: string;
   /** Ziel der Aktion: „/tv/offen“. */
@@ -116,9 +118,12 @@ export function dauerText(tage: number): string {
   return `seit ${tage} ${tage === 1 ? "Tag" : "Tagen"} offen`;
 }
 
+/** Schluss des Handlungssatzes (bleibt fest, damit die Ansage und die Liste gleich klingen). */
+export const HANDLUNG_ENDE = ", heute noch erledigen.";
+
 /** Kurzer Satz zur Handlung: „Selina: Müll rausbringen, heute noch erledigen.“ */
 export function handlungText(wer: string, titel: string): string {
-  return `${wer}: ${titel}, heute noch erledigen.`;
+  return `${wer}: ${titel}${HANDLUNG_ENDE}`;
 }
 
 function werText(task: TaskView): string {
@@ -207,14 +212,16 @@ export function tvOffenListe(view: TvOffenView): TvOffenTask[] {
 
 /**
  * Hinweis für die Kopfzeile von /tv: nur wenn mindestens eine Aufgabe
- * überfällig ist, sonst null (dann bleibt die Kopfzeile ruhig).
+ * überfällig ist, sonst null (dann bleibt die Kopfzeile ruhig). Er nennt die
+ * dringendste Aufgabe – dieselbe, die auf /tv/offen oben angesagt wird.
  */
-export function tvOffenHinweis(view: Pick<TvOffenView, "ueberfaellig">): TvOffenHinweis | null {
+export function tvOffenHinweis(view: Pick<TvOffenView, "ueberfaellig" | "aufgaben">): TvOffenHinweis | null {
   const anzahl = Number.isFinite(view.ueberfaellig) ? Math.max(0, Math.floor(view.ueberfaellig)) : 0;
   if (anzahl === 0) return null;
   return {
     anzahl,
     text: `${anzahl} überfällig`,
+    aufgabe: view.aufgaben[0]?.titel ?? "",
     aktion: TV_OFFEN_HINWEIS_AKTION,
     href: TV_OFFEN_HINWEIS_HREF,
   };

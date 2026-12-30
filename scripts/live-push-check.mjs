@@ -329,10 +329,17 @@ try {
   report.metrics.aufraeumen.nachDemLauf = await aufraeumen("nach dem Lauf");
   const nach = report.metrics.aufraeumen.nachDemLauf;
   if (nach.status === 200) {
+    // Das Test-Handy trennt sich am Ende selbst; der Endpunkt räumt nur Reste
+    // früherer Läufe. Deshalb zählt hier das Ergebnis: null Testkopplungen
+    // übrig und genauso viele echte Handys wie vor dem Lauf.
+    const vorDemLauf = report.metrics.aufraeumen.vorDemLauf;
+    const echteVorher = vorDemLauf.status === 200 ? vorDemLauf.nachher?.gesamt : null;
     check(
-      "Aufräum-Endpunkt: Nach dem Lauf sind null Testkopplungen übrig; übrig bleiben nur echte Handys.",
-      nach.nachher?.test === 0 && nach.entfernt >= 1,
-      { vorher: nach.vorher, entfernt: nach.entfernt, nachher: nach.nachher },
+      "Aufräum-Endpunkt: Nach dem Lauf sind null Testkopplungen übrig, und es sind genauso viele echte Handys gekoppelt wie vor dem Lauf.",
+      nach.nachher?.test === 0 &&
+        nach.nachher?.testNamen?.length === 0 &&
+        (echteVorher === null || nach.nachher?.gesamt === echteVorher),
+      { vorher: nach.vorher, entfernt: nach.entfernt, nachher: nach.nachher, echteVorher },
     );
   } else {
     console.log("[live] Aufräum-Endpunkt im Live-Stand noch nicht vorhanden – Selbst-Trennen hat gegriffen.");

@@ -294,6 +294,19 @@ body.has-tvbar .tvof {
   background: rgba(11, 13, 16, 0.78);
 }
 
+/* Überfällige Aufgabe: Handlungssatz oben (enthält Aufgabe und Person),
+   darunter Raum, Person und Dauer – zwei Zeilen statt drei. */
+.tvof__task--ueber {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0;
+}
+
+.tvof__task--ueber .tvof__meta {
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+}
+
 .tvof__titel {
   min-width: 0;
   color: var(--tvof-light);
@@ -327,6 +340,24 @@ body.has-tvbar .tvof {
   color: var(--tvof-muted);
   font-weight: 500;
   white-space: nowrap;
+}
+
+/* Handlungssatz je überfälliger Aufgabe (nur bei überfälligen Aufgaben). */
+.tvof__handlung {
+  color: var(--tvof-light);
+  font-family: var(--tvof-serif);
+  font-size: clamp(28px, 1.5vw, 30px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: 0.005em;
+  overflow-wrap: anywhere;
+}
+
+.tvof__handlung .tvof__titel {
+  color: var(--tvof-light);
+  font-family: inherit;
+  font-weight: 600;
+  line-height: inherit;
 }
 
 .tvof__task:first-child .tvof__seit--ueber,
@@ -391,6 +422,61 @@ body.has-tvbar .tvof {
   .tvof__ansage {
     margin-top: 18px;
     padding: 12px 16px;
+  }
+}
+
+/* ---------- Flache TV-Bildschirme (1280×720): kompakter, gleiche Schrift -- */
+
+@media (max-height: 780px) {
+  .tvof {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .tvof__hero {
+    padding-top: 0;
+  }
+
+  .tvof__zahlen {
+    margin-top: 0;
+  }
+
+  .tvof__zahlwert {
+    font-size: clamp(46px, 5.6vw, 100px);
+  }
+
+  .tvof__ansage {
+    margin-top: 6px;
+    padding: 4px clamp(16px, 1.6vw, 24px);
+  }
+
+  .tvof__ansage-meta {
+    line-height: 1.1;
+  }
+
+  .tvof__ansage-satz {
+    margin-top: 0;
+    line-height: 1.12;
+  }
+
+  .tvof__liste-wrap {
+    margin-top: 4px;
+  }
+
+  .tvof__liste {
+    gap: 3px;
+  }
+
+  .tvof__task {
+    padding: 2px clamp(16px, 1.6vw, 24px);
+  }
+
+  .tvof__titel {
+    line-height: 1.08;
+  }
+
+  .tvof__meta {
+    line-height: 1.08;
   }
 }
 

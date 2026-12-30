@@ -527,22 +527,6 @@ export default function TvHaushalt({ data }: { data: TvOverviewData }) {
           <span className="tvh__mark" aria-hidden="true" />
           <span>HAUSBOARD</span>
         </p>
-        {data.offenHinweis ? (
-          <Link
-            ref={hintRef}
-            href={data.offenHinweis.href}
-            className="tvh__overdue"
-            data-tvh-overdue={data.offenHinweis.anzahl}
-            onFocus={touch}
-            onClick={touch}
-          >
-            <span className="tvh__overduezahl">{data.offenHinweis.text}</span>
-            <span className="tvh__overduepunkt" aria-hidden="true">
-              {" · "}
-            </span>
-            <span className="tvh__overdueaktion">{data.offenHinweis.aktion}</span>
-          </Link>
-        ) : null}
         <div className="tvh__headmeta">
           <p className="tvh__date">{data.dateLabel}</p>
           <time className="tvh__clock" dateTime={uhr} aria-label={`Uhrzeit ${uhr}`}>
@@ -558,6 +542,28 @@ export default function TvHaushalt({ data }: { data: TvOverviewData }) {
           </h1>
           <span className="tvh__rule" aria-hidden="true" />
         </div>
+        {data.offenHinweis ? (
+          <Link
+            ref={hintRef}
+            href={data.offenHinweis.href}
+            className="tvh__overdue"
+            data-tvh-overdue={data.offenHinweis.anzahl}
+            onFocus={touch}
+            onClick={touch}
+          >
+            <span className="tvh__overduezahl">{data.offenHinweis.text}</span>
+            <span className="tvh__overduepunkt" aria-hidden="true">
+              {" · "}
+            </span>
+            <span className="tvh__overdueaufgabe" data-tvh-overdue-aufgabe>
+              {data.offenHinweis.aufgabe}
+            </span>
+            <span className="tvh__overduepunkt" aria-hidden="true">
+              {" · "}
+            </span>
+            <span className="tvh__overdueaktion">{data.offenHinweis.aktion}</span>
+          </Link>
+        ) : null}
         <Link
           ref={uebersichtRef}
           href="/tv/uebersicht"
