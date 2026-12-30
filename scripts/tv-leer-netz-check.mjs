@@ -84,13 +84,25 @@ function weekKeyOf(dayKey) {
   return `${isoYear}-W${String(week).padStart(2, "0")}`;
 }
 
-const kit = await startTvCheck({ stateSpecs: { TV_STATE: "tv", AUTH_STATE: "admin" } }).catch((err) => {
-  console.error(`FEHLER: ${err.message}`);
-  process.exit(1);
-});
-const BASE = kit.base;
-const TV_STATE = kit.states.TV_STATE;
-const prisma = new PrismaClient({ datasourceUrl: kit.env.DATABASE_URL });
+const LAUNCH = { headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] };
+if (fs.existsSync("/tmp/chromedeps/usr/lib/x86_64-linux-gnu")) {
+  LAUNCH.env = {
+    ...process.env,
+    LD_LIBRARY_PATH: "/tmp/chromedeps/usr/lib/x86_64-linux-gnu:/tmp/chromedeps/lib/x86_64-linux-gnu",
+    FONTCONFIG_PATH: "/tmp/chromedeps/etc/fonts",
+  };
+}
+
+const LIVE = Boolean(process.env.LIVE_BASE);
+const kit = LIVE
+  ? null
+  : await startTvCheck({ stateSpecs: { TV_STATE: "tv", AUTH_STATE: "admin" } }).catch((err) => {
+      console.error(`FEHLER: ${err.message}`);
+      process.exit(1);
+    });
+const BASE = LIVE ? process.env.LIVE_BASE.replace(/\/+$/, "") : kit.base;
+const TV_STATE = LIVE ? process.env.LIVE_ADMIN_STATE ?? "tmp/am-live-state.json" : kit.states.TV_STATE;
+const prisma = LIVE ? null : new PrismaClient({ datasourceUrl: kit.env.DATABASE_URL });
 
 // --- Sicherungen -------------------------------------------------------------
 
@@ -221,6 +233,158 @@ const keinScroll = (page) =>
   page.evaluate(() => document.documentElement.scrollHeight <= innerHeight && document.documentElement.scrollWidth <= innerWidth);
 
 const TEXT_NETZ = "Keine Verbindung. Der Fernseher versucht es weiter.";
+// --- Live-Modus: gegen LIVE_BASE ohne Datenbankzugriff -----------------------
+// Aufgaben/Müll würden dafür die echte Datenbank leeren – das bleibt der
+// Prüf-Datenbank vorbehalten. Live geprüft werden Netz weg/zurück auf
+// /tv/offen (Daten bleiben, kein Neuladen) und /tv/koppeln ohne Code/Netz.
+if (LIVE) {
+  const outDir = path.join("tmp", "tv-leer-netz-live");
+  fs.mkdirSync(outDir, { recursive: true });
+  const browser = await chromium.launch(LAUNCH);
+  let ctxLive = null;
+  try {
+    ctxLive = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+    const page = await ctxLive.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
+
+    // ================= 1. Netz weg und zurück auf /tv/offen ==================
+    await page.goto(`${BASE}/tv/offen`, { waitUntil: "domcontentloaded", timeout: 30000 });
+    await page.waitForSelector("[data-tvof-root]", { timeout: 30000 });
+    await sleep(600);
+    const vorNetz = await page.evaluate(() => ({
+      zustand: document.querySelector("[data-tvof-root]")?.getAttribute("data-tvof-zustand") ?? null,
+      zahl: document.querySelector("[data-tvof-ueberfaellig]")?.getAttribute("data-tvof-ueberfaellig") ?? null,
+      ueber: (document.querySelector("[data-tvof-ueberfaellig]")?.textContent ?? "").replace(/\s+/g, " ").trim(),
+      marke: (window.__marke = "vor-netz"),
+    }));
+    await ctxLive.setOffline(true);
+    const netzDa = await waitFor(async () => (await info(page, "[data-tv-netz]")) !== null, 5000, 100);
+    const netzText = await info(page, "[data-tv-netz] .tvnetz__text");
+    const netzAlert = await page.evaluate(() => document.querySelector("[data-tv-netz]")?.getAttribute("role") ?? null);
+    await page.screenshot({ path: path.join(outDir, "netz-weg-tv-offen-1280x720.png") });
+    await sleep(800);
+    const offlineNochDa = (await info(page, "[data-tv-netz]")) !== null;
+    const tZurueck = Date.now();
+    await ctxLive.setOffline(false);
+    const netzWeg = await waitFor(async () => (await info(page, "[data-tv-netz]")) === null, 8000, 100);
+    const netzWegMs = Date.now() - tZurueck;
+    await sleep(800);
+    const nachher = await page.evaluate(() => ({
+      zustand: document.querySelector("[data-tvof-root]")?.getAttribute("data-tvof-zustand") ?? null,
+      zahl: document.querySelector("[data-tvof-ueberfaellig]")?.getAttribute("data-tvof-ueberfaellig") ?? null,
+      ueber: (document.querySelector("[data-tvof-ueberfaellig]")?.textContent ?? "").replace(/\s+/g, " ").trim(),
+      marke: window.__marke ?? null,
+    }));
+    metrics.netz = { vorNetz, netzDa, netzText, netzAlert, offlineNochDa, netzWeg, netzWegMs, nachher, ohneDb: true };
+    check(
+      "Live: Wenn am TV (/tv/offen, 1280×720) das Netz weg ist, dann steht dort in ≥ 28 px „Keine Verbindung. Der Fernseher versucht es weiter.“ (role=alert); kommt das Netz zurück, verschwindet sie von selbst und die Seite zeigt ihren aktuellen Stand – ohne Neuladen (Marker bleibt).",
+      netzDa &&
+        netzText?.text === TEXT_NETZ &&
+        (netzText?.font ?? 0) >= 28 &&
+        netzText?.sichtbar === true &&
+        netzAlert === "alert" &&
+        offlineNochDa &&
+        netzWeg &&
+        nachher.marke === "vor-netz" &&
+        (nachher.zustand === "ruhig" || nachher.zustand === "ueberfaellig") &&
+        (nachher.zustand !== "ueberfaellig" || (nachher.zahl !== null && Number(nachher.zahl) >= 1)) &&
+        (await keinScroll(page)),
+      metrics.netz,
+    );
+    await ctxLive.close().catch(() => undefined);
+    ctxLive = null;
+
+    // ================= 2. Keine Kopplung: kein Code am /tv/koppeln =============
+    ctxLive = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+    const kpage = await ctxLive.newPage();
+    kpage.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
+    await kpage.goto(`${BASE}/tv/koppeln`, { waitUntil: "domcontentloaded", timeout: 30000 });
+    await kpage.waitForSelector("[data-tv-connect-code]", { timeout: 30000 });
+    await kpage.route("**/api/connect/issue", (route) => route.fulfill({ status: 503, contentType: "application/json", body: '{"error":"test"}' }));
+    await kpage.reload({ waitUntil: "domcontentloaded", timeout: 30000 });
+    await kpage.waitForSelector('.tvpair[data-pair-state="no-code"]', { timeout: 15000 });
+    const keinCodeText = await info(kpage, ".tvpair__state p");
+    const keinCodeBtn = await info(kpage, ".tvpair__state button");
+    const keinCodeCode = await kpage.locator("[data-tv-connect-code]").count();
+    await kpage.unroute("**/api/connect/issue");
+    await kpage.locator(".tvpair__state button").click();
+    const codeWieder = await waitFor(async () => (await kpage.locator("[data-tv-connect-code]").count()) === 1, 8000, 100);
+    const codeText = codeWieder ? await info(kpage, "[data-tv-connect-code]") : null;
+    metrics.keinCode = { keinCodeText, keinCodeBtn, keinCodeCode, codeWieder, codeText };
+
+    await kpage.route("**/api/connect/issue", (route) => route.abort("internetdisconnected"));
+    await kpage.reload({ waitUntil: "domcontentloaded", timeout: 30000 });
+    await kpage.waitForSelector('.tvpair[data-pair-state="offline"]', { timeout: 15000 });
+    const offlineText = await info(kpage, ".tvpair__state p");
+    const offlineBtn = await info(kpage, ".tvpair__state button");
+    const bannerAufKoppeln = await kpage.locator("[data-tv-netz]").count();
+    await kpage.unroute("**/api/connect/issue");
+    const tKoppelZurueck = Date.now();
+    const koppelVonSelbst = await waitFor(async () => (await kpage.locator("[data-tv-connect-code]").count()) === 1, 9000, 100);
+    const koppelMs = Date.now() - tKoppelZurueck;
+    const koppelCode = koppelVonSelbst ? await info(kpage, "[data-tv-connect-code]") : null;
+    metrics.koppelnOffline = { offlineText, offlineBtn, bannerAufKoppeln, koppelVonSelbst, koppelMs, koppelCode };
+    check(
+      "Live: Wenn am TV (/tv/koppeln) der Server 503 meldet, dann zeigt die Seite „Kein Code verfügbar.“ (≥ 28 px) und „Erneut versuchen“ (≥ 56 px); der Knopf holt den Code. Bei abgebrochenem Netz steht dort „Keine Verbindung.“ (ohne doppelten Banner) und der Code kommt von selbst zurück, ohne Neuladen.",
+      keinCodeText?.text === "Kein Code verfügbar." &&
+        (keinCodeText?.font ?? 0) >= 28 &&
+        keinCodeBtn?.text === "Erneut versuchen" &&
+        (keinCodeBtn?.h ?? 0) >= 56 &&
+        (keinCodeBtn?.font ?? 0) >= 28 &&
+        keinCodeCode === 0 &&
+        codeWieder &&
+        (codeText?.text ?? "").replace(/\D/g, "").length === 4 &&
+        offlineText?.text === "Keine Verbindung." &&
+        (offlineText?.font ?? 0) >= 28 &&
+        (offlineBtn?.h ?? 0) >= 56 &&
+        bannerAufKoppeln === 0 &&
+        koppelVonSelbst &&
+        (koppelCode?.text ?? "").replace(/\D/g, "").length === 4 &&
+        koppelMs < 6000,
+      { keinCode: metrics.keinCode, koppelnOffline: metrics.koppelnOffline },
+    );
+    // TV-Gerätesitzung, die beim Öffnen ohne Cookie entstanden ist, wieder abmelden.
+    const abgemeldet = await kpage
+      .evaluate(async () => {
+        try {
+          const res = await fetch("/api/tv/geraet", { method: "DELETE" });
+          return res.status;
+        } catch {
+          return 0;
+        }
+      })
+      .catch(() => 0);
+    metrics.liveTvSitzungAbgemeldet = abgemeldet;
+    check("Live: Leer und Netz weg ohne Seitenfehler am TV.", errors.length === 0, { errors });
+    await ctxLive.close().catch(() => undefined);
+    ctxLive = null;
+  } catch (error) {
+    check("Live: Leer und Netz weg endet ohne unerwarteten Fehler.", false, { error: String(error?.stack ?? error).slice(0, 700) });
+  } finally {
+    if (ctxLive) await ctxLive.close().catch(() => undefined);
+    await browser.close().catch(() => undefined);
+  }
+  metrics.liveUebersprungen = ["Leere Aufgaben", "Kein Müll"];
+  const reportLive = {
+    ok: failures.length === 0,
+    checkedAt: new Date().toISOString(),
+    base: BASE,
+    live: true,
+    counts: { checks: results.length, ok: results.length - failures.length, failed: failures.length },
+    metrics,
+    failures,
+    results,
+  };
+  fs.mkdirSync("tmp", { recursive: true });
+  fs.writeFileSync("tmp/tv-leer-netz-check.json", JSON.stringify(reportLive, null, 2));
+  console.log(JSON.stringify(reportLive.counts));
+  if (failures.length) {
+    console.error(JSON.stringify(failures.map((f) => f.sentence), null, 2));
+    process.exit(1);
+  }
+  process.exit(0);
+}
 
 let browser;
 let ctx;

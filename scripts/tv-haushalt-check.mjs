@@ -580,7 +580,7 @@ try {
   }
 
   // =========================================================================
-  // 3. Automatischer Wechsel alle 90 s, Tasten setzen den Timer zurück
+  // 3. Automatischer Wechsel alle 45 s, Tasten setzen den Timer zurück
   // =========================================================================
   {
     const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
@@ -592,29 +592,29 @@ try {
     const view = () => page.getAttribute("[data-tvh-root]", "data-tvh-view");
 
     const start = await view();
-    await page.clock.fastForward(89_000);
+    await page.clock.fastForward(44_000);
     await sleep(120);
     const at89 = await view();
     await page.clock.fastForward(2_000);
     await sleep(180);
     const at91 = await view();
     check(
-      "Wenn 90 Sekunden ohne Eingabe vergehen, dann wechselt /tv von „Heute“ auf „Woche & Alltag“ (nach 89 s noch nicht).",
+      "Wenn 45 Sekunden ohne Eingabe vergehen, dann wechselt /tv von „Heute“ auf „Woche & Alltag“ (nach 44 s noch nicht).",
       start === "heute" && at89 === "heute" && at91 === "woche",
-      `${start} → 89s:${at89} → 91s:${at91}`,
+      `${start} → 44s:${at89} → 46s:${at91}`,
     );
 
     // Sechs Schritte: nach Spiele zurück zu den Karten, dann wieder Heute.
     const sequence = [at91];
     for (let i = 0; i < 4; i += 1) {
-      await page.clock.fastForward(90_000);
+      await page.clock.fastForward(45_000);
       await sleep(180);
       sequence.push(await view());
     }
     const hint = (await page.textContent("[data-tvh-hint]"))?.trim();
     check(
       "Wenn der Wechsel weiterläuft, dann geht es Müll → Küche → Spiele → Karten → zurück zu Heute.",
-      sequence.join(">") === "woche>muell>kueche>spiele>karten" && hint === "Wechselt alle 90 Sekunden",
+      sequence.join(">") === "woche>muell>kueche>spiele>karten" && hint === "Wechselt alle 45 Sekunden",
       `${sequence.join(">")} · Hinweis: ${hint}`,
     );
 
@@ -622,33 +622,33 @@ try {
     await page.keyboard.press("ArrowRight");
     await sleep(150);
     const afterKey = await view();
-    await page.clock.fastForward(60_000);
+    await page.clock.fastForward(30_000);
     await sleep(150);
     const after60 = await view();
-    await page.clock.fastForward(31_000);
+    await page.clock.fastForward(16_000);
     await sleep(180);
     const after91 = await view();
     check(
-      "Wenn eine Pfeiltaste gedrückt wird, dann wechselt die Ansicht manuell und der 90-Sekunden-Timer beginnt neu (nach 60 s noch kein Auto-Wechsel).",
+      "Wenn eine Pfeiltaste gedrückt wird, dann wechselt die Ansicht manuell und der 45-Sekunden-Timer beginnt neu (nach 30 s noch kein Auto-Wechsel).",
       (afterKey === "muell" || afterKey === "woche" || afterKey === "kueche" || afterKey === "spiele" || afterKey === "karten" || afterKey === "heute") &&
         after60 === afterKey &&
         after91 !== afterKey,
-      `Taste: ${afterKey}; +60 s: ${after60}; +91 s: ${after91}`,
+      `Taste: ${afterKey}; +30 s: ${after60}; +46 s: ${after91}`,
     );
 
     // OK setzt den Timer ebenfalls zurück und bleibt auf /tv.
     const beforeOk = await view();
-    await page.clock.fastForward(60_000);
+    await page.clock.fastForward(30_000);
     await page.keyboard.press("Enter");
     await sleep(150);
     const afterOk = await view();
-    await page.clock.fastForward(60_000);
+    await page.clock.fastForward(30_000);
     await sleep(150);
     const ok60 = await view();
     check(
-      "Wenn OK (Enter) gedrückt wird, dann blättert /tv eine Ansicht weiter, bleibt auf /tv und der 90-Sekunden-Timer beginnt neu.",
+      "Wenn OK (Enter) gedrückt wird, dann blättert /tv eine Ansicht weiter, bleibt auf /tv und der 45-Sekunden-Timer beginnt neu.",
       page.url().endsWith("/tv") && afterOk !== beforeOk && ok60 === afterOk,
-      `${beforeOk} → OK:${afterOk} → +60 s:${ok60} · ${page.url()}`,
+      `${beforeOk} → OK:${afterOk} → +30 s:${ok60} · ${page.url()}`,
     );
     await context.close();
   }

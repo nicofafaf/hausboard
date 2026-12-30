@@ -397,6 +397,33 @@ try {
   });
   await waitFor(() => langsamAbrufe >= 1, 2000, 50);
   const tvVorSperre = new URL(tv.url()).pathname;
+  // Gemessen wird ab dem Herunterdrücken am Handy (pointerdown am Schalter)
+  // bis der Sperrtext im Gast-Browser im DOM steht (MutationObserver) – ohne
+  // die Vorbereitungszeit des Klick-Werkzeugs davor und ohne Abfrage-Raster.
+  await handy.evaluate(() => {
+    window.__tippAt = null;
+    if (!window.__tippHaken) {
+      window.__tippHaken = true;
+      document.addEventListener(
+        "pointerdown",
+        (ev) => {
+          const t = ev.target instanceof Element ? ev.target.closest("[data-tvrc-guest-toggle]") : null;
+          if (t) window.__tippAt = Date.now();
+        },
+        true,
+      );
+    }
+  });
+  await gast.evaluate(() => {
+    window.__gastGesperrtAt = null;
+    if (window.__gastHaken) return;
+    window.__gastHaken = true;
+    const merke = () => {
+      if (!window.__gastGesperrtAt && document.querySelector(".tvrc__text")) window.__gastGesperrtAt = Date.now();
+    };
+    merke();
+    new MutationObserver(merke).observe(document.body, { childList: true, subtree: true });
+  });
   const tKick = Date.now();
   await setzeGast(false);
   let gastKick = false;
@@ -406,7 +433,11 @@ try {
   } catch {
     gastKick = false;
   }
-  const gastKickMs = Date.now() - tKick;
+  const [tippAt, gastAt] = await Promise.all([
+    handy.evaluate(() => window.__tippAt ?? null),
+    gast.evaluate(() => window.__gastGesperrtAt ?? null),
+  ]);
+  const gastKickMs = tippAt && gastAt ? gastAt - tippAt : Date.now() - tKick;
   const gastKickText = gastKick
     ? await textVon(gast, ".tvrc__text")
     : await gast.evaluate(() => (document.body.innerText || "").replace(/\s+/g, " ").trim().slice(0, 120));
@@ -417,7 +448,7 @@ try {
   await gast.waitForTimeout(900);
   const tvNachSperre = new URL(tv.url()).pathname;
   await gast.screenshot({ path: path.join(OUT, "gast-raus-tv-kartenwahl-390x844.png") });
-  metrics.kartenwahlSperre = { tvVorSperre, gastKickMs, gastKickText, gastKickUi, tvNachSperre, langsamerTakt: true, langsamAbrufe };
+  metrics.kartenwahlSperre = { tvVorSperre, gastKickMs, tippAt, gastAt, gastKickText, gastKickUi, tvNachSperre, langsamerTakt: true, langsamAbrufe };
   check(
     "Wenn ich am Handy „Gäste sperren“ drücke, während der Gast auf der Fernbedienung eine Karte wählt, dann fliegt der Gast auch bei künstlich langsamem Abfragetakt (3 s) über das SSE-Signal in unter 400 ms aus der Fernbedienung (Sperrtext, keine Karten), und der TV bleibt auf seiner Seite stehen – ohne dass der Gast noch etwas drücken muss.",
     tvVorSperre === "/tv/spiele" &&

@@ -168,6 +168,18 @@ const CHECKS = [
     note: "Leer- und Fehlerzustände am TV (1280×720): keine Aufgaben (/tv/offen „Nichts überfällig“, „0 offen“, „Alles ist erledigt.“; /tv „Nichts offen.“), kein Müll („Keine Termine gepflegt.“, „Kein Termin“), keine Kopplung (503 → „Kein Code verfügbar.“ + „Erneut versuchen“; Netz weg → „Keine Verbindung.“ und Code von selbst), Netz weg auf /tv/offen → Ansage in 28 px, nach Rückkehr ohne Neuladen aktuelle Daten.",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
+  {
+    name: "fernbedienung-weltklasse-check",
+    script: "scripts/fernbedienung-weltklasse-check.mjs",
+    note: "Fernbedienung am Handy (390×844): jeder sichtbare Knopf ≥ 44×44 px, jede Berührung zeigt unter 150 ms den gedrückt-Zustand und vibriert, kein toter Knopf („Zurück“/„Start“ auf der Startseite sichtbar abgeschaltet), TV-Wechsel unter 300 ms bei Karten, „Am TV öffnen“, Aktionen, „Offene Aufgaben am TV“, „Zurück“, „Start“ und „Aufgabe zeigen“; Aufgabendialog und Gast-Schalter einzeln.",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
+  {
+    name: "tv-ruhe-takt-check",
+    script: "scripts/tv-ruhe-takt-check.mjs",
+    note: "Ruhe-Zustand am TV mit vorgestellter Uhr: automatischer Wechsel alle 45 s (nach 44 s noch nicht, nach 46 s ja), Hinweis „Wechselt alle 45 Sekunden“, Berührung pausiert (40 s danach noch kein Wechsel, 46 s danach schon) und danach läuft es weiter; voller Umlauf aller Ansichten zurück zu „Heute“.",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
 ];
 
 function parseArgs(argv) {
