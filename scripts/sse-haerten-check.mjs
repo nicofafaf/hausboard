@@ -326,7 +326,12 @@ try {
       console.log(`[sse] Minute ${m}: buehne ${buehne}, Ströme offen ${proxy.sseOffen()}, RSS ${rss ?? "?"} MB`);
     }
     const rssEnd = pid ? rssVon(pid) : null;
+    // Die ersten Minuten füllen den V8-Heap und Code-Caches (Einschwingen).
+    // Ein Leck zeigt sich als weiteres Wachstum danach: Minute 5 bis Minute 10.
+    const rssAbMinute5 = minuten.slice(4).map((x) => x.rssMb).filter((x) => typeof x === "number");
     const wachstum = rssStart !== null && rssEnd !== null ? rssEnd - rssStart : null;
+    const wachstumNachEinschwingen =
+      rssAbMinute5.length > 0 && rssEnd !== null ? rssEnd - rssAbMinute5[0] : null;
     metrics.lang = {
       serverPid: pid,
       minuten,
@@ -334,13 +339,21 @@ try {
       rssStartMb: rssStart,
       rssEndMb: rssEnd,
       rssWachstumMb: wachstum,
+      rssWachstumAbMinute5Mb: wachstumNachEinschwingen,
       sseStartsGesamt: proxy.sseEreignisse.filter((e) => e.art === "start").length,
     };
     check(
-      "Zehn Minuten offener Strom: kein Doppel-Stream (Ströme bleiben konstant), Verbindung bleibt offen, Bühnenabfragen bleiben im Sicherheitstakt (etwa 6 pro Minute), Server-Speicher wächst nicht auffällig (≤ 80 MB).",
+      "Zehn Minuten offener Strom: kein Doppel-Stream (Ströme bleiben konstant), Verbindung bleibt offen, Bühnenabfragen bleiben im Sicherheitstakt (etwa 6 pro Minute), Server-Speicher wächst nach dem Einschwingen nicht mehr (Minute 5 bis 10 höchstens +30 MB).",
       minuten.every((x) => x.offeneStroeme === baseline && x.buehneAbfragen <= 8) &&
-        (wachstum === null || wachstum <= 80),
-      { rssStartMb: rssStart, rssEndMb: rssEnd, rssWachstumMb: wachstum, buehneSumme },
+        (wachstumNachEinschwingen === null || wachstumNachEinschwingen <= 30),
+      {
+        rssStartMb: rssStart,
+        rssMinute5Mb: rssAbMinute5[0] ?? null,
+        rssEndMb: rssEnd,
+        rssWachstumMb: wachstum,
+        rssWachstumAbMinute5Mb: wachstumNachEinschwingen,
+        buehneSumme,
+      },
     );
   }
 

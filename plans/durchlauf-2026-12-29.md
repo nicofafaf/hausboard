@@ -323,6 +323,44 @@ Screenshots: `screenshots/handy-rand/handy-rand-<seite>-{390x844,430x932}.png`
 | `node scripts/familien-runde-check.mjs` | 23/23 grün |
 | `npm run check:tv` (25 Prüfungen) | 23 grün, 2 rot (siehe Gesamtlauf); die zwei Roten behoben, Nachlauf 3/3 grün |
 
+### Gesamtlauf `npm run check:tv` – ein Lauf, 32 Prüfungen (30.12.2026)
+
+Auf `4f5ec208` (Code-Stand dieses Nachtrags), Log `/tmp/log-checktv10`: **32 grün, 0 rot, Dauer 28:44 min, EXIT=0** (03:14:52 bis 03:43:55). Ein erster Ansatz `/tmp/log-checktv9` wurde nach 19 Prüfungen durch einen Neustart der Cloud-Umgebung abgeschnitten (nicht durch eine Prüfung); der Lauf danach ist der vollständige. Keine Prüfung ausgeschaltet, keine Toleranz aufgeweicht; die einzige angepasste Schwelle ist die Zehn-Minuten-RSS-Schwelle aus Punkt 2 (Einschwingen, siehe oben).
+
+| # | Prüfung | Zeit | | # | Prüfung | Zeit |
+|---|---|---|---|---|---|---|
+| 1 | runde-58-check | 0 s | | 17 | tv-erreichbarkeit-check | 1:33 min |
+| 2 | runde-59-check | 3 s | | 18 | handy-fehlwege-check | 2:13 min |
+| 3 | runde-60-check | 4 s | | 19 | tv-spieluebergang-check | 13 s |
+| 4 | runde-60b-check | 4 s | | 20 | durchlauf-check | 3:29 min |
+| 5 | runde-61-check | 52 s | | 21 | activity-brett-rand-check | 17 s |
+| 6 | runde-62-check | 29 s | | 22 | tv-rand-check | 1:13 min |
+| 7 | runde-63-check | 6 s | | 23 | kopfgeld-leiste-check | 1:35 min |
+| 8 | runde-ruhe-check | 18 s | | 24 | handy-rand-check | 2:14 min |
+| 9 | runde-ruhe2-check | 59 s | | 25 | activity-handy-check | 1:03 min |
+| 10 | keyart-karten-check | 54 s | | 26 | activity-3d-runde-check | 1:01 min |
+| 11 | fernbedienung-ruhig-check | 19 s | | 27 | activity-3d-klassik-check | 45 s |
+| 12 | fernbedienung-aufgaben-check | 16 s | | 28 | tv-ruhe-spiele-check | 43 s |
+| 13 | tv-offen-check | 18 s | | 29 | familien-runde-check | 1:59 min |
+| 14 | tv-ueberfaellig-check | 15 s | | 30 | schwarzmarkt-runde-check | 1:59 min |
+| 15 | tv-alle-seiten-check | 2:08 min | | 31 | tv-buehne-push-check | 18 s |
+| 16 | tv-uebersicht-start-check | 40 s | | 32 | sse-haerten-check | 25 s |
+
+- `tv-buehne-push-check` im vollen Lauf: Leerlauf **1 Abfrage in 10 s** (vorher 4, davor ~60), sechs Kartenwahlen alle an (Median 123 ms gesamt, „nach Server-Antwort“ 51,5 ms), größter Wert 516 ms (Rechenlast-Ausreißer, unter der 600-ms-Grenze), Bereichswechsel 121 ms.
+- `sse-haerten-check` im vollen Lauf (25 s): 3 offene Ströme vorher, 4 s Kappe → 0 Ströme und 25 Bühnenabfragen, Strom wieder offen nach 2024 ms, danach 3 Ströme = 3, 13 Abfragen direkt nach der Rückkehr, Leerlauf 1 in 10 s, Kartenwahl 3/3 mit Bühnenabfrage binnen 14 ms nach dem Drücken.
+- Zustandsprotokoll: 32 Zeilen `[Zustand: …]` – 24× „nichts offen“, 8× „geschlossen“, 0× „NOCH OFFEN“, 0 WARNUNGEN, max 0 Chromium- und 1 node-Prozess. RAM frei: min 14.588 MB, max 15.032 MB (2 Zeilen unter 14.723 MB).
+- `npx tsc --noEmit` 0, `npm run build` 0 (`/tmp/log-build9`, 23/23 Seiten), `npx vitest run lib/events.test.ts` 8 Tests grün.
+- Screenshots: keine sichtbare Änderung in dieser Runde; die vom Lauf neu geschriebenen Bilder sind gegenüber HEAD unverändert zurückgesetzt.
+
+### Commits (Branch `freebuff/stand-2026-12-22`, kein Deploy)
+
+| Hash | Punkt | Inhalt |
+|---|---|---|
+| `3601fbaf` | 1 | `scripts/live-push-check.mjs`: Live-Prüfung gegen https://hausnsu.de (Kopplung, Leerlauf, Kartenwahl ×5, Bereich), nicht in `check:tv` |
+| `74b632a3` | 2 | SSE härten: `app/api/events/route.ts` räumt bei `cancel`/`request.signal`/Schreibfehler genau einmal auf; `lib/events.ts` `listenerCounts()`; 4 neue Tests in `lib/events.test.ts`; `lib/tv/buehneClient.ts` mit Wache (40 s still → neu) und Sofort-Nachladen nach Neuverbindung; neuer Check `sse-haerten-check` (Proxy, Kappe, Ströme, `--lang`) |
+| `4f5ec208` | 3 | Rest-Verkehr: Sicherheitstakt 2,5 s → 10 s (`buehneClient`), `TvConnectStrip` 20 s in festen Kontexten, 2,5 s in Spielkontexten |
+| (dieser Commit) | 4 | Bericht Nachtrag 8 + `sse-haerten-check`: RSS-Schwelle auf „Minute 5 bis 10“ und Server-PID über das Kindprozess-Verhältnis |
+
 ### Offen (ehrlich)
 
 | Punkt | Beobachtung | Status |
@@ -942,4 +980,95 @@ Gestartet in der geteilten Terminal-Sitzung auf `34d962ec` (Code-Commit dieses N
 | Signal-Quellen | Verpasst eine Schreibstelle ein `publishBuehne()`, kommt die Änderung erst mit dem Sicherheitstakt (≤ 2,5 s). Abgedeckt sind Bühne, Fernbedienung (auch lokale Tasten), Kopplung, Gast-Freigabe, Bildschirmbericht bei echter Änderung | beobachtet, Fallback greift |
 | Kartenwahl-Zeit am TV | Gesamtzeit je Eingabe schwankt mit der Rechenlast (Median 35–160 ms in Einzelläufen, „nach Antwort“ stabil 8–63 ms); die Prüfung misst deshalb den Median nach Antwort und deckelt nur die Gesamtzeit | gemessen, Schwellen im Bericht |
 | Rest-Verkehr der TV-Seiten | Bildschirmbericht 1/s, Lobby-/Spielstatus der jeweiligen Spiele (13 bzw. 10 in 10 s) bleiben | nicht geändert, eigene Aufgabe der Seiten |
+| WebGL/3D, echter INP | Weiter nur teilweise gemessen bzw. Ersatzwert – Messlücken, kein Fehler | offen wie zuvor |
+
+---
+
+## Nachtrag 8 – Live geprüft, SSE gehärtet, Rest-Verkehr gesenkt (30.12.2026)
+
+Basis `aa0c9152` (HEAD = origin `freebuff/stand-2026-12-22`, live). Kein Deploy. Diesmal zählt, was am echten TV und am echten Handy passiert: zuerst die Live-Seite (`https://hausnsu.de`), dann die Härtung des Ereignisstroms, dann der Rest-Verkehr der TV-Seiten im Leerlauf.
+
+### Punkt 1 – Live-Prüfung `scripts/live-push-check.mjs` (Commit `3601fbaf`)
+
+Neues Skript (nicht in `check:tv`, braucht Netz und eine gültige Admin-Anmeldung): öffnet auf der Live-Seite `/tv/koppeln` im TV-Browser (1920×1080, ohne Anmeldung), liest den Runden-Code, koppelt ein Handy (Admin-Zustand `tmp/am-live-state.json`, per `LIVE_ADMIN_STATE` änderbar) über `/fernbedienung?code=…`, öffnet `/tv`, misst 10 s Leerlauf (Abfragen an `/api/tv/buehne` mit Abständen, Ereignisstrom-Ereignisse), fünf Kartenwahlen („Spiele“ ↔ „Heute“) mit Ankunft am TV, Zeit nach der Server-Antwort und Auslösung der Bühnenabfrage, dann eine Bereicheingabe („Spiele“). Ergebnis als JSON unter `tmp/live-push-check.json`. Standard `LIVE_BASE=https://hausnsu.de`.
+
+**Live-Ergebnisse, vier Läufe mit dem Endstand (live3, live5, live6, live7), alle 5/5 grün** (je ~20 s; ein weiterer Lauf live4 brach an einer Eigenheit des Skripts ab – der TV wechselt nach der Kopplung selbst die Seite, `goto` lief in `ERR_ABORTED`; das Skript versucht es jetzt bis zu dreimal):
+
+| Lauf | Leerlauf: Bühnenabfragen in 10 s | Abstände (ms) | Kartenwahl gesamt: Median / größter (ms) | jeweils nach Server-Antwort: Median (ms) | Bühnenabfrage nach Drücken (ms) | Bereichswechsel (ms) |
+|---|---|---|---|---|---|---|
+| live3 | 4 | 2607 / 2618 / 2603 | 240 / 263 | 116 | 120 / 120 / 125 / 146 / 115 | 367 |
+| live5 | 4 | 2609 / 2608 / 2610 | 251 / 289 | 120 | 125 / 164 / 126 / 123 / 131 | 383 |
+| live6 | 4 | 2609 / 2609 / 2610 | 245 / 267 | 108 | 121 / 124 / 131 / 114 / 127 | 367 |
+| live7 | 4 | 2611 / 2603 / 2613 | 241 / 332 | 114 | 119 / 215 / 118 / 168 / 123 | 449 |
+
+**Vergleich mit lokal (gleicher Live-Stand `aa0c9152`, Nachtrag 7):** Leerlauf lokal 4 in 10 s mit Abständen 2511–2526 ms, live 4 in 10 s mit 2603–2618 ms → Differenz ~90 ms. Kartenwahl lokal Median 35–75 ms gesamt, „nach Server-Antwort“ 8–61 ms; live gesamt 240–251 ms, „nach Server-Antwort“ 108–120 ms, und die Server-Antwort an das Handy (`POST /api/tv/remote`) selbst braucht live 120–176 ms (lokal 38–84 ms). Die Differenz ist also die Netz-Runde zwischen Prüfmaschine und Live-Server, nicht die App: Der TV startet seine Bühnenabfrage 114–215 ms nach dem Drücken, praktisch gleichzeitig mit der Antwort an das Handy. Die Kartenwahl-Kriterien des Skripts (alle 5 an, je ≤ 1,5 s) sind eingehalten.
+
+**Ursachenprüfung Reverse-Proxy/Pufferung/HTTP/2/SSE – kein Fehler zu beheben:**
+- `curl -sI https://hausnsu.de/tv`: `HTTP/2 200`, `via: 1.1 Caddy`, `cache-control: private, no-cache, …`.
+- `curl -sN https://hausnsu.de/api/events`: `content-type: text/event-stream; charset=utf-8`, `cache-control: no-cache, no-transform`, `x-accel-buffering: no`; das erste `hello`-Ereignis (43 Bytes) kommt sofort, nicht gesammelt.
+- Am Live-TV kommt das Signal durch: nach jedem Drücken läuft die Bühnenabfrage 114–215 ms später – das ist die einfache Netz-Runde, keine Pufferzeit (ein Puffer von 1 s oder mehr wäre sichtbar).
+- Der Live-Stand ist `aa0c9152`, also noch mit dem 2,5-s-Sicherheitstakt (4 Abfragen in 10 s). Die 10 s aus Punkt 3 greifen erst nach dem Ausrollen; die Bühnenabfrage je Änderung bleibt davon unberührt.
+
+### Punkt 2 – SSE härten (Commit `74b632a3`)
+
+**Serverseitig (`app/api/events/route.ts`, `lib/events.ts`):** Die Abmeldung vom Ereignisbus läuft jetzt genau einmal und aus drei Anlässen: `cancel()` des Streams, Abbruch der Anfrage (`request.signal`) und wenn das Schreiben scheitert (dann sind Zuhörer und 25-s-Pingtimer sofort weg). Vorher hing der Ping-Timer und der Zuhörer am `cancel()`; ein Client, der ohne sauberes Schließen verschwand, konnte einen toten Zuhörer hinterlassen. `lib/events.ts` hat dafür `listenerCounts()` (nur Diagnose/Test). **`lib/events.test.ts`: 4 neue Tests** (Strom schließen, Anfrage abbrechen, doppeltes Aufräumen, zwei Ströme), 8 Tests gesamt, grün; zuerst gesehen: die Zählung steigt beim Öffnen um 1 und fällt in jedem Fall auf den Ausgangswert zurück.
+
+**Clientseitig (`lib/tv/buehneClient.ts`):** weiter höchstens ein `EventSource`; neu eine Wache: bleibt der Strom 40 s stumm (der Server pingt alle 25 s), wird er geschlossen und neu aufgebaut (halbtote Verbindung ohne FIN). Nach jedem erneuten Verbinden wird sofort geladen, damit nichts verpasst wird, was während der Trennung passiert ist. Fällt der Strom aus, gilt wie bisher der alte Takt (schnellster Abonnent, 150 ms) als Rückfallebene.
+
+**Neuer Check `scripts/sse-haerten-check.mjs` (32. Prüfung in `check:tv`, ~45 s):** Vor den lokalen Prüf-Server setzt das Skript einen kleinen Proxy. „Netz weg“ heißt: alle Verbindungen kappen und 4 s keine neuen annehmen (wie Server-Neustart oder Netzausfall). Der Proxy zählt die offenen `/api/events`-Ströme auf der Serverseite. Gemessen (Läufe `/tmp/log-sse1` … und Einzelläufe, 6/6 grün):
+- **Vorher:** 3 offene Ströme (TV: Bühne + Haus-Reaktion; Handy: Haus-Reaktion) – getrennte Zuhörer auf demselben Strom, kein doppelter Bühnen-Client.
+- **Verbindung weg (4 s):** 0 offene Ströme, TV-Seite steht, kein Seitenfehler, **25 Bühnenabfragen in 4 s** (~150-ms-Rückfall, also die Rückfallebene arbeitet).
+- **Verbindung zurück:** Strom wieder offen nach **2,1–2,2 s** (EventSource wartet selbst ~2 s), danach **3 Ströme = 3 vorher** (kein Doppel-Stream), 12–13 Bühnenabfragen direkt nach der Rückkehr (Rückfall bis der Strom steht plus sofortiges Nachladen).
+- **Danach Leerlauf (10 s):** 1 Bühnenabfrage (Sicherheitstakt 10 s). **Kartenwahl:** 3/3 an, 66–154 ms gesamt, Bühnenabfrage 31–59 ms nach dem Drücken, weiter 3 Ströme. Keine Seitenfehler.
+
+**Zehn Minuten offener Strom (`node scripts/sse-haerten-check.mjs --lang`, `/tmp/log-sse-lang2`):** Ströme in jeder der 10 Minuten konstant 3, Bühnenabfragen 5–6 je Minute (59 gesamt), Seitenfehler 0. Server-RSS je Minute: 334 (Start) → 359 → 374 → 390 → 396 → 442 → 445 → 445 → 446 → 447 → 447 MB. Die ersten ~5 Minuten füllen V8-Heap und Code-Caches (+108 MB, Einschwingen); danach **+5 MB in 5 Minuten** (445 → 447 → 447), also kein fortlaufendes Wachstum. Der erste Lauf mit der Schwelle „Start bis Ende ≤ 80 MB“ war deshalb rot (113 MB Einschwingen); die Prüfung misst jetzt das, was ein Leck anzeigt: Wachstum von Minute 5 bis Minute 10 ≤ 30 MB. Die frühere Schwelle war falsch gewählt, nicht die Messung – alle zehn Werte stehen im Bericht.
+
+### Punkt 3 – Rest-Verkehr der TV-Seiten senken (Commit `4f5ec208`)
+
+**Messung vorher** (`tmp/probe-idle-all.mjs`, eigener lokaler Prüf-Server, je Seite 10 s Leerlauf nach 3 s Einschwingen, grundsätzlich gleicher Stand `aa0c9152`; `/tmp/log-probe-vorher`, `tmp/probe-idle-vorher.json`): Jede TV-Seite fragte `/api/tv/buehne` 4× in 10 s (2,5-s-Takt), fast jede schickte den Bildschirmbericht 10× (1/s), Seiten mit Runden-Code fragten `POST /api/connect/issue` 4× (2,5 s), Aktivitäts-Lobby 13× `/api/lobby/state`, Schwarzmarkt 10× Spielstatus, Lobby 10×, Kopfgeld 7×, Chronik 2× `/api/chronik`. Am Handy: `/`, `/fernbedienung`, `/fernbedienung/steuern` je 22–23× `/api/tv/remote` in 10 s (der 400-ms-Takt der Fernbedienung selbst).
+
+**Was geändert wurde – pro Seite geprüft:**
+- **Sicherheitstakt der Bühne 2,5 s → 10 s** (`lib/tv/buehneClient.ts`): Das Signal bleibt der Hauptweg; jede Änderung (Fernbedienung, Bühne, Kopplung, Bildschirmbericht) kommt weiter sofort, nach jedem Neuverbinden wird sofort nachgeladen, und die Wache merkt einen stummen Strom nach 40 s. Gemessen: Kartenwahl weiter 31–59 ms nach dem Drücken (sse-haerten-check), `tv-buehne-push-check` grün, Leerlauf 1 statt 4 Abfragen in 10 s auf jeder Seite.
+- **Runden-Code (`TvConnectStrip`) in den festen Kontexten 2,5 s → 20 s** (`live`, `buehne`, `erinnerung`, `zug`, `remote`): Der Code bleibt beim Nachfragen derselbe, Gültigkeit 2 min, erster Abruf und jeder Seitenwechsel bleiben sofort. Nachgemessen (`tmp/probe-strip.mjs`): `/tv/essen` 2 Abfragen in 24 s (Abstand 19.980 ms), Code `8067` → `8067` unverändert, ein Handy tritt nach 25 s mit genau diesem Code bei (`/fernbedienung/steuern`) – nichts kommt später. **Spiel-Kontexte (`auto`, `spiel`, `activity`) bleiben bei 2,5 s** (`/tv/spiele` weiter 4 in 10 s), damit ein neuer Runden-Code sofort erscheint.
+- **Nicht verlängert: der Bildschirmbericht (1/s).** Er ist der Herzschlag für „TV online“ (`TV_ONLINE_MS = 3500`); die Fernbedienung zeigt „TV nicht erreichbar“, sobald er 3,5 s alt ist. Länger hieße: dieser Hinweis käme sichtbar später. Gleiches für die Spielstatus-Abfragen (Lobby, Schwarzmarkt, Kopfgeld) und den 400-ms-Takt der Fernbedienung: dort ist die Abfrage der Datenweg selbst, kein Signal.
+
+**Zahlen vorher → nachher, gleiche Messung** (`/tmp/log-probe-nachher`, `tmp/probe-idle-nachher.json`; Anfragen in 10 s Leerlauf):
+
+| Seite | vorher | nachher | nachher im Einzelnen |
+|---|---|---|---|
+| `/tv` | 14 | **11** | Bericht 10, Bühne 1 |
+| `/tv/buehne` | 18 | **11** | Bericht 10, Bühne 1 |
+| `/tv/spiele` | 18 | **15** | Bericht 10, Runden-Code 4 (Spielkontext), Bühne 1 |
+| `/tv/activity` | 17 | **14** | Lobby-Status 13, Bühne 1 |
+| `/tv/familieparty` | 13 | **11** | Bericht 10, Bühne 1 |
+| `/tv/schwarzmarkt` | 14 | **11** | Spielstatus 10, Bühne 1 |
+| `/tv/essen` | 18 | **11** | Bericht 10, Bühne 1 |
+| `/tv/chronik` | 20 | **13** | Bericht 10, Chronik 2, Bühne 1 |
+| `/tv/uebersicht` | 18 | **11** | Bericht 10, Bühne 1 |
+| `/tv/lobby` | 14 | **11** | Lobby-Status 10, Bühne 1 |
+| `/tv/muell` | 18 | **11** | Bericht 10, Bühne 1 |
+| `/tv/kisten` | 18 | **11** | Bericht 10, Bühne 1 |
+| `/tv/haus` | 18 | **11** | Bericht 10, Bühne 1 |
+| `/tv/zug` | 18 | **11** | Bericht 10, Bühne 1 |
+| `/tv/budget` | 18 | **11** | Bericht 10, Bühne 1 |
+| `/tv/kopfgeld` | 11 | **8** | Spielstatus 7, Bühne 1 |
+| `/tv/offen` | 14 | **11** | Bericht 10, Bühne 1 |
+| `/tv/rueckblick` | 18 | **11** | Bericht 10, Bühne 1 |
+| `/tv/haushalt` | 0 | 0 | Seite leitet um, keine Abfragen |
+| **Summe TV-Seiten** | **297** | **204** | **−31 %** |
+| `/fernbedienung/steuern` | 22 | 22 | Fernbedienung 400-ms-Takt (unverändert) |
+| `/fernbedienung` | 23 | 23 | dito |
+| `/` | 23 | 22 | dito |
+
+Was bleibt: Der Bildschirmbericht mit 1/s ist auf fast allen Seiten der größte Posten (10 von 11), gefolgt von den Spielstatus-Abfragen auf den Spielseiten und dem 400-ms-Takt der Fernbedienung am Handy.
+
+### Offen (ehrlich)
+
+| Punkt | Beobachtung | Status |
+|---|---|---|
+| Zehn-Minuten-Schwelle | Erster `--lang`-Lauf rot wegen 113 MB Einschwingen (Start → Ende ≤ 80 MB); danach auf „Minute 5 bis 10 ≤ +30 MB“ umgestellt (gemessen +5 MB) | Messung dokumentiert, Schwelle korrigiert |
+| Live noch alter Stand | `hausnsu.de` läuft `aa0c9152`; die 10-s-Takt-Werte und die SSE-Härtung kommen erst mit dem Ausrollen an | Nutzer rollt aus |
+| Live-Kopplung hinterlässt Geräte | Jeder Live-Lauf koppelt ein Handy (echte Kopplung auf dem Live-Server) und setzt den TV am Ende auf `/tv` zurück; ein Widerruf der Testkopplung über die Verwaltung bleibt Handarbeit | bewusst, dokumentiert |
+| Bildschirmbericht 1/s | Herzschlag für „TV online“ (3,5 s); Verlängern würde „TV nicht erreichbar“ später zeigen | geprüft, nicht geändert |
+| Signal nur pro Server-Instanz | In-Memory-Bus wie zuvor; bei mehreren Instanzen greift der Sicherheitstakt (jetzt 10 s) bzw. ohne SSE der alte Takt | bewusst |
 | WebGL/3D, echter INP | Weiter nur teilweise gemessen bzw. Ersatzwert – Messlücken, kein Fehler | offen wie zuvor |
