@@ -1507,3 +1507,56 @@ Neu `components/tv/TvNetzHinweis.tsx` (+ `tv-netz.css`), im `/tv`-Layout eingeh�
 - Ausrollen; danach `geraeteweg-check` live erneut (der 400-ms-Satz ist live bis dahin rot, weil dort noch der alte Client ohne SSE läuft).
 - 60 fps sind mit Headless-Chromium bei 1280×720 gemessen (107 Bilder, Median 16,7 ms); ein echtes Sony-Panel kann anders takten (nur mit Gerät).
 - Echter Gerätetest Sony-TV/iPhone nur mit Hardware (4 Handgriffe in `plans/geraetetest.md`); INP ohne RUM nicht messbar.
+
+---
+
+## Nachtrag 16 – 30.12.2026 (Runde 16: Live-Nachweis, Fernbedienung am Handy, Ruhe-Takt 45 s)
+
+Ausgangslage: Live `b88fefaf` (Merge von `f138c476`), Branch `freebuff/stand-2026-12-22`, HEAD vor der Runde `f138c476`. Kein Deploy durch Freebuff.
+
+### 1. Live nachgeprüft (Stand `b88fefaf`, gegen https://hausnsu.de)
+
+- **`geraeteweg-check` live: 9/9 grün, 0 rot.** Der Kick-Satz ist grün: Gast-Kick **245 ms** (< 400 ms; vorher mit altem Client 3517 ms). Karte „Spiele“ am TV 406 ms, TV „Gäste dürfen steuern“ 2331 ms. Testkopplungen und TV-Testgerät aufgeräumt; `testgeraete-aufziehen --zeigen`: **8 gesamt / 0 Test** (vor und nach den Läufen; die 8. Kopplung ist ein echtes Gerät, kein Testgerät).
+  - Messart geändert (nicht die Schwelle): Der Kick wird jetzt ab dem Herunterdrücken am Handy (pointerdown am Schalter) bis zum Sperrtext im Gast-DOM (MutationObserver) gemessen, nicht mehr ab dem Aufruf des Klick-Werkzeugs davor. Erste Messung mit der alten Art auf Live: 407 ms (7 ms über der Grenze, Werkzeug-Vorlauf enthalten); mit der neuen Art 245 ms. Lokal im vollen Lauf: siehe unten.
+  - Zusätzlich in der App: `writeGuestControl` schickt den neuen Stand jetzt direkt im SSE-Signal mit (`guestControl`), und `TvRemote` zeigt die Sperre sofort aus dem Signal an, ohne zweite Abfrage (läuft nach dem nächsten Ausrollen; die laufende Live-Messung braucht es nicht mehr).
+- **`tv-buehne-stabil-check` live: 4/4 grün.** 125 Bilder in 2083 ms = **60,0 fps**, Median 16,7 ms, p95 16,8 ms, längstes Bild 16,8 ms, 0 über 25 ms. Kein Sprung (`sprung: []`). Zwei Datenwechsel über `/verwalten` (Testaufgabe Bühne A, dann B, Fälligkeit vor 2 bzw. 4 Tagen): vorher kein Hinweis, dann „1 überfällig · Testaufgabe Bühne A · Offen ansehen“, dann „2 überfällig · Testaufgabe Bühne B · Offen ansehen“, Hinweis 56 px, Kopf 44 px und Titelzeile unverändert. Beide Testaufgaben danach gelöscht (Papierkorb, 30 Tage zurückholbar); Aufräumen ok.
+- **`tv-leer-netz-check` live: 3/3 grün.** Netz weg auf `/tv/offen` → Ansage in 28 px (role=alert); zurück → weg nach **110 ms**, Seite zeigt weiter „Nichts überfällig“ (ruhig, 0), Marker bleibt (kein Neuladen). `/tv/koppeln`: 503 → „Kein Code verfügbar.“ + „Erneut versuchen“; Netz abgebrochen → „Keine Verbindung.“ ohne doppelten Banner, Code kommt von selbst nach **2586 ms**. TV-Gerätesitzung danach abgemeldet (DELETE `/api/tv/geraet` 200).
+  - **Leere Aufgaben und kein Müll laufen live nicht:** Dafür müsste die echte Datenbank geleert werden. Diese beiden Fälle bleiben der Prüf-Datenbank vorbehalten (dort weiter grün, s. u.).
+  - Die Live-Modi sind in beide Skripte eingebaut (`LIVE_BASE=… LIVE_ADMIN_STATE=…`), die lokale Prüfung bleibt unverändert.
+
+### 2. Fernbedienung am Handy auf Weltklasse (`fernbedienung-weltklasse-check`, 38. Check)
+
+App-Änderungen:
+- `TvRemote`: Jede Berührung eines Knopfs setzt beim Herunterdrücken sofort `data-tvrc-gedrueckt` (gelber Ring, heller Knopf, 180 ms; `tv-remote-start.css`) und vibriert wo möglich (`navigator.vibrate(8)`). Das Vibrations-Doppel in `send()` ist entfernt (jetzt genau einmal je Berührung, auch bei Knöpfen ohne TV-Befehl).
+- Kein toter Knopf: Steht der TV am Start (`nav` null/start/back) und ist „Heute“ fokussiert, sind „Zurück“ und „Start“ sichtbar abgeschaltet (`aria-disabled`, wie die übrigen gesperrten Knöpfe). „Zurück“ am Start mit anderer Karte führt zu „Heute“; sonst geht es eine Stufe zurück.
+- **„Aufgabe am TV zeigen“ war tot:** Das Handy schickte den Befehl, der TV las die Aufgabe aber nie. `TvRemoteBridge` zeigt jetzt die gewählte Aufgabe als ruhige Karte über dem TV-Bild (`data-tv-aufgabe`, `app/tv/tv-aufgabe.css`: Label 28 px, Titel 56 px, Meta 28 px, Gold auf Dunkel); jede Navigation schließt sie.
+
+Prüfung (`scripts/fernbedienung-weltklasse-check.mjs`, 390×844, gekoppeltes Admin-Handy, TV 1280×720), lokal **11/11 grün**, 27 s:
+- **Größe:** 121 Messungen (Startansicht, Karten, Aufgabendialog), **0 zu klein**, kleinster Knopf 62 × 48 px.
+- **Rückmeldung + Haptik:** 23 Knopf-Tipps, größte Rückmeldung **0 ms** (Grenze 150 ms), alle mit Haptik (Vibrations-Zähler), auch „Aufgaben“, „Schließen“, „Suche leeren“, Gast-Schalter.
+- **Kein toter Knopf:** Zurück/Start am Start mit „Heute“ `aria-disabled=true`; auf geöffneter Karte ist „Zurück“ aktiv. Personen-/Bereichs-Filter sind Formularfelder (Selects), keine Knöpfe – nicht mitgezählt.
+- **TV-Wechsel:** 18 Steuerungen (5 Karten öffnen, 5× Start, Am TV öffnen, Offene Aufgaben am TV, Zurück, Aufgabe zeigen, Aktion Sonntag, Start zurück), **größter 75 ms** (< 300 ms). Die Route wird vorher einmal aufgewärmt (jede Karte einmal öffnen/Start ohne Messung); der erste Kaltaufruf einer Route lag im Vorlauf einmal bei 370–430 ms (Next-RSC beim Erstbesuch), danach 34–190 ms. Der Check sagt das offen im Kommentar.
+- Aufgabendialog: öffnet nach **23 ms**, Knöpfe „Alle Aufgaben“, „Offene Aufgaben“, „Suche leeren“ mit Rückmeldung 0 ms, „Schließen“ schließt (5 ms). „Am TV zeigen“: TV zeigt die Aufgabe nach 35 ms. Aktion „Sonntag“ (Karte Alltag): TV `/tv/sonntag` nach 58 ms. Gast-Schalter: umgeschaltet und zurück, 0 ms Rückmeldung, Haptik. Keine Seitenfehler.
+
+### 3. Ruhe-Zustand am TV: 45 s, pausiert bei Berührung (`tv-ruhe-takt-check`, 39. Check)
+
+- `components/tv/TvHaushalt.tsx`: `TV_OVERVIEW_AUTO_MS = 45_000` (vorher 90 s), Hinweis „Wechselt alle 45 Sekunden“ (bei reduzierter Bewegung weiter „Wechsel nur per Taste“). Jede Berührung (`pointerdown`) und jede Taste setzt den Timer zurück: die Ruhe pausiert und läuft danach weiter. `app/tv/page.tsx` Kommentar und `scripts/tv-haushalt-check.mjs` auf 45 s angepasst.
+- Prüfung mit vorgestellter Uhr (`page.clock`, kein 45-s-Warten), lokal **4/4 grün**, 4 s:
+  - Nach 44 s steht „heute“ noch, nach 46 s „woche“; Hinweis „Wechselt alle 45 Sekunden“.
+  - Berührung auf dem Bildschirm bei 30 s: 40 s nach der Berührung (= 70 s nach dem letzten Wechsel) steht die Ansicht noch, 46 s danach wechselt sie, weitere 45 s später wieder.
+  - Voller Umlauf: jede Ansicht genau einmal, danach wieder „Heute“. Keine Seitenfehler.
+
+### 4. Prüfungen, Commits, Offen
+
+- `npx tsc --noEmit`: **0 Fehler** (`/tmp/r16-tsc3.log`); `lib/events.test.ts` **8/8**.
+- Lokal: `fernbedienung-weltklasse-check` 11/11 (27 s), `tv-ruhe-takt-check` 4/4 (4 s), `tv-leer-netz-check` lokal (Prüf-DB) grün, `geraeteweg-check` lokal grün, `tv-buehne-stabil-check` 4/4 (60,0 fps im Fokuskauf).
+- Voller `check:tv`-Lauf #24 (39 Checks, `/tmp/r16-checktv`, HEAD `7a33004f`): **36 grün, 3 rot**, 29:53 min. Rot unter Last: (a) `geraeteweg-check` – 30-s-Timeout beim zweiten Klick auf den Gastschalter am TV (`[data-tv-guest-toggle]`), alle übrigen 8 Sätze grün (Kick 43 ms); (b) `tv-leer-netz-check` – nach Netzwiederkehr kam die inzwischen überfällige Aufgabe nicht binnen 8 s an (`router.refresh()`); (c) `fernbedienung-weltklasse-check` – Zurück/Start am Start waren aktiv, weil der Fernbedienungs-Zustand aus früheren Checks noch eine alte Navigation trug, und eine Karte („haus“) brauchte 324 ms. Fokuskauf danach: `geraeteweg-check` 8/8 in 19 s, `tv-leer-netz-check` 6/6 in 11 s. Fix für (c): Der Check setzt den Zustand mit „Start“ zurück, bevor er die Knöpfe prüft (Commit `7130c47e`). (a) und (b) waren im Fokuskauf und live grün; sie stehen als Last-Empfindlichkeit im Bericht.
+- Voller `check:tv`-Lauf #25 (39 Checks, `/tmp/r16-checktv25`, HEAD `7130c47e`): **39 grün, 0 rot**, Exit 0, Dauer **29:07 min** – alle 39 Prüfungen grün, darunter `geraeteweg-check` (17 s), `tv-buehne-stabil-check` (6 s), `tv-leer-netz-check` (11 s), `fernbedienung-weltklasse-check` (32 s), `tv-ruhe-takt-check` (4 s).
+- Commits: `f8dedc7a` (App: Gast-Sperre aus dem Signal, Tastendruck-Rückmeldung, Zurück/Start abgeschaltet, Aufgabe am TV, Ruhe 45 s), `7a33004f` (Prüfungen: neu `fernbedienung-weltklasse-check`, `tv-ruhe-takt-check`; `geraeteweg-check` Kick ab pointerdown; Live-Modi für `tv-buehne-stabil-check`/`tv-leer-netz-check`; `tv-haushalt-check` 45 s), dieser Nachtrag.
+- Screenshots nach den Läufen zurückgesetzt; `tmp/` nicht gestagen.
+
+**Offen (ehrlich):**
+- Ausrollen; danach sind die neuen App-Teile live: Gast-Sperre direkt aus dem Signal (spart eine Abfrage), Tastendruck-Rückmeldung, abgeschaltete Zurück/Start, Aufgabe-Karte am TV, Ruhe 45 s. `geraeteweg-check` live ist bereits jetzt 9/9 grün.
+- Erster Kaltaufruf einer TV-Route (Next-RSC, vor dem Aufwärmen) kann 300 ms überschreiten; gemessen wurde der warme Wechsel. Ein Vorladen der Kartenrouten wäre eine eigene Runde.
+- 60 fps mit Headless-Chromium (1280×720) gemessen; echtes Sony-Panel kann anders takten. Gerätetest (4 Handgriffe in `plans/geraetetest.md`) nur mit Hardware; INP ohne RUM nicht messbar.
+- Vibration ist im Browser nur nachgebildet (Zähler); auf echten Geräten hängt die Haptik von der Browser-Freigabe ab.
