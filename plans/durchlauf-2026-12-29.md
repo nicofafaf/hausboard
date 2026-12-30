@@ -1072,3 +1072,61 @@ Was bleibt: Der Bildschirmbericht mit 1/s ist auf fast allen Seiten der größte
 | Bildschirmbericht 1/s | Herzschlag für „TV online“ (3,5 s); Verlängern würde „TV nicht erreichbar“ später zeigen | geprüft, nicht geändert |
 | Signal nur pro Server-Instanz | In-Memory-Bus wie zuvor; bei mehreren Instanzen greift der Sicherheitstakt (jetzt 10 s) bzw. ohne SSE der alte Takt | bewusst |
 | WebGL/3D, echter INP | Weiter nur teilweise gemessen bzw. Ersatzwert – Messlücken, kein Fehler | offen wie zuvor |
+
+---
+
+## Nachtrag 9 – Live nachgemessen, Testkopplungen räumen sich auf, Gerätetest für Nico (30.12.2026)
+
+Basis `fa255c25` (live seit heute Nacht). Kein Deploy.
+
+### Punkt 1 – Live nachgemessen: `node scripts/live-push-check.mjs` dreimal gegen https://hausnsu.de (Commit `88f8b2b2`)
+
+Drei Läufe hintereinander, alle **6/6 grün** (`/tmp/log-liveB1` … `/tmp/liveB1.json` …):
+
+| Lauf | Bühnenabfragen in 10 s Leerlauf | Kartenwahl gesamt: Median / größter (ms) | „nach Server-Antwort“: Median (ms) | `POST /api/tv/remote` (Antwort an Handy, ms) | Bühnenabfrage nach Drücken (ms) | Bereichswechsel (ms) | Testkopplung danach |
+|---|---|---|---|---|---|---|---|
+| B1 | **1** | 266 / 294 | 130 | 127–160 | 127–156 | 365 | getrennt (`gekoppelt: false`) |
+| B2 | **1** | 254 / 302 | 126 | 128–152 | 127–152 | 372 | getrennt |
+| B3 | **1** | 246 / 258 | 114 | 129–139 | 128–136 | 393 | getrennt |
+
+**Vergleich mit lokal (Lauf `/tmp/log-checktv10`, gleicher Code):** Leerlauf lokal **1** Abfrage in 10 s, live **1** in 10 s – der 10-s-Sicherheitstakt greift live genauso wie lokal (vorher 4 in 10 s mit 2,5-s-Takt, Nachtrag 8). Kartenwahl: gesamt lokal Median 123 ms, live 246–266 ms; „nach Server-Antwort“ lokal 51,5 ms, live 114–130 ms; die Server-Antwort an das Handy selbst braucht live 127–160 ms gegenüber 19–40 ms lokal. Der Unterschied ist die Netz-Runde zwischen Prüfmaschine und Live-Server (~100–120 ms), und der TV startet seine Bühnenabfrage 127–156 ms nach dem Drücken – also gleichzeitig mit der Antwort an das Handy. **Live ist nicht schlechter als lokal**; zu fixen gibt es nichts. Nebenbei bestätigt: Der Live-Stand `fa255c25` ist aktiv (Leerlauf 1 in 10 s, nicht 4).
+
+Hinweis zur Messung: Mit dem 10-s-Takt kann ein 10-s-Fenster auch **null** Bühnenabfragen enthalten (Takt und Fenster sind gleich lang). Die Untergrenze „mindestens 1 Abfrage“ in `live-push-check.mjs` und `sse-haerten-check.mjs` ist deshalb weggefallen; Obergrenze 6 und Abstand ≥ 1,5 s bleiben, die Signal-Prüfung (Kartenwahl) ist unverändert.
+
+### Punkt 2 – Testkopplungen aufräumen (Commits `88f8b2b2`, `290d587c`)
+
+**Namen:** Das Test-Handy sendet die Browser-Kennung **„HausBoard-Test-Handy/1.0 (live-push-check)“**; beim Koppeln speichert der Server sie als Gerätenamen (`TvRemote.deviceName`). Frühere Läufe vor dieser Kennung sind am **„HeadlessChrome“** ihrer Kennung erkennbar (Playwright/Chromium ohne Bildschirm – ein echtes Handy sendet das nie). Alles andere gilt als echtes Gerät und bleibt unberührt (`lib/tv/testgeraete.ts`, 3 Unit-Tests: iPhone/Android/„Test-Handy“ ohne Präfix werden nicht als Test erkannt).
+
+**Zwei Wege, beide gebaut:**
+1. **Selbst-Trennen im Testlauf (wirkt auf jedem Live-Stand, auch `fa255c25`):** Am Ende ruft das Test-Handy `POST /api/connect/unbind` (den Knopf „Trennen“ gibt es dort schon) und fragt danach `/api/tv/remote`: `paired` muss `false` sein. In allen drei Live-Läufen: `{ ok: true, wasBound: true, sessionEnded: true }`, danach `gekoppelt: false`.
+2. **Admin-Endpunkt `GET/DELETE /api/tv/remote/testgeraete` (`290d587c`) + Skript `scripts/testgeraete-aufraeumen.mjs`:** zählt und löscht alle Kopplungen mit „HausBoard-Test-…“ oder „HeadlessChrome“, auch abgelaufene und die Reste früherer Läufe. Nur Admin (TV-Rolle bekommt 403). Antwort: Stand vorher, entfernt, Stand nachher.
+
+**Zahlen vorher/nachher:**
+- Lokal gemessen (`testgeraete-check`, `/tmp/log-tg1`, 5/5 grün): zwei Test-Handys + ein echtes iPhone gekoppelt → **vorher gesamt 3, davon Test 2** (Namen beide „HausBoard-Test-Handy/1.0 (check)“) → DELETE entfernt **2** → **nachher gesamt 1, Test 0**; das echte iPhone bleibt gekoppelt (`paired: true`), beide Test-Handys sind getrennt (`paired: false`); TV-Rolle: GET und DELETE 403.
+- Live heute (Stand `fa255c25`): Der Endpunkt ist dort noch nicht ausgerollt (404, vom Skript sauber gemeldet), deshalb kann der Stand vor dem Aufräumen auf Live noch nicht gezählt werden. Jeder der drei Läufe hat seine eigene Kopplung per Selbst-Trennen entfernt: **3 Kopplungen angelegt, 3 getrennt, 0 aus diesen Läufen übrig** (je `gekoppelt: false` nachgewiesen). Die Reste der Läufe von gestern („HeadlessChrome“) werden mit dem nächsten Ausrollen sichtbar und mit `LIVE_ADMIN_STATE=tmp/am-live-state.json node scripts/testgeraete-aufraeumen.mjs` in einem Aufruf entfernt; das Skript nennt dann die Zahlen vorher/nachher.
+- Hinweis: Ein Testlauf hinterlässt im Live-Speicher zusätzlich eine Kopplungs-Sitzung im Arbeitsspeicher des Servers (bis zu 6 h gültig, kein DB-Eintrag) – sie ist nach dem Trennen beendet (`sessionEnded: true`) und verfällt von selbst.
+
+### Punkt 3 – Gerätetest-Nachweis: `plans/geraetetest.md` (Commit `7099303f`)
+
+Kurze Anleitung für Nico am Sony-TV und iPhone, je Punkt mit Link, Schritten und dem, was gut aussehen muss: **Koppeln** (`/tv/koppeln` → `/fernbedienung`), **Fernbedienung/Kartenwahl** (Wischen, „Nico steuert“ am TV, zweites Handy nur Zuschauer), **Verbindungsabbruch** (WLAN am iPhone 10 s aus → „Verbindung weg. Neuer Versuch läuft automatisch.“; TV aus → „TV nicht verbunden.“ mit „Neu verbinden“), **Gäste-Sperre** (Gast-Handy ohne Anmeldung sieht „Der TV ist für Gäste gesperrt. Ein Bewohner kann ihn freigeben.“; Freigabe per Admin-Anfrage, noch ohne Knopf in der Oberfläche), **Abschluss**. Das ist die einzige Lücke, die nur mit echter Hardware zu schließen ist.
+
+### Commits (Branch `freebuff/stand-2026-12-22`, kein Deploy)
+
+| Hash | Punkt | Inhalt |
+|---|---|---|
+| `88f8b2b2` | 1 | `live-push-check`: Leerlauf-Untergrenze weg (10-s-Takt), Test-Handy-Kennung, Selbst-Trennen + Nachweis `gekoppelt: false`, Aufräum-Aufruf falls Endpunkt da; `sse-haerten-check` ebenso |
+| `290d587c` | 2 | `lib/tv/testgeraete.ts` + Tests, `GET/DELETE /api/tv/remote/testgeraete` (nur Admin), `scripts/testgeraete-aufraeumen.mjs`, `scripts/testgeraete-check.mjs` (33. Prüfung), Eintrag in `check-tv` |
+| `7099303f` | 3 | `plans/geraetetest.md` |
+| `82f2bce1` | 2 | `testgeraete-check` rechnet gegen den Ausgangsstand der Prüf-Datenbank (Unterschied statt fester Zahl) |
+| (dieser Commit) | 4 | Bericht Nachtrag 9 |
+
+### Prüfungen (HEAD `82f2bce1`, alles in einem Stück)
+
+- `npx tsc --noEmit`: **0 Fehler** (Exit 0).
+- `npm run build`: **Exit 0**, „Compiled successfully in 76s“ (`/tmp/log-build10`).
+- Voller `check:tv`-Lauf (`/tmp/log-checktv14`): **33 Prüfungen, 33 grün, 0 rot, 401 OK-Zeilen**, Exit 0, Start 05:47:49, Ende 06:16:28, Dauer **28:38 min** (`real 28m38.5s`). RAM frei: **14.567–15.029 MB** (Median 14.789 MB). Kein Rebuild nötig, kein Neustart.
+  - `tv-buehne-push-check`: Leerlauf **1** Abfrage in 10 s; Kartenwahl gesamt `[108, 62, 77, 44, 62, 28]` ms, Median 26 ms nach Server-Antwort (Grenze 60).
+  - `sse-haerten-check`: 3 Ströme, 4 s Kappung, 3 Ströme wieder da, Leerlauf **1**/10 s, 3 Kartenwahlen per Signal – grün.
+  - `testgeraete-check`: Basis 11 (Kopplungen anderer Prüfungen), nach zwei Test-Handys 13 gesamt / 2 Test, DELETE entfernt 2 → 11 gesamt / 0 Test, echtes iPhone bleibt gekoppelt, Test-Handys getrennt, TV 403.
+
+**Ehrlich zu den Läufen davor:** Der erste volle Lauf (05:03, `/tmp/log-checktv11`) hatte 2 rote Prüfungen: `testgeraete-check` (mein Fehler: feste Zahl 3 erwartet, die Prüf-Datenbank enthielt aber schon Kopplungen anderer Prüfungen → auf Unterschied zur Basis umgestellt, `82f2bce1`) und `tv-buehne-push-check` (Kartenwahl 66 ms nach Server-Antwort statt ≤ 60). Der zweite volle Lauf (05:14, `/tmp/log-checktv12`) hatte 3 rote: `runde-ruhe-check` und `runde-ruhe2-check` (auf `/muell` waren Abholung und Termine noch nicht geladen: `rows: 0`, Seite sonst fehlerfrei) sowie wieder `tv-buehne-push-check` (67 ms). Ein dritter Lauf (`/tmp/log-checktv13`) wurde nach Prüfung 29 vom Neustart der Cloud-Maschine abgebrochen (0 rot bis dahin). Alle drei betroffenen Prüfungen waren einzeln sofort grün (`/tmp/log-trio`: `runde-ruhe-check`, `runde-ruhe2-check`, `tv-buehne-push-check`, Kartenwahl 36,5 ms). Die Maschine war in diesen Fenstern von anderen Chats belastet (Load Average 1,7–3,4). Es wurde **keine Schwelle geändert** und keine Prüfung abgeschaltet; der Lauf `checktv14` lief bei Load ~1 in einem Stück grün durch. Offen: `tv-buehne-push-check` (60-ms-Grenze) und die Lade-Wartezeit von `/muell` in `runde-ruhe*` sind unter Last knapp – das sollte eine der nächsten Runden messen und, wenn es sich bestätigt, die Messgröße selbst verbessern (z. B. Kartenwahl gegen die Ankunftszeit am TV statt gegen die POST-Dauer rechnen), nicht die Grenze senken.
