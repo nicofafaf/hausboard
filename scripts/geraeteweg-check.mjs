@@ -382,6 +382,20 @@ try {
   // Der Gast ist auf der Fernbedienung und wählt gerade eine Karte: „Spiele“.
   await gast.locator('[data-tvrc-card="spiele"]').click();
   await tv.waitForURL((u) => u.pathname === "/tv/spiele", { timeout: 8000 }).catch(() => undefined);
+  // Der Abfragetakt der Gast-Fernbedienung wird künstlich auf 3 s verlangsamt:
+  // GET /api/tv/remote (ohne ?sofort=1) wartet 3 s. Die Sperre muss trotzdem
+  // über das SSE-Signal sofort ankommen; der langsame Takt ist nur Rückfall.
+  let langsamAbrufe = 0;
+  await gast.route("**/api/tv/remote*", async (route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    if (req.method() === "GET" && url.pathname === "/api/tv/remote" && !url.searchParams.has("sofort")) {
+      langsamAbrufe += 1;
+      await sleep(3000);
+    }
+    await route.continue().catch(() => undefined);
+  });
+  await waitFor(() => langsamAbrufe >= 1, 2000, 50);
   const tvVorSperre = new URL(tv.url()).pathname;
   const tKick = Date.now();
   await setzeGast(false);
@@ -403,12 +417,13 @@ try {
   await gast.waitForTimeout(900);
   const tvNachSperre = new URL(tv.url()).pathname;
   await gast.screenshot({ path: path.join(OUT, "gast-raus-tv-kartenwahl-390x844.png") });
-  metrics.kartenwahlSperre = { tvVorSperre, gastKickMs, gastKickText, gastKickUi, tvNachSperre };
+  metrics.kartenwahlSperre = { tvVorSperre, gastKickMs, gastKickText, gastKickUi, tvNachSperre, langsamerTakt: true, langsamAbrufe };
   check(
-    "Wenn ich am Handy „Gäste sperren“ drücke, während der Gast auf der Fernbedienung eine Karte wählt, dann fliegt der Gast von selbst binnen 2,5 s aus der Fernbedienung (Sperrtext, keine Karten) und der TV bleibt auf seiner Seite stehen – ohne dass der Gast noch etwas drücken muss.",
+    "Wenn ich am Handy „Gäste sperren“ drücke, während der Gast auf der Fernbedienung eine Karte wählt, dann fliegt der Gast auch bei künstlich langsamem Abfragetakt (3 s) über das SSE-Signal in unter 400 ms aus der Fernbedienung (Sperrtext, keine Karten), und der TV bleibt auf seiner Seite stehen – ohne dass der Gast noch etwas drücken muss.",
     tvVorSperre === "/tv/spiele" &&
+      langsamAbrufe >= 1 &&
       gastKick &&
-      gastKickMs < 2500 &&
+      gastKickMs < 400 &&
       gastKickText === GESPERRT &&
       gastKickUi.fernbedienung === 0 &&
       gastKickUi.karten === 0 &&

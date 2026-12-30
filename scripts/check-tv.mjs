@@ -156,6 +156,18 @@ const CHECKS = [
     note: "Geräteweg am TV ohne Bewohner-Konto: /tv/koppeln gibt dem frischen Browser das TV-Cookie (180 Tage), Code + QR + Gastschalter; /verbinden leitet das TV-Gerät auf /tv; Handy tritt über /verbinden?code=… bei, TV wechselt auf /tv; Karte „Spiele“ → /tv/spiele; Gast freigeben → TV „Gäste dürfen steuern“, Gast tritt bei und darf steuern; Gast sperren → TV „Gäste sind gesperrt“, Gast liest die Sperre (403); Aufräumen (Testkopplungen, TV-Testgerät).",
     states: { AUTH_STATE: "admin" },
   },
+  {
+    name: "tv-buehne-stabil-check",
+    script: "scripts/tv-buehne-stabil-check.mjs",
+    note: "TV-Bühne ohne Ruckeln (1280×720): Übergang durch die Ansichten/Karten mit 60 fps (Median-Bildabstand ≤ 17 ms, p95 ≤ 34 ms, längstes Bild ≤ 50 ms), Kopf 44 px, Titelzeile und Hinweis springen nicht; zwei Datenwechsel hintereinander (Hinweis erscheint, dann Textwechsel) mit gleicher Position/Höhe von Kopf, Hinweis (56 px, 1 Zeile) und Titelzeile.",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
+  {
+    name: "tv-leer-netz-check",
+    script: "scripts/tv-leer-netz-check.mjs",
+    note: "Leer- und Fehlerzustände am TV (1280×720): keine Aufgaben (/tv/offen „Nichts überfällig“, „0 offen“, „Alles ist erledigt.“; /tv „Nichts offen.“), kein Müll („Keine Termine gepflegt.“, „Kein Termin“), keine Kopplung (503 → „Kein Code verfügbar.“ + „Erneut versuchen“; Netz weg → „Keine Verbindung.“ und Code von selbst), Netz weg auf /tv/offen → Ansage in 28 px, nach Rückkehr ohne Neuladen aktuelle Daten.",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
 ];
 
 function parseArgs(argv) {
