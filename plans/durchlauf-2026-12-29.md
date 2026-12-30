@@ -1175,3 +1175,64 @@ Der Deploy ist Nicos Sache; von dieser Maschine aus gibt es keinen Zugang zum Se
 - Echter Gerätetest an Sony-TV und iPhone (`plans/geraetetest.md`) – nur mit Hardware möglich; Punkt 4 (Gäste-Sperre) hat jetzt Knöpfe und ist mit dem Gerätetest nachholbar.
 - Der Gastschalter am TV steht auf der Koppeln-Seite (`/tv/koppeln`), nicht auf jeder TV-Seite; sobald ein Gast beitritt, springt der TV wie bisher zur Haushalts-Übersicht (`/tv`). Wer ohne Koppeln-Seite freigeben will, nimmt die Bewohner-Fernbedienung.
 - Eine Freigabe zieht am TV im 2,5-s-Takt nach (nicht per Signal) – gemessen im Check bis 8 s Toleranz; in der Praxis ≤ 3 s.
+
+## Nachtrag 11 – Live geprüft, Altlasten gezählt, Überfällig-Ansage vollständig (30.12.2026)
+
+### Ausrollen (Stand dieser Runde)
+
+Nico hat `freebuff/stand-2026-12-22` auf den Server gemergt (Merge `6f66dd48`, enthält `c9f0ae98` + Runde 10) und `docker compose up -d --build` laufen lassen. Live nachgemessen (30.12.2026, 08:01 UTC): `/api/health` **200** `{"status":"ok","app":"ok","db":"ok"}`, `/api/tv/remote/testgeraete` ohne Anmeldung **403** (Endpunkt da), alle 30 TV-Seiten aus `scripts/tv-alle-seiten-check.mjs` **200**, `/` und `/fernbedienung/steuern` 200.
+
+### Punkt 1 – Live-Prüfung gegen https://hausnsu.de
+
+**`scripts/live-push-check.mjs` 3× live** (`LIVE_ADMIN_STATE=tmp/am-live-state.json`):
+
+- Drei Läufe davor: **6/7**, rot nur die Aufräum-Behauptung „entfernt ≥ 1“. Alle Messungen grün (Leerlauf 1 Abfrage/10 s, Kartenwahl 235–298 ms, „Spiele“ in 364 ms, Selbst-Trennen ok). Die Behauptung war falsch formuliert: Das Test-Handy trennt sich am Ende selbst über `/api/connect/unbind`; für den Endpunkt bleibt dann nichts zu löschen. Messung in `f5304872` korrigiert: **null Testkopplungen übrig und genauso viele echte Handys wie vor dem Lauf**. Keine Schwelle gelockert.
+- Danach drei Läufe **7/7 grün** (`/tmp/live-push-fix-1..3.log`):
+  - Leerlauf je **1** Abfrage in 10 s, Abstände ≥ 1,5 s, 0 SSE-Ereignisse.
+  - Kartenwahl gesamt `[294, 301, 238, 240, 251]` / `[239, 322, 227, 235, 247]` / `[290, 313, 249, 249, 236]` ms (Median 251 / 239 / 249, max 301 / 322 / 313); nach Server-Antwort Median **118 / 109 / 123 ms**.
+  - „Spiele“ am TV in **361 / 374 / 375 ms**; keine Seitenfehler; Selbst-Trennen `{ ok: true, wasBound: true, sessionEnded: true }`, danach `paired: false`; Aufräum-Endpunkt vor/nach dem Lauf: gesamt 7, Test 0, entfernt 0.
+
+**`scripts/gaeste-freigabe-check.mjs` gegen Live** (neu: `LIVE_BASE=https://hausnsu.de`, ohne Prüf-Datenbank; Fernbedienung/Schalter laufen über die Admin-Anmeldung, Test-Handys tragen „HausBoard-Test-Handy/1.0 (gaeste-freigabe)“, Aufräumen am Ende per `DELETE /api/tv/remote/testgeraete`): **10/10 grün** (`/tmp/gaeste-live4.log`):
+
+- TV-Schalter „Gäste sind gesperrt“ / „Gast freigeben“ (56 px, 28 px), Gast liest die Sperre beim Verbinden und auf der Fernbedienung, Bewohner-Schalter „Gäste sind gesperrt.“ / „Gast freigeben“ (44 px, 16 px), Freigeben in der Fernbedienung → TV zeigt es in ≤ 8 s, Gast tritt bei und drückt „Spiele“ → TV auf `/tv/spiele`, Sperren → Gast-Aufruf 403 `locked` + Sperrtext, TV bleibt auf `/tv/spiele`, TV-Schalter gibt frei und sperrt wieder, keine Seitenfehler.
+- Aufräumen: `{ gesamt: 9, test: 2 }` → **entfernt 2** → `{ gesamt: 7, test: 0 }`.
+- Hinweis: Auf der Live-Seite gibt es in der VM kein TV-Geräte-Cookie; der TV-Kontext tritt deshalb als angemeldeter Bewohner an derselben Seite `/tv/koppeln` an. Den reinen TV-Geräteweg prüft der lokale `gaeste-freigabe-check` mit `TV_STATE` (im vollen Lauf grün).
+
+### Punkt 2 – Altlasten
+
+- `LIVE_ADMIN_STATE=tmp/am-live-state.json node scripts/testgeraete-aufraeumen.mjs --zeigen`: `GET 200 {"gesamt":7,"test":0,"testNamen":[]}` – keine Altlasten (kein „HeadlessChrome“, kein „HausBoard-Test-…“) mehr vorhanden.
+- Echt: `DELETE 200 {"ok":true,"vorher":{"gesamt":7,"test":0,"testNamen":[]},"entfernt":0,"nachher":{"gesamt":7,"test":0,"testNamen":[]}}`.
+- Nach allen Live-Läufen (drei `live-push-check`, ein `gaeste-freigabe-check`): **7 Kopplungen gesamt, 0 Testgeräte**. Die 7 echten Kopplungen sind vorher und nachher dieselbe Zahl; entfernt wurden nur die zwei Test-Handys des Gäste-Laufs. Der Endpunkt nennt nur Zahlen, keine Gerätenamen – ein echtes iPhone lässt sich darüber nicht einzeln benennen, wurde aber nicht angetastet (Zahl unverändert 7).
+
+### Punkt 3 – Überfällig-Ansage am TV vollständig gemacht
+
+Bestand (schon da): Ansage der dringendsten überfälligen Aufgabe auf `/tv/offen` mit Raum, Person, Dauer und Handlungssatz, Kopfhinweis auf `/tv` mit Anzahl + „Offen ansehen“, Logik in `lib/haushalt/tvOffen.ts`, Prüfung `scripts/tv-ueberfaellig-check.mjs`. Lücken geschlossen, nichts doppelt gebaut:
+
+- **`/tv/offen`:** Jede überfällige Aufgabe in der Liste nennt jetzt zusätzlich den **Handlungssatz** („Selina: Große Küchenreinigung, heute noch erledigen.“ – die Aufgabe steht als eigener Teil im Satz), darunter wie bisher Raum · Person · Dauer. Die Zeile ist dadurch zweizeilig statt dreizeilig; für 1280×720 ist die Ansicht kompakt gesetzt (gleiche Schriftgrößen 28 px, engerer Abstand), damit 5 überfällige Aufgaben ohne Scrollen bleiben.
+- **`/tv`:** Der Kopfhinweis nennt **dieselbe Aufgabe** wie die Ansage: „2 überfällig · Große Küchenreinigung · Offen ansehen“ (Ziel `/tv/offen`). Er steht jetzt in der Titelzeile zwischen „Heute“ und „Übersicht öffnen“, damit der Kopf 44 px hoch bleibt, das Datum nicht abgeschnitten wird und das Brett seine Höhe behält (eine zweite Kopfzeile kostete 62 px und schnitt die Spalten unten ab).
+- **Daten:** `TvOffenHinweis` hat `aufgabe` (Titel der dringendsten Aufgabe), `tvOffenHinweis(view)` nimmt `{ ueberfaellig, aufgaben }`; `HANDLUNG_ENDE` als gemeinsamer Satzschluss. Unit-Tests `lib/haushalt/tvOffen.test.ts`: 8 Tests (neu: Hinweis nennt dieselbe Aufgabe wie die Ansage).
+- **Prüfungen:** `tv-ueberfaellig-check` neu: „Wenn ich eine Aufgabe zwei Tage überfällig setze und /tv/offen öffne, dann stehen Raum, Person, Dauer („seit 2 Tagen offen“) und der Handlungssatz der Aufgabe da, und der Kopfhinweis auf /tv nennt dieselbe Aufgabe.“ (eigene einmalige Testaufgabe, fällig vor 2 Tagen, Raum „Gästezimmer“, Selina; wird danach gelöscht) sowie Handlungssatz je Listenzeile und Hinweis mit Aufgabentitel/Grenzen. `tv-offen-check` prüft den Handlungssatz je überfälliger Zeile und dass die „Nichts überfällig“-Liste keinen hat.
+- Screenshots angesehen: `/tv/offen` 1280×720 und 1920×1080, `/tv` mit Hinweis 1280×720 und 1920×1080, Zwei-Tage-Fall.
+
+### Punkt 4 – Prüfungen
+
+- `npx tsc --noEmit`: **0 Fehler**.
+- `npm run build`: **Exit 0**, „Compiled successfully in 66s“ (`/tmp/log-build12`).
+- Fokuskäufe nach der Änderung: `tv-offen-check`, `tv-ueberfaellig-check`, `tv-uebersicht-start-check` **3/3 grün** (`/tmp/log-ueber-b3`).
+- Voller Lauf #1 (`/tmp/log-checktv17`, HEAD `f5304872`): **33/34**, rot nur `fernbedienung-ruhig-check`: Ruhe `[359, 407, 394, 404, 405]` ms bei einer Antwort von 141 ms. Ursache: Messgröße – die 400-ms-Ruhe der Fernbedienung beginnt nach verarbeiteter Antwort (`res.json()`), Node sah das Antwortende aber schon bei den Kopfzeilen und maß die Ruhe um die Body-Übertragung zu kurz. Fix `33b31d13`: Ruhe im Browser gemessen (Fetch-Hülle: `t0` beim Abruf, `t1` nach `res.json()`); Schwellen unverändert 380–700 ms. Fokuskauf 1/1 grün, `ruheMs [400.4, 400.3, 400.4, 400.5, 400.4]`.
+- Voller Lauf #2 (`/tmp/log-checktv18`, HEAD `33b31d13`): **34 Prüfungen, 34 grün, 0 rot**, 413 OK-Zeilen, Exit 0, Dauer **27:05 min**, RAM frei **14.606–15.000 MB** (Median 14.793 MB). `fernbedienung-ruhig-check` 19 s, Ruhe `[400.2, 400.4, 400.4, 400.5, 400.3]` ms; `tv-ueberfaellig-check` 19 s, `tv-offen-check` 16 s, `testgeraete-check` 6 s, `gaeste-freigabe-check` 10 s; `tv-buehne-push-check` nach Antwort `[3, 21, 11, 12, 4, 4]` ms.
+
+### Commits (Branch `freebuff/stand-2026-12-22`, kein Deploy)
+
+| Hash | Inhalt |
+|---|---|
+| `f5304872` | Überfällig-Ansage: Handlungssatz je Aufgabe, Titel im Hinweis (`TvOffenStart`, `TvHaushalt`, CSS, `tvOffen.ts`, Tests, beide Checks); `live-push-check`-Aufräum-Behauptung präzisiert; `gaeste-freigabe-check` mit `LIVE_BASE` |
+| `33b31d13` | `fernbedienung-ruhig-check` misst die 400-ms-Ruhe im Browser |
+| (dieser Commit) | Bericht Nachtrag 11 |
+
+### Offen (ehrlich)
+
+- Echter Gerätetest an Sony-TV und iPhone (`plans/geraetetest.md`): nur mit Hardware möglich.
+- Nur Zahlen: Der Testgeräte-Endpunkt nennt keine Gerätenamen; „echtes iPhone gekoppelt“ ist über die unveränderte Zahl 7 belegt, nicht namentlich.
+- Live läuft `6f66dd48` (Runde 10); dieser Bericht ist nicht ausgerollt (nur TV-Optik/Ansage und Checks betroffen).
+- Bei sehr langen Aufgabentiteln wächst der Hinweis in der Titelzeile auf zwei Zeilen und die Titelzeile um ~22 px; in den Prüfdaten (kurze Titel) nicht der Fall, im echten Haushalt möglich.
