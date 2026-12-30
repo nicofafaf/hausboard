@@ -18,8 +18,12 @@ import {
   playActivityTon,
   setActivityTonStumm,
 } from "@/lib/activity/audio";
+import AvatarPortrait from "@/components/avatar/AvatarPortrait";
+import { ACTIVITY_TEAM_COLOR } from "@/lib/activity/engine";
+import { activityFigurSeed } from "@/lib/activity/figuren";
 import ActivityBrettSpiel from "./brett/ActivityBrettSpiel";
 import ActivityBrettSieg from "./brett/ActivityBrettSieg";
+import ActivityTeamSieg from "./ActivityTeamSieg";
 import "./tv-activity.css";
 
 const BG = "/art/keyart/start/activity-detail.jpg";
@@ -123,6 +127,9 @@ export default function ActivityTv({
       : DEFAULT_TURN_SECONDS;
   const currentTeam = room ? room.teams.find((team) => team.id === room.teamId) ?? null : null;
   const nextTeam = room ? room.teams.find((team) => team.id === room.nextTeamId) ?? null : null;
+  const presenterPlayer = room?.presenter
+    ? room.players.find((player) => player.id === room.presenter?.id) ?? null
+    : null;
   const secondsLeft =
     room && room.phase === "spiel"
       ? room.endsAt !== null
@@ -212,7 +219,7 @@ export default function ActivityTv({
     if (secondsLeft > 0 && secondsLeft <= 10) playActivityTon("ticken");
   }, [room, secondsLeft, tonStumm, kontrollansicht]);
 
-  const status = !room
+  const statusAlt = !room
     ? "Gleich geht es los."
     : room.phase === "lobby"
       ? lobbySeconds !== null
@@ -228,13 +235,16 @@ export default function ActivityTv({
               ? `${teamName(room, room.winnerTeamIds[0] ?? null)} gewinnt.`
               : "Partie beendet.";
 
-  const feld = !room
+  const status = room?.party ? "" : statusAlt;
+
+  const feldAlt = !room
     ? "Keine Partie"
     : room.phase === "lobby"
       ? "Lobby"
       : room.phase === "spiel" || room.phase === "zug_ende"
         ? "Spielbrett"
         : "Endstand";
+  const feld = room?.party ? "" : feldAlt;
 
   // Brettrunde: volle Bühne mit Spielbrett, Würfel und Zugtafel. Der TV-Ort
   // bleibt derselbe; das Overlay liegt wie beim Vorschau-Brett über der Leiste.
@@ -266,6 +276,18 @@ export default function ActivityTv({
   // Punktestand aller Figuren und Nochmal / Zur Lobby / Lobby schließen.
   if (room && room.phase === "ergebnis") {
     if (!montiert || typeof document === "undefined") return null;
+    if (room.party) {
+      return createPortal(
+        <ActivityTeamSieg
+          room={room}
+          onNochmal={() => onNochmal?.()}
+          onClose={() => onClose?.()}
+          busy={busy}
+          error={error}
+        />,
+        document.body,
+      );
+    }
     return createPortal(
       <ActivityBrettSieg
         room={room}
@@ -328,9 +350,8 @@ export default function ActivityTv({
       ) : null}
 
       {room && room.phase === "spiel" ? (
-        <div className="act-tv act-tv--spiel" data-act-tv-phase="spiel">
+        <div className="act-tv act-tv--spiel act-tv--party" data-act-tv-phase="spiel">
           <div className="act-tv__timerbox">
-            <p className="act-tv__kicker">Zeit</p>
             <p className="act-tv__timer" data-act-tv-timer aria-live="off">
               {String(secondsLeft ?? TURN_SECONDS).padStart(2, "0")}
             </p>
@@ -338,15 +359,28 @@ export default function ActivityTv({
               <span className="act-tv__barfill" style={{ transform: `scaleX(${timerPercent / 100})` }} />
             </div>
             <p className="act-tv__category" data-act-tv-category>
-              {room.category ? ACTIVITY_CATEGORY_LABEL[room.category] : "Bereit"}
+              {room.category ? ACTIVITY_CATEGORY_LABEL[room.category] : ""}
             </p>
           </div>
 
           <div className="act-tv__scorebox">
-            <p className="act-tv__turn" data-act-tv-team>
-              {currentTeam?.name ?? "Team"} ist dran
+            <p className="act-tv__turn act-tv__turn--party" data-act-tv-team>
+              {currentTeam ? (
+                <span
+                  className={`act-tv__teamsymbol act-tv__teamsymbol--${currentTeam.symbol}`}
+                  style={{ background: ACTIVITY_TEAM_COLOR[currentTeam.color] ?? ACTIVITY_TEAM_COLOR.messing }}
+                  aria-hidden="true"
+                />
+              ) : null}
+              {presenterPlayer ? (
+                <AvatarPortrait
+                  seed={activityFigurSeed(presenterPlayer.figur)}
+                  className="act-tv__turnfigur"
+                />
+              ) : null}
+              {presenterPlayer ? presenterPlayer.name : (currentTeam?.name ?? "Team")}
             </p>
-            <ul className="act-tv__scores" aria-label="Punkte">
+            <ul className="act-tv__scores act-tv__scores--party" aria-label="Punkte">
               {teams.map((team) => {
                 const aktiv = team.id === room.teamId;
                 return (
@@ -354,30 +388,34 @@ export default function ActivityTv({
                     key={team.id}
                     className={aktiv ? "act-tv__score is-active" : "act-tv__score"}
                     data-act-tv-score={team.id}
+                    data-team-tone={team.color}
                     data-active={aktiv ? "true" : "false"}
                   >
+                    <span
+                      className={`act-tv__teamsymbol act-tv__teamsymbol--${team.symbol}`}
+                      style={{ background: ACTIVITY_TEAM_COLOR[team.color] ?? ACTIVITY_TEAM_COLOR.messing }}
+                      aria-hidden="true"
+                    />
                     <span className="act-tv__score-name">{team.name}</span>
                     <strong className="act-tv__score-value">{team.score}</strong>
                   </li>
                 );
               })}
             </ul>
+            <p className="act-tv__ziel">bis {room.zielPunkte}</p>
           </div>
         </div>
       ) : null}
 
       {room && room.phase === "zug_ende" ? (
-        <div className="act-tv act-tv--ende" data-act-tv-phase="zug_ende">
+        <div className="act-tv act-tv--ende act-tv--party" data-act-tv-phase="zug_ende">
           <div className="act-tv__endebox">
-            <p className="act-tv__kicker">Zwischenstand</p>
             <p className="act-tv__turnsatz" data-act-tv-lastturn>
               {room.lastTurn
-                ? `${room.lastTurn.teamName}: ${room.lastTurn.points} ${
-                    room.lastTurn.points === 1 ? "Punkt" : "Punkte"
-                  } in diesem Zug`
-                : "Zug vorbei"}
+                ? `${room.lastTurn.teamName} +${room.lastTurn.points}`
+                : ""}
             </p>
-            <ul className="act-tv__scores act-tv__scores--ende" aria-label="Punkte">
+            <ul className="act-tv__scores act-tv__scores--ende act-tv__scores--party" aria-label="Punkte">
               {teams.map((team) => (
                 <li
                   key={team.id}
@@ -387,7 +425,13 @@ export default function ActivityTv({
                       : "act-tv__score"
                   }
                   data-act-tv-score={team.id}
+                  data-team-tone={team.color}
                 >
+                  <span
+                    className={`act-tv__teamsymbol act-tv__teamsymbol--${team.symbol}`}
+                    style={{ background: ACTIVITY_TEAM_COLOR[team.color] ?? ACTIVITY_TEAM_COLOR.messing }}
+                    aria-hidden="true"
+                  />
                   <span className="act-tv__score-name">{team.name}</span>
                   <strong className="act-tv__score-value">{team.score}</strong>
                 </li>
@@ -397,12 +441,11 @@ export default function ActivityTv({
           <div className="act-tv__nextbox">
             {nextTeam ? (
               <>
-                <p className="act-tv__kicker">Gleich dran</p>
                 <p className="act-tv__nextteam" data-act-tv-nextteam>
                   {nextTeam.name}
                 </p>
                 <p className="act-tv__meta" data-act-tv-break>
-                  {breakSeconds !== null ? `in ${breakSeconds} s` : "gleich"}
+                  {breakSeconds !== null ? `${breakSeconds}` : ""}
                 </p>
               </>
             ) : null}

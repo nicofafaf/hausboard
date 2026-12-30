@@ -17,8 +17,10 @@ import {
   activityFigurSeed,
 } from "@/lib/activity/figuren";
 import type { LobbyView } from "@/lib/lobby/kinds";
+import ActivityPartyLobby from "./ActivityPartyLobby";
 import "./activity-menu.css";
 import "./brett/activity-brett.css";
+import "./activity-party.css";
 
 const BG = "/art/keyart/start/activity-detail.jpg";
 const PLAYER_PAGE_SIZE = 5;
@@ -48,10 +50,12 @@ export default function ActivityLobby({
   const [origin, setOrigin] = useState("");
   const [page, setPage] = useState(0);
   const [brettOffen, setBrettOffen] = useState(false);
+  const [brettModus, setBrettModus] = useState(false);
   useTvFocus(rootRef);
 
   useEffect(() => {
     setOrigin(window.location.origin);
+    setBrettModus(new URLSearchParams(window.location.search).get("brett") === "1");
   }, []);
 
   useEffect(() => {
@@ -140,6 +144,10 @@ export default function ActivityLobby({
       : readyCount === 0
         ? "Warte auf zwei fertige Personen"
         : `Warte auf zwei fertige Personen · ${readyCount} bereit`;
+
+  if (!brettModus) {
+    return <ActivityPartyLobby lobby={lobby} control={control} busy={busy} error={error} />;
+  }
 
   return (
     <TvKeyart

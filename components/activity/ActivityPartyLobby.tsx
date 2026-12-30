@@ -1,0 +1,313 @@
+"use client";
+
+/**
+ * Lobby am TV für die Team-Partie: Marke, Uhr, großer QR, riesiger Code,
+ * Spielerliste mit Figur und Farbe, Team A/B mit Farbe und Symbol, Zufallsrad
+ * und Start. Keine Erklärtexte; bedient wird am Handy und mit zwei Knöpfen.
+ */
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import AvatarPortrait from "@/components/avatar/AvatarPortrait";
+import TvClock from "@/components/tv/TvClock";
+import { ACTIVITY_TEAM_COLOR, type PublicActivityPlayer } from "@/lib/activity/engine";
+import { activityFarbeInfo, activityFigurSeed } from "@/lib/activity/figuren";
+import type { LobbyView } from "@/lib/lobby/kinds";
+
+type Team = LobbyView["activity"] extends infer A
+  ? A extends { teams: Array<infer T> }
+    ? T
+    : never
+  : never;
+
+const SPIN_MS = 4_800;
+const RESULT_MS = 1_500;
+
+function TeamSymbol({ symbol, color }: { symbol: string; color: keyof typeof ACTIVITY_TEAM_COLOR }) {
+  return (
+    <span
+      className={`act-party__symbol act-party__symbol--${symbol}`}
+      style={{ background: ACTIVITY_TEAM_COLOR[color] ?? ACTIVITY_TEAM_COLOR.messing }}
+      aria-hidden="true"
+    />
+  );
+}
+
+function Rad({
+  drawId,
+  players,
+  teams,
+  assignment,
+  reduced,
+  onDone,
+}: {
+  drawId: number;
+  players: PublicActivityPlayer[];
+  teams: Team[];
+  assignment: Record<string, string>;
+  reduced: boolean;
+  onDone: () => void;
+}) {
+  const [phase, setPhase] = useState<"spin" | "result">("spin");
+  const spinMs = reduced ? 300 : SPIN_MS;
+  const doneRef = useRef(onDone);
+  doneRef.current = onDone;
+
+  useEffect(() => {
+    const toResult = window.setTimeout(() => setPhase("result"), spinMs);
+    const toDone = window.setTimeout(() => doneRef.current(), spinMs + RESULT_MS);
+    return () => {
+      window.clearTimeout(toResult);
+      window.clearTimeout(toDone);
+    };
+  }, [spinMs]);
+
+  const n = Math.max(1, players.length);
+  const step = 360 / n;
+  const pointerIndex = drawId % n;
+  const target = 1440 + (360 - pointerIndex * step) % 360;
+  const teamById = new Map(teams.map((team) => [team.id, team]));
+  const members = (teamId: string) =>
+    players.filter((player) => (assignment[player.id] ?? player.teamId) === teamId);
+
+  const sector = (index: number) => {
+    const r = 188;
+    const c = 200;
+    const a0 = ((index * step - 90 - step / 2) * Math.PI) / 180;
+    const a1 = ((index * step - 90 + step / 2) * Math.PI) / 180;
+    return `M ${c} ${c} L ${c + r * Math.cos(a0)} ${c + r * Math.sin(a0)} A ${r} ${r} 0 0 1 ${
+      c + r * Math.cos(a1)
+    } ${c + r * Math.sin(a1)} Z`;
+  };
+
+  return (
+    <div className="act-rad" data-act-rad data-act-rad-phase={phase} data-act-rad-draw={drawId}>
+      <div className="act-rad__buehne">
+        <div className="act-rad__zeiger" aria-hidden="true" />
+        <svg
+          className={reduced ? "act-rad__svg act-rad__svg--ruhig" : "act-rad__svg"}
+          viewBox="0 0 400 400"
+          role="img"
+          aria-label="Glücksrad"
+          style={{ "--act-rad-ziel": `${target}deg` } as CSSProperties}
+        >
+          {players.map((player, index) => {
+            const teamId = assignment[player.id] ?? player.teamId ?? "";
+            const team = teamById.get(teamId);
+            const color = ACTIVITY_TEAM_COLOR[team?.color ?? "messing"];
+            const mid = (index * step * Math.PI) / 180 - Math.PI / 2;
+            const lx = 200 + 128 * Math.cos(mid);
+            const ly = 200 + 128 * Math.sin(mid);
+            return (
+              <g key={player.id}>
+                <path d={sector(index)} fill={color} stroke="#0b0d10" strokeWidth="3" />
+                <text
+                  x={lx}
+                  y={ly}
+                  className="act-rad__label"
+                  textAnchor="middle"
+                  dominantBaseline="middle"
+                  transform={`rotate(${index * step} ${lx} ${ly})`}
+                >
+                  {player.name.slice(0, 9)}
+                </text>
+              </g>
+            );
+          })}
+          <circle cx="200" cy="200" r="38" fill="#0b0d10" stroke="#c9a227" strokeWidth="4" />
+        </svg>
+        {phase === "result" ? (
+          <div className="act-rad__ergebnis" data-act-rad-result>
+            {teams.map((team) => (
+              <div
+                key={team.id}
+                className="act-rad__team"
+                data-act-rad-team={team.id}
+                data-team-tone={team.color}
+              >
+                <p className="act-rad__teamname">
+                  <TeamSymbol symbol={team.symbol} color={team.color} />
+                  {team.name}
+                </p>
+                <ul className="act-rad__members">
+                  {members(team.id).map((player) => (
+                    <li key={player.id}>{player.name}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+export default function ActivityPartyLobby({
+  lobby,
+  control,
+  busy,
+  error,
+}: {
+  lobby: LobbyView;
+  control: (action: string, extra?: Record<string, unknown>) => Promise<boolean>;
+  busy: boolean;
+  error: string | null;
+}) {
+  const activity = lobby.activity;
+  const [origin, setOrigin] = useState("");
+  const [reduced, setReduced] = useState(false);
+  const [drawId, setDrawId] = useState<number | null>(null);
+  const seenDraw = useRef<number>(0);
+
+  useEffect(() => {
+    setOrigin(window.location.origin);
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReduced(media.matches);
+  }, []);
+
+  useEffect(() => {
+    const next = activity?.teamDraw?.id ?? 0;
+    if (next > seenDraw.current) {
+      seenDraw.current = next;
+      setDrawId(next);
+    }
+  }, [activity?.teamDraw?.id]);
+
+  if (!activity) return null;
+  const qrText = origin ? `${origin}/verbinden?code=${lobby.code}` : "";
+  const teams = activity.teams;
+  const teamById = new Map(teams.map((team) => [team.id, team]));
+  const draw = activity.teamDraw;
+
+  return (
+    <main
+      className="act-party"
+      data-act-tv-phase="lobby"
+      data-act-lobby-code={lobby.code}
+      aria-label="Activity Lobby am TV"
+    >
+      <header className="act-party__kopf">
+        <p className="act-party__marke">
+          <span className="act-party__raute" aria-hidden="true" />
+          HAUSBOARD
+        </p>
+        <TvClock />
+      </header>
+
+      <div className="act-party__raster">
+        <section className="act-party__beitritt" aria-label={`Code ${lobby.code}`}>
+          {qrText ? (
+            <img
+              className="act-party__qr"
+              src={`/api/qr?text=${encodeURIComponent(qrText)}`}
+              width={400}
+              height={400}
+              alt={`QR-Code ${qrText}`}
+              data-act-lobby-qr
+            />
+          ) : (
+            <span className="act-party__qr act-party__qr--leer" aria-hidden="true" />
+          )}
+          <p
+            className="act-party__code"
+            data-act-tv-code={lobby.code}
+            data-act-lobby-code-value
+            aria-label={`Code ${lobby.code}`}
+          >
+            {lobby.code}
+          </p>
+        </section>
+
+        <section className="act-party__leute" aria-label="Spieler">
+          <div className="act-party__teams">
+            {teams.map((team) => (
+              <div
+                key={team.id}
+                className="act-party__team"
+                data-act-party-team={team.id}
+                data-team-tone={team.color}
+              >
+                <p className="act-party__teamname">
+                  <TeamSymbol symbol={team.symbol} color={team.color} />
+                  {team.name}
+                </p>
+              </div>
+            ))}
+          </div>
+          <ul className="act-party__liste" data-act-lobby-players>
+            {activity.players.map((player) => {
+              const team = player.teamId ? teamById.get(player.teamId) : undefined;
+              const farbe = activityFarbeInfo(player.farbe);
+              return (
+                <li
+                  key={player.id}
+                  className="act-party__spieler"
+                  data-act-player
+                  data-act-player-ready={player.bereit ? "true" : "false"}
+                  data-act-player-farbe={player.farbe}
+                  data-act-player-figur={player.figur}
+                  data-act-player-team={player.teamId ?? ""}
+                >
+                  <AvatarPortrait seed={activityFigurSeed(player.figur)} className="act-party__figur" />
+                  <span className="act-party__name">{player.name}</span>
+                  <span className="act-party__farbe" aria-label={farbe.label}>
+                    <span
+                      className="act-party__farbpunkt"
+                      style={{ background: farbe.hex }}
+                      aria-hidden="true"
+                    />
+                    {farbe.label}
+                  </span>
+                  {team ? (
+                    <span className="act-party__teambadge" data-team-tone={team.color}>
+                      <TeamSymbol symbol={team.symbol} color={team.color} />
+                      {team.name}
+                    </span>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      </div>
+
+      <footer className="act-party__fuss">
+        <button
+          type="button"
+          className="act-party__btn"
+          data-act-team-zufall
+          disabled={busy || activity.players.length < 2 || drawId !== null}
+          onClick={() => void control("teamZufall")}
+        >
+          Zufall
+        </button>
+        <button
+          type="button"
+          className="act-party__btn act-party__btn--start"
+          data-act-lobby-start
+          disabled={busy || !activity.canStart || drawId !== null}
+          onClick={() => void control("start", { party: true })}
+        >
+          Start
+        </button>
+      </footer>
+
+      {error ? (
+        <p className="act-party__fehler" role="alert">
+          {error}
+        </p>
+      ) : null}
+
+      {drawId !== null && draw ? (
+        <Rad
+          key={drawId}
+          drawId={drawId}
+          players={activity.players}
+          teams={teams}
+          assignment={draw.assignment}
+          reduced={reduced}
+          onDone={() => setDrawId(null)}
+        />
+      ) : null}
+    </main>
+  );
+}

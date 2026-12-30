@@ -71,6 +71,73 @@ export default function ActivityHand({
     () => current.me?.farbe ?? "messing",
   );
   const [begriffSichtbar, setBegriffSichtbar] = useState(false);
+  const termRef = useRef<HTMLParagraphElement | null>(null);
+  type TermFit = { id: string; size: number; lines: string[] | null; squeeze: number };
+  const [termFit, setTermFit] = useState<TermFit | null>(null);
+  const termId = current.term?.id ?? null;
+
+  // Begriff so groß wie möglich, aber höchstens zwei Zeilen und nie abgeschnitten.
+  // Passt ein langer Begriff bei 88 px nicht in zwei Zeilen, wird er an der
+  // Wortgrenze geteilt und die Zeilen werden ruhig auf die Breite gedrückt.
+  useEffect(() => {
+    const el = termRef.current;
+    const term = current.term?.term ?? null;
+    if (!el || !term || !termId || current.step) return;
+    const fit = () => {
+      let size = 168;
+      el.style.fontSize = `${size}px`;
+      while (size > 88) {
+        const line = parseFloat(getComputedStyle(el).lineHeight) || size * 1.02;
+        if (el.scrollHeight <= line * 2 + 2 && el.scrollWidth <= el.clientWidth + 1) break;
+        size -= 4;
+        el.style.fontSize = `${size}px`;
+      }
+      const line = parseFloat(getComputedStyle(el).lineHeight) || size * 1.02;
+      if (el.scrollHeight <= line * 2 + 2 && el.scrollWidth <= el.clientWidth + 1) {
+        setTermFit({ id: termId, size, lines: null, squeeze: 1 });
+        return;
+      }
+      const words = term.split(/\s+/);
+      let links = term;
+      let rechts = "";
+      if (words.length >= 2) {
+        let best = 1;
+        let bestDiff = Infinity;
+        for (let i = 1; i < words.length; i += 1) {
+          const l = words.slice(0, i).join(" ");
+          const r = words.slice(i).join(" ");
+          const diff = Math.abs(l.length - r.length);
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            best = i;
+          }
+        }
+        links = words.slice(0, best).join(" ");
+        rechts = words.slice(best).join(" ");
+      } else if (term.length > 1) {
+        const mitte = Math.ceil(term.length / 2);
+        links = term.slice(0, mitte);
+        rechts = term.slice(mitte);
+      }
+      let squeeze = 1;
+      try {
+        const cs = getComputedStyle(el);
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.font = `${cs.fontWeight} 88px ${cs.fontFamily}`;
+          const breit = Math.max(ctx.measureText(links).width, rechts ? ctx.measureText(rechts).width : 0);
+          squeeze = Math.max(0.5, Math.min(1, (el.clientWidth - 6) / Math.max(1, breit)));
+        }
+      } catch {
+        squeeze = 0.8;
+      }
+      setTermFit({ id: termId, size: 88, lines: rechts ? [links, rechts] : [links], squeeze });
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [termId, current.step]);
 
   // Jede neue Karte beginnt verdeckt: Fremde sollen nicht mitlesen.
   useEffect(() => {
@@ -247,11 +314,7 @@ export default function ActivityHand({
               {me.name}
             </p>
             <p className="act-hand__pickstatus" data-act-pick-status>
-              {lobbySeconds !== null
-                ? `Gleich geht es los · in ${lobbySeconds} s`
-                : me.bereit
-                  ? "Bereit · warte auf die anderen"
-                  : "Wähle Figur und Farbe"}
+              {me.bereit ? "Bereit" : ""}
             </p>
           </div>
 
@@ -633,74 +696,90 @@ export default function ActivityHand({
       {current.phase === "spiel" && !current.step ? (
         <>
           {me?.isPresenter && current.term ? (
-            <section className="act-hand__termcard" aria-live="polite">
-              <p className="act-hand__category">
+            <section
+              className="act-hand__termcard act-hand__termcard--voll"
+              aria-live="polite"
+              data-act-card
+            >
+              <p className="act-hand__cardkategorie" data-act-term-category>
                 {ACTIVITY_CATEGORY_LABEL[current.term.category]}
               </p>
-              <p className="act-hand__term" data-act-term>
-                {current.term.term}
+              <p
+                ref={termRef}
+                className={
+                  termFit?.id === termId && termFit.lines
+                    ? "act-hand__term act-hand__term--voll act-hand__term--zeilen"
+                    : "act-hand__term act-hand__term--voll"
+                }
+                data-act-term
+                style={{
+                  fontSize: `${termFit?.id === termId ? termFit.size : 120}px`,
+                }}
+              >
+                {termFit?.id === termId && termFit.lines ? (
+                  termFit.lines.map((zeile, index) => (
+                    <span
+                      key={index}
+                      className="act-hand__termline"
+                      style={{ transform: `scaleX(${termFit.squeeze})` }}
+                    >
+                      {zeile}
+                    </span>
+                  ))
+                ) : (
+                  current.term.term
+                )}
               </p>
-              <p className="act-hand__rule">{ACTIVITY_CATEGORY_HINT[current.term.category]}</p>
-              <p className="act-hand__turnpoints">
-                {currentTeam?.name ?? "Team"} · {punktText(current.currentTurn?.points ?? 0)} in
-                diesem Zug
+              <p className="act-hand__cardzeit" data-act-card-timer aria-live="off">
+                {current.endsAt !== null
+                  ? Math.max(0, Math.ceil((current.endsAt - serverNow) / 1000))
+                  : ""}
               </p>
-              <div className="act-hand__answers">
+              <div className="act-hand__cardbuttons">
                 <button
                   type="button"
-                  className="act-hand__primary act-hand__answer"
+                  className="act-hand__primary act-hand__answer act-hand__answer--gross"
+                  data-act-answer-richtig
                   disabled={pending}
                   onClick={() =>
                     void call({ action: "answer", outcome: "richtig", termId: current.term?.id })
                   }
                 >
-                  Richtig <span className="act-hand__plus">+1</span>
+                  Treffer
                 </button>
                 <button
                   type="button"
-                  className="act-hand__secondary act-hand__answer"
+                  className="act-hand__secondary act-hand__answer act-hand__answer--gross"
+                  data-act-answer-weiter
                   disabled={pending}
                   onClick={() =>
                     void call({ action: "answer", outcome: "weiter", termId: current.term?.id })
                   }
                 >
-                  Weiter
+                  Nächste Karte
                 </button>
               </div>
-              <p className="act-hand__hint">Weiter bringt den nächsten Begriff, ohne Punkt.</p>
             </section>
           ) : inCurrentTeam ? (
             <section className="act-hand__block">
               <p className="act-hand__value">
                 {current.presenter
-                  ? `${current.presenter.name} zeigt gerade. Der Begriff bleibt auf dem Handy von ${current.presenter.name}.`
-                  : "Der Begriff wird geholt …"}
+                  ? `${current.presenter.name} zeigt.`
+                  : currentTeam?.name ?? ""}
               </p>
-              {current.presenter && current.presenter.id !== meId ? (
-                <button
-                  type="button"
-                  className="act-hand__secondary"
-                  disabled={pending}
-                  onClick={() => void call({ action: "claim", force: true })}
-                >
-                  Ich übernehme
-                </button>
-              ) : null}
             </section>
           ) : (
             <section className="act-hand__block">
               <p className="act-hand__value">
-                {currentTeam ? `${currentTeam.name} spielt gerade.` : "Ein anderes Team spielt."}{" "}
-                Der Begriff steht nur auf dem Handy der darstellenden Person.
+                {currentTeam ? `${currentTeam.name} ist dran.` : ""}
               </p>
               {current.category ? (
                 <p className="act-hand__categoryline">
-                  Kategorie: <strong>{ACTIVITY_CATEGORY_LABEL[current.category]}</strong>
+                  {ACTIVITY_CATEGORY_LABEL[current.category]}
                 </p>
               ) : null}
               <p className="act-hand__scoreline">
-                Dein Team: <strong>{myTeam?.name ?? "kein Team"}</strong> ·{" "}
-                {punktText(myTeam?.score ?? 0)}
+                {myTeam?.name ?? ""} · {punktText(myTeam?.score ?? 0)}
               </p>
             </section>
           )}
@@ -777,9 +856,6 @@ export default function ActivityHand({
                 ))}
             </ul>
           )}
-          <p className="act-hand__hint">
-            Nochmal, Zur Lobby oder Lobby schließen entscheidet der Fernseher.
-          </p>
         </section>
       ) : null}
 
@@ -789,46 +865,45 @@ export default function ActivityHand({
         </p>
       ) : null}
 
-      <details className="act-hand__options act-hand__teamswitch" data-act-team-switch>
-        <summary className="act-hand__options-summary">Team</summary>
-        <div className="act-hand__options-body">
-          <p className="act-hand__hint" data-act-team-label>
-            {me ? `${me.name}${myTeam ? ` · ${myTeam.name}` : " · noch kein Team"}` : "Dabei"}
-          </p>
-          <div className="act-hand__teamlist" role="group" aria-label="Team wählen">
-            {current.teams.map((team) => {
+      {current.phase === "lobby" ? (
+        <section className="act-hand__teamwahl" data-act-team-switch aria-label="Team wählen">
+          <div className="act-hand__teamlist act-hand__teamlist--gross" role="group" aria-label="Team wählen">
+            {current.teams.slice(0, 2).map((team) => {
               const mine = me?.teamId === team.id;
               return (
                 <button
                   key={team.id}
                   type="button"
-                  className="act-hand__teamoption"
+                  className={
+                    mine
+                      ? "act-hand__teamoption act-hand__teamoption--gross act-hand__teamoption--aktiv"
+                      : "act-hand__teamoption act-hand__teamoption--gross"
+                  }
                   data-act-team-option={team.id}
+                  data-team-tone={team.color}
                   aria-pressed={mine}
-                  disabled={pending || current.phase !== "lobby"}
+                  disabled={pending}
                   onClick={() => void call({ action: "team", teamId: team.id })}
                 >
                   <span
-                    className="act-hand__teamswatch"
+                    className={`act-hand__teamsymbol act-hand__teamsymbol--${team.symbol}`}
                     style={{ background: ACTIVITY_TEAM_COLOR[team.color] ?? ACTIVITY_TEAM_COLOR.messing }}
                     aria-hidden="true"
                   />
                   <span className="act-hand__teamoptionname">{team.name}</span>
-                  <span className="act-hand__teamoptionmark" aria-hidden="true">
-                    {mine ? "Gewählt" : ""}
-                  </span>
                 </button>
               );
             })}
           </div>
-          {current.phase !== "lobby" ? (
-            <p className="act-hand__hint">Teamwechsel geht nur in der Lobby.</p>
-          ) : null}
-          <p className="act-hand__hint act-hand__version" data-app-version>
+          <p className="act-hand__version" data-app-version>
             {APP_VERSION_LABEL}
           </p>
-        </div>
-      </details>
+        </section>
+      ) : (
+        <p className="act-hand__version act-hand__version--fuss" data-app-version>
+          {APP_VERSION_LABEL}
+        </p>
+      )}
     </main>
   );
 }

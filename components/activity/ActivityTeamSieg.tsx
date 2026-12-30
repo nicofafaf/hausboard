@@ -1,0 +1,113 @@
+"use client";
+
+/**
+ * Siegesbild der Team-Partie am TV: Siegerteam mit Farbe und Symbol, großer
+ * Punktestand beider Teams, „Nochmal“ (startet direkt die nächste Runde mit
+ * denselben Teams) und „Lobby schließen“.
+ */
+import AvatarPortrait from "@/components/avatar/AvatarPortrait";
+import TvClock from "@/components/tv/TvClock";
+import { ACTIVITY_TEAM_COLOR, type PublicActivityState } from "@/lib/activity/engine";
+import { activityFigurSeed } from "@/lib/activity/figuren";
+
+export default function ActivityTeamSieg({
+  room,
+  onNochmal,
+  onClose,
+  busy,
+  error,
+}: {
+  room: PublicActivityState;
+  onNochmal: () => void;
+  onClose: () => void;
+  busy: boolean;
+  error: string | null;
+}) {
+  const top = Math.max(0, ...room.teams.map((team) => team.score));
+  const winners = room.teams.filter(
+    (team) => room.winnerTeamIds.includes(team.id) || (room.winnerTeamIds.length === 0 && team.score === top),
+  );
+  const winnerNames = winners.map((team) => team.name).join(" · ");
+
+  return (
+    <main className="act-sieg" data-act-team-sieg data-act-tv-phase="ergebnis" aria-label="Ergebnis">
+      <header className="act-sieg__kopf">
+        <p className="act-sieg__marke">
+          <span className="act-sieg__raute" aria-hidden="true" />
+          HAUSBOARD
+        </p>
+        <TvClock />
+      </header>
+
+      <section className="act-sieg__mitte">
+        <p className="act-sieg__sieger" data-act-team-winner>
+          {winnerNames}
+        </p>
+        <ul className="act-sieg__teams" aria-label="Punktestand">
+          {room.teams.map((team) => {
+            const istSieger = winners.some((entry) => entry.id === team.id);
+            const members = room.players.filter((player) => player.teamId === team.id);
+            return (
+              <li
+                key={team.id}
+                className={istSieger ? "act-sieg__team is-sieger" : "act-sieg__team"}
+                data-act-sieg-team={team.id}
+                data-team-tone={team.color}
+              >
+                <p className="act-sieg__teamname">
+                  <span
+                    className={`act-sieg__symbol act-sieg__symbol--${team.symbol}`}
+                    style={{ background: ACTIVITY_TEAM_COLOR[team.color] ?? ACTIVITY_TEAM_COLOR.messing }}
+                    aria-hidden="true"
+                  />
+                  {team.name}
+                </p>
+                <p className="act-sieg__punkte" data-act-sieg-score={team.id}>
+                  {team.score}
+                </p>
+                <ul className="act-sieg__members">
+                  {members.map((player) => (
+                    <li key={player.id}>
+                      <AvatarPortrait
+                        seed={activityFigurSeed(player.figur)}
+                        className="act-sieg__figur"
+                      />
+                      {player.name}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <footer className="act-sieg__fuss">
+        <button
+          type="button"
+          className="act-sieg__btn act-sieg__btn--start"
+          data-act-sieg-nochmal
+          disabled={busy}
+          onClick={onNochmal}
+        >
+          Nochmal
+        </button>
+        <button
+          type="button"
+          className="act-sieg__btn"
+          data-act-sieg-close
+          disabled={busy}
+          onClick={onClose}
+        >
+          Lobby schließen
+        </button>
+      </footer>
+
+      {error ? (
+        <p className="act-sieg__fehler" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </main>
+  );
+}
