@@ -148,7 +148,9 @@ body.has-tvbar .kftv__lobby {
 
 .kftv__titelgross {
   font-family: var(--font-head, "Cormorant Garamond", Georgia, serif);
-  font-size: 132px;
+  /* Wächst mit der Bildbreite: bei 1280 px bleibt „KOPFGELD“ in der linken
+     Spalte und läuft nicht unter das Spieler-Panel, bei 1920 px sind es 132 px. */
+  font-size: clamp(84px, 8.8vw, 132px);
   font-weight: 600;
   line-height: 0.92;
   letter-spacing: -0.01em;
@@ -725,7 +727,10 @@ body.has-tvbar .kftv__lobby {
   padding: 14px 22px;
   border: 1px solid rgba(201, 162, 39, 0.38);
   border-radius: 24px;
-  background: rgba(11, 13, 16, 0.9);
+  /* Fast deckend: bei 1280×720 berührt die Bühne den Ring; so scheinen keine
+     Felder oder Figuren durch die Schrift (Kategorie-Blitz, Herzschlag). */
+  background: rgba(11, 13, 16, 0.985);
+  box-shadow: 0 12px 34px rgba(5, 6, 8, 0.6);
   text-align: center;
 }
 

@@ -85,6 +85,12 @@ const CHECKS = [
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
   {
+    name: "kopfgeld-handy-check",
+    script: "scripts/kopfgeld-handy-check.mjs",
+    note: "Kopfgeld am Handy und TV (Seed 10641, 3 Runden Blitz 20 Trink): alle fünf Duelle, Arena, Bank SICHER/HOCH/ALL-IN, Sabotage inkl. Tausch, Konter, Karten halten, Finale, Nochmal über die echten Handy-Knöpfe; Handy 390×844 Text ≥ 16 px, Ziele ≥ 44 px, nichts abgeschnitten/überlaufen/überdeckt, kein Scrollen; TV 1280×720/1920×1080 Text ≥ 28 px, Ziele ≥ 56 px, Leiste frei, Bildrate ≥ 50 fps Median; TV-Sicht ohne Hände/Missionen",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
+  {
     name: "handy-rand-check",
     script: "scripts/handy-rand-check.mjs",
     note: "12 Seiten (/, /fernbedienung, /fernbedienung/steuern, /verbinden, /bereich/spiele, /muell, /woche, /einstellungen, /mehr, /familieparty, /essen, Activity-Lobby) bei 390×844 und 430×932, dazu Desktop 1440×900 mit 13 Seiten inkl. /haus sowie die Activity-Spielansicht einer laufenden Runde (Wurf, Warten, Begriff, Wertung) bei den Handy-Größen: Text und Knöpfe halten 24 px Rand, nichts scrollt waagerecht; Activity-Handyseiten: Text ≥ 16 px, Ziele ≥ 44 px (390×844)",
@@ -309,6 +315,11 @@ async function main() {
     // Umschläge sind damit wiederholbar, der Server muss mit demselben Seed laufen.
     if (selected.some((c) => c.name === "schwarzmarkt-runde-check") && !process.env.SCHWARZMARKT_SEED) {
       process.env.SCHWARZMARKT_SEED = "796";
+    }
+    // Fester Kopfgeld-Seed (10641) für die Handyprüfung: In drei Runden Blitz 20
+    // (Trink) erscheinen alle fünf Duelle, alle drei Bankstufen, Tausch und Konter.
+    if (selected.some((c) => c.name === "kopfgeld-handy-check") && !process.env.KOPFGELD_SEED) {
+      process.env.KOPFGELD_SEED = "10641";
     }
     kit = await startTvCheck({ testfehler: true, stateSpecs });
   } catch (error) {

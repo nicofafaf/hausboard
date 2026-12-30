@@ -450,6 +450,63 @@ describe("KOPFGELD Engine – Bank, Trink, Finale", () => {
     expect(finale.finale!.podium).toEqual(["p2", "p1"]);
   });
 
+  it("Finale-Gleichstand entscheidet in fester Reihenfolge: Chips, Arena-Siege, weniger Schlucke, niedriger Sitz", () => {
+    const baue = () => {
+      const raum = starte(3);
+      for (const s of raum.spieler) {
+        s.feld = 20;
+        s.missionId = "DUELLANT";
+        s.missionFortschritt.duelle = 0;
+      }
+      raum.finaleAusloeserId = raum.spieler[0]!.id;
+      raum.finaleDurch = "ZIEL";
+      raum.phase = "FIELD_RESOLVE";
+      raum.zug!.aufloesung = { feldIndex: 36, typ: "ZIEL", schritt: "EREIGNIS", endetAt: T + 1200 };
+      raum.phaseEndetAt = T + 1200;
+      return raum;
+    };
+    // 1. Gleicher Endstand: mehr Chips gewinnt.
+    let raum = baue();
+    raum.spieler[0]!.chips = 2;
+    raum.spieler[1]!.chips = 5;
+    raum.spieler[2]!.chips = 5;
+    raum.spieler[1]!.sitz = 1;
+    raum.spieler[2]!.sitz = 2;
+    let finale = advance(raum, T + 1200, rngMit(0.5));
+    expect(finale.finale!.zeilen.find((z) => z.spielerId === "p2")!.platz).toBe(1);
+    expect(finale.finale!.zeilen.find((z) => z.spielerId === "p3")!.platz).toBe(2);
+
+    // 2. Endstand und Chips gleich: mehr Arena-Siege gewinnt (vor weniger Schlucken).
+    raum = baue();
+    raum.spieler[1]!.chips = 5;
+    raum.spieler[1]!.schlucke = 3;
+    raum.spieler[1]!.missionFortschritt.arenaSiege = 2;
+    raum.spieler[2]!.chips = 5;
+    raum.spieler[2]!.schlucke = 0;
+    raum.spieler[2]!.missionFortschritt.arenaSiege = 1;
+    finale = advance(raum, T + 1200, rngMit(0.5));
+    expect(finale.finale!.zeilen.find((z) => z.spielerId === "p2")!.platz).toBe(1);
+    expect(finale.finale!.zeilen.find((z) => z.spielerId === "p3")!.platz).toBe(2);
+
+    // 3. Alles gleich außer Schlucke: weniger Schlucke gewinnt.
+    raum = baue();
+    raum.spieler[1]!.chips = 5;
+    raum.spieler[1]!.schlucke = 4;
+    raum.spieler[2]!.chips = 5;
+    raum.spieler[2]!.schlucke = 1;
+    finale = advance(raum, T + 1200, rngMit(0.5));
+    expect(finale.finale!.zeilen.find((z) => z.spielerId === "p3")!.platz).toBe(1);
+    expect(finale.finale!.zeilen.find((z) => z.spielerId === "p2")!.platz).toBe(2);
+
+    // 4. Alles gleich: niedrigerer Sitz gewinnt.
+    raum = baue();
+    raum.spieler[1]!.chips = 5;
+    raum.spieler[2]!.chips = 5;
+    finale = advance(raum, T + 1200, rngMit(0.5));
+    expect(finale.finale!.zeilen.find((z) => z.spielerId === "p2")!.platz).toBe(1);
+    expect(finale.finale!.zeilen.find((z) => z.spielerId === "p3")!.platz).toBe(2);
+  });
+
   it("Nochmal setzt denselben Raum sofort zurück", () => {
     const raum = starte(2);
     raum.spieler[0]!.feld = 36;

@@ -23,30 +23,48 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
   }
 
   const encoder = new TextEncoder();
+  // Aufräumen genau einmal: beim Abbruch der Anfrage (request.signal), beim
+  // Schließen des Streams (cancel) oder wenn das Schreiben scheitert. So bleibt
+  // kein toter Zuhörer und kein Timer hängen, auch wenn ein Handy ohne
+  // sauberes Schließen verschwindet.
+  let zu = false;
   let unsubscribe: (() => void) | null = null;
   let heartbeat: ReturnType<typeof setInterval> | null = null;
+  const aufraeumen = () => {
+    if (zu) return;
+    zu = true;
+    unsubscribe?.();
+    unsubscribe = null;
+    if (heartbeat) clearInterval(heartbeat);
+    heartbeat = null;
+    request.signal.removeEventListener("abort", aufraeumen);
+  };
 
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
       const send = (payload: unknown) => {
+        if (zu) return;
         try {
           controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`));
         } catch {
-          // Client weg – Aufräumen in cancel().
+          // Client ist weg: Zuhörer und Timer sofort abmelden.
+          aufraeumen();
         }
       };
 
       send(initial);
       unsubscribe = subscribeKopfgeld(code, () => {
+        if (zu) return;
         const snapshot = getKopfgeldSicht(code, meId);
         if (snapshot) send(snapshot);
         else send({ type: "ended" });
       });
       heartbeat = setInterval(() => send({ type: "ping", at: Date.now() }), 20_000);
+      if (request.signal.aborted) aufraeumen();
+      else request.signal.addEventListener("abort", aufraeumen, { once: true });
     },
     cancel() {
-      unsubscribe?.();
-      if (heartbeat) clearInterval(heartbeat);
+      aufraeumen();
     },
   });
 

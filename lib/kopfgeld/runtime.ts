@@ -33,6 +33,37 @@ const rooms = (globalForKopfgeld.hbKopfgeldRooms ??= new Map<string, KopfgeldRau
 const listeners = (globalForKopfgeld.hbKopfgeldListeners ??= new Map<string, Set<() => void>>());
 const timers = (globalForKopfgeld.hbKopfgeldTimers ??= new Map<string, ReturnType<typeof setTimeout>>());
 
+/**
+ * Zufall der Engine: im Betrieb Math.random. Für die Abnahme setzt die
+ * Server-Umgebung `KOPFGELD_SEED` einen festen Seed. Jeder neu geöffnete Raum
+ * beginnt dann mit derselben Folge (Würfel, Duelle, Felder), damit ein
+ * Prüflauf wiederholbar ist. Der Client kann das nie beeinflussen.
+ */
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+let geseedet: (() => number) | null = null;
+
+function neuerZufall(): () => number {
+  const roh = process.env.KOPFGELD_SEED;
+  if (!roh) return Math.random;
+  const zahl = Number.parseInt(roh, 10);
+  return Number.isFinite(zahl) ? mulberry32(zahl) : Math.random;
+}
+
+function zufall(): number {
+  if (!geseedet) geseedet = neuerZufall();
+  return geseedet();
+}
+
 function persist(immediate = false): void {
   const state: Gespeichert = { version: 1, rooms: [...rooms.values()] };
   if (immediate) saveJson(STATE_FILE, state);
@@ -93,7 +124,7 @@ function schedule(room: KopfgeldRaum, mindestVerzoegerung = 0): void {
     const aktuell = rooms.get(room.code);
     if (!aktuell) return;
     const now = Date.now();
-    const next = advance(aktuell, now, Math.random);
+    const next = advance(aktuell, now, zufall);
     if (next !== aktuell) {
       store(next, true);
     } else {
@@ -137,7 +168,7 @@ export function getKopfgeldRoom(code: string, now: number = Date.now()): Kopfgel
     persist(true);
     return null;
   }
-  const next = advance(room, now, Math.random);
+  const next = advance(room, now, zufall);
   if (next !== room) return store(next, true);
   return room;
 }
@@ -146,6 +177,8 @@ export function getKopfgeldRoom(code: string, now: number = Date.now()): Kopfgel
 export function openTvKopfgeldRoom(tvId: string, forcedCode?: string, now: number = Date.now()): KopfgeldRaum {
   ensureHydrated();
   bereinigeAbgelaufene(now);
+  // Ein neuer Raum beginnt mit dem Seed von vorn.
+  geseedet = null;
   for (const [code, room] of [...rooms.entries()]) {
     if (room.tvId === tvId) {
       clearTimer(code);
@@ -245,7 +278,7 @@ export function applyKopfgeldAction(
   if (!room) {
     return { ok: false, code: 404, fehler: "Die Runde gibt es nicht mehr.", raum: createRoom(code, "", now) };
   }
-  const res = applyAction(room, akteur, aktion, now, Math.random);
+  const res = applyAction(room, akteur, aktion, now, zufall);
   if (res.raum.revision !== room.revision) {
     store(res.raum, true);
     return { ...res, sicht: getKopfgeldSicht(code, akteur.art === "tv" ? null : akteur.spielerId, now) ?? res.sicht };
@@ -286,6 +319,7 @@ export function resetKopfgeldRuntimeForTests(): void {
   timers.clear();
   rooms.clear();
   listeners.clear();
+  geseedet = null;
   globalForKopfgeld.hbKopfgeldHydrated = true;
 }
 

@@ -106,6 +106,32 @@ describe("KOPFGELD Laufzeit", () => {
     expect(getKopfgeldSicht("3333", "p:fremd")?.art).toBe("tv");
   });
 
+  it("fester Prüf-Seed (KOPFGELD_SEED) macht einen neuen Raum wiederholbar", () => {
+    const T0 = 1_700_000_000_000;
+    const lauf = (): number => {
+      resetKopfgeldRuntimeForTests();
+      openTvKopfgeldRoom("tv:test", "7777", T0);
+      joinKopfgeldPlayer("7777", { id: "p:1", name: "Anna", istGast: false }, T0);
+      joinKopfgeldPlayer("7777", { id: "p:2", name: "Bert", istGast: false }, T0);
+      applyKopfgeldAction("7777", TV, { type: "SET_SETTINGS", length: "blitz", edition: "trink" }, T0);
+      applyKopfgeldAction("7777", TV, { type: "START" }, T0);
+      const roll = applyKopfgeldAction("7777", { art: "hand", spielerId: "p:1" }, { type: "ROLL" }, T0 + 300);
+      expect(roll.ok).toBe(true);
+      return roll.raum.zug?.wurf?.wert ?? 0;
+    };
+    process.env.KOPFGELD_SEED = "3557";
+    try {
+      const erster = lauf();
+      const zweiter = lauf();
+      expect(erster).toBe(zweiter);
+      expect(erster).toBeGreaterThanOrEqual(1);
+      expect(erster).toBeLessThanOrEqual(6);
+    } finally {
+      delete process.env.KOPFGELD_SEED;
+      resetKopfgeldRuntimeForTests();
+    }
+  });
+
   it("weist fremde Aktionen ab und liefert bei unbekanntem Code 404", () => {
     openTvKopfgeldRoom("tv:test", "4444");
     joinKopfgeldPlayer("4444", { id: "p:1", name: "Anna", istGast: false });
