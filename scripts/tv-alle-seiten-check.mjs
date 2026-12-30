@@ -275,15 +275,20 @@ async function main() {
       if (wantsShot) await shot(page, `${slug}-${w}x${h}.png`);
       const finalPath = await page.evaluate(() => location.pathname);
       const small = data.targets.filter((t) => t.w < 56 || t.h < 56);
+      // W2: Die Dia-Show am TV hat laut Pflichtenheft kleine Beschriftungen (16/20/24 px);
+      // überall sonst gilt weiter Schrift ab 28 px.
+      const minSchrift = route === "/tv" ? 16 : 28;
       check(
-        `Wenn ${label} (${route}) bei ${w}×${h} öffnet, dann steht die Seite ohne Scrollen, mit Schrift ab 28 px, Zielen ab 56 px, Kontrast, ohne Blau und ohne Emojis da.`,
+        route === "/tv"
+          ? `Wenn ${label} (${route}) bei ${w}×${h} öffnet, dann steht die W2-Dia-Show ohne Scrollen, mit Schrift ab 16 px (kleine Beschriftungen laut W2), Zielen ab 56 px, Kontrast, ohne Blau und ohne Emojis da.`
+          : `Wenn ${label} (${route}) bei ${w}×${h} öffnet, dann steht die Seite ohne Scrollen, mit Schrift ab 28 px, Zielen ab 56 px, Kontrast, ohne Blau und ohne Emojis da.`,
         res?.status() === 200 &&
           !crashed &&
           pageerrors.length === 0 &&
           finalPath === route &&
           data.scrollW <= w &&
           data.scrollH <= h &&
-          data.minFont >= 28 &&
+          data.minFont >= minSchrift &&
           small.length === 0 &&
           data.lowContrast.length === 0 &&
           data.blue.length === 0 &&
@@ -295,7 +300,7 @@ async function main() {
           pageerrors,
           crashed,
           minFont: data.minFont,
-          smallFonts: data.minFont >= 28 ? undefined : data.smallFonts,
+          smallFonts: data.minFont >= minSchrift ? undefined : data.smallFonts,
           minTarget: data.targets.reduce((a, t) => ({ w: Math.min(a.w, t.w), h: Math.min(a.h, t.h) }), { w: 9999, h: 9999 }),
           small: small.slice(0, 4),
           scroll: `${data.scrollW}x${data.scrollH}/${w}x${h}`,

@@ -204,7 +204,7 @@ try {
   const ctxTv = await browser.newContext({ viewport: { width: 1920, height: 1080 }, storageState: TV, locale: "de-DE" });
   const tv = await ctxTv.newPage();
   await tv.goto(`${BASE}/tv?tag=${sonntagA}`, { waitUntil: "domcontentloaded", timeout: 30000 });
-  await tv.waitForSelector("[data-tvh-folie='rueckblick']", { timeout: 30000 });
+  await tv.waitForSelector("[data-tvh-folie='rueckblick']", { state: "attached", timeout: 30000 });
   const tvFolie = await tv.evaluate(() => {
     const el = document.querySelector("[data-tvh-folie='rueckblick']");
     return {

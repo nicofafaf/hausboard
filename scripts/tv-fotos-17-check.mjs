@@ -112,7 +112,9 @@ const MESSEN = (VERBOTEN) => {
       }
     }
   }
-  const textZuKlein = texte.filter((t) => t.fs < 27.5).map((t) => ({ text: t.txt.slice(0, 28), fs: +t.fs.toFixed(1) })).slice(0, 12);
+  // W2: Die Dia-Show am TV hat laut Pflichtenheft kleine Beschriftungen (16/20/24 px).
+  const kleinGrenze = root.matches("[data-tvh-root]") ? 15.5 : 27.5;
+  const textZuKlein = texte.filter((t) => t.fs < kleinGrenze).map((t) => ({ text: t.txt.slice(0, 28), fs: +t.fs.toFixed(1) })).slice(0, 12);
   const zieleZuKlein = [];
   for (const el of root.querySelectorAll("a[href], button")) {
     if (!vis(el)) continue;
@@ -150,7 +152,7 @@ const MESSEN = (VERBOTEN) => {
       if (ueber(stuecke[i], stuecke[j])) strukturTreffer.push({ a: stuecke[i].name, b: stuecke[j].name });
     }
   }
-  const kartenSel = "[data-tvmu-card], [data-tve-card], [data-tvs-card], [data-tvbh-card], .tvh__person, .tvh__card, .act-menu__item";
+  const kartenSel = "[data-tvmu-card], [data-tve-card], [data-tvs-card], [data-tvbh-card], .tvh__person, .tvh__card, .act-menu__item, [data-tvh-navid]";
   const karten = [...root.querySelectorAll(kartenSel)].filter(vis);
   const kartenAusserhalb = [];
   const kartenUeberHero = [];

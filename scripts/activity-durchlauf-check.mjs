@@ -315,7 +315,7 @@ try {
       scrollH: document.documentElement.scrollHeight,
     }));
     offeneRunde = null;
-    check("Wenn ich vom Activity-Menü zur TV-Startseite zurückgehe, dann steht /tv auf „Heute“ ohne Scrollen.", start.pfad === "/tv" && start.ansicht === "heute" && start.scrollW <= 1920 && start.scrollH <= 1080, start);
+    check("Wenn ich vom Activity-Menü zur TV-Startseite zurückgehe, dann steht /tv auf der ersten Folie „Wer hat was“ ohne Scrollen.", start.pfad === "/tv" && start.ansicht === "wer-was" && start.scrollW <= 1920 && start.scrollH <= 1080, start);
   } catch (error) {
     if (offeneRunde) await schliesseRunde(offeneRunde.tv, offeneRunde.code);
     check("Activity mit TV, Bewohner und Gast durchspielen: Der Lauf geht ohne Fehler bis zum Ende durch.", false, String(error?.stack ?? error).slice(0, 700));

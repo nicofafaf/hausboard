@@ -93,7 +93,7 @@ try {
   await phone.waitForSelector("[data-tvrc]", { timeout: 30000 });
   await tv.goto(`${kit.base}/tv`, { waitUntil: "domcontentloaded", timeout: 30000 });
   await tv.waitForSelector("[data-tvh-root]", { timeout: 30000 });
-  await tv.waitForFunction(() => document.querySelector("[data-tvh-root]")?.getAttribute("data-tvh-view") === "heute", null, { timeout: 8000 }).catch(() => undefined);
+  await tv.waitForFunction(() => document.querySelector("[data-tvh-root]")?.getAttribute("data-tvh-view") === "wer-was", null, { timeout: 8000 }).catch(() => undefined);
   await sleep(1200);
 
   await phone.evaluate(() => {
@@ -125,18 +125,21 @@ try {
     window.__tvSpur = { pfade: [], ansichten: [], aufgaben: [] };
     if (window.__tvSpurTimer) clearInterval(window.__tvSpurTimer);
     let pfad = location.pathname;
-    let ansicht = document.querySelector("[data-tvh-root]")?.getAttribute("data-tvh-view") ?? null;
+    // W2: Die Dia-Show wechselt ihre Folien von selbst; ein Fernbedienungs-Kartenwechsel
+    // pausiert sie (Pause-Zeitpunkt ändert sich). Nur diese Reaktion wird gespurt,
+    // damit der automatische 12-Sekunden-Takt die Messung nicht verfälscht.
+    let ansicht = document.querySelector("[data-tvh-root]")?.getAttribute("data-tvh-pause-bis") ?? null;
     let aufgabeDa = Boolean(document.querySelector("[data-tv-aufgabe]"));
     window.__tvSpurTimer = setInterval(() => {
       if (location.pathname !== pfad) {
         pfad = location.pathname;
         window.__tvSpur.pfade.push({ at: Date.now(), pfad });
-        ansicht = document.querySelector("[data-tvh-root]")?.getAttribute("data-tvh-view") ?? null;
+        ansicht = document.querySelector("[data-tvh-root]")?.getAttribute("data-tvh-pause-bis") ?? null;
       }
-      const a = document.querySelector("[data-tvh-root]")?.getAttribute("data-tvh-view") ?? null;
-      if (a !== null && a !== ansicht) {
+      const a = document.querySelector("[data-tvh-root]")?.getAttribute("data-tvh-pause-bis") ?? null;
+      if (a && a !== "" && a !== ansicht) {
         ansicht = a;
-        window.__tvSpur.ansichten.push({ at: Date.now(), ansicht: a });
+        window.__tvSpur.ansichten.push({ at: Date.now(), ansicht: "pause" });
       }
       const da = Boolean(document.querySelector("[data-tv-aufgabe]"));
       if (da && !aufgabeDa) window.__tvSpur.aufgaben.push({ at: Date.now(), titel: (document.querySelector("[data-tv-aufgabe-titel]")?.textContent ?? "").trim().slice(0, 60) });
@@ -226,7 +229,7 @@ try {
   /** Wartet, bis der TV wieder auf /tv mit Ansicht „heute“ steht. */
   const tvAufStart = async () => {
     await tv.waitForFunction(() => location.pathname === "/tv", null, { timeout: 5000 }).catch(() => undefined);
-    await tv.waitForFunction(() => document.querySelector("[data-tvh-root]")?.getAttribute("data-tvh-view") === "heute", null, { timeout: 5000 }).catch(() => undefined);
+    await tv.waitForFunction(() => document.querySelector("[data-tvh-root]")?.getAttribute("data-tvh-view") === "wer-was", null, { timeout: 5000 }).catch(() => undefined);
     await sleep(350);
   };
 

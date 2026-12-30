@@ -4,13 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
-import {
-  DIA_FADE_MS,
-  DIA_PAUSE_MS,
-  DIA_SLIDE_MS,
-  type DiaData,
-  type DiaSlideId,
-} from "@/lib/tv/diashow";
+import type { DiaData, DiaSlideId } from "@/lib/tv/diashow";
+
+/** Gleiche Werte wie in lib/tv/diashow.ts; hier lokal, damit der Client kein Servermodul lädt. */
+const DIA_SLIDE_MS = 12_000;
+const DIA_FADE_MS = 600;
+const DIA_PAUSE_MS = 600_000;
 
 type ZielId = "haus" | "heute" | "spiele";
 
@@ -205,11 +204,13 @@ export default function TvDiashow({ data }: { data: DiaData }) {
 
       if (key === "ArrowLeft" || key === "ArrowRight") {
         event.preventDefault();
+        event.stopPropagation();
         moveFocus(key === "ArrowRight" ? 1 : -1);
         return;
       }
       if (key === "Escape" || key === "Backspace" || key === "GoBack" || key === "BrowserBack" || key === "XF86Back") {
         event.preventDefault();
+        event.stopPropagation();
         if (goalRef.current !== "heute") {
           goalRef.current = "heute";
           setGoal("heute");
@@ -220,6 +221,7 @@ export default function TvDiashow({ data }: { data: DiaData }) {
       }
       if (key === " " || key === "Spacebar" || key === "OK" || key === "Select") {
         event.preventDefault();
+        event.stopPropagation();
         pause();
         return;
       }
@@ -227,13 +229,14 @@ export default function TvDiashow({ data }: { data: DiaData }) {
         const navid = link?.getAttribute("data-tvh-navid");
         if (navid === "heute" || !navid) {
           event.preventDefault();
+          event.stopPropagation();
           pause();
         }
         // Haus/Spiele: nativer Klick auf das Ziel.
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [moveFocus, pause, router]);
 
   // Berührung am Handy oder Tipp pausiert 10 Minuten.
@@ -267,6 +270,7 @@ export default function TvDiashow({ data }: { data: DiaData }) {
       data-tvh-view={slide}
       data-tvh-slide={slide}
       data-tvh-slide-index={index}
+      data-tvh-view-index={index}
       data-tvh-paused={paused ? "true" : "false"}
       data-tvh-pause-bis={pauseUntil ? String(pauseUntil) : ""}
       data-tvh-reduced={reduced ? "true" : "false"}
@@ -416,30 +420,22 @@ export default function TvDiashow({ data }: { data: DiaData }) {
               {id === "rueckblick" && data.rueckblick ? (
                 <div className="tvd__rueckblick" data-tvh-slide-rueckblick>
                   <h2 className="tvd__rueckblick-titel">Sonntagsrückblick</h2>
-                  {data.rueckblick.totalDone === 0 && data.rueckblick.people.every((person) => person.done === 0) ? (
-                    <p className="tvd__rueckblick-zeile">
-                      Diese Woche wurde noch nichts erledigt.
-                    </p>
-                  ) : (
-                    <>
-                      <p className="tvd__rueckblick-zeile" data-tvh-rueckblick-geschafft>
-                        Diese Woche geschafft: {data.rueckblick.totalDone}
-                      </p>
-                      <ul className="tvd__rueckblick-personen">
-                        {data.rueckblick.people.map((person) => (
-                          <li key={person.personId} data-tvh-rueckblick-person={person.name}>
-                            {person.name}: {person.done} geschafft, {person.points} Punkte, Serie {person.streak}
-                          </li>
-                        ))}
-                      </ul>
-                      <p className="tvd__rueckblick-zeile" data-tvh-rueckblick-taler>
-                        Taler gesamt: {data.rueckblick.totalTaler}
-                      </p>
-                      <p className="tvd__rueckblick-zeile" data-tvh-rueckblick-top>
-                        Am meisten geschafft: {data.rueckblick.topName ?? "niemand"}
-                      </p>
-                    </>
-                  )}
+                  <p className="tvd__rueckblick-zeile" data-tvh-rueckblick-geschafft>
+                    Diese Woche geschafft: {data.rueckblick.totalDone}
+                  </p>
+                  <ul className="tvd__rueckblick-personen">
+                    {data.rueckblick.people.map((person) => (
+                      <li key={person.personId} data-tvh-rueckblick-person={person.name}>
+                        {person.name}: {person.done} geschafft, {person.points} Punkte, Serie {person.streak}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="tvd__rueckblick-zeile" data-tvh-rueckblick-taler>
+                    Taler gesamt: {data.rueckblick.totalTaler}
+                  </p>
+                  <p className="tvd__rueckblick-zeile" data-tvh-rueckblick-top>
+                    Am meisten geschafft: {data.rueckblick.topName ?? "niemand"}
+                  </p>
                   <p className="tvd__rueckblick-next" data-tvh-rueckblick-next>
                     {data.rueckblick.nextWeek.length > 0
                       ? `Nächste Woche: ${data.rueckblick.nextWeek.join(", ")}`

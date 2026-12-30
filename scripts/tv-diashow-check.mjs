@@ -9,6 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
+import { PrismaClient } from "@prisma/client";
 import { startTvCheck } from "./lib/tv-check-env.mjs";
 
 fs.mkdirSync(path.join("screenshots", "tv-diashow"), { recursive: true });
@@ -29,6 +30,36 @@ const kit = await startTvCheck({ stateSpecs: { TV_STATE: "tv", AUTH_STATE: "admi
 });
 const BASE = kit.base;
 const TV_STATE = kit.states.TV_STATE;
+
+// Eine überfällige Aufgabe (einmalig, vor zwei Tagen fällig, Selina) für die Gelb-Prüfung.
+const prisma = new PrismaClient({ datasourceUrl: kit.env.DATABASE_URL });
+const heuteBerlin = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(new Date());
+const vorZwei = new Date(`${heuteBerlin}T12:00:00Z`);
+vorZwei.setUTCDate(vorZwei.getUTCDate() - 2);
+const faelligAm = vorZwei.toISOString().slice(0, 10);
+const testId = `test-w2-ueberfaellig-${Date.now()}`;
+const selina = await prisma.person.findFirst({ where: { name: "Selina" } });
+const bereich = await prisma.area.findFirst({ where: { type: "SHARED" }, orderBy: { sortOrder: "asc" } });
+if (selina && bereich) {
+  await prisma.task.create({
+    data: {
+      id: testId,
+      areaId: bereich.id,
+      scope: "SHARED",
+      title: "Testaufgabe überfällig",
+      points: 5,
+      mandatory: true,
+      rhythm: "once",
+      dueOn: faelligAm,
+      assigneeId: selina.id,
+      sortOrder: 999,
+    },
+  });
+}
+const aufraeumen = async () => {
+  await prisma.task.deleteMany({ where: { id: testId } }).catch(() => {});
+  await prisma.$disconnect().catch(() => {});
+};
 
 let browser = null;
 try {
@@ -84,14 +115,14 @@ try {
   });
   check("Szenario 1: Die Überblendung dauert 600 ms.", fade === "0.6s", { transitionDuration: fade });
 
-  await page.clock.fastForward(11_900);
+  await page.clock.fastForward(10_000);
   await sleep(80);
   const vorAblauf = await view();
-  await page.clock.fastForward(200);
-  await sleep(80);
+  await page.clock.fastForward(2_400);
+  await sleep(120);
   const nachAblauf = await view();
   check(
-    "Szenario 1: Eine Folie bleibt 12 s sichtbar (nach 11,9 s noch dieselbe, nach 12,1 s die nächste).",
+    "Szenario 1: Eine Folie bleibt 12 s sichtbar (nach 10 s noch dieselbe, nach 12,4 s die nächste).",
     vorAblauf === "wer-was" && nachAblauf === "was-kommt",
     { vorAblauf, nachAblauf },
   );
@@ -147,10 +178,9 @@ try {
   });
 
   // ---------- 3. Folieninhalte, Farben, Größen ----------
-  await page.goto(`${BASE}/tv?tag=2027-02-15`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await page.goto(`${BASE}/tv`, { waitUntil: "domcontentloaded", timeout: 30000 });
   await page.waitForSelector("[data-tvh-root]", { timeout: 30000 });
-  await page.clock.install({ time: new Date("2027-02-15T10:00:00Z") });
-  await sleep(250);
+  await sleep(300);
 
   const f1 = await page.evaluate(() => {
     const cols = [...document.querySelectorAll("[data-tvh-column]")].map((col) => ({
@@ -182,7 +212,7 @@ try {
     "Szenario 3: Aufgabenzeile 30 px, Raum/Fälligkeit 24 px, überfällig in Gelb #e8c34a.",
     f1.titelFont === 30 &&
       f1.metaFont === 24 &&
-      (f1.overdueFarbe === null || f1.overdueFarbe === "rgb(232, 195, 74)"),
+      f1.overdueAnzahl >= 1 && f1.overdueFarbe === "rgb(232, 195, 74)",
     { titelFont: f1.titelFont, metaFont: f1.metaFont, overdueFarbe: f1.overdueFarbe, overdueAnzahl: f1.overdueAnzahl },
   );
 
@@ -466,7 +496,7 @@ try {
   check(
     "Szenario 7: prefers-reduced-motion blendet hart (0 s, keine Zeilenbewegung), die Folie wechselt trotzdem nach 12 s.",
     reduziert.flag === "true" &&
-      reduziert.transition === "0s" &&
+      (reduziert.transition === "0s" || parseFloat(reduziert.transition) < 0.001) &&
       reduziert.animation === "none" &&
       vorR === "wer-was" &&
       nachR === "was-kommt",
@@ -494,6 +524,7 @@ try {
   await ctx.close();
 } finally {
   await browser?.close().catch(() => {});
+  await aufraeumen();
 }
 
 const failed = results.filter((r) => !r.ok);

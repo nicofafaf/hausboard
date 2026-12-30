@@ -189,8 +189,9 @@ try {
   await tv.goto(`${BASE}/tv`, { waitUntil: "domcontentloaded", timeout: 30000 });
   await tv.waitForSelector("[data-tvh-root]", { timeout: 30000 });
   await tv.waitForTimeout(2500);
+  // W2: Der Fernbedienungs-Kartenwechsel pausiert die Dia-Show (Pause-Zeitpunkt ändert sich).
   const ansicht = () =>
-    tv.evaluate(() => document.querySelector("[data-tvh-root]")?.getAttribute("data-tvh-view-index") ?? null);
+    tv.evaluate(() => document.querySelector("[data-tvh-root]")?.getAttribute("data-tvh-pause-bis") ?? null);
   const druecke = async (command) => {
     const t0 = Date.now();
     const res = await phone.evaluate(async (cmd) => {
@@ -286,7 +287,7 @@ try {
     let angekommen = true;
     try {
       await tv.waitForFunction(
-        (prev) => (document.querySelector("[data-tvh-root]")?.getAttribute("data-tvh-view-index") ?? null) !== prev,
+        (prev) => (document.querySelector("[data-tvh-root]")?.getAttribute("data-tvh-pause-bis") ?? null) !== prev,
         vor,
         { timeout: 3000, polling: 10 },
       );

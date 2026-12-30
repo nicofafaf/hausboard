@@ -237,6 +237,8 @@ export async function loadTvDiashow(dayKey: DayKey = todayKey(), options: LoadDi
       a.title.localeCompare(b.title, "de"),
   );
 
+  const fallbackPersonId = residents(people)[0]?.id ?? null;
+  const personNameById = new Map(residents(people).map((person) => [person.id, person.name]));
   const shared: DiaShared[] = open
     .filter((task) => task.scope === "SHARED" || task.ownerIds.length > 1)
     .sort(
@@ -246,13 +248,16 @@ export async function loadTvDiashow(dayKey: DayKey = todayKey(), options: LoadDi
         a.title.localeCompare(b.title, "de"),
     )
     .slice(0, 5)
-    .map((task) => ({
-      id: task.id,
-      title: task.title,
-      points: task.points,
-      personName: task.assigneeName,
-      personId: task.assigneeId,
-    }));
+    .map((task) => {
+      const personId = task.assigneeId ?? task.ownerIds[0] ?? fallbackPersonId;
+      return {
+        id: task.id,
+        title: task.title,
+        points: task.points,
+        personName: task.assigneeName ?? (personId ? (personNameById.get(personId) ?? null) : null),
+        personId,
+      };
+    });
 
   const termine = buildTermine(overview, dayKey);
   const isSunday = weekdayIndex(dayKey) === 6;

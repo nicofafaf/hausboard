@@ -109,15 +109,15 @@ try {
     new MutationObserver(() => {
       window.__hbWechsel.push({
         at: Date.now(),
-        view: root.getAttribute("data-tvh-view-index"),
+        view: root.getAttribute("data-tvh-pause-bis"),
       });
-    }).observe(root, { attributes: true, attributeFilter: ["data-tvh-view-index", "data-tvh-view"] });
+    }).observe(root, { attributes: true, attributeFilter: ["data-tvh-pause-bis"] });
   });
   /** Leert die Wechsel-Liste am TV und gibt die aktuelle Ansicht zurück. */
   const bereit = () =>
     tv.evaluate(() => {
       window.__hbWechsel = [];
-      return document.querySelector("[data-tvh-root]")?.getAttribute("data-tvh-view-index") ?? null;
+      return document.querySelector("[data-tvh-root]")?.getAttribute("data-tvh-pause-bis") ?? null;
     });
   /** Drückt am Handy; die Uhr läuft im Handy-Browser um den POST herum. */
   const druecke = async (command) => {

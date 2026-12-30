@@ -527,10 +527,10 @@ try {
   await page.screenshot({ path: path.join(OUT, "leer-aufgaben-tv-offen-1280x720.png") });
 
   await page.goto(`${BASE}/tv`, { waitUntil: "domcontentloaded", timeout: 30000 });
-  await page.waitForSelector(".tvh[data-tvh-root]", { timeout: 30000 });
+  await page.waitForSelector("[data-tvh-root]", { timeout: 30000 });
   await page.waitForTimeout(500);
   const leerTv = {
-    personen: await alleTexte(page, ".tvh__personmeta"),
+    personen: await alleTexte(page, "[data-tvh-folie='wer-was'] .tvd__leer"),
     aufgaben: await page.locator("[data-tvh-task]").count(),
     scroll: await keinScroll(page),
   };
@@ -549,7 +549,7 @@ try {
       leerOffen.liste === 0 &&
       leerOffen.scroll &&
       leerTv.personen.length > 0 &&
-      leerTv.personen.every((p) => p.text === "Nichts offen." && p.font >= 28 && p.sichtbar) &&
+      leerTv.personen.every((p) => p.text === "nichts offen" && p.font >= 28 && p.sichtbar) &&
       leerTv.aufgaben === 0 &&
       leerTv.scroll,
     metrics.leerAufgaben,

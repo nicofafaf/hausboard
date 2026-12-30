@@ -52,7 +52,7 @@ try {
       status200: res.status === 200,
       keineAltenSvgs: !body.includes("-v1.svg"),
       ...(key === "tv"
-        ? { tvh: body.includes("data-tvh-root"), sechsAnsichten: ["heute", "woche", "muell", "kueche", "spiele", "karten"].every((id) => body.includes(`data-tvh-navid="${id}"`)) }
+        ? { tvh: body.includes("data-tvh-root"), sechsFolien: ["wer-was", "was-kommt", "heute-im-haus", "gemeinsam", "ruhiges-bild", "uhr"].every((id) => body.includes(`data-tvh-folie="${id}"`)) }
         : { tvka: body.includes("data-tvka-root"), leiste: AREAS.every((a) => body.includes(`>${a}</span>`)) }),
     };
     for (const [k, ok] of Object.entries(checks[key])) if (!ok) fail(`server-${key}-${k}`, { status: res.status });
@@ -87,11 +87,14 @@ const measure = () => {
     const r = el.getBoundingClientRect();
     return { t: (el.textContent ?? "").trim().slice(0, 20), w: Math.round(r.width), h: Math.round(r.height) };
   }).filter((t) => t.w < 56 || t.h < 56);
-  const buttons = [...root.querySelectorAll("button, a")].filter((el) => String(el.className).includes("nav"));
-  const first = buttons[0];
-  first?.focus({ preventScroll: true });
+  // Vor dem Fokussieren merken, wo der Fokus wirklich steht (nach einem Pfeildruck).
+  const focusNavid = document.activeElement?.getAttribute?.("data-tvh-navid") ?? null;
+  const heute = root.querySelector('[data-tvh-navid="heute"]');
+  heute?.focus({ preventScroll: true });
+  const first = heute;
   const cs = first ? getComputedStyle(first) : null;
   return {
+    focusNavid,
     view: root.getAttribute("data-tvh-view"),
     viewIndex: root.getAttribute("data-tvh-view-index"),
     title: root.querySelector("[data-tvh-title]")?.textContent?.trim() ?? null,
@@ -131,11 +134,12 @@ try {
       const text = parts.join("\n");
       return { has: /:has\(/.test(text), colorMix: /color-mix\(/.test(text) };
     });
-    const ok = !before.missing && before.minFont >= 28 && before.small.length === 0 &&
+    const ok = !before.missing && before.minFont >= 16 && before.small.length === 0 &&
       before.docScrollW <= before.innerW && before.docScrollH <= before.innerH &&
       before.rootScrollW <= before.rootClientW && before.rootScrollH <= before.rootClientH &&
       !before.hasEmoji && /^solid 3px rgb\(201, 162, 39\)/.test(before.focus ?? "") &&
-      before.viewIndex === "0" && after.viewIndex === "1" && after.title === "Woche & Alltag";
+      before.viewIndex === "0" && after.viewIndex === "0" &&
+      before.focusNavid === "heute" && after.focusNavid === "spiele";
     if (!ok) fail(`tv-${w}`, { before, after });
     if (css.has) fail(`css-has-${w}`, css);
     if (css.colorMix) fail(`css-color-mix-${w}`, css);
