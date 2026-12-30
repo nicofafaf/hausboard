@@ -150,6 +150,12 @@ const CHECKS = [
     note: "Gäste-Freigabe: Gastschalter am TV (56 px/28 px) und in der Bewohner-Fernbedienung (44 px/16 px); Gast gesperrt → liest die Sperre; Freigeben → Gast tritt bei und drückt „Spiele“ → TV wechselt auf Spiele; Sperren → Gast drückt „Heute“ → TV bleibt auf Spiele; Schalter am TV gibt frei und sperrt wieder.",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
+  {
+    name: "geraeteweg-check",
+    script: "scripts/geraeteweg-check.mjs",
+    note: "Geräteweg am TV ohne Bewohner-Konto: /tv/koppeln gibt dem frischen Browser das TV-Cookie (180 Tage), Code + QR + Gastschalter; /verbinden leitet das TV-Gerät auf /tv; Handy tritt über /verbinden?code=… bei, TV wechselt auf /tv; Karte „Spiele“ → /tv/spiele; Gast freigeben → TV „Gäste dürfen steuern“, Gast tritt bei und darf steuern; Gast sperren → TV „Gäste sind gesperrt“, Gast liest die Sperre (403); Aufräumen (Testkopplungen, TV-Testgerät).",
+    states: { AUTH_STATE: "admin" },
+  },
 ];
 
 function parseArgs(argv) {
