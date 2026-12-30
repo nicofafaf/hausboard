@@ -182,6 +182,13 @@ automatisch ergänzt. Der Seed läuft **nur**, wenn die Datenbank leer ist.
 Ein `docker compose down -v` löscht die Volumes – **nicht** benutzen, außer man
 will wirklich alles verlieren.
 
+**Alles auf einem Server:** App und Datenbank laufen als Container auf demselben
+gemieteten Hetzner-Server (Standort des Servers, z. B. Nürnberg) und sprechen
+sich nur über das interne Compose-Netz auf `db:5432` an. Es gibt keine getrennte
+Datenbank bei einem anderen Anbieter; damit liegen App und Datenbank immer in
+derselben Region. Die App hält höchstens 10 Datenbankverbindungen
+(`connection_limit=10` in `docker-compose.yml`), die Datenbank erlaubt 100.
+
 ---
 
 ## 6. Backup und Zurückspielen
