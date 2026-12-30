@@ -505,12 +505,36 @@ try {
   await schlaf(600);
   await messe(tv, "GAME_OVER");
   const endeSt = await holeTv(tv, code);
-  check("GAME_OVER zeigt die Siegerehrung mit Podium und Rangliste (vier Spieler).", (await tv.locator("[data-sm-podium]").count()) >= 3 && (await tv.locator("[data-sm-rang]").count()) === 4 && Boolean(endeSt.spielEnde), {
-    podium: await tv.locator("[data-sm-podium]").count(),
-    rang: await tv.locator("[data-sm-rang]").count(),
-    grund: endeSt.spielEnde?.grund,
-    gewinner: endeSt.spielEnde?.gewinnerName,
-  });
+  // Game Over: Podium, Rangliste (Platz 1 = Gewinner, nach Vermögen sortiert), Siegeransage.
+  const endeText = (await tv.locator(".smtv").innerText()).replace(/\s+/g, " ");
+  const endeRang = await tv.evaluate(() =>
+    [...document.querySelectorAll(".smtv [data-sm-rang]")].map((li) => ({
+      platz: Number(li.getAttribute("data-sm-rang")),
+      name: (li.querySelector(".smtv__rangname")?.textContent ?? "").trim(),
+      geld: (li.querySelector(".smtv__ranggeld")?.textContent ?? "").trim(),
+      sieger: li.classList.contains("is-sieger"),
+    })),
+  );
+  const endeGewinner = endeSt.spielEnde?.gewinnerName ?? null;
+  check(
+    "GAME_OVER (Game Over nach Blitz-Runden): Siegerehrung mit Podium (3 Plätze), Rangliste mit vier Spielern (Platz 1 ist der Gewinner und trägt „is-sieger“, die anderen nicht), Ansage „… gewinnt.“.",
+    (await tv.locator("[data-sm-podium]").count()) >= 3 &&
+      Boolean(endeSt.spielEnde) &&
+      endeRang.length === 4 &&
+      endeRang.every((r, i) => r.platz === i + 1 && /^\d+(\.\d{3})* €$/.test(r.geld)) &&
+      Boolean(endeGewinner) &&
+      endeRang[0].name === endeGewinner &&
+      endeRang[0].sieger &&
+      endeRang.slice(1).every((r) => !r.sieger) &&
+      endeText.includes(`${endeGewinner} gewinnt.`) &&
+      endeSt.spielEnde?.grund === "RUNDENLIMIT",
+    {
+      podium: await tv.locator("[data-sm-podium]").count(),
+      rang: endeRang,
+      grund: endeSt.spielEnde?.grund,
+      gewinner: endeGewinner,
+    },
+  );
   check("„Nochmal“ ist am Ende sichtbar und bedienbar.", (await tv.locator("[data-sm-nochmal]").isVisible()) && (await tv.locator("[data-sm-nochmal]").isEnabled()));
   check(
     "Eine Seitenwette wurde gesetzt (Runde, Tipp, Einsatz) und lag am TV („Seitenwetten: 1 Wette liegen.“).",
@@ -539,13 +563,25 @@ try {
     wette.aufgeloest && wette.posten.length === 2 && wette.ausgang !== null && wettTexte.some((t) => /[+−]/.test(t)),
     { wettTexte, posten: wette.posten, ausgang: wette.ausgang },
   );
+  // Auktion mit Zuschlag: Gebote vom Mindestbetrag bis zur Erhöhung, Zuschlag an den Höchstbietenden.
+  const euro = (n) => `${Math.round(Number(n)).toLocaleString("de-DE")} €`;
   check(
-    "In der Auktion wurden Gebote abgegeben und der Zuschlag fiel an den Höchstbietenden.",
-    gebote.length >= 1 && Boolean(zuschlag && zuschlag.gewinner && zuschlag.betrag > 0) && /Zuschlag/.test(zuschlagText) && zuschlagText.includes(zuschlag.gewinner),
-    { gebote, zuschlag, zuschlagText: zuschlagText.slice(0, 180) },
+    "Auktion mit Zuschlag: Die Handys bieten (Mindestbetrag, dann Erhöhung), der TV zeigt „Zuschlag: <Name> · <Betrag>“, der Zuschlag fällt an den Höchstbietenden (letztes Gebot).",
+    gebote.length >= 1 &&
+      Boolean(zuschlag && zuschlag.gewinner && zuschlag.betrag > 0) &&
+      Boolean(zuschlag.titel) &&
+      zuschlag.gewinner === gebote[gebote.length - 1].handy &&
+      /Zuschlag: /.test(zuschlagText) &&
+      zuschlagText.includes(`${zuschlag.gewinner} · ${euro(zuschlag.betrag)}`),
+    { gebote, zuschlag, zuschlagText: zuschlagText.slice(0, 200) },
   );
+  // Edition Trink (Länge Blitz): Schlucke werden vergeben und stehen am Ende je Person.
   const schluckeSumme = endeSt.spieler.reduce((sum, p) => sum + (p.schluckeGesamt ?? 0), 0);
-  check("Edition Trink: Es wurden Schlucke vergeben (mindestens eine Person betroffen).", schluckeSumme > 0, { schluckeSumme, spieler: endeSt.spieler.map((p) => `${p.name}:${p.schluckeGesamt ?? 0}`) });
+  check(
+    "Edition Trink (Länge Blitz): Schlucke wurden vergeben (Summe > 0), jede der vier Personen hat einen ganzen Schluckstand ≥ 0 in der Endabrechnung.",
+    schluckeSumme > 0 && endeSt.spieler.length === 4 && endeSt.spieler.every((p) => Number.isInteger(p.schluckeGesamt ?? 0) && (p.schluckeGesamt ?? 0) >= 0),
+    { schluckeSumme, spieler: endeSt.spieler.map((p) => `${p.name}:${p.schluckeGesamt ?? 0}`) },
+  );
 
   for (const [phase, p] of Object.entries(phasen)) {
     check(
