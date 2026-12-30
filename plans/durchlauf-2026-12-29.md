@@ -1561,3 +1561,48 @@ Prüfung (`scripts/fernbedienung-weltklasse-check.mjs`, 390×844, gekoppeltes Ad
 - Erster Kaltaufruf einer TV-Route (Next-RSC, vor dem Aufwärmen) kann 300 ms überschreiten; gemessen wurde der warme Wechsel. Ein Vorladen der Kartenrouten wäre eine eigene Runde.
 - 60 fps mit Headless-Chromium (1280×720) gemessen; echtes Sony-Panel kann anders takten. Gerätetest (4 Handgriffe in `plans/geraetetest.md`) nur mit Hardware; INP ohne RUM nicht messbar.
 - Vibration ist im Browser nur nachgebildet (Zähler); auf echten Geräten hängt die Haptik von der Browser-Freigabe ab.
+
+---
+
+## Runde 17 – 30.12.2026: die sechs Sony-TV-Fotos (Activity, Hinweise, QR nur auf /tv/koppeln)
+
+Auftrag: Nicos sechs Fotos vom Sony-TV (15:12–15:14) reparieren, unnötige Hinweise entfernen („jeder weiß, dass man den Barcode scannt“), Activity morgen sicher spielbar, alles final. Optik bleibt: #0b0d10 / #c9a227 / #f2efe9, TV-Text ≥ 28 px, Ziele ≥ 56 px, keine Erklärtexte.
+
+### 1. App-Änderungen
+
+- **QR-Kasten nur auf /tv/koppeln:** `components/connect/TvConnectHost.tsx` gibt für TV-Seiten keinen `TvConnectStrip` mehr aus (`configFor` → `null`). Vorher lag „Verbinden 4761“ fest oben rechts auf `/tv/muell`, `/tv/essen` und weiteren Seiten. Auf `/tv/koppeln` steht weiter der eigene große QR + 4-stelliger Code; `TvAreaBar` blendet die Bereichs-Leiste dort jetzt auch im DOM aus (`/tv/koppeln`, vorher nur visuell versteckt).
+- **Koppelseite ohne Erklärtexte:** `components/tv/TvGate.tsx`: „Fernbedienung“ (Kicker), „Verbinden“ (Titel), „Code am Handy eingeben“ sind entfernt. Es bleiben Marke, Uhr, QR (`data-tv-pair-qr`), der 4-stellige Code und der Gast-Schalter („Gäste sind gesperrt“ / „Gast freigeben“ bzw. „Gäste dürfen steuern“ / „Gäste sperren“).
+- **Hinweise raus:**
+  - `components/tv/TvHaushalt.tsx`: `[data-tvh-hint]` („Wechselt alle 45 Sekunden“ / „Wechsel nur per Taste“) entfernt; der 45-s-Takt und die Pause bei Berührung bleiben.
+  - `app/tv/buehne/page.tsx`: Status „Die Bühne steht auf …“ und Feld „5/6 Bereiche“ entfernt; nur eine laufende FamilieParty nennt ihren Stand. Leere Status-/Feldzeilen blendet `tv-keyart.css` über `.tvka__status:empty, .tvka__pill:empty { display: none; }` aus (Platz bleibt für Karten).
+  - `components/activity/ActivityMainMenu.tsx` + `activity-menu.css`: Status „Das Spielbrett für den Tisch.“, Feld „Hauptmenü“, die Info-Tafel („Partyspiel für den Abend … Am Handy mitspielen: verbinden“) und „Pfeiltasten wählen, OK drückt.“ sind entfernt. Das Menü ist jetzt ein ruhiges 2×2-Raster (Neue Partie, So geht’s, Figuren, Spiele).
+- **Activity am TV:** Rundenansicht und Endstand (Sieg/Ergebnis) geprüft: keine Überlappung, kein Scrollen, Leiste nicht über Inhalt, Text ≥ 28 px, Ziele ≥ 56 px (siehe `activity-durchlauf-check`).
+
+### 2. Fotofälle: vorher/nachher
+
+- Vorher-Screenshots (aktueller Code nach Runde 16, 1280×720 und 1920×1080, sechs Routen plus `/tv/buehne`): `tmp/r17-vorher/`, kopiert als `screenshots/tv-fotos-17/vorher_*.png` (nicht gestaged).
+- Nachher-Screenshots: `screenshots/tv-fotos-17/nachher_*.png`, Kopien in `tmp/r17-nachher/`; Activity-Runde/Ende/Menü: `screenshots/activity-durchlauf/`.
+- Die Überlappungen aus Foto 1/3/4/5 (alter Build: „Nichts überfällig“ über Karten, Karten unter der Leiste, Titel unter Karten, Spiele-Raster übereinander) waren am Code nach Runde 16 nicht mehr reproduzierbar. Reproduzierbar und gefixt: QR-Streifen auf `/tv/muell` und `/tv/essen`, Erklärtexte auf `/tv/koppeln`, Hinweistexte auf `/tv`, `/tv/buehne` und im Activity-Menü.
+- `tmp/r17-probe/` (1280×600): `/tv` scrollt nicht, Leiste unter Karten; `/tv/muell`/`/tv/essen` hatten `strip:true` (jetzt 0).
+
+### 3. Neue Prüfungen (in `scripts/check-tv.mjs`, jetzt 41 Checks)
+
+- **`tv-fotos-17-check` (40. Check, 14/14 grün, 22 s):** 7 Fälle (`/tv`, `/tv/koppeln`, `/tv/muell`, `/tv/essen`, `/tv/spiele`, `/tv/activity`, `/tv/buehne`) × 1280×720 und 1920×1080. Je Fall: HTTP 200, keine Seitenfehler, kein Scrollen (scrollW/H, scrollY 0), sichtbare Textblöcke überlappen nicht, nichts außerhalb des Bildes, keine Kürzung durch Clipping (Ellipsis-Marken ausgenommen), Hero/Stage/Leiste überlappen nicht, Karten im Bild und nicht über dem Hero, Bildtexte nicht über dem Bild, Leiste nicht über Karten, Text ≥ 28 px, Ziele ≥ 56 px, kein QR-Kasten (`.tvconn--inmain`, `[data-tv-connect-qr]`, `[data-tv-pair-qr]`) außer auf `/tv/koppeln`; dort: QR ≥ 200 px im Bild, Code 4-stellig, Gast-Schalter sichtbar, sichtbare Texte nur Code/Gast-Schalter/Marke/Uhr; verbotene Hinweise („Wechselt alle“, „Wechsel nur per“, „Die Bühne steht“, „Bereiche“, „Code am Handy“, „Barcode“, „Öffne die App“, „Fernbedienung“) fehlen überall. Aktiv/Heute haben mindestens 4 Karten, Spiele 7, Müll 4, Essen 5.
+- **`activity-durchlauf-check` (41. Check, 10/10 grün, 11 s):** TV 1920×1080 + Handy Bewohner (Nico, angemeldet) + Handy Gast (Clara, ohne Anmeldung): `/tv/activity` → Neue Partie (Code 4-stellig) → Bewohner tritt bei und wählt Feder/Messing → Gast tritt über `/verbinden?code=` mit Namen bei und wählt Laterne/Moos → TV zeigt beide bereit → Klassik, offene Runden aus → Start → TV-Runde bei 1280×720 und 1920×1080 gemessen (67 Textblöcke, 0 Überlappung, 0 außerhalb, Leiste frei, Text ≥ 28 px, Ziele ≥ 56 px, kein Scrollen) → Risiko 3, „Begriff zeigen“ (Begriff am Handy), „Fertig“ → TV „Richtig“ → Punkte über `/api/activity/<code>/state?view=tv`: Nico 0 → 3 → „Ende“ → Endstand (`[data-act-brett-sieg]`) → „Lobby schließen“ → Activity-Menü (8 Textblöcke, keine Überlappung, kein Scrollen) → `/tv` „Heute“ ohne Scrollen. Keine Seitenfehler.
+- **Angepasste Prüfungen:** `durchlauf-check` Abschnitt 2 neu (kein Verbinden-Kasten auf 19 TV-Seiten außer `/tv/koppeln` bei 1280×720 und 1920×1080; vorher erwartete er den Kasten auf ≥ 10 Seiten); `tv-ruhe-takt-check` (kein Hinweistext mehr, Hinweis-Element 0; Berührung jetzt auf die Fußzeile statt auf den entfernten Hinweis); `tv-haushalt-check` (Hinweis-Elemente 0 statt Textvergleich); `tv-buehne-start-check` (leerer Status/leeres Feld erlaubt; nicht in `check:tv`); `check-tv.mjs` Notiz zu `tv-ruhe-takt-check`.
+
+### 4. Läufe, Commits, Offen
+
+- `npx tsc --noEmit`: **0 Fehler**.
+- Fokuskäufe: `tv-fotos-17-check` **14/14** (22 s), `activity-durchlauf-check` **10/10** (11 s), `tv-leer-netz-check` **6/6** (11 s).
+- Voller `check:tv`-Lauf #26 (41 Checks, `/tmp/r17-checktv`): **40 grün, 1 rot**, Exit 1 – rot: `tv-leer-netz-check` (bekannter Lastflake: nach Netz-Rückkehr blieb die Marke „vor-netz“ im Zeitfenster stehen; im Fokus 6/6 grün).
+- Voller Lauf #27 (41 Checks, `/tmp/r17-checktv2`): **39 grün, 2 rot**, Exit 1 – `activity-3d-runde-check` (Check-Race: beim Übergang Wertung → Sieg unmountet das Brett, bevor das Siegesportal erscheint; `dreiDImmer` wurde in diesem Moment fälschlich false) und `geraeteweg-check` (bekannter Lastflake: 30-s-Timeout auf `[data-tv-connect-code]` bei /tv/koppeln). Beide im Fokus grün.
+- Voller Lauf #28 (41 Checks, `/tmp/r17-checktv3`): **39 grün, 2 rot**, Exit 1 – `activity-3d-runde-check` (gleiches Check-Race) und `geraeteweg-check` (bekannter Lastflake: 30-s-Timeout auf `[data-tv-guest-toggle]` im Bewohner-Cookie-Abschnitt; `tv-leer-netz-check` in diesem Lauf grün).
+- Fix am Check (nicht am Produkt): `activity-3d-runde-check` zählt einen fehlenden `[data-act-brett-ansicht]` nur noch dann als 2D-Rückfall, wenn `[data-act-brett-board]` noch steht und das Siegesportal noch nicht da ist; ein Rückfall auf 2D bei stehendem Brett bleibt rot. Fokus danach 18/18 grün (1:07 min).
+- Voller `check:tv`-Lauf #29 (41 Checks, `/tmp/r17-checktv4`, HEAD `a0b78ef2`): **41 grün, 0 rot**, Exit 0, Dauer **32:37 min** – alle 41 Prüfungen grün, darunter `tv-fotos-17-check` (20 s), `activity-durchlauf-check` (8 s), `activity-3d-runde-check` (59 s), `geraeteweg-check` (19 s), `tv-leer-netz-check` (11 s), `tv-ruhe-takt-check` (4 s).
+- Screenshots nach den Läufen zurückgesetzt (getrackte Dateien per `git checkout -- screenshots`, neue Verzeichnisse unter `screenshots/` per Pfad entfernt); `tmp/` nicht gestaged.
+
+**Offen (ehrlich):**
+- Ausrollen (Freebuff deployt nicht); live ist noch Runde 16 (Merge `8c51aec2`, Build26). Danach `/tv/koppeln`, `/tv`, `/tv/buehne`, Activity-Menü live gegenprüfen.
+- Die Fotos stammen vom echten Sony-TV (Silk). Alle Messungen sind Headless-Chromium bei 1280×720 und 1920×1080; ein Gerätetest am Sony steht aus. Falls der Sony Schrift größer skaliert, schützen die festen Zeilen (overflow hidden, :empty-Ausblendung, 2×2-Menü) vor Überlappung, gemessen ist das aber nicht.
+- `tv-leer-netz-check` bleibt unter Volllast ein Timing-Kandidat (Router-Refresh nach Netz-Rückkehr); nicht abgeschwächt.
