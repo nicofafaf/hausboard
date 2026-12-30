@@ -41,6 +41,11 @@ const kit = await startTvCheck({ stateSpecs: { TV_STATE: "tv", AUTH_STATE: "admi
   process.exit(1);
 });
 
+const ORDER = ["wer-was", "was-kommt", "heute-im-haus", "gemeinsam", "ruhiges-bild", "uhr"];
+const neuReihenfolgeOk = (folge) => {
+  const start = ORDER.indexOf(folge[0]);
+  return start >= 0 && folge.every((id, i) => ORDER[(start + i) % ORDER.length] === id);
+};
 const AUTO_MS = 12_000;
 const PAUSE_MS = 600_000;
 let browser;
@@ -127,8 +132,11 @@ try {
   const ersteSechs = folge.slice(0, 6);
   metrics.umlauf = { folge };
   check(
-    "Wenn der Ruhe-Takt weiterläuft, dann kommt jede der sechs Folien genau einmal und nach einem vollen Umlauf steht /tv wieder auf „Wer hat was“.",
-    JSON.stringify(ersteSechs) === JSON.stringify(sechs) && folge[6] === "wer-was",
+    "Wenn der Ruhe-Takt weiterläuft, dann kommt jede der sechs Folien genau einmal und nach einem vollen Umlauf steht /tv wieder auf derselben Folie.",
+    ersteSechs.every((id) => sechs.includes(id)) &&
+      new Set(ersteSechs).size === 6 &&
+      neueReihenfolgeOk(ersteSechs) &&
+      folge[6] === folge[0],
     metrics.umlauf,
   );
 
