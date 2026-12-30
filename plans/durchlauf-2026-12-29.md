@@ -769,3 +769,89 @@ Zustandsprotokoll: 28 Zeilen `[Zustand: …]` – 20× „nichts offen“, 8× �
 | Sieg-Brett: Podium | Am Sieg-Brett steht „Lukas gewinnt.“ (Ziel erreicht), die Reihenfolge darunter sortiert nach Punkten (Nico 2, Lukas 0) | Anzeige wie vorhanden, nicht geändert |
 | Schwarzmarkt mit 3 Spielern | Mit drei Spielern ist pro Entscheidung nur eine Person frei für Seitenwetten; zwei gleichzeitige Wetten brauchen vier Handys (so in der Prüfung) | bewusst |
 | Runner-Neustart | Ursache liegt im Agent-Runner, nicht im Projekt; der volle Lauf über die geteilte Terminal-Sitzung lief ohne Abbruch durch | Nachweis erbracht, Gegenmittel dokumentiert |
+
+---
+
+## Nachtrag 6 – 3D im Klassik-Modus, Schwarzmarkt-Restpfade, reduzierte Bewegung, Sieg-Brett (29.12.2026)
+
+Fünf Punkte, ein Commit pro Punkt, kein Deploy. Basis `cf041e8a` (HEAD = origin `freebuff/stand-2026-12-22`).
+
+### Punkt 1 – 3D am TV im Klassik-Modus
+
+Neue Prüfung `scripts/activity-3d-klassik-check.mjs` (in `check:tv`, jetzt 30 Prüfungen): Chromium mit `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist` (WebGL 2.0, SwiftShader), TV **ohne** reduzierte Bewegung, bei **1920×1080 und 1280×720**. Lobby: Modus Klassik, „Offene Runden“ aus (`[data-act-offen]` aria-pressed „false“); zwei Handys (Nico, Gast Lukas auf Startfeld 28 über `HAUSBOARD_TEST_START_FELD=Lukas=28`).
+- Ablauf: Runde 1 Nico wählt Risiko 4 → Karte (Zeichnen, Risiko 4, Feldart Start) → Wertung „Richtig“; Runde 2 Lukas (Feld 28) wählt Risiko 4 → 28 + 4 = 32 → Deckel 31 → Sieg-Brett.
+- **In Klassik gibt es keinen Würfel und keinen eigenen Zug-Schritt:** auf die Risiko-Wahl folgt sofort die Karte, die Figur zieht erst mit der Wertung. Die Prüfung fordert deshalb die Phasen `risiko`, `karte`, `wertung`, `sieg`; ein „Zug“-Schritt existiert in Klassik nicht (in der Solo-Runde heißt er `wurf` → `zug` → `karte`).
+- Je Phase: `data-act-brett-ansicht="3d"`, Szene-Canvas vorhanden, 1 Draw Call / 2 Dreiecke, 0 WebGL-Kontextverluste, kein Rückfall auf 2D; am Ende Sieg-Brett (Bühne ersetzt). Text ≥ 28 px, Ziele ≥ 56 px, TV-Leiste frei, keine Überdeckung, kein Scrollen – **0 Funde**; keine Seiten-/Konsolenfehler.
+- **Gefunden und behoben (in der Prüfung):** der erste Entwurf klickte am Handy „Begriff zeigen“/„Fertig“ im selben Durchlauf wie die Risiko-Messung. Weil in Klassik die Karte direkt auf die Risiko-Wahl folgt, wurde die Karte übersprungen, bevor sie gemessen war (`gemessen: risiko, wertung, sieg` – `karte` fehlte). Jetzt startet jede Handy-Aktion erst, nachdem ihr Schritt gemessen ist; dasselbe Muster in `tv-ruhe-spiele-check.mjs` übernommen.
+- Lauf `--only=activity-3d-klassik-check`: **grün, 1:05 min**. Screenshots `screenshots/activity-3d-klassik/` (`activity-3d-klassik-{risiko,karte,wertung,sieg}-{1920x1080,1280x720}.png`) angesehen.
+
+### Punkt 2 – Schwarzmarkt: Auktion mit Zuschlag, Blitz-Trink, Game Over in `check:tv`
+
+Die drei Pfade steckten bereits in `scripts/schwarzmarkt-runde-check.mjs` und liefen damit im Haupt-Check mit (Lauf r5d/r6). Sie sind jetzt **verschärft** und dadurch aussagekräftiger:
+- **Auktion mit Zuschlag:** Gebote vom Mindestbetrag und Erhöhung (Anna 5.000 €, Bernd 10.000 €), der Zuschlag fällt an den Höchstbietenden (letztes Gebot), der TV zeigt „Zuschlag: <Name> · <Betrag>“ (Beispiel Runde 3: `Bernd · 10.000 €`, Titel „Ein Leben dazu“, `betrag = 10000`).
+- **Edition Trink (Länge Blitz):** Schlucke > 0, alle vier Personen mit ganzzahligem Schluckstand ≥ 0 (Beispiel: Anna 7, Clara 1, Summe 8).
+- **Game Over:** Podium mit 3 Plätzen, Rangliste mit vier Spielern (Platz 1..4, Beträge als „… €“), Platz 1 ist der Gewinner mit `is-sieger`, die übrigen nicht; Ansage „<Gewinner> gewinnt.“ im TV-Text, `grund = RUNDENLIMIT`; „Nochmal“ sichtbar und bedienbar.
+- Lauf `--only=schwarzmarkt-runde-check`: **grün, 2:01 min**.
+
+### Punkt 3 – `prefers-reduced-motion` am TV
+
+Neue Prüfung `scripts/tv-ruhe-spiele-check.mjs` (in `check:tv`): TV und Handys mit `reducedMotion: "reduce"`, Chromium mit `--disable-webgl --disable-webgl2 --disable-gpu`. Kriterium je Phase (nach 480 ms Ruhe): `document.getAnimations().filter(a => a.playState === "running").length == 0` und 0 laufende Übergänge.
+- **Activity** (Solo bis Sieg, dann „Nochmal“): Menü, Lobby, Wurf, Laufen, Feld, Karte, Wertung, Sieg, Nochmal → **0 Animationen**; Brett `ansicht=2d, reduziert=true, intro=aus, zoom=aus, canvas=0`, Sieg-Brett ohne Bühne; „Nochmal“ startet neu (Würfel wieder am Handy A).
+- **FamilieParty:** Start, Lobby, Bühne → **0 Animationen**; Kachel → Lobby mit Code → zwei Handys → Partie startet von selbst, Bühne live, Schalter „Bewegung aus“.
+- **Schwarzmarkt:** Lobby, KOFFER_INSIGHT, OFFER_DECISION, KOFFER_REVEAL, ROUND_END → **0 Animationen**; Bühne `is-ruhig`, keine `.smb__muenze`/`.smb__rauch`; Runde bis ROUND_END bedienbar.
+- **Gefunden und behoben:** beim Laden von `/tv/familieparty?code=…` warf React den Hydration-Fehler #418 (Text weicht vom Server-HTML ab). Ursache: `useFeedback` las den Anfangswert mit `matchMedia`/`localStorage`; bei reduzierter Bewegung stand im Server-HTML „Bewegung an“ und im ersten Client-Bild „Bewegung aus“ (Schalter in `FeedbackSchalter`). Fix in `components/familieparty/useFeedback.ts`: neues `standardPrefs()` (Ton: TV an, Handy aus; Bewegung: an) als erster Zustand – identisch auf Server und Client; die echten Werte setzt der vorhandene Effekt direkt nach dem Einhängen. Danach 0 Seitenfehler.
+- Lauf `--only=tv-ruhe-spiele-check,schwarzmarkt-runde-check`: **2 grün, 0 rot**, `tv-ruhe-spiele-check` 53 s. Screenshots `screenshots/tv-ruhe/` (17 Bilder) angesehen.
+
+### Punkt 4 – Sieg-Brett: Reihenfolge nach Punkten, Gewinner oben fett
+
+- Neue Regel `siegRangliste(players, winnerId)` in `lib/activity/sieg-rang.ts`: **Sieger zuerst, danach die übrigen nach Punkten absteigend** (stabil, gleiche Punkte behalten ihre Reihenfolge); ohne Sieger rein nach Punkten. Die Alternative „streng nach Punkten“ wurde bewusst nicht gewählt: der Sieger steht auch bei Punktgleichheit oben. 6 Vitest-Tests in `lib/activity/sieg-rang.test.ts` grün.
+- `components/activity/brett/ActivityBrettSieg.tsx` nutzt die Rangliste; die Sieger-Zeile ist fett (Name und Punkte `font-weight: 700`, `.act-brett__rang--sieger`), trägt weiter `--sieger`/`data-act-sieg-gewinner="true"`.
+- `scripts/activity-handy-check.mjs`: neue Zeile „Sieg-Brett: Der Sieger (Clara) steht oben und fett“ – gemessen: Clara 8 P. (Gewinner, 700/700), Nico 8 P. 2. (400/500). `activity-brett-sieg-check.mjs` (nicht in `check:tv`) auf die neue Reihenfolge umgestellt (Lukas oben).
+- Beleg am TV: `screenshots/activity-3d-klassik/activity-3d-klassik-sieg-1920x1080.png` (Lukas 4 P. als Sieger oben fett, Nico 4 P. 2.) und `screenshots/tv-ruhe/tv-ruhe-activity-sieg-1920x1080.png` (Lukas 0 P. Sieger, Nico 2 P. 2.).
+
+### Gesamtlauf `npm run check:tv` – ein Lauf, 30 Prüfungen (29.12.2026)
+
+Gestartet in der geteilten Terminal-Sitzung, Log `/tmp/log-checktv7`: **29 grün, 1 rot, Dauer 28:49 min, EXIT=1** (00:03:10 bis 00:32:17). Kein Runner-Neustart.
+
+| # | Prüfung | Zeit | | # | Prüfung | Zeit | |
+|---|---|---|---|---|---|---|---|
+| 1 | runde-58-check | 0 s | OK | 16 | tv-uebersicht-start-check | 39 s | OK |
+| 2 | runde-59-check | 4 s | OK | 17 | tv-erreichbarkeit-check | 1:40 min | OK |
+| 3 | runde-60-check | 4 s | OK | 18 | handy-fehlwege-check | 2:14 min | OK |
+| 4 | runde-60b-check | 5 s | OK | 19 | tv-spieluebergang-check | 14 s | OK |
+| 5 | runde-61-check | 52 s | OK | 20 | durchlauf-check | 3:15 min | OK |
+| 6 | runde-62-check | 34 s | OK | 21 | activity-brett-rand-check | 13 s | OK |
+| 7 | runde-63-check | 8 s | OK | 22 | tv-rand-check | 1:25 min | OK |
+| 8 | runde-ruhe-check | 20 s | OK | 23 | kopfgeld-leiste-check | 1:53 min | OK |
+| 9 | runde-ruhe2-check | 1:07 min | OK | 24 | handy-rand-check | 2:30 min | OK |
+| 10 | keyart-karten-check | 1:03 min | OK | 25 | activity-handy-check | 1:05 min | OK |
+| 11 | **fernbedienung-ruhig-check** | 22 s | **ROT** | 26 | activity-3d-runde-check | 56 s | OK |
+| 12 | fernbedienung-aufgaben-check | 16 s | OK | 27 | activity-3d-klassik-check | 42 s | OK |
+| 13 | tv-offen-check | 22 s | OK | 28 | tv-ruhe-spiele-check | 40 s | OK |
+| 14 | tv-ueberfaellig-check | 18 s | OK | 29 | familien-runde-check | 1:54 min | OK |
+| 15 | tv-alle-seiten-check | 1:59 min | OK | 30 | schwarzmarkt-runde-check | 1:55 min | OK |
+
+**Die eine rote Prüfung – ehrlich:** `fernbedienung-ruhig-check` schlug fehl bei „Wenn die Fernbedienung sichtbar offen ist und 2,2 s vergehen, dann fragt sie etwa alle 400 ms ab (5 bis 7 Abfragen)“: gemessen 4 Abfragen, Intervalle 770 / 517 / 516 ms (ein Takt-Ausreißer). Die Prüfung ist unverändert aus Nachtrag 5, meine Änderungen berühren die Fernbedienung nicht. Einzel-Lauf danach (`--only=fernbedienung-ruhig-check`, Log `/tmp/log-r6f`): **grün, 21 s**, 5 Abfragen, Intervalle 414 / 413 / 418 / 411 ms. Der rote Eintrag ist damit ein Last-/Timing-Ausreißer im vollen Lauf, aber er steht im Protokoll des vollen Laufs und bleibt als offener Punkt notiert.
+
+Zustandsprotokoll: 30 Zeilen `[Zustand: …]` – 22× „nichts offen“, 8× „geschlossen“, 0× „NOCH OFFEN“, 0 WARNUNGEN, max 0 Chromium- und 1 node-Prozess nach jeder Prüfung. RAM frei: min 14.666 MB, max 15.048 MB (6 Zeilen unter 14.723 MB; der Lauf lief sonst wie zuvor um 14,7–15,0 GB frei).
+
+`npx tsc --noEmit` 0, `npm run build` 0 (`/tmp/log-build7`, 23/23 Seiten), `npx vitest run lib/activity/sieg-rang.test.ts` 6/6 grün.
+
+### Commits (Branch `freebuff/stand-2026-12-22`, kein Deploy)
+
+| Hash | Punkt | Inhalt |
+|---|---|---|
+| `4d5947de` | 1 | `activity-3d-klassik-check`: 3D-Brett am TV im Klassik-Modus, 1920×1080 und 1280×720, in `check:tv` |
+| `78eadeeb` | 2 | `schwarzmarkt-runde-check`: Auktion mit Zuschlag, Blitz-Trink, Game Over verschärft (liefen schon im Haupt-Check mit) |
+| `98881791` | 3 | `tv-ruhe-spiele-check`: prefers-reduced-motion am TV für Activity, FamilieParty, Schwarzmarkt; Hydration-Fix in `useFeedback` |
+| `0b8dccf5` | 4 | Sieg-Brett: `sieg-rang.ts` + Tests, Reihenfolge, Gewinner fett, `activity-handy-check` erweitert |
+| (dieser Commit) | 5 | Bericht Nachtrag 6 + Screenshots des vollen Laufs (`screenshots/activity-3d`, `screenshots/durchlauf-2026-12-29`) |
+
+### Offen (ehrlich)
+
+| Punkt | Beobachtung | Status |
+|---|---|---|
+| `fernbedienung-ruhig-check` im vollen Lauf | 4 statt 5–7 Abfragen in 2,2 s (Intervall 770 ms); Einzel-Lauf grün (5 Abfragen, ~414 ms). Prüfung nicht geändert | offen, Last-Ausreißer |
+| 3D im Klassik-Modus | Kein Würfel und kein eigener Zug-Schritt: Risiko → Karte → Wertung → Sieg; „Zug“ (Figur zieht) passiert mit der Wertung | so ist Klassik gebaut, Prüfung angepasst |
+| `useFeedback` erster Frame | Erster Client-Render nutzt `standardPrefs()` (Bewegung an); die echten Werte (matchMedia/localStorage) setzt der Effekt nach dem Einhängen. Gemessen wird nach 480 ms Ruhe: 0 Animationen | bewusst (Hydration-Fix), kein sichtbarer Lauf |
+| Klassik: Figur zieht erst mit der Wertung | Im Klassik-Risiko steht die Figur noch am Startfeld, der Zug erscheint mit „Richtig“ | bestehendes Verhalten, nicht geändert |
