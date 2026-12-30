@@ -1456,3 +1456,54 @@ Beide Fälle liefen sofort grün (die App konnte das schon); die Lücke war die 
 **Offen (ehrlich):**
 - Echter Gerätetest Sony-TV/iPhone nur mit Hardware (4 Handgriffe in `plans/geraetetest.md`); INP ohne RUM nicht messbar.
 - Die 191/370 ms Guest-Kick-Zeit ist die Messung aus dem Browser gegen den 400-ms-Takt; ein echtes iPhone im Mobilfunknetz kann länger brauchen (bis ~1–2 s).
+
+---
+
+## Nachtrag 15 – 30.12.2026 (Runde 15: Gast-Sperre per SSE, TV-Bühne ohne Ruckeln, Leer- und Netz-Zustände)
+
+Ausgangslage: Live `63c839de` (Merge von `224ad5ed`), Branch `freebuff/stand-2026-12-22`, HEAD vor der Runde `224ad5ed`. Kein Deploy durch Freebuff.
+
+### 1. Gast-Sperre ohne Verzögerung (SSE)
+
+- `components/tv/TvRemote.tsx`: Die Fernbedienung von Gästen (und Familie/Freunden, `poll.access !== "resident"`) hängt jetzt am vorhandenen SSE-Strom `/api/events`. Bei `type: "buehne"` (das setzt `writeGuestControl` schon ab) folgt sofort `GET /api/tv/remote?sofort=1` – auch dann, wenn gerade eine langsame Takt-Abfrage unterwegs ist. Ein Generationen-Zähler (`pollGen`/`letzteGen`) verhindert, dass eine ältere Takt-Antwort die sofortige überschreibt. Der 400-ms-Takt (`REMOTE_POLL_MS`) bleibt als Rückfall, wenn SSE fehlt.
+- Prüfung (`scripts/geraeteweg-check.mjs`, Satz „Sperren mitten in der Kartenwahl“): Der Abfragetakt des Gastes wird künstlich auf **3 s** verlangsamt (`page.route` verzögert `GET /api/tv/remote` ohne `?sofort=1` um 3000 ms; ein langsamer Abruf wird abgewartet). Der Gast tippt „Spiele“ (TV `/tv/spiele`), das Bewohner-Handy sperrt → Gast fliegt ohne eigenen Klick raus, Sperrtext da, `[data-tvrc]`/`[data-tvrc-card]` 0/0, TV bleibt auf `/tv/spiele`. Schwelle jetzt **< 400 ms** (vorher 2500 ms, auf 400 verschärft).
+- Lokal: **288 ms** (gemessen ab Drücken des Schalters inkl. POST und Handy-Anzeige; vorher 370 ms ohne SSE bei schnellem Takt). `geraeteweg-check` lokal **9/9 grün**, 20 s (`/tmp/r15-geraeteweg-1.log`).
+- Live gegen https://hausnsu.de (Stand `63c839de`, also **noch ohne SSE-Änderung**): **8/9**, rot nur der neue Satz – Kick nach **3517 ms** (zwei langsame 3-s-Abfragen), wie erwartet ohne den neuen Client. Die übrigen acht Sätze grün (Karte „Spiele“ 409 ms, TV „Gäste dürfen steuern“ nach 2369 ms). Kopplungen vorher 7/0, nachher 7/0. Nach dem Ausrollen ist der Satz grün zu erwarten.
+
+### 2. TV-Bühne ohne Ruckeln (`tv-buehne-stabil-check`, 36. Check)
+
+`scripts/tv-buehne-stabil-check.mjs` (1280×720, TV-Zustand, Testdaten überfällig gemacht und wieder entfernt):
+
+- **Übergang durch alle Ansichten/Karten** (Heute → Woche → Müll → Küche → Spiele → Karten → Heute, Klicks auf die Fußzeile, rAF-Sampler): **107 Bilder in 1783 ms = 60,0 fps**, Median-Bildabstand **16,7 ms**, p95 **16,7 ms**, längstes Bild **16,8 ms**, 0 Bilder über 25 ms, 0 über 50 ms. Ziel 60 fps erreicht; Schwellen: fps ≥ 55, Median ≤ 17 ms, p95 ≤ 34 ms, längstes Bild ≤ 50 ms.
+- **Kein Layout-Sprung** über alle sechs Ansichten: Kopf y 20 / **44 px**, Titelzeile x 38,4 / y 75,4 / 42,2 px (Schrift 42,2 px) in jeder Ansicht identisch, Hinweis (wenn da) 56 px, keine Ansicht scrollt.
+- **Zwei Datenwechsel hintereinander** (Testdaten: Aufgabe A „Große Küchenreinigung“ 40 Tage, danach B „Gerätepflege“ 47 Tage alt):
+  - vorher (kein Hinweis): Kopf 44 px, Titelzeile (38,4 / 75,4 / 42,2 px).
+  - Wechsel 1: Hinweis **„1 überfällig · Große Küchenreinigung · Offen ansehen“**, y 72, **56 px**, Aufgabe einzeilig; Kopf und Titelzeile unverändert.
+  - Wechsel 2: Hinweis **„2 überfällig · Große Küchenreinigung · Offen ansehen“** (derselbe Text bis auf die Zahl), y 72, 56 px, x 196,1 statt 198,6 (2,5 px, zentrierte Breite), Kopf und Titelzeile unverändert (38,4 / 75,4).
+  - Alle Rechtecke ≤ 1 px Abweichung (Hinweis-x ≤ 4 px), kein Scrollen, kein Überlauf. Ein Lauf zuvor war rot, weil der Check fälschlich den Titel von Aufgabe B im Hinweis erwartete (der Hinweis zeigt die dringendste = A) und die Zeilenzahl aus Höhe/Zeilenabstand statt aus der Einzeiligkeit der Aufgabe las – Check korrigiert, keine Schwelle gesenkt.
+- Screenshots angesehen: `screenshots/tv-buehne-stabil/datenwechsel-2-zwei-1280x720.png` (Hinweis in der Titelzeile, 2 Spalten, kein Sprung).
+- Lokal **4/4 grün**, 6 s (`/tmp/r15-stabil-2.log`).
+
+### 3. Leer- und Fehlerzustände am TV (`tv-leer-netz-check`, 37. Check)
+
+Neu `components/tv/TvNetzHinweis.tsx` (+ `tv-netz.css`), im `/tv`-Layout eingehängt: Bei fehlendem Netz (offline-Event oder `/api/health` schlägt fehl) erscheint `role="alert"` „Keine Verbindung. Der Fernseher versucht es weiter.“ in **28 px** (Palette, z-index 300 über `.tvof` 80); kommt das Netz zurück, verschwindet sie von selbst und `router.refresh()` lädt die Serverdaten neu. `TvGate` versucht es bei Offline/Netzfehler jetzt alle 3 s und beim `online`-Event selbst neu; der `Erneut versuchen`-Knopf bleibt. `OfflineGate` (Vollbild, Root-Layout) überspringt `/tv` – der TV-Rahmen überschrieb dessen Fläche (`.tvframe` setzte `position: absolute; z-index: 20`), am TV war die Ansage dadurch halb verdeckt; dort ist jetzt TvNetzHinweis zuständig (Screenshot vorher/nachher angesehen).
+
+`scripts/tv-leer-netz-check.mjs` (1280×720, Testdaten gesichert und wiederhergestellt), lokal **6/6 grün**, 11 s (`/tmp/r15-leernetz-3.log`):
+- **Netz weg auf `/tv/offen`:** Ansage erscheint (28 px, role=alert), bleibt offline; währenddessen wird Aufgabe A überfällig; offline → online: Ansage weg nach **111 ms**, „1 überfällig“ (56 px) erscheint, Marker im Fenster bleibt (`vor-netz`) → **kein Neuladen**.
+- **Keine Kopplung:** `/api/connect/issue` 503 → „Kein Code verfügbar.“ (28 px) + „Erneut versuchen“ (56 px, 28 px Schrift), kein Code; nach Wiederanlauf holt der Knopf den Code (3073). Route-Abbruch → „Keine Verbindung.“ (28 px), kein doppelter TV-Banner auf `/tv/koppeln`; nach Ende des Abbruchs holt die Seite den Code **von selbst nach 2748 ms**, ohne Klick, ohne Neuladen.
+- **Leere Aufgaben** (alle Aufgaben kurz entfernt, danach wiederhergestellt): `/tv/offen` „Nichts überfällig“ (56 px), „0 offen“, „Alles ist erledigt.“ (28 px), keine Liste; `/tv` bei allen drei Personen „Nichts offen.“ (28 px), 0 Aufgaben, kein Scrollen.
+- **Kein Müll** (Termine/Rhythmen/Ausnahmen kurz entfernt): „Keine Termine gepflegt.“ (28 px), vier Karten „Kein Termin“ (28 px), kein Scrollen.
+- Screenshots angesehen: `screenshots/tv-leer-netz/{netz-weg-tv-offen,netz-zurueck-tv-offen,leer-aufgaben-tv-offen,leer-muell-tv,kein-code-koppeln}-1280x720.png`.
+
+### 4. Prüfungen, Commits, Offen
+
+- `npx tsc --noEmit`: **0 Fehler** (`/tmp/r15-tsc2.log`).
+- `geraeteweg-check` lokal **9/9**, live **8/9** (s. o.); `tv-buehne-stabil-check` **4/4**; `tv-leer-netz-check` **6/6**.
+- Voller `check:tv`-Lauf #23 (37 Checks, `/tmp/r15-checktv23`, HEAD `471f3c4a`): **37 Prüfungen, 37 grün, 0 rot**, Exit 0, Dauer **27:28 min**; `geraeteweg-check` grün (Kick im Lauf im 400-ms-Rahmen), `tv-buehne-stabil-check` grün (60,0 fps), `tv-leer-netz-check` grün.
+- Commits: `397c1a72` (SSE-Gast-Sperre, TV-Netz-Hinweis, Koppeln von selbst, OfflineGate überspringt /tv), `471f3c4a` (Prüfungen: `geraeteweg-check` verschärft, `tv-buehne-stabil-check`, `tv-leer-netz-check`, Registrierung), dieser Nachtrag.
+- Screenshots nach den Läufen zurückgesetzt (`git checkout -- screenshots`, neue Ordner/Dateien entfernt); `tmp/` nicht gestagen.
+
+**Offen (ehrlich):**
+- Ausrollen; danach `geraeteweg-check` live erneut (der 400-ms-Satz ist live bis dahin rot, weil dort noch der alte Client ohne SSE läuft).
+- 60 fps sind mit Headless-Chromium bei 1280×720 gemessen (107 Bilder, Median 16,7 ms); ein echtes Sony-Panel kann anders takten (nur mit Gerät).
+- Echter Gerätetest Sony-TV/iPhone nur mit Hardware (4 Handgriffe in `plans/geraetetest.md`); INP ohne RUM nicht messbar.
