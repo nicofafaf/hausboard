@@ -138,6 +138,12 @@ const CHECKS = [
     note: "SSE-Härtung für die TV-Bühne: /tv 1920×1080 mit gekoppeltem Handy; Netz weg (5 s) und zurück: Strom verbindet sich in unter 8 s neu, genau ein Strom offen, danach Leerlauf im Sicherheitstakt und Kartenwahl wieder per Signal (Bühnenabfrage binnen 500 ms nach dem Drücken).",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
+  {
+    name: "testgeraete-check",
+    script: "scripts/testgeraete-check.mjs",
+    note: "Testkopplungen aufräumen: zwei Test-Handys (HausBoard-Test-Handy/1.0) und ein echtes iPhone werden gekoppelt; GET/DELETE /api/tv/remote/testgeraete entfernt nur die zwei Testkopplungen (Admin), TV bekommt 403, das echte Handy bleibt gekoppelt.",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
 ];
 
 function parseArgs(argv) {
