@@ -81,22 +81,30 @@ let browser;
 try {
   browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
 
-  // Ausgangsstand (nur echte Geräte, falls vorhanden) und ein „echtes“ Handy koppeln.
+  // Ein „echtes“ Handy koppeln und den Ausgangsstand lesen (die Prüf-Datenbank
+  // enthält Kopplungen anderer Prüfungen – gezählt wird deshalb der Unterschied).
   const echt = await koppeln(browser, kit.base, kit.states.AUTH_STATE, ECHT_UA);
-  const testA = await koppeln(browser, kit.base, kit.states.AUTH_STATE, TEST_UA);
-  const testB = await koppeln(browser, kit.base, kit.states.AUTH_STATE, TEST_UA);
   // Das echte Handy ist Admin und fragt ab hier ab.
   const admin = echt.phone;
+  const basis = await rufen(admin, "GET");
+  if (basis.status !== 200 || !basis.body) {
+    throw new Error(`GET /api/tv/remote/testgeraete (Admin) liefert ${basis.status}`);
+  }
+  metrics.basis = basis.body;
+
+  const testA = await koppeln(browser, kit.base, kit.states.AUTH_STATE, TEST_UA);
+  const testB = await koppeln(browser, kit.base, kit.states.AUTH_STATE, TEST_UA);
 
   const vorher = await rufen(admin, "GET");
   metrics.vorher = vorher.body;
   check(
-    "GET /api/tv/remote/testgeraete (Admin) zeigt die Kopplungen: zwei Test-Handys mit Kennung „HausBoard-Test-Handy/1.0 (check)“ und das echte Handy getrennt.",
+    "GET /api/tv/remote/testgeraete (Admin) zeigt die Kopplungen: zwei Test-Handys mit Kennung „HausBoard-Test-Handy/1.0 (check)“ kommen dazu, das echte Handy bleibt echt.",
     vorher.status === 200 &&
-      vorher.body?.test === 2 &&
-      vorher.body?.testNamen?.every((n) => n === TEST_UA) &&
-      vorher.body?.gesamt === vorher.body?.test + 1,
-    vorher.body,
+      vorher.body?.test === basis.body.test + 2 &&
+      vorher.body?.gesamt === basis.body.gesamt + 2 &&
+      vorher.body?.testNamen?.length === vorher.body?.test &&
+      vorher.body?.testNamen?.filter((n) => n === TEST_UA).length === 2,
+    { basis: basis.body, vorher: vorher.body },
   );
 
   // Nur Admin: die TV-Seite (TV-Rolle) bekommt 403.
@@ -121,9 +129,9 @@ try {
     geloescht.status === 200 &&
       geloescht.body?.ok === true &&
       geloescht.body?.entfernt === 2 &&
-      geloescht.body?.vorher?.test === 2 &&
-      geloescht.body?.nachher?.test === 0 &&
-      geloescht.body?.nachher?.gesamt === vorher.body?.gesamt - 2,
+      geloescht.body?.vorher?.test === basis.body.test + 2 &&
+      geloescht.body?.nachher?.test === basis.body.test &&
+      geloescht.body?.nachher?.gesamt === basis.body.gesamt,
     geloescht.body,
   );
 
@@ -133,9 +141,10 @@ try {
   const testBGepaart = await gepaart(testB.phone);
   metrics.nachher = { stand: nachher.body, echtGepaart, testAGepaart, testBGepaart };
   check(
-    "Nach dem Aufräumen bleibt das echte Handy gekoppelt, die Test-Handys sind getrennt, der Stand meldet null Testkopplungen.",
+    "Nach dem Aufräumen bleibt das echte Handy gekoppelt, die Test-Handys sind getrennt, und keine der beiden Testkopplungen steht mehr in der Liste.",
     nachher.status === 200 &&
-      nachher.body?.test === 0 &&
+      nachher.body?.test === basis.body.test &&
+      nachher.body?.gesamt === basis.body.gesamt &&
       echtGepaart === true &&
       testAGepaart === false &&
       testBGepaart === false,
