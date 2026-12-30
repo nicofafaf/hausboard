@@ -27,3 +27,31 @@ export function publishChange(reaktion?: HausReaktionMeldung): void {
     }
   }
 }
+
+/**
+ * Zweiter Kanal nur für die TV-Bühne: ein Signal „der Stand für /api/tv/buehne
+ * hat sich geändert“ (Fernbedienung, Bühne, Kopplung, Bildschirmbericht).
+ * Der TV lädt daraufhin sofort neu, statt im 150-ms-Takt zu fragen. Der Kanal
+ * ist von "change" getrennt, damit andere SSE-Zuhörer nicht unnötig neu laden.
+ */
+type BuehneListener = () => void;
+
+const globalForBuehne = globalThis as unknown as { hausboardBuehneListeners?: Set<BuehneListener> };
+const buehneListeners = (globalForBuehne.hausboardBuehneListeners ??= new Set<BuehneListener>());
+
+export function subscribeBuehne(listener: BuehneListener): () => void {
+  buehneListeners.add(listener);
+  return () => {
+    buehneListeners.delete(listener);
+  };
+}
+
+export function publishBuehne(): void {
+  for (const listener of buehneListeners) {
+    try {
+      listener();
+    } catch {
+      // Ein toter Stream darf die anderen nicht blockieren.
+    }
+  }
+}

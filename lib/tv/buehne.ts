@@ -6,6 +6,7 @@
  * dann wieder „Heute“.
  */
 import { prisma } from "../db";
+import { publishBuehne } from "@/lib/events";
 
 export const TV_STAGES = [
   "uebersicht",
@@ -181,5 +182,7 @@ export async function setTvStage(
       mustCount: counts?.mustToday ?? null,
     },
   });
+  // Signal an die TV-Seiten: Bühne hat sich geändert (statt 150-ms-Abfragen).
+  publishBuehne();
   return tvStageState(row);
 }

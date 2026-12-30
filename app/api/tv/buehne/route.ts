@@ -8,9 +8,12 @@ import {
 export const dynamic = "force-dynamic";
 
 /**
- * Der TV liest den Stand alle 40 ms – Bühne und Fernbedienungs-Zustand in
- * einer Antwort (Auswahl im Dock, Lautstärke, Pause, Bildschirm, Aufgabe,
- * wer zuletzt gesteuert hat).
+ * Bühne und Fernbedienungs-Zustand in einer Antwort (Bereich, Auswahl im Dock,
+ * Lautstärke, Pause, Bildschirm, Aufgabe, wer zuletzt gesteuert hat).
+ *
+ * Der TV lädt diese Antwort nicht mehr im 150-ms-Takt: Der Server schickt über
+ * /api/events das Signal „buehne“ (lib/events.ts), sobald sich etwas ändert;
+ * der TV lädt dann sofort. Als Sicherheitsnetz bleibt ein Takt von 2,5 s.
  */
 export async function GET() {
   const viewer = await getTvPageViewer();

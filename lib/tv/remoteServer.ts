@@ -4,6 +4,7 @@
  * nie mehr Rechte, als die aktuelle Anmeldung und die Gastfreigabe erlauben.
  */
 import { randomBytes } from "node:crypto";
+import { publishBuehne } from "@/lib/events";
 import { cookies } from "next/headers";
 import { prisma } from "../db";
 import { tokenHash } from "../sessionToken";
@@ -121,6 +122,7 @@ export async function writeGuestControl(allow: boolean): Promise<boolean> {
     create: { key: GUEST_CONTROL_KEY, value: allow ? "1" : "0" },
     update: { value: allow ? "1" : "0" },
   });
+  publishBuehne();
   return allow;
 }
 
@@ -170,12 +172,14 @@ export async function createRemoteDevice(
     secure: process.env.NODE_ENV === "production",
     maxAge: TV_REMOTE_COOKIE_MAX_AGE,
   });
+  publishBuehne();
   return { token, id: row.id };
 }
 
 /** Beendet ein Fernbedienungs-Gerät, etwa wenn die Runde endet oder der Knopf trennt. */
 export async function revokeRemoteDevice(id: string): Promise<void> {
   await prisma.tvRemote.deleteMany({ where: { id } }).catch(() => undefined);
+  publishBuehne();
 }
 
 /** Das gekoppelte Gerät hinter dem Cookie dieses Handys; sonst null. */
@@ -282,6 +286,7 @@ async function writeRemoteState(
     create: { id: TV_REMOTE_STATE_ID, ...data },
     update: data,
   });
+  publishBuehne();
 }
 
 /**
@@ -311,6 +316,21 @@ export async function reportTvScreen(
   report: TvScreenReport,
   tvId: string | null,
 ): Promise<void> {
+  // Der Bericht kommt im Sekundentakt von der TV-Seite. Nur eine echte
+  // Änderung (Bereich, Titel, Hinweis, Bildschirm) ist ein Signal wert –
+  // sonst würden sich die TV-Seiten gegenseitig jede Sekunde neu abfragen.
+  const vorher = await prisma.tvScreenReport
+    .findUnique({ where: { id: TV_SCREEN_ID } })
+    .catch(() => null);
+  const gleich =
+    vorher !== null &&
+    vorher.stage === report.stage &&
+    vorher.title === report.title &&
+    vorher.hint === report.hint &&
+    vorher.volume === report.volume &&
+    vorher.paused === report.paused &&
+    vorher.screenOn === report.screenOn &&
+    vorher.tvId === tvId;
   await prisma.tvScreenReport.upsert({
     where: { id: TV_SCREEN_ID },
     create: {
@@ -333,6 +353,7 @@ export async function reportTvScreen(
       tvId,
     },
   });
+  if (!gleich) publishBuehne();
 }
 
 export async function readTvScreen(now: number = Date.now()): Promise<RemotePreview | null> {

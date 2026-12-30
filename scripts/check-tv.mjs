@@ -126,6 +126,12 @@ const CHECKS = [
     note: "Schwarzmarkt am TV 1920×1080: Übersicht → Lobby (Länge Blitz, Edition Trink) → vier Handys (Start erst ab 3 Spielern) → Blitz-Runde bis GAME_OVER mit zwei gleichzeitigen Seitenwetten (Wahrheit und Bluff, verschiedene Handys), Zurückschieben mit Preis 20.000 €, Geboten mit Zuschlag und Schlucken der Trink-Edition: je Phase Text ≥ 28 px, Ziele ≥ 56 px, Leiste frei, keine Überdeckung, kein Scrollen, keine Fehler, kein Hänger",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
+  {
+    name: "tv-buehne-push-check",
+    script: "scripts/tv-buehne-push-check.mjs",
+    note: "TV-Bühne per Signal statt 150-ms-Takt: /tv 1920×1080 mit gekoppeltem Handy; im Leerlauf (10 s) höchstens 6 Abfragen an /api/tv/buehne (vorher ~60), eine Pfeiltaste am Handy kommt mit Median ≤ 80 ms am TV an, eine Bereicheingabe („Spiele“) führt den TV in unter 1,5 s auf /tv/spiele; keine Seiten-/Konsolenfehler",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
 ];
 
 function parseArgs(argv) {

@@ -1,14 +1,16 @@
-import { subscribe } from "@/lib/events";
+import { subscribe, subscribeBuehne } from "@/lib/events";
 
 export const dynamic = "force-dynamic";
 
 /**
  * SSE-Stream: meldet jeder Änderung ein "change", damit weitere Bildschirme
- * (Handy, TV) ohne Neuladen denselben Stand anzeigen.
+ * (Handy, TV) ohne Neuladen denselben Stand anzeigen. Zusätzlich "buehne" als
+ * Signal für die TV-Seiten, die /api/tv/buehne beobachten (Fernbedienung, Bühne).
  */
 export async function GET() {
   const encoder = new TextEncoder();
   let unsubscribe: (() => void) | null = null;
+  let unsubscribeBuehne: (() => void) | null = null;
   let heartbeat: ReturnType<typeof setInterval> | null = null;
 
   const stream = new ReadableStream<Uint8Array>({
@@ -25,10 +27,12 @@ export async function GET() {
       unsubscribe = subscribe((reaktion) =>
         send({ type: "change", at: Date.now(), ...(reaktion ? { reaction: reaktion } : {}) }),
       );
+      unsubscribeBuehne = subscribeBuehne(() => send({ type: "buehne", at: Date.now() }));
       heartbeat = setInterval(() => send({ type: "ping", at: Date.now() }), 25_000);
     },
     cancel() {
       unsubscribe?.();
+      unsubscribeBuehne?.();
       if (heartbeat) clearInterval(heartbeat);
     },
   });
