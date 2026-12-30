@@ -42,7 +42,7 @@ const kit = await startTvCheck({ stateSpecs: { TV_STATE: "tv", AUTH_STATE: "admi
 });
 
 const ORDER = ["wer-was", "was-kommt", "heute-im-haus", "gemeinsam", "ruhiges-bild", "uhr"];
-const neuReihenfolgeOk = (folge) => {
+const neueReihenfolgeOk = (folge) => {
   const start = ORDER.indexOf(folge[0]);
   return start >= 0 && folge.every((id, i) => ORDER[(start + i) % ORDER.length] === id);
 };

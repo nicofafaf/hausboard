@@ -38,7 +38,7 @@ const CHECKS = [
   {
     name: "tv-ueberfaellig-check",
     script: "scripts/tv-ueberfaellig-check.mjs",
-    note: "TV überfällig: Ansage mit Raum, Person, Dauer, Handlungssatz; Hinweis auf /tv; Pfeil + Enter, Esc",
+    note: "TV überfällig: Ansage auf /tv/offen; auf /tv (W2-Dia-Show) Kopf ohne Hinweis, Aufgabe und Zähler in Gelb, Gelb nur für überfällig, Pfeiltasten/Zurück/OK",
   },
   { name: "tv-alle-seiten-check", script: "scripts/tv-alle-seiten-check.mjs", note: "Alle TV-Seiten: 28/56 px, Kontrast, kein Scrollen" },
   {
@@ -50,7 +50,7 @@ const CHECKS = [
   {
     name: "tv-erreichbarkeit-check",
     script: "scripts/tv-erreichbarkeit-check.mjs",
-    note: "TV erreichbar: Start mit sechs Ansichten, Einstieg Übersicht, TV-Leiste, Übersichtskarten, Rückblick, Handy-Aktion Übersicht",
+    note: "TV erreichbar (W2): drei Ziele (Haus, Heute, Spiele), Fokus auf Heute, Pfeiltasten/Zurück/OK, /tv/haus und /tv/spiele mit Karten und TV-Leiste, Handy-Aktion Übersicht",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
   { name: "handy-fehlwege-check", script: "scripts/handy-fehlwege-check.mjs", note: "Handy: falscher/abgelaufener Code, Netz weg, TV aus" },
@@ -165,7 +165,7 @@ const CHECKS = [
   {
     name: "tv-buehne-stabil-check",
     script: "scripts/tv-buehne-stabil-check.mjs",
-    note: "TV-Bühne ohne Ruckeln (1280×720): Übergang durch die Ansichten/Karten mit 60 fps (Median-Bildabstand ≤ 17 ms, p95 ≤ 34 ms, längstes Bild ≤ 50 ms), Kopf 44 px, Titelzeile und Hinweis springen nicht; zwei Datenwechsel hintereinander (Hinweis erscheint, dann Textwechsel) mit gleicher Position/Höhe von Kopf, Hinweis (56 px, 1 Zeile) und Titelzeile.",
+    note: "TV-Bühne ohne Ruckeln (1280×720): zwei Folienwechsel der Dia-Show mit 60 fps (Median ≤ 17 ms, p95 ≤ 34 ms, längstes Bild ≤ 50 ms), Kopf 84 px, Bühne, Leiste 88 px und drei Ziele springen nicht; zwei Datenwechsel (eine, dann zwei gelbe überfällige Zeilen) ohne Positions-/Größenänderung.",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
   {
@@ -183,7 +183,7 @@ const CHECKS = [
   {
     name: "tv-ruhe-takt-check",
     script: "scripts/tv-ruhe-takt-check.mjs",
-    note: "Ruhe-Zustand am TV mit vorgestellter Uhr: automatischer Wechsel alle 45 s (nach 44 s noch nicht, nach 46 s ja), kein Hinweistext, Berührung pausiert",
+    note: "Ruhe-Takt der W2-Dia-Show mit vorgestellter Uhr: Wechsel alle 12 s, kein Hinweistext, Berührung pausiert 10 Minuten, danach weiter an derselben Folie, Umlauf über sechs Folien",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
   {
