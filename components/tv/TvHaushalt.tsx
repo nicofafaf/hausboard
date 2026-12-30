@@ -668,9 +668,6 @@ export default function TvHaushalt({ data }: { data: TvOverviewData }) {
             );
           })}
         </nav>
-        <p className="tvh__hint" data-tvh-hint>
-          {reduced ? "Wechsel nur per Taste" : "Wechselt alle 45 Sekunden"}
-        </p>
       </footer>
     </main>
   );

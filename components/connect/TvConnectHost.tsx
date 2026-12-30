@@ -16,27 +16,12 @@ interface HostConfig {
  * TV-Seite, was gerade läuft (Activity, Spielrunde, Fernbedienung, Bühne,
  * Erinnerung, Zug). Die Seite selbst muss nichts weiter tun.
  */
-function configFor(pathname: string, search: string): HostConfig | null {
-  if (pathname === "/tv" || pathname.startsWith("/tv/koppeln")) return null;
-  // Die Lobby zeigt Code und QR selbst.
-  if (pathname.startsWith("/tv/lobby")) return null;
-  if (pathname.startsWith("/tv/activity")) return null;
-  // KOPFGELD zeigt Code und QR in der eigenen Lobby.
-  if (pathname.startsWith("/tv/kopfgeld")) return null;
-  // NULLSTUNDE zeigt Code und QR in der eigenen Lobby.
-  if (pathname.startsWith("/tv/nullstunde")) return null;
-  // SCHWARZMARKT zeigt Code und QR in der eigenen Lobby.
-  if (pathname.startsWith("/tv/schwarzmarkt")) return null;
-  // FamilieParty verbindet über die neue Lobby (Code + QR dort).
-  if (pathname.startsWith("/tv/familieparty")) return null;
-  // Die ruhige Ansicht „Offen“ nennt alle Aufgaben auf einen Blick; der
-  // Verbinden-Kasten unten rechts würde sonst die letzten Zeilen verdecken.
-  if (pathname.startsWith("/tv/offen")) return null;
-  if (pathname.startsWith("/tv/spiele")) return { context: "auto" };
-  if (pathname.startsWith("/tv/buehne")) return { context: "buehne" };
-  if (pathname.startsWith("/tv/erinnerung")) return { context: "erinnerung" };
-  if (pathname.startsWith("/tv/zug")) return { context: "zug" };
-  if (pathname.startsWith("/tv/")) return { context: "live" };
+function configFor(pathname: string, _search: string): HostConfig | null {
+  // Runde 17: Der Verbinden-Kasten mit QR und Code steht nur auf /tv/koppeln
+  // (eigene Seite mit großem QR). Auf keiner anderen TV-Seite liegt er über
+  // Titeln, Karten oder Bildtexten.
+  void pathname;
+  void _search;
   return null;
 }
 

@@ -15,7 +15,7 @@ export default function TvAreaBar() {
   const pathname = usePathname() ?? "/";
   const activeArea = areaForPath(pathname);
   // Der Start /tv hat seine eigene Kartenreihe; dort keine zweite Leiste.
-  const istStart = pathname === "/tv";
+  const istStart = pathname === "/tv" || pathname.startsWith("/tv/koppeln");
 
   useEffect(() => {
     if (istStart) return;

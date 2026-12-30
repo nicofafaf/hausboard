@@ -160,12 +160,6 @@ export default function TvGate({ allowPaired = false }: { allowPaired?: boolean 
 
       <section className="tvpair__stage">
         <div className="tvpair__hero">
-          <p className="tvpair__kicker">Fernbedienung</p>
-          <h1 className="tvpair__title">Verbinden</h1>
-          <span className="tvpair__rule" aria-hidden="true" />
-          <p className="tvpair__hint" data-tv-pair-hint>
-            Code am Handy eingeben
-          </p>
           {gate === "code" ? (
             <div
               className="tvpair__guest"

@@ -5,7 +5,6 @@ import TvPagePresence from "@/components/tv/TvPagePresence";
 import { canSeeTv } from "@/lib/access";
 import { getTvPageViewer } from "@/lib/auth";
 import { runningRooms } from "@/lib/games/runtime";
-import { TV_STAGE_LABEL, readTvStage } from "@/lib/tv/buehne";
 import { AREAS } from "@/lib/shell/areas";
 
 export const dynamic = "force-dynamic";
@@ -38,24 +37,15 @@ export default async function TvBuehnePage() {
 
   const running = runningRooms(Date.now(), "familieparty")[0] ?? null;
 
-  // Was gerade auf der Bühne steht: der gespeicherte Bereich, sonst Heute.
-  let stageLabel = "Heute";
-  try {
-    const stageState = await readTvStage();
-    stageLabel = TV_STAGE_LABEL[stageState.stage];
-  } catch {
-    // Ohne Bühnenstand bleibt der ruhige Standardsatz.
-  }
-
+  // Runde 17: keine Erklärzeilen. Nur eine laufende FamilieParty nennt ihren Stand.
   const status = running
     ? `FamilieParty läuft · Runde ${running.round} von ${running.totalRounds}.`
-    : `Die Bühne steht auf ${stageLabel}.`;
-  // Das ruhige Feld zeigt die wichtigste Zahl: die Bereiche, die die Seite hat.
-  const feld = `${EINTRAEGE.length} Bereiche`;
+    : "";
+  const feld = "";
 
   return (
     <>
-      <TvPagePresence stage="heute" title="Bühne" hint={status} />
+      <TvPagePresence stage="heute" title="Bühne" hint={status || "Bühne"} />
       <TvBuehneStart titel="Bühne" status={status} feld={feld} karten={EINTRAEGE} />
     </>
   );

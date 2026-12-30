@@ -86,26 +86,15 @@ export default function ActivityMainMenu({
       klassisch
       bg={BG}
       titel="Activity"
-      status="Das Spielbrett für den Tisch."
-      feld="Hauptmenü"
+      status=""
+      feld=""
       aktiv="menue"
       ariaLabel="Activity am TV"
       stageLabel="Hauptmenü"
-      footer={<p className="act-menu__foot">Pfeiltasten wählen, OK drückt.</p>}
     >
       <div className="act-menu" ref={rootRef} data-act-tv-phase="menue">
         {panel === null ? (
           <>
-            <div className="act-menu__info">
-              <p className="act-menu__kicker">Partyspiel für den Abend</p>
-              <p className="act-menu__lead">
-                Zeichnen, Pantomime, Beschreiben. Jede Person spielt ihre eigene Figur.
-              </p>
-              <p className="act-menu__phone">
-                Am Handy mitspielen: <strong>verbinden</strong>
-              </p>
-            </div>
-
             <nav className="act-menu__nav" aria-label="Activity Hauptmenü">
               <button
                 type="button"
