@@ -1606,3 +1606,43 @@ Auftrag: Nicos sechs Fotos vom Sony-TV (15:12–15:14) reparieren, unnötige Hin
 - Ausrollen (Freebuff deployt nicht); live ist noch Runde 16 (Merge `8c51aec2`, Build26). Danach `/tv/koppeln`, `/tv`, `/tv/buehne`, Activity-Menü live gegenprüfen.
 - Die Fotos stammen vom echten Sony-TV (Silk). Alle Messungen sind Headless-Chromium bei 1280×720 und 1920×1080; ein Gerätetest am Sony steht aus. Falls der Sony Schrift größer skaliert, schützen die festen Zeilen (overflow hidden, :empty-Ausblendung, 2×2-Menü) vor Überlappung, gemessen ist das aber nicht.
 - `tv-leer-netz-check` bleibt unter Volllast ein Timing-Kandidat (Router-Refresh nach Netz-Rückkehr); nicht abgeschwächt.
+
+---
+
+## Nachtrag 18 (30.12.2026): Activity als Team-Partie
+
+### 1. Was gebaut wurde
+
+- **Engine (`lib/activity/engine.ts`, `runtime.ts`, `lib/lobby/service.ts`, `app/api/lobby/control/route.ts`):** Team A (Messing/Gold, Raute) und Team B (warmes Rot `#c0604a`, Kreis), jeweils mit Farbe **und** Symbol. Zufallsrad serverseitig (`spinActivityTeams`): verteilt alle Personen gleichmäßig (Größenunterschied höchstens 1) und liefert nie zweimal dieselbe Verteilung hintereinander. Team-Partie (`party`): 60 s pro Runde, Treffer zählen, Sieg bei Zielpunktzahl (`ACTIVITY_PARTY_ZIEL = 15`, Testwert `HAUSBOARD_TEST_ZIEL`), `restartPartyActivity` für „Nochmal“ direkt in die nächste Runde mit denselben Teams. Das Brett bleibt über `startActivityRoom` ohne `party`-Flag und die Lobby über `?brett=1` erhalten.
+- **TV-Lobby (`ActivityPartyLobby.tsx`, `activity-party.css`):** Vollbild über der TV-Leiste, nur Marke, Uhr, großer QR, riesiger 4-stelliger Code, Spielerliste mit Figur/Farbe/Team (Einblendanimation `act-party-in`), Team A/B mit Farbe und Symbol, „Zufall“ und „Start“. Keine Erklärtexte, keine weiteren Knöpfe. Glücksrad (`Rad`): 4,8 s Drehung mit Auslaufen, danach 1,5 s Ergebnisruhe mit Team A/B und Mitgliedern; `prefers-reduced-motion` kürzt die Drehung auf 0,3 s.
+- **Handy (`ActivityHand.tsx`, `app/activity/activity.css`):** Teamwahl Team A/Team B groß in der Lobby. Karte als Vollbild (`act-hand__termcard--voll`, z-index 200 über der Verbindungsleiste): Kategorie oben, Begriff mindestens 88 px, dynamisch bis 168 px, höchstens zwei Zeilen, nie abgeschnitten (lange Begriffe werden an der Wortgrenze geteilt und ruhig auf die Breite gedrückt), Restzeit groß darunter, unten genau „Treffer“ und „Nächste Karte“ in der Daumenzone. Hinweise („Weiter bringt …“, „Schau auf den Fernseher“ usw.) entfernt.
+- **TV-Runde und Sieg (`ActivityTv.tsx`, `ActivityTeamSieg.tsx`, `tv-activity.css`):** Zeit groß (194 px bei 1920×1080), Kategorie, Person am Zug mit Figur, Punktestand beider Teams mit Farbe und Symbol, „bis 15“; Lösungswort nie am TV. Sieg: Siegerteam, Punktestand, Figuren, „Nochmal“ und „Lobby schließen“, ohne Erklärtexte. Sieg und Lobby liegen als Vollbild über der TV-Leiste.
+- **Aufräumen:** Status-/Feld-Texte der Team-Ansichten leer, Legacy-Hinweise in Runde, Zugende, Ergebnis und Handy entfernt; das TV-Menü war bereits in Runde 17 aufgeräumt.
+- **Tests:** `lib/activity/party.test.ts` (Rad-Gleichverteilung ohne Wiederholung, Sieg bei Zielpunktzahl, Nochmal) neu; `teams.test.ts` auf Team A/Team B angepasst. Vitest Activity: 14 Dateien, 92 Tests grün.
+
+### 2. Prüfungen
+
+- `npx tsc --noEmit`: **0 Fehler**.
+- `activity-party-durchlauf-check` (neu, 43. Check): **22/22 grün**, 52 s. Messwerte u. a.: Drehung **4801–4810 ms** (4–6 s), Ergebnisruhe **1495–1500 ms** (1,5 s), Teamgrößen [1,1], zweite Drehung andere Verteilung, Zeit am TV 194,4 px bei 1920×1080, Lobby 1280×720 ohne Scrollen, Sieg bei 3 (Testziel), Nochmal direkt in die Runde mit 0:0.
+- `activity-karte-lesbar-check` (neu, 44. Check): **6/6 grün**, 14 s. 16 Begriffe auf 390×844 und 430×932: kleinste Schrift **88 px**, höchstens **2 Zeilen**, kein Clipping, kein Scrollen, Karte füllt das Handy, beide Buttons in der Daumenzone (≥ 64 px hoch, ≥ 16 px Schrift), Kategorie oben, Restzeit groß (≥ 40 px).
+- Angepasst (ohne Assertions zu lockern): Brett-Checks öffnen die Brett-Lobby über `/tv/activity?brett=1` (`activity-handy`, `activity-3d-runde`, `activity-3d-klassik`, `activity-brett-rand`, `familien-runde`, `tv-ruhe-spiele`, `activity-durchlauf`, `handy-rand`). `runde-ruhe2-check` prüft die Activity-Lobby jetzt auf QR, Code, Team A/B, Zufall/Start, keine Erklärtexte und kein Scrollen bei 1280×720 und 1920×1080 (vorher: alter „Am Handy:“-Hinweis, den Runde 18 absichtlich entfernt). `check-tv.mjs` setzt für die Team-Partie `HAUSBOARD_TEST_ZIEL=3` vor dem Serverstart.
+- Fokuslauf alte Activity-/Brett-Checks (8): **8/8 grün**, 8:24 min.
+- Voller `check:tv`-Lauf #30 (43 Checks, `/tmp/r18-checktv.log`, 35:32 min): **41 grün, 2 rot** – `runde-ruhe2-check` (alter Hinweis, danach angepasst), `tv-buehne-stabil-check` (FPS-Lastflake auf `/tv`, max 66,7 ms).
+- Voller `check:tv`-Lauf #31 (43 Checks, `/tmp/r18-checktv2.log`, HEAD `64d4192e` + `runde-ruhe2`-Anpassung, 34:38 min): **41 grün, 2 rot** – `runde-ruhe2-check` grün; rot nur `geraeteweg-check` (bekannter Lastflake, Timeout auf `[data-tv-guest-toggle]`, Kartenwechsel 1541 ms statt < 1500 ms) und `tv-buehne-stabil-check` (bekannter FPS-Lastflake: Median 16,7 ms, p95 16,8 ms, max 66,7 ms). Beide danach im Fokus erneut geprüft (`/tmp/r18-flakes.log`): `geraeteweg-check` **9/9 grün** (20 s), `tv-buehne-stabil-check` **4/4 grün** (7 s) – damit sind alle 43 Checks mindestens einmal grün gemessen.
+
+### 3. Commits
+
+- `7b70b558` Activity: Team-Partie mit Rad, Zielpunktzahl und Nochmal in der Engine
+- `f05f86e2` Activity: Lobby, Glücksrad, Vollbild-Karte am Handy und Sieg aufgeräumt
+- `3326f664` Activity: Lobby, Rad und Sieg liegen über der TV-Leiste
+- `65f46671` Activity: Rad-Beschriftung steht aufrecht
+- `64d4192e` Prüfungen Runde 18: Team-Partie, Handy-Karte und Brett-Pfad
+- Nachtrag 18 + `runde-ruhe2`-Anpassung als letzter Commit dieser Runde.
+
+### 4. Offen (ehrlich)
+
+- Ausrollen: Freebuff deployt nicht; Runde 18 muss noch vom User ausgerollt werden.
+- Zwei bekannte Lastflakes (`geraeteweg-check`, `tv-buehne-stabil-check`) treten unter Volllast auf, sind aber nicht Activity-bezogen und im Fokus grün; nicht abgeschwächt.
+- Das Brettspiel bleibt als Zweig (`?brett=1`) erhalten; im Alltag öffnet Activity jetzt die Team-Partie.
+- Geprüft in Headless-Chromium (1920×1080, 1280×720, 390×844, 430×932); ein Test am echten Sony-TV und an echten Handys mit Lesebrille steht aus.
+- Ein Zielwert von 15 ist Standard; ein Umschalter am TV für andere Zielpunktzahlen ist nicht eingebaut (bewusst, keine Knöpfe in der Lobby).

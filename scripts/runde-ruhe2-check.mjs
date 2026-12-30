@@ -889,33 +889,24 @@ async function main() {
       await page.setViewportSize({ width: w, height: h });
       await page.waitForTimeout(400);
       const d = await page.evaluate(() => {
-        const join = document.querySelector(".act-lobby__join");
-        const hint = document.querySelector(".act-lobby__hint");
-        const host = document.querySelector(".act-lobby__host");
-        const pfad = document.querySelector(".act-lobby__pfad");
-        const imJoin = (el) => {
-          if (!el || !join) return false;
+        const root = document.querySelector(".act-party");
+        const inside = (el) => {
+          if (!el || !root) return false;
           const r = el.getBoundingClientRect();
-          const j = join.getBoundingClientRect();
-          return r.left >= j.left - 1 && r.right <= j.right + 1 && r.top >= j.top - 1 && r.bottom <= j.bottom + 1;
+          return r.width > 1 && r.height > 1 && r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1;
         };
-        const einzeilig = (el) => {
-          if (!el) return false;
-          const r = el.getBoundingClientRect();
-          const lh = parseFloat(getComputedStyle(el).lineHeight) || 32;
-          return r.height > 1 && r.height <= lh * 1.5;
-        };
+        const qr = document.querySelector("[data-act-lobby-qr]");
+        const code = document.querySelector("[data-act-lobby-code-value]");
+        const text = (root?.innerText || "").replace(/\s+/g, " ").trim();
         return {
-          hint: (hint?.innerText || "").replace(/\s+/g, " ").trim(),
-          hostOneLine: einzeilig(host),
-          pfadLines: pfad?.getClientRects().length ?? 0,
-          pfadOneLine: einzeilig(pfad),
-          pfadText: (pfad?.textContent || "").trim(),
-          hostImJoin: imJoin(host),
-          pfadImJoin: imJoin(pfad),
-          overflowX: join ? join.scrollWidth - join.clientWidth : 99,
-          overflowY: join ? join.scrollHeight - join.clientHeight : 99,
-          joinW: join ? Math.round(join.getBoundingClientRect().width) : 0,
+          root: !!root,
+          qrOk: !!qr && qr.naturalWidth > 100 && inside(qr),
+          codeFont: code ? parseFloat(getComputedStyle(code).fontSize) : 0,
+          codeInside: inside(code),
+          startInside: inside(document.querySelector("[data-act-lobby-start]")),
+          zufallInside: inside(document.querySelector("[data-act-team-zufall]")),
+          teams: document.querySelectorAll("[data-act-party-team]").length,
+          noHint: !/Am Handy|QR scannen|Wer ist dabei|So funktioniert/.test(text),
           docW: document.documentElement.scrollWidth,
           docH: document.documentElement.scrollHeight,
           innerW: innerWidth,
@@ -924,18 +915,17 @@ async function main() {
       });
       await shot(page, `activity-beitritt-${w}x${h}.png`);
       check(
-        `Wenn ich am TV die Activity-Lobby öffne und der Hinweis für das Handy erscheint, dann stehen „Am Handy:“ und die Adresse bei ${w}×${h} vollständig in der Karte, „verbinden“ bleibt in einer Zeile (nie mitten im Wort gebrochen) und die Karte läuft weder waagerecht noch senkrecht über.`,
+        `Wenn ich am TV die Activity-Lobby öffne, dann stehen QR, Code, Team A/B sowie Zufall und Start bei ${w}×${h} vollständig im Bild, ohne Erklärtexte und ohne Scrollen.`,
         res?.status() === 200 &&
           pageerrors.length === 0 &&
-          /^Am Handy: \S.*\/verbinden$/.test(d.hint) &&
-          d.pfadText === "verbinden" &&
-          d.pfadLines === 1 &&
-          d.pfadOneLine &&
-          d.hostOneLine &&
-          d.hostImJoin &&
-          d.pfadImJoin &&
-          d.overflowX <= 0 &&
-          d.overflowY <= 0 &&
+          d.root &&
+          d.qrOk &&
+          d.codeFont >= 88 &&
+          d.codeInside &&
+          d.startInside &&
+          d.zufallInside &&
+          d.teams === 2 &&
+          d.noHint &&
           d.docW <= d.innerW &&
           d.docH <= d.innerH,
         d,
