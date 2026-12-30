@@ -4,7 +4,17 @@ import { useEffect, useState } from "react";
 import type { ConnectContext } from "@/lib/connect/code";
 import "./connect.css";
 
+/**
+ * Spiel-Kontexte (Activity, Spielrunde, „auto“) können jede Sekunde eine neue
+ * Runde bekommen – dort bleibt der Code-Takt kurz (2,5 s), damit der neue Code
+ * am TV sofort erscheint. Die übrigen Kontexte (Fernbedienung, Bühne, …) haben
+ * einen festen TV-Code, der nur am Leben gehalten wird (Gültigkeit 2 min):
+ * Nachfragen alle 20 s genügt, der Code bleibt derselbe, und es geht nichts
+ * später los – erster Abruf und Abruf bei jedem Seitenwechsel bleiben sofort.
+ */
 const POLL_MS = 2500;
+const POLL_RUHIG_MS = 20_000;
+const RUHIGE_KONTEXTE: ReadonlySet<ConnectContext> = new Set(["live", "buehne", "erinnerung", "zug", "remote"]);
 
 interface ConnectCodeState {
   code: string;
@@ -85,7 +95,8 @@ export default function TvConnectStrip({
       }
     };
     void load();
-    const id = window.setInterval(() => void load(), POLL_MS);
+    const takt = RUHIGE_KONTEXTE.has(context) ? POLL_RUHIG_MS : POLL_MS;
+    const id = window.setInterval(() => void load(), takt);
     return () => {
       alive = false;
       window.clearInterval(id);

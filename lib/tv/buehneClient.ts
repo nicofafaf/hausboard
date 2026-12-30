@@ -8,7 +8,7 @@
  * den vorhandenen SSE-Strom /api/events „buehne“, sobald sich der Stand ändert
  * (Fernbedienung, Bühne, Kopplung, Bildschirmbericht). Dann wird sofort einmal
  * geladen. Solange der SSE-Strom offen ist, bleibt nur ein Sicherheitstakt von
- * 2,5 s (Signal ist der Hauptweg; jede Änderung kommt sofort). Ohne SSE (kein
+ * 10 s (Signal ist der Hauptweg; jede Änderung kommt sofort). Ohne SSE (kein
  * Netz, EventSource gesperrt) gilt wieder der Takt des schnellsten Abonnenten
  * wie vorher.
  *
@@ -43,7 +43,7 @@ interface Abo {
 }
 
 /** Takt, solange der SSE-Strom offen ist: nur ein Sicherheitsnetz. */
-const SICHERHEITS_TAKT_MS = 2500;
+export const SICHERHEITS_TAKT_MS = 10_000;
 /** So lange darf der Strom stumm bleiben (Server pingt alle 25 s). */
 const STROM_STILL_MS = 40_000;
 const WACHE_MS = 10_000;
