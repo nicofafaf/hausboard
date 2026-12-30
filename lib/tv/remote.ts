@@ -96,8 +96,16 @@ export function canControlTv(role: Role | string | null | undefined, guestContro
   return access === "resident" || access === "guest-allowed";
 }
 
-/** Nur ein Bewohner schaltet die Gaststeuerung um. */
-export function canToggleGuestControl(role: Role | string | null | undefined): boolean {
+/**
+ * Nur ein Bewohner schaltet die Gaststeuerung um – oder das gekoppelte
+ * TV-Gerät selbst (am Fernseher, mit der TV-Fernbedienung). Der offene
+ * TV-Zugang ohne Gerät und Gäste nie.
+ */
+export function canToggleGuestControl(
+  role: Role | string | null | undefined,
+  options: { tvDevice?: boolean } = {},
+): boolean {
+  if (options.tvDevice === true && role === "TV") return true;
   return role === "ADMIN";
 }
 

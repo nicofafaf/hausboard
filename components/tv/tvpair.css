@@ -254,6 +254,62 @@
   outline-offset: 4px;
 }
 
+/* Gastschalter am TV: Zustand und ein Knopf, der auch mit der TV-Fernbedienung
+   erreichbar ist (56 px hoch, 28 px Schrift, Fokusrahmen in Warmlicht). */
+.tvpair__guest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(10px, 1.4vw, 20px);
+  margin-top: clamp(6px, 1vh, 12px);
+}
+
+.tvpair__gueststate {
+  margin: 0;
+  color: var(--tp-light);
+  font-size: clamp(28px, 1.9vw, 32px);
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.tvpair__guestbtn {
+  min-height: 56px;
+  padding: 0 28px;
+  border: 1px solid var(--tp-brass);
+  border-radius: 999px;
+  background: var(--tp-brass);
+  color: var(--tp-bg);
+  font: inherit;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tvpair__guest[data-guest-allowed="true"] .tvpair__guestbtn {
+  background: transparent;
+  color: var(--tp-light);
+}
+
+.tvpair__guestbtn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.tvpair__guestbtn:focus-visible {
+  outline: 3px solid var(--tp-light);
+  outline-offset: 4px;
+}
+
+.tvpair__guestfehler {
+  margin: 0;
+  color: var(--tp-brass);
+  font-size: clamp(28px, 1.9vw, 32px);
+  line-height: 1.2;
+}
+
 @media (max-width: 1100px) {
   .tvpair__stage {
     grid-template-columns: minmax(0, 1fr);
@@ -285,6 +341,12 @@
 
   .tvpair__code {
     font-size: clamp(72px, 10vw, 112px);
+  }
+}
+
+@media (max-width: 1100px) {
+  .tvpair__guest {
+    justify-content: center;
   }
 }
 

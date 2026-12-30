@@ -110,6 +110,20 @@ describe("Rechte: Bewohner und Gäste", () => {
     expect(canToggleGuestControl("FAMILY")).toBe(false);
   });
 
+  it("erlaubt den Gastschalter am gekoppelten TV-Gerät, aber nicht im offenen TV-Zugang", () => {
+    // Das gekoppelte TV-Gerät selbst (am Fernseher, mit der TV-Fernbedienung)
+    // darf Gäste freigeben und sperren – wie ein Bewohner am Handy.
+    expect(canToggleGuestControl("TV", { tvDevice: true })).toBe(true);
+    // Der offene TV-Zugang ohne Gerät (jeder Browser) nicht.
+    expect(canToggleGuestControl("TV")).toBe(false);
+    expect(canToggleGuestControl("TV", { tvDevice: false })).toBe(false);
+    // Gäste und andere Rollen auch nicht über das TV-Gerät.
+    for (const role of ["FAMILY", "FRIEND", "GUEST", null, undefined]) {
+      expect(canToggleGuestControl(role, { tvDevice: true })).toBe(false);
+    }
+    expect(canToggleGuestControl("ADMIN", { tvDevice: false })).toBe(true);
+  });
+
   it("sperrt eine gekoppelte Gast-Steuerung sofort, wenn der Bewohner sie ausschaltet", () => {
     const guest = { personId: "gast1", name: "Anna", role: "GUEST" };
     const device = { personId: "gast1", role: "GUEST", expiresAt: new Date(NOW + 1000) };

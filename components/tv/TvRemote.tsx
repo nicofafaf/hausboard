@@ -10,6 +10,7 @@ import {
   type RemoteStateView,
   type TvRemoteCommand,
 } from "@/lib/tv/remote";
+import { useGuestControl } from "@/components/tv/useGuestControl";
 import { classifyTwoFinger } from "@/lib/tv/remoteGesture";
 import { pollDelay } from "@/lib/tv/remotePoll";
 import type { RemoteTaskItem, RemoteTaskPage } from "@/lib/tv/remoteTasks";
@@ -78,6 +79,9 @@ function cardForStage(stage: string | undefined, focus: StartCardId): StartCardI
  */
 export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
   const [poll, setPoll] = useState<RemotePoll>(initial.poll);
+  // Gastschalter: nur Bewohner (ADMIN) sehen ihn. Der Zustand kommt vom Server
+  // mit und wird im Takt nachgefragt, damit eine Änderung am TV ankommt.
+  const guest = useGuestControl({ initial: initial.poll.guestControl, pollMs: 2500 });
   const [state, setState] = useState<RemoteStateView | null>(initial.poll.state);
   const [connection, setConnection] = useState<"ok" | "lost">("ok");
   const [reconnectBusy, setReconnectBusy] = useState(false);
@@ -651,6 +655,36 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
               Offene Aufgaben am TV
             </button>
           </div>
+        ) : null}
+        {initial.isAdmin ? (
+          <section
+            className="tvrc__guest"
+            data-tvrc-guest
+            data-guest-allowed={guest.erlaubt === null ? "unknown" : guest.erlaubt ? "true" : "false"}
+            aria-label="Gäste-Steuerung"
+          >
+            <p className="tvrc__gueststate" data-tvrc-guest-state role="status">
+              {guest.erlaubt === null
+                ? "Wird geladen"
+                : guest.erlaubt
+                  ? "Gäste dürfen den TV steuern."
+                  : "Gäste sind gesperrt."}
+            </p>
+            <button
+              type="button"
+              className="tvrc__guestbtn"
+              data-tvrc-guest-toggle
+              disabled={guest.busy || guest.erlaubt === null}
+              onClick={() => void guest.umschalten(!guest.erlaubt)}
+            >
+              {guest.busy ? "Speichert" : guest.erlaubt ? "Gäste sperren" : "Gast freigeben"}
+            </button>
+          </section>
+        ) : null}
+        {initial.isAdmin && guest.fehler ? (
+          <p className="tvrc__notice" role="alert" data-tvrc-guest-error>
+            {guest.fehler}
+          </p>
         ) : null}
       </section>
 

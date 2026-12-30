@@ -144,6 +144,12 @@ const CHECKS = [
     note: "Testkopplungen aufräumen: zwei Test-Handys (HausBoard-Test-Handy/1.0) und ein echtes iPhone werden gekoppelt; GET/DELETE /api/tv/remote/testgeraete entfernt nur die zwei Testkopplungen (Admin), TV bekommt 403, das echte Handy bleibt gekoppelt.",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
+  {
+    name: "gaeste-freigabe-check",
+    script: "scripts/gaeste-freigabe-check.mjs",
+    note: "Gäste-Freigabe: Gastschalter am TV (56 px/28 px) und in der Bewohner-Fernbedienung (44 px/16 px); Gast gesperrt → liest die Sperre; Freigeben → Gast tritt bei und drückt „Spiele“ → TV wechselt auf Spiele; Sperren → Gast drückt „Heute“ → TV bleibt auf Spiele; Schalter am TV gibt frei und sperrt wieder.",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
 ];
 
 function parseArgs(argv) {

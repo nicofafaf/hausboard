@@ -30,13 +30,13 @@ Gut sieht so aus:
 
 ## 4. Gäste-Sperre (2 min)
 
-1. Zweites Handy **ohne Anmeldung** (privates Fenster oder anderes Gerät): QR-Code am TV (`/tv/koppeln`) scannen → `/verbinden?code=…` → als Gast beitreten (Name eingeben, z. B. „Gast“). Erwartet: Das Handy landet auf **https://hausnsu.de/fernbedienung/steuern** und zeigt: **„Der TV ist für Gäste gesperrt. Ein Bewohner kann ihn freigeben.“** Keine Steuerknöpfe, und am TV passiert nichts.
+1. Zweites Handy **ohne Anmeldung** (privates Fenster oder anderes Gerät): QR-Code am TV (`/tv/koppeln`) scannen → `/verbinden?code=…` → als Gast beitreten (Name eingeben, z. B. „Gast“). Erwartet: Das Handy bleibt bei der Verbindung stehen und zeigt: **„Der TV ist für Gäste gesperrt. Ein Bewohner kann ihn freigeben.“** Keine Steuerknöpfe, und am TV passiert nichts.
 
-2. Freigabe (nur wer will, die Freigabe hat noch keinen Knopf in der Oberfläche): In der angemeldeten Admin-Sitzung am iPhone/Laptop einmal in der Browser-Konsole ausführen
-   `fetch("/api/tv/remote/guest",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({allow:true})}).then(r=>r.json()).then(console.log)`
-   Danach am Gast-Handy die Seite neu laden. Erwartet: Die Fernbedienung erscheint, der Gast kann Karten wählen, am TV steht kurz „Gast steuert“. Zum Sperren denselben Aufruf mit `allow:false` – danach ist der Gast wieder draußen.
+2. Freigeben: Am TV steht auf der Koppeln-Seite (`/tv/koppeln`) unter dem Code **„Gäste sind gesperrt“** mit dem Knopf **„Gast freigeben“** (auch mit der TV-Fernbedienung: Pfeiltasten, dann OK). In der Fernbedienung des Bewohners (Nico, unten auf der Steuerfläche) steht dieselbe Zeile **„Gäste sind gesperrt.“** mit **„Gast freigeben“**. Einmal drücken (TV oder Handy). Erwartet: Der Zustand springt auf **„Gäste dürfen steuern“** bzw. **„Gäste dürfen den TV steuern.“**, und die andere Seite zieht binnen ~3 Sekunden nach. Der Gast gibt den Code vom TV noch einmal ein – jetzt landet er auf der Fernbedienung und darf Karten wählen; am TV steht kurz „Gast steuert“.
 
-Gut sieht so aus: Der Sperrtext ist klar und groß, ohne Knopf, der nicht funktioniert. Die Freigabe wirkt nach dem Neuladen sofort, die Sperre genauso.
+3. Sperren: In der Bewohner-Fernbedienung (oder am TV) **„Gäste sperren“** drücken. Erwartet: **„Gäste sind gesperrt.“**, der Gast liest beim nächsten Drücken wieder „Der TV ist für Gäste gesperrt. Ein Bewohner kann ihn freigeben.“, und der TV bleibt stehen, wo er war.
+
+Gut sieht so aus: Der Zustand ist an beiden Stellen gleichzeitig sichtbar und wechselt sofort (TV binnen ~3 s). Der Knopf ist am TV groß (56 px hoch, 28 px Schrift) und mit der Fernbedienung erreichbar, am Handy 44 px hoch. Ein Gast sieht den Schalter nie.
 
 ## 5. Abschluss
 

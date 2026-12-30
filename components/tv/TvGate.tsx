@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import TvClock from "@/components/tv/TvClock";
+import { useGuestControl } from "@/components/tv/useGuestControl";
 import "./tvpair.css";
 
 type GateState = "loading" | "code" | "offline" | "no-code" | "forbidden";
@@ -20,6 +21,9 @@ export default function TvGate({ allowPaired = false }: { allowPaired?: boolean 
   const loadingRef = useRef(false);
   const baselineRef = useRef<number | null>(allowPaired ? null : 0);
   const sessionIdRef = useRef<string | null>(null);
+  // Gastschalter am TV: der Zustand wird alle 2,5 s nachgefragt, damit eine
+  // Freigabe oder Sperre am Handy hier sichtbar wird.
+  const guest = useGuestControl({ pollMs: 2500 });
 
   useEffect(() => {
     setOrigin(window.location.origin);
@@ -148,6 +152,35 @@ export default function TvGate({ allowPaired = false }: { allowPaired?: boolean 
           <p className="tvpair__hint" data-tv-pair-hint>
             Code am Handy eingeben
           </p>
+          {gate === "code" ? (
+            <div
+              className="tvpair__guest"
+              data-tv-guest
+              data-guest-allowed={guest.erlaubt === null ? "unknown" : guest.erlaubt ? "true" : "false"}
+            >
+              <p className="tvpair__gueststate" data-tv-guest-state role="status">
+                {guest.erlaubt === null
+                  ? "Wird geladen"
+                  : guest.erlaubt
+                    ? "Gäste dürfen steuern"
+                    : "Gäste sind gesperrt"}
+              </p>
+              <button
+                type="button"
+                className="tvpair__guestbtn"
+                data-tv-guest-toggle
+                disabled={guest.busy || guest.erlaubt === null}
+                onClick={() => void guest.umschalten(!guest.erlaubt)}
+              >
+                {guest.busy ? "Speichert" : guest.erlaubt ? "Gäste sperren" : "Gast freigeben"}
+              </button>
+            </div>
+          ) : null}
+          {gate === "code" && guest.fehler ? (
+            <p className="tvpair__guestfehler" role="alert" data-tv-guest-error>
+              {guest.fehler}
+            </p>
+          ) : null}
         </div>
 
         <div className="tvpair__panel">
