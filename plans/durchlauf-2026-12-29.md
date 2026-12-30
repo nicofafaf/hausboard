@@ -1407,3 +1407,52 @@ Die fünf Bilder sind die vom Check erzeugten und angesehen; was nur Hardware ze
 **Offen (ehrlich):**
 - Ausrollen; danach `geraeteweg-check` live erneut laufen lassen (heute 2/5 rot, weil `/api/tv/geraet` auf Live fehlt).
 - Echter Gerätetest Sony-TV/iPhone nur mit Hardware (4 Handgriffe in `plans/geraetetest.md`); INP ohne RUM nicht messbar.
+
+---
+
+## Nachtrag 14 – 30.12.2026 (Runde 14: Geräteweg live, Bewohner-Cookie am TV, Sperre mitten in der Kartenwahl)
+
+Ausgangslage: Live `c2d92601` (Merge von `9799cb49`, `/api/tv/geraet` live 200), Branch `freebuff/stand-2026-12-22`, HEAD vor der Runde `9799cb49`. Kein Deploy durch Freebuff.
+
+### 1. `geraeteweg-check` live gegen https://hausnsu.de
+
+- **Vorher:** Lauf mit dem alten 7er-Check (Stand `9799cb49` + neuer Code): **7/7 grün**, Exit 0 (`/tmp/r14-geraeteweg-live.log`).
+- **Kopplungen:** vorher **7 gesamt / 0 Test**, nachher **7 gesamt / 0 Test** (`testgeraete-aufraeumen.mjs --zeigen`; Test-Handys per `DELETE /api/tv/remote/testgeraete`, TV-Testgeräte per `DELETE /api/tv/geraet`).
+- **Nichts zu reparieren** – der Live-Lauf war auf Anhieb grün (Karte „Spiele“ 413 ms, TV „Gäste sind gesperrt“ nach 2346 ms).
+- **Nach den neuen Fällen (9 Prüfungen): 9/9 grün**, Exit 0 (`/tmp/r14-geraeteweg-live2.log`, `tmp/r14-geraeteweg-live2.json`):
+  - Karte „Spiele“ → TV `/tv/spiele` in 432 ms; „Gast freigeben“ → TV nach 2043 ms „Gäste dürfen steuern“.
+  - Sperre mitten in der Kartenwahl: Guest-Kick nach **191 ms** (lokal: 370 ms), TV bleibt auf `/tv/spiele`.
+  - Bewohner-Cookie im TV-Browser: Cookies `hausboard_session` + `hausboard_tv`, Schalter sperrt und erlaubt den Gast.
+  - Aufräumen: Geräte-Cookie beider TV-Kontexte abgemeldet (200 `{ok:true,device:false}`), Admin-DELETE 200, Kopplungen danach 7/0.
+
+### 2. Zwei neue Fälle im `geraeteweg-check` (9 Prüfungen)
+
+Beide Fälle liefen sofort grün (die App konnte das schon); die Lücke war die Abdeckung, nicht das Verhalten. Keine Schwelle gesenkt, keine App-Änderung nötig.
+
+- **Bewohner-Cookie im TV-Browser** (neuer Kontext mit Admin-Zustand, 1280×720): `/tv/koppeln` zeigt trotz `hausboard_session` Code, QR und Gastschalter (weil `getTvPageViewer` das Geräte-Cookie bevorzugt), beide Cookies liegen vor; `GET /api/tv/remote/guest` 200 `guestControl:false`; Klick „Gast freigeben“ → TV „Gäste dürfen steuern“/„Gäste sperren“, der zuvor gesperrte Gast kommt von selbst zurück (`allowed:true`, 1 Fernbedienung, 0 Gastschalter); Klick „Gäste sperren“ → TV „Gäste sind gesperrt“/„Gast freigeben“, Gast liest wieder die Sperre. Bilder: `screenshots/geraeteweg/bewohner-tv-koppeln-1280x720.png` (angesehen). Aufräumen: `DELETE /api/tv/geraet` 200.
+- **Sperren mitten in der Kartenwahl:** Gast ist auf `/fernbedienung/steuern`, tippt „Spiele“ (TV `/tv/spiele`), dann sperrt das Bewohner-Handy → der Gast fliegt **ohne eigenen Klick** aus der Fernbedienung: nach **370 ms** lokal / **191 ms** live steht der Sperrtext da, `[data-tvrc]` und `[data-tvrc-card]` sind weg (0/0), der TV bleibt auf `/tv/spiele` stehen; sein direkter POST bleibt 403 `locked`. Grund: die Fernbedienung fragt `/api/tv/remote` alle 400 ms ab (`REMOTE_POLL_MS`), `allowed:false` ersetzt die ganze Ansicht. Bild: `screenshots/geraeteweg/gast-raus-tv-kartenwahl-390x844.png` (angesehen).
+- `geraeteweg-check` lokal: **9/9 grün**, 18 s (`/tmp/r14-geraeteweg-local1.log`).
+
+### 3. `tv-ueberfaellig-check` live (Regression nach dem Deploy)
+
+- **5/5 grün**, Exit 0 (`/tmp/r14-ueber-live.log`): Testaufgabe zwei Tage überfällig, beide Langtitel-Fälle, Aufräumen („Nichts überfällig“).
+- Messwerte 1280×720: Kopf **44 px**, Datum ganz, Hinweis **56 px**, Titel **1 Zeile**, gekürzt, Titelzeile 56 px. 1920×1080: Kopf **44 px**, Hinweis **56 px**, 1 Zeile, gekürzt, Titelzeile 63 px.
+- Testaufgaben danach entfernt; Kopplungen 7/0.
+
+### 4. Dokumente
+
+- `plans/geraetetest.md`: Einleitung nennt die zwei neuen abgedeckten Fälle (Bewohner-Cookie, Sperre mitten in der Kartenwahl); Schritt 4 „Gäste-Sperre“ hat jetzt das Soll-Bild vom gesperrten Gast-Handy (`screenshots/geraeteweg/gast-raus-tv-kartenwahl-390x844.png`) und sagt ausdrücklich: der Gast fliegt von selbst raus, ohne Klick.
+- Soll-Bild `screenshots/geraeteweg/gast-raus-tv-kartenwahl-390x844.png` neu im Repo (vom Check erzeugt, angesehen).
+
+### 5. Prüfungen, Commits, Offen
+
+- `npx tsc --noEmit`: **0 Fehler** (`/tmp/r14-tsc.log`).
+- `geraeteweg-check` lokal: **9/9 grün**, 18 s; live: **9/9 grün**.
+- `tv-ueberfaellig-check` live: **5/5 grün**.
+- Voller `check:tv`-Lauf #22 (35 Checks, `/tmp/r14-checktv22`, HEAD `51ee3b43`): **35 Prüfungen, 35 grün, 0 rot**, Exit 0, Dauer **26:44 min**; `geraeteweg-check` 13 s grün (9/9).
+- Commits: `51ee3b43` (zwei neue Fälle im `geraeteweg-check`, `geraetetest.md`, Soll-Bild), dieser Nachtrag.
+- Screenshots nach den Läufen zurückgesetzt (`git checkout -- screenshots`, neue Ordner/Dateien entfernt); `tmp/` nicht gestagen.
+
+**Offen (ehrlich):**
+- Echter Gerätetest Sony-TV/iPhone nur mit Hardware (4 Handgriffe in `plans/geraetetest.md`); INP ohne RUM nicht messbar.
+- Die 191/370 ms Guest-Kick-Zeit ist die Messung aus dem Browser gegen den 400-ms-Takt; ein echtes iPhone im Mobilfunknetz kann länger brauchen (bis ~1–2 s).
