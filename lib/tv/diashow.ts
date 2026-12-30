@@ -1,0 +1,308 @@
+/**
+ * W2-Dia-Show am TV: reine Bausteine und Server-Lader für /tv.
+ * Sechs Folientypen in fester Reihenfolge, am Sonntag zusätzlich der
+ * Sonntagsrückblick aus der gespeicherten Wochenstatistik.
+ */
+import {
+  addDays,
+  diffDays,
+  formatLongDate,
+  todayKey,
+  weekdayIndex,
+  weekdayShort,
+  type DayKey,
+} from "@/lib/date";
+import { buildTaskViews, type TaskView } from "@/lib/haushalt/board";
+import { ladeRueckblick, sichereWochenStatistik, ladeWochenStatistik } from "@/lib/haushalt/wochenStatistik";
+import { residents } from "@/lib/haushalt/residents";
+import { listJokersBetween, loadSnapshot } from "@/lib/repo";
+import { loadTvOverview } from "@/lib/tv/overviewServer";
+import type { TvOverviewData } from "@/lib/tv/overview";
+import { startOfIsoWeek, endOfIsoWeek } from "@/lib/date";
+import { buildWeekSummary } from "@/lib/haushalt/weekSummary";
+import type { PauseRecord, PersonRecord } from "@/lib/types";
+
+export type DiaSlideId =
+  | "wer-was"
+  | "was-kommt"
+  | "heute-im-haus"
+  | "gemeinsam"
+  | "rueckblick"
+  | "ruhiges-bild"
+  | "uhr";
+
+export const DIA_SLIDE_MS = 12_000;
+export const DIA_FADE_MS = 600;
+export const DIA_PAUSE_MS = 600_000;
+
+export interface DiaTaskRow {
+  id: string;
+  title: string;
+  room: string;
+  dueLabel: string;
+  overdue: boolean;
+}
+
+export interface DiaColumn {
+  id: string;
+  name: string;
+  tasks: DiaTaskRow[];
+}
+
+export interface DiaHomePerson {
+  id: string;
+  name: string;
+}
+
+export interface DiaTermin {
+  dateLabel: string;
+  title: string;
+  extra: string;
+  daysUntil: number;
+}
+
+export interface DiaShared {
+  id: string;
+  title: string;
+  points: number;
+  personName: string | null;
+  personId: string | null;
+}
+
+export interface DiaRueckblick {
+  weekKey: string;
+  totalDone: number;
+  totalPoints: number;
+  totalTaler: number;
+  topName: string | null;
+  people: Array<{ personId: string; name: string; done: number; points: number; streak: number }>;
+  nextWeek: string[];
+}
+
+export interface DiaData {
+  dayKey: DayKey;
+  dateLong: string;
+  weekdayDate: string;
+  isSunday: boolean;
+  columns: DiaColumn[];
+  todayTasks: DiaTaskRow[];
+  home: DiaHomePerson[];
+  foodLines: string[];
+  openCount: number;
+  overdueCount: number;
+  termine: DiaTermin[];
+  shared: DiaShared[];
+  image: string;
+  nextTermin: string | null;
+  rueckblick: DiaRueckblick | null;
+}
+
+const FIXED_COLUMNS = ["Nico", "Selina", "Lukas"];
+
+function isPausedOn(pauses: PauseRecord[], personId: string, dayKey: DayKey): boolean {
+  return pauses.some(
+    (pause) => pause.personId === personId && pause.startsOn <= dayKey && (!pause.endsOn || pause.endsOn >= dayKey),
+  );
+}
+
+function dueLabel(task: TaskView): string {
+  if (task.overdue) return "überfällig";
+  if (task.due) return "heute";
+  return task.rhythmLabel;
+}
+
+function toRow(task: TaskView): DiaTaskRow {
+  return {
+    id: task.id,
+    title: task.title,
+    room: task.areaName,
+    dueLabel: dueLabel(task),
+    overdue: task.overdue,
+  };
+}
+
+function openTasks(tasks: TaskView[]): TaskView[] {
+  return tasks.filter((task) => !task.completedInPeriod && task.status !== "pending" && !task.voluntary);
+}
+
+/** Spalten für „Wer hat was“: Nico, Selina, Lukas in fester Ordnung. */
+function buildColumns(tasks: TaskView[], people: PersonRecord[], guestId: string | null): DiaColumn[] {
+  const active = residents(people);
+  let chosen: PersonRecord[] = FIXED_COLUMNS.map((name) => active.find((person) => person.name === name)).filter(
+    (person): person is PersonRecord => Boolean(person),
+  );
+  if (guestId) {
+    const guest = active.find((person) => person.id === guestId);
+    chosen = guest ? [guest] : [];
+  } else if (chosen.length === 0) {
+    chosen = [...active]
+      .sort((a, b) => (a.rotationOrder ?? 99) - (b.rotationOrder ?? 99) || a.name.localeCompare(b.name, "de"))
+      .slice(0, 3);
+  }
+  return chosen.map((person) => {
+    const own = openTasks(tasks).filter((task) => task.assigneeId === person.id);
+    const sorted = [...own].sort(
+      (a, b) =>
+        Number(b.overdue) - Number(a.overdue) ||
+        Number(b.due) - Number(a.due) ||
+        a.title.localeCompare(b.title, "de"),
+    );
+    return {
+      id: person.id,
+      name: person.name,
+      tasks: sorted.slice(0, 4).map(toRow),
+    };
+  });
+}
+
+function buildTermine(overview: TvOverviewData, dayKey: DayKey): DiaTermin[] {
+  const seen = new Set<string>();
+  const rows: DiaTermin[] = [];
+  for (const pickup of [...overview.waste.nextPickups, ...overview.waste.upcoming]) {
+    const key = `${pickup.kind}|${pickup.date}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const daysUntil = diffDays(dayKey, pickup.date);
+    if (daysUntil < 0 || daysUntil > 14) continue;
+    rows.push({
+      dateLabel: `${weekdayShort(pickup.date)} ${pickup.date.slice(8, 10)}.${pickup.date.slice(5, 7)}.`,
+      title: pickup.label,
+      extra: pickup.when || "Abholung",
+      daysUntil,
+    });
+  }
+  return rows.sort((a, b) => a.daysUntil - b.daysUntil).slice(0, 4);
+}
+
+function foodLinesFor(overview: TvOverviewData, dayKey: DayKey): string[] {
+  const label = `${dayKey.slice(8, 10)}.${dayKey.slice(5, 7)}.`;
+  const today = overview.food.meals.find((meal) => meal.dateLabel === label && !meal.hidden);
+  if (!today) return [];
+  const name = today.name.trim();
+  if (!name) return [];
+  // Bis zwei Zeilen: am Komma oder „ mit “ trennen.
+  const split = name.split(/,| mit /i).map((part) => part.trim()).filter(Boolean);
+  if (split.length <= 1) return [name];
+  return [split[0], split.slice(1).join(" mit ")];
+}
+
+export interface LoadDiashowOptions {
+  /** Gast: sieht nur eigenes und gemeinsames. */
+  guestId?: string | null;
+}
+
+export async function loadTvDiashow(dayKey: DayKey = todayKey(), options: LoadDiashowOptions = {}): Promise<DiaData> {
+  const guestId = options.guestId ?? null;
+  const overview = await loadTvOverview(dayKey);
+  let snapshot = null;
+  try {
+    snapshot = await loadSnapshot(dayKey);
+  } catch {
+    snapshot = null;
+  }
+  const people = snapshot?.people ?? [];
+  const pauses = snapshot?.pauses ?? [];
+  let tasks: TaskView[] = [];
+  if (snapshot) {
+    try {
+      tasks = buildTaskViews(snapshot);
+    } catch {
+      tasks = [];
+    }
+  }
+  const visibleTasks = guestId
+    ? tasks.filter(
+        (task) =>
+          task.scope === "SHARED" ||
+          task.assigneeId === guestId ||
+          task.ownerIds.includes(guestId),
+      )
+    : tasks;
+  const open = openTasks(visibleTasks);
+  const overdueCount = open.filter((task) => task.overdue).length;
+
+  const columns = buildColumns(visibleTasks, people, guestId);
+  const home = (guestId ? people.filter((person) => person.id === guestId) : residents(people))
+    .filter((person) => !isPausedOn(pauses, person.id, dayKey))
+    .slice(0, 6)
+    .map((person) => ({ id: person.id, name: person.name }));
+
+  const heuteRows = guestId
+    ? open.filter((task) => task.assigneeId === guestId || task.ownerIds.includes(guestId))
+    : open;
+  const todaySorted = [...heuteRows].sort(
+    (a, b) =>
+      Number(b.overdue) - Number(a.overdue) ||
+      Number(b.due) - Number(a.due) ||
+      a.title.localeCompare(b.title, "de"),
+  );
+
+  const shared: DiaShared[] = open
+    .filter((task) => task.scope === "SHARED" || task.ownerIds.length > 1)
+    .sort(
+      (a, b) =>
+        Number(b.overdue) - Number(a.overdue) ||
+        Number(b.due) - Number(a.due) ||
+        a.title.localeCompare(b.title, "de"),
+    )
+    .slice(0, 5)
+    .map((task) => ({
+      id: task.id,
+      title: task.title,
+      points: task.points,
+      personName: task.assigneeName,
+      personId: task.assigneeId,
+    }));
+
+  const termine = buildTermine(overview, dayKey);
+  const isSunday = weekdayIndex(dayKey) === 6;
+
+  let rueckblick: DiaRueckblick | null = null;
+  if (isSunday) {
+    try {
+      const stats = await sichereWochenStatistik(dayKey);
+      rueckblick = {
+        weekKey: stats.weekKey,
+        totalDone: stats.totalDone,
+        totalPoints: stats.totalPoints,
+        totalTaler: stats.totalTaler,
+        topName: stats.topName,
+        people: stats.people.map((person) => ({
+          personId: person.personId,
+          name: person.name,
+          done: person.done,
+          points: person.points,
+          streak: person.streak,
+        })),
+        nextWeek: stats.nextWeek,
+      };
+    } catch {
+      rueckblick = null;
+    }
+  }
+
+  return {
+    dayKey,
+    dateLong: formatLongDate(dayKey),
+    weekdayDate: `${weekdayShort(dayKey)} ${dayKey.slice(8, 10)}.${dayKey.slice(5, 7)}.${dayKey.slice(0, 4)}`,
+    isSunday,
+    columns,
+    todayTasks: todaySorted.slice(0, 6).map(toRow),
+    home,
+    foodLines: foodLinesFor(overview, dayKey),
+    openCount: open.length,
+    overdueCount,
+    termine,
+    shared,
+    image: "/art/keyart/start/haus-detail.jpg",
+    nextTermin: termine[0] ? `${termine[0].dateLabel} · ${termine[0].title}` : null,
+    rueckblick,
+  };
+}
+
+/** Wird für Seiten gebraucht, die die gespeicherte Statistik nur lesen. */
+export async function leseRueckblick(tag: DayKey) {
+  return ladeRueckblick(tag);
+}
+
+export { ladeWochenStatistik, buildWeekSummary, listJokersBetween, startOfIsoWeek, endOfIsoWeek, addDays };

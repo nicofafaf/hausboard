@@ -1,0 +1,138 @@
+.vorlagen-seite {
+  min-height: 100vh;
+  background: #0b0d10;
+  color: #f2efe9;
+  padding: 20px 16px 48px;
+}
+
+.vorlagen {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.vorlagen__kopf {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vorlagen__titel {
+  margin: 0;
+  font-size: 28px;
+  color: #f2efe9;
+}
+
+.vorlagen__text {
+  margin: 0;
+  font-size: 16px;
+  color: #9aa3ad;
+}
+
+.vorlagen__stand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 12px 14px;
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  border-radius: 8px;
+  font-size: 15px;
+  color: #9aa3ad;
+}
+
+.vorlagen__stand strong {
+  color: #f2efe9;
+  font-size: 18px;
+}
+
+.vorlagen__aktionen {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.vorlagen__knopf {
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 8px;
+  border: 1px solid #c9a227;
+  background: #c9a227;
+  color: #0b0d10;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vorlagen__knopf--leise {
+  background: transparent;
+  color: #f2efe9;
+  border-color: rgba(201, 162, 39, 0.6);
+}
+
+.vorlagen__knopf:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.vorlagen__meldung {
+  margin: 0;
+  font-size: 15px;
+  color: #c9a227;
+}
+
+.vorlagen__gruppe {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vorlagen__gruppentitel {
+  margin: 0;
+  font-size: 18px;
+  color: #c9a227;
+  font-weight: 600;
+}
+
+.vorlagen__liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vorlagen__zeile {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid rgba(154, 163, 173, 0.25);
+  border-radius: 8px;
+  background: #11151a;
+}
+
+.vorlagen__zeile.is-da {
+  border-color: rgba(201, 162, 39, 0.45);
+}
+
+.vorlagen__zeile input {
+  grid-row: 1 / span 2;
+  width: 20px;
+  height: 20px;
+  accent-color: #c9a227;
+}
+
+.vorlagen__name {
+  font-size: 16px;
+  color: #f2efe9;
+}
+
+.vorlagen__meta {
+  font-size: 13px;
+  color: #9aa3ad;
+}

@@ -1,0 +1,510 @@
+/* W2-Dia-Show am TV. Kein :has(), kein color-mix(), kein Subgrid (Amazon Silk). */
+.tvd {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  background: #0b0d10;
+  color: #f2efe9;
+  font-family: var(--font-sans, system-ui, -apple-system, "Segoe UI", sans-serif);
+}
+
+.tvd *,
+.tvd *::before,
+.tvd *::after {
+  box-sizing: border-box;
+}
+
+.tvd__kopf {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 72px;
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.tvd__marke,
+.tvd__uhr {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+  color: #f2efe9;
+}
+
+.tvd__marke {
+  letter-spacing: 0.04em;
+  color: #c9a227;
+  font-weight: 600;
+}
+
+.tvd__buehne {
+  position: absolute;
+  top: 72px;
+  left: 0;
+  right: 0;
+  bottom: 88px;
+}
+
+.tvd__folie {
+  position: absolute;
+  inset: 0;
+  padding: 16px 48px 24px;
+  opacity: 0;
+  visibility: hidden;
+  transition-property: opacity;
+  transition-timing-function: linear;
+  pointer-events: none;
+}
+
+.tvd__folie.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.tvd[data-tvh-reduced="true"] .tvd__folie {
+  transition: none;
+}
+
+.tvd[data-tvh-reduced="true"] .tvd__task {
+  animation: none;
+}
+
+/* F1 Wer hat was */
+.tvd__wer {
+  height: 100%;
+}
+
+.tvd__spalten {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  height: 100%;
+}
+
+.tvd__spalte {
+  min-width: 0;
+}
+
+.tvd__spaltenname {
+  margin: 0 0 18px;
+  font-size: 32px;
+  line-height: 1.2;
+  font-weight: 600;
+  color: #f2efe9;
+}
+
+.tvd__leer {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.3;
+  color: #9aa3ad;
+}
+
+.tvd__leer--gross {
+  font-size: 34px;
+}
+
+.tvd__liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tvd__task {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(154, 163, 173, 0.2);
+  animation: tvd-row-in 320ms ease-out both;
+}
+
+@keyframes tvd-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tvd__task-titel {
+  font-size: 30px;
+  line-height: 1.2;
+  color: #f2efe9;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.tvd__task-meta {
+  font-size: 24px;
+  line-height: 1.2;
+  color: #9aa3ad;
+}
+
+.tvd__task.is-overdue .tvd__task-titel,
+.tvd__task.is-overdue .tvd__task-meta {
+  color: #e8c34a;
+}
+
+/* F2 Was kommt */
+.tvd__was {
+  height: 100%;
+}
+
+.tvd__termine {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tvd__termin {
+  display: grid;
+  grid-template-columns: 300px 1fr auto;
+  gap: 24px;
+  align-items: baseline;
+}
+
+.tvd__termin-datum {
+  font-size: 28px;
+  color: #f2efe9;
+}
+
+.tvd__termin-titel {
+  font-size: 34px;
+  line-height: 1.2;
+  color: #f2efe9;
+}
+
+.tvd__termin.is-first .tvd__termin-titel {
+  font-size: 48px;
+  line-height: 1.1;
+  color: #c9a227;
+}
+
+.tvd__termin-zusatz {
+  font-size: 24px;
+  color: #9aa3ad;
+}
+
+/* F3 Heute im Haus */
+.tvd__heute {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  gap: 32px;
+  height: 100%;
+  align-items: start;
+}
+
+.tvd__zuhause {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px 12px;
+}
+
+.tvd__person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.tvd__figur {
+  width: 96px;
+  height: 96px;
+  display: block;
+}
+
+.tvd__person-name {
+  font-size: 16px;
+  line-height: 1.2;
+  color: #f2efe9;
+}
+
+.tvd__essen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 8px;
+  text-align: center;
+}
+
+.tvd__essen-text {
+  margin: 0;
+  font-size: 34px;
+  line-height: 1.2;
+  color: #f2efe9;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.tvd__zahlen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  height: 100%;
+}
+
+.tvd__zahlblock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tvd__zahl {
+  font-size: 72px;
+  line-height: 1;
+  color: #f2efe9;
+}
+
+.tvd__zahl.is-overdue {
+  color: #e8c34a;
+}
+
+.tvd__zahllabel {
+  font-size: 16px;
+  color: #9aa3ad;
+}
+
+/* F4 Gemeinsam offen */
+.tvd__gemeinsam {
+  height: 100%;
+}
+
+.tvd__liste--gemeinsam {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tvd__shared {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(154, 163, 173, 0.2);
+}
+
+.tvd__shared-titel {
+  font-size: 30px;
+  line-height: 1.2;
+  color: #f2efe9;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tvd__shared-rechts {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.tvd__shared-figur {
+  width: 40px;
+  height: 40px;
+  display: block;
+}
+
+.tvd__shared-punkte {
+  font-size: 28px;
+  color: #c9a227;
+  min-width: 44px;
+  text-align: right;
+}
+
+/* F5 Ruhiges Bild */
+.tvd__folie--ruhiges-bild {
+  padding: 0;
+}
+
+.tvd__bild {
+  position: absolute;
+  inset: 0;
+}
+
+.tvd__bild-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tvd__bild-dunkel {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.tvd__bild-datum,
+.tvd__bild-uhr {
+  position: absolute;
+  bottom: 28px;
+  margin: 0;
+  color: #f2efe9;
+}
+
+.tvd__bild-datum {
+  left: 40px;
+  font-size: 24px;
+}
+
+.tvd__bild-uhr {
+  right: 40px;
+  font-size: 28px;
+}
+
+/* F6 Uhr */
+.tvd__uhrfolie {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.tvd__grossuhr {
+  font-size: 96px;
+  line-height: 1;
+  color: #f2efe9;
+  font-variant-numeric: tabular-nums;
+}
+
+.tvd__uhrdatum {
+  margin: 0;
+  font-size: 28px;
+  color: #f2efe9;
+}
+
+.tvd__uhrtermin {
+  margin: 0;
+  font-size: 24px;
+  color: #9aa3ad;
+}
+
+/* F7 Sonntagsrückblick */
+.tvd__rueckblick {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tvd__rueckblick-titel {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 600;
+  color: #c9a227;
+}
+
+.tvd__rueckblick-zeile {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.25;
+  color: #f2efe9;
+}
+
+.tvd__rueckblick-personen {
+  margin: 0;
+  padding: 0 0 0 8px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 28px;
+  line-height: 1.25;
+  color: #f2efe9;
+}
+
+.tvd__rueckblick-next {
+  margin: 0;
+  font-size: 24px;
+  color: #9aa3ad;
+}
+
+.tvd__offline {
+  position: absolute;
+  bottom: 100px;
+  right: 40px;
+  margin: 0;
+  font-size: 16px;
+  color: #9aa3ad;
+  z-index: 6;
+}
+
+/* Untere Leiste: 88 px, drei Ziele, Symbole 40 px, Label 20 px. */
+.tvd__leiste {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 88px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  background: #0b0d10;
+  border-top: 1px solid rgba(201, 162, 39, 0.35);
+}
+
+.tvd__ziel {
+  min-width: 200px;
+  height: 72px;
+  padding: 4px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: #9aa3ad;
+  text-decoration: none;
+  border-radius: 4px;
+  outline: none;
+}
+
+.tvd__ziel svg {
+  width: 40px;
+  height: 40px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.tvd__ziel-label {
+  font-size: 20px;
+  line-height: 22px;
+}
+
+.tvd__ziel.is-focus,
+.tvd__ziel:focus {
+  color: #f2efe9;
+  outline: 3px solid #c9a227;
+  outline-offset: 2px;
+}

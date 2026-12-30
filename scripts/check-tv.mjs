@@ -210,6 +210,18 @@ const CHECKS = [
     note: "Handy-Karte: Begriff ≥ 88 px, höchstens 2 Zeilen, kein Clipping, kein Scrollen, Buttons in der Daumenzone",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
+  {
+    name: "tv-diashow-check",
+    script: "scripts/tv-diashow-check.mjs",
+    note: "W2-Dia-Show am TV: 6 Folien (12 s, 600 ms Überblendung), Pause 10 min bei OK, Leiste mit 3 Zielen (88 px), Fokus/Pfeile/Zurück, Gelb #e8c34a für überfällig, 1280×720 und 1920×1080, prefers-reduced-motion hart, offline ruhig",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
+  {
+    name: "vorlagen-check",
+    script: "scripts/vorlagen-check.mjs",
+    note: "W2-Vorlagen: 30 Aufgabenpakete + 10 Belohnungen idempotent (zweimal einspielen doppelt nichts), Sonntagsrückblick zeigt gespeicherte Vorwoche (Woche gewechselt), Sonntagsfolie am TV",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
 ];
 
 function parseArgs(argv) {
