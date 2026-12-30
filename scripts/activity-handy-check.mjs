@@ -466,6 +466,34 @@ try {
       /Clara/.test(siegA) && /Clara/.test(siegB) && (await sichtbar(a, "[data-act-hand-punkte]")) && (await sichtbar(tv, "[data-act-brett-sieg]")),
       { siegA, siegB },
     );
+    // Sieg-Brett: Sieger oben und fett, danach die übrigen Figuren nach Punkten.
+    const siegRang = await tv.evaluate(() =>
+      [...document.querySelectorAll("[data-act-brett-sieg] [data-act-sieg-rang]")].map((row) => {
+        const nameEl = row.querySelector(".act-brett__rangname");
+        const punkteEl = row.querySelector(".act-brett__rangpunkte");
+        return {
+          rang: Number(row.getAttribute("data-act-sieg-rang")),
+          name: row.getAttribute("data-act-sieg-name"),
+          punkte: Number(row.getAttribute("data-act-sieg-punkte-wert")),
+          gewinner: row.getAttribute("data-act-sieg-gewinner") === "true",
+          nameWeight: nameEl ? Number(getComputedStyle(nameEl).fontWeight) : 0,
+          punkteWeight: punkteEl ? Number(getComputedStyle(punkteEl).fontWeight) : 0,
+        };
+      }),
+    );
+    const restNachPunkten = siegRang.slice(1).every((r, i, arr) => i === 0 || arr[i - 1].punkte >= r.punkte);
+    check(
+      "Sieg-Brett: Der Sieger (Clara) steht oben und fett (Name und Punkte 700), danach folgen die übrigen Figuren nach Punkten (bei Gleichstand steht der Sieger vorn); kein anderer Eintrag ist fett.",
+      siegRang.length === 2 &&
+        siegRang[0].name === "Clara" &&
+        siegRang[0].gewinner &&
+        siegRang[0].nameWeight >= 700 &&
+        siegRang[0].punkteWeight >= 700 &&
+        !siegRang[1].gewinner &&
+        siegRang[1].nameWeight < 700 &&
+        restNachPunkten,
+      { siegRang },
+    );
 
     // „Nochmal“: dieselbe Runde neu, alle Figuren auf Start, Zug 1 (Klassik beginnt mit der Risiko-Wahl).
     await tv.locator("[data-act-sieg-nochmal]").click();

@@ -542,10 +542,10 @@ async function playToLukasWin(tv, nico, lukas, label) {
     JSON.stringify({ winner: s?.winner, font: s?.winnerFont, ansage: s?.ansage, dauer }),
   );
   check(
-    `${label}: Punktestand bleibt Rangliste – Nico 1 Punkt vor Lukas 0, Lukas ist Sieger`,
+    `${label}: Rangliste – Sieger Lukas steht oben (0 Punkte), danach Nico mit 1 Punkt`,
     s?.rang?.length === 2 &&
-      s.rang[0].name === "Nico" && s.rang[0].punkte === 1 && !s.rang[0].gewinner &&
-      s.rang[1].name === "Lukas" && s.rang[1].punkte === 0 && s.rang[1].gewinner,
+      s.rang[0].name === "Lukas" && s.rang[0].punkte === 0 && s.rang[0].gewinner &&
+      s.rang[1].name === "Nico" && s.rang[1].punkte === 1 && !s.rang[1].gewinner,
     JSON.stringify(s?.rang),
   );
   check(
@@ -878,8 +878,8 @@ try {
     "1280 2D-Rückfall: Siegesbild nutzt die SVG-Figur (kein Canvas), Name „Lukas“ groß, Rangliste stimmt",
     sieg2D?.canvas === 0 && sieg2D.fallbackSvg >= 1 && sieg2D.stageSvg >= 1 &&
       sieg2D.winner === "Lukas" && sieg2D.winnerFont >= 56 &&
-      sieg2D.rang[0].name === "Nico" && sieg2D.rang[0].punkte === 1 &&
-      sieg2D.rang[1].name === "Lukas" && sieg2D.rang[1].punkte === 0 && sieg2D.rang[1].gewinner,
+      sieg2D.rang[0].name === "Lukas" && sieg2D.rang[0].punkte === 0 && sieg2D.rang[0].gewinner &&
+      sieg2D.rang[1].name === "Nico" && sieg2D.rang[1].punkte === 1 && !sieg2D.rang[1].gewinner,
     JSON.stringify({ canvas: sieg2D?.canvas, fallback: sieg2D?.fallbackSvg, stageSvg: sieg2D?.stageSvg, winner: sieg2D?.winner, font: sieg2D?.winnerFont }),
   );
   await fb.screenshot({ path: path.join(OUT, "08-tv-2d-sieg-1280x720.png") });
@@ -931,8 +931,8 @@ try {
   check(
     "1280 3D: Siegesbild zeigt 3D-Avatar (Canvas), Name „Lukas“ groß, Rangliste stimmt",
     sieg1280?.canvas === 1 && sieg1280.fallbackSvg === 0 && sieg1280.winner === "Lukas" && sieg1280.winnerFont >= 56 &&
-      sieg1280.rang[0].name === "Nico" && sieg1280.rang[0].punkte === 1 &&
-      sieg1280.rang[1].name === "Lukas" && sieg1280.rang[1].punkte === 0 && sieg1280.rang[1].gewinner,
+      sieg1280.rang[0].name === "Lukas" && sieg1280.rang[0].punkte === 0 && sieg1280.rang[0].gewinner &&
+      sieg1280.rang[1].name === "Nico" && sieg1280.rang[1].punkte === 1 && !sieg1280.rang[1].gewinner,
     JSON.stringify({ canvas: sieg1280?.canvas, fallback: sieg1280?.fallbackSvg, winner: sieg1280?.winner, font: sieg1280?.winnerFont }),
   );
   await tv1280.screenshot({ path: path.join(OUT, "13-tv-sieg-3d-1280x720.png") });

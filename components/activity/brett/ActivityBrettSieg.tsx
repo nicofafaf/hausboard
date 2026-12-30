@@ -11,6 +11,7 @@ import AvatarFigure from "@/components/avatar/AvatarFigure";
 import Avatar3dStage from "@/components/avatar3d/Avatar3dStage";
 import { activityFarbeInfo, activityFigurSeed } from "@/lib/activity/figuren";
 import type { PublicActivityPlayer, PublicActivityState } from "@/lib/activity/engine";
+import { siegRangliste } from "@/lib/activity/sieg-rang";
 import { BrettFigur } from "./BrettSymbole";
 
 function punkteText(punkte: number): string {
@@ -36,7 +37,8 @@ export default function ActivityBrettSieg({
   const sieger: PublicActivityPlayer | null = room.winnerPlayerId
     ? (room.players.find((player) => player.id === room.winnerPlayerId) ?? null)
     : null;
-  const rangliste = [...room.players].sort((a, b) => (b.punkte ?? 0) - (a.punkte ?? 0));
+  // Sieger oben (fett), danach die übrigen Figuren nach Punkten absteigend.
+  const rangliste = siegRangliste(room.players, room.winnerPlayerId);
   const nameFuer = (id: string | null | undefined): string =>
     room.players.find((player) => player.id === id)?.name ?? "–";
   const meistRichtigId = Object.entries(room.stats?.correctByPlayer ?? {}).sort(

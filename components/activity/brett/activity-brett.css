@@ -1132,6 +1132,12 @@
   color: #c9a227;
 }
 
+/* Der Sieger steht oben und fett: Name und Punkte in kräftiger Schrift. */
+.act-brett__rang--sieger .act-brett__rangname,
+.act-brett__rang--sieger .act-brett__rangpunkte {
+  font-weight: 700;
+}
+
 .act-brett__siegfuss {
   display: flex;
   flex-wrap: wrap;
