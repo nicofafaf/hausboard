@@ -109,6 +109,12 @@ const CHECKS = [
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
   {
+    name: "tv-ruhe-spiele-check",
+    script: "scripts/tv-ruhe-spiele-check.mjs",
+    note: "prefers-reduced-motion am TV (TV und Handys mit reduzierter Bewegung): Activity (Solo bis Sieg und „Nochmal“), FamilieParty (Kachel → Lobby → Bühne) und Schwarzmarkt (Lobby → Runde bis ROUND_END) laufen mit 0 Animationen und 0 Übergängen, bleiben aber bedienbar; Activity-Brett 2D ohne Intro/Zoom/Canvas, Schwarzmarkt-Bühne is-ruhig ohne Münzen/Rauch",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
+  {
     name: "familien-runde-check",
     script: "scripts/familien-runde-check.mjs",
     note: "Familien-Rundgang am TV 1920×1080 mit zwei Handys (Activity bis zum Sieg, fester Würfel 4) und drei Handys (Nullstunde bis zum Rundenende): je Phase Text ≥ 28 px, Ziele ≥ 56 px, Leiste frei, keine Überdeckung, kein Scrollen, keine Fehler, kein Hänger",
@@ -193,7 +199,13 @@ async function main() {
     // Fester Prüfwürfel (4) für den Familien-Rundgang: Activity würfelt
     // serverseitig, der Prüfwert macht den Lauf wiederholbar.
     if (
-      selected.some((c) => c.name === "familien-runde-check" || c.name === "activity-handy-check" || c.name === "activity-3d-runde-check") &&
+      selected.some(
+        (c) =>
+          c.name === "familien-runde-check" ||
+          c.name === "activity-handy-check" ||
+          c.name === "activity-3d-runde-check" ||
+          c.name === "tv-ruhe-spiele-check",
+      ) &&
       !process.env.HAUSBOARD_TEST_WURF
     ) {
       process.env.HAUSBOARD_TEST_WURF = "4";
@@ -204,7 +216,9 @@ async function main() {
     // check bleiben unberührt; jede Prüfung nennt nur ihren eigenen Gast.
     const startFelder = [];
     if (selected.some((c) => c.name === "activity-handy-check")) startFelder.push("Clara=24");
-    if (selected.some((c) => c.name === "activity-3d-runde-check" || c.name === "activity-3d-klassik-check")) startFelder.push("Lukas=28");
+    if (selected.some((c) => c.name === "activity-3d-runde-check" || c.name === "activity-3d-klassik-check" || c.name === "tv-ruhe-spiele-check")) {
+      startFelder.push("Lukas=28");
+    }
     if (startFelder.length && !process.env.HAUSBOARD_TEST_START_FELD) {
       process.env.HAUSBOARD_TEST_START_FELD = startFelder.join(",");
     }

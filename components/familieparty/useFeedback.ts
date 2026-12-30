@@ -31,6 +31,15 @@ function ruhigGewuenscht(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+/** Startwerte ohne Gerätezugriff: identisch auf Server und im ersten Client-Bild. */
+export function standardPrefs(umfang: FeedbackUmfang): FeedbackPrefs {
+  return {
+    // Paket 10: Der TV trägt den Klang, das Handy bleibt standardmäßig still.
+    ton: umfang === "tv",
+    bewegung: true,
+  };
+}
+
 export function lesePrefs(umfang: FeedbackUmfang): FeedbackPrefs {
   const standard: FeedbackPrefs = {
     // Paket 10: Der TV trägt den Klang, das Handy bleibt standardmäßig still.
@@ -69,7 +78,10 @@ export function useFeedback(umfang: FeedbackUmfang): {
   setTon: (an: boolean) => void;
   setBewegung: (an: boolean) => void;
 } {
-  const [prefs, setPrefs] = useState<FeedbackPrefs>(() => lesePrefs(umfang));
+  // Erster Client-Render wie das Server-HTML (ohne matchMedia/localStorage),
+  // sonst weichen die Schalter-Texte bei reduzierter Bewegung vom SSR-Text ab
+  // (React-Hydration-Fehler #418). Der Effekt unten liest die echten Werte.
+  const [prefs, setPrefs] = useState<FeedbackPrefs>(() => standardPrefs(umfang));
   const [bereit, setBereit] = useState(false);
 
   // Prüfmodus für die Familie: `?klangtest=1` zeigt alle zwölf Klänge.
