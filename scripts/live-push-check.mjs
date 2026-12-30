@@ -13,6 +13,13 @@
  *    Handy, und wie schnell nach dem Drücken die nächste Bühnenabfrage des TV
  *    läuft (Signal statt Takt)
  *  - eine Bereicheingabe („Spiele“) bis der TV auf /tv/spiele ist
+ *  - Testkopplung: Das Test-Handy schickt die Kennung
+ *    „HausBoard-Test-Handy/1.0 (live-push-check)“, die beim Koppeln als
+ *    Gerätename gespeichert wird. Am Ende trennt es sich selbst über
+ *    POST /api/connect/unbind (funktioniert auf jedem Live-Stand). Zusätzlich
+ *    räumt es vorher/nachher über DELETE /api/tv/remote/testgeraete auf, wenn
+ *    der Live-Stand diesen Endpunkt schon hat (alle Testkopplungen, auch von
+ *    früheren Läufen mit „HeadlessChrome“-Kennung).
  *
  * Aufruf: LIVE_ADMIN_STATE=<state.json> node scripts/live-push-check.mjs
  *         (Standard: tmp/am-live-state.json; optional LIVE_BASE für eine
@@ -26,6 +33,8 @@ import { ensureChromium } from "./lib/tv-check-env.mjs";
 const BASE = (process.env.LIVE_BASE ?? "https://hausnsu.de").replace(/\/+$/, "");
 const ADMIN_STATE = process.env.LIVE_ADMIN_STATE ?? "tmp/am-live-state.json";
 const OUT = process.env.LIVE_OUT ?? "tmp/live-push-check.json";
+/** Kennung des Test-Handys (gleich wie lib/tv/testgeraete.ts TEST_HANDY_KENNUNG). */
+const TEST_HANDY_UA = "HausBoard-Test-Handy/1.0 (live-push-check)";
 
 const median = (werte) => {
   const s = [...werte].sort((a, b) => a - b);
@@ -97,7 +106,44 @@ try {
   await tv.waitForSelector("[data-tv-connect-code]", { timeout: 30000 });
   const code = (await tv.locator("[data-tv-connect-code]").innerText()).replace(/\D/g, "").slice(0, 4);
 
-  const phoneCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, storageState: ADMIN_STATE });
+  // Admin-Seite nur zum Aufräumen der Testkopplungen (gleiche Anmeldung).
+  const adminCtx = await browser.newContext({ storageState: ADMIN_STATE, userAgent: TEST_HANDY_UA });
+  const adminPage = await adminCtx.newPage();
+  await adminPage.goto(`${BASE}/`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  const aufraeumen = async (schritt) => {
+    const res = await adminPage.evaluate(async () => {
+      const r = await fetch("/api/tv/remote/testgeraete", { method: "DELETE", cache: "no-store" });
+      const text = await r.text();
+      let body = null;
+      try {
+        body = JSON.parse(text);
+      } catch {
+        body = null;
+      }
+      return { status: r.status, body };
+    });
+    const eintrag =
+      res.status === 404
+        ? { schritt, endpunkt: "fehlt im Live-Stand", status: 404 }
+        : res.status === 200 && res.body
+          ? {
+              schritt,
+              status: 200,
+              vorher: res.body.vorher,
+              entfernt: res.body.entfernt,
+              nachher: res.body.nachher,
+            }
+          : { schritt, status: res.status, body: res.body };
+    console.log(`[live] Aufräumen ${schritt}: ${JSON.stringify(eintrag)}`);
+    return eintrag;
+  };
+  report.metrics.aufraeumen = { vorDemLauf: await aufraeumen("vor dem Lauf") };
+
+  const phoneCtx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    storageState: ADMIN_STATE,
+    userAgent: TEST_HANDY_UA,
+  });
   await phoneCtx.addInitScript(() => {
     try {
       window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
@@ -171,9 +217,8 @@ try {
     ssestromEreignisse: eventStreams.slice(streamsVorher).length,
   };
   check(
-    "Live im Leerlauf (10 s auf /tv, niemand drückt etwas): höchstens 6 Abfragen an /api/tv/buehne, Abstände mindestens 1,5 s (Sicherheitstakt 2,5 s, kein 150-ms-Takt).",
-    idleCalls.length >= 1 &&
-      idleCalls.length <= 6 &&
+    "Live im Leerlauf (10 s auf /tv, niemand drückt etwas): höchstens 6 Abfragen an /api/tv/buehne, Abstände mindestens 1,5 s (Sicherheitstakt 10 s, kein 150-ms-Takt; null Abfragen in 10 s sind erlaubt, wenn der Takt gerade nicht in das Fenster fällt).",
+    idleCalls.length <= 6 &&
       idleCalls.slice(1).every((t, i) => t - idleCalls[i] >= 1500),
     report.metrics.leerlauf,
   );
@@ -254,8 +299,45 @@ try {
 
   check("Live: keine Seitenfehler auf TV und Handy.", pageErrors.length === 0, { pageErrors });
 
+  // ---------------------------------------------------------- Aufräumen ------
+  // 1) Das Test-Handy trennt sich selbst (funktioniert auf jedem Live-Stand).
+  const unbind = await phone.evaluate(async () => {
+    const r = await fetch("/api/connect/unbind", { method: "POST", cache: "no-store" });
+    const body = await r.json().catch(() => null);
+    return { status: r.status, body };
+  });
+  // 2) Danach direkt fragen: ist dieses Handy wirklich nicht mehr gekoppelt?
+  const paarNachTrennen = await phone.evaluate(async () => {
+    const r = await fetch("/api/tv/remote", { cache: "no-store" });
+    const body = await r.json().catch(() => null);
+    return r.ok && body ? body.paired === true : null;
+  });
+  report.metrics.aufraeumen.trennen = {
+    status: unbind.status,
+    body: unbind.body,
+    gekoppeltNachTrennen: paarNachTrennen,
+  };
+  check(
+    "Testkopplung entfernt: Das Test-Handy („HausBoard-Test-Handy/1.0 (live-push-check)“) trennt sich am Ende selbst über /api/connect/unbind und ist danach nicht mehr gekoppelt.",
+    unbind.status === 200 && unbind.body?.ok === true && paarNachTrennen === false,
+    report.metrics.aufraeumen.trennen,
+  );
+
   await tvCtx.close();
   await phoneCtx.close();
+  // 3) Endpunkt-Aufräumen nach dem Lauf (falls der Live-Stand ihn hat).
+  report.metrics.aufraeumen.nachDemLauf = await aufraeumen("nach dem Lauf");
+  const nach = report.metrics.aufraeumen.nachDemLauf;
+  if (nach.status === 200) {
+    check(
+      "Aufräum-Endpunkt: Nach dem Lauf sind null Testkopplungen übrig; übrig bleiben nur echte Handys.",
+      nach.nachher?.test === 0 && nach.entfernt >= 1,
+      { vorher: nach.vorher, entfernt: nach.entfernt, nachher: nach.nachher },
+    );
+  } else {
+    console.log("[live] Aufräum-Endpunkt im Live-Stand noch nicht vorhanden – Selbst-Trennen hat gegriffen.");
+  }
+  await adminCtx.close();
 } catch (error) {
   check("Wenn die Live-Prüfung durchläuft, dann endet sie ohne unerwarteten Fehler.", false, {
     error: String(error?.stack ?? error).slice(0, 700),
