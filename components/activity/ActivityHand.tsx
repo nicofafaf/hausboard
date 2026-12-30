@@ -127,7 +127,7 @@ export default function ActivityHand({
         if (ctx) {
           ctx.font = `${cs.fontWeight} 88px ${cs.fontFamily}`;
           const breit = Math.max(ctx.measureText(links).width, rechts ? ctx.measureText(rechts).width : 0);
-          squeeze = Math.max(0.5, Math.min(1, (el.clientWidth - 6) / Math.max(1, breit)));
+          squeeze = Math.max(0.3, Math.min(1, (el.clientWidth - 6) / Math.max(1, breit)));
         }
       } catch {
         squeeze = 0.8;
