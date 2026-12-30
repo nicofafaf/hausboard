@@ -5,12 +5,15 @@
  * Gemessen wird am echten TV-Bildschirm (/tv, 1920×1080) mit gekoppeltem Handy
  * (echte Kopplung über /tv/koppeln und /fernbedienung):
  *  - im Leerlauf (10 s, niemand drückt etwas): höchstens 6 Abfragen an
- *    /api/tv/buehne (Sicherheitstakt 2,5 s; vorher 150-ms-Takt = ~60)
+ *    /api/tv/buehne (Sicherheitstakt 10 s; vorher 150-ms-Takt = ~60)
  *  - eine Kartenwahl am Handy (Wischen: „Spiele“ ↔ „Heute“) wechselt die
  *    Ansicht am TV: alle sechs Eingaben kommen an, im Median höchstens 60 ms
  *    nach der Antwort an das Handy (oft davor) – der TV wartet nicht auf
  *    einen 150-ms-Takt (der läge im Median bei ~75 ms danach). Einzelne
  *    Ausreißer durch Rechenlast sind erlaubt, die Gesamtzeit bleibt ≤ 600 ms.
+ *    Der Wechsel wird mit einem MutationObserver am TV-Bildschirm gestempelt
+ *    (nicht erst nach einer Abfrage-Schleife), der POST mit der Uhr im
+ *    Handy-Browser gemessen – die Zahl enthält nur noch das Signal selbst.
  *  - eine Bereicheingabe („Spiele“) führt den TV in unter 1,5 s auf /tv/spiele
  *  - keine Seiten- oder Konsolenfehler auf TV und Handy
  *
@@ -86,59 +89,100 @@ try {
   };
   metrics.leerlauf = leerlauf;
   check(
-    "Im Leerlauf (10 s auf /tv, niemand drückt etwas) fragt der TV /api/tv/buehne höchstens 6-mal ab – Sicherheitstakt statt 150-ms-Takt (vorher ~60 Abfragen).",
-    leerlauf.abfragen10s >= 1 && leerlauf.abfragen10s <= 6 && leerlauf.abstaendeMs.every((a) => a >= 1500),
+    "Im Leerlauf (10 s auf /tv, niemand drückt etwas) fragt der TV /api/tv/buehne höchstens 6-mal ab – Sicherheitstakt statt 150-ms-Takt (vorher ~60 Abfragen); null Abfragen sind erlaubt, wenn der 10-s-Takt nicht in das Fenster fällt.",
+    leerlauf.abfragen10s <= 6 && leerlauf.abstaendeMs.every((a) => a >= 1500),
     leerlauf,
   );
 
   // ------------------------------------------------------------ Kartenwahl ---
-  const ansicht = () =>
-    tv.evaluate(() => document.querySelector("[data-tvh-root]")?.getAttribute("data-tvh-view-index") ?? null);
+  // Gemessen wird der Augenblick des Wechsels selbst: Ein MutationObserver am
+  // TV-Bildschirm hält den Zeitstempel fest, sobald sich die Ansicht ändert
+  // (gleiche Systemuhr wie am Handy, beide im selben Browser). Vorher lief
+  // nach dem Wechsel noch eine Abfrage-Schleife (10-ms-Raster) plus eine
+  // weitere Messung – unter Rechenlast kamen dadurch 20–40 ms Zusammenbauzeit
+  // dazu, die mit dem Signal nichts zu tun haben. Die Grenze bleibt bei
+  // 60 ms nach der Server-Antwort an das Handy, die Gesamtzeit bei 600 ms.
+  await tv.evaluate(() => {
+    const root = document.querySelector("[data-tvh-root]");
+    if (!root) return;
+    window.__hbWechsel = [];
+    new MutationObserver(() => {
+      window.__hbWechsel.push({
+        at: Date.now(),
+        view: root.getAttribute("data-tvh-view-index"),
+      });
+    }).observe(root, { attributes: true, attributeFilter: ["data-tvh-view-index", "data-tvh-view"] });
+  });
+  /** Leert die Wechsel-Liste am TV und gibt die aktuelle Ansicht zurück. */
+  const bereit = () =>
+    tv.evaluate(() => {
+      window.__hbWechsel = [];
+      return document.querySelector("[data-tvh-root]")?.getAttribute("data-tvh-view-index") ?? null;
+    });
+  /** Drückt am Handy; die Uhr läuft im Handy-Browser um den POST herum. */
   const druecke = async (command) => {
-    const t0 = Date.now();
-    const res = await phone.evaluate(async (cmd) => {
-      const r = await fetch("/api/tv/remote", {
+    const r = await phone.evaluate(async (cmd) => {
+      const a0 = Date.now();
+      const res = await fetch("/api/tv/remote", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ command: cmd }),
         cache: "no-store",
       });
-      return r.ok ? "ok" : `status ${r.status}`;
+      const a1 = Date.now();
+      return { res: res.ok ? "ok" : `status ${res.status}`, a0, a1 };
     }, command);
-    return { t0, res, postMs: Date.now() - t0 };
+    return { a0: r.a0, a1: r.a1, res: r.res, postMs: r.a1 - r.a0 };
   };
   // Aufwärmen: Der erste Fokuswechsel setzt am TV nur den Ausgangspunkt.
   await druecke({ kind: "card", card: "heute" });
   await tv.waitForTimeout(400);
   const dpad = [];
   for (let i = 0; i < 6; i += 1) {
-    const vor = await ansicht();
-    const { t0, res, postMs } = await druecke({ kind: "card", card: i % 2 === 0 ? "spiele" : "heute" });
+    const vor = await bereit();
+    const { a0, a1, res, postMs } = await druecke({ kind: "card", card: i % 2 === 0 ? "spiele" : "heute" });
     let angekommen = true;
     try {
       await tv.waitForFunction(
-        (prev) => (document.querySelector("[data-tvh-root]")?.getAttribute("data-tvh-view-index") ?? null) !== prev,
+        (prev) => (window.__hbWechsel ?? []).some((w) => w.view !== prev),
         vor,
-        { timeout: 3000, polling: 10 },
+        { timeout: 3000, polling: 20 },
       );
     } catch {
       angekommen = false;
     }
-    const nach = await ansicht();
-    dpad.push({ i, res, postMs, ms: Date.now() - t0, von: vor, nach, angekommen: angekommen && nach !== vor });
+    const treffer = await tv.evaluate(
+      (prev) => (window.__hbWechsel ?? []).find((w) => w.view !== prev) ?? null,
+      vor,
+    );
+    const nach = treffer?.view ?? vor;
+    // ms: vom Drücken bis zum Wechsel am TV; nachAntwort: Wechsel minus
+    // Server-Antwort an das Handy (negativ = der TV war schneller).
+    const ms = treffer ? treffer.at - a0 : null;
+    dpad.push({
+      i,
+      res,
+      postMs,
+      ms,
+      nachAntwortMs: treffer ? treffer.at - a1 : null,
+      von: vor,
+      nach,
+      angekommen: angekommen && treffer !== null && nach !== vor,
+    });
     await tv.waitForTimeout(250);
   }
-  const dpadMs = dpad.filter((p) => p.angekommen).map((p) => p.ms);
+  const angekommenListe = dpad.filter((p) => p.angekommen);
+  const dpadMs = angekommenListe.map((p) => p.ms);
   // „nach Antwort“: Der TV wechselt, bevor oder kurz nachdem der Server dem
   // Handy geantwortet hat (negativ = der TV war schneller als die Antwort).
-  const nachAntwortMs = dpad.map((p) => p.ms - p.postMs);
+  const nachAntwortMs = dpad.map((p) => p.nachAntwortMs);
   metrics.kartenwahl = {
     ankuenfte: dpadMs,
     medianMs: dpadMs.length ? median(dpadMs) : null,
     maxMs: dpadMs.length ? Math.max(...dpadMs) : null,
     nachAntwortMs,
-    nachAntwortMedianMs: median(nachAntwortMs),
-    nachAntwortMaxMs: Math.max(...nachAntwortMs),
+    nachAntwortMedianMs: nachAntwortMs.every((v) => v !== null) ? median(nachAntwortMs) : null,
+    nachAntwortMaxMs: nachAntwortMs.every((v) => v !== null) ? Math.max(...nachAntwortMs) : null,
     liste: dpad,
     alleAngekommen: dpad.every((p) => p.angekommen && p.res === "ok"),
   };
@@ -152,7 +196,7 @@ try {
   );
 
   // ------------------------------------------------------------ Bereich ------
-  const { t0: tBereich, res: bereichRes } = await druecke({ kind: "goto", href: "/tv/spiele" });
+  const { a0: tBereich, res: bereichRes } = await druecke({ kind: "goto", href: "/tv/spiele" });
   let bereichOk = true;
   try {
     await tv.waitForURL((u) => u.pathname === "/tv/spiele", { timeout: 1500 });

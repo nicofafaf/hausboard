@@ -119,6 +119,24 @@ async function main() {
       pageerrors.push(String(e));
       return null;
     });
+    // Die Seite wird gestreamt: erst warten, bis sie fertig geladen ist, und
+    // bei /muell, bis Abholung und Termine wirklich im Bild stehen. Eine feste
+    // Wartezeit allein war unter Rechenlast zu kurz: dann stand /muell noch
+    // leer da, obwohl die Seite in Ordnung war.
+    await page.waitForLoadState("load", { timeout: 15000 }).catch(() => undefined);
+    if (route === "/muell") {
+      await page
+        .waitForFunction(
+          () => {
+            const when = document.querySelector("[data-muell-next-when]")?.textContent?.trim() ?? "";
+            const rows = document.querySelectorAll('[data-muell-row="upcoming"]').length;
+            return when.length > 0 && rows >= 1;
+          },
+          undefined,
+          { timeout: 20000 },
+        )
+        .catch(() => undefined);
+    }
     await page.waitForTimeout(700);
     return { ctx, page, res, pageerrors, consoleErrors, crashed };
   }

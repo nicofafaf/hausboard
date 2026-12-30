@@ -87,6 +87,24 @@ async function main() {
       waitUntil: "domcontentloaded",
       timeout: 30000,
     });
+    // Die Seite wird gestreamt: erst warten, bis sie fertig geladen ist, und
+    // bei /muell, bis Abholung und Termine wirklich im Bild stehen. Eine feste
+    // Wartezeit allein war unter Rechenlast zu kurz: dann stand /muell noch
+    // leer da, obwohl die Seite in Ordnung war.
+    await page.waitForLoadState("load", { timeout: 15000 }).catch(() => undefined);
+    if (route === "/muell") {
+      await page
+        .waitForFunction(
+          () => {
+            const when = document.querySelector("[data-muell-next-when]")?.textContent?.trim() ?? "";
+            const rows = document.querySelectorAll('[data-muell-row="upcoming"]').length;
+            return when.length > 0 && rows >= 1;
+          },
+          undefined,
+          { timeout: 20000 },
+        )
+        .catch(() => undefined);
+    }
     await page.waitForTimeout(900);
     return { ctx, page, errors, status: res ? res.status() : 0 };
   }
