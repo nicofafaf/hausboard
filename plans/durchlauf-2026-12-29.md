@@ -855,3 +855,91 @@ Zustandsprotokoll: 30 Zeilen `[Zustand: …]` – 22× „nichts offen“, 8× �
 | 3D im Klassik-Modus | Kein Würfel und kein eigener Zug-Schritt: Risiko → Karte → Wertung → Sieg; „Zug“ (Figur zieht) passiert mit der Wertung | so ist Klassik gebaut, Prüfung angepasst |
 | `useFeedback` erster Frame | Erster Client-Render nutzt `standardPrefs()` (Bewegung an); die echten Werte (matchMedia/localStorage) setzt der Effekt nach dem Einhängen. Gemessen wird nach 480 ms Ruhe: 0 Animationen | bewusst (Hydration-Fix), kein sichtbarer Lauf |
 | Klassik: Figur zieht erst mit der Wertung | Im Klassik-Risiko steht die Figur noch am Startfeld, der Zug erscheint mit „Richtig“ | bestehendes Verhalten, nicht geändert |
+
+---
+
+## Nachtrag 7 – Flake-Ursache belegt, ereignisbasierte Prüfung, TV-Bühne per Signal (29.12.2026)
+
+Ziel: ein sauberer 30/30-Lauf ohne Flake, danach ein Qualitätspunkt. Basis `d80e3b13` (HEAD = origin `freebuff/stand-2026-12-22`). Kein Deploy.
+
+### Punkt 1 – `fernbedienung-ruhig-check` stabilisieren (Commit `5cf0b472`)
+
+**Ursache, belegt:** Der Takt der Fernbedienung ist „400 ms Ruhe **nach** der Antwort“ (`TvRemote.tsx`: `scheduleRef.current(pollDelay(failures))` im `finally` nach dem `fetch`). Der Abstand zweier Anfragen ist also **400 ms + Antwortzeit**. Im roten vollen Lauf waren die gemessenen Abstände 770 / 517 / 516 ms – bei ~517 ms passen in das feste 2,2-s-Fenster nur 4 Abfragen (4 × 517 = 2068, 5 × 517 = 2585). Der erste Abstand von 770 ms war ein Aufwärm-Artefakt: Der alte Code setzte den Zähler 500 ms nach der ersten Anfrage zurück, mitten in einen langen ersten Umlauf.
+- Einzellauf vorher (unbelastet, `/tmp/log-fb1`): Abstände 414 / 413 / 418 / 411 ms → Antwortzeit ~14 ms, Abstand ~414 ms. Daraus folgt: unter Last ~117 ms Antwortzeit → ~517 ms Abstand.
+- **Neue Messung (ereignisbasiert):** Jede Abfrage wird mit Start und Ende erfasst (`request` / `response` / `requestfailed`, Zuordnung über das Request-Objekt). Gemessen wird die **Ruhe** zwischen Antwortende und nächster Anfrage. Die Prüfung wartet mit hartem Timeout (8 s) auf sechs aufeinanderfolgende Abfragen (fünf volle Takte), statt 2,2 s zu zählen. Kriterium: Ruhe je Takt 380–700 ms, sechs Abfragen in Folge, keine fehlgeschlagene Abfrage. Immer im Log: `ruheMs`, `abstandMs`, `antwortMs`, `ereignisse`, `timeoutMs`.
+- Auch die übrigen Zeitfenster sind jetzt ereignisbasiert: „Fenster zurück“ wartet auf die zweite Abfrage (Timeout 3 s), der Langsam-Abschnitt auf zwei langsame Abfragen (Timeout 5 s). Die Stille-Fenster (verborgen, pagehide) bleiben Fenster – dort ist „keine Abfrage“ die Aussage.
+- **Fünf Einzelläufe hintereinander, alle grün** (`/tmp/log-fb1` … `/tmp/log-fb5`): 20 / 20 / 21 / 20 / 21 s. Ruhe je Lauf: [401,401,405,402,403], [402,402,402,401,399], [400,408,404,397,403], [405,402,401,404,400], [400,402,401,404,402] ms; Antwortzeiten 13–84 ms.
+
+### Punkt 3 – Qualität: TV-Bühne per Signal statt 150-ms-Abfragen (Commit `34d962ec`)
+
+**Warum genau das (aus den offenen Punkten):** Die Perf-Messung nennt `/api/tv/buehne` als Dauerbrenner, und die offenen Punkte sagen „WebGL/3D nur teilweise gemessen“, „INP nur Ersatzwert“ – das sind Messlücken. Der Punkt, der am echten TV **jeden Abend** anfällt und den man dort auch merkt, ist der Leerlauf-Verkehr: Jede TV-Seite fragte `/api/tv/buehne` im **150-ms-Takt** (`TvRemoteBridge`, schnellster Abonnent bestimmt den gemeinsamen Takt in `lib/tv/buehneClient.ts`), dazu ein Bildschirmbericht je Sekunde. Selbst gemessen auf dem Prüf-Server (10 s Leerlauf je Seite, `tmp/probe-tv-idle.mjs`):
+- `/tv` 6,7 Abfragen/s (57× `GET /api/tv/buehne`, 10× Bericht), `/tv/spiele` 7,3 (59×), `/tv/activity` 7,2 (59×), `/tv/familieparty` 7,0 (60×), `/tv/schwarzmarkt` 7,0 (60×), `/tv/essen` 7,5 (61×).
+- Das sind ~60 Abfragen in 10 s, ~360 pro Minute, ~21.600 pro Stunde **pro TV-Seite**, auch wenn niemand das Handy anfasst. Jede Abfrage liest drei Tabellen (`readTvStage`, `readTvRemoteView`, `countPairedRemotes`, lokal 7,7 ms Median laut Perf-Doku). Am TV selber hält das den Browser den ganzen Abend mit Timer, `fetch`, JSON und React-Rückrufen wach; und die Reaktion der Fernbedienung konnte nie schneller sein als der nächste 150-ms-Takt.
+
+**Was gebaut wurde:**
+- `lib/events.ts`: zweiter Kanal `subscribeBuehne` / `publishBuehne` (nur ein Signal, getrennt von „change“; `lib/events.test.ts`, 4 Tests zuerst rot, dann grün).
+- `/api/events` sendet zusätzlich `{ type: "buehne" }`. Andere SSE-Zuhörer (`LiveRefresher`, `ShoppingBoard`, `HausReaktionBridge`) prüfen `type === "change"` und bleiben unberührt.
+- `publishBuehne()` nach jeder echten Änderung: `setTvStage` (Bühne), `writeRemoteState` (Fernbedienung, inkl. „wer steuert“), `createRemoteDevice` / `revokeRemoteDevice` (Kopplung), `writeGuestControl` (Gast-Freigabe) und `reportTvScreen` **nur wenn** sich Bereich/Titel/Hinweis/Lautstärke/Pause/Bildschirm/`tvId` ändern (sonst würde der Sekundenbericht die Seiten gegenseitig jede Sekunde neu laden lassen).
+- `lib/tv/buehneClient.ts`: öffnet einmal `EventSource("/api/events")`; bei `buehne` wird sofort geladen. Solange der Strom offen ist, bleibt nur ein **Sicherheitstakt von 2,5 s**; ohne SSE (kein Netz, `EventSource` gesperrt) gilt wieder der alte Takt des schnellsten Abonnenten. Rückkehr ins sichtbare Fenster lädt sofort.
+- Neuer Check `scripts/tv-buehne-push-check.mjs` (in `check:tv`, jetzt **31 Prüfungen**): echtes TV-Bild `/tv` 1920×1080 mit gekoppeltem Handy; 10 s Leerlauf zählen; sechs Kartenwahlen am Handy („Spiele“ ↔ „Heute“) mit Zeitmessung bis `data-tvh-view-index` am TV wechselt; Bereichseingabe „Spiele“ bis der TV auf `/tv/spiele` ist; Seitenfehler.
+- Lauf `--only=tv-buehne-push-check` 4× hintereinander grün (18 / 18 / 19 / 19 s): Leerlauf **4 Abfragen in 10 s** (Abstände 2512–2536 ms, vorher 57–61), Kartenwahl: Median 35–75 ms gesamt, „nach Server-Antwort“ 8–61 ms (Median 17–48 ms; negativ wäre „TV schneller als die Antwort“), Bereichswechsel 60–128 ms (unbelastet).
+
+**Nachher, gleiche Messung über sechs Seiten** (`tmp/probe-tv-idle.mjs`, 10 s Leerlauf je Seite):
+
+| Seite | vorher (Abfragen/s) | nachher (Abfragen/s) | `/api/tv/buehne` vorher → nachher (in 10 s) |
+|---|---|---|---|
+| `/tv` | 6,7 | **1,4** | 57 → 4 |
+| `/tv/spiele` | 7,3 | **1,8** | 59 → 4 |
+| `/tv/activity` | 7,2 | **1,7** | 59 → 4 (+ 13× Lobby-Status wie bisher) |
+| `/tv/familieparty` | 7,0 | **1,1** | 60 → 0–1 (Bericht unverändert → kein Signal) |
+| `/tv/schwarzmarkt` | 7,0 | **1,5** | 60 → 5 (+ 10× Spielstatus wie bisher) |
+| `/tv/essen` | 7,5 | **1,8** | 61 → 4 |
+
+Was übrig bleibt, sind die eigenen Dinge der Seiten (Bildschirmbericht 1/s, Lobby-/Spielstatus der jeweiligen Spiele) – nicht mehr die blinde Bühnenabfrage. Nimmt man die Bühnenabfragen heraus, fällt der Leerlauf-Verkehr der TV-Seiten auf etwa ein Fünftel bis ein Viertel.
+
+### Gesamtlauf `npm run check:tv` – ein Lauf, 31 Prüfungen (29.12.2026)
+
+Gestartet in der geteilten Terminal-Sitzung auf `34d962ec` (Code-Commit dieses Nachtrags), Log `/tmp/log-checktv8`: **31 grün, 0 rot, Dauer 29:27 min, EXIT=0** (01:19:23 bis 01:49:08). Kein Runner-Neustart, keine rote Prüfung.
+
+| # | Prüfung | Zeit | | # | Prüfung | Zeit |
+|---|---|---|---|---|---|---|
+| 1 | runde-58-check | 0 s | | 17 | tv-erreichbarkeit-check | 1:31 min |
+| 2 | runde-59-check | 4 s | | 18 | handy-fehlwege-check | 2:12 min |
+| 3 | runde-60-check | 4 s | | 19 | tv-spieluebergang-check | 13 s |
+| 4 | runde-60b-check | 5 s | | 20 | durchlauf-check | 3:38 min |
+| 5 | runde-61-check | 52 s | | 21 | activity-brett-rand-check | 17 s |
+| 6 | runde-62-check | 33 s | | 22 | tv-rand-check | 1:25 min |
+| 7 | runde-63-check | 7 s | | 23 | kopfgeld-leiste-check | 1:29 min |
+| 8 | runde-ruhe-check | 21 s | | 24 | handy-rand-check | 2:14 min |
+| 9 | runde-ruhe2-check | 1:12 min | | 25 | activity-handy-check | 1:05 min |
+| 10 | keyart-karten-check | 1:08 min | | 26 | activity-3d-runde-check | 1:01 min |
+| 11 | fernbedienung-ruhig-check | 22 s | | 27 | activity-3d-klassik-check | 48 s |
+| 12 | fernbedienung-aufgaben-check | 16 s | | 28 | tv-ruhe-spiele-check | 44 s |
+| 13 | tv-offen-check | 21 s | | 29 | familien-runde-check | 1:59 min |
+| 14 | tv-ueberfaellig-check | 21 s | | 30 | schwarzmarkt-runde-check | 2:01 min |
+| 15 | tv-alle-seiten-check | 2:06 min | | 31 | tv-buehne-push-check | 19 s |
+| 16 | tv-uebersicht-start-check | 35 s | | | | |
+
+- `fernbedienung-ruhig-check` im vollen Lauf: Ruhe 402 / 407 / 403 / 401 / 402 ms, Antwortzeiten 19 / 25 / 33 / 35 / 28 / 34 ms → Abstand 421–436 ms. Der frühere rote Fall (4 Abfragen in 2,2 s) kann so nicht mehr auftreten: gemessen wird die Ruhe, gewartet wird auf das Ereignis.
+- `tv-buehne-push-check` im vollen Lauf: 4 Abfragen in 10 s (Abstände 2520 / 2511 / 2519 ms), Kartenwahl „nach Antwort“ 53 / 22 / 21 / 63 / 54 / 51 ms (Median 52, größter 63), gesamt Median 106,5 ms, Bereichswechsel 124 ms.
+- Zustandsprotokoll: 31 Zeilen `[Zustand: …]` – 23× „nichts offen“, 8× „geschlossen“, 0× „NOCH OFFEN“, 0 WARNUNGEN, max 0 Chromium- und 1 node-Prozess. RAM frei: min 14.678 MB, max 15.048 MB (1 Zeile unter 14.723 MB).
+- `npx tsc --noEmit` 0, `npm run build` 0 (`/tmp/log-build8`, 23/23 Seiten), `npx vitest run lib/events.test.ts lib/tv` 16 Dateien / 127 Tests grün.
+- Screenshots: keine sichtbare Änderung in dieser Runde; die vom Lauf neu geschriebenen Bilder sind gegenüber HEAD unverändert zurückgesetzt.
+
+### Commits (Branch `freebuff/stand-2026-12-22`, kein Deploy)
+
+| Hash | Punkt | Inhalt |
+|---|---|---|
+| `5cf0b472` | 1 | `fernbedienung-ruhig-check`: ereignisbasiert auf sechs Abfragen warten, Ruhe zwischen Antwort und nächster Anfrage messen, Intervalle/Antwortzeiten im Log; Zurück- und Langsam-Abschnitt ebenfalls ereignisbasiert |
+| `34d962ec` | 3 | TV-Bühne per Signal: `publishBuehne`/`subscribeBuehne` in `lib/events.ts`, `{ type: "buehne" }` in `/api/events`, Signal nach Bühne/Fernbedienung/Kopplung/Gast-Freigabe/Bildschirmänderung, `buehneClient` mit SSE + 2,5-s-Sicherheitstakt, neuer Check `tv-buehne-push-check` (31 Prüfungen) |
+| (dieser Commit) | 4 | Bericht Nachtrag 7 |
+
+### Offen (ehrlich)
+
+| Punkt | Beobachtung | Status |
+|---|---|---|
+| SSE-Signal nur pro Server-Instanz | Der Ereignisbus (`lib/events.ts`) ist in-memory wie bisher bei „change“; bei mehreren Instanzen greift der 2,5-s-Sicherheitstakt | bewusst, dokumentiert |
+| Signal-Quellen | Verpasst eine Schreibstelle ein `publishBuehne()`, kommt die Änderung erst mit dem Sicherheitstakt (≤ 2,5 s). Abgedeckt sind Bühne, Fernbedienung (auch lokale Tasten), Kopplung, Gast-Freigabe, Bildschirmbericht bei echter Änderung | beobachtet, Fallback greift |
+| Kartenwahl-Zeit am TV | Gesamtzeit je Eingabe schwankt mit der Rechenlast (Median 35–160 ms in Einzelläufen, „nach Antwort“ stabil 8–63 ms); die Prüfung misst deshalb den Median nach Antwort und deckelt nur die Gesamtzeit | gemessen, Schwellen im Bericht |
+| Rest-Verkehr der TV-Seiten | Bildschirmbericht 1/s, Lobby-/Spielstatus der jeweiligen Spiele (13 bzw. 10 in 10 s) bleiben | nicht geändert, eigene Aufgabe der Seiten |
+| WebGL/3D, echter INP | Weiter nur teilweise gemessen bzw. Ersatzwert – Messlücken, kein Fehler | offen wie zuvor |
