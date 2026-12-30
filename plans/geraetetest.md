@@ -1,49 +1,46 @@
-# Gerätetest: Sony-TV und iPhone (Nico, ~10 Minuten)
+# Gerätetest: Sony-TV und iPhone (Nico, 4 Handgriffe, ~3 Minuten)
 
-Alles, was eine Maschine messen kann, ist geprüft (32 Prüfungen, Nachtrag 7/8). Was nur mit echter Hardware geht, steht hier. Bitte jeden Punkt einmal machen und Abweichungen mit Handyfoto melden.
+Alles, was ein Browser ohne Zutun nachstellen kann, prüft `geraeteweg-check` (lokal in `check:tv`, live mit `LIVE_BASE=https://hausnsu.de`). Am echten Gerät bleiben vier Handgriffe. Was nur die Hardware zeigt: wie es sich aus 3 m anfühlt, ob das iPhone wirklich koppelt und ob das Sony-Bild mitzieht.
 
-Vorbereitung: TV auf **https://hausnsu.de/tv/koppeln** öffnen (Browser des Sony-TV oder HDMI-Bild). iPhone auf **https://hausnsu.de** (Safari, als Nico angemeldet). Beide im selben WLAN wie der TV.
+Vorbereitung: Sony-TV auf **https://hausnsu.de/tv** öffnen (Browser des TV oder HDMI-Bild). iPhone auf **https://hausnsu.de** (Safari, als Nico angemeldet). Beide im selben WLAN.
 
-## 1. Koppeln (10 s)
+## 1. Koppeln
 
-1. Am TV `/tv/koppeln` öffnen. Erwartet: großer 4-stelliger Code und QR-Code, unten der Koppel-Hinweis.
-2. Am iPhone **https://hausnsu.de/fernbedienung** öffnen, Code eintippen und bestätigen (oder QR mit der iPhone-Kamera scannen → öffnet `/verbinden?code=…`).
+- **Link TV:** https://hausnsu.de/tv/koppeln
+- **Link iPhone:** https://hausnsu.de/verbinden?code=<Code am TV> (oder QR-Code mit der iPhone-Kamera scannen)
+- **So:** Code am TV ablesen, am iPhone eintippen, „Verbinden“ drücken.
+- **Soll-Bild TV:** ![Koppeln am TV](screenshots/geraeteweg/koppeln-tv-1280x720.png) – 4-stelliger Code und QR-Code, aus 3 m lesbar, kein Scrollen.
+- **Soll danach:** Das iPhone landet auf `/fernbedienung/steuern` (Karten „Heute / Alltag / Küche / Spiele / Haus“), der TV wechselt von selbst auf `/tv`.
+- **Fehler wäre:** Code nicht lesbar, iPhone bleibt auf `/verbinden` stehen, TV wechselt nicht binnen ~1 s.
 
-Gut sieht so aus: Code am TV ist aus 3 m lesbar und ohne Scrollen. Das Handy landet sofort auf **https://hausnsu.de/fernbedienung/steuern** mit den Karten „Heute / Spiele / …“, oben steht „Nico“. Der TV wechselt innerhalb einer Sekunde von selbst zur Bühne (`/tv`). Kein Fehlertext, kein Neuladen nötig.
+## 2. Fernbedienung
 
-## 2. Fernbedienung und Kartenwahl (1 min)
+- **Link iPhone:** https://hausnsu.de/fernbedienung/steuern
+- **So:** Oben „Heute“ und „Spiele“ antippen, dazwischen „Zurück“.
+- **Soll-Bild iPhone:** ![Fernbedienung am Handy](screenshots/geraeteweg/fernbedienung-handy-390x844.png) – oben die Karten, darunter das TV-Bild, unten „Gäste sind gesperrt“ mit „Gast freigeben“.
+- **Soll danach:** Das TV-Bild wechselt sofort mit, am TV erscheint kurz „Nico steuert“. Kein Hängen, kein Doppelsprung.
+- **Fehler wäre:** Reaktion über ~1 s, TV-Bild und Handy zeigen Unterschiedliches, „Nico steuert“ fehlt.
 
-1. Am Handy zwischen „Heute“ und „Spiele“ wischen (oder die Karte antippen). Danach eine Karte öffnen (z. B. „Spiele“) und mit „Zurück“ zurückgehen.
+## 3. Kartenwahl
 
-Gut sieht so aus: Das TV-Bild wechselt **ohne spürbare Verzögerung** (jede Eingabe deutlich unter einer halben Sekunde, auch mehrfach schnell hintereinander). Am TV erscheint bei jeder Eingabe kurz **„Nico steuert“** oben, und es verschwindet nach ein paar Sekunden von selbst. Das Handy zeigt die gerade gezeigte Karte und vibriert leicht. Keine Doppelsprünge, kein Hängenbleiben.
+- **Link iPhone:** https://hausnsu.de/fernbedienung/steuern (Karte „Spiele“)
+- **So:** Am iPhone „Spiele“ antippen.
+- **Soll-Bild TV:** ![Spiele am TV](screenshots/geraeteweg/karte-spiele-tv-1280x720.png) – der TV zeigt `/tv/spiele` mit „FamilieParty, Activity, Kistenstapel, Rückblick und Kopfgeld“.
+- **Soll danach:** Wechsel deutlich unter einer Sekunde, die Karte „Spiele“ ist oben hervorgehoben.
+- **Fehler wäre:** TV bleibt auf „Heute“, Seite lädt neu oder zeigt „Bild wird geladen“.
 
-2. Zweites Handy (falls da): mit demselben Code koppeln. Erwartet: Nur das **zuletzt gekoppelte** Handy steuert; das andere zeigt oben „Nico steuert gerade“, seine Knöpfe sind gesperrt, und am TV reagiert nichts auf seine Eingaben.
+## 4. Gäste-Sperre
 
-## 3. Verbindungsabbruch (1 min)
+- **Link Gast-Handy (privates Fenster, ohne Anmeldung):** https://hausnsu.de/verbinden?code=<Code am TV> → Namen „Gast“ eingeben.
+- **Link TV:** https://hausnsu.de/tv/koppeln
+- **So:** (a) Am TV (oder in Nicos Fernbedienung unten) **„Gast freigeben“** drücken → das Gast-Handy tritt bei und darf eine Karte wählen. (b) In Nicos Fernbedienung **„Gäste sperren“** drücken → das Gast-Handy liest wieder die Sperre.
+- **Soll-Bild TV frei:** ![Gast frei am TV](screenshots/geraeteweg/gast-frei-tv-koppeln-1280x720.png) – „Gäste dürfen steuern“ mit Knopf „Gäste sperren“.
+- **Soll-Bild TV gesperrt:** ![Gast gesperrt am TV](screenshots/geraeteweg/gast-gesperrt-tv-koppeln-1280x720.png) – „Gäste sind gesperrt“ mit Knopf „Gast freigeben“.
+- **Soll am Gast-Handy:** gesperrt → „Der TV ist für Gäste gesperrt. Ein Bewohner kann ihn freigeben.“, keine Steuerknöpfe; frei → Fernbedienung ohne Gastschalter.
+- **Fehler wäre:** Gast steuert trotz Sperre, der TV zieht nicht binnen ~3 s nach, oder ein Bewohner-Handy wird gesperrt.
 
-1. WLAN am iPhone für 10 Sekunden aus, wieder an. Dann am TV: LAN/WLAN kurz trennen (10 s), wieder verbinden.
+## Schluss
 
-Gut sieht so aus:
-- Handy: Während der Pause steht oben **„Verbindung weg. Neuer Versuch läuft automatisch.“** Es erscheint kein Absturz, die letzte Ansicht bleibt stehen. Nach dem Wiederverbinden ist der Hinweis von selbst weg, ohne Neuladen, und die Kartenwahl geht sofort wieder.
-- TV: Die Seite bleibt stehen, kein Neuladen, keine Fehlermeldung. Nach der Rückkehr reagiert der TV binnen ~2 Sekunden wieder auf die Kartenwahl.
-- TV aus (Standby) oder vom Netz: Das Handy zeigt nach ~4 Sekunden **„TV nicht verbunden.“** mit dem Knopf **„Neu verbinden“**. TV wieder an → Knopf drücken → nach kurzer Zeit ist der Hinweis weg. Kommt der TV von selbst zurück, verschwindet der Hinweis auch ohne Knopf.
+Am TV **https://hausnsu.de/tv** öffnen (ruhig auf „Heute“, kein Hinweis), Handy-Fernbedienung zumachen, Gast-Fenster schließen. Das Gast-Handy bleibt gesperrt.
 
-## 4. Gäste-Sperre (2 min)
-
-1. Zweites Handy **ohne Anmeldung** (privates Fenster oder anderes Gerät): QR-Code am TV (`/tv/koppeln`) scannen → `/verbinden?code=…` → als Gast beitreten (Name eingeben, z. B. „Gast“). Erwartet: Das Handy bleibt bei der Verbindung stehen und zeigt: **„Der TV ist für Gäste gesperrt. Ein Bewohner kann ihn freigeben.“** Keine Steuerknöpfe, und am TV passiert nichts.
-
-2. Freigeben: Am TV steht auf der Koppeln-Seite (`/tv/koppeln`) unter dem Code **„Gäste sind gesperrt“** mit dem Knopf **„Gast freigeben“** (auch mit der TV-Fernbedienung: Pfeiltasten, dann OK). In der Fernbedienung des Bewohners (Nico, unten auf der Steuerfläche) steht dieselbe Zeile **„Gäste sind gesperrt.“** mit **„Gast freigeben“**. Einmal drücken (TV oder Handy). Erwartet: Der Zustand springt auf **„Gäste dürfen steuern“** bzw. **„Gäste dürfen den TV steuern.“**, und die andere Seite zieht binnen ~3 Sekunden nach. Der Gast gibt den Code vom TV noch einmal ein – jetzt landet er auf der Fernbedienung und darf Karten wählen; am TV steht kurz „Gast steuert“.
-
-3. Sperren: In der Bewohner-Fernbedienung (oder am TV) **„Gäste sperren“** drücken. Erwartet: **„Gäste sind gesperrt.“**, der Gast liest beim nächsten Drücken wieder „Der TV ist für Gäste gesperrt. Ein Bewohner kann ihn freigeben.“, und der TV bleibt stehen, wo er war.
-
-Gut sieht so aus: Der Zustand ist an beiden Stellen gleichzeitig sichtbar und wechselt sofort (TV binnen ~3 s). Der Knopf ist am TV groß (56 px hoch, 28 px Schrift) und mit der Fernbedienung erreichbar, am Handy 44 px hoch. Ein Gast sieht den Schalter nie.
-
-## 5. Abschluss
-
-Am TV **https://hausnsu.de/tv** öffnen, am Handy die Fernbedienung zumachen. Erwartet: Der TV steht ruhig auf der Bühne („Heute“), kein Hinweis, kein Fehler. Das Gast-Handy bleibt gesperrt.
-
-## Was ist ein Fehler, was nicht
-
-- Fehler: TV reagiert später als ~1 Sekunde, „Nico steuert“ erscheint nicht, Handy bleibt nach WLAN-Verlust auf „Verbindung weg“ stehen, Gast kann steuern ohne Freigabe (oder ein Bewohner-Handy wird gesperrt), Seite muss neu geladen werden.
-- Normal: Erste Eingabe nach dem Öffnen braucht einen Moment (der TV schaut einmal auf die Bühne), der Gast-Hinweis macht genau das, was oben steht.
-- Beobachtung notieren: TV-Gerät/Browser (z. B. Sony-Browser, Modell), iPhone-Modell, wie lange die Reaktion gefühlt dauert, Foto vom TV mit dem Hinweis.
+Notieren, falls etwas abweicht: TV-Modell/Browser, iPhone-Modell, gefühlte Reaktionszeit, Foto vom TV.
