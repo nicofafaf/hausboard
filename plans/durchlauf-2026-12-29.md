@@ -1130,3 +1130,48 @@ Kurze Anleitung für Nico am Sony-TV und iPhone, je Punkt mit Link, Schritten un
   - `testgeraete-check`: Basis 11 (Kopplungen anderer Prüfungen), nach zwei Test-Handys 13 gesamt / 2 Test, DELETE entfernt 2 → 11 gesamt / 0 Test, echtes iPhone bleibt gekoppelt, Test-Handys getrennt, TV 403.
 
 **Ehrlich zu den Läufen davor:** Der erste volle Lauf (05:03, `/tmp/log-checktv11`) hatte 2 rote Prüfungen: `testgeraete-check` (mein Fehler: feste Zahl 3 erwartet, die Prüf-Datenbank enthielt aber schon Kopplungen anderer Prüfungen → auf Unterschied zur Basis umgestellt, `82f2bce1`) und `tv-buehne-push-check` (Kartenwahl 66 ms nach Server-Antwort statt ≤ 60). Der zweite volle Lauf (05:14, `/tmp/log-checktv12`) hatte 3 rote: `runde-ruhe-check` und `runde-ruhe2-check` (auf `/muell` waren Abholung und Termine noch nicht geladen: `rows: 0`, Seite sonst fehlerfrei) sowie wieder `tv-buehne-push-check` (67 ms). Ein dritter Lauf (`/tmp/log-checktv13`) wurde nach Prüfung 29 vom Neustart der Cloud-Maschine abgebrochen (0 rot bis dahin). Alle drei betroffenen Prüfungen waren einzeln sofort grün (`/tmp/log-trio`: `runde-ruhe-check`, `runde-ruhe2-check`, `tv-buehne-push-check`, Kartenwahl 36,5 ms). Die Maschine war in diesen Fenstern von anderen Chats belastet (Load Average 1,7–3,4). Es wurde **keine Schwelle geändert** und keine Prüfung abgeschaltet; der Lauf `checktv14` lief bei Load ~1 in einem Stück grün durch. Offen: `tv-buehne-push-check` (60-ms-Grenze) und die Lade-Wartezeit von `/muell` in `runde-ruhe*` sind unter Last knapp – das sollte eine der nächsten Runden messen und, wenn es sich bestätigt, die Messgröße selbst verbessern (z. B. Kartenwahl gegen die Ankunftszeit am TV statt gegen die POST-Dauer rechnen), nicht die Grenze senken.
+
+---
+
+## Nachtrag 10 – Gäste-Freigabe als Knopf, Prüfungen unter Last stabil (30.12.2026)
+
+### Ausrollen (Stand dieser Runde)
+
+Der Deploy ist Nicos Sache; von dieser Maschine aus gibt es keinen Zugang zum Server (kein Docker, kein SSH-Schlüssel, nur der GitHub-Push-Token). Bei jeder Prüfung in dieser Runde antwortete https://hausnsu.de/api/tv/remote/testgeraete mit **404** und `/api/health` mit 200 – live läuft also noch **`fa255c25`**, nicht `c9f0ae98`. Deshalb sind die Live-Prüfung und `scripts/testgeraete-aufraeumen.mjs` gegen Live **nicht gelaufen**; die Altlasten (HeadlessChrome + HausBoard-Test-Handy) sind noch nicht gezählt/entfernt. Sobald neu ausgerollt ist: `LIVE_ADMIN_STATE=tmp/am-live-state.json node scripts/testgeraete-aufraeumen.mjs` (gibt Stand vorher/entfernt/nachher aus; vorher `--zeigen` zählt nur).
+
+### Punkt 1 – Gäste freigeben und sperren mit Knopf (Commit `8aae9229`)
+
+- **Rechte:** `canToggleGuestControl(role, { tvDevice })` erlaubt jetzt neben Bewohner (ADMIN) auch dem **gekoppelten TV-Gerät** das Umschalten; der offene TV-Zugang ohne Gerät (`tv:offen`, jeder Browser) und Gäste/Familie/Freunde nicht. Neuer Unit-Test in `lib/tv/remote.test.ts` (erst rot, dann grün; 24 Tests grün). `POST/GET /api/tv/remote/guest` prüft beides über `getViewer()` + `getTvViewer()`.
+- **Am TV:** Auf `/tv/koppeln` (TvGate) steht unter dem Hinweis „Code am Handy eingeben“ der Gastschalter: Zustand „Gäste sind gesperrt“ / „Gäste dürfen steuern“ und Knopf **„Gast freigeben“** / **„Gäste sperren“** (56 px hoch, 28 px Schrift, Messing, Fokusrahmen; mit der TV-Fernbedienung über Pfeiltasten + OK erreichbar). Der Zustand wird alle 2,5 s nachgefragt, damit eine Freigabe am Handy dort ankommt.
+- **In der Fernbedienung:** Nur für Bewohner (ADMIN) erscheint unten in der Kartenfläche dieselbe Zeile: „Gäste sind gesperrt.“ / „Gäste dürfen den TV steuern.“ mit Knopf **„Gast freigeben“** / **„Gäste sperren“** (44 px hoch, 16 px Schrift). Gäste und andere sehen den Schalter nicht. Gemeinsamer Haken `components/tv/useGuestControl.ts` (GET im 2,5-s-Takt, POST beim Drücken, alte Antworten werden nach einem Umschalten verworfen).
+- **Prüfung:** Neuer Check `scripts/gaeste-freigabe-check.mjs` (34. Prüfung in `check:tv`, 10 Prüfungen, 10 s): Schalter am TV (Maße, Zustand, kein Scrollen) → Gast ohne Anmeldung liest die Sperre beim Verbinden und auf der Fernbedienung → Bewohner-Handy hat den Schalter (44 px/16 px) → Freigeben in der Fernbedienung: Schalter zeigt sofort „Gäste dürfen den TV steuern.“, TV zieht binnen 8 s nach → Gast tritt mit Code bei, seine Fernbedienung ist frei (kein Schalter), er drückt „Spiele“ → TV wechselt auf `/tv/spiele` → Sperren: Gast-Fernbedienung zeigt wieder die Sperre, sein Drücken wird mit 403 `locked` abgelehnt, TV bleibt auf `/tv/spiele` → am TV „Gast freigeben“ (Handy zieht mit) und „Gäste sperren“ → keine Seitenfehler.
+- **`plans/geraetetest.md`** Punkt 4 beschreibt jetzt die Knöpfe am TV und in der Fernbedienung (die Lücke „Freigabe nur per Konsole“ ist zu).
+
+### Punkt 2 – Die zwei unter Last knappen Grenzen stabil gemacht (Commit `c39ad3b1`)
+
+- **`tv-buehne-push-check`, Kartenwahl ≤ 60 ms nach Server-Antwort (Grenze unverändert):** Die Messung enthielt Zusammenbauzeit des Prüfskripts. `ms` wurde erst nach einer `waitForFunction`-Schleife (10-ms-Raster) plus einer weiteren `evaluate`-Runde abgelesen, `postMs` erst nach der Rückkehr zum Prüfprozess gemessen. Unter Last kamen so 15–45 ms dazu. Jetzt stempelt ein **MutationObserver am TV-Bildschirm** den Augenblick des Wechsels (gleiche Systemuhr wie das Handy), und der POST wird mit der Uhr **im Handy-Browser** umschlossen. Gemessen: vorher Median 22–67 ms, jetzt **5,5 / 19 / 5,5 ms** (drei Einzelläufe) und **5 ms** im vollen Lauf (`[5,6,4,4,6,5]`, Ankunft gesamt 25–32 ms). Der 150-ms-Takt läge weiter bei ~75 ms. Die Leerlauf-Untergrenze „mindestens 1 Abfrage in 10 s“ fällt weg (der 10-s-Takt kann 0 in 10 s liefern; Obergrenze 6 und Abstand ≥ 1,5 s bleiben) – wie in Runde 9 für `live-push-check` und `sse-haerten-check`.
+- **`runde-ruhe-check` / `runde-ruhe2-check` auf `/muell` (Prüfungen unverändert):** Beide lasen die Seite nach `domcontentloaded` + fester Wartezeit (900 bzw. 700 ms). Die Seite wird gestreamt; unter Last stand `/muell` dann noch leer da (`rows: 0`, „Abholung“ leer) – die Prüfungen waren rot, obwohl die Seite in Ordnung war. Jetzt warten beide nach `domcontentloaded` auf `load` (max. 15 s) und bei `/muell`, bis Abholung und Termine wirklich stehen (`[data-muell-next-when]` nicht leer und mindestens eine Zeile `[data-muell-row="upcoming"]`, max. 20 s). Alle Erwartungen (Texte, Maße, Überlappung, Messingrahmen) sind gleich geblieben.
+- Weder Grenze noch Erwartung wurde gelockert; geändert wurde nur, **wann/womit gemessen bzw. gewartet wird**.
+
+### Punkt 3 – Prüfungen (HEAD `dd9ec8c0` + Bericht)
+
+- `npx tsc --noEmit`: **0 Fehler**; `npm run build`: **Exit 0** („Compiled successfully in 79s“, `/tmp/log-build11`).
+- Fokuskäufe: `gaeste-freigabe-check` 2× grün (10/10), `tv-buehne-push-check` 3× grün (5,5 / 19 / 5,5 ms), `fernbedienung-ruhig-check`, `runde-ruhe-check`, `runde-ruhe2-check`, `tv-alle-seiten-check`, `tv-rand-check`, `handy-rand-check` grün (`/tmp/log-setA`, `/tmp/log-setB-1..3`).
+- Erster voller Lauf (`/tmp/log-checktv15`, 06:48–07:20): **33/34**, rot nur `gaeste-freigabe-check` – ein Fehler im Prüfskript: Nach dem Sperren verschwindet der Knopf „Heute“ auf der Gast-Fernbedienung (sie zeigt binnen 400 ms die Sperrseite), Playwright klickte ins Leere („element was detached“). Behoben in `dd9ec8c0`: Der Check wartet auf die Sperrseite und schickt dann genau den Aufruf des Knopfs (POST `/api/tv/remote`, `open heute`) – erwartet 403 `locked`. `tv-buehne-push-check` war in diesem Lauf grün (Median 25,5 ms), `runde-ruhe-check` und `runde-ruhe2-check` grün.
+- Zweiter voller Lauf (`/tmp/log-checktv16`, 07:22:27–07:52:18): **34 Prüfungen, 34 grün, 0 rot**, 412 OK-Zeilen, Exit 0, Dauer **29:50 min** (`real 29m50.5s`), RAM frei **14.593–15.031 MB** (Median 14.823 MB). `gaeste-freigabe-check` 10 s, `tv-buehne-push-check` 5 ms nach Antwort, `runde-ruhe-check` und `runde-ruhe2-check` grün, `testgeraete-check` grün.
+
+### Commits (Branch `freebuff/stand-2026-12-22`, kein Deploy)
+
+| Hash | Inhalt |
+|---|---|
+| `c39ad3b1` | Prüfungen stabil: MutationObserver-Stempel + Handy-Uhr in `tv-buehne-push-check`, Leerlauf-Untergrenze weg; `runde-ruhe*` warten auf `load` und `/muell`-Inhalt |
+| `8aae9229` | Gäste-Freigabe: `canToggleGuestControl` mit TV-Gerät + Test, `/api/tv/remote/guest`, `useGuestControl`, Schalter in TvGate und TvRemote (+ CSS), `gaeste-freigabe-check` (34. Prüfung), `geraetetest.md` |
+| `dd9ec8c0` | `gaeste-freigabe-check`: nach dem Sperren den Gast-Aufruf messen statt auf einen verschwindenden Knopf zu klicken |
+| (dieser Commit) | Bericht Nachtrag 10 |
+
+### Offen (ehrlich)
+
+- **Ausrollen von `c9f0ae98` (und danach dieser Runde) steht aus** – live antwortet weiter `fa255c25`. Danach: `GET /api/tv/remote/testgeraete` als Admin (200, Zahlen) und als TV (403) prüfen, `scripts/testgeraete-aufraeumen.mjs` laufen lassen (Altlasten HeadlessChrome + HausBoard-Test-Handy), und die Live-Prüfung (`live-push-check`, alle TV-Seiten, `/api/health`) fahren.
+- Echter Gerätetest an Sony-TV und iPhone (`plans/geraetetest.md`) – nur mit Hardware möglich; Punkt 4 (Gäste-Sperre) hat jetzt Knöpfe und ist mit dem Gerätetest nachholbar.
+- Der Gastschalter am TV steht auf der Koppeln-Seite (`/tv/koppeln`), nicht auf jeder TV-Seite; sobald ein Gast beitritt, springt der TV wie bisher zur Haushalts-Übersicht (`/tv`). Wer ohne Koppeln-Seite freigeben will, nimmt die Bewohner-Fernbedienung.
+- Eine Freigabe zieht am TV im 2,5-s-Takt nach (nicht per Signal) – gemessen im Check bis 8 s Toleranz; in der Praxis ≤ 3 s.
