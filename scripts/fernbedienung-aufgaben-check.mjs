@@ -437,14 +437,29 @@ try {
   await waitListSettled();
   await waitFor(async () => (await phone.locator("[data-tvrc-task-show]").count()) > 0, 6000, 80);
   const showId = await phone.locator("[data-tvrc-task-show]").first().getAttribute("data-tvrc-task-show");
+  const tShow = Date.now();
   await phone.locator("[data-tvrc-task-show]").first().click();
-  await sleep(450);
-  const stateAfterShow = await phone.evaluate(async () => {
-    const res = await fetch("/api/tv/remote", { cache: "no-store" });
-    const data = await res.json();
-    return { taskId: data?.state?.taskId ?? null, sheetOpen: Boolean(document.querySelector("[data-tvrc-tasks]")) };
-  });
-  metrics.tvzeigen = { taskId: showId, zustand: stateAfterShow };
+  // Der Befehl geht erst nach dem Schließen der Fläche an den Server; statt
+  // fester 450 ms warten wir, bis der Stand da ist (höchstens 5 s).
+  const leseStand = () =>
+    phone.evaluate(async () => {
+      const res = await fetch("/api/tv/remote", { cache: "no-store" });
+      const data = await res.json();
+      return { taskId: data?.state?.taskId ?? null, sheetOpen: Boolean(document.querySelector("[data-tvrc-tasks]")) };
+    });
+  let stateAfterShow = await leseStand();
+  const showAngekommen = Boolean(showId) && stateAfterShow.taskId === showId && stateAfterShow.sheetOpen === false;
+  if (!showAngekommen) {
+    await waitFor(
+      async () => {
+        stateAfterShow = await leseStand();
+        return stateAfterShow.taskId === showId && stateAfterShow.sheetOpen === false;
+      },
+      5000,
+      80,
+    );
+  }
+  metrics.tvzeigen = { taskId: showId, zustand: stateAfterShow, gewartetMs: Date.now() - tShow };
   check(
     "Wenn eine offene Aufgabe mit „Am TV zeigen“ gewählt wird, dann bekommt der TV diese Aufgabe und die Fläche schließt sich.",
     Boolean(showId) && stateAfterShow.taskId === showId && stateAfterShow.sheetOpen === false,
