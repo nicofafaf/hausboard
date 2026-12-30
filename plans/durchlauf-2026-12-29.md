@@ -1236,3 +1236,108 @@ Bestand (schon da): Ansage der dringendsten überfälligen Aufgabe auf `/tv/offe
 - Nur Zahlen: Der Testgeräte-Endpunkt nennt keine Gerätenamen; „echtes iPhone gekoppelt“ ist über die unveränderte Zahl 7 belegt, nicht namentlich.
 - Live läuft `6f66dd48` (Runde 10); dieser Bericht ist nicht ausgerollt (nur TV-Optik/Ansage und Checks betroffen).
 - Bei sehr langen Aufgabentiteln wächst der Hinweis in der Titelzeile auf zwei Zeilen und die Titelzeile um ~22 px; in den Prüfdaten (kurze Titel) nicht der Fall, im echten Haushalt möglich.
+
+---
+
+## Nachtrag 12 – 30.12.2026 (Runde 12: Live-Nachprüfung, Langtitel-Fix, Performance nach Berkan, Punkte 19 und 24–30)
+
+Ausgangslage: Live `f87dbfec` (Merge von `6980a287`), Branch `freebuff/stand-2026-12-22`, HEAD vor der Runde `6980a287`. Kein Deploy durch Freebuff.
+
+### 1. Live-Nachprüfung gegen https://hausnsu.de (30.12., 09:40–11:20 UTC)
+
+- **Seitenprüfung:** 31 Adressen – alle 29 Routen unter `app/tv` (darunter `/tv`, `/tv/offen`, `/tv/koppeln`, `/tv/uebersicht`) sowie `/` und `/fernbedienung/steuern` – **alle 200**. `/api/health` 200 `{"status":"ok","app":"ok","db":"ok","at":"2026-12-30T10:09:48.104Z"}`. `/api/tv/remote/testgeraete` ohne Anmeldung **403**.
+- **Kopplungszahl:** vorher **7 gesamt / 0 Test**, nachher **7 gesamt / 0 Test** (Endpunkt `GET /api/tv/remote/testgeraete` mit Admin-Zustand; `testgeraete-aufraeumen.mjs --zeigen`).
+- **`live-push-check` 2 Läufe (Auftrag) bzw. 4 Läufe insgesamt:**
+  - Lauf 1: **6/7** – rot nur „Live im Leerlauf“: 3 Abfragen an `/api/tv/buehne` in 10 s, Abstände 970/992 ms. Ursache: das echte TV im Haushalt war zu dieser Zeit in Betrieb (Bühne `screenOn: true`, Steuerer „Nico“); Bühnen-Signale (SSE `buehne`) lösten die Sofort-Abfragen aus. Kein 150-ms-Takt (die Abstände danach: 7 s Ruhe).
+  - Lauf 1: Kartenwahlen gesamt [236, 313, 227, 234, 235] ms, nach Antwort [110, 189, 107, 116, 109] ms, „Spiele“ 343 ms.
+  - Lauf 2: **7/7**; Leerlauf 1 Abfrage/10 s; Kartenwahlen gesamt [225, 330, 225, 236, 224] ms, nach Antwort [109, 200, 106, 107, 105] ms, „Spiele“ 333 ms, Selbst-Trennen ok.
+  - Läufe 3 und 4 (Wiederholung direkt danach): **7/7**, **7/7**; Leerlauf je 1 Abfrage/10 s; Kartenwahlen gesamt [230, 292, 221, 231, 224] / [269, 453, 253, 252, 241] ms, nach Antwort [112, 176, 104, 107, 104] / [127, 264, 107, 116, 104] ms; „Spiele“ 358 / 353 ms; Test-Handy trennt sich selbst (`wasBound: true, sessionEnded: true`); Aufräumen entfernt 0, 7/0 vorher und nachher.
+- **`tv-ueberfaellig-check` live (neu: `LIVE_BASE`, `LIVE_ADMIN_STATE`; ohne Datenbankzugriff): 3/5.**
+  - Ablauf: Legt als Admin über `/verwalten` (Reiter „Aufgaben“) eine einmalige Aufgabe fällig vor 2 Tagen an, prüft, löscht sie danach („Aufgabe im Papierkorb. 30 Tage zurückholbar.“). Nur wenn vorher nichts überfällig ist, startet der Lauf.
+  - **OK:** „Testaufgabe live zwei Tage“ (Raum Gäste-WC UG, Gemeinsam, fällig 28.12.) → `/tv/offen`: „1 überfällig“, Ansage „Gemeinsam: Testaufgabe live zwei Tage, heute noch erledigen.“, Meta „Gäste-WC UG · Gemeinsam · seit 2 Tagen offen“, vor der Liste; `/tv`: Hinweis „1 überfällig · Testaufgabe live zwei Tage · Offen ansehen“, Ziel `/tv/offen` → **derselbe Aufgabentitel wie die Ansage**. Grenzen bei 1280×720 eingehalten (Schrift ≥ 28 px, Ziele ≥ 56 px, Kontrast ≥ 4,5:1, keine Überläufe).
+  - **OK:** Langer Titel auf `/tv/offen` bei 1280×720 vollständig im Handlungssatz, ohne Überlauf.
+  - **OK:** Aufgeräumt – beide Testaufgaben entfernt; danach `/tv/offen` wieder „Nichts überfällig“, `/tv` ohne Hinweis.
+  - **Rot (2):** die beiden Langtitel-Prüfungen auf `/tv` bei 1280×720 und 1920×1080. **Grund: Live läuft noch `f87dbfec` mit der alten CSS** – dort wächst der Hinweis auf 135 px (Titel 2 Zeilen); Kopf 44 px und Datum ganz sind auch live schon ok. Mit dem Fix lokal **19/19 grün**; nach dem Ausrollen wird der Live-Lauf grün.
+  - Nebenbefund: Beim ersten Versuch hieß der Reiter-Knopf auf `/verwalten` `role="tab"` (nicht `button`); Skript angepasst.
+
+### 2. Langtitel-Fix im Kopfhinweis (Punkt aus Nachtrag 11)
+
+Ursache: `.tvh__overdue` hatte `flex-wrap: wrap`; die Titelzeile `.tvh__hero` ließ sich im Grid nicht verkleinern (implizite Spalte `auto`), und `.tvh__overdueaufgabe` brach um (`overflow-wrap: anywhere`) → Hinweis 135 px, Titelzeile 135 px.
+
+Änderung (`components/tv/tv-haushalt.css`):
+- `.tvh`: `grid-template-columns: minmax(0, 1fr)`; `.tvh__hero`: `min-width: 0`; `.tvh__herotext`: `flex: 0 0 auto`.
+- `.tvh__overdue`: `flex-wrap: nowrap`, `justify-content: flex-start`, `overflow: hidden`, `white-space: nowrap`; alle Teile `flex: 0 0 auto`.
+- `.tvh__overdueaufgabe` (nur der Titel gibt nach): `flex: 0 1 auto`, `min-width: 0`, `overflow: hidden`, `text-overflow: ellipsis`, `white-space: nowrap`, `overflow-wrap: normal`.
+- Kopf `.tvh__head` unverändert 44 px; der volle Titel steht weiter auf `/tv/offen` (Handlungssatz) und im DOM (Ellipsis ist nur optisch).
+
+Prüfung (`scripts/tv-ueberfaellig-check.mjs`, lokal **19/19**):
+- Neu: Aufgabe mit 115-Zeichen-Titel, fällig vor 2 Tagen; Sätze „Wenn ich eine Aufgabe mit sehr langem Titel überfällig setze, und ich öffne `/tv` bei 1280×720, dann bleibt der Kopf 44 px, das Datum ist ganz sichtbar und der Titel bricht nicht um.“ und dieselbe bei 1920×1080.
+- Messwerte 1280×720: Kopf **44 px**, Datum **nicht gekürzt** („Mittwoch, 30. Dezember 2026“, Uhr 10:55), Hinweis **56 px** hoch, Titel **1 Zeile**, `nowrap` + `ellipsis`, **gekürzt** (`scrollWidth > clientWidth`), Titelzeile 56 px; keine Überläufe, Schrift 28 px, Ziel 834×56 px, Kontrast 6,46:1.
+- Messwerte 1920×1080: Kopf **44 px**, Datum ganz, Hinweis **56 px**, Titel **1 Zeile**, gekürzt, Titelzeile 63 px (= normale Höhe dort, weil „Heute“ 56 px Schrift hat), keine Überläufe.
+- `/tv/offen` bei 1280×720: vollständiger Titel im Handlungssatz („Selina: … heute noch erledigen.“), keine Überläufe; Screenshots angesehen (`langer-titel-tv-start-1280x720.png`, `…-1920x1080.png`, `langer-titel-tv-offen-1280x720.png`).
+
+Commit `44c2cfaf`.
+
+### 3. Performance, Phase nach Berkan
+
+**Lighthouse 12.8.2, mobil (Standard-Emulation, gedrosseltes Netz/CPU), live, 30.12. ca. 11:00–11:05 (Europe/Berlin):**
+
+| Seite | Score | LCP | CLS | TBT | FCP | Speed Index |
+|---|---|---|---|---|---|---|
+| `/` | 0,91 | 2,83 s | 0,000 | 240 ms | 1,47 s | 1,69 s |
+| `/tv` | 0,98 | 2,21 s | 0,000 | 61 ms | 1,46 s | 1,46 s |
+| `/tv/offen` | 0,97 | 2,51 s | 0,000 | 80 ms | 1,31 s | 1,31 s |
+| `/tv/koppeln` | 0,94 | 2,94 s | 0,000 | 45 ms | 1,67 s | 1,67 s |
+| `/tv/uebersicht` | 0,92 | 1,76 s | 0,000 | 334 ms | 1,46 s | 1,46 s |
+| `/fernbedienung/steuern` | 0,99 | 1,77 s | 0,000 | 67 ms | 1,47 s | 1,47 s |
+
+- **INP:** Lighthouse 12 liefert im Labor kein INP-Feld mehr (INP ist eine Feldgröße); **nicht messbar ohne echte Nutzerdaten** (Punkt 30). Ersatzweise: TBT oben und der Tastendruck-Ersatzwert aus `perf-messung` (ArrowDown → nächster Frame: `/` 38,6 ms, `/tv` 2,8 ms, `/fernbedienung/steuern` 22,6 ms; kein echter INP).
+- Hinweis: Lighthouse lief über die Playwright-Chromium-Binary (Headless-Shell 159, `--port=9222`), weil `chrome-launcher` mit dem vollen Chromium in der VM nicht startete.
+
+**`scripts/perf-messung.mjs` (3 Läufe je Ansicht, Median), 30.12.:**
+
+| Ansicht | Wo | LCP | CLS | Requests | Bytes | DCL | load |
+|---|---|---|---|---|---|---|---|
+| `/` (Anmelde-Gate) | live | 672 ms | 0,000 | 28 | 335.870 | 650 ms | 778 ms |
+| `/tv` | live | 668 ms | 0,0062 | 36 | 366.733 | 646 ms | 750 ms |
+| `/fernbedienung/steuern` (Anmelde-Gate) | live | 680 ms | 0,000 | 31 | 350.418 | 658 ms | 764 ms |
+| `/` (Admin angemeldet) | lokal | 244 ms | 0,0001 | 38 | 370.134 | 119 ms | 198 ms |
+| `/tv` | lokal | 172 ms | 0,0062 | 41 | 369.166 | 115 ms | 191 ms |
+| `/fernbedienung/steuern` (gekoppelt) | lokal | 140 ms | 0,0002 | 42 | 384.860 | 94 ms | 172 ms |
+
+- **Langsamste beobachtete API-Aufrufe (Median):** live `/api/tv/buehne` 113 ms (Probe 305 ms inkl. Netzstrecke), `/api/health` 298 ms, `/api/events` 297 ms (jeweils eine Probe, Live-Rundlauf); lokal `/api/tv/remote/guest` 8 ms, `/api/tv/remote` 12 ms, `/api/tv/buehne` 9 ms, `/api/health` 6 ms (Probe). Kein Backend-Aufruf über 120 ms lokal.
+- **Top 5 Bundles (First Load JS, `npm run build`, 207 Routen-Zeilen):** `/dev/familieparty` 239 kB, `/bereich/spiele/einzelspiel/[game]` 189 kB, `/familieparty/spiel/sofort/[code]` 184 kB, `/familieparty/spiel/sofort` 173 kB, `/spiele/[game]/[code]` 152 kB. (Das 3D-Brett `/tv/familieparty` ist seit Runde 10 mit 266 kB nicht mehr in den Top 5.)
+- **Vorher/Nachher:** Vergleichsbasis ist die Messung vom 29.12. (`plans/perf-messung-2026-12-29.md`: live `/` LCP 1.076 ms, `/tv` 768 ms) – die Werte schwanken mit der Netzstrecke; die Änderungen dieser Runde (CSS-Kürzung, `connection_limit`, Doku) ändern an der Auslieferung nichts. **Nachher = keine Leistungsverbesserung beansprucht**; die Tabelle oben ist die neue Vergleichsbasis. Keine zweite Messung nach Punkt 24/27, weil beide die Seite selbst nicht verändern.
+
+**Punkte 19 und 24–30 der 31-Punkte-Liste (einzeln geprüft):**
+
+| Punkt | Status | Was / warum |
+|---|---|---|
+| 19 CDN für statische Dateien | **übersprungen** | Braucht einen CDN-Dienst (vom Nutzer ausgeschlossen). Caddy liefert HTTPS direkt vom Server. |
+| 24 Connection Pooling | **umgesetzt** (`2dc690cb`) | Ein App-Container, ein Postgres im selben Compose-Netz, kein Serverless → externes Pooling (PgBouncer) nicht nötig. Fest begrenzt: `connection_limit=10&pool_timeout=10` in `docker-compose.yml` (Prisma-Standard wäre CPU-Kerne×2+1 und damit auf großen Servern über Postgres' 100). `databaseUrlForDump` entfernt die Prisma-Parameter für `pg_dump`; 3 neue Tests in `lib/backup/storage.test.ts` (erst rot, dann grün). |
+| 25 Redis-Cache | **übersprungen** | Braucht Redis (vom Nutzer ausgeschlossen); die Datenmenge ist klein und liegt lokal in derselben Postgres-Instanz. |
+| 26 Warteschlange | **übersprungen** | Kein E-Mail-/PDF-/Bild-/KI-Versand in Anfragen; Push und Sicherung laufen im vorhandenen Prozess-Zeitplan (`lib/push/scheduler.ts`, `lib/backup/scheduler.ts`); `pg_dump` nur auf Admin-Knopf. Eine Warteschlange wäre ein eigener Dienst (Berkan: „Betrieb“). |
+| 27 Server nah an der Datenbank | **umgesetzt** (`f97f8523`, Doku) | App, Postgres und Caddy laufen auf demselben Hetzner-Server und sprechen nur über das interne Compose-Netz `db:5432`; keine getrennte Datenbank in anderer Region. In `deploy/README.md` festgehalten. |
+| 28 Last auf mehrere Instanzen | **übersprungen** | Braucht Load-Balancer (ausgeschlossen) und ist nicht nötig: ein Haushalt, eine Instanz; SSE-Signale und Zeitpläne leben im Prozess. Einfachste Variante später: zweiter App-Container + Caddy-Roundrobin, vorher müssten Signale geteilt werden (z. B. Postgres-Notify). |
+| 29 OpenTelemetry (Traces, p95) | **übersprungen** | Braucht Collector/Monitoring-Dienst (ausgeschlossen). Einfachste Variante: OTel-SDK mit OTLP-Export zu einem Hoster. Die lokalen API-Mediane oben sind die einzige Messung ohne Dienst. |
+| 30 Performance-Monitoring (echte Nutzer, Web Vitals) | **übersprungen** | Braucht Monitoring-Dienst (ausgeschlossen); INP bleibt darum „nicht messbar“ (siehe oben). Einfachste Variante: kleiner Beacon an `/api/vitals` oder Hoster-Analytics. |
+| 31 Langsames Handy/Netz | erledigt (früher) | Lighthouse mobil/gedrosselt und `perf-messung`; echte Mittelklasse-Hardware fehlt (nur mit Gerät). |
+
+(Für die Punkte 1–18, 20–23 und 31 gilt der Stand der früheren Runden: umgesetzt/geprüft; 3, 5, 6 waren ausgelassen.)
+
+### 4. Prüfungen, Commits, Offen
+
+- `npx vitest run lib/backup/storage.test.ts`: **3/3 grün**.
+- `npx tsc --noEmit`: **0 Fehler** (`/tmp/tsc-r12.log`).
+- `npm run build`: **Exit 0** (`/tmp/build-r12.log`, 207 Routen-Zeilen mit kB).
+- `tv-ueberfaellig-check` lokal: **19/19 grün** (`/tmp/ueber-r12-local3.log`).
+- Voller `check:tv`-Lauf #19 (`/tmp/log-checktv19`): **33/34, 1 rot**, 29:29 min – rot `fernbedienung-aufgaben-check`: nach dem Klick auf „Am TV zeigen“ war der Stand nach den festen 450 ms noch nicht am Server (`taskId: null`, Fläche zu). Fokuskauf sofort danach: **1/1 grün**. Ursache: zu knappe feste Wartezeit im Check, kein Fehler in der App; Check wartet jetzt bis zu 5 s auf den Befehl, Behauptung unverändert (`d4e34eda`).
+- Voller `check:tv`-Lauf #20 (`/tmp/log-checktv20`, HEAD `d4e34eda`): **34 Prüfungen, 34 grün, 0 rot**, 416 OK-Zeilen, Exit 0, Dauer **29:32 min**. `fernbedienung-aufgaben-check` 17 s grün, `tv-ueberfaellig-check` 30 s grün (19 Prüfungen inkl. der drei Langtitel-Fälle).
+- Commits: `44c2cfaf` (Langtitel-Fix + Prüfung lokal/live), `2dc690cb` (Punkt 24), `f97f8523` (Punkt 27), `d4e34eda` (Wartezeit im Fernbedienungs-Check), dieser Nachtrag.
+- Screenshots nach den Läufen zurückgesetzt (`git checkout -- screenshots`, neue Ordner/Dateien entfernt); `tmp/` nicht gestagen.
+
+**Offen (ehrlich):**
+- Live ausrollen; danach `tv-ueberfaellig-check` live erneut laufen lassen (die 2 Langtitel-Prüfungen sind auf Live bis dahin rot, weil dort alte CSS).
+- Echter Gerätetest Sony-TV/iPhone nur mit Hardware; INP ohne RUM nicht messbar.
+- Punkte 19, 25, 26, 28, 29, 30 brauchen Dienste/Betrieb und bleiben bewusst außen vor.
+- Fehler beim Bauen einmalig: paralleler zweiter `next build` (perf-Messung) und erster Build kollidierten (`ENOENT … page.js.nft.json`); danach `.next` gelöscht und sauber neu gebaut → Exit 0.
