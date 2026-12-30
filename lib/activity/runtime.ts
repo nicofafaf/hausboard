@@ -27,6 +27,7 @@ import {
   restartBoardActivity,
   returnBoardToLobby,
   rollBoardActivity,
+  restartPartyActivity,
   setActivityFigur,
   setActivityModus,
   setActivityOffeneRunden,
@@ -34,12 +35,15 @@ import {
   setActivityTeam,
   setActivityTurnMs,
   setActivityZaehlung,
+  spinActivityTeams,
+  startActivity,
   startBoardActivity,
   touchActivity,
   verstossActivity,
   waehleRisiko,
 } from "./engine";
 import {
+  ACTIVITY_PARTY_ZIEL,
   ACTIVITY_TEAM_COLOR_KEYS,
   type ActivityModus,
   type ActivityRisiko,
@@ -116,6 +120,12 @@ function ensureHydrated(): void {
       teams,
       closed: room.closed === true,
       hold: room.hold === true,
+      party: room.party === true,
+      zielPunkte:
+        typeof room.zielPunkte === "number" && room.zielPunkte > 0
+          ? room.zielPunkte
+          : ACTIVITY_PARTY_ZIEL,
+      teamDraw: room.teamDraw ?? null,
       turnMs: typeof room.turnMs === "number" && room.turnMs > 0 ? room.turnMs : 60_000,
       step: room.step ?? null,
       die: typeof room.die === "number" ? room.die : null,
@@ -570,11 +580,30 @@ function testStartFelder(): Array<{ name: string; feld: number }> {
   return out;
 }
 
+/** Zielpunktzahl für die Team-Partie; der Testwert ist nur für Prüfläufe da. */
+function testZiel(): number | null {
+  const raw = process.env.HAUSBOARD_TEST_ZIEL;
+  if (!raw) return null;
+  const wert = Number(raw);
+  return Number.isInteger(wert) && wert >= 1 && wert <= 99 ? wert : null;
+}
+
 export function startActivityRoom(
   code: string,
   actorId: string,
+  party = false,
 ): { room: ActivityRoom | null; error: string | null } {
   return apply(code, (room, now) => {
+    if (party) {
+      const started = startActivity(room, actorId, now);
+      const ziel = testZiel();
+      return {
+        ...started,
+        party: true,
+        zielPunkte: ziel ?? ACTIVITY_PARTY_ZIEL,
+        teamDraw: room.teamDraw ?? null,
+      };
+    }
     let started = startBoardActivity(room, actorId, now);
     const startFelder = testStartFelder();
     if (startFelder.length > 0) {
@@ -589,6 +618,22 @@ export function startActivityRoom(
     const override = testKartenMs();
     return override !== null ? { ...started, turnMs: override } : started;
   });
+}
+
+/** Zufallsrad in der Lobby: verteilt die Personen gleichmäßig auf die Teams. */
+export function spinActivityTeamsInRoom(
+  code: string,
+  actorId: string,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => spinActivityTeams(room, actorId, now));
+}
+
+/** „Nochmal“ im Team-Ablauf: gleiche Teams, Punkte auf null, direkt weiter. */
+export function restartPartyActivityRoom(
+  code: string,
+  actorId: string,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => restartPartyActivity(room, actorId, now));
 }
 
 /** „Nochmal“ nach dem Sieg: dieselben Figuren und Farben, alle auf Start. */

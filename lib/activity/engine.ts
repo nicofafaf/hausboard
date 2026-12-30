@@ -124,19 +124,27 @@ export const ACTIVITY_OFFLINE_MS = 12_000;
 export const ACTIVITY_MIN_PLAYERS = 2;
 export const ACTIVITY_MAX_PLAYERS = 16;
 export const ACTIVITY_TEAM_COLOR_KEYS = ["messing", "licht", "grau"] as const;
-export type ActivityTeamColor = (typeof ACTIVITY_TEAM_COLOR_KEYS)[number];
-/** Teamfarben bleiben in der HausBoard-Palette: Messing, warmes Licht, Sekundärgrau. */
+export type ActivityTeamColor = (typeof ACTIVITY_TEAM_COLOR_KEYS)[number] | "rot";
+/** Teamfarben bleiben in der HausBoard-Palette: Messing, warmes Licht, Sekundärgrau, warmes Rot. */
 export const ACTIVITY_TEAM_COLOR: Record<ActivityTeamColor, string> = {
   messing: "#c9a227",
   licht: "#f2efe9",
   grau: "#9aa3ad",
+  rot: "#c0604a",
 };
+/** Symbol je Teamfarbe, damit die Zuteilung nicht allein an der Farbe hängt. */
+export type ActivityTeamSymbol = "raute" | "kreis";
+export function activityTeamSymbol(color: ActivityTeamColor): ActivityTeamSymbol {
+  return color === "rot" ? "kreis" : "raute";
+}
 export const ACTIVITY_ROUND_OPTIONS = [1, 2, 3] as const;
 export const ACTIVITY_DEFAULT_ROUNDS = 2;
 /** Wählbare Zugzeit am TV in Sekunden. */
 export const ACTIVITY_TURN_OPTIONS = [30, 60, 90] as const;
 
-export const ACTIVITY_DEFAULT_TEAMS = ["Team Messing", "Team Licht"] as const;
+export const ACTIVITY_DEFAULT_TEAMS = ["Team A", "Team B"] as const;
+/** Punktzahl, bei der ein Team die Partie gewinnt. */
+export const ACTIVITY_PARTY_ZIEL = 15;
 export const ACTIVITY_EXTRA_TEAMS = ["Team Feder", "Team Tinte"] as const;
 
 export interface ActivityTeam {
@@ -240,8 +248,19 @@ export interface ActivityRoom {
   /** Serverseitiger Duplikat-Schutz pro Lobby; Reset erst nach komplettem Durchlauf. */
   usedIds: string[];
   stats: ActivityStats;
+  /** Partie im Team-Ablauf (60 s, Treffer zählen, Sieg bei Zielpunktzahl). */
+  party?: boolean;
+  zielPunkte?: number;
+  /** Letzte Rad-Zuteilung: damit zwei Drehungen nie gleich ausgehen. */
+  teamDraw?: ActivityTeamDraw | null;
   createdAt: number;
   updatedAt: number;
+}
+
+export interface ActivityTeamDraw {
+  id: number;
+  assignment: Record<string, string>;
+  at: number;
 }
 
 export interface NewActivityPlayer {
@@ -340,7 +359,10 @@ export function createActivityRoom(
   code: string,
   now: number = Date.now(),
 ): ActivityRoom {
-  const teams = ACTIVITY_DEFAULT_TEAMS.map((name, index) => makeTeam(index, name));
+  const teams = ACTIVITY_DEFAULT_TEAMS.map((name, index) => ({
+    ...makeTeam(index, name),
+    color: index === 1 ? ("rot" as const) : makeTeam(index, name).color,
+  }));
   return {
     code,
     hostId: host.id,
@@ -404,6 +426,9 @@ export function createActivityRoom(
     jokerUsedBy: [],
     usedIds: [],
     stats: emptyStats(),
+    party: false,
+    zielPunkte: ACTIVITY_PARTY_ZIEL,
+    teamDraw: null,
     createdAt: now,
     updatedAt: now,
   };
@@ -813,6 +838,38 @@ export function autoStartActivity(
   return beginActivity(room, now, random, terms);
 }
 
+/** Beendet die Team-Partie sofort, wenn ein Team die Zielpunktzahl erreicht. */
+function endPartyWithWinner(room: ActivityRoom, now: number, winningTeamId: string): ActivityRoom {
+  const team = room.teams.find((entry) => entry.id === room.teamId);
+  const result: ActivityTurnResult = {
+    round: room.round,
+    turnIndex: room.turnIndex,
+    teamId: room.teamId ?? "",
+    teamName: team?.name ?? "Team",
+    category: room.term?.category ?? room.lastTurn?.category ?? null,
+    points: room.currentTurn?.points ?? 0,
+    terms: room.currentTurn?.terms ?? 0,
+  };
+  return {
+    ...room,
+    phase: "ergebnis",
+    finished: true,
+    winnerIds: [winningTeamId],
+    winnerPlayerId: null,
+    term: null,
+    presenterId: null,
+    currentTurn: null,
+    turnEndsAt: null,
+    turnStartedAt: null,
+    termShownAt: null,
+    lastTurn: result,
+    results: [...room.results, result],
+    nextAt: null,
+    phaseAt: now,
+    updatedAt: now,
+  };
+}
+
 function endTurn(room: ActivityRoom, now: number): ActivityRoom {
   if (room.phase !== "spiel") return room;
   const team = room.teams.find((entry) => entry.id === room.teamId);
@@ -880,6 +937,101 @@ function beginNextTurn(room: ActivityRoom, now: number): ActivityRoom {
 }
 
 /** Lobby: Modus wählen (Klassik, Würfel-Solo, Blitz-Party). */
+/** Zufallsrad in der Lobby: verteilt alle Personen gleichmäßig auf die Teams. */
+export function spinActivityTeams(
+  room: ActivityRoom,
+  actorId: string,
+  now: number = Date.now(),
+  random: () => number = Math.random,
+): ActivityRoom {
+  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person dreht das Rad.");
+  if (room.phase !== "lobby") throw new Error("Das Rad dreht sich nur in der Lobby.");
+  if (room.teams.length < 2) throw new Error("Es braucht zwei Teams.");
+  if (room.players.length < 2) throw new Error("Es braucht mindestens zwei Personen.");
+  const teamIds = room.teams.map((team) => team.id);
+  const playerIds = room.players.map((player) => player.id);
+  const previous = room.teamDraw?.assignment ?? null;
+  const same = (a: Record<string, string>, b: Record<string, string>) =>
+    playerIds.every((id) => a[id] === b[id]);
+  const shuffle = (): string[] => {
+    const list = [...playerIds];
+    for (let i = list.length - 1; i > 0; i -= 1) {
+      const j = Math.min(i, Math.floor(random() * (i + 1)));
+      [list[i], list[j]] = [list[j]!, list[i]!];
+    }
+    return list;
+  };
+  const build = (): Record<string, string> => {
+    const order = shuffle();
+    const next: Record<string, string> = {};
+    order.forEach((id, index) => {
+      next[id] = teamIds[index % teamIds.length]!;
+    });
+    return next;
+  };
+  let assignment = build();
+  for (let attempt = 0; attempt < 16 && previous && same(previous, assignment); attempt += 1) {
+    assignment = build();
+  }
+  if (previous && same(previous, assignment)) {
+    const first = playerIds[0]!;
+    const other = playerIds.find((id) => assignment[id] !== assignment[first]);
+    if (other) {
+      const swap = assignment[first]!;
+      assignment[first] = assignment[other]!;
+      assignment[other] = swap;
+    }
+  }
+  return {
+    ...room,
+    players: room.players.map((player) => ({ ...player, teamId: assignment[player.id] ?? player.teamId })),
+    teamDraw: { id: (room.teamDraw?.id ?? 0) + 1, assignment, at: now },
+    updatedAt: now,
+  };
+}
+
+/** „Nochmal“ nach dem Sieg: gleiche Teams, Punkte auf null, neue Runde ohne Lobby. */
+export function restartPartyActivity(
+  room: ActivityRoom,
+  actorId: string,
+  now: number = Date.now(),
+  random: () => number = Math.random,
+  terms: readonly ActivityTerm[] = ACTIVITY_TERMS,
+): ActivityRoom {
+  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person startet noch einmal.");
+  if (room.phase !== "ergebnis") throw new Error("Die Partie läuft noch.");
+  const cleared: ActivityRoom = {
+    ...room,
+    phase: "lobby",
+    round: 0,
+    turnIndex: 0,
+    teamId: null,
+    term: null,
+    presenterId: null,
+    deck: [],
+    deckIndex: 0,
+    turnStartedAt: null,
+    turnEndsAt: null,
+    termShownAt: null,
+    currentTurn: null,
+    lastTurn: null,
+    results: [],
+    winnerIds: [],
+    winnerPlayerId: null,
+    nextAt: null,
+    finished: false,
+    closed: false,
+    hold: false,
+    step: null,
+    die: null,
+    move: null,
+    turnPlayerId: null,
+    teams: room.teams.map((team) => ({ ...team, score: 0 })),
+    players: room.players.map((player) => ({ ...player, feld: 0, punkte: 0 })),
+  };
+  return { ...beginActivity(cleared, now, random, terms), party: true };
+}
+
 export function setActivityModus(
   room: ActivityRoom,
   actorId: string,
@@ -1757,6 +1909,12 @@ export function answerActivity(
     currentTurn,
     updatedAt: now,
   };
+  if (room.party === true && outcome === "richtig") {
+    const scored = withScore.teams.find((team) => team.id === room.teamId);
+    if (scored && scored.score >= (room.zielPunkte ?? ACTIVITY_PARTY_ZIEL)) {
+      return endPartyWithWinner(withScore, now, scored.id);
+    }
+  }
   const nextTerm = room.deck[room.deckIndex] ?? null;
   if (!nextTerm) return endTurn({ ...withScore, phase: "spiel" }, now);
   return {
@@ -1955,6 +2113,7 @@ export interface PublicActivityTeam {
   name: string;
   score: number;
   color: ActivityTeamColor;
+  symbol: ActivityTeamSymbol;
 }
 
 export interface PublicActivityPlayer {
@@ -1996,6 +2155,10 @@ export interface PublicActivityState {
   /** Sonderfeld-Ansage am TV; sonst null. */
   event: { art: ActivityFeldTyp; text: string } | null;
   presenter: { id: string; name: string } | null;
+  /** Team-Partie mit Zielpunktzahl und Rad-Zuteilung. */
+  party: boolean;
+  zielPunkte: number;
+  teamDraw: ActivityTeamDraw | null;
   /** Nur für das Handy der darstellenden Person; am TV und für alle anderen null. */
   term: ActivityTerm | null;
   termShownAt: number | null;
@@ -2117,6 +2280,7 @@ export function publicActivity(
       name: team.name,
       score: team.score,
       color: team.color ?? "messing",
+      symbol: activityTeamSymbol(team.color ?? "messing"),
     })),
     players: room.players.map((player) => ({
       id: player.id,
@@ -2135,6 +2299,11 @@ export function publicActivity(
     termPunkte: istBrett ? (room.termPunkte ?? 0) : 0,
     event,
     presenter: presenterPlayer ? { id: presenterPlayer.id, name: presenterPlayer.name } : null,
+    party: room.party === true,
+    zielPunkte: room.zielPunkte ?? ACTIVITY_PARTY_ZIEL,
+    teamDraw: room.teamDraw
+      ? { id: room.teamDraw.id, assignment: { ...room.teamDraw.assignment }, at: room.teamDraw.at }
+      : null,
     term: revealTerm ? (room.term ? { ...room.term } : null) : null,
     termShownAt: revealTerm ? room.termShownAt : null,
     endsAt: room.phase === "spiel" ? room.turnEndsAt : null,

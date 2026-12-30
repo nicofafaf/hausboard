@@ -24,12 +24,15 @@ import {
   removeActivityPlayerFromRoom,
   renameActivityPlayerInRoom,
   renameActivityTeamInRoom,
+  resetActivityRoom,
   restartBoardActivityRoom,
+  restartPartyActivityRoom,
   returnBoardActivityToLobbyRoom,
   setActivityModusInRoom,
   setActivityOffeneRundenInRoom,
   setActivityTurnMsInRoom,
   setActivityZaehlungInRoom,
+  spinActivityTeamsInRoom,
   startActivityRoom,
   verstossActivityRoom,
 } from "@/lib/activity/runtime";
@@ -546,6 +549,7 @@ export interface LobbyControlInput {
   modus?: unknown;
   zaehlung?: unknown;
   offenRunden?: unknown;
+  party?: unknown;
 }
 
 export function controlLobby(input: LobbyControlInput): { ok: boolean; error: string | null; lobby?: LobbyView | null } {
@@ -696,7 +700,10 @@ export function controlLobby(input: LobbyControlInput): { ok: boolean; error: st
         );
         break;
       case "start":
-        result = startActivityRoom(roomCode, actor);
+        result = startActivityRoom(roomCode, actor, input.party === true);
+        break;
+      case "teamZufall":
+        result = spinActivityTeamsInRoom(roomCode, actor);
         break;
       case "wertung": {
         if (input.outcome !== "richtig" && input.outcome !== "weiter") {
@@ -709,10 +716,14 @@ export function controlLobby(input: LobbyControlInput): { ok: boolean; error: st
         result = endActivityGameInRoom(roomCode, actor);
         break;
       case "nochmal":
-        result = restartBoardActivityRoom(roomCode, actor);
+        result = getActivityRoom(roomCode)?.party
+          ? restartPartyActivityRoom(roomCode, actor)
+          : restartBoardActivityRoom(roomCode, actor);
         break;
       case "zurLobby":
-        result = returnBoardActivityToLobbyRoom(roomCode, actor);
+        result = getActivityRoom(roomCode)?.party
+          ? resetActivityRoom(roomCode, actor)
+          : returnBoardActivityToLobbyRoom(roomCode, actor);
         break;
       default:
         return { ok: false, error: "Diese Aktion kennt der TV nicht." };
