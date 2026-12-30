@@ -231,6 +231,13 @@ try {
   };
 
   // ---------------------------------------------------------------- Start ----
+  // Erst aufräumen: Der Fernbedienungs-Zustand kann aus früheren Sitzungen
+  // eine ältere Navigation tragen. „Start“ setzt ihn auf Start/„Heute“ zurück.
+  if ((await phone.getAttribute("[data-tvrc-start]", "aria-disabled")) !== "true") {
+    await phone.locator("[data-tvrc-start]").click();
+    await waitFor(async () => (await phone.getAttribute("[data-tvrc-start]", "aria-disabled")) === "true", 4000, 50);
+    await sleep(300);
+  }
   await messeGroessen("start");
   const startKnopf = await phone.evaluate(() => ({
     back: document.querySelector("[data-tvrc-back]")?.getAttribute("aria-disabled"),
