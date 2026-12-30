@@ -105,6 +105,8 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
   const alive = useRef(true);
   const hidden = useRef(false);
   const inFlight = useRef(false);
+  const pollGen = useRef(0);
+  const letzteGen = useRef(0);
   const failures = useRef(0);
   const pollTimer = useRef<number | null>(null);
   const scheduleRef = useRef<(delay: number) => void>(() => {});
@@ -127,11 +129,13 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
   const refresh = useCallback(async () => {
     if (inFlight.current || hidden.current || !alive.current) return;
     inFlight.current = true;
+    const gen = ++pollGen.current;
     try {
       const res = await fetch("/api/tv/remote", { cache: "no-store" });
       if (!res.ok) throw new Error("status");
       const data = (await res.json()) as RemotePoll;
-      if (!alive.current) return;
+      if (!alive.current || gen < letzteGen.current) return;
+      letzteGen.current = gen;
       failures.current = 0;
       setPoll(data);
       setConnection("ok");
@@ -146,6 +150,50 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
       }
     }
   }, []);
+
+  // Sofortige Abfrage auf ein SSE-Signal (Gast-Sperre, Freigabe, Bühne):
+  // läuft auch dann, wenn gerade eine langsame Takt-Abfrage unterwegs ist.
+  // Eine ältere Antwort, die später eintrifft, überschreibt sie nicht.
+  const sofort = useCallback(async () => {
+    if (!alive.current) return;
+    const gen = ++pollGen.current;
+    try {
+      const res = await fetch("/api/tv/remote?sofort=1", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = (await res.json()) as RemotePoll;
+      if (!alive.current || gen < letzteGen.current) return;
+      letzteGen.current = gen;
+      failures.current = 0;
+      setPoll(data);
+      setConnection("ok");
+      if (pending.current === 0) setState(data.state);
+    } catch {
+      // Kein Netz: der normale Takt versucht es weiter.
+    }
+  }, []);
+
+  // Gast-Sperre ohne Verzögerung: Gäste (und Familien/Freunde) hören auf den
+  // SSE-Strom. Sobald ein Bewohner sperrt oder freigibt, fragen sie sofort
+  // nach, statt auf den 400-ms-Takt zu warten. Der Takt bleibt als Rückfall.
+  const hoertAufSignal = poll.access !== "resident";
+  useEffect(() => {
+    if (!hoertAufSignal || typeof EventSource === "undefined") return;
+    let strom: EventSource | null = null;
+    try {
+      strom = new EventSource("/api/events");
+    } catch {
+      return;
+    }
+    strom.onmessage = (event) => {
+      try {
+        const payload = JSON.parse(event.data) as { type?: string };
+        if (payload.type === "buehne") void sofort();
+      } catch {
+        // Heartbeat oder kaputte Nachricht ignorieren.
+      }
+    };
+    return () => strom?.close();
+  }, [hoertAufSignal, sofort]);
 
   useEffect(() => {
     alive.current = true;

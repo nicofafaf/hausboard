@@ -31,6 +31,7 @@ export default function TvGate({ allowPaired = false }: { allowPaired?: boolean 
 
   useEffect(() => {
     let alive = true;
+    let retryTimer: number | null = null;
 
     const loadCode = async () => {
       if (loadingRef.current) return;
@@ -78,7 +79,16 @@ export default function TvGate({ allowPaired = false }: { allowPaired?: boolean 
           setGate("no-code");
         }
       } catch {
-        if (alive) setGate("offline");
+        if (alive) {
+          setGate("offline");
+          // Kein Netz: von selbst alle 3 s neu versuchen, bis der Code da ist.
+          if (retryTimer === null) {
+            retryTimer = window.setTimeout(() => {
+              retryTimer = null;
+              if (alive) void loadCode();
+            }, 3000);
+          }
+        }
       } finally {
         loadingRef.current = false;
       }
@@ -114,11 +124,15 @@ export default function TvGate({ allowPaired = false }: { allowPaired?: boolean 
       }
     };
 
+    const onOnline = () => void loadCode();
+    window.addEventListener("online", onOnline);
     void loadCode();
     const id = window.setInterval(() => void pollStatus(), 2000);
     return () => {
       alive = false;
       window.clearInterval(id);
+      window.removeEventListener("online", onOnline);
+      if (retryTimer !== null) window.clearTimeout(retryTimer);
     };
   }, [allowPaired, attempt]);
 

@@ -1,0 +1,40 @@
+/* Netz-Hinweis am TV: klare Ansage in 28 px, Palette, über der Fußzeile. */
+.tvnetz {
+  position: fixed;
+  left: 50%;
+  bottom: 108px;
+  transform: translateX(-50%);
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: min(92vw, 980px);
+  padding: 14px 28px;
+  border: 2px solid #c9a227;
+  border-radius: 18px;
+  background: #0b0d10;
+  color: #f2efe9;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.55);
+}
+
+.tvnetz__punkt {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #c9a227;
+}
+
+.tvnetz__text {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: #f2efe9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tvnetz {
+    box-shadow: none;
+  }
+}

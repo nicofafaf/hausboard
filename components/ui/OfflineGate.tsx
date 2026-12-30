@@ -33,7 +33,9 @@ export default function OfflineGate() {
 
   // Die Fernbedienung zeigt ihren eigenen ruhigen Hinweis mit „Neu verbinden“
   // über dem gespiegelten TV-Bild, statt die Seite zu ersetzen.
-  if (!offline || pathname === "/fernbedienung/steuern") return null;
+  // Am TV zeigt TvNetzHinweis die Ansage in 28 px (der TV-Rahmen überschreibt
+  // sonst diese Vollbild-Fläche) und lädt nach der Rückkehr die Daten neu.
+  if (!offline || pathname === "/fernbedienung/steuern" || pathname.startsWith("/tv")) return null;
 
   const retry = () => {
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
