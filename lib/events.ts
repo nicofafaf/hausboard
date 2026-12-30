@@ -55,3 +55,8 @@ export function publishBuehne(): void {
     }
   }
 }
+
+/** Nur für Tests und Diagnose: wie viele Zuhörer hängen gerade am Bus. */
+export function listenerCounts(): { change: number; buehne: number } {
+  return { change: listeners.size, buehne: buehneListeners.size };
+}

@@ -8,8 +8,15 @@
  * den vorhandenen SSE-Strom /api/events „buehne“, sobald sich der Stand ändert
  * (Fernbedienung, Bühne, Kopplung, Bildschirmbericht). Dann wird sofort einmal
  * geladen. Solange der SSE-Strom offen ist, bleibt nur ein Sicherheitstakt von
- * 2,5 s. Ohne SSE (kein Netz, EventSource gesperrt) gilt wieder der Takt des
- * schnellsten Abonnenten wie vorher.
+ * 2,5 s (Signal ist der Hauptweg; jede Änderung kommt sofort). Ohne SSE (kein
+ * Netz, EventSource gesperrt) gilt wieder der Takt des schnellsten Abonnenten
+ * wie vorher.
+ *
+ * Härtung: Der Server schickt alle 25 s ein „ping“. Bleibt der Strom 40 s
+ * stumm (halbtote Verbindung, z. B. Netz weg ohne Abschied), wird er
+ * geschlossen und neu aufgebaut. Nach jedem erneuten Verbinden wird sofort
+ * geladen, damit nichts verpasst wird, was während der Trennung passiert ist.
+ * Es gibt immer höchstens einen Strom.
  */
 export interface TvBuehneAntwort {
   stage?: string;
@@ -37,6 +44,9 @@ interface Abo {
 
 /** Takt, solange der SSE-Strom offen ist: nur ein Sicherheitsnetz. */
 const SICHERHEITS_TAKT_MS = 2500;
+/** So lange darf der Strom stumm bleiben (Server pingt alle 25 s). */
+const STROM_STILL_MS = 40_000;
+const WACHE_MS = 10_000;
 
 const abos = new Set<Abo>();
 let timer: ReturnType<typeof setTimeout> | null = null;
@@ -44,6 +54,9 @@ let inflight = false;
 
 let strom: EventSource | null = null;
 let stromOffen = false;
+let wache: ReturnType<typeof setInterval> | null = null;
+let letzteNachricht = 0;
+let hatteVerbindung = false;
 
 async function hole() {
   if (inflight || typeof window === "undefined") return;
@@ -99,10 +112,15 @@ function stromStart() {
     return;
   }
   strom.onopen = () => {
+    const wieder = hatteVerbindung;
+    hatteVerbindung = true;
     stromOffen = true;
-    plane();
+    letzteNachricht = Date.now();
+    if (wieder) sendeSofort();
+    else plane();
   };
   strom.onmessage = (event) => {
+    letzteNachricht = Date.now();
     try {
       const payload = JSON.parse(event.data) as { type?: string };
       if (payload.type === "buehne") sendeSofort();
@@ -117,15 +135,31 @@ function stromStart() {
       plane();
     }
   };
+  if (wache === null) {
+    wache = setInterval(() => {
+      if (!strom || !stromOffen) return;
+      if (Date.now() - letzteNachricht <= STROM_STILL_MS) return;
+      // Halbtote Verbindung: schließen, neu aufbauen, sofort nachladen.
+      stromStopp();
+      if (abos.size > 0) {
+        stromStart();
+        sendeSofort();
+      }
+    }, WACHE_MS);
+  }
   document.addEventListener("visibilitychange", onSichtbar);
 }
 
 function stromStopp() {
   document.removeEventListener("visibilitychange", onSichtbar);
+  if (wache !== null) {
+    clearInterval(wache);
+    wache = null;
+  }
+  stromOffen = false;
   if (!strom) return;
   strom.close();
   strom = null;
-  stromOffen = false;
 }
 
 /** Meldet einen Zuhörer an; der Rückgabewert meldet ihn wieder ab. */

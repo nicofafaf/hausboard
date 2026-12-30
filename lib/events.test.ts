@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { publishBuehne, publishChange, subscribe, subscribeBuehne } from "./events";
+import { listenerCounts, publishBuehne, publishChange, subscribe, subscribeBuehne } from "./events";
+import { GET as eventsGET } from "../app/api/events/route";
 
 describe("Ereignisbus: Bühnen-Signal getrennt von Änderungen", () => {
   it("schickt das Bühnen-Signal nur an Bühnen-Zuhörer, nicht an change-Zuhörer", () => {
@@ -45,5 +46,68 @@ describe("Ereignisbus: Bühnen-Signal getrennt von Änderungen", () => {
     expect(buehne).toHaveLength(1);
     ausBoese();
     ausGut();
+  });
+});
+
+describe("SSE-Strom /api/events: Aufräumen ohne Leck", () => {
+  const lese = async (reader: ReadableStreamDefaultReader<Uint8Array>) => {
+    const { value } = await reader.read();
+    return new TextDecoder().decode(value);
+  };
+
+  it("meldet Zuhörer beim Schließen des Streams wieder ab", async () => {
+    const vorher = listenerCounts();
+    const controller = new AbortController();
+    const res = await eventsGET(new Request("http://test.local/api/events", { signal: controller.signal }));
+    const reader = res.body!.getReader();
+    expect(await lese(reader)).toContain('"type":"hello"');
+    expect(listenerCounts().buehne).toBe(vorher.buehne + 1);
+    await reader.cancel();
+    expect(listenerCounts().buehne).toBe(vorher.buehne);
+    expect(listenerCounts().change).toBe(vorher.change);
+  });
+
+  it("meldet Zuhörer ab, wenn der Client die Anfrage abbricht (request.signal)", async () => {
+    const vorher = listenerCounts();
+    const controller = new AbortController();
+    const res = await eventsGET(new Request("http://test.local/api/events", { signal: controller.signal }));
+    const reader = res.body!.getReader();
+    await lese(reader);
+    expect(listenerCounts().buehne).toBe(vorher.buehne + 1);
+    controller.abort();
+    expect(listenerCounts().buehne).toBe(vorher.buehne);
+    expect(listenerCounts().change).toBe(vorher.change);
+    await reader.cancel().catch(() => undefined);
+    // Doppeltes Aufräumen ändert nichts.
+    expect(listenerCounts().buehne).toBe(vorher.buehne);
+  });
+
+  it("ein abgebrochener Strom bekommt keine Signale mehr und wirft nicht", async () => {
+    const vorher = listenerCounts();
+    const controller = new AbortController();
+    const res = await eventsGET(new Request("http://test.local/api/events", { signal: controller.signal }));
+    const reader = res.body!.getReader();
+    await lese(reader);
+    controller.abort();
+    expect(() => publishBuehne()).not.toThrow();
+    expect(listenerCounts().buehne).toBe(vorher.buehne);
+    await reader.cancel().catch(() => undefined);
+  });
+
+  it("zwei offene Ströme halten zwei Zuhörer, nach dem Schließen null", async () => {
+    const vorher = listenerCounts();
+    const a = new AbortController();
+    const b = new AbortController();
+    const ra = (await eventsGET(new Request("http://test.local/api/events", { signal: a.signal }))).body!.getReader();
+    const rb = (await eventsGET(new Request("http://test.local/api/events", { signal: b.signal }))).body!.getReader();
+    await lese(ra);
+    await lese(rb);
+    expect(listenerCounts().buehne).toBe(vorher.buehne + 2);
+    a.abort();
+    b.abort();
+    expect(listenerCounts().buehne).toBe(vorher.buehne);
+    expect(listenerCounts().change).toBe(vorher.change);
+    await ra.cancel().catch(() => undefined);
+    await rb.cancel().catch(() => undefined);
   });
 });

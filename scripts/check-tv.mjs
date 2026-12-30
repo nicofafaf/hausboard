@@ -129,7 +129,13 @@ const CHECKS = [
   {
     name: "tv-buehne-push-check",
     script: "scripts/tv-buehne-push-check.mjs",
-    note: "TV-Bühne per Signal statt 150-ms-Takt: /tv 1920×1080 mit gekoppeltem Handy; im Leerlauf (10 s) höchstens 6 Abfragen an /api/tv/buehne (vorher ~60), eine Pfeiltaste am Handy kommt mit Median ≤ 80 ms am TV an, eine Bereicheingabe („Spiele“) führt den TV in unter 1,5 s auf /tv/spiele; keine Seiten-/Konsolenfehler",
+    note: "TV-Bühne per Signal statt 150-ms-Takt: /tv 1920×1080 mit gekoppeltem Handy; im Leerlauf (10 s) höchstens 6 Abfragen an /api/tv/buehne (vorher ~60), sechs Kartenwahlen am Handy kommen an, im Median ≤ 60 ms nach der Server-Antwort am TV (Gesamtzeit ≤ 600 ms), eine Bereicheingabe („Spiele“) führt den TV in unter 1,5 s auf /tv/spiele; keine Seiten-/Konsolenfehler",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
+  {
+    name: "sse-haerten-check",
+    script: "scripts/sse-haerten-check.mjs",
+    note: "SSE-Härtung für die TV-Bühne: /tv 1920×1080 mit gekoppeltem Handy; Netz weg (5 s) und zurück: Strom verbindet sich in unter 8 s neu, genau ein Strom offen, danach Leerlauf im Sicherheitstakt und Kartenwahl wieder per Signal (Bühnenabfrage binnen 500 ms nach dem Drücken).",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
 ];
