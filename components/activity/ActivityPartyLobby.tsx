@@ -97,8 +97,9 @@ function Rad({
             const mid = (index * step * Math.PI) / 180 - Math.PI / 2;
             const lx = 200 + 128 * Math.cos(mid);
             const ly = 200 + 128 * Math.sin(mid);
-            const winkel = (index * step) % 360;
-            const labelDreh = winkel > 90 && winkel < 270 ? winkel + 180 : winkel;
+            const netto = ((index * step + target) % 360 + 360) % 360;
+            const aufrecht = netto > 90 && netto < 270 ? 180 : 0;
+            const labelDreh = (((-target + index * step + aufrecht) % 360) + 360) % 360;
             return (
               <g key={player.id}>
                 <path d={sector(index)} fill={color} stroke="#0b0d10" strokeWidth="3" />
