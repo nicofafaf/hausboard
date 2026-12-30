@@ -62,6 +62,30 @@ try {
     adminState: kit.states.AUTH_STATE,
     tvState: kit.states.TV_STATE,
   });
+  // Zusätzlich im Browser messen: Die Ruhe ist die Zeit von der verarbeiteten
+  // Antwort (res.json() fertig, dort startet der 400-ms-Timer) bis zum Start
+  // der nächsten Abfrage. Die Node-Ereignisse response/request liegen davor
+  // (Kopfzeilen empfangen) und danach (Anfrage gesendet); bei langsamer
+  // Antwort misst Node die Ruhe dadurch um die Body-Übertragung zu kurz.
+  await phone.evaluate(() => {
+    window.__hbTakt = [];
+    const orig = window.fetch.bind(window);
+    window.fetch = async (...args) => {
+      const url = typeof args[0] === "string" ? args[0] : args[0]?.url ?? "";
+      const method = String(args[1]?.method ?? "GET").toUpperCase();
+      if (method !== "GET" || !/\/api\/tv\/remote(\?|$)/.test(url)) return orig(...args);
+      const rec = { t0: performance.now(), t1: null };
+      window.__hbTakt.push(rec);
+      const res = await orig(...args);
+      const origJson = res.json.bind(res);
+      res.json = async () => {
+        const data = await origJson();
+        rec.t1 = performance.now();
+        return data;
+      };
+      return res;
+    };
+  });
   const pageErrors = [];
   const consoleErrors = [];
   phone.on("pageerror", (e) => pageErrors.push(String(e)));
@@ -111,11 +135,20 @@ try {
       // Antwort kann beim Schließen abbrechen.
     }
   });
-  /** Ruhe zwischen Antwortende und nächster Anfrage, plus Anfrageabstand und Antwortzeit. */
-  const takt = (folge) => {
-    const ruheMs = folge.slice(1).map((p, i) => p.start - folge[i].end);
+  /**
+   * Ruhe zwischen Antwortende und nächster Anfrage, plus Anfrageabstand und
+   * Antwortzeit. Liegen Browser-Stempel für dieselbe Folge vor, wird die Ruhe
+   * im Browser gemessen (t0 der nächsten Abfrage minus t1 nach res.json()).
+   */
+  const takt = (folge, browser = null) => {
+    const b = browser && browser.length === folge.length ? browser : null;
+    const ruheMs = b
+      ? b.slice(1).map((r, i) => Math.round((r.t0 - b[i].t1) * 10) / 10)
+      : folge.slice(1).map((p, i) => p.start - folge[i].end);
     const abstandMs = folge.slice(1).map((p, i) => p.start - folge[i].start);
-    const antwortMs = folge.map((p) => (p.end === null ? null : p.end - p.start));
+    const antwortMs = b
+      ? b.map((r) => Math.round((r.t1 - r.t0) * 10) / 10)
+      : folge.map((p) => (p.end === null ? null : p.end - p.start));
     return { anfragen: folge.length, ruheMs, abstandMs, antwortMs };
   };
   const setHidden = (value) =>
@@ -138,14 +171,29 @@ try {
   await waitFor(() => polls.length > 0, 3000, 50);
   await sleep(300);
   polls.length = 0;
+  await phone.evaluate(() => {
+    if (Array.isArray(window.__hbTakt)) window.__hbTakt.length = 0;
+  });
   const SICHTBAR_TAKTE = 5;
+  let browserFolge = [];
   const sichtbarDa = await waitFor(
-    () => polls.length >= SICHTBAR_TAKTE + 1 && polls.slice(0, SICHTBAR_TAKTE + 1).every((p) => p.end !== null),
+    async () => {
+      if (
+        polls.length < SICHTBAR_TAKTE + 1 ||
+        polls.slice(0, SICHTBAR_TAKTE + 1).some((p) => p.end === null)
+      ) {
+        return false;
+      }
+      browserFolge = await phone.evaluate(() =>
+        (window.__hbTakt ?? []).filter((r) => r.t1 !== null),
+      );
+      return browserFolge.length >= SICHTBAR_TAKTE + 1;
+    },
     8000,
     20,
   );
   const sichtbarFolge = polls.slice(0, SICHTBAR_TAKTE + 1);
-  const sichtbar = takt(sichtbarFolge);
+  const sichtbar = takt(sichtbarFolge, browserFolge.slice(0, SICHTBAR_TAKTE + 1));
   const taktOk =
     sichtbarDa &&
     sichtbar.ruheMs.length === SICHTBAR_TAKTE &&
