@@ -3,6 +3,7 @@ import TvAreaBar from "@/components/tv/TvAreaBar";
 import TvBackMemory from "@/components/tv/TvBackMemory";
 import TvKeys from "@/components/tv/TvKeys";
 import TvPresencePing from "@/components/tv/TvPresencePing";
+import TvDeviceKopplung from "@/components/tv/TvDeviceKopplung";
 import TvControllerNotice from "@/components/tv/TvControllerNotice";
 import TvRemoteBridge from "@/components/tv/TvRemoteBridge";
 import TvIdleRest from "@/components/tv/TvIdleRest";
@@ -38,6 +39,7 @@ export default function TvLayout({ children }: { children: React.ReactNode }) {
           </div>
           <TvColorKeys />
           <TvPresencePing />
+          <TvDeviceKopplung />
         </div>
       </div>
       <TvSpielUebergang />

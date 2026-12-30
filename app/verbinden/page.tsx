@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import VerbindenPhone from "@/components/connect/VerbindenPhone";
 import { getViewer } from "@/lib/auth";
+import { getTvViewer } from "@/lib/tv/device";
 import { normalizeConnectCode } from "@/lib/connect/code";
 import { loadLoginPeople } from "@/lib/login/load";
 
@@ -14,6 +15,8 @@ export default async function VerbindenPage({
   const params = await searchParams;
   const viewer = await getViewer();
   if (viewer?.kind === "family" && viewer.role === "TV") redirect("/tv");
+  // Ein Fernseher mit Geräte-Cookie (hausboard_tv) ist Gerät, nicht Bewohner.
+  if (await getTvViewer()) redirect("/tv");
 
   const initialCode = normalizeConnectCode(params.code ?? "");
   const notice =
