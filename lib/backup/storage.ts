@@ -27,11 +27,22 @@ function restoreBinary(): string {
   return process.env.PG_RESTORE_BIN?.trim() || "pg_restore";
 }
 
-/** Prisma hängt ?schema=public an; pg_dump kennt diesen Parameter nicht. */
+/** Diese Parameter kennt nur Prisma; pg_dump (libpq) bricht bei ihnen ab. */
+const PRISMA_ONLY_PARAMS = [
+  "schema",
+  "connection_limit",
+  "pool_timeout",
+  "connect_timeout",
+  "pgbouncer",
+  "statement_cache_size",
+  "socket_timeout",
+];
+
+/** Prisma hängt eigene Parameter an (schema, connection_limit …); pg_dump kennt sie nicht. */
 export function databaseUrlForDump(url: string): string {
   try {
     const parsed = new URL(url);
-    parsed.searchParams.delete("schema");
+    for (const param of PRISMA_ONLY_PARAMS) parsed.searchParams.delete(param);
     return parsed.toString();
   } catch {
     return url;
