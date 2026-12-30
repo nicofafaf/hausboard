@@ -103,6 +103,12 @@ const CHECKS = [
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
   {
+    name: "activity-3d-klassik-check",
+    script: "scripts/activity-3d-klassik-check.mjs",
+    note: "Activity am TV im 3D-Modus, Klassik-Runde (WebGL über SwiftShader): volle Klassik-Runde Risiko, Karte, Wertung, Sieg (den Zug-Schritt gibt es in Klassik nicht) bei 1920×1080 und 1280×720 mit zwei Handys (Gast Lukas auf Startfeld 28), Offene Runden aus; 3D-Bühne rendert (Ansicht 3d, Draw Calls > 0, kein Kontextverlust, kein Rückfall auf 2D): je Phase Text ≥ 28 px, Ziele ≥ 56 px, Leiste frei, keine Überdeckung, kein Scrollen, keine Fehler",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
+  {
     name: "familien-runde-check",
     script: "scripts/familien-runde-check.mjs",
     note: "Familien-Rundgang am TV 1920×1080 mit zwei Handys (Activity bis zum Sieg, fester Würfel 4) und drei Handys (Nullstunde bis zum Rundenende): je Phase Text ≥ 28 px, Ziele ≥ 56 px, Leiste frei, keine Überdeckung, kein Scrollen, keine Fehler, kein Hänger",
@@ -198,7 +204,7 @@ async function main() {
     // check bleiben unberührt; jede Prüfung nennt nur ihren eigenen Gast.
     const startFelder = [];
     if (selected.some((c) => c.name === "activity-handy-check")) startFelder.push("Clara=24");
-    if (selected.some((c) => c.name === "activity-3d-runde-check")) startFelder.push("Lukas=28");
+    if (selected.some((c) => c.name === "activity-3d-runde-check" || c.name === "activity-3d-klassik-check")) startFelder.push("Lukas=28");
     if (startFelder.length && !process.env.HAUSBOARD_TEST_START_FELD) {
       process.env.HAUSBOARD_TEST_START_FELD = startFelder.join(",");
     }
