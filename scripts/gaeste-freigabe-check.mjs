@@ -274,21 +274,39 @@ try {
     undefined,
     { timeout: 8000 },
   );
-  // Der Gast (der gerade steuert) drückt „Heute“ – die Sperre muss ihn abhalten.
-  await gast.locator('[data-tvrc-card="heute"]').click();
+  await admin.waitForTimeout(150);
+  // Der Gast war gerade der steuernde: Nach dem Sperren zeigt seine
+  // Fernbedienung beim nächsten Nachfragen (≤ 400 ms) die Sperre. Danach
+  // drückt er „Heute“ – denselben Aufruf, den der Knopf schickt; der Server
+  // muss ihn mit 403 abweisen, und der TV bleibt stehen, wo er war.
   let gastSperrtext = "";
   try {
-    await gast.waitForSelector(".tvrc__text", { timeout: 4000 });
+    await gast.waitForSelector(".tvrc__text", { timeout: 6000 });
     gastSperrtext = await textVon(gast, ".tvrc__text");
   } catch {
     gastSperrtext = "";
   }
+  const gastDruck = await gast.evaluate(async () => {
+    const r = await fetch("/api/tv/remote", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ command: { kind: "open", card: "heute" } }),
+      cache: "no-store",
+    });
+    const b = await r.json().catch(() => null);
+    return { status: r.status, error: b?.error ?? null, reason: b?.reason ?? null, ok: b?.ok === true };
+  });
   await tv.waitForTimeout(1200);
   const nachSperre = new URL(tv.url()).pathname;
-  metrics.gastGesperrtDanach = { gastSperrtext, nachSperre };
+  metrics.gastGesperrtDanach = { gastSperrtext, gastDruck, nachSperre };
   check(
-    "Wenn ich die Gäste wieder sperre und der Gast danach auf „Heute“ drückt, dann darf er nicht mehr steuern: Der TV bleibt auf /tv/spiele stehen, und der Gast liest wieder „Der TV ist für Gäste gesperrt. Ein Bewohner kann ihn freigeben.“",
-    nachSperre === "/tv/spiele" && gastSperrtext === GESPERRT,
+    "Wenn ich die Gäste wieder sperre und der Gast danach auf „Heute“ drückt, dann darf er nicht mehr steuern: Seine Fernbedienung zeigt wieder „Der TV ist für Gäste gesperrt. Ein Bewohner kann ihn freigeben.“, sein Drücken wird mit 403 abgelehnt, und der TV bleibt auf /tv/spiele stehen.",
+    nachSperre === "/tv/spiele" &&
+      gastSperrtext === GESPERRT &&
+      gastDruck.status === 403 &&
+      gastDruck.reason === "locked" &&
+      gastDruck.error === GESPERRT &&
+      gastDruck.ok === false,
     metrics.gastGesperrtDanach,
   );
 
