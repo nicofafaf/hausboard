@@ -6,6 +6,7 @@
  * und Start. Keine Erklärtexte; bedient wird am Handy und mit zwei Knöpfen.
  */
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 import TvClock from "@/components/tv/TvClock";
 import { ACTIVITY_TEAM_COLOR, type PublicActivityPlayer } from "@/lib/activity/engine";
@@ -96,6 +97,8 @@ function Rad({
             const mid = (index * step * Math.PI) / 180 - Math.PI / 2;
             const lx = 200 + 128 * Math.cos(mid);
             const ly = 200 + 128 * Math.sin(mid);
+            const winkel = (index * step) % 360;
+            const labelDreh = winkel > 90 && winkel < 270 ? winkel + 180 : winkel;
             return (
               <g key={player.id}>
                 <path d={sector(index)} fill={color} stroke="#0b0d10" strokeWidth="3" />
@@ -105,7 +108,7 @@ function Rad({
                   className="act-rad__label"
                   textAnchor="middle"
                   dominantBaseline="middle"
-                  transform={`rotate(${index * step} ${lx} ${ly})`}
+                  transform={`rotate(${labelDreh} ${lx} ${ly})`}
                 >
                   {player.name.slice(0, 9)}
                 </text>
@@ -156,9 +159,11 @@ export default function ActivityPartyLobby({
   const [origin, setOrigin] = useState("");
   const [reduced, setReduced] = useState(false);
   const [drawId, setDrawId] = useState<number | null>(null);
+  const [montiert, setMontiert] = useState(false);
   const seenDraw = useRef<number>(0);
 
   useEffect(() => {
+    setMontiert(true);
     setOrigin(window.location.origin);
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReduced(media.matches);
@@ -172,13 +177,13 @@ export default function ActivityPartyLobby({
     }
   }, [activity?.teamDraw?.id]);
 
-  if (!activity) return null;
+  if (!activity || !montiert || typeof document === "undefined") return null;
   const qrText = origin ? `${origin}/verbinden?code=${lobby.code}` : "";
   const teams = activity.teams;
   const teamById = new Map(teams.map((team) => [team.id, team]));
   const draw = activity.teamDraw;
 
-  return (
+  return createPortal(
     <main
       className="act-party"
       data-act-tv-phase="lobby"
@@ -308,6 +313,7 @@ export default function ActivityPartyLobby({
           onDone={() => setDrawId(null)}
         />
       ) : null}
-    </main>
+    </main>,
+    document.body,
   );
 }
