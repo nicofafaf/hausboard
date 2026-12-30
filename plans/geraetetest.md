@@ -1,6 +1,6 @@
 # Gerätetest: Sony-TV und iPhone (Nico, 4 Handgriffe, ~3 Minuten)
 
-Alles, was ein Browser ohne Zutun nachstellen kann, prüft `geraeteweg-check` (lokal in `check:tv`, live mit `LIVE_BASE=https://hausnsu.de`). Am echten Gerät bleiben vier Handgriffe. Was nur die Hardware zeigt: wie es sich aus 3 m anfühlt, ob das iPhone wirklich koppelt und ob das Sony-Bild mitzieht.
+Alles, was ein Browser ohne Zutun nachstellen kann, prüft `geraeteweg-check` (lokal in `check:tv`, live mit `LIVE_BASE=https://hausnsu.de`): auch einen TV-Browser mit Bewohner-Cookie und das Sperren mitten in der Kartenwahl. Am echten Gerät bleiben vier Handgriffe. Was nur die Hardware zeigt: wie es sich aus 3 m anfühlt, ob das iPhone wirklich koppelt und ob das Sony-Bild mitzieht.
 
 Vorbereitung: Sony-TV auf **https://hausnsu.de/tv** öffnen (Browser des TV oder HDMI-Bild). iPhone auf **https://hausnsu.de** (Safari, als Nico angemeldet). Beide im selben WLAN.
 
@@ -36,8 +36,9 @@ Vorbereitung: Sony-TV auf **https://hausnsu.de/tv** öffnen (Browser des TV oder
 - **So:** (a) Am TV (oder in Nicos Fernbedienung unten) **„Gast freigeben“** drücken → das Gast-Handy tritt bei und darf eine Karte wählen. (b) In Nicos Fernbedienung **„Gäste sperren“** drücken → das Gast-Handy liest wieder die Sperre.
 - **Soll-Bild TV frei:** ![Gast frei am TV](screenshots/geraeteweg/gast-frei-tv-koppeln-1280x720.png) – „Gäste dürfen steuern“ mit Knopf „Gäste sperren“.
 - **Soll-Bild TV gesperrt:** ![Gast gesperrt am TV](screenshots/geraeteweg/gast-gesperrt-tv-koppeln-1280x720.png) – „Gäste sind gesperrt“ mit Knopf „Gast freigeben“.
-- **Soll am Gast-Handy:** gesperrt → „Der TV ist für Gäste gesperrt. Ein Bewohner kann ihn freigeben.“, keine Steuerknöpfe; frei → Fernbedienung ohne Gastschalter.
-- **Fehler wäre:** Gast steuert trotz Sperre, der TV zieht nicht binnen ~3 s nach, oder ein Bewohner-Handy wird gesperrt.
+- **Soll am Gast-Handy:** gesperrt → „Der TV ist für Gäste gesperrt. Ein Bewohner kann ihn freigeben.“ mit Knopf „Zur Startseite“, keine Karten, keine Steuerknöpfe; das passiert von selbst, ohne dass der Gast noch etwas drückt (auch mitten in der Kartenwahl). Frei → Fernbedienung ohne Gastschalter.
+- **Soll-Bild Gast-Handy gesperrt:** ![Gast gesperrt am Handy](screenshots/geraeteweg/gast-raus-tv-kartenwahl-390x844.png)
+- **Fehler wäre:** Gast steuert trotz Sperre, der Gast bleibt auf der Fernbedienung stehen und braucht erst einen Klick, der TV zieht nicht binnen ~3 s nach, oder ein Bewohner-Handy wird gesperrt.
 
 ## Schluss
 

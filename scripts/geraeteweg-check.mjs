@@ -19,6 +19,10 @@
  *    Gast ohne Konto tritt bei und darf steuern.
  *  - Gast sperren: Schalter am Handy → TV zeigt „Gäste sind gesperrt“, der Gast
  *    liest die Sperre.
+ *  - Sperren mitten in der Kartenwahl: Der Gast wählt gerade eine Karte, der
+ *    Schalter sperrt → der Gast fliegt von selbst aus der Fernbedienung.
+ *  - Bewohner-Cookie im TV-Browser: /tv/koppeln zeigt trotzdem Code, QR und
+ *    Gastschalter; der Schalter sperrt und erlaubt den Gast weiter.
  *  - Aufräumen: Testkopplungen und das TV-Testgerät sind danach weg.
  *
  * Aufruf: node scripts/geraeteweg-check.mjs (eigener Prüf-Server, lokal)
@@ -126,7 +130,7 @@ async function adminAufraeumen(browser, aktion) {
 }
 
 let browser;
-const geraete = { tvCtx: null, handyCtx: null, gastCtx: null };
+const geraete = { tvCtx: null, handyCtx: null, gastCtx: null, tvBewohnerCtx: null };
 const pageErrors = [];
 try {
   await ensureChromium();
@@ -374,6 +378,44 @@ try {
     metrics.freigabe,
   );
 
+  // -------------------- 5. Sperren mitten in der Kartenwahl: Gast fliegt raus --
+  // Der Gast ist auf der Fernbedienung und wählt gerade eine Karte: „Spiele“.
+  await gast.locator('[data-tvrc-card="spiele"]').click();
+  await tv.waitForURL((u) => u.pathname === "/tv/spiele", { timeout: 8000 }).catch(() => undefined);
+  const tvVorSperre = new URL(tv.url()).pathname;
+  const tKick = Date.now();
+  await setzeGast(false);
+  let gastKick = false;
+  try {
+    await gast.waitForSelector(".tvrc__text", { timeout: 6000 });
+    gastKick = true;
+  } catch {
+    gastKick = false;
+  }
+  const gastKickMs = Date.now() - tKick;
+  const gastKickText = gastKick
+    ? await textVon(gast, ".tvrc__text")
+    : await gast.evaluate(() => (document.body.innerText || "").replace(/\s+/g, " ").trim().slice(0, 120));
+  const gastKickUi = await gast.evaluate(() => ({
+    fernbedienung: document.querySelectorAll("[data-tvrc]").length,
+    karten: document.querySelectorAll("[data-tvrc-card]").length,
+  }));
+  await gast.waitForTimeout(900);
+  const tvNachSperre = new URL(tv.url()).pathname;
+  await gast.screenshot({ path: path.join(OUT, "gast-raus-tv-kartenwahl-390x844.png") });
+  metrics.kartenwahlSperre = { tvVorSperre, gastKickMs, gastKickText, gastKickUi, tvNachSperre };
+  check(
+    "Wenn ich am Handy „Gäste sperren“ drücke, während der Gast auf der Fernbedienung eine Karte wählt, dann fliegt der Gast von selbst binnen 2,5 s aus der Fernbedienung (Sperrtext, keine Karten) und der TV bleibt auf seiner Seite stehen – ohne dass der Gast noch etwas drücken muss.",
+    tvVorSperre === "/tv/spiele" &&
+      gastKick &&
+      gastKickMs < 2500 &&
+      gastKickText === GESPERRT &&
+      gastKickUi.fernbedienung === 0 &&
+      gastKickUi.karten === 0 &&
+      tvNachSperre === "/tv/spiele",
+    metrics.kartenwahlSperre,
+  );
+
   // Der Gast tritt bei → der TV wechselt auf /tv. Für den Schalter wieder
   // zurück auf /tv/koppeln (gleiches Gerät, gleiches Cookie).
   await tv.goto(`${base}/tv/koppeln`, { waitUntil: "domcontentloaded", timeout: 30000 });
@@ -430,6 +472,145 @@ try {
     metrics.sperre,
   );
 
+  // ------------- 6. Bewohner-Cookie im TV-Browser: Gastschalter greift trotzdem --
+  // Ein Fernseher, auf dem Nico angemeldet ist: Bewohner-Cookie plus das
+  // Geräte-Cookie der TV-Seite. Der Gastschalter am TV muss trotzdem greifen.
+  const tvBewohnerCtx = await neuerKontext(browser, {
+    storageState: AUTH_STATE,
+    viewport: { width: 1280, height: 720 },
+  });
+  geraete.tvBewohnerCtx = tvBewohnerCtx;
+  const tvb = await tvBewohnerCtx.newPage();
+  tvb.on("pageerror", (e) => pageErrors.push(`TV-Bewohner: ${String(e).slice(0, 160)}`));
+  await tvb.goto(`${base}/tv/koppeln`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await tvb.waitForSelector("[data-tv-connect-code]", { timeout: 30000 });
+  const tvbCookieDa = await waitFor(async () => {
+    const cs = await tvBewohnerCtx.cookies(base);
+    return (
+      cs.some((c) => c.name === "hausboard_tv" && c.value.length > 20) &&
+      cs.some((c) => c.name === "hausboard_session")
+    );
+  }, 8000, 150);
+  await tvb
+    .waitForFunction(
+      () => document.querySelector("[data-tv-guest]")?.getAttribute("data-guest-allowed") !== "unknown",
+      undefined,
+      { timeout: 10000 },
+    )
+    .catch(() => undefined);
+  const tvbCookies = (await tvBewohnerCtx.cookies(base)).map((c) => c.name).sort();
+  const tvbBild = await tvb.evaluate(() => ({
+    pfad: location.pathname,
+    code: (document.querySelector("[data-tv-connect-code]")?.textContent ?? "").replace(/\D/g, "").slice(0, 4),
+    qr: Boolean(document.querySelector("[data-tv-pair-qr]")),
+    gast: document.querySelector("[data-tv-guest]")?.getAttribute("data-guest-allowed") ?? null,
+    zustand: (document.querySelector("[data-tv-guest-state]")?.textContent ?? "").trim(),
+    knopf: (document.querySelector("[data-tv-guest-toggle]")?.textContent ?? "").trim(),
+  }));
+  const tvbGet = await tvb.evaluate(async () => {
+    const r = await fetch("/api/tv/remote/guest", { cache: "no-store" });
+    const b = await r.json().catch(() => null);
+    return { status: r.status, guestControl: b?.guestControl ?? null };
+  });
+  await tvb.screenshot({ path: path.join(OUT, "bewohner-tv-koppeln-1280x720.png") });
+
+  // Am TV freigeben (Bewohner-Cookie + Geräte-Cookie) → der Gast darf wieder steuern.
+  await tvb.locator("[data-tv-guest-toggle]").click();
+  await tvb
+    .waitForFunction(
+      () => document.querySelector("[data-tv-guest]")?.getAttribute("data-guest-allowed") === "true",
+      undefined,
+      { timeout: 8000 },
+    )
+    .catch(() => undefined);
+  const tvbFrei = await tvb.evaluate(() => ({
+    gast: document.querySelector("[data-tv-guest]")?.getAttribute("data-guest-allowed") ?? null,
+    zustand: (document.querySelector("[data-tv-guest-state]")?.textContent ?? "").trim(),
+    knopf: (document.querySelector("[data-tv-guest-toggle]")?.textContent ?? "").trim(),
+  }));
+  // Der zuvor gesperrte Gast kommt von selbst zurück in die Fernbedienung.
+  let gastZurueck = false;
+  try {
+    await gast.waitForSelector("[data-tvrc]", { timeout: 8000 });
+    gastZurueck = true;
+  } catch {
+    gastZurueck = false;
+  }
+  const gastNachFrei = await gast.evaluate(async () => {
+    const r = await fetch("/api/tv/remote", { cache: "no-store" });
+    const b = await r.json().catch(() => null);
+    return {
+      status: r.status,
+      allowed: b?.allowed ?? null,
+      guestControl: b?.guestControl ?? null,
+      fernbedienung: document.querySelectorAll("[data-tvrc]").length,
+      schalter: document.querySelectorAll("[data-tvrc-guest]").length,
+    };
+  });
+
+  // Am TV wieder sperren → der Gast fliegt wieder raus, der Schalter steht auf gesperrt.
+  await tvb.locator("[data-tv-guest-toggle]").click();
+  await tvb
+    .waitForFunction(
+      () => document.querySelector("[data-tv-guest]")?.getAttribute("data-guest-allowed") === "false",
+      undefined,
+      { timeout: 8000 },
+    )
+    .catch(() => undefined);
+  const tvbGesperrt = await tvb.evaluate(() => ({
+    gast: document.querySelector("[data-tv-guest]")?.getAttribute("data-guest-allowed") ?? null,
+    zustand: (document.querySelector("[data-tv-guest-state]")?.textContent ?? "").trim(),
+    knopf: (document.querySelector("[data-tv-guest-toggle]")?.textContent ?? "").trim(),
+  }));
+  let gastWiederRaus = false;
+  try {
+    await gast.waitForSelector(".tvrc__text", { timeout: 6000 });
+    gastWiederRaus = true;
+  } catch {
+    gastWiederRaus = false;
+  }
+  const gastWiederText = gastWiederRaus ? await textVon(gast, ".tvrc__text") : "";
+  metrics.bewohnerCookie = {
+    cookies: tvbCookies,
+    cookieDa: tvbCookieDa,
+    bild: tvbBild,
+    get: tvbGet,
+    frei: tvbFrei,
+    gastZurueck,
+    gastNachFrei,
+    gesperrt: tvbGesperrt,
+    gastWiederRaus,
+    gastWiederText,
+  };
+  check(
+    "Wenn im TV-Browser ein Bewohner-Cookie liegt (Nico angemeldet) und die TV-Seite ihr Geräte-Cookie setzt, dann zeigt /tv/koppeln trotzdem Code, QR und Gastschalter; der Schalter sperrt und erlaubt den Gast weiter (Gast fällt in die Sperre und kommt nach der Freigabe von selbst zurück).",
+    tvbCookieDa &&
+      tvbCookies.includes("hausboard_session") &&
+      tvbCookies.includes("hausboard_tv") &&
+      tvbBild.pfad === "/tv/koppeln" &&
+      tvbBild.code.length === 4 &&
+      tvbBild.qr === true &&
+      tvbBild.gast === "false" &&
+      tvbBild.zustand === "Gäste sind gesperrt" &&
+      tvbBild.knopf === "Gast freigeben" &&
+      tvbGet.status === 200 &&
+      tvbGet.guestControl === false &&
+      tvbFrei.gast === "true" &&
+      tvbFrei.zustand === "Gäste dürfen steuern" &&
+      tvbFrei.knopf === "Gäste sperren" &&
+      gastZurueck &&
+      gastNachFrei.allowed === true &&
+      gastNachFrei.guestControl === true &&
+      gastNachFrei.fernbedienung === 1 &&
+      gastNachFrei.schalter === 0 &&
+      tvbGesperrt.gast === "false" &&
+      tvbGesperrt.zustand === "Gäste sind gesperrt" &&
+      tvbGesperrt.knopf === "Gast freigeben" &&
+      gastWiederRaus &&
+      gastWiederText === GESPERRT,
+    metrics.bewohnerCookie,
+  );
+
   check("Geräteweg: keine Seitenfehler auf TV, Handy und Gast.", pageErrors.length === 0, { pageErrors });
 } catch (error) {
   check("Wenn die Prüfung durchläuft, dann endet sie ohne unerwarteten Fehler.", false, {
@@ -437,6 +618,21 @@ try {
   });
 } finally {
   for (const key of ["gastCtx", "handyCtx"]) await geraete[key]?.close().catch(() => undefined);
+  // Auch das TV-Gerät mit Bewohner-Cookie meldet sein Geräte-Cookie wieder ab.
+  if (geraete.tvBewohnerCtx) {
+    try {
+      const p = geraete.tvBewohnerCtx.pages()[0] ?? (await geraete.tvBewohnerCtx.newPage());
+      await p.goto(`${base}/`, { waitUntil: "domcontentloaded", timeout: 20000 });
+      metrics.tvAbmeldenBewohner = await p.evaluate(async () => {
+        const r = await fetch("/api/tv/geraet", { method: "DELETE", cache: "no-store" });
+        const body = await r.json().catch(() => null);
+        return { status: r.status, body };
+      });
+    } catch {
+      metrics.tvAbmeldenBewohner = { status: 0, fehler: "nicht erreichbar" };
+    }
+    await geraete.tvBewohnerCtx.close().catch(() => undefined);
+  }
   // TV-Testgerät meldet sich ab (Sitzung + Cookie weg).
   if (geraete.tvCtx) {
     try {
