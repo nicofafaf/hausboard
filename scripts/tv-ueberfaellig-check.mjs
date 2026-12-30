@@ -26,6 +26,13 @@
  *
  * Aufruf: node scripts/tv-ueberfaellig-check.mjs
  * oder alle TV-Prüfungen: npm run check:tv
+ *
+ * Live-Modus (gegen https://hausnsu.de, ohne Datenbankzugriff):
+ *   LIVE_BASE=https://hausnsu.de LIVE_ADMIN_STATE=tmp/am-live-state.json node scripts/tv-ueberfaellig-check.mjs
+ * Legt als Admin über /verwalten eine einmalige Aufgabe mit Fälligkeit vor zwei
+ * Tagen an (kurzer und sehr langer Titel), prüft Hinweis auf /tv und Ansage
+ * auf /tv/offen, und löscht die Aufgabe danach wieder (Papierkorb). Nur wenn
+ * vorher keine Aufgabe überfällig ist, startet der Lauf.
  */
 import { chromium } from "playwright";
 import fs from "node:fs";
@@ -256,6 +263,10 @@ const analyse = (kind) => {
   const hintEl = root.querySelector("[data-tvh-overdue]");
   const dateEl = root.querySelector(".tvh__date");
   const markEl = root.querySelector(".tvh__mark");
+  const aufgabeEl = hintEl?.querySelector("[data-tvh-overdue-aufgabe]") ?? null;
+  const aufgabeCS = aufgabeEl ? getComputedStyle(aufgabeEl) : null;
+  const aufgabeRect = aufgabeEl?.getBoundingClientRect() ?? null;
+  const aufgabeZeile = aufgabeCS ? parseFloat(aufgabeCS.lineHeight) || parseFloat(aufgabeCS.fontSize) * 1.1 : 0;
   const hint = hintEl
     ? {
         anzahl: hintEl.getAttribute("data-tvh-overdue"),
@@ -267,6 +278,12 @@ const analyse = (kind) => {
         rect: rect(hintEl),
         // Kopfbereich: Wortzeichen-/Datum-Zeile oder Titelzeile mit „Heute“.
         imKopf: Boolean((head && head.contains(hintEl)) || (hero && hero.contains(hintEl))),
+        // Einzeiligkeit: Zeilen des Aufgabentitels und ob er mit „…“ gekürzt ist.
+        aufgabeZeilen: aufgabeRect && aufgabeZeile ? Math.round(aufgabeRect.height / aufgabeZeile) : null,
+        aufgabeHoehe: aufgabeRect ? Math.round(aufgabeRect.height) : null,
+        aufgabeGekuerzt: aufgabeEl ? aufgabeEl.scrollWidth > aufgabeEl.clientWidth + 1 : null,
+        aufgabeNowrap: aufgabeCS ? aufgabeCS.whiteSpace === "nowrap" : null,
+        aufgabeAuslassung: aufgabeCS ? aufgabeCS.textOverflow === "ellipsis" : null,
       }
     : null;
   return {
@@ -339,14 +356,290 @@ if (fs.existsSync("/tmp/chromedeps/usr/lib/x86_64-linux-gnu")) {
   };
 }
 
+const LIVE = Boolean(process.env.LIVE_BASE);
+const LONG_TITLE = "Testaufgabe mit sehr langem Titel für die Kopfzeile am Fernseher, der nicht umbrechen darf und mit Auslassung endet";
+let BASE = "";
+let TV_STATE = null;
+
+// --- Live: Aufgabe über /verwalten anlegen und wieder entfernen ------------
+
+async function liveKontext(browser, breite, hoehe, state) {
+  const ctx = await browser.newContext({
+    viewport: { width: breite, height: hoehe },
+    deviceScaleFactor: 1,
+    ...(state ? { storageState: state } : {}),
+  });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  return { ctx, page, errors };
+}
+
+async function liveSeiteOeffnen(browser, breite, hoehe, pfad) {
+  const { ctx, page, errors } = await liveKontext(browser, breite, hoehe, null);
+  const res = await page.goto(`${BASE}${pfad}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  if (pfad === "/tv/offen") {
+    await page.waitForSelector("[data-tvof-root]", { timeout: 30000 });
+    await page.waitForFunction(() => (document.querySelector("[data-tvof-datum]")?.textContent ?? "").trim().length > 0, null, { timeout: 8000 }).catch(() => {});
+  } else {
+    await page.waitForSelector(".tvh[data-tvh-root]", { timeout: 30000 });
+    await page.waitForFunction(() => (document.querySelector(".tvh__clock")?.textContent ?? "").trim().length > 0, null, { timeout: 8000 }).catch(() => {});
+  }
+  await page.waitForTimeout(500);
+  return { ctx, page, res, errors };
+}
+
+async function liveAufgabeAnlegen(browser, titel, faellig) {
+  const { ctx, page } = await liveKontext(browser, 1280, 900, TV_STATE);
+  page.on("dialog", (d) => d.accept().catch(() => undefined));
+  const res = await page.goto(`${BASE}/verwalten`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  if (res?.status() !== 200) {
+    await ctx.close().catch(() => undefined);
+    throw new Error(`/verwalten antwortet ${res?.status()} (Admin-Anmeldung gültig?)`);
+  }
+  // /verwalten hat Reiter (Personen, Räume, Aufgaben …): erst „Aufgaben“ öffnen.
+  const reiter = page.getByRole("tab", { name: "Aufgaben", exact: true });
+  if ((await reiter.count()) > 0) await reiter.first().click({ timeout: 10000 }).catch(() => undefined);
+  else await page.locator('button[role="tab"]', { hasText: /^Aufgaben$/ }).first().click({ timeout: 10000 }).catch(() => undefined);
+  await page.getByRole("button", { name: "+ Aufgabe" }).first().click({ timeout: 15000 });
+  await page.waitForSelector("#task-title", { timeout: 15000 });
+  const optionen = await page.locator("#task-area option").evaluateAll((els) => els.map((e) => ({ value: e.value, text: e.textContent ?? "" })));
+  const gemeinsam = optionen.find((o) => o.text.includes("gemeinsam"));
+  if (!gemeinsam) throw new Error("Kein gemeinsamer Bereich auf /verwalten gefunden");
+  await page.selectOption("#task-area", gemeinsam.value);
+  await page.fill("#task-title", titel);
+  await page.selectOption("#task-rhythm", "once");
+  await page.waitForSelector("#task-due", { timeout: 10000 });
+  await page.fill("#task-due", faellig);
+  await page.getByRole("button", { name: "Anlegen", exact: true }).click();
+  const angelegt = await waitFor(async () => (await page.locator(".admin__notice").innerText().catch(() => "")).includes("Aufgabe angelegt"), 20000);
+  if (!angelegt) {
+    const notiz = await page.locator(".admin__notice").innerText().catch(() => "");
+    throw new Error(`Aufgabe „${titel}“ nicht angelegt: ${notiz || "keine Meldung"}`);
+  }
+  await page.waitForFunction((t) => [...document.querySelectorAll(".manage__task strong")].some((s) => (s.textContent ?? "").trim() === t), titel, { timeout: 15000 }).catch(() => undefined);
+  return { ctx, page, titel, bereich: gemeinsam.text.trim() };
+}
+
+async function liveAufgabeEntfernen(auf) {
+  const titel = auf?.titel;
+  if (!auf) return { entfernt: false, grund: "nichts angelegt" };
+  const { page } = auf;
+  try {
+    await page.goto(`${BASE}/verwalten`, { waitUntil: "domcontentloaded", timeout: 30000 });
+    const reiter = page.getByRole("tab", { name: "Aufgaben", exact: true });
+    if ((await reiter.count()) > 0) await reiter.first().click({ timeout: 10000 }).catch(() => undefined);
+    else await page.locator('button[role="tab"]', { hasText: /^Aufgaben$/ }).first().click({ timeout: 10000 }).catch(() => undefined);
+    await page.waitForTimeout(300);
+    await page.evaluate(() => {
+      for (const d of document.querySelectorAll("details.manage__group")) d.open = true;
+    });
+    const zeilen = page.locator("li.manage__task");
+    const n = await zeilen.count();
+    let ziel = null;
+    for (let i = 0; i < n; i++) {
+      const text = (await zeilen.nth(i).locator("strong").first().innerText().catch(() => "")).trim();
+      if (text === titel) {
+        ziel = zeilen.nth(i);
+        break;
+      }
+    }
+    if (!ziel) return { entfernt: false, grund: "Zeile nicht gefunden" };
+    await ziel.getByRole("button", { name: "Löschen" }).click();
+    const ok = await waitFor(async () => {
+      const rest = (await page.locator("li.manage__task strong").allInnerTexts()).map((t) => t.trim());
+      return !rest.includes(titel);
+    }, 20000);
+    const hinweis = await page.locator(".admin__notice").innerText().catch(() => "");
+    return { entfernt: ok, hinweis: hinweis.trim().slice(0, 80) };
+  } catch (error) {
+    return { entfernt: false, fehler: String(error?.message ?? error) };
+  } finally {
+    await page.context().close().catch(() => undefined);
+  }
+}
+
+async function liveLauf() {
+  const outDir = path.join("tmp", "tv-ueberfaellig-live");
+  fs.mkdirSync(outDir, { recursive: true });
+  const browser = await chromium.launch(LAUNCH);
+  let auf = null;
+  try {
+    const vor = await liveSeiteOeffnen(browser, 1280, 720, "/tv/offen");
+    const mVor = await vor.page.evaluate(analyse, "offen");
+    await vor.ctx.close();
+    metrics.vorher = { zustand: mVor.zustand, zahlUeber: mVor.zahlUeber, ansage: mVor.ansage?.satz ?? null };
+    if (!(mVor.zustand === "ruhig" && mVor.ansage === null)) {
+      check(
+        "Wenn ich den Live-Lauf starte, dann ist auf /tv/offen vor dem Anlegen der Testaufgabe keine Aufgabe überfällig (sonst würde der Test echte Aufgaben verändern).",
+        false,
+        metrics.vorher,
+      );
+      return;
+    }
+
+    // --- 1. Zwei Tage überfällig (kurzer Titel), live angelegt über /verwalten
+    const titelA = "Testaufgabe live zwei Tage";
+    const faellig = addDays(DAY, -2);
+    auf = await liveAufgabeAnlegen(browser, titelA, faellig);
+    const offen = await liveSeiteOeffnen(browser, 1280, 720, "/tv/offen");
+    const mO = await offen.page.evaluate(analyse, "offen");
+    await offen.page.screenshot({ path: path.join(outDir, "zwei-tage-tv-offen-1280x720.png") });
+    await offen.ctx.close();
+    const start = await liveSeiteOeffnen(browser, 1280, 720, "/tv");
+    await start.page.waitForSelector("[data-tvh-overdue]", { timeout: 15000 }).catch(() => undefined);
+    await start.page.waitForTimeout(300);
+    const mS = await start.page.evaluate(analyse, "start");
+    await start.page.screenshot({ path: path.join(outDir, "zwei-tage-tv-start-1280x720.png") });
+    await start.ctx.close();
+
+    const ansage = mO.ansage;
+    const ansageOk =
+      ansage !== null &&
+      ansage.id.length > 0 &&
+      ansage.raum.length > 0 &&
+      ansage.wer.length > 0 &&
+      ansage.dauer === "seit 2 Tagen offen" &&
+      ansage.meta === `${ansage.raum} · ${ansage.wer} · ${ansage.dauer}` &&
+      ansage.satz === `${ansage.wer}: ${titelA}, heute noch erledigen.`;
+    const hintOk =
+      mS.hint !== null &&
+      mS.hint.anzahl === "1" &&
+      mS.hint.aufgabe === titelA &&
+      mS.hint.text === `1 überfällig · ${titelA} · Offen ansehen` &&
+      mS.hint.href === "/tv/offen" &&
+      mS.hint.imKopf === true;
+    metrics.liveZweiTage = {
+      angelegt: titelA,
+      faellig,
+      offen: { zustand: mO.zustand, zahlUeber: mO.zahlUeber, ansage, ansageVorListe: mO.ansageVorListe },
+      start: { hint: mS.hint, kopf: mS.kopf, hero: mS.hero },
+      grenzenOffen: grenzenWerte(mO),
+      grenzenStart: grenzenWerte(mS),
+    };
+    check(
+      "Wenn ich live eine Aufgabe zwei Tage überfällig setze und /tv/offen öffne, dann stehen Raum, Person, Dauer („seit 2 Tagen offen“) und der Handlungssatz der Aufgabe da, und der Kopfhinweis auf /tv nennt dieselbe Aufgabe.",
+      mO.zustand === "ueberfaellig" &&
+        mO.zahlUeberAttr === "1" &&
+        mO.zahlUeber === "1 überfällig" &&
+        mO.ansageVorListe === true &&
+        ansageOk &&
+        hintOk &&
+        mS.kopf !== null &&
+        mS.kopf.overflowX <= 1 &&
+        mS.kopf.datumGekuerzt === false &&
+        mS.hero !== null &&
+        mS.hero.overflowX <= 1 &&
+        tvGrenzen(1280, 720, mO) &&
+        tvGrenzen(1280, 720, mS),
+      metrics.liveZweiTage,
+    );
+    const wegA = await liveAufgabeEntfernen(auf);
+    auf = null;
+    metrics.liveAufraeumenA = wegA;
+    await sleep(400);
+
+    // --- 2. Sehr langer Titel: Kopf bleibt 44 px, Datum ganz, Titel einzeilig
+    auf = await liveAufgabeAnlegen(browser, LONG_TITLE, faellig);
+    const lang = {};
+    for (const [w, h] of [
+      [1280, 720],
+      [1920, 1080],
+    ]) {
+      const s = await liveSeiteOeffnen(browser, w, h, "/tv");
+      await s.page.waitForSelector("[data-tvh-overdue]", { timeout: 15000 }).catch(() => undefined);
+      await s.page.waitForTimeout(300);
+      const m = await s.page.evaluate(analyse, "start");
+      await s.page.screenshot({ path: path.join(outDir, `langer-titel-tv-start-${w}x${h}.png`) });
+      await s.ctx.close();
+      lang[`${w}x${h}`] = { hint: m.hint, kopf: m.kopf, hero: m.hero, grenzen: grenzenWerte(m), ok: tvGrenzen(w, h, m) };
+      const hintOkLang =
+        m.hint !== null &&
+        m.hint.anzahl === "1" &&
+        m.hint.aufgabe === LONG_TITLE &&
+        m.hint.text === `1 überfällig · ${LONG_TITLE} · Offen ansehen` &&
+        m.hint.imKopf === true &&
+        m.hint.rect.h === 56 &&
+        m.hint.rect.w >= 56 &&
+        m.hint.px >= 28 &&
+        m.hint.aufgabeNowrap === true &&
+        m.hint.aufgabeAuslassung === true &&
+        m.hint.aufgabeZeilen === 1 &&
+        m.hint.aufgabeGekuerzt === true;
+      const kopfOk =
+        m.kopf !== null &&
+        m.kopf.rect.h === 44 &&
+        m.kopf.overflowX <= 1 &&
+        m.kopf.datumGekuerzt === false &&
+        m.kopf.datum.length > 8 &&
+        m.hero !== null &&
+        m.hero.rect.h === (w === 1280 ? 56 : 63) &&
+        m.hero.overflowX <= 1;
+      check(
+        `Wenn ich eine Aufgabe mit sehr langem Titel überfällig setze, und ich öffne /tv bei ${w}×${h}, dann bleibt der Kopf 44 px, das Datum ist ganz sichtbar und der Titel bricht nicht um.`,
+        hintOkLang && kopfOk && tvGrenzen(w, h, m),
+        { hint: m.hint, kopf: m.kopf, hero: m.hero, grenzen: grenzenWerte(m) },
+      );
+    }
+    const offenLang = await liveSeiteOeffnen(browser, 1280, 720, "/tv/offen");
+    const mOL = await offenLang.page.evaluate(analyse, "offen");
+    await offenLang.page.screenshot({ path: path.join(outDir, "langer-titel-tv-offen-1280x720.png") });
+    await offenLang.ctx.close();
+    const ansageLangOk =
+      mOL.ansage !== null &&
+      mOL.ansage.satz.endsWith(`${LONG_TITLE}, heute noch erledigen.`) &&
+      mOL.ansageVorListe === true;
+    metrics.liveLangerTitel = { titel: LONG_TITLE, start: lang, offen: { zustand: mOL.zustand, zahlUeber: mOL.zahlUeber, ansage: mOL.ansage, ansageVorListe: mOL.ansageVorListe, grenzen: grenzenWerte(mOL) } };
+    check(
+      "Wenn eine Aufgabe mit sehr langem Titel live überfällig ist und ich /tv/offen bei 1280×720 öffne, dann steht dort der vollständige Titel im Handlungssatz, ohne Scrollen und ohne Überlauf.",
+      ansageLangOk && tvGrenzen(1280, 720, mOL),
+      metrics.liveLangerTitel.offen,
+    );
+    const wegB = await liveAufgabeEntfernen(auf);
+    auf = null;
+    metrics.liveAufraeumenB = wegB;
+    await sleep(400);
+
+    // --- 3. Aufgeräumt: /tv/offen wieder ruhig, /tv ohne Hinweis
+    const nach = await liveSeiteOeffnen(browser, 1280, 720, "/tv/offen");
+    const mNach = await nach.page.evaluate(analyse, "offen");
+    await nach.ctx.close();
+    const nachTv = await liveSeiteOeffnen(browser, 1280, 720, "/tv");
+    await nachTv.page.waitForTimeout(500);
+    const mNachTv = await nachTv.page.evaluate(analyse, "start");
+    await nachTv.ctx.close();
+    metrics.liveNachher = { ueber: { zustand: mNach.zustand, zahlUeber: mNach.zahlUeber }, hinweis: mNachTv.hint?.text ?? null };
+    check(
+      "Wenn der Live-Lauf die Testaufgaben wieder entfernt hat, dann zeigt /tv/offen wieder „Nichts überfällig“ und /tv keinen Hinweis.",
+      wegA.entfernt === true &&
+        wegB.entfernt === true &&
+        mNach.zustand === "ruhig" &&
+        mNach.ansage === null &&
+        mNachTv.hint === null,
+      { wegA, wegB, nachher: metrics.liveNachher },
+    );
+  } finally {
+    if (auf) {
+      const weg = await liveAufgabeEntfernen(auf).catch((e) => ({ entfernt: false, fehler: String(e?.message ?? e) }));
+      metrics.liveNotaufraeumen = weg;
+    }
+    await browser.close().catch(() => undefined);
+  }
+}
+
+if (LIVE) {
+  BASE = process.env.LIVE_BASE.replace(/\/+$/, "");
+  TV_STATE = process.env.LIVE_ADMIN_STATE ?? "tmp/am-live-state.json";
+  await liveLauf();
+} else {
 const kit = await startTvCheck({
   stateSpecs: { TV_STATE: "tv", AUTH_STATE: "admin" },
 }).catch((err) => {
   console.error(`FEHLER: ${err.message}`);
   process.exit(1);
 });
-const BASE = kit.base;
-const TV_STATE = kit.states.TV_STATE;
+BASE = kit.base;
+TV_STATE = kit.states.TV_STATE;
 
 const prisma = new PrismaClient({ datasourceUrl: kit.env.DATABASE_URL });
 
@@ -797,6 +1090,98 @@ try {
     await sleep(300);
   }
 
+  // ---------------- 3c. Sehr langer Titel: Kopf 44 px, Datum ganz, einzeilig --
+  await sleep(300);
+  {
+    const selina =
+      (await prisma.person.findFirst({ where: { role: "ADMIN", name: "Selina" } })) ??
+      (await prisma.person.findFirst({ where: { role: "ADMIN" }, orderBy: { rotationOrder: "asc" } }));
+    const bereich = await prisma.area.findFirst({ where: { type: "SHARED" }, orderBy: { sortOrder: "asc" } });
+    if (!selina || !bereich) throw new Error("Keine Daten für die Langtitel-Aufgabe gefunden");
+    tempId = `test-ueberfaellig-lang-${Date.now()}`;
+    await prisma.task.create({
+      data: {
+        id: tempId,
+        areaId: bereich.id,
+        scope: "SHARED",
+        title: LONG_TITLE,
+        points: 1,
+        mandatory: true,
+        rhythm: "once",
+        dueOn: addDays(DAY, -2),
+        assigneeId: selina.id,
+        sortOrder: 999,
+      },
+    });
+
+    const lang = {};
+    for (const [w, h] of [
+      [1280, 720],
+      [1920, 1080],
+    ]) {
+      const start = await oeffne(browser, w, h, "/tv");
+      await start.page.waitForSelector("[data-tvh-overdue]", { timeout: 15000 }).catch(() => undefined);
+      await start.page.waitForTimeout(300);
+      const m = await start.page.evaluate(analyse, "start");
+      await start.page.screenshot({ path: path.join(OUT, `langer-titel-tv-start-${w}x${h}.png`) });
+      await start.ctx.close();
+      lang[`${w}x${h}`] = { hint: m.hint, kopf: m.kopf, hero: m.hero, grenzen: grenzenWerte(m) };
+      const hintOk =
+        m.hint !== null &&
+        m.hint.anzahl === "1" &&
+        m.hint.aufgabe === LONG_TITLE &&
+        m.hint.text === `1 überfällig · ${LONG_TITLE} · Offen ansehen` &&
+        m.hint.href === "/tv/offen" &&
+        m.hint.imKopf === true &&
+        m.hint.rect.h === 56 &&
+        m.hint.rect.w >= 56 &&
+        m.hint.px >= 28 &&
+        m.hint.aufgabeNowrap === true &&
+        m.hint.aufgabeAuslassung === true &&
+        m.hint.aufgabeZeilen === 1 &&
+        m.hint.aufgabeGekuerzt === true;
+      const kopfOk =
+        m.kopf !== null &&
+        m.kopf.rect.h === 44 &&
+        m.kopf.overflowX <= 1 &&
+        m.kopf.datumGekuerzt === false &&
+        m.kopf.datum.length > 8 &&
+        m.hero !== null &&
+        m.hero.rect.h === (w === 1280 ? 56 : 63) &&
+        m.hero.overflowX <= 1;
+      const ok = start.res?.status() === 200 && start.errors.length === 0 && hintOk && kopfOk && tvGrenzen(w, h, m);
+      check(
+        `Wenn ich eine Aufgabe mit sehr langem Titel überfällig setze, und ich öffne /tv bei ${w}×${h}, dann bleibt der Kopf 44 px, das Datum ist ganz sichtbar und der Titel bricht nicht um.`,
+        ok,
+        { hint: m.hint, kopf: m.kopf, hero: m.hero, grenzen: grenzenWerte(m), errors: start.errors },
+      );
+    }
+
+    const offen = await oeffne(browser, 1280, 720, "/tv/offen");
+    const mO = await offen.page.evaluate(analyse, "offen");
+    await offen.page.screenshot({ path: path.join(OUT, "langer-titel-tv-offen-1280x720.png") });
+    await offen.ctx.close();
+    const ansageOk =
+      mO.ansage !== null &&
+      mO.ansage.satz === `${selina.name}: ${LONG_TITLE}, heute noch erledigen.` &&
+      mO.ansage.satz.endsWith(`${LONG_TITLE}, heute noch erledigen.`) &&
+      mO.ansageVorListe === true;
+    metrics.langerTitel = {
+      titel: LONG_TITLE,
+      laenge: LONG_TITLE.length,
+      start: lang,
+      offen: { zustand: mO.zustand, zahlUeber: mO.zahlUeber, ansage: mO.ansage, ansageVorListe: mO.ansageVorListe, grenzen: grenzenWerte(mO) },
+    };
+    check(
+      "Wenn eine Aufgabe mit sehr langem Titel überfällig ist und ich /tv/offen bei 1280×720 öffne, dann steht der vollständige Titel im Handlungssatz, ohne Scrollen und ohne Überlauf.",
+      offen.res?.status() === 200 && offen.errors.length === 0 && ansageOk && tvGrenzen(1280, 720, mO),
+      metrics.langerTitel.offen,
+    );
+    await prisma.task.delete({ where: { id: tempId } }).catch(() => undefined);
+    tempId = null;
+    await sleep(300);
+  }
+
   // ------------------------------- 4. Nichts überfällig: kein Hinweis -------
   await sleep(150);
 
@@ -872,6 +1257,8 @@ try {
   if (browser) await browser.close().catch(() => undefined);
   await prisma.$disconnect().catch(() => undefined);
   await kit.cleanup().catch(() => undefined);
+}
+
 }
 
 const report = {
