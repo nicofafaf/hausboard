@@ -177,7 +177,7 @@ try {
   let handyA = null;
   let handyB = null;
   try {
-    await tv.goto(`${BASE}/tv/activity`, { waitUntil: "domcontentloaded", timeout: 30000 });
+    await tv.goto(`${BASE}/tv/activity?brett=1`, { waitUntil: "domcontentloaded", timeout: 30000 });
     await tv.waitForSelector("[data-act-menu='neu'], [data-act-tv-phase='lobby']", { timeout: 25000 });
     await schlaf(700);
     await messe("activity", "menue");

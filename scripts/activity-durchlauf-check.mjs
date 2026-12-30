@@ -159,7 +159,7 @@ try {
     watch(b, "Handy Gast");
 
     // 1. TV-Start und neue Lobby
-    await tv.goto(`${BASE}/tv/activity`, { waitUntil: "domcontentloaded", timeout: 30000 });
+    await tv.goto(`${BASE}/tv/activity?brett=1`, { waitUntil: "domcontentloaded", timeout: 30000 });
     await tv.waitForSelector("[data-act-menu='neu'], [data-act-tv-phase='lobby']", { timeout: 25000 });
     await schlaf(600);
     const menuDa = await tv.locator("[data-act-menu='neu']").count();

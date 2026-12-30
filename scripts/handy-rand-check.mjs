@@ -260,7 +260,7 @@ try {
           // TV öffnet eine Activity-Lobby, das Handy tritt über /verbinden bei.
           extra = await browser.newContext({ viewport: { width: 1280, height: 720 }, storageState: TV_STATE, reducedMotion: "reduce", locale: "de-DE" });
           const tv = await extra.newPage();
-          await tv.goto(`${BASE}/tv/activity`, { waitUntil: "domcontentloaded", timeout: 30000 });
+          await tv.goto(`${BASE}/tv/activity?brett=1`, { waitUntil: "domcontentloaded", timeout: 30000 });
           // Beim zweiten Durchlauf (430×932) kann die Lobby des TVs noch offen
           // sein; dann fehlt das Menü und der Code steht direkt in der Lobby.
           await tv.waitForSelector("[data-act-menu='neu'], [data-act-tv-phase='lobby'], [data-act-lobby-code-value]", { timeout: 25000 });
@@ -349,7 +349,7 @@ try {
       extra = await browser.newContext({ viewport: { width: 1280, height: 720 }, storageState: TV_STATE, reducedMotion: "reduce", locale: "de-DE" });
       const tv = await extra.newPage();
       watch(tv, "TV Activity");
-      await tv.goto(`${BASE}/tv/activity`, { waitUntil: "domcontentloaded", timeout: 30000 });
+      await tv.goto(`${BASE}/tv/activity?brett=1`, { waitUntil: "domcontentloaded", timeout: 30000 });
       await tv.waitForSelector("[data-act-menu='neu'], [data-act-tv-phase='lobby']", { timeout: 25000 });
       await tv.waitForTimeout(800);
       if (await tv.locator("[data-act-menu='neu']").count()) {
@@ -454,7 +454,7 @@ try {
       // der Wertungsfläche), damit die nächste Prüfung am selben Server wieder
       // das frische Menü statt der laufenden Partie sieht.
       const geschlossen = await rundeSchliessen();
-      await tv.goto(`${BASE}/tv/activity`, { waitUntil: "domcontentloaded" }).catch(() => {});
+      await tv.goto(`${BASE}/tv/activity?brett=1`, { waitUntil: "domcontentloaded" }).catch(() => {});
       await tv.waitForSelector("[data-act-menu='neu']", { timeout: 15000 }).catch(() => {});
       check(
         "Wenn die Activity-Runde am Handy gemessen ist, dann wird sie geschlossen und das TV-Menü steht wieder (frische Lobby für die nächste Prüfung).",

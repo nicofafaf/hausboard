@@ -174,7 +174,7 @@ try {
 
     // TV öffnet aus dem Menü eine frische Lobby und liefert den Code.
     const neueLobby = async () => {
-      await tv.goto(`${BASE}/tv/activity`, { waitUntil: "domcontentloaded", timeout: 30000 });
+      await tv.goto(`${BASE}/tv/activity?brett=1`, { waitUntil: "domcontentloaded", timeout: 30000 });
       await tv.waitForSelector("[data-act-menu='neu'], [data-act-tv-phase='lobby']", { timeout: 25000 });
       await schlaf(700);
       if (await tv.locator("[data-act-menu='neu']").count()) {
@@ -513,7 +513,7 @@ try {
 
     // Aufräumen: Runde schließen (derselbe Aufruf wie „Lobby schließen“ am TV).
     const geschlossen = await schliesseRunde(tv, codeB);
-    await tv.goto(`${BASE}/tv/activity`, { waitUntil: "domcontentloaded" }).catch(() => {});
+    await tv.goto(`${BASE}/tv/activity?brett=1`, { waitUntil: "domcontentloaded" }).catch(() => {});
     await tv.waitForSelector("[data-act-menu='neu']", { timeout: 15000 }).catch(() => {});
     offeneRunde = null;
     check(

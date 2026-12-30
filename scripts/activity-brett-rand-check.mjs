@@ -6,7 +6,7 @@
  * 32 Feldnamen und Felder gegen die Bildkante messe, dann stehen alle Namen
  * vollständig in ihrem Feld und im Bild, nichts ist abgeschnitten, und alles
  * ist mindestens 24 px vom Rand entfernt.“ Geprüft bei 1280×720, 1920×1080
- * und 1024×576 (kleiner TV), Vorschau-Brett über /tv/activity → Neu → Lobby
+ * und 1024×576 (kleiner TV), Vorschau-Brett über /tv/activity?brett=1 → Neu → Lobby
  * → „Brett“ (dieselbe Brettfläche wie in der Runde).
  *
  * Dazu dasselbe Brett mit echtem WebGL: Chromium mit SwiftShader
@@ -136,7 +136,7 @@ try {
   const page = await ctx.newPage();
   const pageerrors = [];
   page.on("pageerror", (e) => pageerrors.push(String(e).slice(0, 160)));
-  await page.goto(`${BASE}/tv/activity`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await page.goto(`${BASE}/tv/activity?brett=1`, { waitUntil: "domcontentloaded", timeout: 30000 });
   await page.waitForSelector("[data-act-tv-phase]", { timeout: 30000 });
   await page.waitForTimeout(500);
   const phase = await page.evaluate(() => document.querySelector("[data-act-tv-phase]")?.getAttribute("data-act-tv-phase"));
@@ -216,7 +216,7 @@ try {
     const p3 = await ctx3.newPage();
     const errs3 = [];
     p3.on("pageerror", (e) => errs3.push(String(e).slice(0, 160)));
-    await p3.goto(`${BASE}/tv/activity`, { waitUntil: "domcontentloaded", timeout: 30000 });
+    await p3.goto(`${BASE}/tv/activity?brett=1`, { waitUntil: "domcontentloaded", timeout: 30000 });
     await p3.waitForSelector("[data-act-tv-phase]", { timeout: 30000 });
     await p3.waitForTimeout(500);
     const ph3 = await p3.evaluate(() => document.querySelector("[data-act-tv-phase]")?.getAttribute("data-act-tv-phase"));

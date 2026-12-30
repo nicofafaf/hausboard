@@ -192,6 +192,18 @@ const CHECKS = [
     note: "Activity komplett mit TV und zwei Handys (Bewohner und Gast): Neue Partie, Beitritt beider, Klassik-Runde starten, Begriff, Punkte, Runde beenden, Lobby schließen, zurück zu /tv; Rundenansicht am TV ohne Überlappung bei 1280×720 und 1920×1080",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
+  {
+    name: "activity-party-durchlauf-check",
+    script: "scripts/activity-party-durchlauf-check.mjs",
+    note: "Team-Partie: Lobby minimal, Handy-Teamwahl live, Zufallsrad 4–6 s + 1,5 s Ruhe, Karte, Treffer, Runde, Sieg, Nochmal",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
+  {
+    name: "activity-karte-lesbar-check",
+    script: "scripts/activity-karte-lesbar-check.mjs",
+    note: "Handy-Karte: Begriff ≥ 88 px, höchstens 2 Zeilen, kein Clipping, kein Scrollen, Buttons in der Daumenzone",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
 ];
 
 function parseArgs(argv) {
@@ -275,6 +287,11 @@ async function main() {
       !process.env.HAUSBOARD_TEST_WURF
     ) {
       process.env.HAUSBOARD_TEST_WURF = "4";
+    }
+    // Niedrige Zielpunktzahl für die Team-Partie: der Sieg kommt im Prüflauf
+    // nach drei Treffern statt nach 15; der Server muss mit demselben Wert laufen.
+    if (selected.some((c) => c.name === "activity-party-durchlauf-check") && !process.env.HAUSBOARD_TEST_ZIEL) {
+      process.env.HAUSBOARD_TEST_ZIEL = "3";
     }
     // Festes Startfeld nur für Gäste der Activity-Prüfungen: Clara auf Index 24
     // (Handy: nach drei Runden Doppel/Buzzer und Sieg) und Lukas auf Index 28

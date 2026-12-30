@@ -282,7 +282,7 @@ try {
   await schlaf(900);
   await messe(tv, "activity", "uebersicht");
 
-  await tv.goto(`${BASE}/tv/activity`, { waitUntil: "domcontentloaded" });
+  await tv.goto(`${BASE}/tv/activity?brett=1`, { waitUntil: "domcontentloaded" });
   await tv.waitForSelector("[data-act-menu='neu'], [data-act-tv-phase='lobby']", { timeout: 25000 });
   await schlaf(900);
   if (await tv.locator("[data-act-menu='neu']").count()) {

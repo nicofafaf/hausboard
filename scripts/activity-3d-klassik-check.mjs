@@ -230,7 +230,7 @@ try {
       });
       const tv = await ctxTv.newPage();
       watch(tv, `TV ${w}x${h}`);
-      await tv.goto(`${BASE}/tv/activity`, { waitUntil: "domcontentloaded", timeout: 30000 });
+      await tv.goto(`${BASE}/tv/activity?brett=1`, { waitUntil: "domcontentloaded", timeout: 30000 });
       await tv.waitForSelector("[data-act-menu='neu'], [data-act-tv-phase='lobby']", { timeout: 30000 });
       await schlaf(800);
       if (await tv.locator("[data-act-menu='neu']").count()) {
