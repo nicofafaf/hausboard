@@ -47,8 +47,8 @@ export default async function TvSpielePage() {
       slug: "activity",
       titel: "Activity",
       kategorie: "PARTYSPIEL",
-      text: "Startet am Handy",
-      href: "/tv/activity",
+      text: "Lobby öffnet direkt",
+      href: "/tv/activity?start=1",
       bild: "/art/salon/figur-wettmeister.webp",
     },
     {

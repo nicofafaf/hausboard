@@ -8,20 +8,17 @@
  */
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import TvKeyart from "@/components/tv/TvKeyart";
 import { useTvFocus } from "@/components/familieparty/useTvFocus";
 import { ACTIVITY_FARBEN } from "@/lib/activity/figuren";
+import { ACTIVITY_REGELN } from "@/lib/activity/regeln";
 import "./activity-menu.css";
 
 const BG = "/assets/activity/mainmenu.jpg";
 type Panel = "so" | "figuren" | null;
 
-const STEPS = [
-  "Jede Person wählt am Handy Figur und Farbe.",
-  "Gewürfelt wird am Handy. Die Figur läuft Feld für Feld über das Brett.",
-  "Die Karte erscheint nur am Handy: zeichnen, Pantomime oder beschreiben.",
-  "Die Partie läuft ohne Limit, bis eine Figur das Ziel erreicht. Wer das Ziel erreicht oder darüber hinauswürfelt, gewinnt sofort.",
-] as const;
+const STEPS = ACTIVITY_REGELN;
 
 export default function ActivityMainMenu({
   onStart,
@@ -33,10 +30,16 @@ export default function ActivityMainMenu({
   error: string | null;
 }) {
   const [panel, setPanel] = useState<Panel>(null);
+  const [montiert, setMontiert] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const panelRef = useRef<HTMLElement | null>(null);
   const backRef = useRef<HTMLButtonElement | null>(null);
   const returnRef = useRef<"so" | "figuren" | null>(null);
   useTvFocus(rootRef);
+
+  useEffect(() => {
+    setMontiert(true);
+  }, []);
 
   const openPanel = useCallback((next: Exclude<Panel, null>) => {
     returnRef.current = next;
@@ -69,7 +72,7 @@ export default function ActivityMainMenu({
       const active = document.activeElement as HTMLElement | null;
       if (
         active &&
-        rootRef.current?.contains(active) &&
+        (rootRef.current?.contains(active) || panelRef.current?.contains(active)) &&
         (active.tagName === "BUTTON" || active.tagName === "A")
       ) {
         event.preventDefault();
@@ -139,38 +142,25 @@ export default function ActivityMainMenu({
               </Link>
             </nav>
           </>
-        ) : (
+        ) : panel === "figuren" ? (
           <section className="act-menu__panel" aria-live="polite">
-            {panel === "so" ? (
-              <>
-                <h2 className="act-menu__panelhead">So geht&apos;s</h2>
-                <ol className="act-menu__steps">
-                  {STEPS.map((step) => (
-                    <li key={step}>{step}</li>
-                  ))}
-                </ol>
-              </>
-            ) : (
-              <>
-                <h2 className="act-menu__panelhead">Sechs Farben, sechs Figuren</h2>
-                <p className="act-menu__paneltext">
-                  Jede Person wählt am Handy Figur und Farbe. Die Farbe steht immer mit Name und
-                  Figur.
-                </p>
-                <ul className="act-menu__farben" aria-label="Farben der Figuren">
-                  {ACTIVITY_FARBEN.map((farbe) => (
-                    <li key={farbe.key} className="act-menu__farbe">
-                      <span
-                        className="act-menu__swatch"
-                        style={{ background: farbe.hex }}
-                        aria-hidden="true"
-                      />
-                      <span>{farbe.label}</span>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
+            <h2 className="act-menu__panelhead">Sechs Farben, sechs Figuren</h2>
+            <p className="act-menu__paneltext">
+              Jede Person wählt am Handy Figur und Farbe. Die Farbe steht immer mit Name und
+              Figur.
+            </p>
+            <ul className="act-menu__farben" aria-label="Farben der Figuren">
+              {ACTIVITY_FARBEN.map((farbe) => (
+                <li key={farbe.key} className="act-menu__farbe">
+                  <span
+                    className="act-menu__swatch"
+                    style={{ background: farbe.hex }}
+                    aria-hidden="true"
+                  />
+                  <span>{farbe.label}</span>
+                </li>
+              ))}
+            </ul>
             <button
               ref={backRef}
               type="button"
@@ -181,7 +171,35 @@ export default function ActivityMainMenu({
               Zurück
             </button>
           </section>
-        )}
+        ) : null}
+        {panel === "so" && montiert
+          ? createPortal(
+              <section
+                ref={panelRef}
+                className="act-menu__panel act-menu__panel--rules"
+                aria-live="polite"
+              >
+                <h2 className="act-menu__panelhead">So geht&apos;s</h2>
+                <div className="act-menu__rules">
+                  {STEPS.map((regel) => (
+                    <p key={regel.titel} className="act-menu__rule">
+                      <strong>{regel.titel}:</strong> {regel.text}
+                    </p>
+                  ))}
+                </div>
+                <button
+                  ref={backRef}
+                  type="button"
+                  className="tvka-btn act-menu__back"
+                  data-act-menu-back
+                  onClick={closePanel}
+                >
+                  Zurück
+                </button>
+              </section>,
+              document.body,
+            )
+          : null}
 
         {error ? (
           <p className="act-menu__error" role="alert">

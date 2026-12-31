@@ -296,9 +296,72 @@ try {
     const termB = bKarte.term;
     const tvB = await tvInfo(tv);
     check(
-      "Normale Klassik-Karte: Begriff nur am Darsteller-Handy, TV und Gegner sehen ihn nicht.",
+      "Normale Klassik-Karte: Begriff am Darsteller-Handy, TV sieht ihn nicht; Gegner nur über ruhigen Schalter.",
       !!termB && termB !== termA && !tvB.bodyText.includes(termB) && !tvB.termDom,
       { termB, tvTermDom: tvB.termDom },
+    );
+
+    // Gegnerisches Team (Klassik): Schalter ein/aus, kein Ton, keine Animation, keine Wertung.
+    const gegnerProbe = async (page, label) => {
+      await page.locator("[data-act-gegner-toggle]").waitFor({ state: "visible", timeout: 5000 });
+      const verdeckt = await page.evaluate((wort) => {
+        const root = document.querySelector("[data-act-gegner-term]");
+        const btn = document.querySelector("[data-act-gegner-toggle]");
+        const b = btn?.getBoundingClientRect();
+        const cs = root ? getComputedStyle(root) : null;
+        return {
+          hatWort: !!document.querySelector("[data-act-gegner-wort]"),
+          text: (root?.innerText || "").replace(/\s+/g, " ").trim(),
+          enthaeltWort: (document.body.innerText || "").includes(wort),
+          btnH: b ? Math.round(b.height) : 0,
+          btnW: b ? Math.round(b.width) : 0,
+          pressed: btn?.getAttribute("aria-pressed") ?? "",
+          anim: cs ? cs.animationName : "",
+          ton: root?.querySelectorAll("audio, video").length ?? 0,
+        };
+      }, termB);
+      await page.locator("[data-act-gegner-toggle]").click();
+      await page.locator("[data-act-gegner-wort]").waitFor({ state: "visible", timeout: 3000 });
+      const sichtbar = await page.evaluate(() => {
+        const wort = document.querySelector("[data-act-gegner-wort]");
+        const btn = document.querySelector("[data-act-gegner-toggle]");
+        const cs = wort ? getComputedStyle(wort) : null;
+        const b = btn?.getBoundingClientRect();
+        return {
+          wort: (wort?.textContent || "").trim(),
+          btnText: (btn?.textContent || "").trim(),
+          btnH: b ? Math.round(b.height) : 0,
+          pressed: btn?.getAttribute("aria-pressed") ?? "",
+          anim: cs ? cs.animationName : "",
+          scrollH: document.documentElement.scrollHeight,
+          scrollW: document.documentElement.scrollWidth,
+          vw: innerWidth,
+          vh: innerHeight,
+        };
+      });
+      await page.screenshot({ path: path.join(OUT, `gegner-${label}-sichtbar.png`) });
+      await page.locator("[data-act-gegner-toggle]").click();
+      await page.locator("[data-act-gegner-wort]").waitFor({ state: "detached", timeout: 3000 }).catch(() => {});
+      const danach = await page.evaluate((wort) => ({
+        hatWort: !!document.querySelector("[data-act-gegner-wort]"),
+        enthaeltWort: (document.body.innerText || "").includes(wort),
+      }), termB);
+      return { verdeckt, sichtbar, danach };
+    };
+    const gegnerAnna = await gegnerProbe(anna, "anna-390x844");
+    const gegnerClara = await gegnerProbe(clara, "clara-360x640");
+    const tvNochVerdeckt = await tvInfo(tv);
+    const gegnerOk = (g) =>
+      !g.verdeckt.hatWort && !g.verdeckt.enthaeltWort && g.verdeckt.pressed === "false" &&
+      g.verdeckt.btnH >= 44 && g.verdeckt.btnW >= 44 && g.verdeckt.anim === "none" && g.verdeckt.ton === 0 &&
+      g.sichtbar.wort === termB && /ausblenden/i.test(g.sichtbar.btnText) && g.sichtbar.pressed === "true" &&
+      g.sichtbar.btnH >= 44 && g.sichtbar.anim === "none" &&
+      g.sichtbar.scrollW <= g.sichtbar.vw && g.sichtbar.scrollH <= g.sichtbar.vh &&
+      !g.danach.hatWort && !g.danach.enthaeltWort;
+    check(
+      "Klassik-Gegner: Begriff erst verdeckt, per Schalter einblendbar, ruhig ohne Ton/Animation, wieder ausblendbar; TV bleibt verdeckt.",
+      gegnerOk(gegnerAnna) && gegnerOk(gegnerClara) && !tvNochVerdeckt.bodyText.includes(termB),
+      { anna: gegnerAnna, clara: gegnerClara },
     );
     await ben.locator("[data-act-erraten]").click();
     await tv.waitForSelector("[data-act-tv-jury]", { timeout: 5000 });

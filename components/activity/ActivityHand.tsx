@@ -22,6 +22,7 @@ import {
   type ActivityFigurKey,
 } from "@/lib/activity/figuren";
 import { ACTIVITY_CATEGORY_HINT, ACTIVITY_CATEGORY_LABEL } from "@/lib/activity/pool";
+import { ACTIVITY_REGELN } from "@/lib/activity/regeln";
 import { ACTIVITY_FELD_LABEL, activityFeldTyp } from "@/lib/activity/brett";
 import { APP_VERSION_LABEL } from "@/lib/version";
 import { vibriere } from "@/lib/game/haptik";
@@ -82,6 +83,12 @@ export default function ActivityHand({
   const [gastName, setGastName] = useState("");
   const [adminBusy, setAdminBusy] = useState(false);
   const [begriffSichtbar, setBegriffSichtbar] = useState(false);
+  const [gegnerSichtbar, setGegnerSichtbar] = useState(false);
+  const rulesRef = useRef<HTMLDetailsElement>(null);
+  const gegnerTermId = current.gegnerTerm?.id ?? null;
+  useEffect(() => {
+    setGegnerSichtbar(false);
+  }, [gegnerTermId]);
   const termRef = useRef<HTMLParagraphElement | null>(null);
   type TermFit = { id: string; size: number; lines: string[] | null; squeeze: number };
   const [termFit, setTermFit] = useState<TermFit | null>(null);
@@ -417,7 +424,10 @@ export default function ActivityHand({
           : "Ergebnis";
 
   return (
-    <main className="act-hand" data-act-phase={current.phase}>
+    <main
+      className={current.phase === "lobby" ? "act-hand act-hand--lobby" : "act-hand"}
+      data-act-phase={current.phase}
+    >
       <header className="act-hand__head">
         <div>
           <p className="act-hand__eyebrow">Activity</p>
@@ -834,6 +844,36 @@ export default function ActivityHand({
                         ? "Hör zu und rate mit."
                         : `${turnPlayer?.name ?? "Der Darsteller"} zeigt einen Begriff · ${kartenKategorie ?? "Karte"}`}
                     </p>
+                    {current.gegnerTerm && !me?.inCurrentTeam ? (
+                      <div className="act-hand__gegner" data-act-gegner-term>
+                        {gegnerSichtbar ? (
+                          <>
+                            <p className="act-hand__gegnerwort" data-act-gegner-wort>
+                              {current.gegnerTerm.term}
+                            </p>
+                            <button
+                              type="button"
+                              className="act-hand__secondary act-hand__gegnerbtn"
+                              data-act-gegner-toggle
+                              aria-pressed="true"
+                              onClick={() => setGegnerSichtbar(false)}
+                            >
+                              Begriff ausblenden
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            className="act-hand__secondary act-hand__gegnerbtn"
+                            data-act-gegner-toggle
+                            aria-pressed="false"
+                            onClick={() => setGegnerSichtbar(true)}
+                          >
+                            Begriff zeigen
+                          </button>
+                        )}
+                      </div>
+                    ) : null}
                   </>
                 )}
                 <div className="act-hand__timebar" aria-hidden="true">
@@ -1349,6 +1389,31 @@ export default function ActivityHand({
           {APP_VERSION_LABEL}
         </p>
       )}
+
+      {current.phase === "lobby" ? (
+        <details ref={rulesRef} className="act-hand__rules" data-act-hand-rules>
+          <summary className="act-hand__rulessummary" data-act-hand-rules-toggle>
+            So geht&apos;s
+          </summary>
+          <div className="act-hand__rulestext">
+            <button
+              type="button"
+              className="act-hand__secondary act-hand__rulesclose"
+              data-act-hand-rules-close
+              onClick={() => {
+                if (rulesRef.current) rulesRef.current.open = false;
+              }}
+            >
+              Regeln schließen
+            </button>
+            {ACTIVITY_REGELN.map((regel) => (
+              <p key={regel.titel}>
+                <strong>{regel.titel}:</strong> {regel.text}
+              </p>
+            ))}
+          </div>
+        </details>
+      ) : null}
 
       {current.jury ? (
         <section className="act-hand__jury" data-act-jury aria-live="polite">

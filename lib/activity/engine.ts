@@ -3465,6 +3465,8 @@ export interface PublicActivityState {
   adminId: string | null;
   /** Während der Jury und der Auflösung für TV und Jury-Handys sichtbar; sonst nur Darsteller. */
   term: ActivityTerm | null;
+  /** Klassik ohne Offene Runde: gegnerisches Team darf den Begriff am eigenen Handy einblenden, solange es wartet. */
+  gegnerTerm: { id: string; term: string; category: ActivityCategory; thema: string | null } | null;
   /** Laufende Anti-Schummel-Jury: verdeckte Stimmpunkte, eigene Stimme; normalerweise ist der Begriff für TV und Jury sichtbar. */
   jury: {
     active: true;
@@ -3598,6 +3600,28 @@ export function publicActivity(
       ? juryAktiv !== null || inAufloesung
       : me !== undefined &&
         (presenterHandy || inAufloesung || (juryAktiv !== null && (juryBerechtigt || room.presenterId === me.id))));
+  const aktivesTeam =
+    room.teamId ??
+    (room.turnPlayerId ? (activityPlayer(room, room.turnPlayerId)?.teamId ?? null) : null);
+  const gegnerTerm =
+    audience === "play" &&
+    me !== undefined &&
+    me.teamId !== null &&
+    room.phase === "spiel" &&
+    room.step === "karte" &&
+    room.modus === "klassik" &&
+    room.offeneRunde !== true &&
+    room.jury === null &&
+    room.term !== null &&
+    me.teamId !== aktivesTeam &&
+    room.presenterId !== me.id
+      ? {
+          id: room.term.id,
+          term: room.term.term,
+          category: room.term.category,
+          thema: room.term.thema ?? null,
+        }
+      : null;
   const nextTeamId =
     room.phase === "zug_ende"
       ? (room.teams[(room.turnIndex + 1) % room.teams.length]?.id ?? null)
@@ -3747,6 +3771,7 @@ export function publicActivity(
       ? { id: room.teamDraw.id, assignment: { ...room.teamDraw.assignment }, at: room.teamDraw.at }
       : null,
     term: revealTerm ? (room.term ? { ...room.term } : null) : null,
+    gegnerTerm,
     jury,
     brettAufloesung:
       room.step === "aufloesung" && room.aufloesung

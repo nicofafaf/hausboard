@@ -12,6 +12,7 @@ import type { LobbyView } from "@/lib/lobby/kinds";
 import ActivityLobby from "./ActivityLobby";
 import ActivityMainMenu from "./ActivityMainMenu";
 import ActivityTv from "./ActivityTv";
+import { useActivityRoom } from "./useActivityRoom";
 import "./activity-menu.css";
 
 const POLL_MS = 800;
@@ -209,6 +210,13 @@ export default function ActivityTvApp({
   const [error, setError] = useState<string | null>(null);
   const openingRef = useRef(false);
   const lobbyRef = useRef<LobbyView | null>(lobby);
+  const autoStartRef = useRef(false);
+  // Live-Kanal: Team-, Bereit- und Spielerwechsel erscheinen sofort am TV.
+  const { room: liveRoom } = useActivityRoom(lobby?.code ?? "", "tv", lobby?.activity ?? null);
+  const liveLobby =
+    lobby && liveRoom && liveRoom.code === lobby.code && liveRoom.phase !== "ergebnis"
+      ? { ...lobby, activity: liveRoom }
+      : lobby;
 
   useEffect(() => {
     lobbyRef.current = lobby;
@@ -293,6 +301,16 @@ export default function ActivityTvApp({
     }
   }, []);
 
+  // TV-Start: Activity-Kachel öffnet direkt die Lobby (?start=1).
+  useEffect(() => {
+    if (autoStartRef.current) return;
+    autoStartRef.current = true;
+    if (typeof window === "undefined") return;
+    if (new URLSearchParams(window.location.search).get("start") !== "1") return;
+    if (lobby) return;
+    void startNew();
+  }, [lobby, startNew]);
+
   const control = useCallback(
     async (action: string, extra: Record<string, unknown> = {}): Promise<boolean> => {
       if (!lobby || busy) return false;
@@ -349,21 +367,21 @@ export default function ActivityTvApp({
     [busy, load, lobby],
   );
 
-  const activity = lobby?.activity ?? null;
+  const activity = liveLobby?.activity ?? null;
 
-  if (!lobby || !activity) {
+  if (!liveLobby || !activity) {
     return <ActivityMainMenu onStart={() => void startNew()} busy={busy} error={error} />;
   }
 
   if (activity.phase === "lobby") {
     return (
-      <ActivityLobby lobby={lobby} control={control} busy={busy} error={error} />
+      <ActivityLobby lobby={liveLobby} control={control} busy={busy} error={error} />
     );
   }
 
   return (
     <ActivityStage
-      lobby={lobby}
+      lobby={liveLobby}
       control={control}
       busy={busy}
       error={error}

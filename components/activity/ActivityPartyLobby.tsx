@@ -167,7 +167,6 @@ export default function ActivityPartyLobby({
   const spielzeit = activity.spielzeitMin;
   const felder = activity.brettLaenge;
   const teamAnzahl = teams.length;
-  const teamRasterStyle = { "--act-teams": String(Math.max(1, teams.length)) } as CSSProperties;
   let kartenIndex = 0;
 
   return createPortal(
@@ -292,9 +291,9 @@ export default function ActivityPartyLobby({
 
         <section
           className="act-salon__teams"
-          style={teamRasterStyle}
           aria-label="Teams"
           data-act-lobby-players
+          data-act-teams={teams.length}
         >
           {teams.map((team) => {
             const mitglieder = activity.players.filter((player) => player.teamId === team.id);
@@ -333,7 +332,19 @@ export default function ActivityPartyLobby({
                           style={{ "--act-karte-index": String(index) } as CSSProperties}
                         >
                           <LivePunkt player={player} />
-                          <span className="act-salon__name">{player.name}</span>
+                          <span className="act-salon__namewrap">
+                            <span className="act-salon__name">{player.name}</span>
+                            <span
+                              className={
+                                player.bereit
+                                  ? "act-salon__status is-bereit"
+                                  : "act-salon__status"
+                              }
+                              data-act-player-ready-text
+                            >
+                              {player.bereit ? "Bereit" : "wählt noch"}
+                            </span>
+                          </span>
                           <span
                             className="act-salon__farbpunkt"
                             style={{ background: farbe.hex }}
