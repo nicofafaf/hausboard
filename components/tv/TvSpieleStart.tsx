@@ -23,16 +23,24 @@ export interface SpieleKarte {
 
 const BG = "/art/keyart/start/spiele-detail.jpg";
 
+export interface SpieleWoche {
+  kurz: string;
+  anzeige: string;
+  erfuellt: boolean;
+}
+
 export default function TvSpieleStart({
   titel,
   status,
   feld,
   karten,
+  spielwoche = null,
 }: {
   titel: string;
   status: string;
   feld: string;
   karten: SpieleKarte[];
+  spielwoche?: SpieleWoche | null;
 }) {
   const [aktiv, setAktiv] = useState(0);
   const refs = useRef<Array<HTMLAnchorElement | null>>([]);
@@ -79,6 +87,14 @@ export default function TvSpieleStart({
       aktiv={karten[aktiv]?.slug ?? ""}
       ariaLabel="Spiele am TV"
       stageLabel="Spiele"
+      extra={
+        spielwoche ? (
+          <p className="tvs__woche" data-tvs-woche data-tvs-woche-erfuellt={spielwoche.erfuellt ? "true" : "false"}>
+            <span className="tvs__wochemarke">Spielwoche</span> {spielwoche.kurz} ·{" "}
+            <strong data-tvs-woche-anzeige>{spielwoche.anzeige}</strong>
+          </p>
+        ) : undefined
+      }
       onKeyDown={beiTaste}
     >
       <ul className="tvs__row" role="list" data-anzahl={karten.length}>

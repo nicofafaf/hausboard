@@ -201,3 +201,22 @@
     transition: none;
   }
 }
+
+/* Spielwoche (M4): ruhiges Wochenziel zwischen Status und Feld, ohne Restzeit. */
+.tvs__woche {
+  margin: clamp(4px, 0.9vh, 10px) 0 0;
+  font-size: 28px;
+  line-height: 1.2;
+  color: #f2efe9;
+}
+
+.tvs__wochemarke {
+  color: #c9a227;
+  font-weight: 700;
+}
+
+.tvs__woche strong {
+  color: #f2efe9;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

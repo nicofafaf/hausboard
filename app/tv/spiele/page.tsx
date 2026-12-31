@@ -14,7 +14,8 @@ import { buildTaskViews } from "@/lib/haushalt/board";
 import { buildWeekSummary } from "@/lib/haushalt/weekSummary";
 import { loadKistenOverview } from "@/lib/kisten/store";
 import { listJokersBetween, loadSnapshot } from "@/lib/repo";
-import { SPIEL_NAMEN, chronikTagKurz, loadLetzteChronik, type ChronikEintrag } from "@/lib/spiele/chronik";
+import { SPIEL_NAMEN, chronikTagKurz, loadChronikZwischen, loadLetzteChronik, type ChronikEintrag } from "@/lib/spiele/chronik";
+import { spielwocheFuer } from "@/lib/spiele/woche";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Spiele · TV · HausBoard" };
@@ -68,6 +69,16 @@ export default async function TvSpielePage() {
     letztePartie = await loadLetzteChronik();
   } catch {
     // Ohne Chronik bleibt der ruhige Standardsatz.
+  }
+
+  // Spielwoche (M4): ruhiges Wochenziel, nur aus Chronik-Einträgen der ISO-Woche.
+  let spielwoche: { kurz: string; anzeige: string; erfuellt: boolean } | null = null;
+  try {
+    const tag = todayKey();
+    const fortschritt = spielwocheFuer(new Date(), await loadChronikZwischen(startOfIsoWeek(tag), endOfIsoWeek(tag)));
+    spielwoche = { kurz: fortschritt.kurz, anzeige: fortschritt.anzeige, erfuellt: fortschritt.erfuellt };
+  } catch {
+    // Ohne Chronik bleibt die Zeile ruhig weg.
   }
 
   const status = running
@@ -157,7 +168,7 @@ export default async function TvSpielePage() {
   return (
     <>
       <TvPagePresence stage="spiele" title="Spiele" hint="FamilieParty, Activity, Kistenstaffel, Rückblick und Kopfgeld" />
-      <TvSpieleStart titel="Spiele" status={status} feld={`${karten.length} Spiele`} karten={karten} />
+      <TvSpieleStart titel="Spiele" status={status} feld={`${karten.length} Spiele`} karten={karten} spielwoche={spielwoche} />
     </>
   );
 }
