@@ -946,3 +946,135 @@ body .tv-shell .tvrev__person {
 body .tv-shell .tvrev__dot {
   color: #f2efe9 !important;
 }
+
+/* ====================================================================== */
+/* Welle 1: flache Hülle – Bereichsleiste 56 px, Farbtasten 56 px,         */
+/* Inhalt in der echten Resthöhe. Keine feste 16:9-Höhe, kein Überdecken.   */
+/* ====================================================================== */
+
+body .tv-shell {
+  grid-template-rows: minmax(0, 1fr) var(--tv-keys-h, 56px);
+}
+
+body.has-tvbar .tv-shell {
+  grid-template-rows: var(--tv-bar-h, 56px) minmax(0, 1fr) var(--tv-keys-h, 56px);
+}
+
+body.has-tvbar .tvbar {
+  grid-row: 1;
+}
+
+body.has-tvbar .tv-shell__main {
+  grid-row: 2;
+}
+
+body.has-tvbar .tvkeys.tvkeys {
+  grid-row: 3;
+}
+
+body .tv-shell .tvkeys.tvkeys {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  height: var(--tv-keys-h, 56px);
+  min-height: var(--tv-keys-h, 56px);
+  padding: 0 var(--tvf-pad-x);
+  border-top: 1px solid rgba(242, 239, 233, 0.12);
+  background: #0b0d10;
+  overflow: hidden;
+}
+
+body .tv-shell .tvkeys__lead {
+  color: #9aa3ad;
+  font-size: 28px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+body .tv-shell .tvkeys__list {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+body .tv-shell .tvkeys__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid rgba(242, 239, 233, 0.16);
+  border-radius: 999px;
+  color: #f2efe9;
+  font-size: 28px;
+  line-height: 1;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+body .tv-shell .tvkeys__item.is-active {
+  border-color: #c9a227;
+  background: rgba(201, 162, 39, 0.16);
+}
+
+body .tv-shell .tvkeys__key {
+  color: #c9a227;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+body .tv-shell .tvkeys__label {
+  color: #f2efe9;
+  font-size: 28px;
+  line-height: 1;
+}
+
+/* Der Inhalt beginnt in der Rahmenzeile und endet über den Farbtasten. */
+body .tv-shell__main {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Dekorative Spielfigur bleibt über den Farbtasten, nicht auf ihnen. */
+body.has-tvbar .spb.spb {
+  bottom: calc(var(--tv-keys-h, 56px) + 4px) !important;
+}
+
+/* Alte Kopf- und Abstandsregeln unter 700 px: nur noch enger, nie höher. */
+@media (max-height: 700px) {
+  body .tv-shell .tvframe {
+    padding: var(--tvf-pad-top) var(--tvf-pad-x) var(--tvf-pad-bottom) !important;
+  }
+}
+
+@media (max-height: 520px) {
+  body .tv-shell .tv-frame__head,
+  body .tv-shell .tvframe > .tvframe__head {
+    padding-bottom: 4px;
+  }
+  body .tv-shell .tvp__stage,
+  body .tv-shell .tvk__stage {
+    gap: 6px;
+  }
+}
+
+@media (max-height: 450px) {
+  body .tv-shell .tvkeys.tvkeys {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+
+@media (max-height: 400px) {
+  body .tv-shell .tvframe > .tvframe__head {
+    min-height: 52px;
+  }
+}

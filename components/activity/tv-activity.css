@@ -381,7 +381,7 @@
    Feld-Pille schrumpfen sanft, damit nichts unter die Karten läuft. */
 @media (max-height: 760px) {
   .tvka[data-tvka-page="activity"][data-tvka-klassisch="true"] .tvka__title {
-    font-size: 56px;
+    font-size: var(--ka-title);
   }
 
   .tvka[data-tvka-page="activity"][data-tvka-klassisch="true"] .tvka__rule {

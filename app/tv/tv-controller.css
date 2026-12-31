@@ -76,3 +76,8 @@
   justify-content: center;
   min-height: 56px;
 }
+
+/* Welle 1: Hinweis sitzt unter der Bereichsleiste, nicht auf ihr. */
+body.has-tvbar .tvctrl {
+  top: calc(var(--tv-bar-h, 56px) + 1.5vh);
+}

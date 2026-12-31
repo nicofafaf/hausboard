@@ -17,12 +17,19 @@
   --tv-radius-sm: 16px;
   --tv-motion: 380ms;
   --tv-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --tvf-pad-x: clamp(28px, 3.4vw, 64px);
-  --tvf-pad-top: clamp(16px, 2.2vh, 28px);
-  --tvf-pad-bottom: clamp(12px, 2vh, 24px);
-  --tvf-gap: clamp(8px, 1.4vh, 18px);
-  --tvf-head-h: clamp(64px, 8vh, 84px);
-  --tvf-foot-keys: 88px;
+  --tvf-pad-x: clamp(20px, 2.4vw, 48px);
+  --tvf-pad-top: clamp(12px, 3vh, 36px);
+  --tvf-pad-bottom: clamp(12px, 3vh, 36px);
+  --tvf-gap: clamp(6px, 1.2vh, 14px);
+  --tvf-head-h: clamp(56px, 6.2vh, 72px);
+  --tvf-foot-keys: 56px;
+  --tv-bar-h: 56px;
+  --tv-keys-h: 56px;
+  --tv-safe: 3vh;
+  --tv-target: 56px;
+  --tv-text: 28px;
+  --tv-title-min: 36px;
+  --tv-title-max: 42px;
   --tvf-foot-dock: clamp(220px, 21vh, 236px);
   --tvf-motion: var(--ds-dur-stage, 380ms);
   --tvf-ease: var(--ds-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
@@ -275,4 +282,47 @@ html body .tv-shell .tv-color-focus:focus,
 html body .tv-shell [tabindex="-1"]:focus:not(:focus-visible) {
   outline: 3px solid #c9a227 !important;
   outline-offset: 3px !important;
+}
+
+/* ---------- Welle 1: Höhenstufen für 400 bis 700 px ---------------------- */
+@media (max-height: 700px) {
+  :root {
+    --tvf-pad-x: clamp(18px, 2.2vw, 40px);
+    --tvf-pad-top: clamp(10px, 2.8vh, 24px);
+    --tvf-pad-bottom: clamp(10px, 2.8vh, 24px);
+    --tvf-gap: 8px;
+    --tvf-head-h: 56px;
+  }
+}
+
+@media (max-height: 600px) {
+  :root {
+    --tvf-pad-x: clamp(16px, 2vw, 32px);
+    --tvf-pad-top: clamp(9px, 2.6vh, 18px);
+    --tvf-pad-bottom: clamp(9px, 2.6vh, 18px);
+    --tvf-gap: 6px;
+  }
+}
+
+@media (max-height: 520px) {
+  :root {
+    --tvf-pad-x: clamp(14px, 1.8vw, 28px);
+    --tvf-pad-top: clamp(8px, 2.4vh, 14px);
+    --tvf-pad-bottom: clamp(8px, 2.4vh, 14px);
+  }
+}
+
+@media (max-height: 450px) {
+  :root {
+    --tvf-pad-x: clamp(12px, 1.6vw, 24px);
+    --tvf-pad-top: 3vh;
+    --tvf-pad-bottom: 3vh;
+  }
+}
+
+@media (max-height: 400px) {
+  :root {
+    --tvf-pad-top: 3vh;
+    --tvf-pad-bottom: 3vh;
+  }
 }

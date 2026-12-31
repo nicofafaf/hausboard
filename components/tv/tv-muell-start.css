@@ -137,3 +137,10 @@
     transition: none;
   }
 }
+
+/* ---------- Welle 1: Rahmenhöhe statt fester 16:9-Höhe ------------------ */
+.tvmu__row { gap: clamp(10px, 1.5vw, 28px); }
+.tvmu__frame { aspect-ratio: auto; height: clamp(84px, 17vh, 220px); border-radius: 14px; }
+.tvmu__label { padding-top: clamp(4px, 0.8vh, 8px); font-size: clamp(28px, 1.5vw, 34px); white-space: normal; overflow-wrap: anywhere; }
+.tvmu__note, .tvmu__days { font-size: 28px; line-height: 1.1; white-space: normal; }
+.tvmu__card.is-active { transform: translateY(-4px) scale(1.03); }

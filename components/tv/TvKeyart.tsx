@@ -12,7 +12,6 @@
  * zum Start /tv. Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad. Text ab 28 px,
  * Ziele ab 56 px, Kontrast ab 4,5:1, kein Scrollen, kein Leuchtschein.
  */
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useState, type KeyboardEvent } from "react";
@@ -139,8 +138,6 @@ export default function TvKeyart({
   bgs,
   klassisch = false,
   kopfZeile = false,
-  homeHref = "/tv",
-  homeLabel = "HausBoard Start",
   backFocus,
   aktiv = "",
   extra,
@@ -262,55 +259,30 @@ export default function TvKeyart({
         <div className="tvka__scrim" />
       </div>
 
-      {kopfZeile ? (
-        <header className="tvka__kopfzeile">
-          <div className="tvka__kopf-links">
-            <h1 className="tvka__title" data-tvka-title>
-              {titel}
-            </h1>
-            <p className="tvka__date" data-tvka-date>
-              {datum}
-            </p>
-          </div>
-          <div className="tvka__kopf-rechts">
-            <time className="tvka__clock" dateTime={uhr} aria-label={`Uhrzeit ${uhr}`}>
-              {uhr}
-            </time>
-            <p className="tvka__pill" data-tvka-field>
-              {feld}
-            </p>
-          </div>
-        </header>
-      ) : (
-        <>
-          <header className="tvka__head">
-            <Link href={homeHref} className="tvka__brand" data-tvka-home aria-label={homeLabel}>
-              <span className="tvka__mark" aria-hidden="true" />
-              <span className="tvka__word">HAUSBOARD</span>
-            </Link>
-            <time className="tvka__clock" dateTime={uhr} aria-label={`Uhrzeit ${uhr}`}>
-              {uhr}
-            </time>
-          </header>
-
-          <section className="tvka__hero" aria-live="polite">
-            <p className="tvka__date" data-tvka-date>
-              {datum}
-            </p>
-            <h1 className="tvka__title" data-tvka-title>
-              {titel}
-            </h1>
-            <span className="tvka__rule" aria-hidden="true" />
-            <p className="tvka__status" data-tvka-status>
-              {status}
-            </p>
-            {extra}
-            <p className="tvka__pill" data-tvka-field>
-              {feld}
-            </p>
-          </section>
-        </>
-      )}
+      <section
+        className={kopfZeile ? "tvka__hero tvka__hero--kopf" : "tvka__hero"}
+        aria-live="polite"
+      >
+        <p className="tvka__date" data-tvka-date>
+          {datum}
+        </p>
+        <h1 className="tvka__title" data-tvka-title>
+          {titel}
+        </h1>
+        <span className="tvka__rule" aria-hidden="true" />
+        <p className="tvka__status" data-tvka-status>
+          {status}
+        </p>
+        {extra}
+        {kopfZeile ? (
+          <time className="tvka__clock" dateTime={uhr} aria-label={`Uhrzeit ${uhr}`}>
+            {uhr}
+          </time>
+        ) : null}
+        <p className="tvka__pill" data-tvka-field>
+          {feld}
+        </p>
+      </section>
 
       <section className={stageClass ? `tvka__stage ${stageClass}` : "tvka__stage"} {...stageProps}>
         {children}

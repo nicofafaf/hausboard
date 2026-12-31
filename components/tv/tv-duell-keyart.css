@@ -331,3 +331,10 @@
     transition: none;
   }
 }
+
+/* ---------- Welle 1: kompakter Kopf und ruhige Resthöhe ----------------- */
+.tvka[data-tvka-page="duell"] { padding: 3vh var(--ka-pad); }
+.tvka[data-tvka-page="duell"] .tvka__stage { padding-top: 6px; }
+.tvdu__empty { padding: clamp(10px, 1.8vh, 22px) clamp(14px, 1.6vw, 26px); gap: 6px; }
+.tvdu__emptytitle { font-size: clamp(36px, 2.4vw, 42px); }
+.tvdu__emptytext { font-size: 28px; line-height: 1.2; }

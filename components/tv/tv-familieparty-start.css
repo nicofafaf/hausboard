@@ -125,3 +125,17 @@
     transition: none;
   }
 }
+
+/* ---------- Welle 1: kompakte Karten in der echten Resthöhe ------------- */
+.tvka[data-tvka-page="familieparty"] .tvka__title { font-size: var(--ka-title); }
+.tvfa__row { gap: clamp(8px, 1.2vw, 20px); }
+.tvfa__card { padding: clamp(8px, 1.1vw, 16px); border-radius: 14px; }
+.tvfa__symbol { width: clamp(30px, 5vh, 42px); height: clamp(30px, 5vh, 42px); }
+.tvfa__label { padding-top: clamp(4px, 0.8vh, 8px); font-size: clamp(28px, 1.5vw, 32px); }
+.tvfa__stand { padding-top: clamp(4px, 0.8vh, 8px); line-height: 1.15; }
+.tvfa__card.is-active { transform: translateY(-4px) scale(1.03); }
+@media (max-height: 520px) {
+  .tvfa__card { padding: 7px 9px; }
+  .tvfa__label, .tvfa__stand { padding-top: 3px; line-height: 1.1; }
+  .tvfa__card.is-active { transform: translateY(-3px) scale(1.02); }
+}

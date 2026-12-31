@@ -651,3 +651,34 @@
     font-size: 28px;
   }
 }
+
+/* Welle 1: Die Activity-Lobby liegt zwischen Bereichsleiste und Farbtasten. */
+body.has-tvbar .act-salon {
+  top: var(--tv-bar-h, 56px);
+  bottom: var(--tv-keys-h, 56px);
+}
+
+/* ---------- Welle 1: Lobby passt zwischen Leiste und Farbtasten --------- */
+@media (max-height: 700px) {
+  .act-salon { padding: clamp(3px, 1vh, 8px) clamp(12px, 1.8vw, 24px); }
+  .act-salon__kopf { min-height: 28px; }
+  .act-salon__raster { margin-top: 2px; gap: clamp(10px, 1.4vw, 20px); }
+  .act-salon__qrrahmen { height: clamp(72px, 22vh, 130px); }
+  .act-salon__code { font-size: clamp(40px, 9vh, 72px); }
+  .act-salon__steuerung { gap: 4px; }
+  .act-salon__anzahl, .act-salon__zeit { gap: 4px; }
+  .act-salon__anzahlbtn, .act-salon__zeitbtn { min-width: 56px; min-height: 56px; padding: 0 8px; }
+  .act-salon__aktionen { gap: 8px; }
+  .act-salon__btn { min-height: 56px; padding: 0 12px; }
+  .act-salon__btn--start { min-height: 56px; padding: 0 22px; font-size: 30px; }
+  .act-salon__team { gap: 4px; padding: 6px 8px; }
+  .act-salon__members { gap: 2px; }
+  .act-salon__spieler { min-height: 40px; padding: 2px 6px; }
+}
+@media (max-height: 450px) {
+  .act-salon { padding-top: 2px; padding-bottom: 2px; }
+  .act-salon__beitritt { gap: 14px; }
+  .act-salon__teams { gap: 6px; }
+  .act-salon__team { padding: 4px 6px; }
+  .act-salon__leer { line-height: 1.05; }
+}

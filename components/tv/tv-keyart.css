@@ -1,9 +1,10 @@
 /*
- * Gemeinsame Keyart-Hülle der TV-Funktionsseiten (/tv/essen/[box],
- * /tv/essen/sammlung, /tv/essen/duell, /tv/zug/ziehen, /tv/sonntag/ritual,
- * /tv/erinnerung/abend). Ruhig, kein Scrollen, kein Leuchtschein.
+ * Gemeinsame Keyart-Bühne der TV-Seiten. Die Bereichsleiste und die Farbtasten
+ * kommen aus der Hülle (tv-frame.css). Hier gibt es nur EINEN kompakten Kopf
+ * im Inhalt: Datum, Titel (36–42 px), Status und Feld in einer Zeile. Die
+ * Bühne füllt die echte Resthöhe zwischen Hülle und Farbtasten.
  * Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad (Tönungen nur als Alpha).
- * Text ab 28 px, Ziele ab 56 px, Kontrast ab 4,5:1.
+ * Text ab 28 px, Ziele ab 56 px, Kontrast ab 4,5:1, kein Scrollen.
  */
 
 .tvka {
@@ -11,28 +12,27 @@
   --ka-brass: #c9a227;
   --ka-light: #f2efe9;
   --ka-muted: #9aa3ad;
-  --ka-pad: clamp(32px, 3.4vw, 68px);
+  --ka-pad: clamp(20px, 2.4vw, 48px);
   --ka-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ka-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia,
     "Liberation Serif", "DejaVu Serif", "Times New Roman", serif;
+  --ka-title: clamp(36px, 2.6vw, 42px);
 
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 80;
+  z-index: 1;
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  /* Unten mindestens 24 px zur Bildkante (vorher 12–14 px bei 720). */
+  height: auto;
   margin: 0;
-  padding: 0 var(--ka-pad) clamp(24px, 2.8vh, 32px);
+  padding: 3vh var(--ka-pad) 3vh;
   overflow: hidden;
   background: var(--ka-bg);
   color: var(--ka-light);
   font-family: "Inter Tight", var(--font-head, "Inter Tight"), "Inter", ui-sans-serif, system-ui, sans-serif;
   font-size: 28px;
-  line-height: 1.2;
+  line-height: 1.15;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -83,94 +83,80 @@
     radial-gradient(60% 80% at 86% 34%, rgba(201, 162, 39, 0.2) 0%, rgba(201, 162, 39, 0) 68%);
 }
 
-/* ---------- Kopf: Wortzeichen links, Uhr rechts --------------------------- */
-
-.tvka__head {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  min-height: clamp(62px, 8vh, 92px);
-}
-
-.tvka__brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 18px;
-  min-height: 56px;
-  color: var(--ka-light);
-  text-decoration: none;
-  outline: none;
-}
-
-.tvka__brand:focus,
-.tvka__brand:focus-visible {
-  outline: none !important;
-  box-shadow: none !important;
-}
-
-.tvka__mark {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  flex: 0 0 auto;
-  border-radius: 2px;
-  background: var(--ka-brass);
-  transform: rotate(45deg);
-}
-
-.tvka__word {
-  font-family: var(--ka-serif);
-  font-size: clamp(28px, 1.9vw, 34px);
-  font-weight: 500;
-  letter-spacing: 0.34em;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.tvka__clock {
-  color: var(--ka-light);
-  font-family: var(--ka-serif);
-  font-size: clamp(32px, 2.3vw, 42px);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-}
-
-/* ---------- Titelblock links: Datum, Titel, Strich, Status, Feld ----------- */
+/* ---------- Ein Kopf im Inhalt: Datum, Titel, Status, Feld ---------------- */
 
 .tvka__hero {
   position: relative;
   z-index: 2;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  max-width: min(64rem, 82vw);
-  padding-top: clamp(0px, 0.4vh, 6px);
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
 }
 
 .tvka__date {
+  flex: 0 0 auto;
   margin: 0;
   color: var(--ka-brass);
-  font-size: clamp(28px, 1.5vw, 30px);
+  font-size: 28px;
   font-weight: 500;
   letter-spacing: 0.04em;
-  line-height: 1.15;
+  line-height: 1.1;
   white-space: nowrap;
 }
 
 .tvka__title {
+  flex: 0 0 auto;
   margin: 0;
   color: var(--ka-light);
   font-family: var(--ka-serif);
-  font-size: clamp(56px, 5.6vw, 108px);
+  font-size: var(--ka-title);
   font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.005em;
+  line-height: 1.02;
+  white-space: nowrap;
+}
+
+.tvka__rule {
+  display: block;
+  flex: 0 0 auto;
+  width: 3px;
+  height: 30px;
+  border-radius: 2px;
+  background: var(--ka-brass);
+}
+
+.tvka__status {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--ka-light);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.tvka__hero--kopf .tvka__date { order: 2; }
+.tvka__hero--kopf .tvka__title { order: 1; }
+.tvka__hero--kopf .tvka__rule { display: none; }
+.tvka__hero--kopf .tvka__status { display: none; }
+.tvka__hero--kopf .tvka__clock { order: 3; margin-left: auto; }
+.tvka__hero--kopf .tvka__pill { order: 4; }
+
+.tvka__clock {
+  flex: 0 0 auto;
+  color: var(--ka-light);
+  font-family: var(--ka-serif);
+  font-size: 32px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
+  letter-spacing: 0.03em;
   white-space: nowrap;
 }
 
@@ -179,47 +165,34 @@
   display: none;
 }
 
-.tvka__rule {
-  display: block;
-  width: clamp(56px, 4.6vw, 84px);
-  height: 3px;
-  margin: clamp(6px, 1vh, 14px) 0 clamp(6px, 1vh, 14px);
-  border-radius: 2px;
-  background: var(--ka-brass);
-}
-
-.tvka__status {
-  margin: 0;
-  color: var(--ka-light);
-  font-size: clamp(28px, 1.7vw, 34px);
-  font-weight: 400;
-  line-height: 1.25;
-}
-
 .tvka__pill {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  min-height: 56px;
-  margin: clamp(8px, 1.2vh, 16px) 0 0;
-  padding: 0 clamp(22px, 1.8vw, 32px);
+  min-height: 44px;
+  margin: 0;
+  padding: 0 18px;
   border: 1px solid rgba(201, 162, 39, 0.72);
   border-radius: 999px;
   background: rgba(201, 162, 39, 0.05);
   color: var(--ka-light);
-  font-size: clamp(28px, 1.5vw, 30px);
+  font-size: 28px;
   font-weight: 400;
   line-height: 1;
   white-space: nowrap;
 }
 
-/* ---------- Unten: Inhalt (Karten, Schritte, Bühne) ------------------------ */
+/* ---------- Bühne: nimmt die echte Resthöhe unter dem Kopf --------------- */
 
 .tvka__stage {
   position: relative;
   z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  min-width: 0;
   min-height: 0;
-  padding-top: clamp(8px, 1.4vh, 18px);
+  padding-top: clamp(6px, 1.4vh, 14px);
   overflow: hidden;
 }
 
@@ -234,8 +207,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  min-height: 56px;
-  padding-top: clamp(6px, 1vh, 12px);
+  min-height: 48px;
+  padding-top: clamp(4px, 0.8vh, 10px);
   color: var(--ka-muted);
   font-size: 28px;
   line-height: 1.2;
@@ -243,7 +216,6 @@
 
 /* ---------- Gemeinsame ruhige Bausteine ----------------------------------- */
 
-/* Knöpfe: 56 px hoch, 28 px Schrift, Messing im Fokus, kein Leuchtschein. */
 .tvka-btn {
   display: inline-flex;
   align-items: center;
@@ -252,7 +224,7 @@
   min-height: 56px;
   min-width: 56px;
   margin: 0;
-  padding: 0 26px;
+  padding: 0 22px;
   border: 2px solid rgba(154, 163, 173, 0.34);
   border-radius: 999px;
   background: rgba(11, 13, 16, 0.82);
@@ -292,12 +264,6 @@
   box-shadow: none !important;
 }
 
-.tvka-btn.tvka-btn--primary:focus-visible {
-  outline-color: var(--ka-brass) !important;
-}
-
-/* Karten im Goldfokus: 2-px-Messingkante, leicht größer, aktive Schrift in
-   Messing, kein Leuchtschein. Die Seiten legen Layout und Innenleben fest. */
 .tvka-card {
   position: relative;
   display: flex;
@@ -305,7 +271,7 @@
   min-width: 0;
   min-height: 56px;
   margin: 0;
-  padding: clamp(12px, 1.2vw, 20px);
+  padding: clamp(10px, 1.2vw, 18px);
   border: 2px solid rgba(154, 163, 173, 0.24);
   border-radius: 14px;
   background: rgba(11, 13, 16, 0.86);
@@ -332,116 +298,35 @@
 
 .tvka-card.is-active {
   border-color: var(--ka-brass);
-  transform: translateY(-6px) scale(1.04);
+  transform: translateY(-4px) scale(1.03);
 }
 
-/* ---------- Klassische Keyart-Seiten -------------------------------------- */
+/* ---------- Höhenstufen unter 700 px -------------------------------------- */
 
-/* Die älteren Keyart-Seiten (Start, Essen, Haus, Übersicht, Spiele, Chronik,
-   Müll, Budget, Kistenstaffel, FamilieParty, Bühne, Zug, Sonntag, Erinnerung,
-   Pack, Rückblick) behalten ihre großen Maße: weiter Rand, großer
-   Serifentitel, Bühne unten. Datum, Kopf und Rückweg kommen aus der Hülle. */
-
-.tvka[data-tvka-klassisch="true"] {
-  --ka-pad: clamp(40px, 4.4vw, 88px);
-  /* Kopf, Titelblock in natürlicher Höhe, Bühne bekommt den Rest. Vorher stand
-     der Titelblock in minmax(0, 1fr) und wurde bei hohem Bühneninhalt (z. B.
-     zwei Kartenreihen) zusammengedrückt; sein Inhalt lief dann unter die
-     Karten. */
-  grid-template-rows: auto auto minmax(0, 1fr);
-  padding: 0 var(--ka-pad) clamp(24px, 4vh, 52px);
+@media (max-height: 700px) {
+  .tvka { --ka-pad: clamp(18px, 2.2vw, 40px); }
 }
 
-.tvka[data-tvka-klassisch="true"] .tvka__head {
-  min-height: clamp(76px, 9vh, 108px);
+@media (max-height: 600px) {
+  .tvka__hero { gap: 4px 12px; }
+  .tvka__pill { min-height: 42px; padding: 0 14px; }
+  .tvka__clock { font-size: 28px; }
 }
 
-.tvka[data-tvka-klassisch="true"] .tvka__brand {
-  gap: 20px;
+@media (max-height: 520px) {
+  .tvka { --ka-pad: clamp(16px, 2vw, 32px); }
+  .tvka__rule { height: 26px; }
+  .tvka__stage { padding-top: 6px; }
 }
 
-.tvka[data-tvka-klassisch="true"] .tvka__word {
-  font-size: clamp(28px, 2vw, 36px);
+@media (max-height: 450px) {
+  .tvka__hero { gap: 2px 10px; }
+  .tvka__pill { min-height: 38px; padding: 0 12px; }
 }
 
-.tvka[data-tvka-klassisch="true"] .tvka__clock {
-  font-size: clamp(32px, 2.4vw, 44px);
-}
-
-.tvka[data-tvka-klassisch="true"] .tvka__scrim {
-  background:
-    linear-gradient(90deg, rgba(11, 13, 16, 0.91) 0%, rgba(11, 13, 16, 0.84) 28%, rgba(11, 13, 16, 0.5) 54%, rgba(11, 13, 16, 0.08) 82%),
-    linear-gradient(0deg, rgba(11, 13, 16, 0.96) 0%, rgba(11, 13, 16, 0.78) 24%, rgba(11, 13, 16, 0.24) 48%, rgba(11, 13, 16, 0) 68%),
-    radial-gradient(120% 120% at 50% 42%, rgba(11, 13, 16, 0) 42%, rgba(11, 13, 16, 0.66) 100%),
-    radial-gradient(60% 80% at 86% 34%, rgba(201, 162, 39, 0.22) 0%, rgba(201, 162, 39, 0) 68%);
-}
-
-.tvka[data-tvka-klassisch="true"] .tvka__hero {
-  align-self: start;
-  max-width: min(48rem, 56vw);
-  padding-top: 0;
-}
-
-.tvka[data-tvka-klassisch="true"] .tvka__date {
-  margin: 0;
-  color: var(--ka-brass);
-  font-size: clamp(28px, 1.7vw, 32px);
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.tvka[data-tvka-klassisch="true"] .tvka__title {
-  margin: 0;
-  font-size: clamp(72px, 7.4vw, 140px);
-}
-
-.tvka[data-tvka-klassisch="true"] .tvka__rule {
-  width: clamp(64px, 5.6vw, 96px);
-  margin: clamp(14px, 2.2vh, 26px) 0 clamp(14px, 2.2vh, 24px);
-}
-
-.tvka[data-tvka-klassisch="true"] .tvka__status {
-  font-size: clamp(28px, 1.9vw, 36px);
-  line-height: 1.3;
-}
-
-.tvka[data-tvka-klassisch="true"] .tvka__pill {
-  min-height: 58px;
-  margin: clamp(16px, 2.4vh, 28px) 0 0;
-  padding: 0 clamp(24px, 2vw, 36px);
-  font-size: clamp(28px, 1.7vw, 32px);
-}
-
-.tvka[data-tvka-klassisch="true"] .tvka__stage {
-  display: flex;
-  align-items: flex-end;
-  min-height: 0;
-  padding-top: clamp(16px, 3vh, 36px);
-  overflow: visible;
-}
-
-/* Kurze Bildschirme (1280×720): Auf den klassischen Seiten bleibt neben dem
-   Kopf zu wenig Höhe für Titelblock und Bühne. Titel, Strich, Feld und
-   Bühnenabstand werden deshalb etwas kleiner; Spiele und Übersicht regeln
-   ihre zwei Kartenreihen zusätzlich in ihrer eigenen CSS. */
-@media (max-height: 820px) {
-  .tvka[data-tvka-klassisch="true"]:not([data-tvka-page="spiele"]):not([data-tvka-page="uebersicht"]):not([data-tvka-page="pack"]) .tvka__title {
-    font-size: clamp(56px, 5.6vw, 96px);
-  }
-
-  .tvka[data-tvka-klassisch="true"]:not([data-tvka-page="spiele"]):not([data-tvka-page="uebersicht"]):not([data-tvka-page="pack"]) .tvka__rule {
-    margin: 8px 0;
-  }
-
-  .tvka[data-tvka-klassisch="true"]:not([data-tvka-page="spiele"]):not([data-tvka-page="uebersicht"]):not([data-tvka-page="pack"]) .tvka__pill {
-    margin-top: 8px;
-  }
-
-  .tvka[data-tvka-klassisch="true"]:not([data-tvka-page="spiele"]):not([data-tvka-page="uebersicht"]):not([data-tvka-page="pack"]) .tvka__stage {
-    padding-top: 16px;
-  }
+@media (max-height: 400px) {
+  .tvka__date { font-size: 28px; }
+  .tvka__status { line-height: 1.05; }
 }
 
 /* ---------- Reduzierte Bewegung ------------------------------------------- */

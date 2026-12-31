@@ -106,7 +106,12 @@ export default function ActivityPartyLobby({
   // Start hat den Fokus, sonst „Zufällig mischen“; OK auf der Fernbedienung löst aus.
   useEffect(() => {
     const id = window.setTimeout(() => {
-      const ziel = startRef.current && !startRef.current.disabled ? startRef.current : zufallRef.current;
+      const ziel =
+        startRef.current && !startRef.current.disabled
+          ? startRef.current
+          : zufallRef.current && !zufallRef.current.disabled
+            ? zufallRef.current
+            : rootRef.current?.querySelector<HTMLButtonElement>(".act-salon__anzahlbtn:not(:disabled)");
       ziel?.focus({ preventScroll: true });
     }, 40);
     return () => window.clearTimeout(id);

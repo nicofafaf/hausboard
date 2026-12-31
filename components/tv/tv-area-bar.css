@@ -1,20 +1,15 @@
-/* TV-Leiste oben: fünf Bereiche, 28-px-Schrift, Ziele ab 56 px, nur die
-   vier HausBoard-Farben. */
+/* TV-Bereichsleiste: eine eigene Zeile im Rahmen, 56 px hoch, nie fest
+   über dem Inhalt. Fünf Bereiche, 28-px-Schrift, Ziele 56 px. */
 .tvbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 120;
+  position: relative;
+  z-index: 1;
   display: flex;
-  align-items: stretch;
+  align-items: center;
   gap: 8px;
   width: 100%;
-  height: 76px;
-  min-height: 72px;
-  /* Oben 14 px: die Beschriftungen stehen damit rund 26 px unter der Bildkante
-     (Prüfung: mindestens 24 px), die Leiste bleibt 76 px hoch. */
-  padding: 14px clamp(28px, 3.4vw, 64px) 6px;
+  height: var(--tv-bar-h, 56px);
+  min-height: var(--tv-bar-h, 56px);
+  padding: 0 clamp(14px, 2.4vw, 48px);
   border-bottom: 1px solid rgba(201, 162, 39, 0.3);
   background: #0b0d10;
   box-sizing: border-box;
@@ -26,15 +21,18 @@
   justify-content: center;
   flex: 1 1 0;
   min-width: 0;
+  height: 56px;
   min-height: 56px;
-  padding: 0 16px;
+  padding: 0 12px;
   border: 1px solid rgba(242, 239, 233, 0.12);
   border-radius: 999px;
+  background: transparent;
   color: rgba(242, 239, 233, 0.78);
   font-size: 28px;
   line-height: 1.1;
   text-decoration: none;
   white-space: nowrap;
+  box-sizing: border-box;
 }
 
 .tvbar__item.is-active {
@@ -44,33 +42,20 @@
 }
 
 .tvbar__item:focus,
-.tvbar__item:focus-visible,
-.tvbar__remote:focus,
-.tvbar__remote:focus-visible {
-  outline: 3px solid #c9a227;
-  outline-offset: 3px;
+.tvbar__item:focus-visible {
+  outline: 3px solid #c9a227 !important;
+  outline-offset: -3px !important;
   box-shadow: none !important;
 }
 
-.tvbar__remote {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 56px;
-  padding: 0 20px;
-  border: 1px solid rgba(201, 162, 39, 0.5);
-  border-radius: 999px;
-  color: #f2efe9;
-  font-size: 28px;
-  line-height: 1.1;
-  text-decoration: none;
-  white-space: nowrap;
+.tvbar__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* Die TV-Seiten sind vollflächig fest positioniert. Mit der Leiste oben
-   beginnen sie 76 px tiefer, damit nichts verdeckt wird. */
-body.has-tvbar .tvka {
-  top: 76px;
-  height: calc(100vh - 76px);
-  height: calc(100dvh - 76px);
+/* Die alte feste Leiste über dem Keyart gibt es nicht mehr: der Inhalt lebt
+   in der mittleren Rahmenzeile zwischen Bereichsleiste und Farbtasten. */
+
+@media (prefers-reduced-motion: reduce) {
+  .tvbar__item { transition: none !important; }
 }

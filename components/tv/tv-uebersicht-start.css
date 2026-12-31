@@ -308,3 +308,47 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+/* ---------- Welle 1: ein Kopf, zwei Reihen in der Resthöhe -------------- */
+.tvka[data-tvka-page="uebersicht"] {
+  padding: 3vh var(--ka-pad);
+}
+.tvka[data-tvka-page="uebersicht"] .tvka__hero {
+  max-width: none;
+  padding-top: 0;
+}
+.tvka[data-tvka-page="uebersicht"] .tvka__title {
+  font-size: var(--ka-title);
+}
+.tvka[data-tvka-page="uebersicht"] .tvka__rule {
+  width: 3px;
+  height: 26px;
+  margin: 0;
+}
+.tvka[data-tvka-page="uebersicht"] .tvka__status { white-space: normal; }
+.tvka[data-tvka-page="uebersicht"] .tvka__pill {
+  min-height: 42px;
+  margin: 0;
+  padding: 0 14px;
+}
+.tvka[data-tvka-page="uebersicht"] .tvka__stage {
+  justify-content: flex-end;
+  gap: clamp(6px, 1.4vh, 18px);
+  padding-top: 6px;
+}
+.tvt__row { gap: clamp(8px, 1.2vw, 20px); }
+.tvt__frame { aspect-ratio: auto; height: clamp(56px, 15vh, 200px); border-radius: 14px; }
+.tvt__label { padding-top: clamp(2px, 0.5vh, 6px); font-size: clamp(28px, 1.5vw, 34px); }
+.tvt__note { font-size: 28px; line-height: 1.12; white-space: normal; overflow-wrap: anywhere; }
+.tvt__card.is-active { transform: translateY(-3px) scale(1.025); }
+.tvt__row--zeichen .tvt__frame { width: 42px; height: 42px; padding: 4px; }
+.tvt__gsymbol { width: 30px; height: 30px; }
+.tvt__row--zeichen .tvt__label { font-size: 28px; }
+.tvt__row--zeichen .tvt__note { line-height: 1.05; }
+@media (max-height: 520px) {
+  .tvka[data-tvka-page="uebersicht"] .tvka__stage { gap: 6px; padding-top: 4px; }
+  .tvt__label, .tvt__note { line-height: 1.05; }
+  .tvt__row--zeichen { gap: 8px; }
+  .tvt__row--zeichen .tvt__frame { width: 40px; height: 40px; }
+  .tvt__row--zeichen .tvt__label { padding-top: 0; }
+}
