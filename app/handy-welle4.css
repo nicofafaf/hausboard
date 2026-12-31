@@ -1,0 +1,28 @@
+/*
+ * Welle 4: zentrale Handy-Tokens. Die Werte spiegeln lib/handy/welle4.ts.
+ * Nur Maße und Layout; Farben #0b0d10, #c9a227, #f2efe9, #9aa3ad.
+ * Am TV (ab 1000 px) ändert diese Datei nichts.
+ */
+:root {
+  --h4-font-small: 16px;
+  --h4-font-body: 16px;
+  --h4-font-label: 18px;
+  --h4-font-card: 20px;
+  --h4-font-title: 28px;
+  --h4-touch: 44px;
+  --h4-nav: 72px;
+  --h4-gap: 8px;
+  --h4-pad: 16px;
+}
+
+/* Einstellungen: der Inhalt scrollt nur in seinem eigenen Bereich; unten
+   bleibt Platz, damit das letzte Feld über Aktionsleiste und BottomNav endet. */
+@media (max-width: 999px) {
+  body.r-einstellungen .stage--detail .detail__main {
+    padding-bottom: calc(156px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body.r-einstellungen .settings {
+    gap: 12px;
+  }
+}

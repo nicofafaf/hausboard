@@ -673,3 +673,162 @@ html body .rhp :where(a[href], button) {
     transition: none !important;
   }
 }
+
+/* ---------- Welle 4: Woche am Handy, alles auf einen Blick --------------- */
+
+@media (max-width: 899px) {
+  .rhp {
+    height: 100dvh;
+    min-height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+    padding: 12px var(--h4-pad, 16px);
+    gap: 8px;
+  }
+
+  /* Die obere Leiste bleibt als Navigation, aber einreihig und 44 px hoch. */
+  .rhp .tvbar {
+    flex-wrap: nowrap;
+    gap: 0;
+    width: 100%;
+    padding: 0 0 6px;
+  }
+
+  .rhp .tvbar__item {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px !important;
+    padding: 0 1px;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+
+  .rhp__head {
+    min-height: 36px;
+  }
+
+  .rhp__brand {
+    font-size: 16px;
+    letter-spacing: 0.14em;
+  }
+
+  .rhp__clock {
+    font-size: 16px;
+  }
+
+  .rhp__hero {
+    row-gap: 2px;
+  }
+
+  .rhp__title {
+    font-size: 28px;
+  }
+
+  .rhp__herometa {
+    font-size: 16px;
+    line-height: 1.15;
+  }
+
+  .rhp__rule {
+    width: 48px;
+    height: 2px;
+  }
+
+  .rhp__stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .rhp__weekbar {
+    gap: 4px;
+  }
+
+  .rhp__weekstrip {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  .rhp__day {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    min-height: 44px;
+    padding: 0;
+    overflow: hidden;
+    font-size: 16px;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    text-align: center;
+  }
+
+  /* Am kurzen Handy trägt jede Kachel nur ihr Datum; heute zusätzlich „Heute“. */
+  .rhp__day:not(.is-today) .rhp__dayname {
+    display: none;
+  }
+
+  .rhp__week {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 0;
+    min-height: 0;
+  }
+
+  .rhp__col {
+    padding: 6px 8px;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .rhp__colhead {
+    margin-bottom: 2px;
+    padding-bottom: 2px;
+  }
+
+  .rhp__colname {
+    font-size: 17px;
+    line-height: 1.1;
+  }
+
+  .rhp__duty {
+    margin-top: 0;
+    font-size: 16px;
+    line-height: 1.1;
+  }
+
+  .rhp__tasks {
+    gap: 1px;
+    overflow: hidden;
+  }
+
+  .rhp__task {
+    gap: 4px;
+    padding: 0;
+    font-size: 16px;
+    line-height: 1.15;
+  }
+
+  .rhp__tasktitle {
+    display: block;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .rhp__flag {
+    width: 18px;
+    height: 18px;
+    font-size: 16px;
+  }
+
+  .rhp__more,
+  .rhp__calm {
+    margin-top: 1px;
+    padding: 0;
+    font-size: 16px;
+    line-height: 1.15;
+  }
+}

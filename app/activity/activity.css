@@ -1507,9 +1507,31 @@
 }
 
 @media (max-height: 700px) {
+  /* Welle 4: kurze Handys (360×640, 375×667) ohne Scrollen und über der Leiste. */
+  .act-page {
+    padding: 10px 14px calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .act-hand {
+    gap: 10px;
+  }
+
+  .act-hand__head {
+    gap: 10px;
+    padding-bottom: 6px;
+  }
+
+  .act-hand__title {
+    font-size: 26px;
+  }
+
+  .act-hand__version {
+    display: none;
+  }
+
   .act-hand__karte {
     gap: 6px;
-    padding: 10px;
+    padding: 8px;
   }
 
   .act-hand__kartehead {
@@ -1518,19 +1540,28 @@
 
   .act-hand__karte .act-hand__kartebody {
     gap: 6px;
-    padding: 8px;
+    padding: 6px;
   }
 
   .act-hand__karte .act-hand__kartenruecken {
-    width: 84px;
+    width: 72px;
   }
 
   .act-hand__karte .act-hand__term {
-    font-size: clamp(28px, 8.5vw, 40px);
+    font-size: clamp(26px, 8vw, 36px);
   }
 
   .act-hand__kartefuss {
     gap: 6px;
+  }
+
+  .act-hand__karte .act-hand__showterm {
+    min-height: 64px !important;
+    font-size: 20px;
+  }
+
+  .act-hand__karte .act-hand__hide {
+    min-height: 64px !important;
   }
 
   .act-hand__kartenextra .act-hand__joker,
@@ -1544,6 +1575,44 @@
     min-width: 128px;
     min-height: 128px;
     font-size: 21px;
+  }
+}
+
+/* 360×640: Karte und „Zug 1“ bleiben über der Verbunden-Leiste. */
+@media (max-height: 660px) {
+  .act-page {
+    padding-top: 6px;
+    padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .act-hand {
+    gap: 8px;
+  }
+
+  .act-hand__head {
+    padding-bottom: 4px;
+  }
+
+  .act-hand__eyebrow,
+  .act-hand__who {
+    display: none;
+  }
+
+  .act-hand__title {
+    font-size: 22px;
+  }
+
+  .act-hand__karte {
+    gap: 4px;
+    padding: 6px;
+  }
+
+  .act-hand__karte .act-hand__kartebody {
+    padding: 4px;
+  }
+
+  .act-hand__karte .act-hand__kartenruecken {
+    width: 52px;
   }
 }
 

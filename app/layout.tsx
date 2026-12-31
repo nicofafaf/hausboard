@@ -13,6 +13,7 @@ import "@/components/moments/moment.css";
 // außerhalb der (shell)-Gruppe liegt. Ein Import im Root-Layout verhindert,
 // dass eine Seite ohne ihre CSS-Datei ausgeliefert wird.
 import "./(shell)/shell.css";
+import "./handy-welle4.css";
 import AppFrame from "@/components/shell/AppFrame";
 import HausReaktionBridge from "@/components/haus3d/HausReaktionBridge";
 import RouteTags from "@/components/shell/RouteTags";

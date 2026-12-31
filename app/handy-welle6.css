@@ -823,3 +823,124 @@ body.r-fpmenu .fp-menu__mnav {
     outline-offset: 3px;
   }
 }
+
+/* ---------- Welle 4: Solo und Brett ohne Scrollen, alles über der Leiste -- */
+
+@media (max-width: 899px) {
+  body.r-brett .stage--detail,
+  body.r-solo .stage--detail {
+    padding: 10px 12px 8px;
+    gap: 8px;
+  }
+
+  body.r-brett .stage--detail .detail__main,
+  body.r-solo .stage--detail .detail__main {
+    overflow: hidden;
+  }
+
+  /* Der TV-Knopf rückt in die Zeile der Zurück-Taste; unten bleibt alles frei. */
+  body.r-solo .bottomnav__tv,
+  body.r-brett .bottomnav__tv {
+    top: 62px;
+    right: 12px;
+    bottom: auto;
+    min-height: var(--h4-touch, 44px);
+    padding: 0 12px;
+    font-size: 16px;
+  }
+
+  /* Silhouettenleiste und Doppel-Marke sind Schmuck und kosten zu viel Höhe. */
+  body.r-brett .fp-figurenleiste,
+  body.r-brett .brett__brand {
+    display: none;
+  }
+
+  body.r-brett .brett {
+    gap: 6px;
+  }
+
+  body.r-brett .brett__title {
+    font-size: var(--h4-font-card, 20px);
+    line-height: 1.1;
+  }
+
+  body.r-brett .brett__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  body.r-brett .brett__tile {
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 16px;
+  }
+
+  body.r-brett .brett__copy {
+    gap: 2px;
+  }
+
+  body.r-brett .brett__name {
+    font-size: 17px;
+    line-height: 1.15;
+  }
+
+  body.r-brett .brett__state {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    font-size: var(--h4-font-body, 16px);
+    line-height: 1.15;
+  }
+
+  body.r-brett .brett__btn {
+    min-height: var(--h4-touch, 44px);
+    padding: 6px 8px;
+    border-radius: 12px;
+    font-size: var(--h4-font-body, 16px);
+  }
+
+  body.r-solo .memory {
+    gap: 6px;
+    padding: 8px;
+    border-radius: 18px;
+  }
+
+  body.r-solo .memory__head {
+    gap: 6px 8px;
+  }
+
+  body.r-solo .memory__status {
+    font-size: 17px;
+    line-height: 1.15;
+  }
+
+  body.r-solo .memory__meta {
+    gap: 6px 10px;
+  }
+
+  body.r-solo .memory__meta .hb-btn {
+    min-height: var(--h4-touch, 44px);
+    padding: 0 12px;
+    border-radius: 12px;
+  }
+
+  body.r-solo .memory__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  body.r-solo .memory__card {
+    height: 44px;
+    min-height: var(--h4-touch, 44px);
+    aspect-ratio: auto;
+    border-radius: 12px;
+    font-size: 20px;
+  }
+
+  body.r-solo .memory__hint {
+    font-size: var(--h4-font-body, 16px);
+    line-height: 1.25;
+  }
+}

@@ -148,3 +148,30 @@
     transition: none;
   }
 }
+
+/* Welle 4: Auf /haus liegt der schwebende TV-Knopf sonst über „Personen“ und
+   „Verlauf“. Er rückt in die Kopfzeile zwischen Wortzeichen und Uhr. */
+@media (max-width: 899px) {
+  body.r-hausd .bottomnav__tv {
+    top: 8px;
+    right: 74px;
+    bottom: auto;
+    min-height: var(--h4-touch, 44px);
+    gap: 4px;
+    padding: 0 8px;
+    font-size: 16px;
+  }
+
+  /* Wortzeichen etwas schmaler, damit der TV-Knopf in die Kopfzeile passt. */
+  body.r-hausd .hstart__brand {
+    font-size: 16px;
+  }
+
+  body.r-hausd .hstart__word {
+    letter-spacing: 0.12em;
+  }
+
+  .hpage__links {
+    margin-bottom: 0;
+  }
+}
