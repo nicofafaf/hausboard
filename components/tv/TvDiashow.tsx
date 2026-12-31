@@ -159,6 +159,30 @@ export default function TvDiashow({ data }: { data: DiaData }) {
     };
   }, []);
 
+  // Der TV meldet sich bei der Fernbedienung regelmäßig als Startfläche, damit
+  // das Handy nicht fälschlich „TV nicht verbunden“ zeigt und die Aktionen
+  // (u. a. „Offene Aufgaben am TV“) sichtbar bleiben.
+  useEffect(() => {
+    const send = async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        await fetch("/api/tv/remote/report", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            report: { stage: "start", title: "Start", hint: "", volume: 6, paused: false, screenOn: true },
+          }),
+          cache: "no-store",
+        });
+      } catch {
+        // Kein Netz: der nächste Herzschlag versucht es wieder.
+      }
+    };
+    void send();
+    const id = window.setInterval(() => void send(), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
   // Fokus startet immer auf „Heute“.
   useEffect(() => {
     setGoal("heute");

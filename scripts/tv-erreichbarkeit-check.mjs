@@ -320,7 +320,9 @@ try {
     try {
       const { phone, phoneCtx, tvCtx } = await pairRemote(browser, BASE, { adminState: AUTH_STATE, tvState: storageState });
       const tvPage = tvCtx.pages()[0] ?? (await tvCtx.newPage());
-      await tvPage.goto(`${BASE}/tv`, { waitUntil: "domcontentloaded", timeout: 30000 });
+      // Nach dem Koppeln leitet /tv/koppeln selbst auf /tv um; ein gleichzeitiges
+      // goto kann von dieser Navigation unterbrochen werden – dann nur warten.
+      await tvPage.goto(`${BASE}/tv`, { waitUntil: "domcontentloaded", timeout: 30000 }).catch(() => undefined);
       await tvPage.waitForSelector("[data-tvh-root]", { timeout: 30000 });
       await phone.waitForTimeout(900);
       // Haus-Karte antippen: der TV öffnet /tv/haus, die Fernbedienung zeigt die Haus-Aktionen.
