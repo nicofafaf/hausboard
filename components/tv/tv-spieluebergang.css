@@ -47,6 +47,28 @@
   transform: scaleX(1);
 }
 
+.tvue__siegel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  border: 2px solid rgba(201, 162, 39, 0.6);
+  border-radius: 50%;
+  background: rgba(201, 162, 39, 0.08);
+  color: #c9a227;
+}
+
+.tvue__figur {
+  margin: 0;
+  font-family: var(--font-display, "Inter Tight", var(--font-body, "Inter", sans-serif));
+  font-size: 32px;
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: #c9a227;
+}
+
 .tvue__kicker {
   margin: 0;
   font-family: var(--font-body, "Inter", ui-sans-serif, system-ui, sans-serif);
@@ -81,6 +103,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   /* Keine Bewegung: der Zwischenschritt erscheint sofort und blendet nur aus. */
+  .tvue__siegel,
+  .tvue__figur {
+    animation: none;
+    transition: none;
+  }
+
   .tvue {
     transition: opacity 150ms linear;
   }

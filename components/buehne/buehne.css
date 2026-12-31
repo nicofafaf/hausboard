@@ -267,6 +267,84 @@
   text-overflow: ellipsis;
 }
 
+/* ---------- Der Salon (Spiele-Bereich) ------------------------------------ */
+
+.bp--salon .bp__backdrop {
+  background: #0b0d10;
+}
+
+.bp--salon .bp__bg {
+  opacity: 0.3;
+  animation: bp-bg-in-salon 360ms var(--bp-ease) both;
+}
+
+@keyframes bp-bg-in-salon {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.3;
+  }
+}
+
+.bp__licht {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  background:
+    radial-gradient(72% 52% at 50% 100%, rgba(242, 239, 233, 0.2) 0%, rgba(201, 162, 39, 0.14) 40%, rgba(11, 13, 16, 0) 74%),
+    linear-gradient(180deg, rgba(11, 13, 16, 0.5) 0%, rgba(11, 13, 16, 0) 42%);
+  transition: opacity 240ms var(--bp-ease);
+}
+
+.bp__card.is-active .bp__licht {
+  opacity: 1;
+}
+
+.bp__figur {
+  position: absolute;
+  left: 10px;
+  bottom: 4px;
+  z-index: 2;
+  display: block;
+  width: clamp(72px, 34%, 132px);
+  filter: drop-shadow(0 3px 4px rgba(11, 13, 16, 0.7));
+  transform-origin: 50% 100%;
+  transition: transform 220ms var(--bp-ease);
+}
+
+.bp__card.is-active .bp__figur {
+  transform: translateY(-4px) scale(1.06);
+}
+
+.bp__figur .jfig {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+}
+
+.bp__siegel {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid rgba(201, 162, 39, 0.55);
+  border-radius: 50%;
+  background: rgba(11, 13, 16, 0.78);
+  color: var(--bp-brass);
+}
+
+.bp__card.is-active .bp__siegel {
+  border-color: var(--bp-brass);
+  color: var(--bp-light);
+}
+
 /* ---------- Fußzeile ------------------------------------------------------- */
 
 .bp__foot {
@@ -469,8 +547,18 @@
     opacity: 0.22;
   }
 
+  .bp--salon .bp__bg {
+    opacity: 0.3;
+  }
+
   .bp__card,
-  .bp__tab {
+  .bp__tab,
+  .bp__figur,
+  .bp__licht {
     transition: none;
+  }
+
+  .bp__card.is-active .bp__figur {
+    transform: none;
   }
 }

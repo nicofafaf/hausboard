@@ -113,3 +113,21 @@ Hinweis: Die längsten Signale (`subbassalarm`, `lockdown`, `tresor_oeffnung`,
 Signal“ gilt für den HausBoard-Klang-Satz und bleibt dort unverändert. Für
 NULLSTUNDE sind die langen Signale bewusst gewählt (Sub-Bass, Vorhang,
 Tresor-Öffnung) und hier einzeln aufgeführt.
+
+## Spiele-Klang-Engine (`lib/game/klang.ts`)
+
+Eigene Web-Audio-Synthese, keine Audiodateien, CC0 1.0. Alle Signale ≤ 400 ms,
+Gain ≤ 0,055, erst nach einer echten Geste. Globaler Stumm-Schalter in
+`localStorage` (`hausboard.spiele.ton`, „aus“ = stumm).
+
+| Signal | Welle | Gain | Töne (Hz, Start ms, Dauer ms) |
+| --- | --- | ---: | --- |
+| `fokus` | Dreieck | 0,028 | 660 @ 0 (50) |
+| `druck` | Dreieck | 0,030 | 320 @ 0 (60) |
+| `figuren-ruf` | Dreieck | 0,032 | zwei Töne je Figur (90 + 110 ms), z. B. Wettmeister 392/523, Kleine Flamme 659/880 |
+| `landen` | Sinus | 0,050 | 90 @ 0 (120) |
+| `sieg-akkord` | Dreieck | 0,045 | 262 @ 0 (110), 392 @ 70 (110), 523 @ 140 (110), 659 @ 210 (110) |
+| `fehler` | Sinus | 0,036 | 180→130 @ 0 (150) |
+
+Quelle und Lizenz für alle sechs: eigene Komposition im Projekt,
+CC0 1.0. Keine Fremdaufnahme.

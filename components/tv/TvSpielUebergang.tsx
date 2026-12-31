@@ -9,6 +9,8 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import Siegel from "@/components/game/juice/Siegel";
+import { FIGUR_NACH_ID, figurFuerPfad, type FigurId } from "@/lib/game/figuren";
 import "./tv-spieluebergang.css";
 
 type Phase = "idle" | "show" | "out";
@@ -53,6 +55,7 @@ export default function TvSpielUebergang() {
   const pathname = usePathname() ?? "/";
   const [phase, setPhase] = useState<Phase>("idle");
   const [name, setName] = useState("");
+  const [figur, setFigur] = useState<FigurId | null>(null);
   const pendingRef = useRef<{ pathname: string; href: string } | null>(null);
   const pathRef = useRef(pathname);
   const phaseRef = useRef<Phase>("idle");
@@ -82,6 +85,7 @@ export default function TvSpielUebergang() {
     if (vorher === pathname || !istTvPfad(vorher) || !istTvPfad(pathname)) return;
     if (pendingRef.current) return;
     setName(spielName(pathname));
+    setFigur(figurFuerPfad(pathname)?.id ?? null);
     setPhase("show");
     const out = window.setTimeout(() => {
       setPhase("out");
@@ -120,6 +124,7 @@ export default function TvSpielUebergang() {
       clearTimers();
       pendingRef.current = { pathname: ziel.pathname, href: `${ziel.pathname}${ziel.search}${ziel.hash}` };
       setName(spielName(ziel.pathname));
+      setFigur(figurFuerPfad(ziel.pathname)?.id ?? null);
       setPhase("show");
       const reduziert =
         typeof window.matchMedia === "function" &&
@@ -157,6 +162,7 @@ export default function TvSpielUebergang() {
   }, [router]);
 
   const aktiv = phase !== "idle";
+  const figurDef = figur ? FIGUR_NACH_ID[figur] : null;
   return (
     <div
       className={`tvue${aktiv ? " is-active" : ""}`}
@@ -168,10 +174,20 @@ export default function TvSpielUebergang() {
     >
       <div className="tvue__inner">
         <span className="tvue__linie" aria-hidden="true" />
+        {figurDef ? (
+          <span className="tvue__siegel" data-tv-uebergang-figur={figurDef.id} aria-hidden="true">
+            <Siegel art={figurDef.siegel} groesse={48} />
+          </span>
+        ) : null}
         <p className="tvue__kicker">HausBoard · TV</p>
         <p className="tvue__name" data-tv-uebergang-titel>
           {name}
         </p>
+        {figurDef ? (
+          <p className="tvue__figur" data-tv-uebergang-figurname>
+            {figurDef.name}
+          </p>
+        ) : null}
         <span className="tvue__linie" aria-hidden="true" />
       </div>
     </div>

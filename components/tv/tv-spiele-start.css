@@ -1,12 +1,14 @@
 /*
- * TV-Seite Spiele (/tv/spiele): Hülle (Kopf, Datum, Titelblock, Bühne) kommt
- * aus TvKeyart (klassisch). Hier nur die Seiteneigenheiten und die Karten.
- * Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad (Tönungen nur als Alpha).
+ * TV-Seite Spiele (/tv/spiele): Der Salon.
+ * Hülle (Kopf, Datum, Titelblock, Bühne) kommt aus TvKeyart (klassisch).
+ * Hier die Salonkarte: Messingbogen, warmer Schein, sieben geprägte Plätze
+ * mit Figurenmedaillon und Siegel. Farben nur #0b0d10, #c9a227, #f2efe9,
+ * #9aa3ad (Tönungen nur als Alpha). Kein Neon, kein Blau, keine Emojis.
+ * Kein :has(), kein color-mix(), kein Subgrid; nur transform/opacity animiert.
  */
 
-/* Sieben Karten in zwei Reihen passen unter den klassischen Titelblock nicht
-   in 720 px Höhe. Kopfzeile deshalb kompakt in zwei Zeilen: Datum und Titel
-   nebeneinander, das Feld „7 Spiele“ rechts, Status darunter. */
+/* Kopf kompakt in zwei Zeilen: Datum und Titel nebeneinander, Platzfeld
+   rechts, Status darunter. */
 .tvka[data-tvka-page="spiele"] .tvka__hero {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -52,15 +54,76 @@
     radial-gradient(60% 80% at 86% 34%, rgba(201, 162, 39, 0.22) 0%, rgba(201, 162, 39, 0) 68%);
 }
 
-/* ---------- Unten: die Karten --------------------------------------------- */
+/* ---------- Die Salonkarte ------------------------------------------------- */
 
-/* Die aktive Karte wächst um 8 % nach oben, deshalb oben etwas mehr Luft,
-   damit sie den Status darüber nicht berührt. */
 .tvka[data-tvka-page="spiele"] .tvka__stage {
   padding-top: clamp(16px, 4.6vh, 52px);
 }
 
+.tvs {
+  position: relative;
+  width: 100%;
+}
+
+/* Salon-Bühne: weich hinter den Plätzen, rein dekorativ. */
+.tvs__salon {
+  position: absolute;
+  inset: -14vh -4vw -7vh -4vw;
+  z-index: 0;
+  width: auto;
+  height: auto;
+  opacity: 0.62;
+  pointer-events: none;
+}
+
+/* Vorhang beim Betreten: zwei Hälften öffnen sich einmal in 460 ms. */
+.tvs__vorhang {
+  position: absolute;
+  inset: -16vh -5vw -8vh -5vw;
+  z-index: 5;
+  display: flex;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tvs__vorhang-teil {
+  display: block;
+  width: 50%;
+  height: 100%;
+  background:
+    linear-gradient(90deg, rgba(11, 13, 16, 0.96) 0%, rgba(58, 34, 20, 0.94) 46%, rgba(90, 52, 28, 0.9) 72%, rgba(26, 16, 10, 0.96) 100%);
+  animation: tvs-vorhang-links 460ms var(--ka-ease) both;
+}
+
+.tvs__vorhang-teil--rechts {
+  background:
+    linear-gradient(270deg, rgba(11, 13, 16, 0.96) 0%, rgba(58, 34, 20, 0.94) 46%, rgba(90, 52, 28, 0.9) 72%, rgba(26, 16, 10, 0.96) 100%);
+  animation-name: tvs-vorhang-rechts;
+}
+
+@keyframes tvs-vorhang-links {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-103%);
+  }
+}
+
+@keyframes tvs-vorhang-rechts {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(103%);
+  }
+}
+
+/* ---------- Die sieben Plätze --------------------------------------------- */
+
 .tvs__row {
+  position: relative;
+  z-index: 2;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: end;
@@ -89,7 +152,7 @@
   width: 100%;
   min-width: 0;
   min-height: 56px;
-  border-radius: 16px;
+  border-radius: 14px;
   color: var(--ka-muted);
   text-decoration: none;
   outline: none;
@@ -97,20 +160,45 @@
   transition: color 220ms var(--ka-ease), transform 260ms var(--ka-ease);
 }
 
+/* Geprägter Messingrahmen mit dunkler Fase und zwei Nieten. */
 .tvs__frame {
   position: relative;
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border: 2px solid rgba(154, 163, 173, 0.22);
-  border-radius: 16px;
-  background: var(--ka-bg);
+  border: 2px solid rgba(201, 162, 39, 0.34);
+  border-radius: 12px;
+  background: #120f0b;
+  box-shadow:
+    inset 0 1px 0 rgba(242, 239, 233, 0.16),
+    inset 0 -3px 0 rgba(11, 13, 16, 0.85),
+    0 3px 0 rgba(11, 13, 16, 0.8);
   transition: border-color 220ms var(--ka-ease);
 }
 
-/* Kein globaler Leuchtschein: Fokus zeigt sich über Größe, helles Bild,
-   Messingkante und Messingnamen. */
+.tvs__frame::before,
+.tvs__frame::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  z-index: 4;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ka-brass);
+  opacity: 0.65;
+  box-shadow: inset 0 1px 0 rgba(242, 239, 233, 0.35);
+}
+
+.tvs__frame::before {
+  left: 6px;
+}
+
+.tvs__frame::after {
+  right: 6px;
+}
+
 .tvka[data-tvka-page="spiele"] a.tvs__card:focus,
 .tvka[data-tvka-page="spiele"] a.tvs__card:focus-visible {
   outline: none !important;
@@ -123,8 +211,56 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
-  filter: saturate(0.3) brightness(0.46);
+  filter: saturate(0.35) brightness(0.44);
   transition: filter 320ms var(--ka-ease);
+}
+
+/* Warmes Punktlicht je Platz: inaktiv dunkel, aktiv warm. */
+.tvs__licht {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  background:
+    radial-gradient(70% 90% at 50% 8%, rgba(242, 239, 233, 0.22) 0%, rgba(201, 162, 39, 0.12) 38%, rgba(11, 13, 16, 0) 72%),
+    linear-gradient(0deg, rgba(11, 13, 16, 0.62) 0%, rgba(11, 13, 16, 0) 52%);
+  transition: opacity 260ms var(--ka-ease);
+}
+
+/* Figur am Platz: eigene SVG-Zeichnung, links unten auf der Bühne. */
+.tvs__figur {
+  position: absolute;
+  left: 8px;
+  bottom: 4px;
+  z-index: 2;
+  display: block;
+  width: clamp(42px, 24%, 78px);
+  pointer-events: none;
+}
+
+.tvs__figur .jfig {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+}
+
+/* Siegel oben rechts, wie ein geprägter Messingknopf. */
+.tvs__siegel {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border: 2px solid rgba(201, 162, 39, 0.55);
+  border-radius: 50%;
+  background: rgba(11, 13, 16, 0.78);
+  color: var(--ka-brass);
+  box-shadow: inset 0 1px 0 rgba(242, 239, 233, 0.16);
+  transition: border-color 220ms var(--ka-ease), color 220ms var(--ka-ease);
 }
 
 .tvs__label {
@@ -159,7 +295,16 @@
 }
 
 .tvs__card.is-active .tvs__img {
-  filter: saturate(0.95) brightness(1);
+  filter: saturate(0.95) brightness(0.96);
+}
+
+.tvs__card.is-active .tvs__licht {
+  opacity: 1;
+}
+
+.tvs__card.is-active .tvs__siegel {
+  border-color: var(--ka-brass);
+  color: var(--ka-light);
 }
 
 .tvs__card.is-active .tvs__label {
@@ -170,9 +315,8 @@
   color: var(--ka-light);
 }
 
-/* 1280×720: unter der kompakten Kopfzeile bleibt für zwei Kartenreihen wenig
-   Höhe. Die Rahmen werden flacher (Breite bleibt, Bild mittig beschnitten),
-   damit alle sieben Karten samt Beschriftung vollständig sichtbar bleiben. */
+/* 1280×720: flachere Rahmen, damit alle sieben Plätze samt Beschriftung
+   vollständig sichtbar bleiben. */
 @media (max-height: 820px) {
   .tvka[data-tvka-page="spiele"] .tvka__stage {
     padding-top: clamp(16px, 2.6vh, 24px);
@@ -189,6 +333,35 @@
   .tvka[data-tvka-page="spiele"] .tvs__label {
     padding-top: 6px;
   }
+
+  .tvs__siegel {
+    width: 40px;
+    height: 40px;
+    top: 6px;
+    right: 6px;
+  }
+
+  .tvs__figur {
+    width: clamp(38px, 22%, 64px);
+  }
+}
+
+/* Schmale Fenster (z. B. Handyansicht der TV-Seite): Medaillon bleibt klein,
+   Beschriftung erbt die Keyart-Regeln. */
+@media (max-width: 899px) {
+  .tvs__figur {
+    width: 30px;
+    left: 4px;
+    bottom: 2px;
+  }
+
+  .tvs__siegel {
+    display: none;
+  }
+
+  .tvs__salon {
+    display: none;
+  }
 }
 
 /* ---------- Reduzierte Bewegung ------------------------------------------- */
@@ -197,8 +370,18 @@
   .tvka[data-tvka-page="spiele"] .tvs__card,
   .tvka[data-tvka-page="spiele"] .tvs__frame,
   .tvka[data-tvka-page="spiele"] .tvs__img,
-  .tvka[data-tvka-page="spiele"] .tvs__label {
+  .tvka[data-tvka-page="spiele"] .tvs__label,
+  .tvs__licht,
+  .tvs__siegel {
     transition: none;
+  }
+
+  .tvs__vorhang {
+    display: none;
+  }
+
+  .tvs__vorhang-teil {
+    animation: none;
   }
 }
 

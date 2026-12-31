@@ -9,7 +9,12 @@
  */
 import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import Figur from "@/components/game/juice/Figur";
+import Siegel from "@/components/game/juice/Siegel";
 import { AREAS, areaFor, type AreaId } from "@/lib/shell/areas";
+import { figurFuerPlatz } from "@/lib/game/figuren";
+import { spieleMoment } from "@/lib/game/juice";
+import "@/components/game/juice/juice.css";
 import "./buehne.css";
 
 export interface BuehneKarte {
@@ -48,6 +53,7 @@ export default function Buehne({ bereich, reihen }: { bereich: Bereich; reihen: 
   const currentTab: Bereich = bereich === "essen" ? "kueche" : bereich;
   const tabs = currentTab === "mehr" ? [...BEREICHE, MEHR_TAB] : BEREICHE;
   const alle = reihen.flatMap((reihe) => reihe.karten);
+  const istSalon = bereich === "spiele";
 
   // Index in der flachen Kartenliste; 0 ist die erste Karte.
   const [aktiv, setAktiv] = useState(0);
@@ -138,8 +144,24 @@ export default function Buehne({ bereich, reihen }: { bereich: Bereich; reihen: 
                   href={k.href}
                   className={istAktiv ? "bp__card is-active" : "bp__card"}
                   data-bp-card={k.slug}
+                  data-bp-figur={istSalon ? figurFuerPlatz(k.slug)?.id ?? "" : undefined}
+                  data-bp-zustand={istSalon && figurFuerPlatz(k.slug) ? (istAktiv ? "AKTIV_BEREIT" : "IDLE") : undefined}
                   data-active={istAktiv ? "true" : "false"}
                   onFocus={() => setAktiv(index)}
+                  onPointerDown={() => {
+                    const figur = istSalon ? figurFuerPlatz(k.slug) : null;
+                    if (figur) spieleMoment("figur", { figur: figur.id });
+                  }}
+                  onKeyDown={(event) => {
+                    const figur = istSalon ? figurFuerPlatz(k.slug) : null;
+                    if (figur && (event.key === "Enter" || event.key === " ")) {
+                      spieleMoment("figur", { figur: figur.id });
+                    }
+                  }}
+                  onClick={() => {
+                    const figur = istSalon ? figurFuerPlatz(k.slug) : null;
+                    if (figur) spieleMoment("aktion", { figur: figur.id });
+                  }}
                 >
                   <span className="bp__frame">
                     <img
@@ -151,9 +173,27 @@ export default function Buehne({ bereich, reihen }: { bereich: Bereich; reihen: 
                       loading="eager"
                       decoding="async"
                     />
+                    {istSalon && figurFuerPlatz(k.slug) ? (
+                      <>
+                        <span className="bp__licht" aria-hidden="true" />
+                        <span className="bp__figur" aria-hidden="true">
+                          <Figur
+                            figur={figurFuerPlatz(k.slug)!.id}
+                            zustand={istAktiv ? "AKTIV_BEREIT" : "IDLE"}
+                          />
+                        </span>
+                        <span className="bp__siegel" aria-hidden="true">
+                          <Siegel art={figurFuerPlatz(k.slug)!.siegel} groesse={22} />
+                        </span>
+                      </>
+                    ) : null}
                   </span>
                   <span className="bp__title">{k.titel}</span>
-                  <span className="bp__hint">{k.hinweis}</span>
+                  <span className="bp__hint">
+                    {istSalon && figurFuerPlatz(k.slug)
+                      ? `${figurFuerPlatz(k.slug)!.name} · ${k.hinweis}`
+                      : k.hinweis}
+                  </span>
                 </Link>
               </li>
             );
@@ -164,7 +204,13 @@ export default function Buehne({ bereich, reihen }: { bereich: Bereich; reihen: 
   });
 
   return (
-    <main className="bp" data-bp-root data-bp-active={karte?.slug ?? ""} onKeyDown={beiTaste}>
+    <main
+      className={istSalon ? "bp bp--salon" : "bp"}
+      data-bp-root
+      data-bp-active={karte?.slug ?? ""}
+      data-bp-salon={istSalon ? "true" : undefined}
+      onKeyDown={beiTaste}
+    >
       <div className="bp__backdrop" aria-hidden="true">
         <div className="bp__bg" data-bp-bg key={karte?.bg ?? ""}>
           <img className="bp__bgimg" src={karte?.bg ?? ""} alt="" decoding="async" />

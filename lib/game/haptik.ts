@@ -1,0 +1,28 @@
+/**
+ * Haptik am Handy: kurze, ruhige Vibrationsmuster über `navigator.vibrate`.
+ * Nur nach einer echten Geste aufrufen. Am TV gibt es keine Haptik.
+ */
+
+export type HaptikArt = "fokus" | "tippen" | "aktion" | "sieg" | "fehler";
+
+export const HAPTIK_MUSTER: Record<HaptikArt, readonly number[]> = {
+  fokus: [8],
+  tippen: [12],
+  aktion: [18],
+  sieg: [30, 20, 30],
+  fehler: [24],
+};
+
+export function haptikMoeglich(): boolean {
+  return typeof navigator !== "undefined" && typeof navigator.vibrate === "function";
+}
+
+/** Vibriert mit dem Muster zur Art; gibt true zurück, wenn ein Muster lief. */
+export function vibriere(art: HaptikArt): boolean {
+  if (!haptikMoeglich()) return false;
+  try {
+    return navigator.vibrate([...HAPTIK_MUSTER[art]]);
+  } catch {
+    return false;
+  }
+}

@@ -1,0 +1,561 @@
+/*
+ * HausBoard Juice-Bibliothek (docs/hausboard-game-feel-plan.md).
+ * Palette: #0b0d10 Obsidian, #c9a227 Messing, #f2efe9 warmes Licht,
+ * #9aa3ad Sekundärgrau (Tönungen nur als Alpha). Kein Neon, kein Blau.
+ * Kein :has(), kein color-mix(), kein Subgrid, kein backdrop-filter.
+ * Animiert werden nur transform und opacity. Bei prefers-reduced-motion
+ * stehen alle Figuren still, Funken entfallen, Übergänge sind aus.
+ */
+
+:root {
+  --jf-bg: #0b0d10;
+  --jf-brass: #c9a227;
+  --jf-light: #f2efe9;
+  --jf-muted: #9aa3ad;
+  --jf-ease-ankunft: cubic-bezier(0.22, 1, 0.36, 1);
+  --jf-ease-antritt: cubic-bezier(0.4, 0, 0.2, 1);
+  --jf-ease-auslauf: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------- Messing-Schild (diegetische UI) ------------------------------ */
+
+.juice-schild {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px 8px 14px;
+  border: 2px solid rgba(201, 162, 39, 0.55);
+  border-radius: 8px;
+  background:
+    linear-gradient(180deg, rgba(242, 239, 233, 0.08) 0%, rgba(242, 239, 233, 0) 46%),
+    linear-gradient(180deg, rgba(201, 162, 39, 0.14) 0%, rgba(11, 13, 16, 0.92) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(242, 239, 233, 0.16),
+    inset 0 -2px 0 rgba(11, 13, 16, 0.9),
+    0 2px 0 rgba(11, 13, 16, 0.85);
+  color: var(--jf-light);
+  font-family: var(--ka-serif, "Iowan Old Style", "Palatino Linotype", Georgia, serif);
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+}
+
+.juice-schild::before,
+.juice-schild::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: var(--jf-brass);
+  box-shadow: inset 0 1px 0 rgba(242, 239, 233, 0.35);
+}
+
+.juice-schild::before {
+  left: 5px;
+}
+
+.juice-schild::after {
+  right: 5px;
+}
+
+.juice-schild.is-aktiv {
+  border-color: var(--jf-brass);
+  color: var(--jf-light);
+}
+
+/* ---------- Figur (SVG, fünf Zustände) ----------------------------------- */
+
+.jfig {
+  display: block;
+  overflow: visible;
+  flex: 0 0 auto;
+  color: var(--jf-light);
+}
+
+.jfig__schatten {
+  fill: rgba(11, 13, 16, 0.55);
+}
+
+.jfig__glanz {
+  fill: var(--jf-brass);
+  opacity: 0;
+  transform-origin: 60px 86px;
+}
+
+.jfig__dunkel,
+.jfig__dunkel * {
+  fill: #231d15;
+}
+
+.jfig__stoff {
+  fill: #3a2f20;
+  stroke: rgba(201, 162, 39, 0.45);
+  stroke-width: 1.5;
+}
+
+.jfig__stoff-dunkel {
+  fill: #1d1811;
+  stroke: rgba(201, 162, 39, 0.5);
+  stroke-width: 1.5;
+}
+
+.jfig__stoff-hell {
+  fill: rgba(242, 239, 233, 0.24);
+  stroke: rgba(242, 239, 233, 0.55);
+  stroke-width: 1.5;
+}
+
+.jfig__haut {
+  fill: #d9cfba;
+  stroke: rgba(11, 13, 16, 0.5);
+  stroke-width: 1.2;
+}
+
+.jfig__kante {
+  fill: none;
+  stroke: rgba(242, 239, 233, 0.42);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.jfig__messing {
+  fill: var(--jf-brass);
+}
+
+.jfig__messing-linie {
+  fill: var(--jf-brass);
+}
+
+.jfig__ring {
+  fill: rgba(11, 13, 16, 0.65);
+  stroke: var(--jf-brass);
+  stroke-width: 3;
+}
+
+.jfig__ring-innen,
+.jfig__speichen {
+  fill: none;
+  stroke: var(--jf-brass);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.jfig__speichen {
+  stroke-width: 1.6;
+}
+
+.jfig__flamme {
+  fill: var(--jf-brass);
+  stroke: rgba(242, 239, 233, 0.55);
+  stroke-width: 1.4;
+}
+
+.jfig__flamme-kern {
+  fill: var(--jf-light);
+  opacity: 0.86;
+}
+
+.jfig__waagschale {
+  fill: none;
+  stroke: rgba(242, 239, 233, 0.65);
+  stroke-width: 1.6;
+}
+
+.jfig__kissen {
+  fill: #4a2f22;
+  stroke: rgba(201, 162, 39, 0.5);
+  stroke-width: 1.4;
+}
+
+.jfig__mond {
+  fill: var(--jf-light);
+  opacity: 0.9;
+}
+
+.jfig__glanzpunkt {
+  fill: var(--jf-brass);
+  opacity: 0.2;
+}
+
+.jfig__laterne {
+  fill: rgba(11, 13, 16, 0.8);
+  stroke: var(--jf-brass);
+  stroke-width: 2.4;
+}
+
+.jfig__laternenlicht {
+  fill: var(--jf-light);
+  opacity: 0.9;
+}
+
+.jfig__feder {
+  fill: rgba(242, 239, 233, 0.85);
+  stroke: rgba(11, 13, 16, 0.45);
+  stroke-width: 1;
+}
+
+.jfig__buch {
+  fill: rgba(242, 239, 233, 0.82);
+  stroke: rgba(201, 162, 39, 0.7);
+  stroke-width: 1.4;
+}
+
+.jfig__brille {
+  fill: none;
+  stroke: var(--jf-brass);
+  stroke-width: 1.8;
+}
+
+.jfig__auge {
+  fill: var(--jf-bg);
+}
+
+.jfig__auge-hell {
+  fill: var(--jf-light);
+}
+
+.jfig__mund {
+  fill: none;
+  stroke: rgba(11, 13, 16, 0.6);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.jfig__koerper {
+  transform-origin: 60px 150px;
+}
+
+.jfig__kopf {
+  transform-origin: 60px 56px;
+}
+
+.jfig__augen {
+  transform-origin: 60px 40px;
+}
+
+/* Ruhige Dauer-Idle-Bewegung nur ohne reduzierte Bewegung. */
+@media (prefers-reduced-motion: no-preference) {
+  .jfig__koerper {
+    animation: jfig-atmen var(--jfig-atem, 4800ms) ease-in-out var(--jfig-verzug, 0ms) infinite;
+  }
+
+  .jfig__kopf {
+    animation: jfig-wippen 5400ms ease-in-out var(--jfig-verzug, 0ms) infinite;
+  }
+
+  .jfig__augen {
+    animation: jfig-blinzeln 6400ms linear var(--jfig-verzug, 0ms) infinite;
+  }
+
+  .jfig--kleine-flamme .jfig__koerper {
+    animation-name: jfig-schweben;
+  }
+
+  .jfig--kleine-flamme .jfig__kopf {
+    animation-name: jfig-flackern;
+    animation-duration: 2600ms;
+  }
+
+  .jfig--mondwaechter .jfig__koerper {
+    animation-name: jfig-schweben;
+    animation-duration: 7000ms;
+  }
+
+  .jfig[data-figur-zustand="AKTIV_BEREIT"] .jfig__koerper {
+    animation: jfig-aktiv 2200ms ease-in-out var(--jfig-verzug, 0ms) infinite;
+  }
+
+  .jfig[data-figur-zustand="AKTION"] .jfig__koerper {
+    animation: jfig-aktion 320ms var(--jf-ease-antritt) 1 both;
+  }
+
+  .jfig[data-figur-zustand="SIEG_FREUDE"] .jfig__koerper {
+    animation: jfig-sieg 900ms var(--jf-ease-auslauf) 1 both;
+  }
+
+  .jfig[data-figur-zustand="SIEG_FREUDE"] .jfig__glanz {
+    animation: jfig-glanz 900ms var(--jf-ease-auslauf) 1 both;
+  }
+
+  .jfig[data-figur-zustand="TREFFER_PECH"] .jfig__koerper {
+    animation: jfig-pech 360ms var(--jf-ease-antritt) 1 both;
+  }
+}
+
+/* Endzustände für AKTIV_BEREIT und reduziert (ohne Animation sichtbar). */
+.jfig[data-figur-zustand="AKTIV_BEREIT"] .jfig__koerper {
+  transform: translateY(-4px);
+}
+
+.jfig[data-figur-zustand="AKTIV_BEREIT"] .jfig__kopf {
+  transform: rotate(2deg);
+}
+
+@keyframes jfig-atmen {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  50% {
+    transform: translateY(-1px) scale(1.016, 0.99);
+  }
+}
+
+@keyframes jfig-schweben {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes jfig-wippen {
+  0%,
+  100% {
+    transform: rotate(-1.6deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes jfig-flackern {
+  0%,
+  100% {
+    transform: translateX(-1px) rotate(-1.5deg);
+  }
+  33% {
+    transform: translateX(1.5px) rotate(1.5deg);
+  }
+  66% {
+    transform: translateX(-0.5px) rotate(0.5deg);
+  }
+}
+
+@keyframes jfig-blinzeln {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes jfig-aktiv {
+  0%,
+  100% {
+    transform: translateY(-4px) scale(1, 1);
+  }
+  50% {
+    transform: translateY(-5px) scale(1.015, 0.995);
+  }
+}
+
+@keyframes jfig-aktion {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  19% {
+    transform: translateY(2px) scale(1.07, 0.93);
+  }
+  58% {
+    transform: translateY(-8px) scale(0.96, 1.05);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+@keyframes jfig-sieg {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  10% {
+    transform: translateY(2px) scale(1.06, 0.94);
+  }
+  30% {
+    transform: translateY(-13px) scale(0.97, 1.04);
+  }
+  48% {
+    transform: translateY(0) scale(1.05, 0.95);
+  }
+  66% {
+    transform: translateY(-10px) scale(0.98, 1.03);
+  }
+  84% {
+    transform: translateY(0) scale(1.03, 0.98);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+@keyframes jfig-glanz {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  35% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes jfig-pech {
+  0% {
+    transform: translateX(0) rotate(0);
+  }
+  20% {
+    transform: translateX(-10px) rotate(-3deg);
+  }
+  45% {
+    transform: translateX(5px) rotate(2deg);
+  }
+  65% {
+    transform: translateX(-4px) rotate(-1.5deg);
+  }
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+}
+
+/* ---------- Sieg-Moment --------------------------------------------------- */
+
+.jsieg {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+/* ---------- Partikel ------------------------------------------------------ */
+
+.jfunken {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.jfunken__t {
+  position: absolute;
+  left: var(--fx);
+  top: var(--fy);
+  display: block;
+  width: var(--fgroesse);
+  height: var(--fgroesse);
+  border-radius: 50%;
+  background: var(--jf-brass);
+  opacity: 0;
+  animation: jfunken-flug var(--fdauer) var(--jf-ease-auslauf) var(--fdelay) both;
+}
+
+.jfunken--funken .jfunken__t {
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--jf-light) 0%, var(--jf-brass) 70%);
+}
+
+.jfunken--goldstaub .jfunken__t {
+  background: radial-gradient(circle at 40% 35%, var(--jf-light) 0%, var(--jf-brass) 62%, rgba(201, 162, 39, 0) 100%);
+}
+
+.jfunken--staub .jfunken__t {
+  width: 3px;
+  height: 3px;
+  background: var(--jf-muted);
+}
+
+@keyframes jfunken-flug {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.5);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--fdx), var(--fdy), 0) rotate(var(--frot)) scale(1);
+  }
+}
+
+/* ---------- Kamera -------------------------------------------------------- */
+
+.jkam {
+  transform-origin: 50% 50%;
+  transition: transform 420ms var(--jf-ease-auslauf);
+  will-change: auto;
+}
+
+.jkam[data-kamera="zoom"] {
+  transform: scale(1.03) translateY(-4px);
+  transition-duration: 380ms;
+}
+
+.jkam[data-kamera="schwenk"] {
+  transform: translateX(10px) scale(1.01);
+  transition-duration: 420ms;
+}
+
+.jkam[data-kamera="shake"] {
+  animation: jkam-shake 180ms var(--jf-ease-antritt) 1 both;
+}
+
+@keyframes jkam-shake {
+  0% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(3px);
+  }
+  55% {
+    transform: translateX(-2px);
+  }
+  80% {
+    transform: translateX(1px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+/* ---------- Reduzierte Bewegung ------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .jfig,
+  .jfig *,
+  .jsieg,
+  .jsieg *,
+  .jkam {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .jfig__glanz {
+    opacity: 0 !important;
+  }
+
+  .jkam[data-kamera="zoom"],
+  .jkam[data-kamera="schwenk"],
+  .jkam[data-kamera="shake"] {
+    transform: none;
+  }
+
+  .jfunken {
+    display: none;
+  }
+}
