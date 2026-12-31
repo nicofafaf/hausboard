@@ -153,7 +153,7 @@ const MESSEN = (VERBOTEN) => {
     }
   }
   const kartenSel = "[data-tvmu-card], [data-tve-card], [data-tvs-card], [data-tvbh-card], .tvh__person, .tvh__card, .act-menu__item, [data-tvh-navid]";
-  const karten = [...root.querySelectorAll(kartenSel)].filter(vis);
+  const karten = [...root.querySelectorAll(kartenSel)].filter((el) => vis(el) && !el.closest("[aria-hidden='true']"));
   const kartenAusserhalb = [];
   const kartenUeberHero = [];
   const labelUeberBild = [];

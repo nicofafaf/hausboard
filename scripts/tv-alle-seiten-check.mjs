@@ -353,6 +353,156 @@ async function main() {
     }
   }
 
+  // /tv/spiele am niedrigen TV-Viewport (Fire TV unter 720 px): Karussell mit
+  // einer großen Karte, Kopf und Bühne sauber getrennt, kein Scrollen.
+  const messeSpieleEng = () => {
+    const W = innerWidth;
+    const H = innerHeight;
+    const root = document.querySelector("[data-tvka-root]");
+    if (!root) return { missing: true };
+    const vis = (el) => {
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      return r.width > 1 && r.height > 1 && cs.display !== "none" && cs.visibility !== "hidden" && Number(cs.opacity) > 0.05;
+    };
+    const rect = (el) => {
+      const b = el.getBoundingClientRect();
+      return { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom) };
+    };
+    const ueber = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 2 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 2;
+    const hero = root.querySelector(".tvka__hero");
+    const stage = root.querySelector(".tvka__stage");
+    const active = root.querySelector("[data-tvs-card].is-active");
+    const hb = vis(hero) ? rect(hero) : null;
+    const sb = vis(stage) ? rect(stage) : null;
+    const cb = vis(active) ? rect(active) : null;
+    const innen = { l: 0, t: 0, r: W, b: H };
+    const texte = [];
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (tw.nextNode()) {
+      const node = tw.currentNode;
+      const txt = (node.textContent || "").replace(/\s+/g, " ").trim();
+      if (!txt) continue;
+      const el = node.parentElement;
+      if (!el || el.closest("script,style,noscript,template,[aria-hidden='true']") || !vis(el)) continue;
+      let clip = innen;
+      for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+        const p = getComputedStyle(n);
+        if (/(hidden|clip|auto|scroll)/.test(`${p.overflowX} ${p.overflowY}`)) {
+          const b = n.getBoundingClientRect();
+          clip = { l: Math.max(clip.l, b.left), t: Math.max(clip.t, b.top), r: Math.min(clip.r, b.right), b: Math.min(clip.b, b.bottom) };
+        }
+        if (p.position === "fixed") break;
+      }
+      texte.push({ el, txt, rect: rect(el), clip });
+    }
+    const treffer = [];
+    for (let i = 0; i < texte.length; i += 1) {
+      for (let j = i + 1; j < texte.length; j += 1) {
+        const a = texte[i];
+        const b = texte[j];
+        if (a.el === b.el || a.el.contains(b.el) || b.el.contains(a.el)) continue;
+        if (ueber(a.rect, b.rect)) treffer.push({ a: a.txt.slice(0, 22), b: b.txt.slice(0, 22) });
+      }
+    }
+    const ausserhalb = texte.filter((t) => t.rect.l < -1 || t.rect.t < -1 || t.rect.r > W + 1 || t.rect.b > H + 1).map((t) => t.txt.slice(0, 24));
+    const schnitte = texte
+      .filter((t) => t.rect.l < t.clip.l - 2 || t.rect.t < t.clip.t - 2 || t.rect.r > t.clip.r + 2 || t.rect.b > t.clip.b + 2)
+      .map((t) => t.txt.slice(0, 24));
+    const sichtbar = [...root.querySelectorAll("[data-tvs-card]")]
+      .filter((el) => {
+        const cs = getComputedStyle(el);
+        const b = el.getBoundingClientRect();
+        const vp = el.closest(".tvs__viewport")?.getBoundingClientRect();
+        return Boolean(vp) && cs.visibility !== "hidden" && Math.min(b.right, vp.right) - Math.max(b.left, vp.left) > 8;
+      })
+      .map((el) => el.getAttribute("data-tvs-card"));
+    const bild = active?.querySelector(".tvs__img");
+    const bb = vis(bild) ? rect(bild) : null;
+    const punkte = [...root.querySelectorAll(".tvs__punkt")];
+    const punkteRect = punkte.length ? rect(punkte[0]) : null;
+    const acs = active ? getComputedStyle(active) : null;
+    return {
+      heroUnten: hb ? hb.b : -1,
+      stageTop: sb ? sb.t : -1,
+      stageUnten: sb ? sb.b : -1,
+      stageUeberHero: Boolean(hb && sb && sb.t < hb.b - 1),
+      card: cb,
+      cardInStage: Boolean(cb && sb && cb.t >= sb.t - 1 && cb.b <= sb.b + 1 && cb.l >= 0 && cb.r <= W && cb.b <= H),
+      sichtbar,
+      activeSlug: active?.getAttribute("data-tvs-card") ?? null,
+      punkte: punkte.length,
+      punkteAktiv: punkte.filter((p) => p.classList.contains("is-active")).length,
+      punkteUnterKarte: Boolean(cb && punkteRect && punkteRect.t >= cb.b - 1 && punkteRect.b <= H),
+      pfeile: root.querySelectorAll("[data-tvs-pfeil], .tvs__pfeil, .tvs__zaehler").length,
+      cardBg: acs ? acs.backgroundColor : "",
+      cardBorder: acs ? acs.borderTopColor : "",
+      cardBorderBreite: acs ? acs.borderTopWidth : "",
+      bildGeladen: Boolean(bild && bild.complete && bild.naturalWidth > 0),
+      bildRechts: Boolean(cb && bb && bb.l >= cb.l + (cb.r - cb.l) * 0.45 && bb.r <= cb.r && bb.b <= cb.b),
+      bild: bild ? bild.getAttribute("src") : "",
+      treffer: treffer.slice(0, 4),
+      trefferN: treffer.length,
+      ausserhalb: ausserhalb.slice(0, 4),
+      ausserhalbN: ausserhalb.length,
+      schnitte: schnitte.slice(0, 4),
+      schnitteN: schnitte.length,
+    };
+  };
+  for (const [w, h] of [[1920, 1080], [1280, 600], [960, 540]]) {
+    const { ctx, page, res, pageerrors, crashed } = await open("/tv/spiele", w, h);
+    await page.waitForSelector("[data-salon-root] [data-tvs-card]", { timeout: 30000 }).catch(() => {});
+    await page.waitForTimeout(500);
+    const data = await analyse(page);
+    const eng = await page.evaluate(messeSpieleEng);
+    await shot(page, `tv-spiele-${w}x${h}.png`);
+    const small = data.targets.filter((t) => t.w < 56 || t.h < 56);
+    check(
+      `Wenn /tv/spiele bei ${w}×${h} öffnet, dann steht genau ein Spiel groß und allein in seiner Karte (#14181d, 2 px Messingrahmen, Text links, Charakterbild rechts), sieben Punkte mit aktivem Balken darunter, keine Pfeile, Kopf und Bühne überlappen nicht, kein Text läuft aus dem Bild oder wird abgeschnitten, Schrift ≥ 28 px, Ziele ≥ 56 px, kein Scrollen, Kontrast, kein Blau, keine Emojis.`,
+      res?.status() === 200 &&
+        !crashed &&
+        pageerrors.length === 0 &&
+        data.scrollW <= w &&
+        data.scrollH <= h &&
+        data.minFont >= 28 &&
+        small.length === 0 &&
+        data.lowContrast.length === 0 &&
+        data.blue.length === 0 &&
+        data.hasEmoji === false &&
+        data.running === 0 &&
+        !eng.missing &&
+        eng.stageUeberHero === false &&
+        eng.cardInStage === true &&
+        eng.sichtbar.length === 1 &&
+        eng.sichtbar[0] === eng.activeSlug &&
+        eng.trefferN === 0 &&
+        eng.ausserhalbN === 0 &&
+        eng.schnitteN === 0 &&
+        eng.punkte === 7 &&
+        eng.punkteAktiv === 1 &&
+        eng.punkteUnterKarte === true &&
+        eng.pfeile === 0 &&
+        eng.cardBg === "rgb(20, 24, 29)" &&
+        eng.cardBorder === "rgb(201, 162, 39)" &&
+        eng.cardBorderBreite === "2px" &&
+        eng.bildGeladen === true &&
+        eng.bildRechts === true,
+      {
+        status: res?.status(),
+        scroll: `${data.scrollW}x${data.scrollH}`,
+        minFont: data.minFont,
+        small: small.slice(0, 4),
+        lowContrast: data.lowContrast,
+        blue: data.blue,
+        running: data.running,
+        eng,
+        pageerrors,
+      },
+    );
+    await ctx.close();
+  }
+
   // Die beiden weiteren Kisten leiten ohne freien Platz ruhig auf /tv/essen um.
   for (const route of REDIRECT_ROUTES) {
     const { ctx, page, res, pageerrors, crashed } = await open(route, 1280, 720);

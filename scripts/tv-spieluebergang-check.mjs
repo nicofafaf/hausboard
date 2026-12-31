@@ -96,6 +96,18 @@ function kontrast(a, b) {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
+async function waehleSpiel(page, slug) {
+  for (let i = 0; i < 8; i += 1) {
+    const cur = await page.locator(".tvs__card.is-active").getAttribute("data-tvs-card").catch(() => null);
+    if (cur === slug) break;
+    await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(180);
+  }
+  // Gleiten der Karte abwarten, damit der Klick auf ruhiger Karte landet.
+  await page.waitForTimeout(420);
+  await page.locator(`[data-tvs-card="${slug}"].is-active`).click();
+}
+
 async function uebergangMessen(page, klick, zielPfad, name, opts = {}) {
   // Zeitachse und Messbild im Browser selbst aufnehmen. So stören weder
   // Screenshot-Pausen noch ein langsamer Prüfrahmen die Messung.
@@ -245,7 +257,7 @@ try {
     // 1. Vom Spielemenü ins Spiel Schwarzmarkt.
     const r1 = await uebergangMessen(
       page,
-      () => page.locator('[data-tvs-card="schwarzmarkt"]').click(),
+      () => waehleSpiel(page, "schwarzmarkt"),
       "/tv/schwarzmarkt",
       "Schwarzmarkt",
       { screenshot: path.join(OUT, `uebergang-${breite}-menue-zu-schwarzmarkt.png`) },
@@ -273,7 +285,7 @@ try {
 
     const r3 = await uebergangMessen(
       page,
-      () => page.locator('[data-tvs-card="kopfgeld"]').click(),
+      () => waehleSpiel(page, "kopfgeld"),
       "/tv/kopfgeld",
       "Kopfgeld",
     );
@@ -304,7 +316,7 @@ try {
     const rmName = "Kopfgeld";
     const rr = await uebergangMessen(
       rmPage,
-      () => rmPage.locator('[data-tvs-card="kopfgeld"]').click(),
+      () => waehleSpiel(rmPage, "kopfgeld"),
       "/tv/kopfgeld",
       rmName,
       { reduziert: true, screenshot: path.join(OUT, `uebergang-${breite}-reduziert.png`) },

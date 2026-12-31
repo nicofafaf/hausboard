@@ -1002,7 +1002,7 @@ try {
     );
     check(
       "tv-spiele-activity-karte",
-      art === "/art/keyart/start/spiele/activity.jpg" && href === "/tv/activity",
+      art === "/art/salon/figur-wettmeister.webp" && href === "/tv/activity",
       { art, href },
     );
     await tvSpiele.keyboard.press("ArrowRight");

@@ -62,6 +62,16 @@ if (fs.existsSync("/tmp/chromedeps/usr/lib/x86_64-linux-gnu")) {
   };
 }
 
+const ERWARTET = [
+  { slug: "familieparty", titel: "FamilieParty", kategorie: "PARTYSPIEL", status: "Startet am Handy", bild: "/art/salon/figur-kleine-flamme.webp", href: "/tv/familieparty" },
+  { slug: "activity", titel: "Activity", kategorie: "PARTYSPIEL", status: "Startet am Handy", bild: "/art/salon/figur-wettmeister.webp", href: "/tv/activity" },
+  { slug: "kopfgeld", titel: "Kopfgeld", kategorie: "DEDUKTION", status: "Startet am TV", bild: "/art/salon/figur-mondwaechter.webp", href: "/tv/kopfgeld" },
+  { slug: "nullstunde", titel: "Nullstunde", kategorie: "DEDUKTION", status: "Startet am TV", bild: "/art/salon/figur-schluesselwart.webp", href: "/tv/nullstunde" },
+  { slug: "schwarzmarkt", titel: "Schwarzmarkt", kategorie: "HANDEL", status: "Startet am TV", bild: "/art/salon/figur-talerhueter.webp", href: "/tv/schwarzmarkt" },
+  { slug: "kistenstaffel", titel: "Kistenstapel", kategorie: "HANDEL", status: "Startet am TV", bild: "/art/salon/figur-chronistin.webp", href: "/tv/kisten" },
+  { slug: "rueckblick", titel: "Rückblick", kategorie: "CHRONIK", status: null, bild: "/art/salon/figur-chronistin.webp", href: "/tv/rueckblick" },
+];
+
 const messeTv = () => {
   const root = document.querySelector("[data-salon-root]");
   if (!root) return { missing: true };
@@ -73,21 +83,19 @@ const messeTv = () => {
   };
   const plaetze = [...root.querySelectorAll("[data-salon-platz]")].map((li) => {
     const card = li.querySelector("[data-tvs-card]");
-    const figur = li.querySelector("[data-figur]");
-    const bild = figur?.querySelector("img.jfig__bild") ?? null;
-    const siegel = li.querySelector("[data-siegel]");
+    const img = li.querySelector(".tvs__img");
     return {
       slug: li.getAttribute("data-salon-platz"),
-      figur: li.getAttribute("data-salon-figur"),
-      zustand: figur ? figur.getAttribute("data-figur-zustand") : null,
-      figurDa: Boolean(figur),
-      bild: bild ? bild.getAttribute("src") : "",
-      bildGeladen: Boolean(bild && bild.complete && bild.naturalWidth > 0),
-      hoehe: figur ? Math.round(figur.getBoundingClientRect().height) : 0,
-      siegel: siegel ? siegel.getAttribute("data-siegel") : null,
+      titel: (li.querySelector(".tvs__label")?.textContent ?? "").trim(),
+      kategorie: (li.querySelector(".tvs__kategorie")?.textContent ?? "").trim(),
+      status: (li.querySelector(".tvs__note")?.textContent ?? "").trim(),
+      beschreibung: (li.querySelector(".tvs__beschreibung")?.textContent ?? "").trim(),
+      btn: (li.querySelector(".tvs__btn")?.textContent ?? "").trim(),
       aktiv: card ? card.classList.contains("is-active") : false,
       fokussiert: card ? document.activeElement === card : false,
       href: card ? card.getAttribute("href") : null,
+      bild: img ? img.getAttribute("src") : "",
+      bildGeladen: Boolean(img && img.complete && img.naturalWidth > 0),
     };
   });
   let minFont = 999;
@@ -102,11 +110,11 @@ const messeTv = () => {
     const size = parseFloat(getComputedStyle(el).fontSize);
     if (size < minFont) minFont = size;
   }
-  const smallTargets = [...document.querySelectorAll("[data-tvs-card]")]
+  const smallTargets = [...document.querySelectorAll("a[href], button")]
     .filter(visible)
     .map((el) => {
       const r = el.getBoundingClientRect();
-      return { slug: el.getAttribute("data-tvs-card"), w: Math.round(r.width), h: Math.round(r.height) };
+      return { text: (el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 20), w: Math.round(r.width), h: Math.round(r.height) };
     })
     .filter((t) => t.w < 56 || t.h < 56);
   const blue = [];
@@ -122,6 +130,7 @@ const messeTv = () => {
     }
     if (blue.length >= 4) break;
   }
+  const punkte = [...root.querySelectorAll(".tvs__punkt")];
   const text = document.body.innerText;
   return {
     plaetze,
@@ -135,12 +144,14 @@ const messeTv = () => {
     innerW: innerWidth,
     innerH: innerHeight,
     animationen: document.getAnimations().filter((a) => a.playState === "running").length,
-    vorhang: Boolean(document.querySelector("[data-salon-vorhang]")),
-    funken: document.querySelectorAll("[data-funken] .jfunken__t").length,
-    goldstaub: document.querySelectorAll('[data-funken="goldstaub"] .jfunken__t').length,
-    siegZustand: document.querySelector('[data-salon-platz] [data-figur-zustand="SIEG_FREUDE"]') !== null,
-    aktivZustand: [...document.querySelectorAll('[data-figur-zustand="AKTIV_BEREIT"]')].length,
-    idleZustand: [...document.querySelectorAll('[data-figur-zustand="IDLE"]')].length,
+    punkte: punkte.length,
+    punkteAktiv: punkte.filter((p) => p.classList.contains("is-active")).length,
+    punkteIndex: punkte.findIndex((p) => p.classList.contains("is-active")),
+    pfeile: root.querySelectorAll("[data-tvs-pfeil], .tvs__pfeil, .tvs__zaehler").length,
+    feld: (document.querySelector(".tvka__pill")?.textContent ?? "").trim(),
+    status: (document.querySelector(".tvka__status")?.textContent ?? "").trim(),
+    titelKopf: (document.querySelector(".tvka__title")?.textContent ?? "").trim(),
+    marke: (document.querySelector(".tvka__brand")?.textContent ?? "").trim(),
   };
 };
 
@@ -238,7 +249,7 @@ async function mitKontext(browser, opt) {
 
 const browser = await chromium.launch(LAUNCH);
 try {
-  // ---------- 1 + 2: TV-Salon ----------
+  // ---------- 1 + 2: TV-Karussell: große Karte je Spiel ----------
   for (const [w, h] of [
     [1920, 1080],
     [1280, 720],
@@ -247,35 +258,43 @@ try {
     const res = await page.goto(`${BASE}/tv/spiele`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector("[data-salon-root] [data-tvs-card]", { timeout: 30000 });
     await page.waitForFunction(() => {
-      const bilder = [...document.querySelectorAll("[data-figur] img.jfig__bild")];
-      return bilder.length >= 6 && bilder.every((i) => i.complete && i.naturalWidth > 0);
-    }, null, { timeout: 8000 }).catch(() => {});
+      const bilder = [...document.querySelectorAll("[data-tvs-card] img.tvs__img")];
+      return bilder.length >= 7 && bilder.every((i) => i.complete && i.naturalWidth > 0);
+    }, null, { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(500);
     const m = await page.evaluate(messeTv);
     await page.screenshot({ path: path.join(OUT, `tv-salon-${w}x${h}.png`) });
-    const slugs = m.plaetze?.map((p) => p.slug) ?? [];
-    const figuren = new Set((m.plaetze ?? []).map((p) => p.figur).filter(Boolean));
     const aktiv = m.plaetze?.find((p) => p.aktiv);
+    const inhalteOk =
+      m.anzahl === 7 &&
+      m.plaetze?.every((p, i) => {
+        const e = ERWARTET[i];
+        return (
+          p.slug === e.slug &&
+          p.titel === e.titel &&
+          p.kategorie === e.kategorie &&
+          (e.status === null ? p.status.length > 0 : p.status === e.status) &&
+          p.beschreibung.length >= 12 &&
+          p.btn === "Öffnen" &&
+          p.href === e.href &&
+          p.bild === e.bild &&
+          p.bildGeladen === true
+        );
+      });
     const ok1 =
       res?.status() === 200 &&
       !m.missing &&
-      m.anzahl === 7 &&
-      slugs.join(",") === "familieparty,activity,kopfgeld,nullstunde,schwarzmarkt,kistenstaffel,rueckblick" &&
-      figuren.size === 6 &&
-      m.plaetze.every(
-        (p) =>
-          p.figurDa &&
-          Boolean(p.siegel) &&
-          String(p.bild).includes("/art/salon/figur-") &&
-          p.bildGeladen === true &&
-          p.hoehe >= 76 &&
-          p.hoehe <= 122,
-      ) &&
+      inhalteOk &&
       aktiv?.slug === "familieparty" &&
       aktiv?.fokussiert === true &&
-      aktiv?.zustand === "AKTIV_BEREIT" &&
-      m.aktivZustand === 1 &&
-      m.idleZustand === 6 &&
+      m.punkte === 7 &&
+      m.punkteAktiv === 1 &&
+      m.punkteIndex === 0 &&
+      m.pfeile === 0 &&
+      m.feld === "7 Spiele" &&
+      m.titelKopf === "Spiele" &&
+      m.marke.includes("HAUSBOARD") &&
+      m.status.length >= 8 &&
       m.minFont >= 28 &&
       m.smallTargets.length === 0 &&
       m.blue.length === 0 &&
@@ -284,17 +303,22 @@ try {
       m.scrollH <= h &&
       errors.length === 0;
     check(
-      `Wenn ich /tv/spiele bei ${w}×${h} öffne, und ich die Plätze messe, dann stehen dort sieben Plätze in fester Reihenfolge mit sechs Figuren und Siegeln, Fokus auf FamilieParty in AKTIV_BEREIT, Text ≥ 28 px, Ziele ≥ 56 px, kein Scrollen, kein Blau, keine Emojis.`,
+      `Wenn ich /tv/spiele bei ${w}×${h} öffne, und ich die große Karte messe, dann steht genau ein Spiel groß und allein in seiner Karte (Kategorie, Name, Status in Messing, Beschreibung, Knopf Öffnen, Charakterbild rechts), Fokus auf FamilieParty, sieben Punkte mit aktivem Messingbalken, keine Pfeile, Text ≥ 28 px, Ziele ≥ 56 px, kein Scrollen, kein Blau, keine Emojis.`,
       ok1,
       {
         status: res?.status(),
         anzahl: m.anzahl,
-        slugs,
-        figuren: [...figuren],
-        bilder: m.plaetze?.map((p) => ({ slug: p.slug, bild: p.bild, geladen: p.bildGeladen, hoehe: p.hoehe })),
+        plaetze: m.plaetze,
         aktiv,
-        aktivZustand: m.aktivZustand,
-        idleZustand: m.idleZustand,
+        inhalteOk,
+        punkte: m.punkte,
+        punkteAktiv: m.punkteAktiv,
+        punkteIndex: m.punkteIndex,
+        pfeile: m.pfeile,
+        feld: m.feld,
+        titelKopf: m.titelKopf,
+        marke: m.marke,
+        statusZeile: m.status,
         minFont: m.minFont,
         small: m.smallTargets?.slice(0, 3),
         blue: m.blue,
@@ -312,11 +336,16 @@ try {
     await p2.waitForSelector("[data-salon-root] [data-tvs-card]", { timeout: 30000 });
     await p2.waitForTimeout(700);
     await p2.keyboard.press("ArrowRight");
-    await p2.waitForTimeout(300);
+    await p2.waitForTimeout(420);
     const m2 = await p2.evaluate(messeTv);
     const akt2 = m2.plaetze?.find((p) => p.aktiv);
     const fokusOk =
-      akt2?.slug === "activity" && akt2?.figur === "kleine-flamme" && akt2?.zustand === "AKTIV_BEREIT" && akt2?.fokussiert === true;
+      akt2?.slug === "activity" &&
+      akt2?.titel === "Activity" &&
+      akt2?.bild === "/art/salon/figur-wettmeister.webp" &&
+      akt2?.fokussiert === true &&
+      m2.punkteIndex === 1 &&
+      m2.punkteAktiv === 1;
     let uebergangOk = false;
     let zielOk = false;
     let uebergangDetail = null;
@@ -343,101 +372,174 @@ try {
         .catch(() => false);
     }
     check(
-      `Wenn ich bei ${w}×${h} mit den Pfeiltasten zu Activity gehe, und ich OK drücke, dann steht Activity in AKTIV_BEREIT, der Übergang zeigt die Kleine Flamme mit Siegel, und /tv/activity öffnet.`,
+      `Wenn ich bei ${w}×${h} mit der Pfeiltaste rechts zu Activity gehe, und ich OK drücke, dann steht Activity mit dem Wettmeister-Bild und dem zweiten Punkt aktiv im Fokus, der Übergang zeigt die Kleine Flamme, und /tv/activity öffnet.`,
       fokusOk && uebergangOk && uebergangDetail?.name === "Kleine Flamme" && uebergangDetail?.titel === "Activity" && zielOk && zweiter.errors.length === 0,
-      { fokusOk, akt2, uebergangOk, uebergangDetail, zielOk, errors: zweiter.errors.slice(0, 3) },
+      { fokusOk, akt2, punkteIndex: m2.punkteIndex, uebergangOk, uebergangDetail, zielOk, errors: zweiter.errors.slice(0, 3) },
     );
     await zweiter.ctx.close();
   }
 
-  // ---------- 2b: Fire-TV-Fix – niedrige Viewports ohne Überlappung ----------
-  const messeEnge = () => {
+  // ---------- 2b: Karussell bei niedriger Höhe (Fire TV) --------------------
+  const messeKarussell = () => {
     const stage = document.querySelector(".tvka__stage");
     const hero = document.querySelector(".tvka__hero");
-    const karten = [...document.querySelectorAll("[data-tvs-card]")];
-    const labels = [...document.querySelectorAll(".tvs__label")];
-    const noten = [...document.querySelectorAll(".tvs__note")];
-    const figuren = [...document.querySelectorAll(".tvs__figur")];
-    const rahmen = [...document.querySelectorAll(".tvs__frame")];
-    const sr = stage?.getBoundingClientRect();
-    const hr = hero?.getBoundingClientRect();
+    const viewport = document.querySelector(".tvs__viewport");
+    const active = document.querySelector("[data-tvs-card].is-active");
+    const img = active?.querySelector(".tvs__img");
+    const dot = [...document.querySelectorAll(".tvs__punkt")];
+    const r = (el) => {
+      if (!el) return null;
+      const b = el.getBoundingClientRect();
+      return {
+        top: Math.round(b.top),
+        bottom: Math.round(b.bottom),
+        left: Math.round(b.left),
+        right: Math.round(b.right),
+        w: Math.round(b.width),
+        h: Math.round(b.height),
+      };
+    };
+    const sr = r(stage);
+    const hr = r(hero);
+    const cr = r(active);
+    const vr = r(viewport);
+    const ir = r(img);
+    const sichtbar = [...document.querySelectorAll("[data-tvs-card]")]
+      .filter((el) => {
+        if (!vr) return false;
+        const b = el.getBoundingClientRect();
+        return Math.min(b.right, vr.right) - Math.max(b.left, vr.left) > 8;
+      })
+      .map((el) => el.getAttribute("data-tvs-card"));
+    const li = document.querySelector("[data-salon-platz].is-active");
     return {
       scrollW: document.documentElement.scrollWidth,
       scrollH: document.documentElement.scrollHeight,
       innerW: innerWidth,
       innerH: innerHeight,
-      stageTop: sr ? Math.round(sr.top) : -1,
-      heroUnten: hr ? Math.round(hr.bottom) : -1,
+      slug: active?.getAttribute("data-tvs-card") ?? null,
+      titel: (li?.querySelector(".tvs__label")?.textContent ?? "").trim(),
+      kategorie: (li?.querySelector(".tvs__kategorie")?.textContent ?? "").trim(),
+      status: (li?.querySelector(".tvs__note")?.textContent ?? "").trim(),
+      beschreibung: (li?.querySelector(".tvs__beschreibung")?.textContent ?? "").trim(),
+      btn: (li?.querySelector(".tvs__btn")?.textContent ?? "").trim(),
+      bild: img?.getAttribute("src") ?? "",
+      bildGeladen: Boolean(img && img.complete && img.naturalWidth > 0),
+      fokussiert: active ? document.activeElement === active : false,
+      heroUnten: hr ? hr.bottom : -1,
+      stageTop: sr ? sr.top : -1,
+      stageUnten: sr ? sr.bottom : -1,
       stageUeberHero: Boolean(sr && hr && sr.top < hr.bottom - 1),
-      karten: karten.map((k) => {
-        const r = k.getBoundingClientRect();
-        return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), w: Math.round(r.width), h: Math.round(r.height) };
-      }),
-      labels: labels.map((l) => Math.round(l.getBoundingClientRect().height)),
-      noten: noten.map((n) => Math.round(n.getBoundingClientRect().height)),
-      figuren: figuren.map((f) => Math.round(f.getBoundingClientRect().height)),
-      rahmen: rahmen.map((r) => Math.round(r.getBoundingClientRect().height)),
+      card: cr,
+      img: ir,
+      viewport: vr,
+      labelFs: parseFloat(getComputedStyle(li?.querySelector(".tvs__label") ?? active ?? document.body).fontSize),
+      noteFs: parseFloat(getComputedStyle(li?.querySelector(".tvs__note") ?? active ?? document.body).fontSize),
+      beschreibungFs: parseFloat(getComputedStyle(li?.querySelector(".tvs__beschreibung") ?? active ?? document.body).fontSize),
+      sichtbar,
+      punkte: dot.length,
+      punkteAktiv: dot.filter((p) => p.classList.contains("is-active")).length,
+      punkteIndex: dot.findIndex((p) => p.classList.contains("is-active")),
+      pfeile: document.querySelectorAll("[data-tvs-pfeil], .tvs__pfeil, .tvs__zaehler").length,
     };
   };
-  for (const [w, h] of [[1280, 600], [1366, 650], [1920, 900]]) {
+  for (const [w, h] of [[960, 540], [1280, 600], [1366, 650], [1920, 900]]) {
     const { ctx, page, errors } = await mitKontext(browser, { width: w, height: h, state: TV_STATE });
     await page.goto(`${BASE}/tv/spiele`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector("[data-salon-root] [data-tvs-card]", { timeout: 30000 });
     await page.waitForFunction(() => {
-      const bilder = [...document.querySelectorAll("[data-figur] img.jfig__bild")];
-      return bilder.length >= 6 && bilder.every((i) => i.complete && i.naturalWidth > 0);
-    }, null, { timeout: 8000 }).catch(() => {});
-    await page.waitForTimeout(900);
-    const e = await page.evaluate(messeEnge);
+      const bilder = [...document.querySelectorAll("[data-tvs-card] img.tvs__img")];
+      return bilder.length >= 7 && bilder.every((i) => i.complete && i.naturalWidth > 0);
+    }, null, { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(700);
     await page.screenshot({ path: path.join(OUT, `tv-salon-${w}x${h}.png`) });
-    const alleDrin = e.karten.length === 7 && e.karten.every((k) => k.top >= 0 && k.bottom <= h && k.left >= 0 && k.right <= w && k.w > 40 && k.h > 60);
-    const keineUeberlappung = e.stageUeberHero === false && e.karten.every((k) => k.top >= e.stageTop - 1);
-    const textDa = e.labels.length === 7 && e.labels.every((x) => x >= 28) && e.noten.length === 7 && e.noten.every((x) => x >= 28);
-    const figurenPassen =
-      e.figuren.length === 7 &&
-      e.rahmen.length === 7 &&
-      e.figuren.every((x, i) => x >= 76 && x <= 122 && x <= e.rahmen[i] - 4) &&
-      e.rahmen.every((x) => x >= 40);
+    const slides = [];
+    for (let i = 0; i < 7; i += 1) {
+      if (i > 0) {
+        await page.keyboard.press("ArrowRight");
+        await page.waitForTimeout(420);
+      }
+      slides.push(await page.evaluate(messeKarussell));
+    }
+    const proSlug =
+      slides.length === 7 &&
+      slides.every((m, i) => {
+        const c = m.card;
+        const g = m.img;
+        const v = m.viewport;
+        const e = ERWARTET[i];
+        if (!c || !g || !v) return false;
+        return (
+          m.slug === e.slug &&
+          m.titel === e.titel &&
+          m.kategorie === e.kategorie &&
+          (e.status === null ? m.status.length > 0 : m.status === e.status) &&
+          m.beschreibung.length >= 12 &&
+          m.btn === "Öffnen" &&
+          m.bild === e.bild &&
+          m.bildGeladen === true &&
+          m.fokussiert === true &&
+          m.sichtbar.length === 1 &&
+          m.sichtbar[0] === m.slug &&
+          m.stageUeberHero === false &&
+          c.top >= m.stageTop - 1 &&
+          c.bottom <= m.stageUnten + 1 &&
+          c.top >= v.top - 1 &&
+          c.bottom <= v.bottom + 1 &&
+          c.left >= 0 &&
+          c.right <= m.innerW &&
+          c.bottom <= m.innerH &&
+          c.w >= 300 &&
+          c.h >= 120 &&
+          g.left >= c.left + c.w * 0.45 &&
+          g.right <= c.right &&
+          g.w >= 120 &&
+          g.h >= 100 &&
+          m.labelFs >= 28 &&
+          m.noteFs >= 28 &&
+          m.beschreibungFs >= 28 &&
+          m.punkte === 7 &&
+          m.punkteAktiv === 1 &&
+          m.punkteIndex === i &&
+          m.pfeile === 0 &&
+          m.scrollW <= w &&
+          m.scrollH <= h
+        );
+      });
+    const erste = slides[0] ?? {};
     check(
-      `Wenn ich /tv/spiele am Fire TV mit niedriger Höhe (${w}×${h}) öffne, und ich Bühne, Rahmen, Figuren und Beschriftung messe, dann überlappt nichts den Titelblock, alle sieben Karten samt Text passen ins Bild, kein Scrollen, und die Figuren sind 78 bis 120 px hoch.`,
-      alleDrin && keineUeberlappung && textDa && figurenPassen && e.scrollW <= w && e.scrollH <= h && errors.length === 0,
-      { ...e, errors: errors.slice(0, 3) },
-    );
-    await ctx.close();
-  }
-
-  // ---------- 3: Sieg-Moment ----------
-  {
-    const { ctx, page, errors } = await mitKontext(browser, { width: 1920, height: 1080, state: TV_STATE });
-    await page.goto(`${BASE}/tv/spiele?sieg=wettmeister`, { waitUntil: "domcontentloaded" });
-    await page.waitForSelector("[data-salon-root] [data-tvs-card]", { timeout: 30000 });
-    await page.waitForSelector('[data-salon-platz="familieparty"] [data-figur-zustand="SIEG_FREUDE"]', { timeout: 5000 }).catch(() => {});
-    await page.waitForTimeout(120);
-    const m = await page.evaluate(messeTv);
-    await page.screenshot({ path: path.join(OUT, "tv-sieg-1920x1080.png") });
-    await page.waitForTimeout(1900);
-    const danach = await page.evaluate(messeTv);
-    const plaetzeAktiv = danach.plaetze?.find((p) => p.aktiv);
-    check(
-      "Wenn ich /tv/spiele?sieg=wettmeister öffne, und ich den Sieg-Moment sehe, dann steht der Wettmeister in SIEG_FREUDE mit Goldstaub (höchstens 24 Teilchen), und danach steht der Platz wieder ruhig in AKTIV_BEREIT.",
-      m.siegZustand === true &&
-        m.goldstaub >= 6 &&
-        m.goldstaub <= 24 &&
-        danach.siegZustand === false &&
-        plaetzeAktiv?.zustand === "AKTIV_BEREIT" &&
-        errors.length === 0,
+      `Wenn ich /tv/spiele mit niedriger Höhe (${w}×${h}) öffne, und ich mit den Pfeiltasten alle sieben Spiele durchgehe, dann steht jedes Spiel allein und vollständig in seiner Karte (Text links, Charakterbild rechts), sieben Punkte mit aktivem Balken, keine Pfeile, ohne den Kopf zu überlappen, Text ≥ 28 px, kein Scrollen.`,
+      proSlug && errors.length === 0,
       {
-        siegZustand: m.siegZustand,
-        goldstaub: m.goldstaub,
-        danachSieg: danach.siegZustand,
-        danachZustand: plaetzeAktiv?.zustand,
-        errors,
+        viewport: `${w}x${h}`,
+        slides: slides.map((m) => ({
+          slug: m.slug,
+          titel: m.titel,
+          kategorie: m.kategorie,
+          status: m.status,
+          bild: m.bild,
+          fokussiert: m.fokussiert,
+          sichtbar: m.sichtbar,
+          card: m.card,
+          img: m.img,
+          labelFs: m.labelFs,
+          noteFs: m.noteFs,
+          beschreibungFs: m.beschreibungFs,
+          punkteIndex: m.punkteIndex,
+          pfeile: m.pfeile,
+          stageTop: m.stageTop,
+          stageUnten: m.stageUnten,
+          heroUnten: m.heroUnten,
+          scroll: `${m.scrollW}x${m.scrollH}`,
+        })),
+        erste,
+        errors: errors.slice(0, 3),
       },
     );
     await ctx.close();
   }
 
-  // ---------- 4: Reduzierte Bewegung am TV ----------
+  // ---------- 3: Reduzierte Bewegung am TV ----------
   for (const [w, h] of [
     [1280, 720],
     [1920, 1080],
@@ -448,16 +550,19 @@ try {
       state: TV_STATE,
       reducedMotion: "reduce",
     });
-    await page.goto(`${BASE}/tv/spiele?sieg=kleine-flamme`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${BASE}/tv/spiele`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector("[data-salon-root] [data-tvs-card]", { timeout: 30000 });
-    await page.waitForSelector('[data-salon-platz="activity"] [data-figur-zustand="SIEG_FREUDE"]', { timeout: 3000 }).catch(() => {});
-    await page.waitForTimeout(100);
+    await page.waitForTimeout(500);
     const m = await page.evaluate(messeTv);
+    const aktiv = m.plaetze?.find((p) => p.aktiv);
     await page.screenshot({ path: path.join(OUT, `tv-ruhig-${w}x${h}.png`) });
+    await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(120);
+    const nach = await page.evaluate(messeTv);
     check(
-      `Wenn ich bevorzugte reduzierte Bewegung einschalte, und ich /tv/spiele?sieg=kleine-flamme bei ${w}×${h} öffne, dann laufen 0 Animationen, kein Vorhang und keine Funken, und der Sieg-Zustand bleibt als Standbild sichtbar.`,
-      m.animationen === 0 && m.vorhang === false && m.funken === 0 && m.siegZustand === true && errors.length === 0,
-      { animationen: m.animationen, vorhang: m.vorhang, funken: m.funken, siegZustand: m.siegZustand, errors },
+      `Wenn ich bevorzugte reduzierte Bewegung einschalte, und ich /tv/spiele bei ${w}×${h} öffne, dann laufen 0 Animationen, die aktive Karte steht ruhig im Fokus und der Wechsel per Pfeil springt ohne Gleiten.`,
+      m.animationen === 0 && aktiv?.slug === "familieparty" && aktiv?.fokussiert === true && nach.punkteIndex === 1 && nach.punkteAktiv === 1 && errors.length === 0,
+      { animationen: m.animationen, aktiv: aktiv?.slug, nachPunkt: nach.punkteIndex, errors },
     );
     await ctx.close();
   }
@@ -710,8 +815,8 @@ try {
     const m = await page.evaluate(MESSUNG, 3000);
     leistung.push({ pfad, groesse: `${w}x${h}`, ...m, errors: errors.length });
     check(
-      `Wenn ich ${pfad} bei ${w}×${h} öffne, und ich die Idle-Animationen 3 Sekunden messe, dann laufen die Animationen mit mindestens 30 fps, keine Haupt-Thread-Aufgabe dauert länger als 250 ms, und es gibt keine Skriptfehler.`,
-      m.animationen >= 1 && m.fps >= 30 && m.longMaxMs < 250 && errors.length === 0,
+      `Wenn ich ${pfad} bei ${w}×${h} öffne, und ich die Seite 3 Sekunden messe, dann laufen mindestens 30 fps, keine Haupt-Thread-Aufgabe dauert länger als 250 ms, und es gibt keine Skriptfehler.`,
+      m.fps >= 30 && m.longMaxMs < 250 && errors.length === 0,
       { ...m, errors: errors.slice(0, 3) },
     );
     await ctx.close();

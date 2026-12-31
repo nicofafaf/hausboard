@@ -1,71 +1,138 @@
 /*
- * TV-Seite Spiele (/tv/spiele): Der Salon.
+ * TV-Seite Spiele (/tv/spiele): eine große Karte je Spiel.
  * Hülle (Kopf, Datum, Titelblock, Bühne) kommt aus TvKeyart (klassisch).
- * Hier die Salonkarte: Messingbogen, warmer Schein, sieben geprägte Plätze
- * mit Figurenmedaillon und Siegel. Farben nur #0b0d10, #c9a227, #f2efe9,
- * #9aa3ad (Tönungen nur als Alpha). Kein Neon, kein Blau, keine Emojis.
- * Kein :has(), kein color-mix(), kein Subgrid; nur transform/opacity animiert.
+ * Kopf: links HAUSBOARD in Messing, darunter Datum und Titel; rechts Uhrzeit
+ * und Pill „7 Spiele“. Darunter die Zeile „Letzte Partie“ in Sekundärgrau.
+ * Mitte: große Karte #14181d mit 2-px-Messingrahmen, links Texte und Knopf,
+ * rechts das Charakterbild; darunter sieben Punkte, der aktive als breiter
+ * Messingbalken. Farben nur #0b0d10, #14181d, #c9a227, #f2efe9, #9aa3ad.
+ * Kein Neon, kein Blau, keine Emojis, kein :has(), kein color-mix(), kein
+ * Subgrid; nur transform/opacity animiert.
  */
 
-/* Kopf kompakt in zwei Zeilen: Datum und Titel nebeneinander, Platzfeld
-   rechts, Status darunter. */
+/* ---------- Kopf ---------------------------------------------------------- */
+
+.tvka[data-tvka-page="spiele"] .tvka__head {
+  min-height: clamp(56px, 7.4vh, 84px);
+}
+
+.tvka[data-tvka-page="spiele"] .tvka__brand {
+  gap: 16px;
+  color: #c9a227;
+}
+
+.tvka[data-tvka-page="spiele"] .tvka__brand:focus-visible {
+  outline: 2px solid #c9a227 !important;
+  outline-offset: 4px !important;
+}
+
+.tvka[data-tvka-page="spiele"] .tvka__mark {
+  background: #c9a227;
+}
+
+.tvka[data-tvka-page="spiele"] .tvka__word {
+  color: #c9a227;
+  font-family: inherit;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  line-height: 1;
+}
+
+.tvka[data-tvka-page="spiele"] .tvka__clock {
+  color: #f2efe9;
+  font-family: inherit;
+  font-size: clamp(36px, 2.8vw, 54px);
+  font-weight: 300;
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+
+/* Titelblock: Datum links oben, Titel groß fett darunter, Pill rechts oben
+   unter der Uhr, Statuszeile (Letzte Partie) darunter in Sekundärgrau. */
 .tvka[data-tvka-page="spiele"] .tvka__hero {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: clamp(14px, 1.5vw, 26px);
-  row-gap: clamp(6px, 1vh, 12px);
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto;
+  align-items: start;
+  column-gap: 24px;
+  row-gap: clamp(2px, 0.6vh, 8px);
   max-width: none;
-  padding-top: 0;
+  padding-top: clamp(6px, 1.4vh, 18px);
 }
 
 .tvka[data-tvka-page="spiele"] .tvka__date {
   grid-area: 1 / 1;
+  color: #c9a227;
+  font-family: inherit;
+  font-size: clamp(28px, 1.9vw, 40px);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+  white-space: nowrap;
 }
 
 .tvka[data-tvka-page="spiele"] .tvka__title {
-  grid-area: 1 / 2;
-  font-size: clamp(56px, 5.2vw, 96px);
-}
-
-.tvka[data-tvka-page="spiele"] .tvka__pill {
-  grid-area: 1 / 3;
-  justify-self: end;
-  margin: 0;
+  grid-area: 2 / 1;
+  color: #f2efe9;
+  font-family: inherit;
+  font-size: clamp(52px, 4.6vw, 96px);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .tvka[data-tvka-page="spiele"] .tvka__rule {
-  grid-area: 2 / 1;
-  align-self: center;
-  width: clamp(40px, 3.4vw, 64px);
+  display: none;
+}
+
+.tvka[data-tvka-page="spiele"] .tvka__pill {
+  grid-area: 1 / 2;
+  align-self: start;
+  justify-self: end;
+  min-height: 56px;
   margin: 0;
+  padding: 0 clamp(20px, 1.6vw, 30px);
+  border: 2px solid #c9a227;
+  border-radius: 999px;
+  background: transparent;
+  color: #f2efe9;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .tvka[data-tvka-page="spiele"] .tvka__status {
-  grid-area: 2 / 2 / 3 / 4;
-  white-space: nowrap;
+  grid-area: 3 / 1 / 4 / 3;
+  color: #9aa3ad;
+  font-size: clamp(28px, 1.5vw, 30px);
+  font-weight: 400;
+  line-height: 1.25;
+  white-space: normal;
 }
 
 .tvka[data-tvka-page="spiele"] .tvka__scrim {
   background:
-    linear-gradient(90deg, rgba(11, 13, 16, 0.9) 0%, rgba(11, 13, 16, 0.84) 28%, rgba(11, 13, 16, 0.52) 54%, rgba(11, 13, 16, 0.08) 82%),
-    linear-gradient(0deg, rgba(11, 13, 16, 0.96) 0%, rgba(11, 13, 16, 0.78) 24%, rgba(11, 13, 16, 0.24) 48%, rgba(11, 13, 16, 0) 68%),
-    radial-gradient(120% 120% at 50% 42%, rgba(11, 13, 16, 0) 42%, rgba(11, 13, 16, 0.66) 100%),
-    radial-gradient(60% 80% at 86% 34%, rgba(201, 162, 39, 0.22) 0%, rgba(201, 162, 39, 0) 68%);
+    linear-gradient(180deg, rgba(11, 13, 16, 0.78) 0%, rgba(11, 13, 16, 0.62) 40%, rgba(11, 13, 16, 0.9) 100%),
+    radial-gradient(120% 120% at 50% 40%, rgba(11, 13, 16, 0.1) 30%, rgba(11, 13, 16, 0.78) 100%),
+    radial-gradient(60% 70% at 82% 28%, rgba(201, 162, 39, 0.16) 0%, rgba(201, 162, 39, 0) 68%);
 }
 
-/* ---------- Die Salonkarte ------------------------------------------------- */
+/* ---------- Bühne --------------------------------------------------------- */
 
 .tvka[data-tvka-page="spiele"] .tvka__stage {
-  padding-top: clamp(12px, 3vh, 36px);
+  padding-top: clamp(8px, 1.8vh, 20px);
 }
 
-/* Fire-TV-Fix: die Bühne gibt dem Salon die volle Resthöhe und schneidet ab,
-   damit bei Viewport-Höhen unter 720 px nichts nach oben in den Titelblock
-   wächst. Der Rahmen schrumpft mit der Höhe statt über feste 16:9-Maße. */
 .tvka[data-tvka-klassisch="true"][data-tvka-page="spiele"] .tvka__stage {
   align-items: stretch;
   overflow: hidden;
+}
+
+.tvka[data-tvka-klassisch="true"][data-tvka-page="spiele"] {
+  padding-bottom: clamp(12px, 2.4vh, 28px);
 }
 
 .tvs {
@@ -77,150 +144,171 @@
   min-height: 0;
 }
 
-/* Salon-Bühne: weich hinter den Plätzen, rein dekorativ. */
-.tvs__salon {
-  position: absolute;
-  inset: -14vh -4vw -7vh -4vw;
-  z-index: 0;
-  width: auto;
-  height: auto;
-  opacity: 0.62;
-  pointer-events: none;
-}
+/* ---------- Karussell: eine große Karte + sieben Punkte ------------------- */
 
-/* Vorhang beim Betreten: zwei Hälften öffnen sich einmal in 460 ms. */
-.tvs__vorhang {
-  position: absolute;
-  inset: -16vh -5vw -8vh -5vw;
-  z-index: 5;
+.tvs__carousel {
   display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 1.6vh, 18px);
+  width: 100%;
+  min-height: 0;
+}
+
+.tvs__viewport {
+  flex: 1 1 0;
+  width: 100%;
+  max-width: 1640px;
+  min-height: 0;
+  margin: 0 auto;
   overflow: hidden;
-  pointer-events: none;
+  border-radius: clamp(20px, 2vw, 38px);
 }
-
-.tvs__vorhang-teil {
-  display: block;
-  width: 50%;
-  height: 100%;
-  background:
-    linear-gradient(90deg, rgba(11, 13, 16, 0.96) 0%, rgba(58, 34, 20, 0.94) 46%, rgba(90, 52, 28, 0.9) 72%, rgba(26, 16, 10, 0.96) 100%);
-  animation: tvs-vorhang-links 460ms var(--ka-ease) both;
-}
-
-.tvs__vorhang-teil--rechts {
-  background:
-    linear-gradient(270deg, rgba(11, 13, 16, 0.96) 0%, rgba(58, 34, 20, 0.94) 46%, rgba(90, 52, 28, 0.9) 72%, rgba(26, 16, 10, 0.96) 100%);
-  animation-name: tvs-vorhang-rechts;
-}
-
-@keyframes tvs-vorhang-links {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-103%);
-  }
-}
-
-@keyframes tvs-vorhang-rechts {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(103%);
-  }
-}
-
-/* ---------- Die sieben Plätze --------------------------------------------- */
 
 .tvs__row {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  flex: 1 1 0;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: minmax(0, 1fr);
-  align-items: stretch;
-  gap: clamp(12px, 1.1vw, 18px);
+  display: flex;
+  flex-direction: row;
   width: 100%;
+  height: 100%;
   min-height: 0;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.tvs__row[data-anzahl="5"] {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  transition: transform 340ms var(--ka-ease);
+  will-change: transform;
 }
 
 .tvs__item {
   display: flex;
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
   min-width: 0;
   min-height: 0;
   margin: 0;
-  padding: 0;
+  padding: 2px;
 }
 
+/* Die Karte: Fläche #14181d, 2 px Messingrahmen, Radius 36, Innenabstand 48. */
 .tvs__card {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: row;
+  align-items: stretch;
+  gap: clamp(20px, 2.4vw, 48px);
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: clamp(22px, 2.5vw, 48px);
+  border: 2px solid #c9a227;
+  border-radius: clamp(20px, 1.9vw, 36px);
+  background: #14181d;
+  color: #f2efe9;
+  text-decoration: none;
+  outline: none;
+  touch-action: pan-y;
+}
+
+/* Fokus klar sichtbar: heller warmer Ring um den Messingrahmen. */
+.tvka[data-tvka-page="spiele"] a.tvs__card:focus,
+.tvka[data-tvka-page="spiele"] a.tvs__card:focus-visible {
+  outline: 3px solid #f2efe9 !important;
+  outline-offset: 4px !important;
+  box-shadow: 0 0 0 2px #c9a227;
+}
+
+.tvs__text {
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
-  width: 100%;
+  justify-content: center;
+  gap: clamp(6px, 1.3vh, 16px);
   min-width: 0;
-  min-height: 0;
-  border-radius: 14px;
-  color: var(--ka-muted);
-  text-decoration: none;
-  outline: none;
-  transform-origin: center bottom;
-  transition: color 220ms var(--ka-ease), transform 260ms var(--ka-ease);
 }
 
-/* Geprägter Messingrahmen mit dunkler Fase und zwei Nieten. */
-.tvs__frame {
+.tvs__kategorie {
+  display: block;
+  color: #c9a227;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.tvs__label {
+  display: block;
+  color: #f2efe9;
+  font-family: inherit;
+  font-size: clamp(44px, 4.8vw, 96px);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.02;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.tvs__note {
+  display: block;
+  color: #c9a227;
+  font-size: clamp(28px, 2vw, 38px);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.tvs__beschreibung {
+  display: block;
+  max-width: 30em;
+  color: #9aa3ad;
+  font-size: clamp(28px, 1.65vw, 32px);
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+/* Primärer Knopf „Öffnen“ mit Play-Symbol, 56 px hoch, 28 px Schrift. */
+.tvs__btn {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  justify-content: center;
+  gap: 14px;
+  min-height: 56px;
+  min-width: 56px;
+  margin-top: clamp(4px, 1vh, 12px);
+  padding: 0 clamp(24px, 1.9vw, 38px);
+  border-radius: 999px;
+  background: #c9a227;
+  color: #0b0d10;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tvs__play {
+  display: block;
+  width: 0;
+  height: 0;
+  margin-left: 4px;
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+  border-left: 16px solid #0b0d10;
+}
+
+/* Rechte Hälfte: Charakterbild im Salon-Stil, cover, Radius 28. */
+.tvs__bild {
   position: relative;
   display: block;
-  flex: 1 1 0;
-  width: 100%;
+  flex: 0 0 46%;
+  min-width: 0;
   min-height: 0;
-  aspect-ratio: auto;
   overflow: hidden;
-  border: 2px solid rgba(201, 162, 39, 0.34);
-  border-radius: 12px;
-  background: #120f0b;
-  box-shadow:
-    inset 0 1px 0 rgba(242, 239, 233, 0.16),
-    inset 0 -3px 0 rgba(11, 13, 16, 0.85),
-    0 3px 0 rgba(11, 13, 16, 0.8);
-  transition: border-color 220ms var(--ka-ease);
-}
-
-.tvs__frame::before,
-.tvs__frame::after {
-  content: "";
-  position: absolute;
-  top: 6px;
-  z-index: 4;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--ka-brass);
-  opacity: 0.65;
-  box-shadow: inset 0 1px 0 rgba(242, 239, 233, 0.35);
-}
-
-.tvs__frame::before {
-  left: 6px;
-}
-
-.tvs__frame::after {
-  right: 6px;
-}
-
-.tvka[data-tvka-page="spiele"] a.tvs__card:focus,
-.tvka[data-tvka-page="spiele"] a.tvs__card:focus-visible {
-  outline: none !important;
-  box-shadow: none !important;
+  border-radius: clamp(16px, 1.6vw, 28px);
+  background: #0b0d10;
 }
 
 .tvs__img {
@@ -230,255 +318,195 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
-  filter: saturate(0.35) brightness(0.44);
-  transition: filter 320ms var(--ka-ease);
+  object-position: center 22%;
 }
 
-/* Warmes Punktlicht je Platz: inaktiv dunkel, aktiv warm. */
-.tvs__licht {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  opacity: 0;
-  background:
-    radial-gradient(70% 90% at 50% 8%, rgba(242, 239, 233, 0.22) 0%, rgba(201, 162, 39, 0.12) 38%, rgba(11, 13, 16, 0) 72%),
-    linear-gradient(0deg, rgba(11, 13, 16, 0.62) 0%, rgba(11, 13, 16, 0) 52%);
-  transition: opacity 260ms var(--ka-ease);
-}
-
-/* Figur am Platz: eigene SVG-Zeichnung, links unten auf der Bühne. */
-.tvs__figur {
-  position: absolute;
-  left: 8px;
-  bottom: 6px;
-  z-index: 2;
-  display: block;
-  width: auto;
-  height: clamp(78px, 10.5vh, 112px);
-  aspect-ratio: 3 / 4;
-  pointer-events: none;
-}
-
-.tvs__figur .jfig {
-  width: 100%;
-  height: 100%;
-  aspect-ratio: auto;
-}
-
-/* Siegel oben rechts, wie ein geprägter Messingknopf. */
-.tvs__siegel {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  z-index: 3;
-  display: inline-flex;
+/* Sieben Punkte: der aktive als breiter Messingbalken, der Rest klein dunkel. */
+.tvs__punkte {
+  display: flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  width: 46px;
-  height: 46px;
-  border: 2px solid rgba(201, 162, 39, 0.55);
-  border-radius: 50%;
-  background: rgba(11, 13, 16, 0.78);
-  color: var(--ka-brass);
-  box-shadow: inset 0 1px 0 rgba(242, 239, 233, 0.16);
-  transition: border-color 220ms var(--ka-ease), color 220ms var(--ka-ease);
+  gap: clamp(10px, 0.9vw, 16px);
+  height: clamp(12px, 1.4vh, 16px);
 }
 
-.tvs__label {
+.tvs__punkt {
   display: block;
-  padding-top: clamp(8px, 1.1vh, 12px);
-  color: var(--ka-muted);
-  font-family: var(--ka-serif);
-  font-size: clamp(28px, 1.8vw, 36px);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: 0.01em;
-  white-space: normal;
-  overflow-wrap: break-word;
-  transition: color 220ms var(--ka-ease);
+  width: clamp(8px, 0.7vw, 12px);
+  height: clamp(8px, 0.7vw, 12px);
+  border-radius: 50%;
+  background: rgba(154, 163, 173, 0.34);
 }
 
-.tvs__note {
-  display: -webkit-box;
-  padding-top: 2px;
-  overflow: hidden;
-  color: var(--ka-muted);
-  font-size: clamp(28px, 1.45vw, 30px);
-  font-weight: 400;
-  line-height: 1.2;
-  white-space: normal;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+.tvs__punkt.is-active {
+  width: clamp(36px, 2.6vw, 52px);
+  height: clamp(10px, 0.8vw, 14px);
+  border-radius: 999px;
+  background: #c9a227;
 }
 
-.tvs__card.is-active {
-  transform: translateY(-4px) scale(1.03);
-}
+/* ---------- 1280×720: etwas kompakter ------------------------------------- */
 
-.tvs__card.is-active .tvs__frame {
-  border-color: var(--ka-brass);
-}
+@media (max-height: 820px) and (min-height: 701px) {
+  .tvka[data-tvka-page="spiele"] .tvka__title {
+    font-size: clamp(48px, 4.4vw, 72px);
+  }
 
-.tvs__card.is-active .tvs__img {
-  filter: saturate(0.95) brightness(0.96);
-}
+  .tvka[data-tvka-page="spiele"] .tvka__status {
+    font-size: 28px;
+  }
 
-.tvs__card.is-active .tvs__licht {
-  opacity: 1;
-}
-
-.tvs__card.is-active .tvs__siegel {
-  border-color: var(--ka-brass);
-  color: var(--ka-light);
-}
-
-.tvs__card.is-active .tvs__label {
-  color: var(--ka-brass);
-}
-
-.tvs__card.is-active .tvs__note {
-  color: var(--ka-light);
-}
-
-/* 1280×720: flachere Rahmen, damit alle sieben Plätze samt Beschriftung
-   vollständig sichtbar bleiben. */
-@media (max-height: 820px) {
   .tvka[data-tvka-page="spiele"] .tvka__stage {
-    padding-top: clamp(10px, 2.2vh, 20px);
-  }
-
-  .tvka[data-tvka-page="spiele"] .tvs__row {
-    gap: clamp(10px, 1vw, 18px);
-  }
-
-  .tvka[data-tvka-page="spiele"] .tvs__label {
-    padding-top: 6px;
-  }
-
-  .tvs__siegel {
-    width: 40px;
-    height: 40px;
-    top: 6px;
-    right: 6px;
-  }
-
-  .tvs__figur {
-    width: auto;
-    height: clamp(78px, 10.5vh, 104px);
+    padding-top: 10px;
   }
 }
 
-/* Sehr niedrige Fenster (Fire TV mit Browserleiste, unter 700 px):
-   Titel kompakt, Trennstrich aus, Pill 44 px, damit die zwei Kartenreihen
-   samt Beschriftung in die Resthöhe passen und nichts überlappt. */
+/* ---------- Niedrige Fenster (Fire TV unter 700 px) ----------------------- */
+
 @media (max-height: 700px) {
-  .tvka[data-tvka-klassisch="true"][data-tvka-page="spiele"] {
-    padding-bottom: 12px;
+  .tvka[data-tvka-page="spiele"] .tvka__head {
+    min-height: 56px;
   }
 
+  .tvka[data-tvka-page="spiele"] .tvka__brand {
+    min-height: 56px;
+  }
+
+  .tvka[data-tvka-page="spiele"] .tvka__clock {
+    font-size: 34px;
+  }
+
+  .tvka[data-tvka-page="spiele"] .tvka__hero {
+    row-gap: 0;
+    padding-top: 0;
+  }
+
+  .tvka[data-tvka-page="spiele"] .tvka__date {
+    font-size: 28px;
+    line-height: 1;
+  }
+
+  .tvka[data-tvka-page="spiele"] .tvka__title {
+    font-size: clamp(36px, 3.4vw, 46px);
+    line-height: 1;
+  }
+
+  .tvka[data-tvka-page="spiele"] .tvka__pill {
+    min-height: 34px;
+    padding: 0 16px;
+    font-size: 28px;
+  }
+
+  .tvka[data-tvka-page="spiele"] .tvka__status {
+    font-size: 28px;
+    line-height: 1.08;
+  }
+
+  .tvka[data-tvka-page="spiele"] .tvka__stage {
+    padding-top: 4px;
+  }
+
+  .tvka[data-tvka-klassisch="true"][data-tvka-page="spiele"] {
+    padding-bottom: 4px;
+  }
+
+  .tvs__carousel {
+    gap: 6px;
+  }
+
+  .tvs__card {
+    gap: 16px;
+    padding: 10px 16px;
+    border-radius: 20px;
+  }
+
+  .tvs__text {
+    gap: 3px;
+  }
+
+  .tvs__kategorie {
+    line-height: 1;
+  }
+
+  .tvs__label {
+    font-size: clamp(36px, 3.6vw, 48px);
+    line-height: 1;
+  }
+
+  .tvs__note {
+    font-size: 28px;
+    line-height: 1.05;
+  }
+
+  .tvs__beschreibung {
+    font-size: 28px;
+    line-height: 1.1;
+  }
+
+  .tvs__btn {
+    min-height: 56px;
+    margin-top: 2px;
+    padding: 0 24px;
+  }
+
+  .tvs__bild {
+    flex-basis: 42%;
+    border-radius: 16px;
+  }
+
+  .tvs__punkte {
+    height: 10px;
+    gap: 10px;
+  }
+
+  .tvs__punkt {
+    width: 8px;
+    height: 8px;
+  }
+
+  .tvs__punkt.is-active {
+    width: 38px;
+    height: 10px;
+  }
+}
+
+/* ---------- Schmale Fenster (Handyansicht der TV-Seite) ------------------- */
+
+@media (max-width: 899px) {
   .tvka[data-tvka-page="spiele"] .tvka__title {
     font-size: 48px;
   }
 
-  .tvka[data-tvka-page="spiele"] .tvka__rule {
-    display: none;
+  .tvs__card {
+    flex-direction: column;
+    padding: 14px;
+    border-radius: 20px;
   }
 
-  .tvka[data-tvka-page="spiele"] .tvka__pill {
-    min-height: 44px;
-    margin: 0;
-    padding: 0 18px;
+  .tvs__text {
+    flex: 0 0 auto;
   }
 
-  .tvka[data-tvka-page="spiele"] .tvka__stage {
-    padding-top: 8px;
+  .tvs__label {
+    font-size: 40px;
   }
 
-  .tvka[data-tvka-page="spiele"] .tvs__row {
-    gap: 8px 10px;
+  .tvs__bild {
+    flex: 0 0 auto;
+    height: 190px;
+    order: -1;
   }
 
-  .tvka[data-tvka-page="spiele"] .tvs__label {
-    padding-top: 2px;
-    font-size: 28px;
-    line-height: 1.05;
-  }
-
-  .tvka[data-tvka-page="spiele"] .tvs__note {
-    padding-top: 0;
-    font-size: 28px;
-    line-height: 1.05;
-  }
-}
-
-/* Schmale Fenster (z. B. Handyansicht der TV-Seite): Medaillon bleibt klein,
-   Beschriftung erbt die Keyart-Regeln. */
-@media (max-width: 899px) {
-  .tvs__figur {
-    width: auto;
-    height: 40px;
-    left: 4px;
-    bottom: 2px;
-  }
-
-  .tvs__siegel {
-    display: none;
-  }
-
-  .tvs__salon {
-    display: none;
+  .tvs__viewport {
+    border-radius: 22px;
   }
 }
 
 /* ---------- Reduzierte Bewegung ------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .tvka[data-tvka-page="spiele"] .tvs__card,
-  .tvka[data-tvka-page="spiele"] .tvs__frame,
-  .tvka[data-tvka-page="spiele"] .tvs__img,
-  .tvka[data-tvka-page="spiele"] .tvs__label,
-  .tvs__licht,
-  .tvs__siegel {
+  .tvs__row {
     transition: none;
   }
-
-  .tvs__vorhang {
-    display: none;
-  }
-
-  .tvs__vorhang-teil {
-    animation: none;
-  }
-}
-
-/* Spielwoche (M4): ruhiges Wochenziel zwischen Status und Feld, ohne Restzeit. */
-.tvka[data-tvka-page="spiele"] .tvs__woche {
-  grid-area: 3 / 1 / 4 / 4;
-  margin: 0;
-  font-size: 28px;
-  line-height: 1.2;
-  color: #f2efe9;
-  white-space: nowrap;
-  min-width: 0;
-}
-
-.tvs__wochemarke {
-  color: #c9a227;
-  font-weight: 700;
-}
-
-.tvs__woche strong {
-  color: #f2efe9;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Salon-Keyart (eigene SVG-Bühne, Phase 4): liegt ruhig hinter dem Salon. */
-.tvka[data-tvka-page="spiele"] .tvs[data-salon-root] {
-  background-image: url("/art/spiele-buehnen/salon.svg");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
 }

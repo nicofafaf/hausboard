@@ -134,7 +134,18 @@ Blinken, kein Alarmton. Die Jury bleibt ein Akt der Gruppe, kein Verhör.
 **Der Salon** (`/tv/spiele` und `/bereich/spiele`) ist der Pilot dieser DNA:
 sieben Plätze in fester Reihenfolge, je Platz eine Figur mit Medaillon,
 Siegel, kurzer Zeile und eigenem Moment; beim Öffnen eines Spiels tritt seine
-Figur in den Vordergrund; beim Sieg feiert sie mit Goldstaub.
+Figur in den Vordergrund; beim Sieg feiert sie mit Goldstaub. Am TV ist der
+Salon eine große Karte je Spiel (abgesegnetes Design, 31.12.2026): Kopf links
+mit HAUSBOARD in Messing, Datum und fettem Titel „Spiele“, rechts Uhrzeit und
+Pill „7 Spiele“, darunter „Letzte Partie“ in Sekundärgrau. Die Karte
+(#14181d, 2 px Messingrahmen, Radius 36, Innenabstand 48) zeigt links
+Kategorie, Name, Status in Messing, einen Satz Beschreibung und den Knopf
+„Öffnen“ mit Play-Symbol, rechts das Charakterbild aus dem Salon (cover,
+Radius 28). Darunter sieben Punkte, der aktive als breiter Messingbalken,
+keine Pfeile. Pfeiltasten links/rechts und Wischen wechseln, OK öffnet.
+Geprüft bei 1920×1080, 1280×720, 1280×600, 960×540, 1366×650, 1920×900 und
+390×844 (`spiele-veredelung-check`, `tv-alle-seiten-check`,
+`tv-fotos-17-check`).
 
 ---
 

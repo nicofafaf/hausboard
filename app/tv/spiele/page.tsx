@@ -5,8 +5,6 @@ import TvSpieleStart, { type SpieleKarte } from "@/components/tv/TvSpieleStart";
 import { canSeeTv } from "@/lib/access";
 import { getTvPageViewer } from "@/lib/auth";
 import { endOfIsoWeek, startOfIsoWeek, todayKey } from "@/lib/date";
-import { runningRooms } from "@/lib/games/runtime";
-import { latestActivityRoom } from "@/lib/activity/runtime";
 import { listKopfgeldRooms } from "@/lib/kopfgeld/runtime";
 import { listNullstundeRooms } from "@/lib/nullstunde/runtime";
 import { listSchwarzmarktRooms } from "@/lib/schwarzmarkt/runtime";
@@ -14,8 +12,7 @@ import { buildTaskViews } from "@/lib/haushalt/board";
 import { buildWeekSummary } from "@/lib/haushalt/weekSummary";
 import { loadKistenOverview } from "@/lib/kisten/store";
 import { listJokersBetween, loadSnapshot } from "@/lib/repo";
-import { SPIEL_NAMEN, chronikTagKurz, loadChronikZwischen, loadLetzteChronik, type ChronikEintrag } from "@/lib/spiele/chronik";
-import { spielwocheFuer } from "@/lib/spiele/woche";
+import { SPIEL_NAMEN, chronikTagKurz, loadLetzteChronik, type ChronikEintrag } from "@/lib/spiele/chronik";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Spiele · TV · HausBoard" };
@@ -26,19 +23,11 @@ export default async function TvSpielePage() {
   if (!viewer) redirect("/tv");
   if (!canSeeTv(viewer)) forbidden();
 
-  const now = Date.now();
-  const running = runningRooms(now, "familieparty")[0] ?? null;
   const kopfgeldRoom = listKopfgeldRooms().find((raum) => raum.status === "LOBBY" || raum.status === "RUNNING") ?? null;
   const nullstundeRoom =
     listNullstundeRooms().find((raum) => raum.status === "LOBBY" || raum.status === "RUNNING") ?? null;
   const schwarzmarktRoom =
     listSchwarzmarktRooms().find((raum) => raum.status === "LOBBY" || raum.status === "RUNNING") ?? null;
-  const activityRoom = latestActivityRoom();
-  const activity =
-    activityRoom && (activityRoom.phase === "spiel" || activityRoom.phase === "zug_ende")
-      ? activityRoom
-      : null;
-
   let kisten: { balance: number; latest: boolean } | null = null;
   try {
     const overview = await loadKistenOverview();
@@ -71,104 +60,93 @@ export default async function TvSpielePage() {
     // Ohne Chronik bleibt der ruhige Standardsatz.
   }
 
-  // Spielwoche (M4): ruhiges Wochenziel, nur aus Chronik-Einträgen der ISO-Woche.
-  let spielwoche: { kurz: string; anzeige: string; erfuellt: boolean } | null = null;
-  try {
-    const tag = todayKey();
-    const fortschritt = spielwocheFuer(new Date(), await loadChronikZwischen(startOfIsoWeek(tag), endOfIsoWeek(tag)));
-    spielwoche = { kurz: fortschritt.kurz, anzeige: fortschritt.anzeige, erfuellt: fortschritt.erfuellt };
-  } catch {
-    // Ohne Chronik bleibt die Zeile ruhig weg.
-  }
-
-  const status = running
-    ? `FamilieParty läuft · Runde ${running.round} von ${running.totalRounds}.`
-    : activity
-      ? "Activity läuft · bis eine Figur im Ziel ist."
-      : letztePartie
-        ? `Letzte Partie: ${SPIEL_NAMEN[letztePartie.game]} · ${letztePartie.winnerName ?? letztePartie.result ?? "Beendet"} · ${chronikTagKurz(letztePartie.playedAt)}`
-        : "FamilieParty, Activity, Kistenstaffel, Rückblick und Kopfgeld.";
+  const status = letztePartie
+    ? `Letzte Partie: ${SPIEL_NAMEN[letztePartie.game]} · ${letztePartie.winnerName ?? letztePartie.result ?? "Beendet"} · ${chronikTagKurz(letztePartie.playedAt)}`
+    : "Noch keine Partie gespielt. Activity und FamilieParty warten.";
 
   const karten: SpieleKarte[] = [
     {
       slug: "familieparty",
       titel: "FamilieParty",
-      text: running ? "Runde läuft" : "Startet am Handy",
+      kategorie: "PARTYSPIEL",
+      text: "Startet am Handy",
+      beschreibung: "Reihum, mit dem Handy in der Hand. Der Fernseher führt durch den Abend.",
       href: "/tv/familieparty",
-      art: "/art/keyart/start/spiele/familieparty.jpg",
+      bild: "/art/salon/figur-kleine-flamme.webp",
     },
     {
       slug: "activity",
       titel: "Activity",
-      text: activity
-        ? "Partie läuft"
-        : activityRoom?.phase === "lobby"
-          ? "Lobby offen"
-          : "Startet am Handy",
+      kategorie: "PARTYSPIEL",
+      text: "Startet am Handy",
+      beschreibung: "Begriffe raten, bevor die Zeit abläuft. Das Handy zeigt den Begriff.",
       href: "/tv/activity",
-      art: "/art/keyart/start/spiele/activity.jpg",
+      bild: "/art/salon/figur-wettmeister.webp",
     },
     {
       slug: "kopfgeld",
       titel: "Kopfgeld",
-      text:
-        kopfgeldRoom === null
-          ? "Startet am TV"
-          : kopfgeldRoom.status === "LOBBY"
-            ? "Lobby offen"
-            : "Runde läuft",
+      kategorie: "DEDUKTION",
+      text: "Startet am TV",
+      beschreibung: "Das Handy ist die Lupe. Der Fernseher zeigt das Revier.",
       href: "/tv/kopfgeld",
-      art: "/kulissen/kopfgeld-tisch.png",
+      bild: "/art/salon/figur-mondwaechter.webp",
     },
     {
       slug: "nullstunde",
       titel: "Nullstunde",
-      text:
-        nullstundeRoom === null
-          ? "Startet am TV"
-          : nullstundeRoom.status === "LOBBY"
-            ? "Lobby offen"
-            : "Runde läuft",
+      kategorie: "DEDUKTION",
+      text: "Startet am TV",
+      beschreibung: "Die letzte Stunde schlägt. Das Handy sucht, der Fernseher hält die Zeit.",
       href: "/tv/nullstunde",
-      art: "/art/keyart/start/spiele/nullstunde.jpg",
+      bild: "/art/salon/figur-schluesselwart.webp",
     },
     {
       slug: "schwarzmarkt",
       titel: "Schwarzmarkt",
-      text:
-        schwarzmarktRoom === null
-          ? "Startet am TV"
-          : schwarzmarktRoom.status === "LOBBY"
-            ? "Lobby offen"
-            : "Runde läuft",
+      kategorie: "HANDEL",
+      text: "Startet am TV",
+      beschreibung: "Handeln, feilschen, Taler zählen. Am Ende steht die Abendwertung.",
       href: "/tv/schwarzmarkt",
-      art: "/art/keyart/start/spiele/schwarzmarkt.jpg",
+      bild: "/art/salon/figur-talerhueter.webp",
     },
     {
       slug: "kistenstaffel",
-      titel: "Kistenstaffel",
-      text: kisten === null ? "Nicht erreichbar" : kisten.latest ? `${kisten.balance} Taler` : "Noch kein Zug",
+      titel: "Kistenstapel",
+      kategorie: "HANDEL",
+      text: "Startet am TV",
+      beschreibung:
+        kisten === null
+          ? "Die Kisten warten. Öffne sie und zähle die Taler mit."
+          : kisten.latest
+            ? `${kisten.balance} Taler auf dem Stapel. Öffne die Kisten und zähle mit.`
+            : "Noch kein Zug. Öffne die Kisten und zähle mit.",
       href: "/tv/kisten",
-      art: "/art/keyart/start/spiele/kistenstaffel.jpg",
+      bild: "/art/salon/figur-chronistin.webp",
     },
     {
       slug: "rueckblick",
       titel: "Rückblick",
+      kategorie: "CHRONIK",
       text:
         woche === null
           ? "Nicht erreichbar"
           : woche.count === 0
             ? "Diese Woche nichts"
             : `${woche.count} diese Woche`,
+      beschreibung:
+        woche !== null && woche.count > 0
+          ? "Was am Tisch geschah, hat die Chronistin diese Woche aufgeschrieben."
+          : "Noch nichts aufgeschrieben. Die Chronistin zeigt, was am Tisch geschah.",
       href: "/tv/rueckblick",
-      art: "/art/keyart/start/spiele/rueckblick.jpg",
+      bild: "/art/salon/figur-chronistin.webp",
     },
   ];
 
   return (
     <>
-      <TvPagePresence stage="spiele" title="Spiele" hint="FamilieParty, Activity, Kistenstaffel, Rückblick und Kopfgeld" />
-      <TvSpieleStart titel="Spiele" status={status} feld={`${karten.length} Spiele`} karten={karten} spielwoche={spielwoche} />
+      <TvPagePresence stage="spiele" title="Spiele" hint="FamilieParty, Activity, Kistenstapel, Rückblick und Kopfgeld" />
+      <TvSpieleStart titel="Spiele" status={status} feld={`${karten.length} Spiele`} karten={karten} />
     </>
   );
 }

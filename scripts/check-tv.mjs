@@ -273,7 +273,7 @@ const CHECKS = [
   {
     name: "spiele-veredelung-check",
     script: "scripts/spiele-veredelung-check.mjs",
-    note: "Spiele-Veredelung (Der Salon): /tv/spiele mit sieben Plätzen, sechs Figuren in fünf Zuständen, Siegeln, Fokusmoment, Sieg-Moment mit Goldstaub, Übergang mit Figur, reduzierter Bewegung; /bereich/spiele am Handy mit Figuren, Siegeln, Klang-/Haptik-Anbindung und Stumm-Schalter; Muster „Wenn ich …, und …, dann …“",
+    note: "Spiele-Veredelung: /tv/spiele als große Karte je Spiel im abgesegneten Design (Kopf mit HAUSBOARD, Datum, Titel, Uhrzeit, Pill 7 Spiele, Letzte Partie; Karte #14181d mit Messingrahmen, Texten links, Knopf Öffnen, Charakterbild rechts; sieben Punkte, keine Pfeile; Pfeiltasten und Wischen; 1920×1080, 1280×720, 1280×600, 960×540, 1366×650, 1920×900; reduzierte Bewegung); /bereich/spiele am Handy mit Figuren, Siegeln, Klang-/Haptik-Anbindung und Stumm-Schalter; Muster „Wenn ich …, und …, dann …“",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
 ];
