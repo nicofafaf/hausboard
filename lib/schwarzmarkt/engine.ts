@@ -34,6 +34,7 @@ import {
   SM_TRINK_CAP_PER_ROUND,
   SM_VERBINDUNG_MS,
   SM_ZEHNT,
+  type SmAbendPostenArt,
   type SmAkteur,
   type SmAktion,
   type SmAngebot,
@@ -58,6 +59,7 @@ import {
   type SmUmschlagId,
   type SmWettenPosten,
 } from "./types";
+import { baueAbendwertung } from "./abend";
 import {
   UMSCHLAEGE,
   formatiereGeld,
@@ -115,6 +117,9 @@ export function createRoom(code: string, tvId: string, now: number): SmRaum {
     auktion: null,
     letzterGeberSitz: null,
     spielEnde: null,
+    abendPartie: 0,
+    abendPosten: [],
+    abendPartien: [],
     letzteEreignisse: [],
     naechsteEreignisNr: 0,
     trinkPosten: [],
@@ -274,6 +279,41 @@ function zahle(raum: SmRaum, spieler: SmSpieler, betrag: number): number {
   return gezahlt;
 }
 
+/** Bucht eine echte Geldbewegung fuer die Abendwertung. */
+function bucheAbend(
+  raum: SmRaum,
+  spieler: SmSpieler,
+  betrag: number,
+  art: SmAbendPostenArt,
+  text: string,
+  now: number,
+): void {
+  if (!Number.isFinite(betrag) || Math.round(betrag) === 0) return;
+  if (!Array.isArray(raum.abendPosten)) raum.abendPosten = [];
+  raum.abendPosten.push({
+    partie: Math.max(1, raum.abendPartie || 1),
+    runde: raum.runde,
+    spielerId: spieler.id,
+    betrag: Math.round(betrag),
+    art,
+    text,
+    bei: now,
+  });
+}
+
+function merkeAbendPartie(raum: SmRaum, ende: SmSpielEnde, now: number): void {
+  if (!Array.isArray(raum.abendPartien)) raum.abendPartien = [];
+  const nummer = Math.max(1, raum.abendPartie || 1);
+  if (raum.abendPartien.some((p) => p.nummer === nummer)) return;
+  raum.abendPartien.push({
+    nummer,
+    gewinnerId: ende.gewinnerId,
+    gewinnerName: ende.gewinnerName,
+    grund: ende.grund,
+    bei: now,
+  });
+}
+
 function lebendeSpieler(raum: SmRaum): SmSpieler[] {
   return raum.spieler.filter((s) => !s.ausgeschieden).sort((a, b) => a.sitz - b.sitz);
 }
@@ -312,6 +352,13 @@ function setzeSpielerZurueck(raum: SmRaum, settings: SmSettings): void {
 
 function starteSpiel(raum: SmRaum, now: number, rng: Zufall, nochmal: boolean): void {
   setzeSpielerZurueck(raum, raum.settings);
+  if (nochmal) {
+    raum.abendPartie = Math.max(1, raum.abendPartie || 1) + 1;
+  } else {
+    raum.abendPartie = 1;
+    raum.abendPosten = [];
+    raum.abendPartien = [];
+  }
   raum.status = "RUNNING";
   raum.letzterGeberSitz = null;
   raum.umschlagDeck = mischeUmschlagDeck(rng);
@@ -444,10 +491,12 @@ function loeseWetten(
       delta = wette.einsatz;
       spieler.geld += wette.einsatz;
       spieler.statWettRichtig += 1;
+      bucheAbend(raum, spieler, wette.einsatz, "SEITENWETTE", "Seitenwette gewonnen", now);
     } else {
       const gezahlt = zahle(raum, spieler, wette.einsatz);
       delta = -gezahlt;
       spieler.statWettFalsch += 1;
+      bucheAbend(raum, spieler, -gezahlt, "SEITENWETTE", "Seitenwette verloren", now);
       const trink = trinke(raum, spieler, einsatzSchluck(wette.einsatz), "FALSCHE_SEITENWETTE", now);
       gebucht = trink.gebucht;
       gedeckelt = trink.gedeckelt;
@@ -490,6 +539,8 @@ function starteReveal(raum: SmRaum, art: SmReveal["art"], now: number): void {
     const gezahlt = geber ? zahle(raum, geber, preisEffektiv) : 0;
     if (ziel) ziel.geld += gezahlt;
     deltaGeld = gezahlt;
+    if (geber) bucheAbend(raum, geber, -gezahlt, "VERNICHTUNG", "Koffer vernichtet, an das Ziel gezahlt", now);
+    if (ziel) bucheAbend(raum, ziel, gezahlt, "VERNICHTUNG", "Koffer vernichtet, vom Geber erhalten", now);
     if (geber && koffer !== "GOLD") {
       geber.statBluffErwischt += 1;
       trinke(raum, geber, SM_SCHLUCK.bluffErwischt, "BLUFF_ERWISCHT", now);
@@ -506,6 +557,7 @@ function starteReveal(raum: SmRaum, art: SmReveal["art"], now: number): void {
         if (opfer.flagDoppelgold) opfer.flagDoppelgold = false;
         opfer.geld += betrag;
         deltaGeld = betrag;
+        bucheAbend(raum, opfer, betrag, "GOLD", "Gold-Koffer", now);
         wirkungText = `Gold! +${formatiereGeld(betrag)}.`;
       } else if (koffer === "NIETE") {
         wirkungText = "Niete. 0 €.";
@@ -584,7 +636,7 @@ function starteAuktion(raum: SmRaum, now: number, rng: Zufall): void {
   raum.updatedAt = now;
 }
 
-function wendeUmschlagAn(raum: SmRaum, spieler: SmSpieler, umschlagId: SmUmschlagId): string {
+function wendeUmschlagAn(raum: SmRaum, spieler: SmSpieler, umschlagId: SmUmschlagId, now: number): string {
   switch (umschlagId) {
     case "LEBEN":
       if (spieler.ausgeschieden) return "Ein Leben dazu. Als Ausgeschiedener wirkungslos.";
@@ -610,13 +662,16 @@ function wendeUmschlagAn(raum: SmRaum, spieler: SmSpieler, umschlagId: SmUmschla
         if (betrag > 0) {
           anderer.geld -= betrag;
           summe += betrag;
+          bucheAbend(raum, anderer, -betrag, "ZEHNT", `Zehnt an ${spieler.name}`, now);
         }
       }
       spieler.geld += summe;
+      bucheAbend(raum, spieler, summe, "ZEHNT", "Zehnt von allen", now);
       return `Zehnt: +${formatiereGeld(summe)} von allen.`;
     }
     case "GNADE":
       spieler.geld += SM_GNADE;
+      bucheAbend(raum, spieler, SM_GNADE, "GNADE", "Gnade", now);
       return `Gnade: +${formatiereGeld(SM_GNADE)}.`;
     case "KONTER":
       spieler.flagKonter = true;
@@ -655,8 +710,9 @@ function schliesseAuktionAb(raum: SmRaum, now: number): void {
   const gewinner = raum.spieler.find((s) => s.id === bester!.spielerId);
   if (!gewinner) return;
   const gezahlt = zahle(raum, gewinner, bester.betrag);
-  const wirkung = wendeUmschlagAn(raum, gewinner, auktion.umschlagId);
   const titel = UMSCHLAEGE[auktion.umschlagId].titel;
+  bucheAbend(raum, gewinner, -gezahlt, "AUKTION", `Zuschlag: ${titel}`, now);
+  const wirkung = wendeUmschlagAn(raum, gewinner, auktion.umschlagId, now);
   auktion.ergebnis = {
     gewinnerId: gewinner.id,
     gewinnerName: gewinner.name,
@@ -786,6 +842,7 @@ function geheInRundeEnde(raum: SmRaum, now: number): void {
     ende = baueEnde(raum, "RUNDENLIMIT");
   }
   raum.spielEnde = ende;
+  if (ende) merkeAbendPartie(raum, ende, now);
   ereignis(raum, "RUNDE_ENDE", now, `Runde ${raum.runde} vorbei.`);
 }
 
@@ -1154,6 +1211,12 @@ function basisSicht(raum: SmRaum, now: number, art: "tv" | "hand"): Omit<SmTvSic
         }
       : null,
     spielEnde: spielEndeSichtbar ? raum.spielEnde : null,
+    abend: baueAbendwertung({
+      partie: raum.abendPartie || 0,
+      posten: raum.abendPosten ?? [],
+      partien: raum.abendPartien ?? [],
+      spieler: raum.spieler,
+    }),
     ereignisse: [...raum.letzteEreignisse],
   };
 }

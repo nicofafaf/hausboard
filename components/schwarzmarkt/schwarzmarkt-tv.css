@@ -1071,3 +1071,98 @@ body.has-tvbar .smtv {
     gap: 5px;
   }
 }
+
+/* ---------- Abendwertung: ruhige Buehne am Spielende ---------------------- */
+.smtv__abend {
+  position: absolute;
+  inset: 8px 26px 24px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 18px 26px 20px;
+  background: rgba(11, 13, 16, 0.96);
+  border: 2px solid #c9a227;
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+.smtv__abendmeta {
+  font-size: 28px;
+  color: #9aa3ad;
+  line-height: 1.16;
+}
+
+.smtv__abendliste {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+}
+
+.smtv__abendliste li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 170px 186px 190px;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 28px;
+  line-height: 1.24;
+  font-variant-numeric: tabular-nums;
+}
+
+.smtv__abendkopf {
+  color: #9aa3ad;
+  font-size: 28px;
+  border-bottom: 1px solid rgba(201, 162, 39, 0.4);
+  padding-bottom: 4px;
+}
+
+.smtv__abendliste li > span:not(.smtv__abendname) {
+  text-align: right;
+}
+
+.smtv__abendname {
+  color: #f2efe9;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.smtv__abendwert {
+  color: #f2efe9;
+}
+
+.smtv__abendnetto {
+  color: #c9a227;
+  font-weight: 700;
+}
+
+.smtv__abendhandel {
+  margin-top: 4px;
+  font-size: 28px;
+  line-height: 1.18;
+  color: #f2efe9;
+}
+
+.smtv__abendweiter {
+  align-self: flex-start;
+  margin-top: auto;
+  min-height: 56px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .smtv__abend {
+    animation: smtvAbendEin 180ms ease-out;
+  }
+}
+
+@keyframes smtvAbendEin {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

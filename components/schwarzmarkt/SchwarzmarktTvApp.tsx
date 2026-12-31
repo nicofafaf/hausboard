@@ -82,6 +82,14 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
     initialLobby?.schwarzmarkt ?? null,
   );
   const sicht = state && state.code === lobbyCode ? state : null;
+  const [abendOffen, setAbendOffen] = useState(false);
+  const endePartie = sicht?.status === "ENDE" && sicht.phase === "GAME_OVER" ? sicht.abend.partie : 0;
+
+  // Die Abendwertung öffnet sich einmal pro Partie am Spielende.
+  useEffect(() => {
+    if (endePartie > 0) setAbendOffen(true);
+    else setAbendOffen(false);
+  }, [endePartie]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [jetzt, setJetzt] = useState(0);
@@ -663,6 +671,56 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
             </div>
           </div>
         </section>
+        {abendOffen ? (
+          <section className="smtv__abend" data-sm-abend data-sm-abend-partie={sicht.abend.partie} aria-label="Abendwertung">
+            <p className="smtv__kicker">SCHWARZMARKT · ABENDWERTUNG</p>
+            <p className="smtv__abendmeta">
+              Partie {sicht.abend.partie} · {sicht.abend.partien.length} {sicht.abend.partien.length === 1 ? "Partie" : "Partien"} am Abend
+            </p>
+            <ul className="smtv__abendliste">
+              <li className="smtv__abendkopf" aria-hidden="true">
+                <span>Person</span>
+                <span>Verdient</span>
+                <span>Ausgegeben</span>
+                <span>Netto</span>
+              </li>
+              {sicht.abend.spieler.map((s) => (
+                <li key={s.spielerId} data-sm-abend-spieler={s.spielerId}>
+                  <span className="smtv__abendname">
+                    {s.name}
+                    {s.siege > 0 ? ` · ${s.siege} ${s.siege === 1 ? "Sieg" : "Siege"}` : ""}
+                  </span>
+                  <span className="smtv__abendwert" data-sm-abend-verdient>
+                    +{formatiereGeld(s.verdient)}
+                  </span>
+                  <span className="smtv__abendwert" data-sm-abend-ausgegeben>
+                    −{formatiereGeld(s.ausgegeben)}
+                  </span>
+                  <span className="smtv__abendnetto" data-sm-abend-netto>
+                    {s.netto < 0 ? "−" : "+"}
+                    {formatiereGeld(Math.abs(s.netto))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p
+              className="smtv__abendhandel"
+              data-sm-abend-handel={sicht.abend.besterHandel ? sicht.abend.besterHandel.spielerId : "keiner"}
+            >
+              {sicht.abend.besterHandel
+                ? `Bester Handel: ${sicht.abend.besterHandel.name}, +${formatiereGeld(sicht.abend.besterHandel.betrag)} (${sicht.abend.besterHandel.text})`
+                : "Bester Handel: keiner"}
+            </p>
+            <button
+              type="button"
+              className="smtv__btn smtv__btn--gold smtv__abendweiter"
+              data-sm-abend-weiter
+              onClick={() => setAbendOffen(false)}
+            >
+              Zur Siegerehrung
+            </button>
+          </section>
+        ) : null}
         {error ? (
           <p className="smtv__fehler smtv__fehler--ende" role="alert">
             {error}

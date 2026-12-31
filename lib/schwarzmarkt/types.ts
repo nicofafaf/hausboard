@@ -245,6 +245,57 @@ export interface SmAward {
 
 export type SmEndeGrund = "LETZTER" | "RUNDENLIMIT";
 
+// ---------------------------------------------------------------------------
+// Abendwertung: echte Geldbewegungen und Partien eines Abends im Raum
+// ---------------------------------------------------------------------------
+
+export type SmAbendPostenArt = "GOLD" | "SEITENWETTE" | "VERNICHTUNG" | "AUKTION" | "ZEHNT" | "GNADE";
+
+/** Eine gebuchte Geldbewegung: positiv = verdient, negativ = ausgegeben. */
+export interface SmAbendPosten {
+  partie: number;
+  runde: number;
+  spielerId: string;
+  betrag: number;
+  art: SmAbendPostenArt;
+  text: string;
+  bei: number;
+}
+
+export interface SmAbendPartie {
+  nummer: number;
+  gewinnerId: string;
+  gewinnerName: string;
+  grund: SmEndeGrund;
+  bei: number;
+}
+
+export interface SmAbendSpieler {
+  spielerId: string;
+  name: string;
+  verdient: number;
+  ausgegeben: number;
+  netto: number;
+  siege: number;
+}
+
+export interface SmAbendHandel {
+  spielerId: string;
+  name: string;
+  betrag: number;
+  text: string;
+  partie: number;
+  runde: number;
+}
+
+export interface SmAbendwertung {
+  /** Laufende Partie im Raum (1 = erste Partie des Abends). */
+  partie: number;
+  partien: SmAbendPartie[];
+  spieler: SmAbendSpieler[];
+  besterHandel: SmAbendHandel | null;
+}
+
 export interface SmSpielEnde {
   gewinnerId: string;
   gewinnerName: string;
@@ -307,6 +358,10 @@ export interface SmRaum {
   auktion: SmAuktion | null;
   letzterGeberSitz: number | null;
   spielEnde: SmSpielEnde | null;
+  /** Abendwertung: bleibt über „Nochmal“ im selben Raum erhalten. */
+  abendPartie: number;
+  abendPosten: SmAbendPosten[];
+  abendPartien: SmAbendPartie[];
   letzteEreignisse: SmEreignis[];
   naechsteEreignisNr: number;
   trinkPosten: SmTrinkPosten[];
@@ -375,6 +430,7 @@ export interface SmBasisSicht {
   auktion: SmAuktionSicht | null;
   /** Erst ab der Entscheidung in ROUND_END bzw. in GAME_OVER gefüllt. */
   spielEnde: SmSpielEnde | null;
+  abend: SmAbendwertung;
   ereignisse: SmEreignis[];
 }
 

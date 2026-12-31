@@ -298,6 +298,27 @@ export default function SchwarzmarktHand({
             ))}
           </ul>
         ) : null}
+        <div className="smh__abend" data-sm-abend data-sm-abend-partie={sicht.abend.partie}>
+          <p className="smh__kicker">Abendwertung</p>
+          <ul className="smh__abendliste">
+            {sicht.abend.spieler.map((s) => (
+              <li key={s.spielerId} data-sm-abend-spieler={s.spielerId}>
+                <span className="smh__abendname">{s.name}</span>
+                <span className="smh__abendwerte">
+                  Verdient +{formatiereGeld(s.verdient)} · Ausgegeben −{formatiereGeld(s.ausgegeben)} · Netto{" "}
+                  {s.netto < 0 ? "−" : "+"}
+                  {formatiereGeld(Math.abs(s.netto))}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {sicht.abend.besterHandel ? (
+            <p className="smh__text smh__text--leise" data-sm-abend-handel>
+              Bester Handel: {sicht.abend.besterHandel.name}, +{formatiereGeld(sicht.abend.besterHandel.betrag)} (
+              {sicht.abend.besterHandel.text})
+            </p>
+          ) : null}
+        </div>
         <p className="smh__text smh__text--leise">Nochmal startet der TV.</p>
       </div>
     );
