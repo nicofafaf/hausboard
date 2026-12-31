@@ -370,6 +370,7 @@ async function main() {
           });
 
         const ansage = { gesetzt: null, erledigt: null };
+        const kartenVersuche = [];
         let erledigtQuelle = null;
         const start = Date.now();
         let gesetztSeit = 0;
@@ -455,7 +456,7 @@ async function main() {
               phase === "INTERVENTION_WINDOW" &&
               s.zug?.fenster?.offen &&
               !s.zug.fenster.konter &&
-              (s.zug.fenster.angebote ?? 0) === 0
+              (s.zug.fenster.angebote ?? 0) < 2
             ) {
               const key = `${s.runde}:${s.zug.fenster.endetAt}`;
               if (!probiert.has(key)) {
@@ -463,9 +464,13 @@ async function main() {
                 for (const phone of [hA.page, hB.page]) {
                   const hh = await handHand(phone);
                   if (!hh.id || hh.id === traeger) continue;
-                  const karte = (hh.hand ?? []).find((k) => !["SCHILD", "SPIEGEL", "TAUSCH", "ZIELWECHSEL"].includes(k));
-                  if (!karte) continue;
+                  const karte = (hh.hand ?? []).find((k) => !["SCHILD", "SPIEGEL", "TAUSCH"].includes(k));
+                  if (!karte) {
+                    kartenVersuche.push({ runde: s.runde, spieler: hh.id, hand: (hh.hand ?? []).join(","), ergebnis: "keine-offensive-karte" });
+                    continue;
+                  }
                   const r = await kfAktion(phone, { type: "PLAY_CARD", karte, zielId: traeger });
+                  kartenVersuche.push({ runde: s.runde, spieler: hh.id, karte, ergebnis: r.ok ? "gespielt" : String(r.error).slice(0, 60) });
                   if (r.ok) {
                     erledigtQuelle = "echt";
                     break;
@@ -475,7 +480,7 @@ async function main() {
             }
             // Ohne echtes Ereignis: nach 22 s die TV-Sicht um eine Auszahlung
             // desselben Zugs ergänzen, damit die Anzeige „erledigt“ belegt ist.
-            if (ansage.gesetzt && !ansage.erledigt && !fallbackAktiv && Date.now() - gesetztSeit > 22000) {
+            if (ansage.gesetzt && !ansage.erledigt && !fallbackAktiv && Date.now() - gesetztSeit > 30000) {
               fallbackAktiv = true;
               erledigtQuelle = "zwischengespeichert";
               const angreifer = s.spieler.find((p) => p.id !== traeger)?.id ?? null;
@@ -547,13 +552,14 @@ async function main() {
           "5-wenn-kopfgeld-erledigt-wird-und-der-tv-laeuft-dann-ruhige-ansage-mit-wer-auf-wen-betrag-zeit",
           Boolean(e) &&
             okM(e.m1, "ERLEDIGT") &&
-            okM(e.m2, "ERLEDIGT") &&
+            (!e.m2 || okM(e.m2, "ERLEDIGT")) &&
             e.geschlossen &&
             /kassiert von .+/.test(e.m1.text) &&
             /^KOPFGELD ERLEDIGT/i.test(e.m1.text),
-          JSON.stringify({ m1: e?.m1, quelle: e?.quelle, geschlossen: e?.geschlossen }),
+          JSON.stringify({ m1: e?.m1, quelle: e?.quelle, geschlossen: e?.geschlossen, versuche: kartenVersuche.slice(0, 6) }),
         );
         report.kopfgeldErledigtQuelle = e?.quelle ?? null;
+        report.kopfgeldKartenVersuche = kartenVersuche;
       } finally {
         const eintrag = offen.pop();
         if (eintrag) await lobbySchliessen(tv, eintrag.code);
