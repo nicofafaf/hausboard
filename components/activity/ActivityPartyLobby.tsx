@@ -22,6 +22,8 @@ type Team = LobbyView["activity"] extends infer A
 
 const SPIN_MS = 4_800;
 const RESULT_MS = 1_500;
+const TEAM_PRO_SEITE = 3;
+const LEUTE_PRO_SEITE = 4;
 
 function TeamSymbol({ symbol, color }: { symbol: string; color: keyof typeof ACTIVITY_TEAM_COLOR }) {
   return (
@@ -167,7 +169,24 @@ export default function ActivityPartyLobby({
   const startRef = useRef<HTMLButtonElement | null>(null);
   const pauseRef = useRef<HTMLButtonElement | null>(null);
   const okRef = useRef<HTMLElement | null>(null);
+  const teamsRef = useRef<HTMLButtonElement | null>(null);
+  const addRef = useRef<HTMLButtonElement | null>(null);
+  const renameInputRef = useRef<HTMLInputElement | null>(null);
+  const [teamPanel, setTeamPanel] = useState(false);
+  const [teamSeite, setTeamSeite] = useState(0);
+  const [playerSeite, setPlayerSeite] = useState(0);
+  const [renameId, setRenameId] = useState<string | null>(null);
+  const [renameText, setRenameText] = useState("");
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [panelBusy, setPanelBusy] = useState(false);
   useTvFocus(rootRef);
+
+  const schliessePanel = () => {
+    setTeamPanel(false);
+    setRenameId(null);
+    setDeleteId(null);
+    window.setTimeout(() => teamsRef.current?.focus({ preventScroll: true }), 40);
+  };
 
   useEffect(() => {
     setMontiert(true);
@@ -225,11 +244,62 @@ export default function ActivityPartyLobby({
     }
   }, [activity?.teamDraw?.id]);
 
+  // Team-Verwaltung: Fokus bleibt im Panel, Escape/Backspace führt zurück.
+  useEffect(() => {
+    if (!teamPanel) return;
+    const id = window.setTimeout(() => {
+      if (renameId) renameInputRef.current?.focus({ preventScroll: true });
+      else addRef.current?.focus({ preventScroll: true });
+    }, 40);
+    return () => window.clearTimeout(id);
+  }, [teamPanel, renameId, deleteId, teamSeite, playerSeite]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      // Auch nach useTvFocus (Escape gibt dort den Fokus frei) soll Escape
+      // hier das Panel schließen, deshalb kein defaultPrevented-Abbruch.
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (!teamPanel) return;
+      const ziel = event.target instanceof HTMLElement ? event.target : null;
+      const imFeld = Boolean(ziel && /^(INPUT|SELECT|TEXTAREA)$/.test(ziel.tagName));
+      const zurueck = event.key === "Escape" || event.key === "GoBack" || (event.key === "Backspace" && !imFeld);
+      if (!zurueck) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (renameId) {
+        setRenameId(null);
+        return;
+      }
+      if (deleteId) {
+        setDeleteId(null);
+        return;
+      }
+      schliessePanel();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [teamPanel, renameId, deleteId]);
+
   if (!activity || !montiert || typeof document === "undefined") return null;
   const qrText = origin ? `${origin}/verbinden?code=${lobby.code}` : "";
   const teams = activity.teams;
   const teamById = new Map(teams.map((team) => [team.id, team]));
   const draw = activity.teamDraw;
+  const gesperrt = busy || panelBusy;
+  const teamSeiten = Math.max(1, Math.ceil(teams.length / TEAM_PRO_SEITE));
+  const sTeam = Math.min(teamSeite, teamSeiten - 1);
+  const sichtbareTeams = teams.slice(sTeam * TEAM_PRO_SEITE, (sTeam + 1) * TEAM_PRO_SEITE);
+  const playerSeiten = Math.max(1, Math.ceil(activity.players.length / LEUTE_PRO_SEITE));
+  const sPlayer = Math.min(playerSeite, playerSeiten - 1);
+  const sichtbareSpieler = activity.players.slice(sPlayer * LEUTE_PRO_SEITE, (sPlayer + 1) * LEUTE_PRO_SEITE);
+  const panelControl = async (action: string, extra?: Record<string, unknown>): Promise<boolean> => {
+    setPanelBusy(true);
+    try {
+      return await control(action, extra);
+    } finally {
+      setPanelBusy(false);
+    }
+  };
 
   return createPortal(
     <main
@@ -247,6 +317,257 @@ export default function ActivityPartyLobby({
         <TvClock />
       </header>
 
+      {teamPanel ? (
+        <section className="act-party__panel" data-act-team-panel aria-label="Teams verwalten">
+          <header className="act-party__panelkopf">
+            <h2 className="act-party__paneltitel">Teams</h2>
+            <button
+              type="button"
+              className="act-party__panelbtn"
+              data-act-team-panel-close
+              onClick={schliessePanel}
+            >
+              Fertig
+            </button>
+          </header>
+          <div className="act-party__panelraster">
+            <section className="act-party__panelspalte" aria-label="Teams">
+              <div className="act-party__panelzeile">
+                <p className="act-party__paneltext">Teams · {teams.length}</p>
+                <div className="act-party__panelpager">
+                  {teamSeiten > 1 ? (
+                    <>
+                      <button
+                        type="button"
+                        className="act-party__panelbtn act-party__panelbtn--pfeil"
+                        data-act-team-prev
+                        aria-label="Vorige Teams"
+                        disabled={sTeam <= 0}
+                        onClick={() => setTeamSeite(Math.max(0, sTeam - 1))}
+                      >
+                        ‹
+                      </button>
+                      <span className="act-party__panelseite" data-act-team-page>
+                        {sTeam + 1} / {teamSeiten}
+                      </span>
+                      <button
+                        type="button"
+                        className="act-party__panelbtn act-party__panelbtn--pfeil"
+                        data-act-team-next
+                        aria-label="Nächste Teams"
+                        disabled={sTeam >= teamSeiten - 1}
+                        onClick={() => setTeamSeite(Math.min(teamSeiten - 1, sTeam + 1))}
+                      >
+                        ›
+                      </button>
+                    </>
+                  ) : null}
+                  <button
+                    ref={addRef}
+                    type="button"
+                    className="act-party__panelbtn act-party__panelbtn--gold"
+                    data-act-team-add
+                    disabled={gesperrt}
+                    onClick={async () => {
+                      const ok = await panelControl("addTeam");
+                      if (ok) setTeamSeite(Math.max(0, Math.ceil((teams.length + 1) / TEAM_PRO_SEITE) - 1));
+                    }}
+                  >
+                    + Team
+                  </button>
+                </div>
+              </div>
+              <ul className="act-party__teamliste" data-act-team-tiles>
+                {sichtbareTeams.map((team) => {
+                  const anzahl = activity.players.filter((player) => player.teamId === team.id).length;
+                  return (
+                    <li
+                      key={team.id}
+                      className="act-party__teamkarte"
+                      data-act-team-tile={team.id}
+                      data-team-tone={team.color}
+                    >
+                      {renameId === team.id ? (
+                        <form
+                          className="act-party__rename"
+                          onSubmit={async (event) => {
+                            event.preventDefault();
+                            const name = renameText.trim();
+                            if (!name) return;
+                            const ok = await panelControl("renameTeam", { teamId: team.id, name });
+                            if (ok) setRenameId(null);
+                          }}
+                        >
+                          <input
+                            ref={renameInputRef}
+                            className="act-party__eingabe"
+                            data-act-team-rename-input
+                            value={renameText}
+                            maxLength={20}
+                            aria-label={`Neuer Name für ${team.name}`}
+                            onChange={(event) => setRenameText(event.target.value)}
+                          />
+                          <button
+                            type="submit"
+                            className="act-party__panelbtn act-party__panelbtn--gold"
+                            data-act-team-rename-save
+                            disabled={gesperrt || !renameText.trim()}
+                          >
+                            Speichern
+                          </button>
+                          <button
+                            type="button"
+                            className="act-party__panelbtn"
+                            data-act-team-rename-cancel
+                            disabled={gesperrt}
+                            onClick={() => setRenameId(null)}
+                          >
+                            Abbrechen
+                          </button>
+                        </form>
+                      ) : deleteId === team.id ? (
+                        <div className="act-party__bestaetigen" data-act-team-delete-confirm={team.id}>
+                          <p className="act-party__paneltext">
+                            {team.name} löschen?
+                            {anzahl > 0
+                              ? ` ${anzahl} ${anzahl === 1 ? "Person geht" : "Personen gehen"} ins kleinste Team.`
+                              : ""}
+                          </p>
+                          <div className="act-party__teamaktionen">
+                            <button
+                              type="button"
+                              className="act-party__panelbtn act-party__panelbtn--rot"
+                              data-act-team-delete-yes
+                              disabled={gesperrt}
+                              onClick={async () => {
+                                const ok = await panelControl("deleteTeam", { teamId: team.id });
+                                if (ok) {
+                                  setDeleteId(null);
+                                  setTeamSeite(Math.max(0, Math.ceil((teams.length - 1) / TEAM_PRO_SEITE) - 1));
+                                }
+                              }}
+                            >
+                              Ja, löschen
+                            </button>
+                            <button
+                              type="button"
+                              className="act-party__panelbtn"
+                              data-act-team-delete-no
+                              disabled={gesperrt}
+                              onClick={() => setDeleteId(null)}
+                            >
+                              Abbrechen
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="act-party__teamkopf">
+                            <p className="act-party__teamname">
+                              <TeamSymbol symbol={team.symbol} color={team.color} />
+                              {team.name}
+                            </p>
+                            <span className="act-party__teamzahl">
+                              {anzahl} {anzahl === 1 ? "Person" : "Personen"}
+                            </span>
+                          </div>
+                          <div className="act-party__teamaktionen">
+                            <button
+                              type="button"
+                              className="act-party__panelbtn"
+                              data-act-team-rename={team.id}
+                              disabled={gesperrt}
+                              onClick={() => {
+                                setRenameId(team.id);
+                                setRenameText(team.name);
+                                setDeleteId(null);
+                              }}
+                            >
+                              Umbenennen
+                            </button>
+                            <button
+                              type="button"
+                              className="act-party__panelbtn"
+                              data-act-team-delete={team.id}
+                              disabled={gesperrt || teams.length <= 2}
+                              onClick={() => setDeleteId(team.id)}
+                            >
+                              Löschen
+                            </button>
+                          </div>
+                        </>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+            <section className="act-party__panelspalte" aria-label="Personen">
+              <div className="act-party__panelzeile">
+                <p className="act-party__paneltext">Personen</p>
+                {playerSeiten > 1 ? (
+                  <div className="act-party__panelpager">
+                    <button
+                      type="button"
+                      className="act-party__panelbtn act-party__panelbtn--pfeil"
+                      data-act-player-prev
+                      aria-label="Vorige Personen"
+                      disabled={sPlayer <= 0}
+                      onClick={() => setPlayerSeite(Math.max(0, sPlayer - 1))}
+                    >
+                      ‹
+                    </button>
+                    <span className="act-party__panelseite" data-act-player-page>
+                      {sPlayer + 1} / {playerSeiten}
+                    </span>
+                    <button
+                      type="button"
+                      className="act-party__panelbtn act-party__panelbtn--pfeil"
+                      data-act-player-next
+                      aria-label="Nächste Personen"
+                      disabled={sPlayer >= playerSeiten - 1}
+                      onClick={() => setPlayerSeite(Math.min(playerSeiten - 1, sPlayer + 1))}
+                    >
+                      ›
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+              {activity.players.length === 0 ? (
+                <p className="act-party__paneltext act-party__paneltext--leer">Noch niemand da.</p>
+              ) : (
+                <ul className="act-party__spielliste">
+                  {sichtbareSpieler.map((player) => {
+                    const idx = teams.findIndex((team) => team.id === player.teamId);
+                    const aktuell = idx >= 0 ? teams[idx]! : null;
+                    const naechstes = teams.length > 0 ? teams[(idx + 1 + teams.length) % teams.length]! : null;
+                    return (
+                      <li key={player.id} className="act-party__spielkarte" data-act-assign-row={player.id}>
+                        <span className="act-party__spielname">{player.name}</span>
+                        <span className="act-party__spielteam" data-act-assign-team={player.id}>
+                          {aktuell ? aktuell.name : "kein Team"}
+                        </span>
+                        <button
+                          type="button"
+                          className="act-party__panelbtn"
+                          data-act-assign={player.id}
+                          data-ziel={naechstes?.id ?? ""}
+                          aria-label={`${player.name} zu ${naechstes?.name ?? "keinem Team"} verschieben`}
+                          disabled={gesperrt || !naechstes}
+                          onClick={() => naechstes && void panelControl("assignTeam", { player: player.id, teamId: naechstes.id })}
+                        >
+                          {naechstes ? `→ ${naechstes.name}` : "Weiter"}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+          </div>
+        </section>
+      ) : (
+        <>
       <div className="act-party__raster">
         <section className="act-party__beitritt" aria-label={`Code ${lobby.code}`}>
           {qrText ? (
@@ -344,6 +665,22 @@ export default function ActivityPartyLobby({
           {activity.pauseAufloesung ? "Begriff in Pause: An" : "Begriff in Pause: Aus"}
         </button>
         <button
+          ref={teamsRef}
+          type="button"
+          className="act-party__btn"
+          data-act-teams-open
+          disabled={busy || drawId !== null}
+          onClick={() => {
+            setTeamPanel(true);
+            setTeamSeite(0);
+            setPlayerSeite(0);
+            setRenameId(null);
+            setDeleteId(null);
+          }}
+        >
+          Teams
+        </button>
+        <button
           type="button"
           className="act-party__btn"
           data-act-team-zufall
@@ -363,6 +700,8 @@ export default function ActivityPartyLobby({
           Start
         </button>
       </footer>
+        </>
+      )}
 
       {error ? (
         <p className="act-party__fehler" role="alert">
@@ -370,7 +709,7 @@ export default function ActivityPartyLobby({
         </p>
       ) : null}
 
-      {drawId !== null && draw ? (
+      {!teamPanel && drawId !== null && draw ? (
         <Rad
           key={drawId}
           drawId={drawId}

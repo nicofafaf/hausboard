@@ -5,6 +5,7 @@ import {
   activityCanStart,
   addActivityTeam,
   advanceActivity,
+  assignActivityTeam,
   createActivityRoom,
   deleteActivityTeam,
   joinActivity,
@@ -127,6 +128,69 @@ describe("Teams frei verwalten", () => {
     const started = startActivity(room, TV.id, T0);
     expect(started.teams.map((team) => team.id)).toEqual(["t1", "t3", "t4"]);
     expect(started.totalTurns).toBe(3 * started.totalRounds);
+  });
+
+  it("der TV teilt Personen beliebig vielen Teams zu und gemischte 2er/3er-Teams sind möglich", () => {
+    let room = tvLobby();
+    room = addActivityTeam(room, TV.id, T0);
+    room = addActivityTeam(room, TV.id, T0);
+    room = addActivityTeam(room, TV.id, T0);
+    expect(room.teams).toHaveLength(5);
+    room = withTeam(room, NICO, "t1");
+    room = withTeam(room, SELINA, "t2");
+    room = withTeam(room, LUKAS, "t5");
+    // Nico holt eine dritte Person ins selbe Team, ein anderes Team bleibt zu zweit.
+    const CLARA = { id: "p:clara", name: "Clara", guest: true };
+    room = withTeam(room, CLARA, "t3");
+    room = assignActivityTeam(room, TV.id, CLARA.id, "t1", T0 + 50);
+    expect(room.players.find((player) => player.id === CLARA.id)?.teamId).toBe("t1");
+    expect(room.players.filter((player) => player.teamId === "t1")).toHaveLength(2);
+    expect(room.players.filter((player) => player.teamId === "t2")).toHaveLength(1);
+    // Kein selbsttätiger Start, solange der TV die Teams verwaltet.
+    expect(room.hold).toBe(true);
+    expect(room.nextAt).toBeNull();
+    expect(() => assignActivityTeam(room, NICO.id, CLARA.id, "t2", T0 + 60)).toThrow();
+    expect(() => assignActivityTeam(room, TV.id, "p:fehlt", "t2", T0 + 60)).toThrow();
+    expect(() => assignActivityTeam(room, TV.id, CLARA.id, "t9", T0 + 60)).toThrow();
+    const started = startActivity(room, TV.id, T0 + 100);
+    expect(started.players.filter((player) => player.teamId === "t1")).toHaveLength(2);
+    expect(started.players.filter((player) => player.teamId === "t2")).toHaveLength(1);
+    // Nach dem Start ist Zuteilen gesperrt.
+    expect(() => assignActivityTeam(started, TV.id, CLARA.id, "t2", T0 + 200)).toThrow();
+  });
+
+  it("Staffel mit fünf Personen ergibt gemischt 3 und 2 Personen, ein Team mit drei bleibt erlaubt", () => {
+    let room = tvLobby();
+    room = addActivityTeam(room, TV.id, T0);
+    room = addActivityTeam(room, TV.id, T0);
+    room = addActivityTeam(room, TV.id, T0);
+    expect(room.teams).toHaveLength(5);
+    room = withTeam(room, NICO, "t1");
+    room = withTeam(room, SELINA, "t2");
+    room = withTeam(room, LUKAS, "t3");
+    const CLARA = { id: "p:clara", name: "Clara", guest: true };
+    const EMMA = { id: "p:emma", name: "Emma", guest: true };
+    room = withTeam(room, CLARA, "t4");
+    // Emma kommt als fünfte Person dazu und landet im leeren fünften Team.
+    room = joinActivity(room, EMMA, T0 + 10);
+    const counts = room.teams.map((team) => room.players.filter((player) => player.teamId === team.id).length);
+    expect(counts).toEqual([1, 1, 1, 1, 1]);
+    // LUKAS zieht zu NICO, EMMA und CLARA zu SELINA: Team 1 hat 2, Team 2 hat 3 Personen.
+    room = assignActivityTeam(room, TV.id, LUKAS.id, "t1", T0 + 20);
+    room = assignActivityTeam(room, TV.id, EMMA.id, "t2", T0 + 30);
+    room = assignActivityTeam(room, TV.id, CLARA.id, "t2", T0 + 40);
+    const grew = room.teams.map((team) => [team.id, room.players.filter((player) => player.teamId === team.id).length]);
+    expect(grew).toEqual([
+      ["t1", 2],
+      ["t2", 3],
+      ["t3", 0],
+      ["t4", 0],
+      ["t5", 0],
+    ]);
+    const started = startActivity(room, TV.id, T0 + 100);
+    expect(started.teams.map((team) => team.id)).toEqual(["t1", "t2"]);
+    expect(started.players.filter((player) => player.teamId === "t1")).toHaveLength(2);
+    expect(started.players.filter((player) => player.teamId === "t2")).toHaveLength(3);
   });
 
   it("Teamwechsel am Handy hält den Countdown aktuell", () => {

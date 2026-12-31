@@ -13,6 +13,7 @@ import {
 import {
   addActivityPlayer,
   addActivityTeamInRoom,
+  assignActivityTeamInRoom,
   closeActivityRoom,
   deleteActivityTeamInRoom,
   endActivityGameInRoom,
@@ -544,6 +545,7 @@ export interface LobbyControlInput {
   turnMs?: unknown;
   device?: unknown;
   teamId?: unknown;
+  player?: unknown;
   name?: unknown;
   role?: unknown;
   outcome?: unknown;
@@ -688,6 +690,14 @@ export function controlLobby(input: LobbyControlInput): { ok: boolean; error: st
         break;
       case "addTeam":
         result = addActivityTeamInRoom(roomCode, actor);
+        break;
+      case "assignTeam":
+        result = assignActivityTeamInRoom(
+          roomCode,
+          actor,
+          typeof input.player === "string" ? input.player : "",
+          typeof input.teamId === "string" ? input.teamId : "",
+        );
         break;
       case "renameTeam":
         result = renameActivityTeamInRoom(

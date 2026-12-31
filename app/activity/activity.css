@@ -893,6 +893,14 @@
   color: #f2efe9;
   font-size: 18px;
   font-weight: 700;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.act-hand__teamlist--gross .act-hand__teamoptionname {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
 }
 
 .act-hand__teamoption--gross.act-hand__teamoption--aktiv {

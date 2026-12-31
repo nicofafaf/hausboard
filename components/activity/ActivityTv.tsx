@@ -383,7 +383,14 @@ export default function ActivityTv({
               ) : null}
               {presenterPlayer ? presenterPlayer.name : (currentTeam?.name ?? "Team")}
             </p>
-            <ul className="act-tv__scores act-tv__scores--party" aria-label="Punkte">
+            <ul
+              className={
+                teams.length > 2
+                  ? "act-tv__scores act-tv__scores--party act-tv__scores--mehr"
+                  : "act-tv__scores act-tv__scores--party"
+              }
+              aria-label="Punkte"
+            >
               {teams.map((team) => {
                 const aktiv = team.id === room.teamId;
                 return (
@@ -425,7 +432,10 @@ export default function ActivityTv({
                 ? `${room.lastTurn.teamName} +${room.lastTurn.points}`
                 : ""}
             </p>
-            <ul className="act-tv__scores act-tv__scores--ende act-tv__scores--party" aria-label="Punkte">
+            <ul
+              className={`act-tv__scores act-tv__scores--ende act-tv__scores--party${teams.length > 2 ? " act-tv__scores--mehr" : ""}`}
+              aria-label="Punkte"
+            >
               {teams.map((team) => (
                 <li
                   key={team.id}

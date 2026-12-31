@@ -454,6 +454,32 @@
   gap: clamp(14px, 3vh, 32px);
 }
 
+/* Ab drei Teams: zwei Spalten mit kompakteren Zeilen, Text bleibt ≥ 28 px. */
+.act-tv__scores--mehr {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(6px, 1.1vh, 12px);
+}
+
+.act-tv__scores--mehr .act-tv__score {
+  gap: 10px;
+  padding: clamp(3px, 0.8vh, 8px) clamp(10px, 1.1vw, 18px);
+}
+
+.act-tv--party .act-tv__scores--mehr .act-tv__score {
+  gap: 10px;
+  font-size: 28px;
+}
+
+.act-tv__scores--mehr .act-tv__score-name {
+  font-size: 28px;
+}
+
+.act-tv__scores--mehr .act-tv__score-value,
+.act-tv--party .act-tv__scores--mehr .act-tv__score-value {
+  font-size: clamp(32px, 5.2vh, 68px);
+  line-height: 1;
+}
+
 .act-tv--party .act-tv__score {
   display: flex;
   align-items: center;
@@ -532,6 +558,54 @@
   justify-content: center;
   gap: clamp(12px, 2.4vh, 32px);
   min-height: 0;
+}
+
+/* Ab drei Teams rückt der Punktestand enger zusammen und bricht um. */
+.act-sieg--mehr .act-sieg__mitte {
+  gap: clamp(8px, 1.4vh, 18px);
+}
+
+.act-sieg--mehr .act-sieg__sieger {
+  font-size: clamp(40px, 5.6vh, 76px);
+}
+
+.act-sieg--mehr .act-sieg__teams {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.4vw, 22px);
+  width: min(1560px, 94vw);
+}
+
+.act-sieg--viele .act-sieg__teams {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.act-sieg--mehr .act-sieg__team {
+  gap: 6px;
+  padding: clamp(8px, 1.2vh, 14px) clamp(8px, 1vw, 16px);
+  border-radius: 12px;
+}
+
+.act-sieg--mehr .act-sieg__teamname {
+  gap: 10px;
+  font-size: 28px;
+}
+
+.act-sieg--mehr .act-sieg__punkte {
+  font-size: clamp(40px, 7vh, 80px);
+}
+
+.act-sieg--viele .act-sieg__punkte {
+  font-size: clamp(32px, 5.6vh, 60px);
+}
+
+.act-sieg--mehr .act-sieg__members {
+  gap: 4px 12px;
+  font-size: 28px;
+}
+
+.act-sieg--mehr .act-sieg__figur {
+  width: 28px;
+  height: 28px;
 }
 
 .act-sieg__sieger {

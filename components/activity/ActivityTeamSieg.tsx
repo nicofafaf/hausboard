@@ -60,7 +60,13 @@ export default function ActivityTeamSieg({
   const winnerNames = winners.map((team) => team.name).join(" · ");
 
   return (
-    <main ref={rootRef} className="act-sieg" data-act-team-sieg data-act-tv-phase="ergebnis" aria-label="Ergebnis">
+    <main
+      ref={rootRef}
+      className={`act-sieg${room.teams.length > 2 ? " act-sieg--mehr" : ""}${room.teams.length > 6 ? " act-sieg--viele" : ""}`}
+      data-act-team-sieg
+      data-act-tv-phase="ergebnis"
+      aria-label="Ergebnis"
+    >
       <header className="act-sieg__kopf">
         <p className="act-sieg__marke">
           <span className="act-sieg__raute" aria-hidden="true" />

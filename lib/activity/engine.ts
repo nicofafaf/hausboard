@@ -591,6 +591,32 @@ export function setActivityTeam(
   );
 }
 
+/** Gastgeber-Person teilt eine Person einem Team zu – nur in der Lobby. */
+export function assignActivityTeam(
+  room: ActivityRoom,
+  actorId: string,
+  playerId: string,
+  teamId: string,
+  now: number = Date.now(),
+): ActivityRoom {
+  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person teilt Personen zu.");
+  if (room.phase !== "lobby") throw new Error("Personen lassen sich nur in der Lobby zuteilen.");
+  if (!activityPlayer(room, playerId)) throw new Error("Die Person ist nicht in dieser Runde.");
+  if (!room.teams.some((team) => team.id === teamId)) throw new Error("Das Team gibt es nicht.");
+  return syncLobbyCountdown(
+    {
+      ...room,
+      players: room.players.map((player) =>
+        player.id === playerId ? { ...player, teamId, lastSeenAt: now } : player,
+      ),
+      hold: true,
+      nextAt: null,
+      updatedAt: now,
+    },
+    now,
+  );
+}
+
 export function renameActivityTeam(
   room: ActivityRoom,
   actorId: string,

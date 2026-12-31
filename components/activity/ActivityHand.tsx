@@ -897,7 +897,7 @@ export default function ActivityHand({
       {current.phase === "lobby" ? (
         <section className="act-hand__teamwahl" data-act-team-switch aria-label="Team wählen">
           <div className="act-hand__teamlist act-hand__teamlist--gross" role="group" aria-label="Team wählen">
-            {current.teams.slice(0, 2).map((team) => {
+            {current.teams.map((team) => {
               const mine = me?.teamId === team.id;
               return (
                 <button

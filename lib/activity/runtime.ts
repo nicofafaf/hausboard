@@ -22,6 +22,7 @@ import {
   publicActivity,
   removeActivityPlayer,
   renameActivityPlayer,
+  assignActivityTeam,
   renameActivityTeam,
   resetActivity,
   restartBoardActivity,
@@ -441,6 +442,15 @@ export function setActivityTeamInRoom(
   teamId: string,
 ): { room: ActivityRoom | null; error: string | null } {
   return apply(code, (room, now) => setActivityTeam(room, playerId, teamId, now));
+}
+
+export function assignActivityTeamInRoom(
+  code: string,
+  actorId: string,
+  playerId: string,
+  teamId: string,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => assignActivityTeam(room, actorId, playerId, teamId, now));
 }
 
 export function renameActivityTeamInRoom(
