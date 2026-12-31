@@ -43,6 +43,11 @@ export default function ActivityTeamSieg({
         <p className="act-sieg__sieger" data-act-team-winner>
           {winnerNames}
         </p>
+        {room.schlusszug ? (
+          <p className="act-sieg__schlusszug" data-act-team-schlusszug>
+            {room.schlusszug.text}
+          </p>
+        ) : null}
         <ul className="act-sieg__teams" aria-label="Punktestand">
           {room.teams.map((team) => {
             const istSieger = winners.some((entry) => entry.id === team.id);

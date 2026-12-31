@@ -182,6 +182,24 @@ export interface ActivityTurnResult {
   terms: number;
 }
 
+/** Zielvorschau vor der Runde: Ziel, Siegpunkte und letzter Zug in einem Satz. */
+export interface ActivityVorschau {
+  ziel: string;
+  siegpunkte: string;
+  letzterZug: string;
+  text: string;
+}
+
+/** Der Zug, mit dem die Partie endete; nur die Schlussbühne zeigt ihn. */
+export interface ActivitySchlusszug {
+  art: "brett" | "party" | "abgebrochen";
+  name: string;
+  die: number | null;
+  schritte: number | null;
+  feld: number | null;
+  punkte: number | null;
+}
+
 export interface ActivityCurrentTurn {
   points: number;
   terms: number;
@@ -210,6 +228,8 @@ export interface ActivityRoom {
   termShownAt: number | null;
   currentTurn: ActivityCurrentTurn | null;
   lastTurn: ActivityTurnResult | null;
+  /** Letzter Zug der beendeten Partie; nur die Schlussbühne zeigt ihn. */
+  schlusszug?: ActivitySchlusszug | null;
   results: ActivityTurnResult[];
   winnerIds: string[];
   /** Brettrunde: wer zuerst im Ziel steht; im Legacy-Spiel null. */
@@ -397,6 +417,7 @@ export function createActivityRoom(
     termShownAt: null,
     currentTurn: null,
     lastTurn: null,
+    schlusszug: null,
     results: [],
     winnerIds: [],
     winnerPlayerId: null,
@@ -712,6 +733,7 @@ export function endActivityGame(
     nextAt: null,
     winnerIds,
     winnerPlayerId: null,
+    schlusszug: { art: "abgebrochen", name: "", die: null, schritte: null, feld: null, punkte: null },
     step: null,
     die: null,
     move: null,
@@ -863,6 +885,14 @@ function endPartyWithWinner(room: ActivityRoom, now: number, winningTeamId: stri
     turnStartedAt: null,
     termShownAt: null,
     lastTurn: result,
+    schlusszug: {
+      art: "party",
+      name: result.teamName,
+      die: null,
+      schritte: null,
+      feld: null,
+      punkte: result.points,
+    },
     results: [...room.results, result],
     nextAt: null,
     phaseAt: now,
@@ -904,6 +934,14 @@ function endTurn(room: ActivityRoom, now: number): ActivityRoom {
       phase: "ergebnis",
       finished: true,
       winnerIds,
+      schlusszug: {
+        art: "party",
+        name: result.teamName,
+        die: null,
+        schritte: null,
+        feld: null,
+        punkte: result.points,
+      },
       nextAt: null,
     };
   }
@@ -1022,6 +1060,7 @@ export function restartPartyActivity(
     finished: false,
     closed: false,
     hold: false,
+    schlusszug: null,
     step: null,
     die: null,
     move: null,
@@ -1128,6 +1167,7 @@ export function startBoardActivity(
     termShownAt: null,
     currentTurn: null,
     lastTurn: null,
+    schlusszug: null,
     results: [],
     winnerIds: [],
     winnerPlayerId: null,
@@ -1522,9 +1562,27 @@ function startBoardEvent(room: ActivityRoom, now: number): ActivityRoom {
 }
 
 /** Das Ziel ist erreicht: die Person gewinnt sofort, die Partie ist beendet. */
-function finishBoardWin(room: ActivityRoom, playerId: string, now: number): ActivityRoom {
+function finishBoardWin(
+  room: ActivityRoom,
+  playerId: string,
+  now: number,
+  zug: { die: number | null; schritte: number | null; feld: number | null } = {
+    die: null,
+    schritte: null,
+    feld: null,
+  },
+): ActivityRoom {
+  const gewinnerName = room.players.find((player) => player.id === playerId)?.name ?? "Jemand";
   return {
     ...room,
+    schlusszug: {
+      art: "brett",
+      name: gewinnerName,
+      die: zug.die,
+      schritte: zug.schritte,
+      feld: zug.feld,
+      punkte: null,
+    },
     players: room.players.map((player) =>
       player.id === playerId ? { ...player, feld: activityZielIndex(room) } : player,
     ),
@@ -1672,6 +1730,8 @@ export function judgeBoardActivity(
   let players = room.players;
   let stats = room.stats;
   let winner: string | null = null;
+  let gewinnSchritte: number | null = null;
+  let gewinnFeld: number | null = null;
   if (punkte > 0 && room.modus === "klassik") {
     const ziel = activityZielIndex(room);
     const schritte = room.risiko ?? punkte;
@@ -1684,7 +1744,11 @@ export function judgeBoardActivity(
     players = room.players.map((player) => {
       if (player.id !== presenterId && player.id !== guesserId) return player;
       const feld = Math.min(ziel, (player.feld ?? 0) + schritte);
-      if (feld >= ziel && winner === null) winner = player.id;
+      if (feld >= ziel && winner === null) {
+        winner = player.id;
+        gewinnSchritte = schritte;
+        gewinnFeld = feld;
+      }
       return { ...player, feld, punkte: (player.punkte ?? 0) + zaehlPunkte };
     });
     const dauer = room.turnStartedAt !== null ? Math.max(0, now - room.turnStartedAt) : null;
@@ -1746,7 +1810,13 @@ export function judgeBoardActivity(
     turnEndsAt: null,
     updatedAt: now,
   };
-  if (winner !== null) return finishBoardWin(cleared, winner, now);
+  if (winner !== null) {
+    return finishBoardWin(cleared, winner, now, {
+      die: null,
+      schritte: gewinnSchritte,
+      feld: gewinnFeld,
+    });
+  }
   return finishBoardTurn(cleared, now);
 }
 
@@ -1756,7 +1826,11 @@ export function advanceActivity(room: ActivityRoom, now: number = Date.now()): A
     if (room.step === "laufen" && room.move && now >= room.move.endsAt) {
       const move = room.move;
       if (move.to >= activityZielIndex(room)) {
-        return finishBoardWin(room, move.playerId, move.endsAt);
+        return finishBoardWin(room, move.playerId, move.endsAt, {
+          die: room.die,
+          schritte: null,
+          feld: activityZielIndex(room),
+        });
       }
       const players = room.players.map((player) =>
         player.id === move.playerId ? { ...player, feld: move.to } : player,
@@ -1950,6 +2024,7 @@ export function resetActivity(
     termShownAt: null,
     currentTurn: null,
     lastTurn: null,
+    schlusszug: null,
     results: [],
     winnerIds: [],
     winnerPlayerId: null,
@@ -2026,6 +2101,7 @@ export function restartBoardActivity(
     termShownAt: null,
     currentTurn: null,
     lastTurn: null,
+    schlusszug: null,
     results: [],
     winnerIds: [],
     winnerPlayerId: null,
@@ -2072,6 +2148,7 @@ export function returnBoardToLobby(
     termShownAt: null,
     currentTurn: null,
     lastTurn: null,
+    schlusszug: null,
     results: [],
     winnerIds: [],
     winnerPlayerId: null,
@@ -2129,6 +2206,55 @@ export interface PublicActivityPlayer {
   punkte: number;
 }
 
+function alsPunktzahl(punkte: number): string {
+  return punkte === 1 ? "1 Punkt" : `${punkte} Punkte`;
+}
+
+/**
+ * Zielvorschau vor der Runde: Ziel, Siegpunkte und letzter Zug. Am TV und am
+ * Handy gleich, ohne Begriff und ohne Countdown.
+ */
+export function activityVorschau(room: ActivityRoom): ActivityVorschau {
+  if (room.party === true) {
+    const ziel = room.zielPunkte ?? ACTIVITY_PARTY_ZIEL;
+    const zielText = `${ziel} Punkte`;
+    const siegpunkte = "Wer zuerst die Zielpunkte holt";
+    const letzterZug = room.teams[room.teams.length - 1]?.name ?? "Noch keiner";
+    return {
+      ziel: zielText,
+      siegpunkte,
+      letzterZug,
+      text: `Ziel: ${zielText} · Sieg: ${siegpunkte} · Letzter Zug: ${letzterZug}`,
+    };
+  }
+  const zielText = `Feld ${activityZielIndex(room) + 1}`;
+  const siegpunkte = "Wer zuerst im Ziel steht";
+  const letzterZug = room.players[room.players.length - 1]?.name ?? "Noch keiner";
+  return {
+    ziel: zielText,
+    siegpunkte,
+    letzterZug,
+    text: `Ziel: ${zielText} · Sieg: ${siegpunkte} · Letzter Zug: ${letzterZug}`,
+  };
+}
+
+/** Eine ruhige Zeile für die Schlussbühne, die den letzten Zug erklärt. */
+export function activitySchlusszugText(zug: ActivitySchlusszug): string {
+  if (zug.art === "brett") {
+    if (zug.die !== null && zug.feld !== null) {
+      return `Letzter Zug: ${zug.name} würfelte ${zug.die} und erreichte Feld ${zug.feld + 1}.`;
+    }
+    if (zug.feld !== null) {
+      return `Letzter Zug: ${zug.name} löste eine Karte und erreichte Feld ${zug.feld + 1}.`;
+    }
+    return `Letzter Zug: ${zug.name} erreichte das Ziel.`;
+  }
+  if (zug.art === "party") {
+    return `Letzter Zug: ${zug.name} holte ${alsPunktzahl(zug.punkte ?? 0)}.`;
+  }
+  return "Letzter Zug: Die Partie wurde am TV beendet.";
+}
+
 export interface PublicActivityState {
   code: string;
   phase: ActivityPhase;
@@ -2166,6 +2292,10 @@ export interface PublicActivityState {
   nextAt: number | null;
   currentTurn: { points: number; terms: number } | null;
   lastTurn: ActivityTurnResult | null;
+  /** Zielvorschau vor der Runde: Ziel, Siegpunkte und letzter Zug. */
+  vorschau: ActivityVorschau;
+  /** Schlussbühne: Sieger und eine Zeile zum letzten Zug; sonst null. */
+  schlusszug: { sieger: string | null; text: string } | null;
   results: ActivityTurnResult[];
   winnerIds: string[];
   /** Brettrunde: wer zuerst im Ziel stand; im Legacy-Spiel null. */
@@ -2264,6 +2394,12 @@ export function publicActivity(
     room.phase === "ergebnis" && !boardWinner && topScore > 0
       ? room.teams.filter((team) => team.score === topScore)
       : [];
+  const schlusszug = room.phase === "ergebnis" ? room.schlusszug ?? null : null;
+  const schlusszugSieger = boardWinner
+    ? (room.players.find((player) => player.id === room.winnerPlayerId)?.name ?? null)
+    : winnerTeams.length > 0
+      ? winnerTeams.map((team) => team.name).join(" · ")
+      : null;
   return {
     code: room.code,
     phase: room.phase,
@@ -2310,6 +2446,10 @@ export function publicActivity(
     nextAt: room.nextAt,
     currentTurn: room.currentTurn ? { ...room.currentTurn } : null,
     lastTurn: room.lastTurn ? { ...room.lastTurn } : null,
+    vorschau: activityVorschau(room),
+    schlusszug: schlusszug
+      ? { sieger: schlusszugSieger, text: activitySchlusszugText(schlusszug) }
+      : null,
     results: room.results.map((result) => ({ ...result })),
     winnerIds: room.winnerIds,
     winnerPlayerId: boardWinner ? room.winnerPlayerId : null,

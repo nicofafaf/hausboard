@@ -141,6 +141,11 @@ export default function ActivityBrettSieg({
               <p className="act-brett__siegeransage" data-act-tv-ansage>
                 {sieger.name} gewinnt.
               </p>
+              {room.schlusszug ? (
+                <p className="act-brett__schlusszug" data-act-brett-schlusszug>
+                  {room.schlusszug.text}
+                </p>
+              ) : null}
             </>
           ) : (
             <>
@@ -151,6 +156,11 @@ export default function ActivityBrettSieg({
               <p className="act-brett__siegeransage" data-act-tv-ansage>
                 Der Punktestand bleibt stehen.
               </p>
+              {room.schlusszug ? (
+                <p className="act-brett__schlusszug" data-act-brett-schlusszug>
+                  {room.schlusszug.text}
+                </p>
+              ) : null}
             </>
           )}
         </section>

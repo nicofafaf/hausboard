@@ -660,3 +660,21 @@
   color: #f2efe9;
   font-size: 28px;
 }
+
+/* ---------- Zielvorschau und Schlusszug (A1) ------------------------------- */
+
+.act-tv__vorschau {
+  color: var(--ka-light);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.act-sieg__schlusszug {
+  margin: 0;
+  max-width: 90vw;
+  color: var(--ka-light, #f2efe9);
+  font-size: 28px;
+  line-height: 1.25;
+  text-align: center;
+}

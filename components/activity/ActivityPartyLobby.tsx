@@ -276,6 +276,10 @@ export default function ActivityPartyLobby({
         </section>
       </div>
 
+      <p className="act-party__vorschau" data-act-party-vorschau>
+        {activity.vorschau.text}
+      </p>
+
       <footer className="act-party__fuss">
         <button
           type="button"

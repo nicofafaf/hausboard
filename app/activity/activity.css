@@ -939,3 +939,12 @@
   justify-content: center;
   gap: 2px;
 }
+
+/* ---------- Zielvorschau und Schlusszug (A1) ------------------------------- */
+
+.act-hand__vorschau,
+.act-hand__schlusszug {
+  color: var(--act-light);
+  font-size: 18px;
+  line-height: 1.35;
+}

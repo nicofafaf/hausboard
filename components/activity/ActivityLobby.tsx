@@ -204,6 +204,9 @@ export default function ActivityLobby({
           <p className="act-lobby__hint act-lobby__hint--sub">
             QR scannen oder den Code eingeben.
           </p>
+          <p className="act-lobby__vorschau" data-act-lobby-vorschau>
+            {activity.vorschau.text}
+          </p>
         </section>
 
         <section className="act-lobby__leute" aria-label="Wer ist dabei">

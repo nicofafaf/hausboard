@@ -358,3 +358,17 @@
     animation: none;
   }
 }
+
+/* ---------- Zielvorschau (A1) ---------------------------------------------- */
+
+.act-party {
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+}
+
+.act-party__vorschau {
+  margin: 0;
+  color: #f2efe9;
+  font-size: clamp(28px, 1.8vw, 32px);
+  line-height: 1.2;
+  text-align: center;
+}

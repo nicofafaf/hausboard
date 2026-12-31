@@ -303,6 +303,12 @@ export default function ActivityHand({
       <h1 className="act-hand__title">{title}</h1>
 
       {current.phase === "lobby" ? (
+        <p className="act-hand__vorschau" data-act-hand-vorschau>
+          {current.vorschau.text}
+        </p>
+      ) : null}
+
+      {current.phase === "lobby" ? (
         <section
           className="act-hand__pick"
           aria-live="polite"
@@ -822,6 +828,11 @@ export default function ActivityHand({
                 ? `${current.teams.find((team) => team.id === current.winnerTeamIds[0])?.name ?? "Team"} gewinnt`
                 : "Partie beendet"}
           </p>
+          {current.schlusszug ? (
+            <p className="act-hand__schlusszug" data-act-hand-schlusszug>
+              {current.schlusszug.text}
+            </p>
+          ) : null}
           {current.players.length > 0 ? (
             <ul className="act-hand__scores" data-act-hand-punkte>
               {[...current.players]

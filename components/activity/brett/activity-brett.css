@@ -1485,3 +1485,14 @@
   font-size: 28px;
   line-height: 1.15;
 }
+
+/* ---------- Schlusszug (A1) ------------------------------------------------ */
+
+.act-brett__schlusszug {
+  margin: 0;
+  max-width: 92vw;
+  color: #f2efe9;
+  font-size: 28px;
+  line-height: 1.25;
+  text-align: center;
+}

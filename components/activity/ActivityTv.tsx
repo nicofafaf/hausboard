@@ -330,6 +330,9 @@ export default function ActivityTv({
                     room.players.length === 1 ? "Person" : "Personen"
                   } · Ziel erreicht gewinnt`}
             </p>
+            <p className="act-tv__vorschau" data-act-tv-vorschau>
+              {room.vorschau.text}
+            </p>
             <ul className="act-tv__lobby-list">
               {teams.map((team) => {
                 const members = room.players.filter((player) => player.teamId === team.id);
