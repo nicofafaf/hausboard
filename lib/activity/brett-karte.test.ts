@@ -184,7 +184,7 @@ describe("Activity: Karte am Handy (Baustein 5)", () => {
   });
 
   it("Doppel zieht eine beliebige Kategorie und Richtig bringt 2 Punkte", () => {
-    const { room, now: cardAt } = toCard(pairStarted(), T0 + 5000, 4);
+    const { room, now: cardAt } = toCard(pairStarted(), T0 + 5000, 5);
     expect(room.term?.category).toBeTruthy();
     expect(["zeichnen", "pantomime", "beschreiben"]).toContain(room.term?.category);
     expect(room.termPunkte).toBe(2);
@@ -196,7 +196,7 @@ describe("Activity: Karte am Handy (Baustein 5)", () => {
     const wertung = finishBoardCard(room, NICO.id, cardAt + 1000);
     const danach = judgeBoardActivity(wertung, TV.id, "richtig", cardAt + 1100);
     expect(danach.players.find((player) => player.id === NICO.id)?.punkte).toBe(2);
-    expect(danach.players.find((player) => player.id === NICO.id)?.feld).toBe(4);
+    expect(danach.players.find((player) => player.id === NICO.id)?.feld).toBe(5);
     expect(danach.turnPlayerId).toBe(LUKAS.id);
   });
 

@@ -50,9 +50,9 @@ export const ACTIVITY_FELD_LABEL: Record<ActivityFeldTyp, string> = {
 
 /** Offene-Runde-Felder (Doppel, 6 Punkte) als 0-basierte Indizes. */
 export const ACTIVITY_OFFENE_RUNDE: Record<ActivityBrettLaenge, readonly number[]> = {
-  18: [4, 10, 16],
-  32: [4, 10, 16, 22, 28],
-  48: [5, 11, 17, 23, 29, 35, 41],
+  18: [4, 9, 14],
+  32: [5, 11, 17, 23, 29],
+  48: [6, 12, 18, 24, 30, 36, 42],
 };
 
 /** Reihenaufteilung je Länge; 32 endet mit einer kürzeren zehnten Reihe. */
@@ -69,10 +69,13 @@ const BASIS_TYPEN: readonly ActivityFeldTyp[] = ["zeichnen", "pantomime", "besch
 
 function feldTypen(laenge: ActivityBrettLaenge): ActivityFeldTyp[] {
   const typen: Array<ActivityFeldTyp | null> = Array.from({ length: laenge }, () => null);
+  const doppel = new Set<number>(ACTIVITY_OFFENE_RUNDE[laenge]);
+  for (const index of doppel) {
+    if (index > 0 && index < laenge - 1) typen[index] = "doppel";
+  }
+  // Start und Ziel stehen zuletzt und werden nie von einer Offenen Runde überschrieben.
   typen[0] = "start";
   typen[laenge - 1] = "ziel";
-  const doppel = new Set<number>(ACTIVITY_OFFENE_RUNDE[laenge]);
-  for (const index of doppel) typen[index] = "doppel";
   const frei: number[] = [];
   for (let index = 1; index < laenge - 1; index += 1) {
     if (typen[index] === null) frei.push(index);

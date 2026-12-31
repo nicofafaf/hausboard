@@ -1845,7 +1845,7 @@
 }
 
 .act-brett__brettspalte {
-  flex: 0 0 74%;
+  flex: 0 0 75%;
   display: flex;
   min-width: 0;
   min-height: 0;
@@ -1857,7 +1857,7 @@
 }
 
 .act-brett__teamtafel {
-  flex: 1 1 26%;
+  flex: 1 1 25%;
   display: flex;
   flex-direction: column;
   gap: clamp(4px, 0.8vh, 8px);

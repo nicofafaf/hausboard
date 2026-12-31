@@ -99,7 +99,7 @@ describe("Klassik", () => {
   it("wertet Richtig mit Risikoschritten und offener Runde für beide Teams", () => {
     let room = klassikRoom();
     // Rotes Feld (Doppel) als Ausgangsfeld für die Offene Runde.
-    room = setTeamFeld(room, "t1", 4);
+    room = setTeamFeld(room, "t1", 5);
     room = waehleRisiko(room, HOST.id, 4, T0 + 1200, seeded());
     expect(room.offeneRunde).toBe(true);
     const geheimId = room.term!.id;
@@ -116,7 +116,7 @@ describe("Klassik", () => {
     room = judgeBoardActivity(room, HOST.id, "richtig", T0 + 2100);
     const nico = room.players.find((p) => p.id === HOST.id)!;
     const selina = room.players.find((p) => p.id === SELINA.id)!;
-    expect(nico.feld).toBe(8);
+    expect(nico.feld).toBe(9);
     expect(selina.feld).toBe(4);
     expect(nico.punkte).toBe(4);
     expect(selina.punkte).toBe(4);

@@ -141,6 +141,8 @@ async function messeBrett(page) {
       tafel: R(tafel),
       anteilBrett: brettspalte && root ? Math.round((brettspalte.getBoundingClientRect().width / root.getBoundingClientRect().width) * 100) : 0,
       anteilTafel: tafel && root ? Math.round((tafel.getBoundingClientRect().width / root.getBoundingClientRect().width) * 100) : 0,
+      basisBrett: brettspalte ? getComputedStyle(brettspalte).flexBasis : "",
+      basisTafel: tafel ? getComputedStyle(tafel).flexBasis : "",
       tafelUeberlapptBrett: kreuzt(R(brettspalte), R(tafel), 1),
       teamNamen: namen,
       fortschritt,
@@ -357,10 +359,11 @@ try {
         m,
       );
       check(
-        `TV ${w}×${h}: Kopfzeile 44–64 px, 74 % Brett / 26 % Teamtafel, Teamtafel überlappt nicht, Figuren und Fortschritt da.`,
+        `TV ${w}×${h}: Kopfzeile 44–64 px, 75 % Brett / 25 % Teamtafel, Teamtafel überlappt nicht, Figuren und Fortschritt da.`,
         m.kopf && m.kopf.h >= 44 && m.kopf.h <= 64 &&
-          m.anteilBrett >= 68 && m.anteilBrett <= 78 &&
-          m.anteilTafel >= 20 && m.anteilTafel <= 32 &&
+          m.basisBrett === "75%" && m.basisTafel === "25%" &&
+          m.anteilBrett >= 70 && m.anteilBrett <= 79 &&
+          m.anteilTafel >= 21 && m.anteilTafel <= 30 &&
           !m.tafelUeberlapptBrett && m.zeilenOverlaps.length === 0 &&
           m.teamNamen.join("|") === "Wettmeister|Kleine Flamme" &&
           m.tafelFiguren >= 2 && m.fortschritt.length === 2 &&

@@ -115,8 +115,8 @@ describe("Activity: Brettrunde – Würfeln und Laufen", () => {
 
   it("läuft zeitgesteuert nach Serverzeit, zeigt das Zielfeld und öffnet auf Doppel die Karte", () => {
     const tStart = T0 + 1100;
-    const gerollt = rollBoardActivity(started(), NICO.id, tStart, die(4));
-    const ende = tStart + 4 * ACTIVITY_MOVE_STEP_MS;
+    const gerollt = rollBoardActivity(started(), NICO.id, tStart, die(5));
+    const ende = tStart + 5 * ACTIVITY_MOVE_STEP_MS;
 
     // Vor Ablauf der Serverzeit passiert nichts.
     expect(activityDueAt(gerollt)).toBe(ende);
@@ -124,19 +124,19 @@ describe("Activity: Brettrunde – Würfeln und Laufen", () => {
 
     const angekommen = advanceActivity(gerollt, ende);
     expect(angekommen.step).toBe("feld");
-    expect(angekommen.players.find((player) => player.id === NICO.id)?.feld).toBe(4);
+    expect(angekommen.players.find((player) => player.id === NICO.id)?.feld).toBe(5);
     expect(angekommen.nextAt).toBe(ende + ACTIVITY_FIELD_HOLD_MS);
     expect(angekommen.turnPlayerId).toBe(NICO.id);
     expect(activityDueAt(angekommen)).toBe(ende + ACTIVITY_FIELD_HOLD_MS);
 
     const tv = publicActivity(angekommen, "tv", ende + 100);
-    expect(tv.die).toBe(4);
-    expect(tv.players.find((player) => player.id === NICO.id)?.feld).toBe(4);
+    expect(tv.die).toBe(5);
+    expect(tv.players.find((player) => player.id === NICO.id)?.feld).toBe(5);
     expect(tv.nextPlayerId).toBe(SELINA.id);
     expect(tv.feldart).toBe("doppel");
     expect(activityDueAt(angekommen)).toBe(ende + ACTIVITY_FIELD_HOLD_MS);
 
-    // Kurze Ruhe auf dem Feld: Feld 4 ist Doppel, also öffnet die Karte für Nico.
+    // Kurze Ruhe auf dem Feld: Feld 5 ist Doppel, also öffnet die Karte für Nico.
     expect(advanceActivity(angekommen, ende + ACTIVITY_FIELD_HOLD_MS - 1).step).toBe("feld");
     const karte = advanceActivity(angekommen, ende + ACTIVITY_FIELD_HOLD_MS);
     expect(karte.phase).toBe("spiel");

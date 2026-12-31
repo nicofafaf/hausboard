@@ -55,15 +55,22 @@ describe("Activity-Brett: dynamisches 16:9-Schlangenbrett", () => {
 
   it("hält die Offene-Runde-Felder an den geplanten Indizes und das Ziel frei", () => {
     expect(ACTIVITY_OFFENE_RUNDE).toEqual({
-      18: [4, 10, 16],
-      32: [4, 10, 16, 22, 28],
-      48: [5, 11, 17, 23, 29, 35, 41],
+      18: [4, 9, 14],
+      32: [5, 11, 17, 23, 29],
+      48: [6, 12, 18, 24, 30, 36, 42],
     });
+    expect(ACTIVITY_OFFENE_RUNDE[18]).toHaveLength(3);
+    expect(ACTIVITY_OFFENE_RUNDE[32]).toHaveLength(5);
+    expect(ACTIVITY_OFFENE_RUNDE[48]).toHaveLength(7);
+    expect(ACTIVITY_OFFENE_RUNDE[18]).not.toContain(17);
+    expect(ACTIVITY_OFFENE_RUNDE[32]).not.toContain(31);
+    expect(ACTIVITY_OFFENE_RUNDE[48]).not.toContain(47);
     for (const laenge of ACTIVITY_BRETT_LAENGEN) {
       const layout = activityBrettLayout(laenge);
       const doppel = layout.felder.filter((feld) => feld.typ === "doppel").map((feld) => feld.index);
       expect(doppel).toEqual([...ACTIVITY_OFFENE_RUNDE[laenge]]);
       expect(layout.felder[laenge - 1]!.typ).toBe("ziel");
+      expect(layout.felder[laenge - 1]!.offeneRunde).toBe(false);
       expect(layout.felder[0]!.typ).toBe("start");
       for (const index of ACTIVITY_OFFENE_RUNDE[laenge]) {
         expect(activityFeldTyp(index, laenge)).toBe("doppel");

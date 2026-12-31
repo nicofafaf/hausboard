@@ -112,9 +112,9 @@ describe("Activity Schritt 2: Spielzeit statt Rundenlimit", () => {
 
   it("löst die Offene Runde an den Offene-Runde-Feldern jeder Länge aus", () => {
     for (const [min, feld] of [
-      [20, 16],
-      [40, 28],
-      [60, 41],
+      [20, 14],
+      [40, 29],
+      [60, 42],
     ] as const) {
       let room = lobby();
       room = setActivityModus(room, TV.id, "klassik", T0);
