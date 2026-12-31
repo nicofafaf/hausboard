@@ -7,12 +7,12 @@
  * Einträge an: Siege, Auszeichnungen, erfüllte Aufträge und die Teilnahme.
  * Gezählt wird die Zahl der Male, nie ein Countdown. Gäste kommen nie hinein.
  *
- * Hinweis: Die Namen der sechs Figuren sind der Vorgabe entnommen;
- * `plans/hausboard-welt.md` liegt in diesem Repository nicht vor. Die
- * Zuordnung der Spiele zu den Figuren folgt deshalb ihrem Sinn: Wettmeister
- * (Siege, Duelle), Kleine Flamme (Activity, Glücksmomente), Talerhüter
- * (Beutel und Wetten), Mondwächter (Nullstunde, Aufträge), Schlüsselwart
- * (Schlüssel, Karten, Strecke), Chronistin (jede Partie).
+ * Die Zuordnung der Spiele zu den Figuren steht in `plans/hausboard-welt.md`
+ * (§7 „Die Figuren des Salons“): Wettmeister führt FamilieParty (Lobby, Rad,
+ * Start, Sieg, Rangliste), die Kleine Flamme zündet Activity an, der
+ * Talerhüter wacht über Schwarzmarkt (Einsatz, Gewinn, Taler), der Mondwächter
+ * über Nullstunde (Timer), der Schlüsselwart über Kopfgeld (Aufgabenkarten,
+ * Freischaltungen), und die Chronistin schreibt jede Partie mit.
  */
 import { prisma } from "@/lib/db";
 import type { ChronikEintrag, SpielArt } from "./chronik";
@@ -34,33 +34,18 @@ export interface RuhmFigurDefinition {
 }
 
 export const FIGUREN: readonly RuhmFigurDefinition[] = [
-  { id: "wettmeister", name: "Wettmeister", sinn: "Siege und gewonnene Duelle" },
-  { id: "kleine-flamme", name: "Kleine Flamme", sinn: "Activity und Glücksmomente" },
-  { id: "talerhueter", name: "Talerhüter", sinn: "Größter Beutel und kluge Wetten" },
-  { id: "mondwaechter", name: "Mondwächter", sinn: "Nullstunde und kühne Aufträge" },
-  { id: "schluesselwart", name: "Schlüsselwart", sinn: "Schlüssel, Karten und Strecke" },
-  { id: "chronistin", name: "Chronistin", sinn: "Jede Partie, die gespielt wurde" },
+  { id: "wettmeister", name: "Wettmeister", sinn: "FamilieParty: Lobby, Rad, Start, Sieg, Rangliste" },
+  { id: "kleine-flamme", name: "Kleine Flamme", sinn: "Activity: neue Spieler, Team-Auslosung" },
+  { id: "talerhueter", name: "Talerhüter", sinn: "Schwarzmarkt: Einsatz, Gewinn, Taler" },
+  { id: "mondwaechter", name: "Mondwächter", sinn: "Nullstunde: Timer und letzte Sekunden" },
+  { id: "schluesselwart", name: "Schlüsselwart", sinn: "Kopfgeld: Aufgabenkarten und Freischaltungen" },
+  { id: "chronistin", name: "Chronistin", sinn: "Schreibt den Abend mit: Ruhm, Bestenliste, Rückblick" },
 ];
 
 export const RUHM_ART_LABEL: Record<RuhmArt, string> = {
   award: "Auszeichnung",
   mission: "Mission",
   title: "Titel",
-};
-
-const FAMILIEPARTY_AWARD_FIGUR: Record<string, RuhmFigur> = {
-  schluessel: "schluesselwart",
-  karten: "schluesselwart",
-  strecke: "schluesselwart",
-  taler: "talerhueter",
-  duelle: "wettmeister",
-  comeback: "kleine-flamme",
-};
-
-const SCHWARZMARKT_AWARD_FIGUR: Record<string, RuhmFigur> = {
-  EISKALTER: "wettmeister",
-  WITWENMACHERIN: "mondwaechter",
-  ZOCKER: "talerhueter",
 };
 
 export interface RuhmEintrag {
@@ -116,29 +101,31 @@ export function ruhmAusChronik(eintrag: ChronikEintrag): RuhmEintrag[] {
     push(person.personId, "chronistin", "title", "Chronistin", null);
   }
 
+  // FamilieParty gehört dem Wettmeister: Sieg und jede Auszeichnung der Partie.
   if (game === "familieparty") {
     for (const id of winnerIds) push(id, "wettmeister", "title", "Partiesieger", game);
     for (const award of alsObjekte(summary.awards)) {
-      const figure = FAMILIEPARTY_AWARD_FIGUR[String(award.id ?? "")];
-      if (!figure) continue;
       for (const winner of alsStrings(award.winners)) {
-        push(winner, figure, "award", String(award.title ?? ""), game);
+        push(winner, "wettmeister", "award", String(award.title ?? ""), game);
       }
     }
   } else if (game === "activity") {
+    // Activity zündet die Kleine Flamme an.
     for (const id of winnerIds) push(id, "kleine-flamme", "title", "Activity-Sieg", game);
   } else if (game === "kopfgeld") {
-    for (const id of winnerIds) push(id, "wettmeister", "title", "Kopfgeld-Sieger", game);
+    // Kopfgeld gehört dem Schlüsselwart: Sieg, Aufgabenkarten, Freischaltungen.
+    for (const id of winnerIds) push(id, "schluesselwart", "title", "Kopfgeld-Sieger", game);
     const mvp = summary.mvp && typeof summary.mvp === "object" ? (summary.mvp as Record<string, unknown>) : {};
-    push(mvp.kopfgeldjaeger, "wettmeister", "award", "Kopfgeldjäger", game);
-    push(mvp.saboteur, "mondwaechter", "award", "Saboteur", game);
-    push(mvp.glueckskind, "kleine-flamme", "award", "Glückskind", game);
+    push(mvp.kopfgeldjaeger, "schluesselwart", "award", "Kopfgeldjäger", game);
+    push(mvp.saboteur, "schluesselwart", "award", "Saboteur", game);
+    push(mvp.glueckskind, "schluesselwart", "award", "Glückskind", game);
     for (const mission of alsObjekte(summary.missionen)) {
       if (mission.erfuellt === true) {
-        push(mission.personId, "wettmeister", "mission", "Mission erfüllt", game);
+        push(mission.personId, "schluesselwart", "mission", "Mission erfüllt", game);
       }
     }
   } else if (game === "nullstunde") {
+    // Nullstunde ist die Zeit des Mondwächters.
     for (const id of winnerIds) push(id, "mondwaechter", "title", "Runde gewonnen", game);
     for (const auftrag of alsObjekte(summary.auftraege)) {
       if (auftrag.erfuellt === true) {
@@ -146,10 +133,10 @@ export function ruhmAusChronik(eintrag: ChronikEintrag): RuhmEintrag[] {
       }
     }
   } else if (game === "schwarzmarkt") {
-    for (const id of winnerIds) push(id, "wettmeister", "title", "Schwarzmarkt-Sieger", game);
+    // Schwarzmarkt liegt beim Talerhüter: Einsatz, Gewinn und jede Auszeichnung.
+    for (const id of winnerIds) push(id, "talerhueter", "title", "Schwarzmarkt-Sieger", game);
     for (const award of alsObjekte(summary.awards)) {
-      const figure = SCHWARZMARKT_AWARD_FIGUR[String(award.id ?? "")] ?? "wettmeister";
-      push(award.winner, figure, "award", String(award.titel ?? ""), game);
+      push(award.winner, "talerhueter", "award", String(award.titel ?? ""), game);
     }
   }
 

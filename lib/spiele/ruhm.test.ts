@@ -80,6 +80,16 @@ describe("Ruhmesregal: Figuren", () => {
       "Chronistin",
     ]);
   });
+
+  it("folgt der Welt aus plans/hausboard-welt.md", () => {
+    const sinn = Object.fromEntries(FIGUREN.map((figur) => [figur.id, figur.sinn]));
+    expect(sinn.wettmeister).toContain("FamilieParty");
+    expect(sinn["kleine-flamme"]).toContain("Activity");
+    expect(sinn.talerhueter).toContain("Schwarzmarkt");
+    expect(sinn.mondwaechter).toContain("Nullstunde");
+    expect(sinn.schluesselwart).toContain("Kopfgeld");
+    expect(sinn.chronistin).toContain("Ruhm");
+  });
 });
 
 describe("Ruhmesregal: Einträge aus der Chronik", () => {
@@ -102,7 +112,7 @@ describe("Ruhmesregal: Einträge aus der Chronik", () => {
     expect(nicoRuhm).toEqual([
       "chronistin:title:Chronistin",
       "wettmeister:title:Partiesieger",
-      "talerhueter:award:Meiste Taler",
+      "wettmeister:award:Meiste Taler",
     ]);
     expect(selinaRuhm).toEqual([
       "chronistin:title:Chronistin",
@@ -135,10 +145,10 @@ describe("Ruhmesregal: Einträge aus der Chronik", () => {
     );
     expect(ruhm.map((e) => `${e.personId}:${e.figure}:${e.kind}:${e.title}`)).toEqual([
       "nico:chronistin:title:Chronistin",
-      "nico:wettmeister:title:Kopfgeld-Sieger",
-      "nico:wettmeister:award:Kopfgeldjäger",
-      "nico:kleine-flamme:award:Glückskind",
-      "nico:wettmeister:mission:Mission erfüllt",
+      "nico:schluesselwart:title:Kopfgeld-Sieger",
+      "nico:schluesselwart:award:Kopfgeldjäger",
+      "nico:schluesselwart:award:Glückskind",
+      "nico:schluesselwart:mission:Mission erfüllt",
     ]);
   });
 
@@ -175,9 +185,9 @@ describe("Ruhmesregal: Einträge aus der Chronik", () => {
     expect(ruhm.map((e) => `${e.personId}:${e.figure}:${e.kind}:${e.title}`)).toEqual([
       "nico:chronistin:title:Chronistin",
       "selina:chronistin:title:Chronistin",
-      "nico:wettmeister:title:Schwarzmarkt-Sieger",
+      "nico:talerhueter:title:Schwarzmarkt-Sieger",
       "nico:talerhueter:award:Der Zocker",
-      "selina:mondwaechter:award:Die Witwenmacherin",
+      "selina:talerhueter:award:Die Witwenmacherin",
     ]);
   });
 });
