@@ -537,7 +537,7 @@ async function main() {
           m.scroll &&
           !m.emoji &&
           /Felder|Feld/.test(m.text) &&
-          /Kopfgeld/.test(m.text);
+          /Kopfgeld/i.test(m.text);
         check(
           "4-wenn-kopfgeld-gesetzt-wird-und-der-tv-laeuft-dann-ruhige-ansage-mit-wer-auf-wen-betrag-zeit",
           Boolean(g) &&
