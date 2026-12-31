@@ -1105,3 +1105,25 @@ model GameRecord {
   @@unique([game, metric, personId])
   @@index([game, metric])
 }
+
+/// Ruhmesregal: Auszeichnungen, Missionen und Titel je Person. Gezählt wird
+/// die Zahl der Male (count) statt eines Countdowns; firstAt und lastAt
+/// tragen die Daten. Gäste nie.
+model Honor {
+  id         String   @id @default(cuid())
+  personId   String
+  personName String
+  /// wettmeister | kleine-flamme | talerhueter | mondwaechter | schluesselwart | chronistin
+  figure     String
+  /// award | mission | title
+  kind       String
+  title      String
+  game       String?
+  count      Int      @default(1)
+  firstAt    DateTime
+  lastAt     DateTime
+  updatedAt  DateTime @updatedAt
+
+  @@unique([personId, figure, kind, title])
+  @@index([personId])
+}

@@ -3,10 +3,17 @@ import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
 import { AREA_NAV, GUEST_NAV } from "@/lib/shell/nav";
 import { ladeRekordbuch, rekordWert, type RekordbuchZeile } from "@/lib/spiele/rekorde";
+import {
+  FIGUREN,
+  RUHM_ART_LABEL,
+  ladeRuhmesregal,
+  type RuhmFigurDefinition,
+  type RuhmesZeile,
+} from "@/lib/spiele/ruhm";
 import "./ehren.css";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Rekordbuch · HausBoard" };
+export const metadata = { title: "Ruhmesregal · HausBoard" };
 
 function tag(value: Date): string {
   return value.toLocaleDateString("de-DE", {
@@ -23,23 +30,47 @@ interface Rekordgruppe {
   rows: RekordbuchZeile[];
 }
 
+interface PersonenRegal {
+  personId: string;
+  personName: string;
+  rows: RuhmesZeile[];
+}
+
 /**
- * Rekordbuch am Handy: Bestwerte je Person und Kernwert mit Datum, ruhig
- * gruppiert. Nur Haushaltspersonen, Gäste nie. Grundlage ist die dauerhafte
- * Ablage (`GameRecord`), gespeist aus beendeten Partien FamilieParty und
- * Activity.
+ * Ruhmesregal und Rekordbuch am Handy. Das Regal hat sechs Fächer – je eine
+ * Figur (Wettmeister, Kleine Flamme, Talerhüter, Mondwächter, Schlüsselwart,
+ * Chronistin) – und zeigt Auszeichnungen, Missionen und Titel je Person mit
+ * Zähler und letztem Datum, ruhig und ohne Countdown. Darunter das Rekordbuch
+ * mit den Bestwerten je Person und Datum. Nur Haushaltspersonen, Gäste nie.
  */
 export default async function EhrenPage() {
   const viewer = await getViewer();
   if (!viewer) return <Welcome message={null} />;
   const guest = viewer.kind === "guest" || (viewer.kind === "family" && viewer.role === "GUEST");
 
+  let ruhm: RuhmesZeile[] = [];
   let rekorde: RekordbuchZeile[] = [];
   try {
-    rekorde = await ladeRekordbuch();
+    [ruhm, rekorde] = await Promise.all([ladeRuhmesregal(), ladeRekordbuch()]);
   } catch {
     // Ohne Ablage bleibt die Seite ruhig leer.
   }
+
+  const figuren: Array<{ figur: RuhmFigurDefinition; personen: PersonenRegal[]; anzahl: number }> = FIGUREN.map(
+    (figur) => {
+      const eintraege = ruhm.filter((row) => row.figure === figur.id);
+      const personen: PersonenRegal[] = [];
+      for (const row of eintraege) {
+        let person = personen.find((entry) => entry.personId === row.personId);
+        if (!person) {
+          person = { personId: row.personId, personName: row.personName, rows: [] };
+          personen.push(person);
+        }
+        person.rows.push(row);
+      }
+      return { figur, personen, anzahl: eintraege.length };
+    },
+  );
 
   const gruppen: Rekordgruppe[] = [];
   for (const row of rekorde) {
@@ -53,17 +84,62 @@ export default async function EhrenPage() {
 
   return (
     <DetailPage
-      title="Rekordbuch"
+      title="Ruhmesregal"
       icon="trophy"
-      context={<p className="stage__day">Bestwerte je Person</p>}
+      context={<p className="stage__day">Ruhm und Bestwerte</p>}
       nav={guest ? GUEST_NAV : AREA_NAV}
       activeHref="/bereich/spiele"
       back={{ href: "/verlauf", label: "Verlauf" }}
     >
       <div className="ehren" data-ehren-root>
         <p className="ehren__leise">
-          Bestwerte aus FamilieParty und Activity. Nur Haushaltspersonen, mit Datum.
+          Auszeichnungen, Missionen und Titel je Person. Ruhig, ohne Countdown. Nur Haushaltspersonen.
         </p>
+
+        <section className="ehren__block" aria-label="Ruhmesregal" data-ehren-ruhm>
+          <h2 className="ehren__titel">Ruhmesregal</h2>
+          {ruhm.length === 0 ? (
+            <p className="ehren__leer" data-ehren-ruhm-leer>
+              Noch leer. Eine beendete Partie trägt hier Auszeichnungen, Missionen und Titel ein.
+            </p>
+          ) : null}
+          {figuren.map(({ figur, personen, anzahl }) => (
+            <div
+              key={figur.id}
+              className="ehren__gruppe"
+              data-ehren-figur={figur.id}
+              data-ehren-figur-anzahl={anzahl}
+            >
+              <h3 className="ehren__gruppe-titel">{figur.name}</h3>
+              <p className="ehren__sinn">{figur.sinn}</p>
+              {personen.length === 0 ? (
+                <p className="ehren__leer">Noch leer.</p>
+              ) : (
+                personen.map((person) => (
+                  <div key={person.personId} className="ehren__person" data-ehren-person={person.personId}>
+                    <p className="ehren__person-name">{person.personName}</p>
+                    <ul className="ehren__liste">
+                      {person.rows.map((row) => (
+                        <li
+                          key={row.id}
+                          className="ehren__zeile"
+                          data-ehren-ruhm-art={row.kind}
+                          data-ehren-ruhm-titel={row.title}
+                          data-ehren-ruhm-anzahl={row.count}
+                        >
+                          <span className="ehren__name">{row.title}</span>
+                          <span className="ehren__wert">
+                            {RUHM_ART_LABEL[row.kind]} · {row.count}× · zuletzt {tag(row.lastAt)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))
+              )}
+            </div>
+          ))}
+        </section>
 
         <section className="ehren__block" aria-label="Rekordbuch" data-ehren-rekorde>
           <h2 className="ehren__titel">Rekordbuch</h2>

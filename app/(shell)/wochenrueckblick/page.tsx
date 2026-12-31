@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { requireHouseholdPage } from "@/lib/auth";
 import { isDayKey, todayKey } from "@/lib/date";
 import { ladeRueckblick } from "@/lib/haushalt/wochenStatistik";
@@ -111,6 +112,9 @@ export default async function WochenrueckblickPage({
               ))}
             </ul>
           )}
+          <Link href="/spiele/ehren" className="rueckblick__link">
+            Ruhmesregal und Rekordbuch
+          </Link>
         </section>
 
         <section className="rueckblick__block">

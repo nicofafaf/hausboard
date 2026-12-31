@@ -50,6 +50,27 @@
   gap: 4px;
 }
 
+.ehren__sinn {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  color: #9aa3ad;
+}
+
+.ehren__person {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 6px;
+}
+
+.ehren__person-name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #f2efe9;
+}
+
 .ehren__gruppe-titel {
   margin: 0;
   font-size: 16px;

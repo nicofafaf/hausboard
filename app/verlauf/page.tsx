@@ -117,10 +117,10 @@ export default async function HistoryPage({
 
       <Karte as="section" aria-label="Rekordbuch und Ruhmesregal">
         <div className="verlauf__parties-head">
-          <h2><Icon name="trophy" size={20} /> Rekordbuch</h2>
+          <h2><Icon name="trophy" size={20} /> Ruhmesregal</h2>
           <SekundaerKnopf href="/spiele/ehren">Öffnen</SekundaerKnopf>
         </div>
-        <p className="verlauf__meta">Bestwerte je Person mit Datum – FamilieParty und Activity.</p>
+        <p className="verlauf__meta">Auszeichnungen, Missionen, Titel und Bestwerte je Person mit Datum.</p>
       </Karte>
 
       {finishedDuels.length > 0 ? (

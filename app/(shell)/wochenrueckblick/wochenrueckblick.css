@@ -94,6 +94,19 @@
   color: #9aa3ad;
 }
 
+/* Ruhmesregal und Rekordbuch: ruhiger Verweis, Ziel ab 44 px hoch. */
+.rueckblick__link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 16px;
+  color: #c9a227;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* Spiel-Chronik: Handy-Text bleibt ab 16 px lesbar. */
 .rueckblick__spiel-wert {
   margin: 0;

@@ -82,12 +82,13 @@ export function chronikAusFamilieParty(room: FamiliePartyRoom): ChronikEintrag |
   if (!room.finished) return null;
   const playedAt = new Date(room.updatedAt || Date.now());
   const result = room.finale?.result;
-  const winnerIds = result?.winnerIds ?? room.winnerIds ?? [];
-  const winnerNames =
-    result?.winnerNames ??
-    winnerIds
-      .map((id) => room.players.find((player) => player.id === id)?.name)
-      .filter((name): name is string => Boolean(name));
+  // Sieger nur als Haushaltsperson; ein Gast-Sieger bleibt ungenannt.
+  const winnerIds = (result?.winnerIds ?? room.winnerIds ?? [])
+    .map((id) => haushaltPerson(id, room.players.find((player) => player.id === id)?.guest))
+    .filter((id): id is string => Boolean(id));
+  const winnerNames = winnerIds
+    .map((personId) => room.players.find((player) => player.id === `p:${personId}`)?.name)
+    .filter((name): name is string => Boolean(name));
   const participants: ChronikTeilnehmer[] = room.players.flatMap((player) => {
     const personId = haushaltPerson(player.id, player.guest);
     if (!personId) return [];
@@ -118,6 +119,7 @@ export function chronikAusFamilieParty(room: FamiliePartyRoom): ChronikEintrag |
     summary: {
       rounds: Math.max(1, Math.trunc(room.totalRounds || room.round || 1)),
       awards,
+      winnerIds,
     },
   };
 }
@@ -140,12 +142,20 @@ export function chronikAusActivity(room: ActivityRoom): ChronikEintrag | null {
     ];
   });
   let winnerName: string | null = null;
+  const winnerIds: string[] = [];
   if (room.winnerPlayerId) {
     const winner = room.players.find((player) => player.id === room.winnerPlayerId);
-    winnerName = winner && haushaltPerson(winner.id, winner.guest) ? winner.name : null;
+    const personId = winner ? haushaltPerson(winner.id, winner.guest) : null;
+    winnerName = winner && personId ? winner.name : null;
+    if (personId) winnerIds.push(personId);
   } else if (room.winnerIds.length > 0) {
     const teams = room.teams.filter((team) => room.winnerIds.includes(team.id)).map((team) => team.name);
     winnerName = teams.length > 0 ? teams.join(" & ") : null;
+    for (const player of room.players) {
+      if (!player.teamId || !room.winnerIds.includes(player.teamId)) continue;
+      const personId = haushaltPerson(player.id, player.guest);
+      if (personId) winnerIds.push(personId);
+    }
   }
   return {
     game: "activity",
@@ -158,6 +168,7 @@ export function chronikAusActivity(room: ActivityRoom): ChronikEintrag | null {
     summary: {
       modus: room.modus ?? null,
       teams: room.teams.map((team) => ({ name: team.name, score: team.score })),
+      winnerIds,
     },
   };
 }
@@ -180,7 +191,8 @@ export function chronikAusKopfgeld(room: KopfgeldRaum): ChronikEintrag | null {
   });
   const siegerId = room.finale.zeilen.find((zeile) => zeile.platz === 1)?.spielerId ?? room.finale.podium[0];
   const sieger = siegerId ? spielerById.get(siegerId) : undefined;
-  const winnerName = sieger && haushaltPerson(sieger.id, sieger.istGast) ? sieger.name : null;
+  const siegerPerson = sieger ? haushaltPerson(sieger.id, sieger.istGast) : null;
+  const winnerName = sieger && siegerPerson ? sieger.name : null;
   const mvp = room.finale.mvp;
   return {
     game: "kopfgeld",
@@ -192,6 +204,7 @@ export function chronikAusKopfgeld(room: KopfgeldRaum): ChronikEintrag | null {
     participants,
     summary: {
       ausloeser: room.finale.ausgeloestDurch,
+      winnerIds: siegerPerson ? [siegerPerson] : [],
       mvp: {
         kopfgeldjaeger: personOf(mvp.kopfgeldjaegerId),
         saboteur: personOf(mvp.saboteurId),
@@ -237,6 +250,8 @@ export function chronikAusNullstunde(room: NullstundeRaum): ChronikEintrag | nul
       },
     ];
   });
+  const siegerRolle = loyalistenSieg ? "Loyalist" : "Saboteur";
+  const winnerIds = participants.filter((person) => person.rolle === siegerRolle).map((person) => person.personId);
   return {
     game: "nullstunde",
     ref: `nullstunde:${room.code}:${Math.trunc(room.createdAt)}`,
@@ -249,6 +264,7 @@ export function chronikAusNullstunde(room: NullstundeRaum): ChronikEintrag | nul
       ausgang: protokoll.ausgang,
       grund: protokoll.grund,
       auftraege,
+      winnerIds,
     },
   };
 }
@@ -269,7 +285,8 @@ export function chronikAusSchwarzmarkt(room: SmRaum): ChronikEintrag | null {
     return [{ personId, name, score: eintrag.geld, rolle: `Platz ${eintrag.platz}` }];
   });
   const gewinner = spielerById.get(room.spielEnde.gewinnerId);
-  const winnerName = gewinner && haushaltPerson(gewinner.id, gewinner.istGast) ? gewinner.name : null;
+  const gewinnerPerson = gewinner ? haushaltPerson(gewinner.id, gewinner.istGast) : null;
+  const winnerName = gewinner && gewinnerPerson ? gewinner.name : null;
   return {
     game: "schwarzmarkt",
     ref: `schwarzmarkt:${room.code}:${Math.trunc(room.createdAt)}`,
@@ -280,6 +297,7 @@ export function chronikAusSchwarzmarkt(room: SmRaum): ChronikEintrag | null {
     participants,
     summary: {
       grund: room.spielEnde.grund,
+      winnerIds: gewinnerPerson ? [gewinnerPerson] : [],
       awards: room.spielEnde.awards.map((award) => ({
         id: award.id,
         titel: award.titel,

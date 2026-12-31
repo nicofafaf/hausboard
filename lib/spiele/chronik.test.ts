@@ -395,3 +395,34 @@ describe("Ablage", () => {
     expect(chronikTagKurz(new Date("2026-12-29T23:30:00+01:00"))).toBe("29.12.");
   });
 });
+
+describe("Siegerkennungen für das Ruhmesregal", () => {
+  it("nennt nur Haushaltspersonen als Sieger", () => {
+    expect(chronikAusFamilieParty(partyRoom())?.summary?.winnerIds).toEqual(["nico"]);
+    expect(chronikAusActivity(activityRoom())?.summary?.winnerIds).toEqual(["nico"]);
+    expect(chronikAusActivity(activityRoom({ winnerPlayerId: "g:gast1" }))?.summary?.winnerIds).toEqual([]);
+    expect(chronikAusKopfgeld(kopfgeldRoom())?.summary?.winnerIds).toEqual([]);
+    expect(chronikAusNullstunde(nullstundeRoom())?.summary?.winnerIds).toEqual(["lukas"]);
+    expect(chronikAusSchwarzmarkt(schwarzmarktRoom())?.summary?.winnerIds).toEqual(["nico"]);
+  });
+
+  it("zählt Teammitglieder als Sieger einer Teamrunde", () => {
+    const eintrag = chronikAusActivity(
+      activityRoom({
+        party: true,
+        winnerPlayerId: null,
+        winnerIds: ["team-a"],
+        teams: [
+          { id: "team-a", name: "Morgenrot", score: 12 },
+          { id: "team-b", name: "Abendrot", score: 8 },
+        ],
+        players: [
+          { id: "p:nico", name: "Nico", guest: false, teamId: "team-a", punkte: 0 },
+          { id: "g:gast1", name: "Gast", guest: true, teamId: "team-a", punkte: 0 },
+          { id: "p:lukas", name: "Lukas", guest: false, teamId: "team-b", punkte: 0 },
+        ],
+      }),
+    );
+    expect(eintrag?.summary?.winnerIds).toEqual(["nico"]);
+  });
+});
