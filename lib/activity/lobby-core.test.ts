@@ -64,13 +64,13 @@ describe("Lobby-Kern: TV leitet, Handys füllen die Teams", () => {
     lobby = joinActivity(lobby, SELINA, T0);
     lobby = setActivityFigur(lobby, NICO.id, "funke", "messing", T0);
     lobby = setActivityFigur(lobby, SELINA.id, "feder", "licht", T0);
-    lobby = setActivityTurnMs(lobby, TV.id, 30, T0);
-    expect(lobby.turnMs).toBe(30_000);
-    expect(() => setActivityTurnMs(lobby, NICO.id, 30, T0)).toThrow();
-    expect(() => setActivityTurnMs(lobby, TV.id, 45, T0)).toThrow();
+    lobby = setActivityTurnMs(lobby, TV.id, 45, T0);
+    expect(lobby.turnMs).toBe(45_000);
+    expect(() => setActivityTurnMs(lobby, NICO.id, 45, T0)).toThrow();
+    expect(() => setActivityTurnMs(lobby, TV.id, 30, T0)).toThrow();
     const quick = startActivity(lobby, TV.id, T0);
-    expect(quick.turnEndsAt).toBe(T0 + 30_000);
-    expect(publicActivity(quick, "tv", T0).turnMs).toBe(30_000);
+    expect(quick.turnEndsAt).toBe(T0 + 45_000);
+    expect(publicActivity(quick, "tv", T0).turnMs).toBe(45_000);
   });
 
   it("Trennen entfernt eine Person und bricht den Countdown ab, wenn ein Team leer wird", () => {

@@ -17,6 +17,7 @@ import {
   type PublicActivityPlayer,
 } from "@/lib/activity/engine";
 import { activityFarbeInfo, activityFigurSeed } from "@/lib/activity/figuren";
+import { ACTIVITY_SPIELZEITEN, activityLaengeForSpielzeit } from "@/lib/activity/brett";
 import type { LobbyView } from "@/lib/lobby/kinds";
 
 type Team = LobbyView["activity"] extends infer A
@@ -162,7 +163,9 @@ export default function ActivityPartyLobby({
   const teams = activity.teams;
   const teamById = new Map(teams.map((team) => [team.id, team]));
   const gesperrt = busy || mixing;
-  const startAktion = () => void control("start", { party: true });
+  const startAktion = () => void control("start", { party: false });
+  const spielzeit = activity.spielzeitMin;
+  const felder = activity.brettLaenge;
   const teamAnzahl = teams.length;
   const teamRasterStyle = { "--act-teams": String(Math.max(1, teams.length)) } as CSSProperties;
   let kartenIndex = 0;
@@ -235,6 +238,30 @@ export default function ActivityPartyLobby({
               })}
               <span className="act-salon__anzahltext" aria-hidden="true">
                 Teams
+              </span>
+            </div>
+
+            <div className="act-salon__zeit" role="group" aria-label="Spielzeit">
+              {ACTIVITY_SPIELZEITEN.map((min) => {
+                const aktiv = spielzeit === min;
+                return (
+                  <button
+                    key={min}
+                    type="button"
+                    className={aktiv ? "act-salon__zeitbtn is-aktiv" : "act-salon__zeitbtn"}
+                    data-act-spielzeit={min}
+                    aria-pressed={aktiv}
+                    disabled={busy || mixing}
+                    onClick={() => {
+                      if (!aktiv) void control("spielzeit", { spielzeit: min });
+                    }}
+                  >
+                    {min} min
+                  </button>
+                );
+              })}
+              <span className="act-salon__felder" data-act-spielzeit-felder={felder}>
+                {felder} Felder
               </span>
             </div>
 

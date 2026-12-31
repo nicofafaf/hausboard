@@ -420,3 +420,68 @@
     animation: none;
   }
 }
+
+
+/* ---------- Spielzeit 20/40/60 min + Feldanzahl (Schritt 2) --------------- */
+.act-salon__zeit {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: clamp(6px, 0.6vw, 10px);
+  min-width: 0;
+}
+
+.act-salon__zeitbtn {
+  flex: 0 0 auto;
+  min-width: 56px;
+  min-height: 56px;
+  padding: 0 clamp(8px, 0.8vw, 14px);
+  border: 2px solid rgba(201, 162, 39, 0.6);
+  border-radius: 999px;
+  background: rgba(11, 13, 16, 0.82);
+  color: #f2efe9;
+  font: inherit;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.act-salon__zeitbtn.is-aktiv {
+  border-color: #c9a227;
+  background: #c9a227;
+  color: #0b0d10;
+}
+
+.act-salon__zeitbtn:focus-visible,
+.act-salon__zeitbtn:hover {
+  outline: 3px solid #f2efe9;
+  outline-offset: 2px;
+}
+
+.act-salon__zeitbtn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.act-salon__felder {
+  flex: 0 0 auto;
+  color: #c9a227;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 1280×450: Die Feldanzahl bekommt eine eigene Zeile unter den Zeitknöpfen,
+   damit sie nicht in die Teamspalten läuft. */
+@media (max-height: 620px) {
+  .act-salon__zeit {
+    flex-wrap: wrap;
+  }
+  .act-salon__felder {
+    flex-basis: 100%;
+  }
+}

@@ -1,16 +1,15 @@
 /**
- * Die sichtbare Brettfläche: 32 Felder im 9×9-Raster mit Messing-Symbol und
- * Feldnamen. Vorschau (Lobby) zeigt alle Figuren auf Start, die Brettrunde
- * setzt jede Figur auf ihr Feld und markiert das Zielfeld. Wird in der 3D-
- * Ansicht und im 2D-Rückfall identisch benutzt – die 3D-Ebene liefert nur
- * Holz, Licht und Rahmen darunter.
+ * Die sichtbare Brettfläche: 18, 32 oder 48 Felder als 16:9-Schlange.
+ * Felder, Pfad mit weichen Kurven, Offene-Runde-Markierung und Figurenplätze
+ * kommen aus `activityBrettLayout(laenge)` – dieselbe Quelle wie die Engine.
+ * Die 3D-Ebene liefert nur Holztisch und Licht; Felder und Figuren liegen in
+ * 3D und 2D auf derselben SVG-/DOM-Schicht.
  */
-import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
-  ACTIVITY_BRETT_FELDER_LISTE,
-  ACTIVITY_BRETT_GRID,
   ACTIVITY_FELD_LABEL,
-  activityBrettFeld,
+  activityBrettLayout,
+  activityFigurenPlaetze,
 } from "@/lib/activity/brett";
 import type { ActivityFarbe, ActivityFigurKey } from "@/lib/activity/figuren";
 import { BrettFeldSymbol, BrettFigur } from "./BrettSymbole";
@@ -21,7 +20,7 @@ export interface ActivityBrettSpieler {
   farbe: ActivityFarbe;
   figur: ActivityFigurKey;
   bereit?: boolean;
-  /** 0-basierter Stand auf dem Rundweg (0 = Start). */
+  /** 0-basierter Stand auf dem Brett (0 = Start). */
   feld?: number;
   punkte?: number;
   /** Kurze Choreografie nach dem Jury-Urteil. */
@@ -33,23 +32,52 @@ export interface ActivityBrettSpieler {
 export default function ActivityBrettBoard({
   spieler,
   modus = "vorschau",
+  laenge = 32,
+  zielIndex: zielIndexProp = null,
   aktivId = null,
   zielFeld = null,
   fokusFeld = null,
+  endspurt = false,
   mitte = null,
 }: {
   spieler: readonly ActivityBrettSpieler[];
   modus?: "vorschau" | "spiel";
+  laenge?: number;
+  zielIndex?: number | null;
   aktivId?: string | null;
   zielFeld?: number | null;
   fokusFeld?: number | null;
+  endspurt?: boolean;
   mitte?: ReactNode;
 }) {
   const imSpiel = modus === "spiel";
-  // Wer auf demselben Feld steht, rückt leicht zur Seite, damit alle sichtbar bleiben.
+  const layout = activityBrettLayout(laenge);
+  // Felder bleiben echte Quadrate: Höhe in Prozent richtet sich nach dem
+  // tatsächlichen Seitenverhältnis der Brettfläche.
+  const boardRef = useRef<HTMLDivElement | null>(null);
+  const [seitenverhaeltnis, setSeitenverhaeltnis] = useState(2.2);
+  useEffect(() => {
+    const el = boardRef.current;
+    if (!el) return;
+    const messen = () => {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) setSeitenverhaeltnis(r.width / r.height);
+    };
+    messen();
+    const ro = new ResizeObserver(messen);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const feldHoehe = (wPct: number) => Math.min(wPct * seitenverhaeltnis, 24);
+  const L = layout.laenge;
+  const zielIndex = Math.max(0, Math.min(layout.zielIndex, zielIndexProp ?? layout.zielIndex));
+  const kompakt = L >= 48;
+  const SALON_FIGUREN = ["wettmeister", "kleine-flamme", "talerhueter", "mondwaechter"];
+
+  // Wer auf demselben Feld steht, bekommt einen eigenen Platz im 2×2-Raster.
   const aufFeld = new Map<number, string[]>();
   for (const person of spieler) {
-    const feld = ((person.feld ?? 0) % 32 + 32) % 32;
+    const feld = Math.max(0, Math.min(zielIndex, Math.trunc(person.feld ?? 0)));
     const liste = aufFeld.get(feld) ?? [];
     liste.push(person.id);
     aufFeld.set(feld, liste);
@@ -57,15 +85,30 @@ export default function ActivityBrettBoard({
 
   return (
     <div
-      className="act-brett__brett"
+      ref={boardRef}
+      className={`act-brett__brett act-brett__brett--${L}${endspurt ? " act-brett__brett--endspurt" : ""}`}
       data-act-brett-board
       data-act-brett-modus={modus}
-      data-act-brett-spalten={ACTIVITY_BRETT_GRID}
-      aria-label={`Spielbrett mit ${ACTIVITY_BRETT_FELDER_LISTE.length} Feldern`}
+      data-act-brett-laenge={L}
+      data-act-brett-spalten={layout.spalten}
+      data-act-brett-reihen={layout.reihen.join("/")}
+      aria-label={`Spielbrett mit ${layout.felder.length} Feldern`}
     >
-      {ACTIVITY_BRETT_FELDER_LISTE.map((feld) => {
+      <svg
+        className="act-brett__pfad"
+        viewBox="0 0 1000 420"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path className="act-brett__pfadspur" d={layout.pfad} />
+        {endspurt ? <path className="act-brett__pfadlicht" d={layout.pfad} /> : null}
+      </svg>
+
+      {layout.felder.map((feld) => {
         const markiert = imSpiel && zielFeld !== null && zielFeld === feld.index;
         const imFokus = imSpiel && fokusFeld !== null && fokusFeld === feld.index;
+        const imEndspurt = endspurt && feld.index >= layout.endspurtAb;
         return (
           <div
             key={feld.index}
@@ -73,33 +116,60 @@ export default function ActivityBrettBoard({
               "act-brett__feld",
               feld.typ === "start"
                 ? "act-brett__feld--start"
-                : feld.typ === "ziel"
+                : feld.typ === "ziel" || feld.index === zielIndex
                   ? "act-brett__feld--ziel"
                   : "",
+              feld.offeneRunde ? "act-brett__feld--doppel" : "",
+              kompakt ? "act-brett__feld--kompakt" : "",
               markiert ? "act-brett__feld--markiert" : "",
               imFokus ? "act-brett__feld--fokus" : "",
+              imEndspurt ? "act-brett__feld--endspurt" : "",
             ]
               .filter(Boolean)
               .join(" ")}
-            style={{ gridColumn: feld.col + 1, gridRow: feld.row + 1 }}
+            style={
+              {
+                left: `${feld.xPct}%`,
+                top: `${feld.yPct}%`,
+                width: `${feld.wPct}%`,
+                height: `${feldHoehe(feld.wPct)}%`,
+              } as CSSProperties
+            }
             data-act-brett-feld={feld.index + 1}
             data-act-brett-typ={feld.typ}
             data-act-brett-feldname={feld.label}
+            data-act-brett-offene-runde={feld.offeneRunde ? "true" : undefined}
             data-act-brett-ziel={markiert ? "true" : undefined}
             data-act-brett-feld-fokus={imFokus ? "true" : undefined}
             aria-label={`Feld ${feld.index + 1}: ${ACTIVITY_FELD_LABEL[feld.typ]}${
-              markiert ? " · Zielfeld" : ""
-            }`}
+              feld.offeneRunde ? " · Offene Runde, 6 Punkte" : ""
+            }${markiert ? " · Zielfeld" : ""}`}
           >
             {!imSpiel && feld.typ === "start" && spieler.length > 0 ? (
               <span className="act-brett__feldfiguren" aria-hidden="true">
-                {spieler.slice(0, 5).map((person) => (
+                {spieler.slice(0, 4).map((person) => (
                   <BrettFigur key={person.id} farbe={person.farbe} className="act-brett__feldfigur" />
                 ))}
               </span>
             ) : null}
             <BrettFeldSymbol typ={feld.typ} className="act-brett__symbol" />
-            <span className="act-brett__feldname">{feld.label}</span>
+            {feld.offeneRunde ? (
+              <span className="act-brett__sechs" aria-hidden="true">
+                6
+              </span>
+            ) : null}
+            {kompakt ? (
+              <span className="act-brett__nummer act-brett__nummer--gross" data-act-brett-nummer>
+                {feld.index + 1}
+              </span>
+            ) : (
+              <>
+                <span className="act-brett__feldname">{feld.label}</span>
+                <span className="act-brett__nummer" data-act-brett-nummer>
+                  {feld.index + 1}
+                </span>
+              </>
+            )}
           </div>
         );
       })}
@@ -107,32 +177,49 @@ export default function ActivityBrettBoard({
       {imSpiel ? (
         <div className="act-brett__figurenschicht" data-act-brett-figurenschicht>
           {spieler.map((person) => {
-            const feldIndex = ((person.feld ?? 0) % 32 + 32) % 32;
-            const feld = activityBrettFeld(feldIndex);
+            const feldIndex = Math.max(0, Math.min(zielIndex, Math.trunc(person.feld ?? 0)));
+            const feld = layout.felder[feldIndex]!;
             const gruppe = aufFeld.get(feldIndex) ?? [person.id];
             const pos = Math.max(0, gruppe.indexOf(person.id));
-            // Oben rechts im Feld steht die Figur frei von Symbol und Name;
-            // mehrere Figuren auf demselben Feld rücken nach unten.
-            const links = ((feld.col + 0.86) / 9) * 100;
-            const oben = ((feld.row + 0.14 + pos * 0.24) / 9) * 100;
+            const plaetze = activityFigurenPlaetze(gruppe.length);
+            const platz = plaetze[pos] ?? plaetze[0]!;
+            const links = feld.xPct + platz.dx * feld.wPct;
+            const oben = feld.yPct + platz.dy * feldHoehe(feld.wPct);
             const aktiv = person.id === aktivId;
             return (
               <span
                 key={`${person.id}:${person.chor ?? ""}:${person.chorPhase ?? ""}:${person.chorSchritt ?? 0}`}
-                className={
-                  aktiv
-                    ? `act-brett__boardfigur act-brett__boardfigur--aktiv${person.chor ? ` act-brett__boardfigur--chor-${person.chor}` : ""}${person.chorPhase ? ` act-brett__boardfigur--${person.chorPhase}` : ""}`
-                    : `act-brett__boardfigur${person.chor ? ` act-brett__boardfigur--chor-${person.chor}` : ""}${person.chorPhase ? ` act-brett__boardfigur--${person.chorPhase}` : ""}`
-                }
+                className={[
+                  "act-brett__boardfigur",
+                  aktiv ? "act-brett__boardfigur--aktiv" : "",
+                  gruppe.length >= 3 ? "act-brett__boardfigur--mehr" : "",
+                  person.chor ? `act-brett__boardfigur--chor-${person.chor}` : "",
+                  person.chorPhase ? `act-brett__boardfigur--${person.chorPhase}` : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
                 style={{ left: `${links}%`, top: `${oben}%` } as CSSProperties}
                 data-act-brett-board-figur={person.id}
                 data-act-brett-board-name={person.name}
                 data-act-brett-board-farbe={person.farbe}
                 data-act-brett-position={feldIndex + 1}
+                data-act-brett-platz={pos + 1}
                 data-act-brett-aktiv={aktiv ? "true" : "false"}
                 title={person.name}
               >
-                <BrettFigur farbe={person.farbe} className="act-brett__boardfigursvg" />
+                {SALON_FIGUREN.includes(String(person.figur)) ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    className="act-brett__boardfigursvg act-brett__boardfigurbild"
+                    src={`/art/salon/figur-${String(person.figur)}.webp`}
+                    alt=""
+                    width={48}
+                    height={48}
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <BrettFigur farbe={person.farbe} className="act-brett__boardfigursvg" />
+                )}
               </span>
             );
           })}
@@ -145,7 +232,7 @@ export default function ActivityBrettBoard({
         <div className="act-brett__mitte">
           <div className="act-brett__titel">
             <p className="act-brett__kicker">Activity</p>
-            <p className="act-brett__unter">32 Felder · Rundweg von Start bis Ziel</p>
+            <p className="act-brett__unter">{layout.felder.length} Felder · Schlange von Start bis Ziel</p>
           </div>
 
           <section className="act-brett__startbox" data-act-brett-start aria-label="Figuren auf Start">

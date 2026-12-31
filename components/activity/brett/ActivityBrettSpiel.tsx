@@ -13,8 +13,10 @@ import { BrettFigur } from "./BrettSymbole";
 import ActivityKartenruecken from "../ActivityKartenruecken";
 import {
   ACTIVITY_FELD_LABEL,
+  activityBrettLayout,
   activityFeldTyp,
 } from "@/lib/activity/brett";
+import type { ActivityFarbe } from "@/lib/activity/figuren";
 import { activityMoveFeld } from "@/lib/activity/brett-bewegung";
 import { ACTIVITY_CATEGORY_LABEL } from "@/lib/activity/pool";
 import type { ActivityBrettSpieler } from "./ActivityBrettBoard";
@@ -29,8 +31,6 @@ const CHOR_ANTIZIPATION_MS = 200;
 const CHOR_WALK_START_MS = CHOR_HITSTOP_MS + CHOR_ANTIZIPATION_MS;
 const CHOR_STEP_MS = 360;
 const CHOR_SETTLE_MS = 700;
-/** Zielfeld-Index 31: letztes Viertel beginnt bei Feld 24. */
-const ENDSPURT_FELD = Math.ceil((31 * 3) / 4);
 
 type Chor = {
   art: "ok" | "verstoss";
@@ -202,37 +202,52 @@ export default function ActivityBrettSpiel({
         : Math.min(chor.ziel, chor.von + chorSchritt)
       : null;
 
-  const spieler: ActivityBrettSpieler[] = room.players.map((player) => {
-    let feld = player.feld;
-    if (step === "laufen" && room.move && room.move.playerId === player.id) {
+  const laenge = room.brettLaenge;
+  const layout = activityBrettLayout(laenge);
+  const zielIndex = room.zielIndex;
+  const turnPlayerRaw = room.turnPlayerId
+    ? (room.players.find((player) => player.id === room.turnPlayerId) ?? null)
+    : null;
+  const turnTeamId = turnPlayerRaw?.teamId ?? room.teamId;
+  const turnTeam = room.teams.find((team) => team.id === turnTeamId) ?? null;
+  const nextPlayer = room.nextPlayerId
+    ? (room.players.find((player) => player.id === room.nextPlayerId) ?? null)
+    : null;
+  const chorTeamId = chor?.actorId
+    ? (room.players.find((player) => player.id === chor.actorId)?.teamId ?? null)
+    : null;
+  const spieler: ActivityBrettSpieler[] = room.teams.map((team) => {
+    let feld = team.feld ?? 0;
+    if (step === "laufen" && room.move && (room.move.playerId === room.turnPlayerId) && team.id === turnTeamId) {
       feld = activityMoveFeld(room.move, now);
     }
-    const istChor = chor?.actorId === player.id;
+    const istChor = chorTeamId === team.id;
     if (istChor && chorFeld !== null) feld = chorFeld;
+    const farbe: ActivityFarbe =
+      team.color === "rot" ? "rost" : (team.color as ActivityFarbe);
     return {
-      id: player.id,
-      name: player.name,
-      farbe: player.farbe,
-      figur: player.figur,
-      bereit: player.bereit,
+      id: team.id,
+      name: team.name,
+      farbe,
+      figur: (team.figur ?? "wettmeister") as ActivityBrettSpieler["figur"],
+      bereit: true,
       feld,
-      punkte: player.punkte ?? 0,
+      punkte: team.score,
       chor: istChor ? chor!.art : null,
       chorSchritt: istChor ? chorSchritt : 0,
       chorPhase: istChor ? chorPhase : null,
     };
   });
-  const endspurt = spieler.some((person) => (person.feld ?? 0) >= ENDSPURT_FELD);
-  const turnPlayer = spieler.find((person) => person.id === room.turnPlayerId) ?? null;
-  const nextPlayer = room.nextPlayerId
-    ? spieler.find((person) => person.id === room.nextPlayerId) ?? null
+  const endspurt = spieler.some((person) => (person.feld ?? 0) >= layout.endspurtAb);
+  const turnPlayer = turnTeam
+    ? (spieler.find((person) => person.id === turnTeam.id) ?? null)
     : null;
   const zielFeld =
     (step === "laufen" || step === "feld" || step === "karte" || step === "wertung") &&
     room.move
       ? room.move.to
       : null;
-  const zielLabel = zielFeld !== null ? ACTIVITY_FELD_LABEL[activityFeldTyp(zielFeld)] : null;
+  const zielLabel = zielFeld !== null ? ACTIVITY_FELD_LABEL[activityFeldTyp(zielFeld, laenge)] : null;
   const feldLabel = room.feldart
     ? ACTIVITY_FELD_LABEL[room.feldart]
     : zielLabel;
@@ -242,18 +257,23 @@ export default function ActivityBrettSpiel({
       ? activityMoveFeld(room.move, now)
       : (step === "feld" || step === "karte" || step === "wertung") && room.move
         ? room.move.to
-        : turnPlayer.feld ?? 0
+        : (turnPlayer.feld ?? 0)
     : null;
   const die = room.die;
   const dieText = die === null || step === "wurf" ? "–" : String(die);
   const timerSekunden =
     step === "karte" && room.endsAt !== null
       ? Math.max(0, Math.ceil((room.endsAt - now) / 1000))
-      : 0;
+      : Math.max(0, Math.ceil(room.turnMs / 1000));
   const ruhig = kontrollansicht && room.modus === "solo";
+  const dauerText =
+    room.modus === "blitz"
+      ? "Blitz-Party · Ziel Feld 16"
+      : `${room.spielzeitMin} min · ${laenge} Felder`;
+  const countdownText = `${Math.floor(timerSekunden / 60)}:${String(timerSekunden % 60).padStart(2, "0")}`;
   let naechsterSchritt = "Gleich geht es los.";
   if (step === "wurf") {
-    naechsterSchritt = turnPlayer ? `${turnPlayer.name} würfelt am Handy.` : "Handy bereit.";
+    naechsterSchritt = turnPlayerRaw ? `${turnPlayerRaw.name} würfelt am Handy.` : "Handy bereit.";
   } else if (step === "laufen") {
     naechsterSchritt = turnPlayer
       ? `${turnPlayer.name} läuft ${die ?? 0} ${die === 1 ? "Feld" : "Felder"}${
@@ -265,13 +285,13 @@ export default function ActivityBrettSpiel({
       ? `${turnPlayer.name} landet auf ${zielLabel ?? "einem Feld"}.`
       : "Das Feld wird gezeigt.";
   } else if (step === "karte") {
-    naechsterSchritt = turnPlayer ? `${turnPlayer.name} zeigt einen Begriff.` : "Die Karte läuft.";
+    naechsterSchritt = turnPlayerRaw ? `${turnPlayerRaw.name} zeigt einen Begriff.` : "Die Karte läuft.";
   } else if (step === "wertung") {
     naechsterSchritt = "Der TV wertet: Richtig oder Weiter?";
   } else if (step === "ereignis") {
     naechsterSchritt = room.event?.text ?? "Kurze Feldansage.";
   } else if (step === "risiko") {
-    naechsterSchritt = turnPlayer ? `${turnPlayer.name} wählt die Risikostufe.` : "Risiko wählen.";
+    naechsterSchritt = turnPlayerRaw ? `${turnPlayerRaw.name} wählt die Risikostufe.` : "Risiko wählen.";
   }
 
   // Die Antwortknöpfe liegen im Portal außerhalb des TV-Fokusrahmens. Damit
@@ -427,7 +447,7 @@ export default function ActivityBrettSpiel({
             <div className="act-brett__wurftext">
               <p className="act-brett__frage">Richtig?</p>
               <p className="act-brett__wurfstatus" data-act-tv-turn>
-                {turnPlayer?.name}
+                {turnPlayer ? turnTeam?.name : turnPlayerRaw?.name}
                 {kategorieLabel ? ` · ${kategorieLabel}` : ""}
                 {room.modus === "klassik" && room.risiko
                   ? ` · Risiko ${room.risiko}`
@@ -548,17 +568,17 @@ export default function ActivityBrettSpiel({
               </p>
               {step === "wurf" ? (
                 <p className="act-brett__wurfstatus" data-act-tv-step="wurf">
-                  {turnPlayer ? `${turnPlayer.name} würfelt am Handy.` : "Handy bereit."}
+                  {turnPlayerRaw ? `${turnPlayerRaw.name} würfelt am Handy.` : "Handy bereit."}
                 </p>
               ) : null}
               {step === "laufen" ? (
                 <p className="act-brett__wurfstatus" data-act-tv-step="laufen">
-                  {turnPlayer?.name} läuft {die} {die === 1 ? "Feld" : "Felder"}.
+                  {turnTeam?.name ?? turnPlayerRaw?.name} läuft {die} {die === 1 ? "Feld" : "Felder"}.
                 </p>
               ) : null}
               {step === "feld" ? (
                 <p className="act-brett__wurfstatus" data-act-tv-step="feld">
-                  {turnPlayer?.name} landet auf {zielLabel}.
+                  {turnTeam?.name ?? turnPlayerRaw?.name} landet auf {zielLabel}.
                 </p>
               ) : null}
               {zielLabel !== null ? (
@@ -580,46 +600,6 @@ export default function ActivityBrettSpiel({
         </div>
       )}
 
-      <section
-        className="act-brett__startbox"
-        data-act-brett-spielfiguren
-        aria-label="Figuren auf dem Brett"
-      >
-        <h3 className="act-brett__starthead">
-          Figuren
-          <span className="act-brett__startcount">{spieler.length}</span>
-        </h3>
-        <ul className="act-brett__startliste">
-          {spieler.map((person) => {
-            const aktiv = person.id === room.turnPlayerId;
-            const punkte = person.punkte ?? 0;
-            return (
-              <li
-                key={person.id}
-                className={
-                  aktiv
-                    ? "act-brett__startperson act-brett__startperson--aktiv"
-                    : "act-brett__startperson"
-                }
-                data-act-brett-figur={person.id}
-                data-act-brett-farbe={person.farbe}
-                data-act-brett-name={person.name}
-                data-act-brett-figurkey={person.figur}
-              >
-                <BrettFigur farbe={person.farbe} className="act-brett__startfigur" />
-                <span className="act-brett__startname">{person.name}</span>
-                <span className="act-brett__startfeld">Feld {(person.feld ?? 0) + 1}</span>
-                <span
-                  className="act-brett__startpunkte"
-                  data-act-brett-punkte={String(punkte)}
-                >
-                  {punkte === 1 ? "1 Punkt" : `${punkte} Punkte`}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
     </div>
   );
 
@@ -667,14 +647,20 @@ export default function ActivityBrettSpiel({
         />
       ) : null}
       <header className="act-brett__kopf">
-        <div className="act-brett__kopftext">
-          <h2>Activity</h2>
-          <p data-act-tv-modus>
-            {room.modus === "klassik"
-              ? "Klassik"
-              : room.modus === "blitz"
-                ? `Blitz-Party · Ziel Feld ${room.zielIndex + 1}`
-                : "Würfel-Solo"}
+        <div className="act-brett__kopf-links">
+          <p data-act-tv-dauer={dauerText}>{dauerText}</p>
+        </div>
+        <div className="act-brett__kopf-mitte">
+          <p className="act-brett__kopfteam" data-act-tv-team>
+            {turnTeam ? turnTeam.name : "Gleich geht es los"}
+          </p>
+          <p className="act-brett__kopfdarsteller" data-act-tv-darsteller>
+            {turnPlayerRaw ? `· ${turnPlayerRaw.name}` : ""}
+          </p>
+        </div>
+        <div className="act-brett__kopf-rechts">
+          <p className="act-brett__countdown" data-act-tv-countdown={countdownText} aria-live="off">
+            {countdownText}
           </p>
         </div>
         {error ? (
@@ -682,47 +668,6 @@ export default function ActivityBrettSpiel({
             {error}
           </p>
         ) : null}
-        <div className="act-brett__kopfaktionen">
-          {room.modus === "solo" ? (
-            <button
-              type="button"
-              className="act-brett__close act-kontrolle"
-              data-act-kontrollansicht
-              aria-pressed={ruhig}
-              onClick={onKontrollansicht}
-            >
-              {ruhig ? "Zurück" : "Kontrollansicht"}
-            </button>
-          ) : null}
-          <button
-            type="button"
-            className="act-brett__close act-mute"
-            data-act-mute
-            aria-pressed={tonStumm}
-            aria-label={tonStumm ? "Ton einschalten" : "Ton stummschalten"}
-            onClick={() => onTonStumm?.()}
-          >
-            {tonStumm ? "Ton aus" : "Ton an"}
-          </button>
-          <button
-            type="button"
-            className="act-brett__close"
-            data-act-stage-action="end"
-            disabled={busy}
-            onClick={onEnd}
-          >
-            Ende
-          </button>
-          <button
-            type="button"
-            className="act-brett__close"
-            data-act-stage-action="close"
-            disabled={busy}
-            onClick={onClose}
-          >
-            Lobby schließen
-          </button>
-        </div>
       </header>
       <div className="act-brett__rahmen">
         {ruhig ? (
@@ -751,7 +696,8 @@ export default function ActivityBrettSpiel({
                     <BrettFigur farbe={person.farbe} className="act-brett__kontrollfigur" />
                     <span className="act-brett__kontrollname">{person.name}</span>
                     <span className="act-brett__kontrollfeld">
-                      Feld {((person.feld ?? 0) % 32 + 32) % 32 + 1}
+                      Feld {" "}
+                      {Math.max(1, Math.min(zielIndex + 1, Math.round(person.feld ?? 0) + 1))}
                     </span>
                     <span
                       className="act-brett__kontrollpunkte"
@@ -768,7 +714,7 @@ export default function ActivityBrettSpiel({
               <p className="act-brett__kontrolltext" data-act-kontroll-next>
                 {naechsterSchritt}
               </p>
-              {nextPlayer && nextPlayer.id !== turnPlayer?.id ? (
+              {nextPlayer && nextPlayer.id !== turnPlayerRaw?.id ? (
                 <p className="act-brett__kontrollsub" data-act-kontroll-danach>
                   Danach: {nextPlayer.name}
                 </p>
@@ -776,15 +722,72 @@ export default function ActivityBrettSpiel({
             </div>
           </section>
         ) : (
-          <ActivityBrettLive
-            intro={introAktiv}
-            spieler={spieler}
-            modus="spiel"
-            aktivId={room.turnPlayerId}
-            zielFeld={zielFeld}
-            fokusFeld={fokusFeld}
-            mitte={mitte}
-          />
+          <div className="act-brett__haupt">
+            <div className="act-brett__brettspalte">
+              <ActivityBrettLive
+                intro={introAktiv}
+                spieler={spieler}
+                modus="spiel"
+                laenge={laenge}
+                zielIndex={zielIndex}
+                aktivId={turnTeamId}
+                zielFeld={zielFeld}
+                fokusFeld={fokusFeld}
+                endspurt={endspurt}
+                mitte={mitte}
+              />
+            </div>
+            <aside className="act-brett__teamtafel" aria-label="Salon-Teams" data-act-teamtafel>
+              <h3 className="act-brett__teamtafelkopf">Salon-Teams</h3>
+              <ul className="act-brett__teamliste">
+                {room.teams.map((team) => {
+                  const stand = team.feld ?? 0;
+                  const abstand = Math.max(0, zielIndex - stand);
+                  const aktiv = team.id === turnTeamId;
+                  const farbe: ActivityFarbe = team.color === "rot" ? "rost" : (team.color as ActivityFarbe);
+                  return (
+                    <li
+                      key={team.id}
+                      className={
+                        aktiv
+                          ? "act-brett__teamzeile act-brett__teamzeile--aktiv"
+                          : "act-brett__teamzeile"
+                      }
+                      data-act-teamtafel-team={team.id}
+                      data-act-team-feld={stand + 1}
+                      data-act-team-abstand={abstand}
+                      data-act-team-aktiv={aktiv ? "true" : "false"}
+                    >
+                      {team.figur ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          className="act-brett__teamfigur"
+                          src={`/art/salon/figur-${team.figur}.webp`}
+                          alt=""
+                          width={64}
+                          height={64}
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <BrettFigur farbe={farbe} className="act-brett__teamfigur" />
+                      )}
+                      <div className="act-brett__teamtext">
+                        <p className="act-brett__teamname">{team.name}</p>
+                        <p className="act-brett__teamstand">
+                          <span data-act-team-progress>
+                            Feld {stand + 1} / {laenge} · {ACTIVITY_FELD_LABEL[activityFeldTyp(stand, laenge)]}
+                          </span>
+                          <span className="act-brett__teamabstand">
+                            {abstand === 0 ? "Im Ziel" : `noch ${abstand} ${abstand === 1 ? "Feld" : "Felder"}`}
+                          </span>
+                        </p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </aside>
+          </div>
         )}
       </div>
     </div>

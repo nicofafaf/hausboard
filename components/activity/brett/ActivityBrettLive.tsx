@@ -9,7 +9,7 @@
 import { Component, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import ActivityBrettBoard, { type ActivityBrettSpieler } from "./ActivityBrettBoard";
-import { activityBrettFeld } from "@/lib/activity/brett";
+import { activityBrettLayout } from "@/lib/activity/brett";
 
 const ActivityBrettScene = dynamic(() => import("./ActivityBrettScene"), {
   ssr: false,
@@ -49,17 +49,23 @@ class SceneFehlergrenze extends Component<
 export default function ActivityBrettLive({
   spieler,
   modus = "vorschau",
+  laenge = 32,
+  zielIndex = null,
   aktivId = null,
   zielFeld = null,
   fokusFeld = null,
+  endspurt = false,
   mitte = null,
   intro = false,
 }: {
   spieler: readonly ActivityBrettSpieler[];
   modus?: "vorschau" | "spiel";
+  laenge?: number;
+  zielIndex?: number | null;
   aktivId?: string | null;
   zielFeld?: number | null;
   fokusFeld?: number | null;
+  endspurt?: boolean;
   mitte?: ReactNode;
   intro?: boolean;
 }) {
@@ -82,14 +88,17 @@ export default function ActivityBrettLive({
 
   const fokus = useMemo(() => {
     if (fokusFeld === null) return null;
-    const feld = activityBrettFeld(fokusFeld);
+    const layout = activityBrettLayout(laenge);
+    const ziel = Math.max(0, Math.min(layout.zielIndex, zielIndex ?? layout.zielIndex));
+    const feld = layout.felder[Math.max(0, Math.min(ziel, fokusFeld))];
+    if (!feld) return null;
     return {
-      x: (feld.col - 4) / 4,
-      y: (feld.row - 4) / 4,
-      originX: ((feld.col + 0.5) / 9) * 100,
-      originY: ((feld.row + 0.5) / 9) * 100,
+      x: (feld.xPct - 50) / 50,
+      y: (feld.yPct - 50) / 50,
+      originX: feld.xPct,
+      originY: feld.yPct,
     };
-  }, [fokusFeld]);
+  }, [fokusFeld, laenge, zielIndex]);
 
   const ansicht = modus3d === "3d" && !fehler ? "3d" : "2d";
   // Sanfter Kamera-Zoom in der 3D-Ebene: 560 ms, nur transform, Ursprung
@@ -110,6 +119,7 @@ export default function ActivityBrettLive({
       data-act-brett-ansicht={ansicht}
       data-act-brett-reduziert={reduziert ? "true" : "false"}
       data-act-brett-fokus={fokusFeld === null ? "" : String(fokusFeld + 1)}
+      data-act-brett-laenge={laenge}
       data-act-brett-zoom={ansicht === "3d" && fokus && !reduziert ? "an" : "aus"}
       data-act-brett-drawcalls={stats ? String(stats.drawCalls) : ""}
       data-act-brett-triangles={stats ? String(stats.triangles) : ""}
@@ -133,9 +143,12 @@ export default function ActivityBrettLive({
       <ActivityBrettBoard
         spieler={spieler}
         modus={modus}
+        laenge={laenge}
+        zielIndex={zielIndex}
         aktivId={aktivId}
         zielFeld={zielFeld}
         fokusFeld={fokusFeld}
+        endspurt={endspurt}
         mitte={mitte}
       />
     </div>

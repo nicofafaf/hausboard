@@ -12,7 +12,6 @@ import {
   publicActivity,
   rollBoardActivity,
   setActivityFigur,
-  setActivityRounds,
   setActivityTeam,
   startBoardActivity,
   voteActivityJury,
@@ -36,7 +35,6 @@ function lobby(rounds = 2): ActivityRoom {
   room = setActivityFigur(room, NICO.id, "funke", "messing", T0);
   room = setActivityFigur(room, SELINA.id, "feder", "licht", T0);
   room = setActivityFigur(room, LUKAS.id, "laterne", "moos", T0);
-  if (rounds !== 2) room = setActivityRounds(room, TV.id, rounds, T0);
   return room;
 }
 
@@ -57,8 +55,6 @@ describe("Activity: Brettrunde – Würfeln und Laufen", () => {
     expect(room.teamId).toBe("t1");
     expect(room.round).toBe(1);
     expect(room.turnIndex).toBe(0);
-    expect(room.totalRounds).toBe(0);
-    expect(room.totalTurns).toBe(0);
     expect(room.winnerPlayerId).toBeNull();
     expect(room.term).toBeNull();
     expect(room.presenterId).toBeNull();
@@ -186,6 +182,7 @@ describe("Activity: Brettrunde – Würfeln und Laufen", () => {
     let now = T0 + 2000;
     for (let zug = 0; zug < 6; zug += 1) {
       expect(room.phase).toBe("spiel");
+      expect(room.step).toBe("wurf");
       reihenfolge.push(room.turnPlayerId!);
       room = rollBoardActivity(room, room.turnPlayerId!, now, die(1));
       now += ACTIVITY_MOVE_STEP_MS;
@@ -193,15 +190,18 @@ describe("Activity: Brettrunde – Würfeln und Laufen", () => {
       expect(room.step).toBe("feld");
       now = room.nextAt!;
       room = advanceActivity(room, now);
-      expect(room.step).toBe("karte");
-      now = room.turnEndsAt!;
-      room = advanceActivity(room, now);
-      expect(room.jury?.cause).toBe("zeit");
-      for (const stimme of room.jury!.eligible) {
-        now += 10;
-        room = voteActivityJury(room, stimme, "verstoss", now);
+      if (room.step === "karte") {
+        now = room.turnEndsAt!;
+        room = advanceActivity(room, now);
+        expect(room.jury?.cause).toBe("zeit");
+        for (const stimme of room.jury!.eligible) {
+          now += 10;
+          room = voteActivityJury(room, stimme, "verstoss", now);
+        }
+      } else if (room.step === "ereignis") {
+        now = room.nextAt!;
+        room = advanceActivity(room, now);
       }
-      expect(room.step).toBe("wurf");
       now += 100;
     }
     expect(reihenfolge).toEqual([
@@ -217,19 +217,15 @@ describe("Activity: Brettrunde – Würfeln und Laufen", () => {
     expect(room.step).toBe("wurf");
     expect(room.turnPlayerId).toBe(NICO.id);
     expect(room.turnIndex).toBe(6);
-    expect(room.totalRounds).toBe(0);
-    expect(room.totalTurns).toBe(0);
-    expect(room.players.every((player) => player.feld === 2)).toBe(true);
+    expect(room.teams.find((team) => team.id === "t1")?.feld).toBe(5);
+    expect(room.teams.find((team) => team.id === "t2")?.feld).toBe(2);
   });
 
   it("am Ziel angekommen gewinnt die Person sofort, auch wenn der Wurf darüber hinausgeht", () => {
     let room = started(1);
-    const nico = room.players.find((player) => player.id === NICO.id)!;
     room = {
       ...room,
-      players: room.players.map((player) =>
-        player.id === nico.id ? { ...player, feld: 30 } : player,
-      ),
+      teams: room.teams.map((team) => (team.id === "t1" ? { ...team, feld: 30 } : team)),
     };
     let now = T0 + 5000;
     room = rollBoardActivity(room, NICO.id, now, die(4));

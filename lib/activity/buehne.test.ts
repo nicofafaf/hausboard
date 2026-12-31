@@ -51,8 +51,10 @@ function teamRoom(players: Array<[string, string]> = [["a", "Nico"], ["b", "Clar
 const die = (wert: number) => () => (wert - 0.5) / 6;
 
 function setFeld(room: ActivityRoom, playerId: string, feld: number): ActivityRoom {
+  const teamId = room.players.find((player) => player.id === playerId)?.teamId ?? "t1";
   return {
     ...room,
+    teams: room.teams.map((team) => (team.id === teamId ? { ...team, feld } : team)),
     players: room.players.map((player) =>
       player.id === playerId ? { ...player, feld } : player,
     ),
@@ -64,10 +66,10 @@ describe("Activity: Zielvorschau vor der Runde (A1)", () => {
     const tv = publicActivity(brettLobby(), "tv", T0);
     expect(tv.phase).toBe("lobby");
     expect(tv.vorschau).toEqual({
-      ziel: "15 Punkte",
-      siegpunkte: "Wer zuerst die Zielpunkte holt",
+      ziel: "Feld 32",
+      siegpunkte: "Wer zuerst im Ziel steht",
       letzterZug: "Kleine Flamme",
-      text: "Ziel: 15 Punkte · Sieg: Wer zuerst die Zielpunkte holt · Letzter Zug: Kleine Flamme",
+      text: "Ziel: Feld 32 · Sieg: Wer zuerst im Ziel steht · Letzter Zug: Kleine Flamme",
     });
     expect(tv.term).toBeNull();
     expect(tv.schlusszug).toBeNull();
@@ -80,8 +82,8 @@ describe("Activity: Zielvorschau vor der Runde (A1)", () => {
     expect(tv.vorschau).toEqual({
       ziel: "Feld 32",
       siegpunkte: "Wer zuerst im Ziel steht",
-      letzterZug: "Lukas",
-      text: "Ziel: Feld 32 · Sieg: Wer zuerst im Ziel steht · Letzter Zug: Lukas",
+      letzterZug: "Kleine Flamme",
+      text: "Ziel: Feld 32 · Sieg: Wer zuerst im Ziel steht · Letzter Zug: Kleine Flamme",
     });
     expect(tv.term).toBeNull();
     expect(tv.schlusszug).toBeNull();
@@ -117,8 +119,8 @@ describe("Activity: Schlusszug-Bühne (A1)", () => {
     expect(next.phase).toBe("ergebnis");
     const tv = publicActivity(next, "tv", T0 + 9000);
     expect(tv.schlusszug).toEqual({
-      sieger: "Lukas",
-      text: "Letzter Zug: Lukas würfelte 5 und erreichte Feld 32.",
+      sieger: "Kleine Flamme",
+      text: "Letzter Zug: Kleine Flamme würfelte 5 und erreichte Feld 32.",
     });
     // Vor dem Ende gibt es keine Schlussbühne.
     expect(publicActivity(room, "tv", T0 + 5000).schlusszug).toBeNull();

@@ -42,8 +42,12 @@ function lobbyPair(): ActivityRoom {
 const die = (wert: number) => () => (wert - 0.5) / 6;
 
 function setFeld(room: ActivityRoom, playerId: string, feld: number, punkte?: number): ActivityRoom {
+  const teamId = room.players.find((player) => player.id === playerId)?.teamId ?? "t1";
   return {
     ...room,
+    teams: room.teams.map((team) =>
+      team.id === teamId ? { ...team, feld, score: punkte === undefined ? team.score : punkte } : team,
+    ),
     players: room.players.map((player) =>
       player.id === playerId
         ? { ...player, feld, punkte: punkte === undefined ? player.punkte : punkte }
@@ -105,14 +109,14 @@ describe("Activity: Karte am Handy (Baustein 5)", () => {
     expect(lukas.me?.isTurn).toBe(false);
   });
 
-  it("nimmt die Kartenzeit aus der Lobby (30 s) und bleibt sonst bei 60 s Vorgabe", () => {
-    const lobby = setActivityTurnMs(lobbyPair(), TV.id, 30, T0);
-    expect(lobby.turnMs).toBe(30_000);
+  it("nimmt die Kartenzeit aus der Lobby (45 s) und bleibt sonst bei 60 s Vorgabe", () => {
+    const lobby = setActivityTurnMs(lobbyPair(), TV.id, 45, T0);
+    expect(lobby.turnMs).toBe(45_000);
     const started = startBoardActivity(lobby, TV.id, T0 + 1000);
     const { room, now: cardAt } = toCard(started, T0 + 5000, 1);
-    expect(room.turnMs).toBe(30_000);
-    expect(room.turnEndsAt).toBe(cardAt + 30_000);
-    expect(publicActivity(room, "tv", cardAt).endsAt).toBe(cardAt + 30_000);
+    expect(room.turnMs).toBe(45_000);
+    expect(room.turnEndsAt).toBe(cardAt + 45_000);
+    expect(publicActivity(room, "tv", cardAt).endsAt).toBe(cardAt + 45_000);
 
     const standard = toCard(pairStarted(), T0 + 5000, 1).room;
     expect(standard.turnMs).toBe(60_000);
@@ -210,9 +214,9 @@ describe("Activity: Karte am Handy (Baustein 5)", () => {
     expect(zweite.deckIndex).toBe(2);
   });
 
-  it("Ereignis 11: Nochmal würfeln lässt dieselbe Person erneut würfeln", () => {
+  it("Ereignis 15: Nochmal würfeln lässt dieselbe Person erneut würfeln", () => {
     const now = T0 + 5000;
-    const vorbereitet = setFeld(pairStarted(), NICO.id, 10);
+    const vorbereitet = setFeld(pairStarted(), NICO.id, 14);
     const landed = land(vorbereitet, now, 1);
     const ereignis = advanceActivity(landed.room, landed.now);
     expect(ereignis.step).toBe("ereignis");
@@ -221,13 +225,12 @@ describe("Activity: Karte am Handy (Baustein 5)", () => {
       text: "Ereignis: Nochmal würfeln.",
       action: "nochmal",
     });
-    expect(ereignis.players.find((player) => player.id === NICO.id)?.feld).toBe(11);
+    expect(ereignis.teams.find((team) => team.id === "t1")?.feld).toBe(15);
     expect(activityDueAt(ereignis)).toBe(landed.now + ACTIVITY_EVENT_HOLD_MS);
     const tv = publicActivity(ereignis, "tv", landed.now + 100);
     expect(tv.event?.text).toBe("Ereignis: Nochmal würfeln.");
     expect(tv.feldart).toBe("ereignis");
     expect(tv.term).toBeNull();
-    expect(tv.event).toEqual({ art: "ereignis", text: "Ereignis: Nochmal würfeln." });
 
     const weiter = advanceActivity(ereignis, landed.now + ACTIVITY_EVENT_HOLD_MS);
     expect(weiter.step).toBe("wurf");
@@ -235,59 +238,54 @@ describe("Activity: Karte am Handy (Baustein 5)", () => {
     expect(weiter.turnIndex).toBe(0);
     expect(weiter.event).toBeNull();
     expect(weiter.die).toBeNull();
-    expect(weiter.players.find((player) => player.id === NICO.id)?.feld).toBe(11);
+    expect(weiter.teams.find((team) => team.id === "t1")?.feld).toBe(15);
   });
 
-  it("Ereignis 19 und Bonus 14: ein Feld vor, danach ist die nächste Person dran", () => {
-    for (const [von, text, ziel] of [
-      [18, "Ereignis: Ein Feld vor.", 20],
-      [13, "Bonus: Ein Feld vor.", 15],
-    ] as const) {
-      const prepared = setFeld(pairStarted(), NICO.id, von);
-      const landed = land(prepared, T0 + 5000, 1);
-      const ereignis = advanceActivity(landed.room, landed.now);
-      expect(ereignis.step).toBe("ereignis");
-      expect(ereignis.players.find((player) => player.id === NICO.id)?.feld).toBe(ziel);
-      expect(ereignis.event?.text).toBe(text);
-      expect(ereignis.event?.action).toBe("weiter");
-      const weiter = advanceActivity(ereignis, landed.now + ACTIVITY_EVENT_HOLD_MS);
-      expect(weiter.players.find((player) => player.id === NICO.id)?.feld).toBe(ziel);
-      expect(weiter.turnPlayerId).toBe(LUKAS.id);
-      expect(weiter.step).toBe("wurf");
-    }
+  it("Bonus 3: ein Feld vor, danach ist die nächste Person dran", () => {
+    const prepared = setFeld(pairStarted(), NICO.id, 2);
+    const landed = land(prepared, T0 + 5000, 1);
+    const bonus = advanceActivity(landed.room, landed.now);
+    expect(bonus.step).toBe("ereignis");
+    expect(bonus.teams.find((team) => team.id === "t1")?.feld).toBe(4);
+    expect(bonus.event?.text).toBe("Bonus: Ein Feld vor.");
+    expect(bonus.event?.action).toBe("weiter");
+    const weiter = advanceActivity(bonus, landed.now + ACTIVITY_EVENT_HOLD_MS);
+    expect(weiter.teams.find((team) => team.id === "t1")?.feld).toBe(4);
+    expect(weiter.turnPlayerId).toBe(LUKAS.id);
+    expect(weiter.step).toBe("wurf");
   });
 
-  it("Bonus 6: ein Punkt dazu; Pech 8: ein Feld zurück; Pech 18: ein Punkt ab", () => {
-    const bonus = setFeld(pairStarted(), NICO.id, 5);
+  it("Bonus 21: ein Punkt dazu; Pech 9: ein Feld zurück; Pech 27: ein Punkt ab", () => {
+    const bonus = setFeld(pairStarted(), NICO.id, 20);
     const bonusLanded = land(bonus, T0 + 5000, 1);
     const bonusEvent = advanceActivity(bonusLanded.room, bonusLanded.now);
     expect(bonusEvent.step).toBe("ereignis");
     expect(bonusEvent.event?.text).toBe("Bonus: Ein Punkt dazu.");
-    expect(bonusEvent.players.find((player) => player.id === NICO.id)?.punkte).toBe(1);
+    expect(bonusEvent.teams.find((team) => team.id === "t1")?.score).toBe(1);
     const nachBonus = advanceActivity(bonusEvent, bonusLanded.now + ACTIVITY_EVENT_HOLD_MS);
-    expect(nachBonus.players.find((player) => player.id === NICO.id)?.punkte).toBe(1);
-    expect(nachBonus.players.find((player) => player.id === NICO.id)?.feld).toBe(6);
+    expect(nachBonus.teams.find((team) => team.id === "t1")?.score).toBe(1);
+    expect(nachBonus.teams.find((team) => team.id === "t1")?.feld).toBe(21);
     expect(nachBonus.turnPlayerId).toBe(LUKAS.id);
 
-    const pechZurueck = setFeld(pairStarted(), NICO.id, 7);
+    const pechZurueck = setFeld(pairStarted(), NICO.id, 8);
     const pechLanded = land(pechZurueck, T0 + 5000, 1);
     const pechEvent = advanceActivity(pechLanded.room, pechLanded.now);
     expect(pechEvent.step).toBe("ereignis");
     expect(pechEvent.event?.text).toBe("Pech: Ein Feld zurück.");
-    expect(pechEvent.players.find((player) => player.id === NICO.id)?.feld).toBe(7);
+    expect(pechEvent.teams.find((team) => team.id === "t1")?.feld).toBe(8);
     const nachPech = advanceActivity(pechEvent, pechLanded.now + ACTIVITY_EVENT_HOLD_MS);
-    expect(nachPech.players.find((player) => player.id === NICO.id)?.feld).toBe(7);
+    expect(nachPech.teams.find((team) => team.id === "t1")?.feld).toBe(8);
     expect(nachPech.turnPlayerId).toBe(LUKAS.id);
 
-    const pechPunkt = setFeld(pairStarted(), NICO.id, 16, 1);
+    const pechPunkt = setFeld(pairStarted(), NICO.id, 26, 1);
     const punktLanded = land(pechPunkt, T0 + 5000, 1);
     const punktEvent = advanceActivity(punktLanded.room, punktLanded.now);
     expect(punktEvent.step).toBe("ereignis");
     expect(punktEvent.event?.text).toBe("Pech: Ein Punkt ab.");
-    expect(punktEvent.players.find((player) => player.id === NICO.id)?.punkte).toBe(0);
+    expect(punktEvent.teams.find((team) => team.id === "t1")?.score).toBe(0);
     const nachPunkt = advanceActivity(punktEvent, punktLanded.now + ACTIVITY_EVENT_HOLD_MS);
-    expect(nachPunkt.players.find((player) => player.id === NICO.id)?.punkte).toBe(0);
-    expect(nachPunkt.players.find((player) => player.id === NICO.id)?.feld).toBe(17);
+    expect(nachPunkt.teams.find((team) => team.id === "t1")?.score).toBe(0);
+    expect(nachPunkt.teams.find((team) => team.id === "t1")?.feld).toBe(27);
     expect(nachPunkt.turnPlayerId).toBe(LUKAS.id);
   });
 

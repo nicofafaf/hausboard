@@ -11,7 +11,6 @@ import {
   returnBoardToLobby,
   rollBoardActivity,
   setActivityFigur,
-  setActivityRounds,
   setActivityTeam,
   startBoardActivity,
   type ActivityRoom,
@@ -30,15 +29,18 @@ function lobby(rounds = 2): ActivityRoom {
   room = setActivityTeam(room, LUKAS.id, "t2", T0);
   room = setActivityFigur(room, NICO.id, "funke", "messing", T0);
   room = setActivityFigur(room, LUKAS.id, "laterne", "moos", T0);
-  if (rounds !== 2) room = setActivityRounds(room, TV.id, rounds, T0);
   return room;
 }
 
 const die = (wert: number) => () => (wert - 0.5) / 6;
 
 function setFeld(room: ActivityRoom, playerId: string, feld: number, punkte?: number): ActivityRoom {
+  const teamId = room.players.find((player) => player.id === playerId)?.teamId ?? "t1";
   return {
     ...room,
+    teams: room.teams.map((team) =>
+      team.id === teamId ? { ...team, feld, score: punkte === undefined ? team.score : punkte } : team,
+    ),
     players: room.players.map((player) =>
       player.id === playerId
         ? { ...player, feld, punkte: punkte === undefined ? player.punkte : punkte }
@@ -113,13 +115,13 @@ describe("Activity: Abschluss und Sieg (Baustein 6)", () => {
     expect(next.players.find((player) => player.id === NICO.id)?.feld).toBe(31);
   });
 
-  it("die Lobby-Einstellung Runden greift auf dem Brett nicht mehr", () => {
+  it("die Partie startet ohne Rundenlimit mit der gewählten Brettlänge", () => {
     const room = startBoardActivity(lobby(1), TV.id, T0 + 1000);
-    expect(room.totalRounds).toBe(0);
-    expect(room.totalTurns).toBe(0);
+    expect(room.spielzeitMin).toBe(40);
+    expect(room.brettLaenge).toBe(32);
     expect(room.step).toBe("wurf");
     expect(room.turnIndex).toBe(0);
-    expect(publicActivity(room, "tv", T0 + 1001).totalRounds).toBe(0);
+    expect(publicActivity(room, "tv", T0 + 1001).brettLaenge).toBe(32);
   });
 
   it("Nochmal: dieselben Figuren und Farben, alle auf Start, null Punkte", () => {
@@ -139,8 +141,6 @@ describe("Activity: Abschluss und Sieg (Baustein 6)", () => {
     expect(next.winnerIds).toEqual([]);
     expect(next.turnIndex).toBe(0);
     expect(next.round).toBe(1);
-    expect(next.totalRounds).toBe(0);
-    expect(next.totalTurns).toBe(0);
     expect(next.turnPlayerId).toBe(NICO.id);
     expect(next.teamId).toBe("t1");
     expect(next.deck.length).toBeGreaterThan(0);
@@ -174,8 +174,6 @@ describe("Activity: Abschluss und Sieg (Baustein 6)", () => {
     expect(next.deck).toEqual([]);
     expect(next.teamId).toBeNull();
     expect(next.turnPlayerId).toBeNull();
-    expect(next.totalRounds).toBe(0);
-    expect(next.totalTurns).toBe(0);
     expect(activityCanStart(next)).toBe(true);
     expect(next.players.map((player) => ({ name: player.name, figur: player.figur, farbe: player.farbe, teamId: player.teamId }))).toEqual(vorher);
     expect(next.players.every((player) => player.feld === 0 && player.punkte === 0 && player.bereit)).toBe(true);

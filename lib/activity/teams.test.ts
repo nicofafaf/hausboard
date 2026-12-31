@@ -11,7 +11,6 @@ import {
   joinActivity,
   publicActivity,
   setActivityFigur,
-  setActivityRounds,
   setActivityTeam,
   startActivity,
   type ActivityRoom,
@@ -45,7 +44,6 @@ describe("Teams frei verwalten", () => {
       expect(room.teams.at(-1)!.name).toBe(`Team ${count}`);
     }
     expect(room.teams).toHaveLength(8);
-    expect(room.totalTurns).toBe(8 * room.totalRounds);
     expect(room.hold).toBe(true);
     for (const team of room.teams) {
       expect(Object.values(ACTIVITY_TEAM_COLOR)).toContain(ACTIVITY_TEAM_COLOR[team.color]);
@@ -55,7 +53,6 @@ describe("Teams frei verwalten", () => {
 
   it("benennt ein Team um und die neue Farbe steht auch am TV", () => {
     let room = withTeam(tvLobby(), NICO, "t1");
-    room = setActivityRounds(room, TV.id, 3, T0);
     const publicTeam = publicActivity(room, "tv", T0).teams[0]!;
     expect(publicTeam.color).toBe("messing");
     expect(ACTIVITY_TEAM_COLOR[publicTeam.color]).toBe("#c9a227");
@@ -75,7 +72,6 @@ describe("Teams frei verwalten", () => {
     // Team Licht (0) und Team 4 (0) sind frei; die beiden aus Team 3 füllen sie auf.
     expect(next.players.find((player) => player.id === SELINA.id)?.teamId).toBe("t2");
     expect(next.players.find((player) => player.id === LUKAS.id)?.teamId).toBe("t4");
-    expect(next.totalTurns).toBe(3 * next.totalRounds);
     expect(next.teams.every((team) => team.id !== "t3")).toBe(true);
   });
 
@@ -102,7 +98,6 @@ describe("Teams frei verwalten", () => {
     const started = startActivity(room, TV.id, T0);
     expect(started.phase).toBe("spiel");
     expect(started.teams.map((team) => team.id)).toEqual(["t1", "t4"]);
-    expect(started.totalTurns).toBe(2 * started.totalRounds);
     expect(started.players).toHaveLength(2);
   });
 
@@ -129,7 +124,6 @@ describe("Teams frei verwalten", () => {
     room = withTeam(room, LUKAS, "t3");
     const started = startActivity(room, TV.id, T0);
     expect(started.teams.map((team) => team.id)).toEqual(["t1", "t3", "t4"]);
-    expect(started.totalTurns).toBe(3 * started.totalRounds);
   });
 
   it("der TV teilt Personen beliebig vielen Teams zu und gemischte 2er/3er-Teams sind möglich", () => {

@@ -37,7 +37,7 @@ import {
   setActivityModus,
   setActivityOffeneRunden,
   setActivityPauseAufloesung,
-  setActivityRounds,
+  setActivitySpielzeit,
   setActivityTeam,
   setActivityTeamCount,
   setActivityTurnMs,
@@ -69,6 +69,10 @@ import {
   isActivityFarbe,
   isActivityFigur,
 } from "./figuren";
+import {
+  ACTIVITY_DEFAULT_SPIELZEIT,
+  activityLaengeForSpielzeit,
+} from "./brett";
 import { loadJson, saveJson, scheduleJson } from "@/lib/runtime/persist";
 
 const globalForActivity = globalThis as unknown as {
@@ -107,10 +111,35 @@ function ensureHydrated(): void {
     if (!room || typeof room.code !== "string" || !Array.isArray(room.players)) continue;
     if (isActivityExpired(room, now)) continue;
     // Ältere Stände kennen neue Felder noch nicht: ruhig ergänzen.
+    const spielzeitMin =
+      room.spielzeitMin === 20 || room.spielzeitMin === 40 || room.spielzeitMin === 60
+        ? room.spielzeitMin
+        : ACTIVITY_DEFAULT_SPIELZEIT;
+    const brettLaenge =
+      room.brettLaenge === 18 || room.brettLaenge === 32 || room.brettLaenge === 48
+        ? room.brettLaenge
+        : activityLaengeForSpielzeit(spielzeitMin);
     const teams = room.teams.map((team, index) => ({
       ...team,
       color: team.color ?? ACTIVITY_TEAM_COLOR_KEYS[index % ACTIVITY_TEAM_COLOR_KEYS.length]!,
       figur: team.figur ?? ACTIVITY_SALON[index]?.figur ?? null,
+      feld:
+        typeof team.feld === "number" && Number.isInteger(team.feld)
+          ? Math.max(0, Math.min(brettLaenge - 1, team.feld))
+          : room.party === true
+            ? 0
+            : Math.max(
+                0,
+                Math.min(
+                  brettLaenge - 1,
+                  Math.max(
+                    0,
+                    ...room.players
+                      .filter((player) => player.teamId === team.id)
+                      .map((player) => (typeof player.feld === "number" ? player.feld : 0)),
+                  ),
+                ),
+              ),
     }));
     const players = room.players.map((player, index) => ({
       ...player,
@@ -130,6 +159,8 @@ function ensureHydrated(): void {
       ...room,
       players,
       teams,
+      spielzeitMin,
+      brettLaenge,
       closed: room.closed === true,
       hold: room.hold === true,
       party: room.party === true,
@@ -510,12 +541,12 @@ export function deleteActivityTeamInRoom(
   return apply(code, (room, now) => deleteActivityTeam(room, actorId, teamId, now));
 }
 
-export function setActivityRoundsInRoom(
+export function setActivitySpielzeitInRoom(
   code: string,
   actorId: string,
-  rounds: number,
+  minuten: number,
 ): { room: ActivityRoom | null; error: string | null } {
-  return apply(code, (room, now) => setActivityRounds(room, actorId, rounds, now));
+  return apply(code, (room, now) => setActivitySpielzeit(room, actorId, minuten, now));
 }
 
 export function setActivityTurnMsInRoom(
@@ -628,7 +659,7 @@ function testStartFelder(): Array<{ name: string; feld: number }> {
     const match = /^([^=]{1,24})=([0-9]{1,2})$/.exec(part.trim());
     if (!match) continue;
     const feld = Number(match[2]);
-    if (!Number.isInteger(feld) || feld < 0 || feld > 31) continue;
+    if (!Number.isInteger(feld) || feld < 0 || feld > 47) continue;
     out.push({ name: match[1]!.trim(), feld });
   }
   return out;
@@ -661,11 +692,20 @@ export function startActivityRoom(
     let started = startBoardActivity(room, actorId, now);
     const startFelder = testStartFelder();
     if (startFelder.length > 0) {
+      const ziel = started.brettLaenge - 1;
+      const teams = started.teams.map((team) => {
+        const mitglieder = started.players.filter((player) => player.teamId === team.id);
+        const treffer = startFelder.find((entry) =>
+          mitglieder.some((player) => player.name === entry.name),
+        );
+        return treffer ? { ...team, feld: Math.max(0, Math.min(ziel, treffer.feld)) } : team;
+      });
       started = {
         ...started,
+        teams,
         players: started.players.map((player) => {
-          const treffer = startFelder.find((entry) => entry.name === player.name);
-          return treffer ? { ...player, feld: treffer.feld } : player;
+          const team = teams.find((entry) => entry.id === player.teamId);
+          return team ? { ...player, feld: team.feld ?? 0 } : player;
         }),
       };
     }

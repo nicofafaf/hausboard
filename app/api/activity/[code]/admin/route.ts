@@ -5,6 +5,7 @@ import {
   addActivityGuestInRoom,
   getActivityRoom,
   removeActivityPlayerFromRoom,
+  setActivitySpielzeitInRoom,
   setActivityTeamCountInRoom,
   spinActivityTeamsInRoom,
   startActivityRoom,
@@ -19,6 +20,7 @@ interface AdminBody {
   name?: unknown;
   teamId?: unknown;
   player?: unknown;
+  spielzeit?: unknown;
 }
 
 /**
@@ -79,8 +81,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
     case "removePlayer":
       result = removeActivityPlayerFromRoom(code, typeof body.player === "string" ? body.player : "");
       break;
+    case "spielzeit":
+      result = setActivitySpielzeitInRoom(code, actor, Number(body.spielzeit));
+      break;
     case "start":
-      result = startActivityRoom(code, actor, true);
+      result = startActivityRoom(code, actor, false);
       break;
     default:
       return Response.json({ error: "Diese Aktion kennt das Admin-Handy nicht." }, { status: 400 });

@@ -32,6 +32,7 @@ import {
   restartPartyActivityRoom,
   returnBoardActivityToLobbyRoom,
   setActivityModusInRoom,
+  setActivitySpielzeitInRoom,
   setActivityTeamCountInRoom,
   setActivityOffeneRundenInRoom,
   setActivityPauseAufloesungInRoom,
@@ -565,6 +566,7 @@ export interface LobbyControlInput {
   code: string;
   action: string;
   rounds?: unknown;
+  spielzeit?: unknown;
   turnMs?: unknown;
   device?: unknown;
   teamId?: unknown;
@@ -689,6 +691,9 @@ export function controlLobby(input: LobbyControlInput): { ok: boolean; error: st
     switch (input.action) {
       case "rounds":
         return { ok: false, error: "Activity spielt ohne Rundenlimit." };
+      case "spielzeit":
+        result = setActivitySpielzeitInRoom(roomCode, actor, Number(input.spielzeit));
+        break;
       case "turnMs":
         result = setActivityTurnMsInRoom(roomCode, actor, Number(input.turnMs));
         break;

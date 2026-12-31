@@ -18,6 +18,7 @@ export async function POST(request: Request) {
     code?: unknown;
     action?: unknown;
     rounds?: unknown;
+    spielzeit?: unknown;
     turnMs?: unknown;
     device?: unknown;
     teamId?: unknown;
@@ -43,6 +44,7 @@ export async function POST(request: Request) {
     code,
     action,
     rounds: body?.rounds,
+    spielzeit: body?.spielzeit,
     turnMs: body?.turnMs,
     device: body?.device,
     teamId: body?.teamId,

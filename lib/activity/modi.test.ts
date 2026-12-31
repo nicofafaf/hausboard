@@ -43,6 +43,13 @@ function roomWithTwoPlayers() {
   return room;
 }
 
+function setTeamFeld(room: ReturnType<typeof createActivityRoom>, teamId: string, feld: number) {
+  return {
+    ...room,
+    teams: room.teams.map((team) => (team.id === teamId ? { ...team, feld } : team)),
+  };
+}
+
 function klassikRoom() {
   const room = roomWithTwoPlayers();
   return startBoardActivity(setActivityModus(room, HOST.id, "klassik", T0), HOST.id, T0 + 1000, seeded());
@@ -92,10 +99,7 @@ describe("Klassik", () => {
   it("wertet Richtig mit Risikoschritten und offener Runde für beide Teams", () => {
     let room = klassikRoom();
     // Rotes Feld (Doppel) als Ausgangsfeld für die Offene Runde.
-    room = {
-      ...room,
-      players: room.players.map((p) => (p.id === HOST.id ? { ...p, feld: 4 } : p)),
-    };
+    room = setTeamFeld(room, "t1", 4);
     room = waehleRisiko(room, HOST.id, 4, T0 + 1200, seeded());
     expect(room.offeneRunde).toBe(true);
     const geheimId = room.term!.id;
@@ -133,10 +137,7 @@ describe("Klassik", () => {
 
   it("Verstoß gibt in Klassik ein Feld zurück und protokolliert kurz", () => {
     let room = klassikRoom();
-    room = {
-      ...room,
-      players: room.players.map((p) => (p.id === HOST.id ? { ...p, feld: 6 } : p)),
-    };
+    room = setTeamFeld(room, "t1", 6);
     room = waehleRisiko(room, HOST.id, 3, T0 + 1200, seeded());
     room = finishBoardCard(room, HOST.id, T0 + 1300);
     room = verstossActivity(room, HOST.id, T0 + 1400);
@@ -167,10 +168,7 @@ describe("Blitz-Party", () => {
     expect(room.turnMs).toBe(ACTIVITY_BLITZ_TURN_MS);
     expect(activityZielIndex(room)).toBe(ACTIVITY_BLITZ_ZIEL_INDEX);
     expect(room.step).toBe("wurf");
-    room = {
-      ...room,
-      players: room.players.map((p) => (p.id === HOST.id ? { ...p, feld: 13 } : p)),
-    };
+    room = setTeamFeld(room, "t1", 13);
     room = rollBoardActivity(room, HOST.id, T0 + 1100, () => 0.99); // 6
     expect(room.move?.to).toBe(ACTIVITY_BLITZ_ZIEL_INDEX);
     const won = advanceActivity(room, room.move!.endsAt);

@@ -10,6 +10,7 @@ import AvatarFigure from "@/components/avatar/AvatarFigure";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 import Avatar3dStage from "@/components/avatar3d/Avatar3dStage";
 import { ACTIVITY_TEAM_COLOR, type PublicActivityState } from "@/lib/activity/engine";
+import { ACTIVITY_SPIELZEITEN, activityLaengeForSpielzeit } from "@/lib/activity/brett";
 import {
   ACTIVITY_FARBEN,
   ACTIVITY_FIGUREN,
@@ -1008,6 +1009,29 @@ export default function ActivityHand({
       {current.phase === "lobby" && (me?.isAdmin === true || adminRolle) ? (
         <section className="act-hand__admin" data-act-admin-bar aria-label="Lobby leiten">
           <p className="act-hand__adminkopf">Leitung · Admin</p>
+          <div className="act-hand__adminrow" role="group" aria-label="Spielzeit">
+            {ACTIVITY_SPIELZEITEN.map((min) => {
+              const aktiv = (current.spielzeitMin ?? 40) === min;
+              return (
+                <button
+                  key={min}
+                  type="button"
+                  className={aktiv ? "act-hand__adminbtn is-aktiv" : "act-hand__adminbtn"}
+                  data-act-admin-spielzeit={min}
+                  aria-pressed={aktiv}
+                  disabled={adminBusy}
+                  onClick={() => {
+                    if (!aktiv) void adminCall({ action: "spielzeit", spielzeit: min });
+                  }}
+                >
+                  {min} min
+                </button>
+              );
+            })}
+            <span className="act-hand__adminfelder" data-act-admin-felder={activityLaengeForSpielzeit(current.spielzeitMin ?? 40)}>
+              {activityLaengeForSpielzeit(current.spielzeitMin ?? 40)} Felder
+            </span>
+          </div>
           <div className="act-hand__adminrow" role="group" aria-label="Team-Anzahl">
             {[2, 3, 4].map((count) => {
               const aktiv = current.teams.length === count;
