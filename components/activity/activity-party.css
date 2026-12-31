@@ -1,751 +1,422 @@
-/* Lobby und Glücksrad der Team-Partie. Palette: #0b0d10, #c9a227, #f2efe9,
-   #9aa3ad; Team B warmes Rot #c0604a. Text ab 28 px, Ziele ab 56 px. */
+/* Activity-Lobby am TV: Salon-Teams, direkter QR, ruhige Steuerung.
+   Farben fix: #0b0d10, Messing #c9a227, warmes Weiß #f2efe9, Grau #9aa3ad.
+   Alles skaliert mit vh/clamp; Text ≥ 28 px, Ziele ≥ 56 px, kein Scrollen. */
 
-/* Feste Zeilen: Kopf, Raster (QR/Code + Teams/Personen), Zielvorschau, Knöpfe.
-   Jede Zeile ist min-height:0 und der Inhalt wird in ihrem Rahmen gehalten,
-   damit bei niedriger Höhe (Fire TV 960×540) nichts ineinander läuft. */
-.act-party {
+.act-salon {
   position: fixed;
   inset: 0;
   z-index: 400;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
-  gap: clamp(10px, 1.8vh, 24px);
-  padding: clamp(12px, 2.2vh, 40px) clamp(20px, 3vw, 56px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: clamp(8px, 1.6vh, 20px) clamp(14px, 2vw, 28px);
   background: #0b0d10;
   color: #f2efe9;
-  font-size: 28px;
-  line-height: 1.2;
-  overflow: hidden;
+  font-family: inherit;
 }
 
-.act-party__kopf {
+.act-salon__kopf {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 0;
-  font-size: clamp(28px, 2.4vw, 36px);
+  min-height: clamp(28px, 4.6vh, 44px);
+  font-size: 28px;
   line-height: 1.1;
 }
 
-.act-party__marke {
-  display: inline-flex;
+.act-salon__marke {
+  display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   margin: 0;
-  font-family: var(--font-serif, Georgia, "Times New Roman", serif);
-  line-height: 1.1;
+  font-size: 28px;
+  font-weight: 600;
   letter-spacing: 0.12em;
   color: #f2efe9;
-  white-space: nowrap;
 }
 
-.act-party__raute {
-  width: 22px;
-  height: 22px;
+.act-salon__raute {
+  width: 16px;
+  height: 16px;
+  flex: none;
   background: #c9a227;
   transform: rotate(45deg);
 }
 
-.act-party__raster {
+.act-salon__kopf time {
+  font-size: 28px;
+  color: #9aa3ad;
+  font-variant-numeric: tabular-nums;
+}
+
+.act-salon__raster {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: clamp(16px, 3vw, 56px);
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(12px, 1.8vw, 26px);
   min-height: 0;
-  overflow: hidden;
+  margin-top: clamp(4px, 1vh, 12px);
 }
 
-.act-party__beitritt {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 10px;
-  min-height: 0;
-  min-width: 0;
-  overflow: hidden;
-}
-
-/* Der QR-Rahmen nimmt den freien Platz über dem Code und hält den QR darin
-   fest; so bleibt der QR immer unter dem Kopf und über dem Code. */
-.act-party__qrrahmen {
+/* Links: großer QR, Code als Reserve, Team-Anzahl, Hauptaktionen. */
+.act-salon__beitritt {
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex: 1 1 0;
-  min-height: 0;
+  gap: clamp(10px, 1.4vw, 20px);
   min-width: 0;
-  width: 100%;
-  overflow: hidden;
+  min-height: 0;
 }
 
-.act-party__qr {
-  display: block;
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: 100%;
-  aspect-ratio: 1;
-  object-fit: contain;
-  box-sizing: border-box;
-  background: #f2efe9;
-  border: 4px solid #c9a227;
-  border-radius: 8px;
-  padding: 8px;
-}
-
-.act-party__qr--leer {
-  display: block;
-  width: min(100%, 400px);
-  height: auto;
-  max-height: 100%;
-  background: #15181d;
-}
-
-/* Eigener, abgegrenzter Block für den Code. Er ist immer der letzte Inhalt
-   der linken Spalte; darunter folgt mit festem Abstand die Zielvorschau. */
-.act-party__codebox {
-  display: flex;
+.act-salon__qrrahmen {
   flex: none;
-  align-items: center;
-  justify-content: center;
-  max-width: 100%;
-  padding: 6px clamp(14px, 1.4vw, 28px) 8px;
-  border: 3px solid rgba(201, 162, 39, 0.75);
+  height: min(100%, 36vh, calc(22vw - 30px));
+  aspect-ratio: 1 / 1;
+  padding: 6px;
+  border: 3px solid #c9a227;
   border-radius: 14px;
-  background: #15181d;
+  background: #f2efe9;
 }
 
-.act-party__code {
+.act-salon__qr {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.act-salon__qr--leer {
+  background: #14181d;
+}
+
+.act-salon__steuerung {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(6px, 1.1vh, 12px);
+  min-width: 0;
+}
+
+.act-salon__code {
   margin: 0;
-  font-family: var(--font-serif, Georgia, "Times New Roman", serif);
-  font-size: clamp(88px, 13vh, 176px);
-  line-height: 1;
+  font-size: clamp(56px, 11vh, 110px);
+  font-weight: 600;
+  line-height: 0.95;
   letter-spacing: 0.08em;
-  color: #c9a227;
+  color: #f2efe9;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.act-party__leute {
+.act-salon__anzahl {
   display: flex;
-  flex-direction: column;
-  gap: clamp(8px, 1.4vh, 18px);
-  min-height: 0;
-  overflow: hidden;
-}
-
-.act-party__teams {
-  display: flex;
-  flex: none;
-  flex-wrap: wrap;
-  gap: 10px 14px;
-}
-
-.act-party__team {
-  flex: 1 1 160px;
-  min-width: 0;
-}
-
-.act-party__teamname {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0;
-  padding: 8px 14px;
-  min-height: 56px;
-  border: 2px solid #c9a227;
-  border-radius: 10px;
-  font-size: clamp(28px, 2.2vw, 34px);
-  line-height: 1.1;
-  color: #f2efe9;
-  background: rgba(201, 162, 39, 0.14);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.act-party__team[data-team-tone="rot"] .act-party__teamname,
-.act-party__teambadge[data-team-tone="rot"] {
-  border-color: #c0604a;
-  background: rgba(192, 96, 74, 0.2);
-}
-
-.act-party__symbol {
-  display: inline-block;
-  width: 20px;
-  height: 20px;
-  flex: none;
-}
-
-.act-party__symbol--raute {
-  transform: rotate(45deg);
-}
-
-.act-party__symbol--kreis {
-  border-radius: 50%;
-}
-
-.act-party__liste {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(6px, 1vh, 12px);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  min-height: 0;
-  overflow: hidden;
-  align-content: start;
-}
-
-.act-party__spieler {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 56px;
-  padding: 6px 14px;
-  border: 1px solid rgba(154, 163, 173, 0.35);
-  border-radius: 10px;
-  font-size: clamp(28px, 2vw, 32px);
-  animation: act-party-in 0.45s ease both;
-}
-
-.act-party__figur {
-  width: 40px;
-  height: 40px;
-  flex: none;
-  border-radius: 50%;
-  background: #15181d;
-}
-
-.act-party__name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: #f2efe9;
-}
-
-.act-party__farbe {
-  display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-left: auto;
-  font-size: clamp(28px, 1.7vw, 28px);
+  flex-wrap: nowrap;
+}
+
+.act-salon__anzahlbtn {
+  min-width: 56px;
+  min-height: 56px;
+  padding: 0 10px;
+  border: 2px solid #3a4048;
+  border-radius: 10px;
+  background: #14181d;
+  color: #f2efe9;
+  font-family: inherit;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.act-salon__anzahlbtn.is-aktiv {
+  border-color: #c9a227;
+  background: rgba(201, 162, 39, 0.22);
+}
+
+.act-salon__anzahlbtn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.act-salon__anzahlbtn:focus-visible,
+.act-salon__btn:focus-visible {
+  outline: 4px solid #c9a227;
+  outline-offset: 3px;
+}
+
+.act-salon__anzahltext {
+  margin-left: 4px;
+  font-size: 28px;
   color: #9aa3ad;
   white-space: nowrap;
 }
 
-.act-party__farbpunkt {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  flex: none;
-}
-
-.act-party__teambadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 12px;
-  border-radius: 8px;
-  border: 1px solid #c9a227;
-  background: rgba(201, 162, 39, 0.16);
-  color: #f2efe9;
-  font-size: clamp(28px, 1.7vw, 28px);
-  white-space: nowrap;
-}
-
-/* Eine feste Reihe in fester Reihenfolge: Begriff in Pause, Teams, Zufall,
-   Testrunde, Start. Die Knöpfe schrumpfen nicht und umbrechen nicht. */
-.act-party__fuss {
+.act-salon__aktionen {
   display: flex;
+  gap: 10px;
   flex-wrap: nowrap;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(8px, 1vw, 20px);
   min-width: 0;
-  min-height: 0;
 }
 
-.act-party__btn {
-  flex: 0 0 auto;
-  min-width: 0;
+.act-salon__btn {
   min-height: 56px;
-  padding: 8px clamp(10px, 1vw, 22px);
-  border: 3px solid #c9a227;
-  border-radius: 14px;
-  background: #15181d;
+  padding: 0 clamp(12px, 1.2vw, 20px);
+  border: 2px solid #c9a227;
+  border-radius: 12px;
+  background: #14181d;
   color: #f2efe9;
   font-family: inherit;
-  font-size: clamp(28px, 2.2vw, 36px);
-  font-weight: 700;
+  font-size: 28px;
   line-height: 1.1;
   white-space: nowrap;
   cursor: pointer;
 }
 
-.act-party__btn--start {
+.act-salon__btn--start {
+  border-color: #c9a227;
   background: #c9a227;
   color: #0b0d10;
+  font-weight: 700;
 }
 
-.act-party__btn:disabled {
+.act-salon__btn:disabled {
   opacity: 0.45;
   cursor: default;
 }
 
-.act-party__btn:focus-visible {
-  outline: 4px solid #c9a227;
-  outline-offset: 4px;
-}
-
-.act-party__fehler {
-  position: absolute;
-  left: 50%;
-  bottom: 100px;
-  transform: translateX(-50%);
-  margin: 0;
-  padding: 12px 24px;
-  border: 2px solid #c0604a;
-  border-radius: 10px;
-  background: #15181d;
-  color: #f2efe9;
-  font-size: 28px;
-}
-
-@keyframes act-party-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* Glücksrad */
-.act-rad {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
+/* Rechts: Live-Spalten der aktiven Salon-Teams. */
+.act-salon__teams {
   display: grid;
-  place-items: center;
-  background: rgba(11, 13, 16, 0.96);
-  color: #f2efe9;
+  grid-template-columns: repeat(var(--act-teams, 2), minmax(0, 1fr));
+  gap: clamp(8px, 1.1vw, 16px);
+  min-width: 0;
+  min-height: 0;
 }
 
-.act-rad__buehne {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  padding: 24px;
-}
-
-.act-rad__zeiger {
-  position: absolute;
-  top: 16px;
-  left: 50%;
-  z-index: 2;
-  width: 0;
-  height: 0;
-  transform: translateX(-50%);
-  border-left: 22px solid transparent;
-  border-right: 22px solid transparent;
-  border-top: 40px solid #c9a227;
-}
-
-.act-rad__svg {
-  width: min(66vh, 520px);
-  height: auto;
-  animation: act-rad-dreh 4.8s cubic-bezier(0.12, 0.72, 0.12, 1) forwards;
-}
-
-.act-rad__svg--ruhig {
-  animation: none;
-  transform: rotate(var(--act-rad-ziel, 0deg));
-}
-
-.act-rad__label {
-  fill: #0b0d10;
-  font-size: 26px;
-  font-weight: 700;
-  font-family: var(--font-sans, system-ui, sans-serif);
-}
-
-.act-rad__ergebnis {
-  position: absolute;
-  inset: auto 24px 24px;
+.act-salon__team {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px 28px;
-  max-width: 1400px;
-  max-height: 46vh;
-  margin: 0 auto;
-  padding: 16px 28px;
-  border: 2px solid #c9a227;
-  border-radius: 16px;
-  background: #0b0d10;
+  flex-direction: column;
+  gap: clamp(4px, 0.8vh, 10px);
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(6px, 1.2vh, 14px);
   overflow: hidden;
-  animation: act-party-in 0.35s ease both;
+  border: 2px solid #2c323a;
+  border-top: 4px solid #c9a227;
+  border-radius: 12px;
+  background: rgba(20, 24, 29, 0.88);
 }
 
-.act-rad__team {
-  flex: 1 1 220px;
+.act-salon__team[data-team-tone="rot"] {
+  border-top-color: #c0604a;
+}
+
+.act-salon__team[data-team-tone="licht"] {
+  border-top-color: #f2efe9;
+}
+
+.act-salon__team[data-team-tone="grau"] {
+  border-top-color: #9aa3ad;
+}
+
+.act-salon__teamkopf {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
 }
 
-.act-rad__teamname {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 8px;
-  font-size: clamp(28px, 2.2vw, 36px);
-  font-weight: 700;
+.act-salon__bild {
+  flex: none;
+  width: clamp(36px, 8.5vh, 64px);
+  height: clamp(36px, 8.5vh, 64px);
+  object-fit: contain;
+  border-radius: 8px;
+  background: rgba(11, 13, 16, 0.65);
 }
 
-.act-rad__members {
+.act-salon__bild--leer {
+  display: inline-block;
+  border: 2px dashed #3a4048;
+}
+
+.act-salon__teamname {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px 22px;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.08;
+  color: #f2efe9;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.act-salon__symbol {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.act-salon__symbol--raute {
+  transform: rotate(45deg);
+}
+
+.act-salon__symbol--kreis {
+  border-radius: 50%;
+}
+
+.act-salon__members {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: clamp(3px, 0.7vh, 8px);
+  min-height: 0;
   margin: 0;
   padding: 0;
+  overflow: hidden;
   list-style: none;
-  font-size: clamp(28px, 2vw, 34px);
+}
+
+.act-salon__leer {
+  font-size: 28px;
+  line-height: 1.15;
+  color: #9aa3ad;
+}
+
+.act-salon__spieler {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 34px;
+  padding: 1px 8px;
+  border: 1px solid #262b32;
+  border-radius: 8px;
+  background: rgba(11, 13, 16, 0.55);
+  --act-karte-index: 0;
+}
+
+.act-salon__punkt {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #3a4048;
+}
+
+.act-salon__punkt.is-an {
+  background: #c9a227;
+  box-shadow: 0 0 8px 2px rgba(201, 162, 39, 0.6);
+}
+
+.act-salon__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: #f2efe9;
+  font-size: 28px;
+  line-height: 1.1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.act-salon__farbpunkt {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid #0b0d10;
+  border-radius: 50%;
+}
+
+/* Show-Moment „Zufällig mischen“: Karten rasten nacheinander mit warmem
+   Messing-Impuls ein, nur Transform und Farbe (60 fps), 1,5 s gesamt. */
+.act-salon--mischt .act-salon__spieler {
+  animation: act-salon-einrasten 420ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  animation-delay: calc(var(--act-karte-index) * 90ms + 260ms);
+}
+
+@keyframes act-salon-einrasten {
+  0% {
+    transform: translateX(-18px) scale(0.97);
+    opacity: 0.25;
+    border-color: #c9a227;
+    background: rgba(201, 162, 39, 0.4);
+  }
+  60% {
+    transform: translateX(0) scale(1.015);
+    opacity: 1;
+    border-color: #c9a227;
+    background: rgba(201, 162, 39, 0.28);
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+    border-color: #262b32;
+    background: rgba(11, 13, 16, 0.55);
+  }
+}
+
+.act-salon__hinweis {
+  position: absolute;
+  top: clamp(2px, 0.6vh, 8px);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: #0b0d10;
+  color: #c9a227;
+  font-size: 28px;
+  line-height: 1.1;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.act-salon__hinweisTeam {
   color: #f2efe9;
 }
 
-@keyframes act-rad-dreh {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(var(--act-rad-ziel, 1440deg));
-  }
+.act-salon__fehler {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  z-index: 2;
+  margin: 0;
+  padding: 2px 12px;
+  border-radius: 8px;
+  background: rgba(192, 96, 74, 0.92);
+  color: #f2efe9;
+  font-size: 28px;
+  line-height: 1.1;
+  transform: translateX(-50%);
+}
+
+.act-salon__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .act-party__spieler,
-  .act-rad__ergebnis {
+  .act-salon--mischt .act-salon__spieler {
     animation: none;
-  }
-  .act-rad__svg {
-    animation: none;
-  }
-}
-
-/* ---------- Zielvorschau (A1) ---------------------------------------------- */
-
-.act-party__vorschau {
-  min-height: 0;
-  margin: 0;
-  color: #f2efe9;
-  font-size: clamp(28px, 1.8vw, 32px);
-  line-height: 1.2;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-
-/* ---------- Schalter: Begriff in der Pause auflösen (A5) ------------------- */
-
-.act-party__btn--schalter {
-  min-width: 0;
-  padding: 8px clamp(10px, 1vw, 22px);
-  font-size: clamp(28px, 1.8vw, 32px);
-}
-
-.act-party__btn--schalter[aria-pressed="true"] {
-  border-color: #c9a227;
-  color: #c9a227;
-}
-
-/* ---------- Teams verwalten (TV) ------------------------------------------ */
-
-.act-party__panel {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: clamp(10px, 1.6vh, 20px);
-  min-height: 0;
-  padding: clamp(12px, 2vh, 24px) clamp(16px, 2vw, 32px);
-  border: 2px solid rgba(201, 162, 39, 0.6);
-  border-radius: 16px;
-  background: #101317;
-  overflow: hidden;
-}
-
-.act-party__panelkopf {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.act-party__paneltitel {
-  margin: 0;
-  font-family: var(--font-serif, Georgia, "Times New Roman", serif);
-  font-size: clamp(32px, 3vh, 44px);
-  color: #f2efe9;
-  letter-spacing: 0.06em;
-}
-
-.act-party__panelraster {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: clamp(16px, 2.4vw, 40px);
-  min-height: 0;
-}
-
-.act-party__panelspalte {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.act-party__panelzeile {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 56px;
-  flex-wrap: wrap;
-}
-
-.act-party__paneltext {
-  margin: 0;
-  font-size: 28px;
-  line-height: 1.2;
-  color: #f2efe9;
-}
-
-.act-party__paneltext--leer {
-  color: #9aa3ad;
-}
-
-.act-party__panelpager {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.act-party__panelseite {
-  min-width: 84px;
-  text-align: center;
-  font-size: 28px;
-  color: #f2efe9;
-  font-variant-numeric: tabular-nums;
-}
-
-.act-party__panelbtn {
-  min-height: 56px;
-  min-width: 56px;
-  padding: 8px 18px;
-  border: 2px solid #9aa3ad;
-  border-radius: 12px;
-  background: #15181d;
-  color: #f2efe9;
-  font-family: inherit;
-  font-size: 28px;
-  font-weight: 600;
-  line-height: 1.1;
-  cursor: pointer;
-}
-
-.act-party__panelbtn:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.act-party__panelbtn:focus-visible {
-  outline: 4px solid #c9a227;
-  outline-offset: 3px;
-}
-
-.act-party__panelbtn--gold {
-  border-color: #c9a227;
-  background: #c9a227;
-  color: #0b0d10;
-}
-
-.act-party__panelbtn--rot {
-  border-color: #c0604a;
-  background: #c0604a;
-  color: #0b0d10;
-}
-
-.act-party__panelbtn--pfeil {
-  padding: 8px 16px;
-}
-
-.act-party__teamliste,
-.act-party__spielliste {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.act-party__teamkarte,
-.act-party__spielkarte {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px 14px;
-  border: 2px solid rgba(154, 163, 173, 0.4);
-  border-radius: 12px;
-  background: #15181d;
-}
-
-.act-party__teamkarte[data-team-tone="rot"] {
-  border-color: #c0604a;
-}
-
-.act-party__teamkopf {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.act-party__teamkarte .act-party__teamname {
-  background: transparent;
-  border: 0;
-  padding: 0;
-  min-height: 0;
-}
-
-.act-party__teamzahl {
-  font-size: 28px;
-  color: #9aa3ad;
-}
-
-.act-party__teamaktionen {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.act-party__bestaetigen,
-.act-party__rename {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.act-party__eingabe {
-  flex: 1 1 220px;
-  min-width: 0;
-  min-height: 56px;
-  padding: 8px 14px;
-  border: 2px solid #c9a227;
-  border-radius: 12px;
-  background: #0b0d10;
-  color: #f2efe9;
-  font-family: inherit;
-  font-size: 28px;
-}
-
-.act-party__eingabe:focus-visible {
-  outline: 4px solid #c9a227;
-  outline-offset: 3px;
-}
-
-.act-party__spielkarte {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.act-party__spielname {
-  flex: 1 1 140px;
-  min-width: 0;
-  font-size: 28px;
-  font-weight: 600;
-  color: #f2efe9;
-  overflow-wrap: anywhere;
-}
-
-.act-party__spielteam {
-  flex: 0 1 auto;
-  font-size: 28px;
-  color: #c9a227;
-  overflow-wrap: anywhere;
-}
-
-/* Testrunde: klar als Test gekennzeichnet, nur mit einer Person. */
-.act-party__btn--test {
-  border-style: dashed;
-  color: #c9a227;
-}
-
-/* Ein oder zwei Personen: eine volle Zeile pro Person, damit Name, Farbe und
-   Team-Plakette nicht in die Nachbarspalte laufen (z. B. nach QR-Scan). */
-.act-party__liste--zwei {
-  grid-template-columns: 1fr;
-}
-
-.act-party__spieler {
-  min-width: 0;
-}
-
-/* Auf kleinen und mittleren TVs (Fire TV, 960×480 bis 1600 breit) passt eine
-   Zweispalten-Liste nicht: Name, Farbe und Team-Plakette liefen in die
-   Nachbarspalte. Dort steht jede Person in einer eigenen, kompakten Zeile,
-   damit auch drei oder vier Handys vollständig und ohne Überlappung zu sehen
-   sind. Die Schrift bleibt bei 28 px. */
-@media (max-width: 1600px) {
-  .act-party__liste {
-    grid-template-columns: 1fr;
-    gap: clamp(4px, 0.8vh, 8px);
-  }
-
-  .act-party__spieler {
-    min-height: 44px;
-    gap: 10px;
-    padding: 3px 12px;
-  }
-
-  .act-party__figur {
-    width: 32px;
-    height: 32px;
-  }
-
-  .act-party__farbe {
-    gap: 6px;
-  }
-
-  .act-party__farbpunkt {
-    width: 16px;
-    height: 16px;
-  }
-
-  .act-party__teambadge {
-    gap: 6px;
-    padding: 2px 10px;
-  }
-
-  .act-party__teambadge .act-party__symbol {
-    width: 16px;
-    height: 16px;
-  }
-}
-
-@media (max-width: 1100px) {
-  .act-party__name {
-    min-width: 0;
-    flex: 1 1 auto;
   }
 }

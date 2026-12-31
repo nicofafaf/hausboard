@@ -11,6 +11,7 @@ import {
   type PublicActivityState,
 } from "@/lib/activity/engine";
 import {
+  addActivityGuestInRoom,
   addActivityPlayer,
   addActivityTeamInRoom,
   assignActivityTeamInRoom,
@@ -31,6 +32,7 @@ import {
   restartPartyActivityRoom,
   returnBoardActivityToLobbyRoom,
   setActivityModusInRoom,
+  setActivityTeamCountInRoom,
   setActivityOffeneRundenInRoom,
   setActivityPauseAufloesungInRoom,
   setActivityTurnMsInRoom,
@@ -566,6 +568,7 @@ export interface LobbyControlInput {
   turnMs?: unknown;
   device?: unknown;
   teamId?: unknown;
+  teamCount?: unknown;
   player?: unknown;
   name?: unknown;
   role?: unknown;
@@ -712,6 +715,23 @@ export function controlLobby(input: LobbyControlInput): { ok: boolean; error: st
         break;
       case "addTeam":
         result = addActivityTeamInRoom(roomCode, actor);
+        break;
+      case "teamCount":
+        result = setActivityTeamCountInRoom(roomCode, actor, Number(input.teamCount));
+        break;
+      case "addGuest":
+        result = addActivityGuestInRoom(
+          roomCode,
+          actor,
+          typeof input.name === "string" ? input.name : "",
+          typeof input.teamId === "string" ? input.teamId : null,
+        );
+        break;
+      case "removePlayer":
+        result = removeActivityPlayerFromRoom(
+          roomCode,
+          typeof input.player === "string" ? input.player : "",
+        );
         break;
       case "assignTeam":
         result = assignActivityTeamInRoom(

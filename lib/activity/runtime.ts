@@ -4,7 +4,9 @@
  * Server-Timer für Zuguhr und Pausenwechsel.
  */
 import {
+  ACTIVITY_SALON,
   activityDueAt,
+  addActivityGuest,
   addActivityTeam,
   advanceActivity,
   answerActivity,
@@ -37,6 +39,7 @@ import {
   setActivityPauseAufloesung,
   setActivityRounds,
   setActivityTeam,
+  setActivityTeamCount,
   setActivityTurnMs,
   setActivityZaehlung,
   spinActivityTeams,
@@ -107,6 +110,7 @@ function ensureHydrated(): void {
     const teams = room.teams.map((team, index) => ({
       ...team,
       color: team.color ?? ACTIVITY_TEAM_COLOR_KEYS[index % ACTIVITY_TEAM_COLOR_KEYS.length]!,
+      figur: team.figur ?? ACTIVITY_SALON[index]?.figur ?? null,
     }));
     const players = room.players.map((player, index) => ({
       ...player,
@@ -461,6 +465,25 @@ export function assignActivityTeamInRoom(
   teamId: string,
 ): { room: ActivityRoom | null; error: string | null } {
   return apply(code, (room, now) => assignActivityTeam(room, actorId, playerId, teamId, now));
+}
+
+/** Team-Anzahl (2, 3 oder 4 Salon-Teams) am TV oder Admin-Handy wählen. */
+export function setActivityTeamCountInRoom(
+  code: string,
+  actorId: string,
+  count: number,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => setActivityTeamCount(room, actorId, count, now));
+}
+
+/** Gast ohne Handy hinzufügen (TV oder Admin-Handy). */
+export function addActivityGuestInRoom(
+  code: string,
+  actorId: string,
+  name: string,
+  teamId: string | null = null,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => addActivityGuest(room, actorId, name, teamId, now));
 }
 
 export function renameActivityTeamInRoom(

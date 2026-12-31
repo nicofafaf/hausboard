@@ -88,6 +88,7 @@ export default async function ActivityRoomPage({
         code={fresh.code}
         initial={publicActivity(fresh, "play", Date.now(), meId)}
         meId={meId}
+        adminRolle={viewer.kind === "family" && viewer.role === "ADMIN"}
       />
       <ConnectBoundBar />
     </div>

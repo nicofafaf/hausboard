@@ -21,6 +21,7 @@ export async function POST(request: Request) {
     turnMs?: unknown;
     device?: unknown;
     teamId?: unknown;
+    teamCount?: unknown;
     player?: unknown;
     name?: unknown;
     role?: unknown;
@@ -45,6 +46,7 @@ export async function POST(request: Request) {
     turnMs: body?.turnMs,
     device: body?.device,
     teamId: body?.teamId,
+    teamCount: body?.teamCount,
     player: body?.player,
     name: body?.name,
     role: body?.role,

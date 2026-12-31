@@ -103,21 +103,82 @@ export function writeGuestName(name: string): void {
   }
 }
 
-/** Kennung dieses Tabs – zwei Handys im selben Browserprofil bleiben getrennt. */
+/** Kennung dieses Handys – dauerhaft in localStorage, mit Cookie-Fallback. */
+const DEVICE_COOKIE = "hausboard_device_id";
+
+function readDeviceCookie(): string {
+  try {
+    if (typeof document === "undefined") return "";
+    const teil = document.cookie
+      .split("; ")
+      .find((entry) => entry.startsWith(`${DEVICE_COOKIE}=`));
+    return teil ? decodeURIComponent(teil.slice(DEVICE_COOKIE.length + 1)) : "";
+  } catch {
+    return "";
+  }
+}
+
+function writeDeviceCookie(id: string): void {
+  try {
+    if (typeof document === "undefined") return;
+    document.cookie = `${DEVICE_COOKIE}=${encodeURIComponent(id)}; max-age=31536000; path=/; samesite=lax`;
+  } catch {
+    // ohne Cookie trägt localStorage
+  }
+}
+
 export function getDeviceId(): string {
   try {
-    const store = tabStore();
-    if (!store) return "";
-    let id = store.getItem(DEVICE_KEY);
+    const store = localStore();
+    let id = store?.getItem(DEVICE_KEY) || readDeviceCookie();
     if (!id) {
       id =
         typeof crypto !== "undefined" && "randomUUID" in crypto
           ? crypto.randomUUID()
           : `d${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
-      store.setItem(DEVICE_KEY, id);
     }
+    store?.setItem(DEVICE_KEY, id);
+    writeDeviceCookie(id);
     return id;
   } catch {
+    return readDeviceCookie();
+  }
+}
+
+/** Gewählte Figur dauerhaft merken (localStorage + Cookie-Fallback). */
+const FIGUR_KEY = "hausboard_activity_figur";
+const FIGUR_COOKIE = "hausboard_activity_figur";
+
+export function readActivityFigur(): string {
+  try {
+    const ausStore = localStore()?.getItem(FIGUR_KEY);
+    if (ausStore) return ausStore;
+  } catch {
+    // weiter mit Cookie
+  }
+  try {
+    if (typeof document === "undefined") return "";
+    const teil = document.cookie
+      .split("; ")
+      .find((entry) => entry.startsWith(`${FIGUR_COOKIE}=`));
+    return teil ? decodeURIComponent(teil.slice(FIGUR_COOKIE.length + 1)) : "";
+  } catch {
     return "";
+  }
+}
+
+export function writeActivityFigur(figur: string): void {
+  if (!figur) return;
+  try {
+    localStore()?.setItem(FIGUR_KEY, figur);
+  } catch {
+    // ohne localStorage trägt das Cookie
+  }
+  try {
+    if (typeof document !== "undefined") {
+      document.cookie = `${FIGUR_COOKIE}=${encodeURIComponent(figur)}; max-age=31536000; path=/; samesite=lax`;
+    }
+  } catch {
+    // egal
   }
 }

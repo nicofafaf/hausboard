@@ -24,6 +24,7 @@ import { ACTIVITY_CATEGORY_HINT, ACTIVITY_CATEGORY_LABEL } from "@/lib/activity/
 import { ACTIVITY_FELD_LABEL, activityFeldTyp } from "@/lib/activity/brett";
 import { APP_VERSION_LABEL } from "@/lib/version";
 import { vibriere } from "@/lib/game/haptik";
+import { readActivityFigur, writeActivityFigur } from "@/lib/connect/device";
 import { useActivityRoom } from "./useActivityRoom";
 import ActivityKartenruecken from "./ActivityKartenruecken";
 
@@ -54,10 +55,13 @@ export default function ActivityHand({
   code,
   initial,
   meId,
+  adminRolle = false,
 }: {
   code: string;
   initial: PublicActivityState;
   meId: string;
+  /** Bestehende Admin-Rolle am Handy: darf die Steuerleiste auch ohne erstes Handy bedienen. */
+  adminRolle?: boolean;
 }) {
   const { room, setRoom } = useActivityRoom(code, "play", initial);
   const current = room ?? initial;
@@ -65,12 +69,17 @@ export default function ActivityHand({
   const [pending, setPending] = useState(false);
   const claimedTurn = useRef<string | null>(null);
   const serverNow = useServerClock(current.now) ?? current.now;
-  const [figurWahl, setFigurWahl] = useState<ActivityFigurKey>(
-    () => current.me?.figur ?? ACTIVITY_FIGUR_KEYS[0]!,
-  );
+  const [figurWahl, setFigurWahl] = useState<ActivityFigurKey>(() => {
+    if (current.me?.bereit && current.me.figur) return current.me.figur;
+    const gemerkt = readActivityFigur();
+    if ((ACTIVITY_FIGUR_KEYS as readonly string[]).includes(gemerkt)) return gemerkt as ActivityFigurKey;
+    return current.me?.figur ?? ACTIVITY_FIGUR_KEYS[0]!;
+  });
   const [farbeWahl, setFarbeWahl] = useState<ActivityFarbe>(
     () => current.me?.farbe ?? "messing",
   );
+  const [gastName, setGastName] = useState("");
+  const [adminBusy, setAdminBusy] = useState(false);
   const [begriffSichtbar, setBegriffSichtbar] = useState(false);
   const termRef = useRef<HTMLParagraphElement | null>(null);
   type TermFit = { id: string; size: number; lines: string[] | null; squeeze: number };
@@ -146,12 +155,44 @@ export default function ActivityHand({
   }, [current.step, current.turnPlayerId, current.term?.id]);
 
   // Der Server bleibt maßgeblich: wechselt dort Figur oder Farbe, zieht die
-  // Auswahl am Handy ruhig nach. Die eigene Wahl davor bleibt unberührt.
+  // Auswahl am Handy ruhig nach. Eine nur lokal gemerkte Figur bleibt stehen,
+  // bis die Person in der Lobby „Fertig“ tippt.
   useEffect(() => {
     if (!current.me) return;
+    if (!current.me.bereit && current.phase === "lobby") return;
     setFigurWahl(current.me.figur);
     setFarbeWahl(current.me.farbe);
-  }, [current.me?.figur, current.me?.farbe]);
+  }, [current.me?.figur, current.me?.farbe, current.me?.bereit, current.phase]);
+
+  const adminCall = useCallback(
+    async (payload: Record<string, unknown>): Promise<boolean> => {
+      setAdminBusy(true);
+      setError(null);
+      try {
+        const response = await fetch(`/api/activity/${code}/admin`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = (await response.json().catch(() => ({}))) as {
+          state?: PublicActivityState;
+          error?: string | null;
+        };
+        if (data.state) setRoom(data.state);
+        if (!response.ok) {
+          setError(data.error ?? "Das hat nicht geklappt.");
+          return false;
+        }
+        return true;
+      } catch {
+        setError("Verbindung weg – versuch es noch einmal.");
+        return false;
+      } finally {
+        setAdminBusy(false);
+      }
+    },
+    [code, setRoom],
+  );
 
   const call = useCallback(
     async (payload: Record<string, unknown>): Promise<boolean> => {
@@ -439,7 +480,10 @@ export default function ActivityHand({
             className="act-hand__primary act-hand__fertig"
             data-act-figur-fertig
             disabled={pending}
-            onClick={() => void call({ action: "figur", figur: figurWahl, farbe: farbeWahl })}
+            onClick={() => {
+              writeActivityFigur(figurWahl);
+              void call({ action: "figur", figur: figurWahl, farbe: farbeWahl });
+            }}
           >
             Fertig
           </button>
@@ -961,8 +1005,107 @@ export default function ActivityHand({
         </p>
       ) : null}
 
-      {current.phase === "lobby" ? (
+      {current.phase === "lobby" && (me?.isAdmin === true || adminRolle) ? (
+        <section className="act-hand__admin" data-act-admin-bar aria-label="Lobby leiten">
+          <p className="act-hand__adminkopf">Leitung · Admin</p>
+          <div className="act-hand__adminrow" role="group" aria-label="Team-Anzahl">
+            {[2, 3, 4].map((count) => {
+              const aktiv = current.teams.length === count;
+              return (
+                <button
+                  key={count}
+                  type="button"
+                  className={aktiv ? "act-hand__adminbtn is-aktiv" : "act-hand__adminbtn"}
+                  data-act-admin-team-count={count}
+                  aria-pressed={aktiv}
+                  disabled={adminBusy}
+                  onClick={() => {
+                    if (!aktiv) void adminCall({ action: "teamCount", count });
+                  }}
+                >
+                  {count} Teams
+                </button>
+              );
+            })}
+          </div>
+          <div className="act-hand__adminrow">
+            <button
+              type="button"
+              className="act-hand__adminbtn act-hand__adminbtn--gold"
+              data-act-admin-zufall
+              disabled={adminBusy || current.players.length < 2}
+              onClick={() => void adminCall({ action: "teamZufall" })}
+            >
+              Zufällig mischen
+            </button>
+            <button
+              type="button"
+              className="act-hand__adminbtn act-hand__adminbtn--gold"
+              data-act-admin-start
+              disabled={adminBusy || !current.canStart}
+              onClick={() => void adminCall({ action: "start" })}
+            >
+              Partie starten
+            </button>
+          </div>
+          <form
+            className="act-hand__adminrow"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const name = gastName.trim();
+              if (!name || adminBusy) return;
+              void adminCall({ action: "addGuest", name }).then((ok) => {
+                if (ok) setGastName("");
+              });
+            }}
+          >
+            <input
+              className="act-hand__admininput"
+              type="text"
+              maxLength={20}
+              placeholder="Gast ohne Handy"
+              aria-label="Name für Gast ohne Handy"
+              data-act-admin-gast-name
+              value={gastName}
+              onChange={(event) => setGastName(event.target.value)}
+            />
+            <button
+              type="submit"
+              className="act-hand__adminbtn"
+              data-act-admin-gast-add
+              disabled={adminBusy || !gastName.trim()}
+            >
+              Gast hinzufügen
+            </button>
+          </form>
+          <ul className="act-hand__adminliste" aria-label="Spieler entfernen">
+            {current.players.map((player) => (
+              <li key={player.id} className="act-hand__adminzeile">
+                <span>
+                  {player.name}
+                  {player.ohneHandy ? " · ohne Handy" : ""}
+                </span>
+                <button
+                  type="button"
+                  className="act-hand__adminbtn act-hand__adminbtn--rot"
+                  data-act-admin-remove={player.id}
+                  aria-label={`${player.name} entfernen`}
+                  disabled={adminBusy}
+                  onClick={() => void adminCall({ action: "removePlayer", player: player.id })}
+                >
+                  Entfernen
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {current.phase === "lobby" || (current.phase === "spiel" && me?.lateJoin) ? (
         <section className="act-hand__teamwahl" data-act-team-switch aria-label="Team wählen">
+          {current.phase === "spiel" ? (
+            <p className="act-hand__teamwahlhinweis">Du bist dabei – wähl dein Team.</p>
+          ) : null}
           <div className="act-hand__teamlist act-hand__teamlist--gross" role="group" aria-label="Team wählen">
             {current.teams.map((team) => {
               const mine = me?.teamId === team.id;
@@ -981,19 +1124,33 @@ export default function ActivityHand({
                   disabled={pending}
                   onClick={() => void call({ action: "team", teamId: team.id })}
                 >
-                  <span
-                    className={`act-hand__teamsymbol act-hand__teamsymbol--${team.symbol}`}
-                    style={{ background: ACTIVITY_TEAM_COLOR[team.color] ?? ACTIVITY_TEAM_COLOR.messing }}
-                    aria-hidden="true"
-                  />
+                  {team.figur ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      className="act-hand__teamsalon"
+                      src={`/art/salon/figur-${team.figur}.webp`}
+                      alt=""
+                      width={40}
+                      height={40}
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <span
+                      className={`act-hand__teamsymbol act-hand__teamsymbol--${team.symbol}`}
+                      style={{ background: ACTIVITY_TEAM_COLOR[team.color] ?? ACTIVITY_TEAM_COLOR.messing }}
+                      aria-hidden="true"
+                    />
+                  )}
                   <span className="act-hand__teamoptionname">{team.name}</span>
                 </button>
               );
             })}
           </div>
-          <p className="act-hand__version" data-app-version>
-            {APP_VERSION_LABEL}
-          </p>
+          {current.phase === "lobby" ? (
+            <p className="act-hand__version" data-app-version>
+              {APP_VERSION_LABEL}
+            </p>
+          ) : null}
         </section>
       ) : (
         <p className="act-hand__version act-hand__version--fuss" data-app-version>

@@ -146,6 +146,20 @@ export const ACTIVITY_DEFAULT_TEAMS = ["Team A", "Team B"] as const;
 /** Punktzahl, bei der ein Team die Partie gewinnt. */
 export const ACTIVITY_PARTY_ZIEL = 15;
 export const ACTIVITY_EXTRA_TEAMS = ["Team Feder", "Team Tinte"] as const;
+/**
+ * Die vier Salon-Teams: feste Figur aus „Der Salon“, ruhiger Akzentton aus
+ * der Palette und Name. Team 1 bis 4 sind fest zugeordnet; mehr als vier
+ * Teams gibt es in der Lobby nicht.
+ */
+export const ACTIVITY_SALON = [
+  { figur: "wettmeister", name: "Wettmeister", color: "messing" },
+  { figur: "kleine-flamme", name: "Kleine Flamme", color: "rot" },
+  { figur: "talerhueter", name: "Talerhüter", color: "licht" },
+  { figur: "mondwaechter", name: "Mondwächter", color: "grau" },
+] as const;
+export type ActivitySalonFigur = (typeof ACTIVITY_SALON)[number]["figur"];
+export const ACTIVITY_MIN_TEAMS = 2;
+export const ACTIVITY_MAX_TEAMS = 4;
 /** Testrunde (eine Person): kurze Zeit, kleines Ziel, Gegenrolle als Test-Person. */
 export const ACTIVITY_TEST_TURN_MS = 10_000;
 export const ACTIVITY_TEST_ZIEL = 3;
@@ -161,6 +175,8 @@ export interface ActivityTeam {
   name: string;
   score: number;
   color: ActivityTeamColor;
+  /** Figur aus „Der Salon“ (Team 1 bis 4); null bei alten Zusatz-Teams. */
+  figur?: ActivitySalonFigur | null;
 }
 
 export interface ActivityPlayer {
@@ -177,6 +193,8 @@ export interface ActivityPlayer {
   punkte: number;
   /** Fertig gewählt: Figur und Farbe stehen, der Start darf kommen. */
   bereit: boolean;
+  /** Am TV hinzugefügter Gast ohne eigenes Handy (Akku leer, kein Gerät). */
+  ohneHandy?: boolean;
   joinedAt: number;
   lastSeenAt: number;
 }
@@ -336,6 +354,8 @@ export interface NewActivityPlayer {
   id: string;
   name: string;
   guest: boolean;
+  /** Wunsch-Team beim Beitritt (z. B. später Gast wählt direkt ein Team). */
+  teamId?: string | null;
 }
 
 function clampPlayerName(name: string): string {
@@ -347,12 +367,23 @@ function clampTeamName(name: string): string {
   return name.trim().replace(/\s+/g, " ").slice(0, 24);
 }
 
-function makeTeam(index: number, name: string): ActivityTeam {
+function makeTeam(index: number, name?: string): ActivityTeam {
+  const salon = ACTIVITY_SALON[index];
+  if (salon) {
+    return {
+      id: `t${index + 1}`,
+      name: name ?? salon.name,
+      score: 0,
+      color: salon.color,
+      figur: salon.figur,
+    };
+  }
   return {
     id: `t${index + 1}`,
-    name,
+    name: name ?? `Team ${index + 1}`,
     score: 0,
     color: ACTIVITY_TEAM_COLOR_KEYS[index % ACTIVITY_TEAM_COLOR_KEYS.length]!,
+    figur: null,
   };
 }
 
@@ -428,10 +459,7 @@ export function createActivityRoom(
   code: string,
   now: number = Date.now(),
 ): ActivityRoom {
-  const teams = ACTIVITY_DEFAULT_TEAMS.map((name, index) => ({
-    ...makeTeam(index, name),
-    color: index === 1 ? ("rot" as const) : makeTeam(index, name).color,
-  }));
+  const teams = ACTIVITY_DEFAULT_TEAMS.map((_, index) => makeTeam(index));
   return {
     code,
     hostId: host.id,
@@ -532,6 +560,10 @@ export function joinActivity(
   if (room.testmodus) throw new Error("Die Testrunde läuft nur mit einer Person.");
   if (room.phase === "ergebnis" || room.finished) throw new Error("Die Partie ist beendet.");
   if (room.players.length >= ACTIVITY_MAX_PLAYERS) throw new Error("Die Runde ist voll.");
+  const wunschTeam =
+    typeof player.teamId === "string" && room.teams.some((team) => team.id === player.teamId)
+      ? player.teamId
+      : smallestTeamId(room);
   const joined: ActivityRoom = {
     ...room,
     players: [
@@ -540,7 +572,7 @@ export function joinActivity(
         id: player.id,
         name: clampPlayerName(player.name),
         guest: player.guest,
-        teamId: smallestTeamId(room),
+        teamId: wunschTeam,
         figur: activityFigurForIndex(room.players.length),
         farbe: activityFarbeForIndex(room.players.length),
         feld: 0,
@@ -625,7 +657,10 @@ export function setActivityTeam(
   teamId: string,
   now: number = Date.now(),
 ): ActivityRoom {
-  if (room.phase !== "lobby") throw new Error("Das Team lässt sich nur in der Lobby wechseln.");
+  const waehrendSpiel = room.phase === "spiel" && room.party === true;
+  if (room.phase !== "lobby" && !waehrendSpiel) {
+    throw new Error("Das Team lässt sich nur in der Lobby wechseln.");
+  }
   if (!activityPlayer(room, playerId)) throw new Error("Du bist nicht in dieser Runde.");
   if (!room.teams.some((team) => team.id === teamId)) throw new Error("Das Team gibt es nicht.");
   return syncLobbyCountdown(
@@ -695,12 +730,16 @@ export function addActivityTeam(
   if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person fügt Teams hinzu.");
   if (room.phase !== "lobby") throw new Error("Teams lassen sich nur in der Lobby hinzufügen.");
   const number = nextTeamNumber(room);
-  const team: ActivityTeam = {
-    id: `t${number}`,
-    name: nextTeamName(room),
-    score: 0,
-    color: nextTeamColor(room),
-  };
+  const salon = ACTIVITY_SALON[number - 1];
+  const team: ActivityTeam = salon
+    ? { id: `t${number}`, name: salon.name, score: 0, color: salon.color, figur: salon.figur }
+    : {
+        id: `t${number}`,
+        name: nextTeamName(room),
+        score: 0,
+        color: nextTeamColor(room),
+        figur: null,
+      };
   const teams = [...room.teams, team];
   return {
     ...room,
@@ -710,6 +749,75 @@ export function addActivityTeam(
     nextAt: null,
     updatedAt: now,
   };
+}
+
+/** Team-Anzahl am TV wählen: 2, 3 oder 4 Salon-Teams. */
+export function setActivityTeamCount(
+  room: ActivityRoom,
+  actorId: string,
+  count: number,
+  now: number = Date.now(),
+): ActivityRoom {
+  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person wählt die Team-Anzahl.");
+  if (room.phase !== "lobby") throw new Error("Die Team-Anzahl lässt sich nur in der Lobby wählen.");
+  if (!Number.isInteger(count) || count < ACTIVITY_MIN_TEAMS || count > ACTIVITY_MAX_TEAMS) {
+    throw new Error("Zwei, drei oder vier Teams sind möglich.");
+  }
+  let next = room;
+  while (next.teams.length < count) next = addActivityTeam(next, actorId, now);
+  while (next.teams.length > count) {
+    const letztes = next.teams[next.teams.length - 1]!;
+    next = deleteActivityTeam(next, actorId, letztes.id, now);
+  }
+  return {
+    ...next,
+    totalTurns: next.teams.length * next.totalRounds,
+    hold: true,
+    nextAt: null,
+    updatedAt: now,
+  };
+}
+
+/**
+ * Gast ohne Handy am TV hinzufügen: Name eintippen, Person landet direkt im
+ * Team und ist bereit. Das Team spielt mit den vorhandenen Handys weiter.
+ */
+export function addActivityGuest(
+  room: ActivityRoom,
+  actorId: string,
+  rawName: string,
+  teamId: string | null = null,
+  now: number = Date.now(),
+): ActivityRoom {
+  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person fügt Gäste hinzu.");
+  if (room.phase !== "lobby") throw new Error("Gäste lassen sich nur in der Lobby hinzufügen.");
+  if (room.players.length >= ACTIVITY_MAX_PLAYERS) throw new Error("Die Runde ist voll.");
+  const ids = new Set(room.players.map((player) => player.id));
+  let nummer = 1;
+  while (ids.has(`gast:${nummer}`)) nummer += 1;
+  const index = room.players.length;
+  const zielTeam =
+    typeof teamId === "string" && room.teams.some((team) => team.id === teamId)
+      ? teamId
+      : smallestTeamId(room);
+  const gast: ActivityPlayer = {
+    id: `gast:${nummer}`,
+    name: clampPlayerName(rawName.trim() || `Gast ${nummer}`),
+    guest: true,
+    teamId: zielTeam,
+    figur: activityFigurForIndex(index),
+    farbe: activityFarbeForIndex(index),
+    feld: 0,
+    punkte: 0,
+    bereit: true,
+    ohneHandy: true,
+    joinedAt: now,
+    lastSeenAt: now,
+  };
+  return syncLobbyCountdown(
+    { ...room, players: [...room.players, gast], updatedAt: now },
+    now,
+  );
 }
 
 /**
@@ -2744,6 +2852,8 @@ export interface PublicActivityTeam {
   score: number;
   color: ActivityTeamColor;
   symbol: ActivityTeamSymbol;
+  /** Figur aus „Der Salon“ (wettmeister, kleine-flamme, talerhueter, mondwaechter). */
+  figur: ActivitySalonFigur | null;
 }
 
 export interface PublicActivityPlayer {
@@ -2759,6 +2869,8 @@ export interface PublicActivityPlayer {
   punkte: number;
   /** Von der Testrunde automatisch gespielte Rolle (nie ein echtes Handy). */
   test: boolean;
+  /** Gast ohne Handy (am TV hinzugefügt): kein Live-Punkt. */
+  ohneHandy: boolean;
 }
 
 function alsPunktzahl(punkte: number): string {
@@ -2855,6 +2967,8 @@ export interface PublicActivityState {
   testmodus: boolean;
   zielPunkte: number;
   teamDraw: ActivityTeamDraw | null;
+  /** Erstes verbundenes Handy (Fallback für die Admin-Steuerleiste). */
+  adminId: string | null;
   /** Nur für das Handy der darstellenden Person; am TV und für alle anderen null. */
   term: ActivityTerm | null;
   /** Laufende Anti-Schummel-Jury: verdeckte Stimmpunkte, eigene Stimme; der Begriff bleibt am Handy der darstellenden Person. */
@@ -2929,6 +3043,10 @@ export interface PublicActivityState {
     /** In der Brettrunde: diese Person ist gerade am Zug. */
     isTurn: boolean;
     jokerAvailable: boolean;
+    /** Darf die kompakte Admin-Steuerleiste am Handy bedienen. */
+    isAdmin: boolean;
+    /** Während der Partie dazugekommen: darf direkt ein Team wählen. */
+    lateJoin: boolean;
   } | null;
 }
 
@@ -3037,6 +3155,14 @@ export function publicActivity(
     : winnerTeams.length > 0
       ? winnerTeams.map((team) => team.name).join(" · ")
       : null;
+  // Admin-Handy: erstes verbundenes Handy (nicht Testrolle, nicht Gast ohne
+  // Handy). Die bestehende Admin-Rolle am Handy wird in der API zusätzlich
+  // bevorzugt; ohne sie greift dieser ruhige Fallback.
+  const adminPlayer =
+    [...room.players]
+      .filter((player) => !istTestName(player.id) && player.ohneHandy !== true)
+      .sort((a, b) => a.joinedAt - b.joinedAt)[0] ?? null;
+  const adminId = adminPlayer?.id ?? null;
   return {
     code: room.code,
     phase: room.phase,
@@ -3054,18 +3180,20 @@ export function publicActivity(
       score: team.score,
       color: team.color ?? "messing",
       symbol: activityTeamSymbol(team.color ?? "messing"),
+      figur: team.figur ?? null,
     })),
     players: room.players.map((player) => ({
       id: player.id,
       name: player.name,
       teamId: player.teamId,
-      online: now - player.lastSeenAt <= ACTIVITY_OFFLINE_MS,
+      online: player.ohneHandy === true ? false : now - player.lastSeenAt <= ACTIVITY_OFFLINE_MS,
       figur: player.figur,
       farbe: player.farbe,
       bereit: player.bereit === true,
       feld: Math.max(0, Math.min(activityZielIndex(room), Math.trunc(player.feld ?? 0))),
       punkte: player.punkte ?? 0,
       test: istTestName(player.id),
+      ohneHandy: player.ohneHandy === true,
     })),
     category,
     thema,
@@ -3075,6 +3203,7 @@ export function publicActivity(
     presenter: presenterPlayer ? { id: presenterPlayer.id, name: presenterPlayer.name } : null,
     party: room.party === true,
     testmodus: room.testmodus === true,
+    adminId,
     zielPunkte: room.zielPunkte ?? ACTIVITY_PARTY_ZIEL,
     teamDraw: room.teamDraw
       ? { id: room.teamDraw.id, assignment: { ...room.teamDraw.assignment }, at: room.teamDraw.at }
@@ -3132,6 +3261,8 @@ export function publicActivity(
           isPresenter: room.presenterId === me.id && room.phase === "spiel",
           inCurrentTeam: room.phase === "spiel" && me.teamId === room.teamId,
           isTurn: istBrett && room.turnPlayerId === me.id,
+          isAdmin: me.id === adminId,
+          lateJoin: room.phase === "spiel" && room.party === true && me.joinedAt > room.phaseAt,
           jokerAvailable:
             room.phase === "spiel" &&
             room.step === "karte" &&

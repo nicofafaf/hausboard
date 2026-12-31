@@ -60,9 +60,10 @@ function startedRoom(rounds = 2) {
 }
 
 describe("Activity: Lobby und Teams", () => {
-  it("startet mit zwei Teams in Hausfarben-Namen und der Gastgeber-Person in Team 1", () => {
+  it("startet mit zwei Salon-Teams und der Gastgeber-Person in Team 1", () => {
     const room = createActivityRoom(HOST, "1234", T0);
-    expect(room.teams.map((team) => team.name)).toEqual([...ACTIVITY_DEFAULT_TEAMS]);
+    expect(room.teams.map((team) => team.name)).toEqual(["Wettmeister", "Kleine Flamme"]);
+    expect(room.teams.map((team) => team.figur)).toEqual(["wettmeister", "kleine-flamme"]);
     expect(room.teams.map((team) => team.score)).toEqual([0, 0]);
     expect(room.players).toHaveLength(1);
     expect(room.players[0]).toMatchObject({ id: HOST.id, teamId: "t1" });

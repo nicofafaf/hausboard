@@ -130,6 +130,24 @@ describe("Runden-Code: eine Runde, ein Code", () => {
     expect(getBinding(b.token)).not.toBeNull();
   });
 
+  it("Doppel-Tab: dasselbe Handy (gleiche deviceId) übernimmt die Bindung, kein zweiter Geist", () => {
+    const session = issue();
+    const erst = bindSession(
+      session,
+      { identityKey: "g:gast", viewerRole: "GUEST", name: "Oma" },
+      { now: T, deviceId: "dev-1" },
+    );
+    const zweiterTab = bindSession(
+      session,
+      { identityKey: "g:gast", viewerRole: "GUEST", name: "Oma" },
+      { now: T + 5, deviceId: "dev-1" },
+    );
+    expect(zweiterTab.token).not.toBe(erst.token);
+    expect(getBinding(erst.token)).toBeNull();
+    expect(getBinding(zweiterTab.token)?.name).toBe("Oma");
+    expect(activeBindingCount(session)).toBe(1);
+  });
+
   it("beendet die Fernbedienung erst, wenn kein Handy mehr dran ist", () => {
     const remote = issue({
       key: "live:tv:1",

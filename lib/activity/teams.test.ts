@@ -35,10 +35,12 @@ function withTeam(room: ActivityRoom, player: { id: string; name: string; guest:
 }
 
 describe("Teams frei verwalten", () => {
-  it("fügt beliebig viele Teams hinzu: Team 3 bis Team 8, jede Farbe aus der Palette", () => {
+  it("fügt Teams hinzu: erst die Salon-Teams Talerhüter und Mondwächter, danach Team 5 bis Team 8", () => {
     let room = addActivityTeam(tvLobby(), TV.id, T0);
-    expect(room.teams.map((team) => team.name)).toEqual(["Team A", "Team B", "Team 3"]);
-    for (let count = 4; count <= 8; count += 1) {
+    expect(room.teams.map((team) => team.name)).toEqual(["Wettmeister", "Kleine Flamme", "Talerhüter"]);
+    room = addActivityTeam(room, TV.id, T0);
+    expect(room.teams.at(-1)!.name).toBe("Mondwächter");
+    for (let count = 5; count <= 8; count += 1) {
       room = addActivityTeam(room, TV.id, T0);
       expect(room.teams.at(-1)!.name).toBe(`Team ${count}`);
     }

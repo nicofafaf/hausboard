@@ -66,8 +66,8 @@ describe("Activity: Zielvorschau vor der Runde (A1)", () => {
     expect(tv.vorschau).toEqual({
       ziel: "15 Punkte",
       siegpunkte: "Wer zuerst die Zielpunkte holt",
-      letzterZug: "Team B",
-      text: "Ziel: 15 Punkte · Sieg: Wer zuerst die Zielpunkte holt · Letzter Zug: Team B",
+      letzterZug: "Kleine Flamme",
+      text: "Ziel: 15 Punkte · Sieg: Wer zuerst die Zielpunkte holt · Letzter Zug: Kleine Flamme",
     });
     expect(tv.term).toBeNull();
     expect(tv.schlusszug).toBeNull();
@@ -100,8 +100,8 @@ describe("Activity: Zielvorschau vor der Runde (A1)", () => {
     expect(hand.vorschau).toEqual({
       ziel: "15 Punkte",
       siegpunkte: "Wer zuerst die Zielpunkte holt",
-      letzterZug: "Team B",
-      text: "Ziel: 15 Punkte · Sieg: Wer zuerst die Zielpunkte holt · Letzter Zug: Team B",
+      letzterZug: "Kleine Flamme",
+      text: "Ziel: 15 Punkte · Sieg: Wer zuerst die Zielpunkte holt · Letzter Zug: Kleine Flamme",
     });
     expect(hand.schlusszug).toBeNull();
   });
@@ -147,12 +147,12 @@ describe("Activity: Schlusszug-Bühne (A1)", () => {
     expect(game.phase).toBe("ergebnis");
     const tv = publicActivity(game, "tv", T0 + 400);
     expect(tv.schlusszug).toEqual({
-      sieger: "Team A",
-      text: "Letzter Zug: Team A holte 2 Punkte.",
+      sieger: "Wettmeister",
+      text: "Letzter Zug: Wettmeister holte 2 Punkte.",
     });
     // Auch das Handy zeigt dieselbe ruhige Zeile.
     expect(publicActivity(game, "play", T0 + 400, presenter.id).schlusszug?.text).toBe(
-      "Letzter Zug: Team A holte 2 Punkte.",
+      "Letzter Zug: Wettmeister holte 2 Punkte.",
     );
   });
 
