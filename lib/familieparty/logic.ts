@@ -2511,6 +2511,7 @@ function resolveFamiliePartyMinigame(room: FamiliePartyRoom, now: number): void 
       round: room.round,
       gameId: game.gameId,
       title: game.title,
+      playerIds: evaluation.rows.map((row) => row.playerId),
       winnerIds: [...evaluation.winnerIds],
       winnerNames: evaluation.winnerIds
         .map((id) => room.players.find((player) => player.id === id)?.name)

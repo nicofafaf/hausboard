@@ -109,3 +109,54 @@
   font-size: 16px;
   color: #9aa3ad;
 }
+
+/* ---------- Album-Sammlung (F2) -------------------------------------------- */
+
+.ehren__link {
+  color: #c9a227;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.album__raster {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.album__karte {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid rgba(154, 163, 173, 0.28);
+  border-radius: 8px;
+  background: #0b0d10;
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.album__karte.is-gespielt {
+  border-color: #c9a227;
+  color: #f2efe9;
+}
+
+.album__nummer {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  color: #9aa3ad;
+}
+
+.album__karte.is-gespielt .album__nummer {
+  color: #c9a227;
+}
+
+.album__name {
+  font-size: 16px;
+}

@@ -1127,3 +1127,20 @@ model Honor {
   @@unique([personId, figure, kind, title])
   @@index([personId])
 }
+
+/// Album-Sammlung FamilieParty: je Haushaltsperson und Katalogkarte (1 bis 30)
+/// einmal. Füllt sich aus beendeten Partien; firstAt ist der erste Fund, count
+/// zählt die Partien mit dieser Karte. Gäste nie.
+model AlbumCard {
+  id         String   @id @default(cuid())
+  cardId     String
+  personId   String
+  personName String
+  count      Int      @default(1)
+  firstAt    DateTime
+  lastAt     DateTime
+  updatedAt  DateTime @updatedAt
+
+  @@unique([personId, cardId])
+  @@index([personId])
+}

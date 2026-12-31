@@ -17,6 +17,7 @@ import {
   settleChronik,
   type ChronikEintrag,
 } from "./chronik";
+import { settleAlbum } from "./album";
 import { settleRekorde } from "./rekorde";
 import { settleRuhm } from "./ruhm";
 
@@ -24,6 +25,7 @@ async function uebernehmen(eintrag: ChronikEintrag | null): Promise<void> {
   if (!(await settleChronik(eintrag))) return;
   await settleRekorde(eintrag);
   await settleRuhm(eintrag);
+  await settleAlbum(eintrag);
 }
 
 export async function settleActivityRoom(code: string): Promise<void> {

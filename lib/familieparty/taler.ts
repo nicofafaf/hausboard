@@ -9,6 +9,7 @@ import { todayKey, weekKeyOf } from "../date";
 import type { FamiliePartyRoom } from "../games/types";
 import { familyPartyId, partyHistoryForRoom } from "./history";
 import { chronikAusFamilieParty, settleChronik } from "../spiele/chronik";
+import { settleAlbum } from "../spiele/album";
 import { settleRekorde } from "../spiele/rekorde";
 import { settleRuhm } from "../spiele/ruhm";
 
@@ -71,6 +72,7 @@ export async function creditPartyTaler(room: FamiliePartyRoom): Promise<PartyTal
   if (await settleChronik(chronik)) {
     await settleRekorde(chronik);
     await settleRuhm(chronik);
+    await settleAlbum(chronik);
   }
 
   const familyPlayers = room.players.filter(

@@ -321,6 +321,8 @@ export interface FamiliePartyAlbumEntry {
   title: string;
   winnerIds: string[];
   winnerNames: string[];
+  /** Alle, die diese Karte gespielt haben (für die Album-Sammlung). */
+  playerIds?: string[];
 }
 
 export interface FamiliePartyDuelRecord {

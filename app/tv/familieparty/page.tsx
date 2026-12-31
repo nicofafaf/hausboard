@@ -8,6 +8,7 @@ import { publicRoom } from "@/lib/games/engine";
 import { creditPartyTaler } from "@/lib/familieparty/taler";
 import { brettTiles } from "@/lib/familieparty/brettTiles";
 import { familyMinigameCatalog } from "@/lib/familieparty/minigames/framework";
+import { ladeAlbum } from "@/lib/spiele/album";
 import { canSeeTv } from "@/lib/access";
 import { getTvPageViewer, getViewer } from "@/lib/auth";
 import { currentLobby } from "@/lib/lobby/service";
@@ -75,12 +76,25 @@ export default async function TvFamiliePartyPage({
     symbol: tile.id,
   }));
 
+  // Album-Überblick ohne Scrollen: je Haushaltsperson „X von 30 Karten“.
+  let albumZeile = "";
+  try {
+    const stand = await ladeAlbum();
+    if (stand.personen.some((person) => person.anzahl > 0)) {
+      albumZeile = `Album: ${stand.personen
+        .map((person) => `${person.personName} ${person.anzahl} von ${stand.gesamt}`)
+        .join(" · ")}.`;
+    }
+  } catch {
+    albumZeile = "";
+  }
+
   return (
     <>
       <TvPagePresence stage="spiele" title="FamilieParty" hint="Lobby öffnen" />
       <TvFamiliePartyStart
         titel="FamilieParty"
-        status="Neue Partie über die Lobby öffnen."
+        status={albumZeile || "Neue Partie über die Lobby öffnen."}
         feld="Neue Lobby"
         karten={karten}
       />

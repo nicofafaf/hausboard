@@ -1,7 +1,14 @@
 import DetailPage from "@/components/shell/DetailPage";
 import Welcome from "@/components/ui/Welcome";
+import Link from "next/link";
 import { getViewer } from "@/lib/auth";
 import { AREA_NAV, GUEST_NAV } from "@/lib/shell/nav";
+import {
+  ALBUM_GROESSE,
+  ALBUM_KARTEN,
+  ladeAlbum,
+  type AlbumStand,
+} from "@/lib/spiele/album";
 import { ladeRekordbuch, rekordWert, type RekordbuchZeile } from "@/lib/spiele/rekorde";
 import {
   FIGUREN,
@@ -50,10 +57,16 @@ export default async function EhrenPage() {
 
   let ruhm: RuhmesZeile[] = [];
   let rekorde: RekordbuchZeile[] = [];
+  let album: AlbumStand = { personen: [], gesamt: ALBUM_GROESSE };
   try {
     [ruhm, rekorde] = await Promise.all([ladeRuhmesregal(), ladeRekordbuch()]);
   } catch {
     // Ohne Ablage bleibt die Seite ruhig leer.
+  }
+  try {
+    album = await ladeAlbum();
+  } catch {
+    // Ohne Ablage bleibt das Album ruhig leer.
   }
 
   const figuren: Array<{ figur: RuhmFigurDefinition; personen: PersonenRegal[]; anzahl: number }> = FIGUREN.map(
@@ -139,6 +152,56 @@ export default async function EhrenPage() {
               )}
             </div>
           ))}
+        </section>
+
+        <section className="ehren__block" aria-label="Album" data-ehren-album>
+          <h2 className="ehren__titel">Album</h2>
+          <p className="ehren__leise">
+            FamilieParty · {album.gesamt} Karten. Jede gespielte Karte füllt die Sammlung.
+          </p>
+          {album.personen.length === 0 ? (
+            <p className="ehren__leer" data-album-leer>
+              Noch keine Karten gesammelt. Eine beendete Partie FamilieParty trägt sie hier ein.
+            </p>
+          ) : (
+            album.personen.map((person) => (
+              <div
+                key={person.personId}
+                className="ehren__gruppe"
+                data-album-person={person.personId}
+                data-album-anzahl={person.anzahl}
+              >
+                <p className="ehren__person-name">
+                  {person.personName} · {person.anzahl} von {album.gesamt} Karten
+                </p>
+                <ul className="album__raster" data-album-raster>
+                  {ALBUM_KARTEN.map((karte) => {
+                    const gespielt = person.karten.includes(karte.id);
+                    return (
+                      <li
+                        key={karte.id}
+                        className={gespielt ? "album__karte is-gespielt" : "album__karte"}
+                        data-album-karte={karte.id}
+                        data-album-gespielt={gespielt ? "true" : "false"}
+                        data-album-nummer={karte.nummer}
+                      >
+                        <span className="album__nummer">
+                          {String(karte.nummer).padStart(2, "0")}
+                        </span>
+                        <span className="album__name">{karte.name}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))
+          )}
+          <p className="ehren__leise">
+            Gefüllt aus den FamilieParty-Partien.{" "}
+            <Link className="ehren__link" href="/verlauf" data-album-chronik>
+              Zur Chronik
+            </Link>
+          </p>
         </section>
 
         <section className="ehren__block" aria-label="Rekordbuch" data-ehren-rekorde>

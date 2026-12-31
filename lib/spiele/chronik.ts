@@ -108,6 +108,12 @@ export function chronikAusFamilieParty(room: FamiliePartyRoom): ChronikEintrag |
       .map((id) => haushaltPerson(id, room.players.find((player) => player.id === id)?.guest))
       .filter((id): id is string => Boolean(id)),
   }));
+  // Album: jede gespielte Karte mit allen, die sie gespielt haben (rohe
+  // Kennungen; die Album-Sammlung filtert Haushalt und Katalog selbst).
+  const album = (room.minigameAlbum ?? []).map((entry) => ({
+    gameId: entry.gameId,
+    playerIds: [...(entry.playerIds ?? [])],
+  }));
   return {
     game: "familieparty",
     ref: `familieparty:${familyPartyId(room)}`,
@@ -120,6 +126,7 @@ export function chronikAusFamilieParty(room: FamiliePartyRoom): ChronikEintrag |
       rounds: Math.max(1, Math.trunc(room.totalRounds || room.round || 1)),
       awards,
       winnerIds,
+      album,
     },
   };
 }
