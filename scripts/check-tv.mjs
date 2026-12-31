@@ -40,7 +40,7 @@ const CHECKS = [
     script: "scripts/tv-ueberfaellig-check.mjs",
     note: "TV überfällig: Ansage auf /tv/offen; auf /tv (W2-Dia-Show) Kopf ohne Hinweis, Aufgabe und Zähler in Gelb, Gelb nur für überfällig, Pfeiltasten/Zurück/OK",
   },
-  { name: "tv-alle-seiten-check", script: "scripts/tv-alle-seiten-check.mjs", note: "Alle TV-Seiten: 28/56 px, Kontrast, kein Scrollen" },
+  { name: "tv-alle-seiten-check", script: "scripts/tv-alle-seiten-check.mjs", note: "Alle TV-Seiten: 28/56 px, Kontrast, kein Scrollen; Activity-Lobby bei 960×540, 1280×600 und 1280×720: QR mit Abstand zum Logo, Code im eigenen Block mit Abstand zur Zielvorschau, feste Knopfreihe ohne Überlappung, Begriff nirgends am TV (auch nicht bei „Begriff in Pause: An“)" },
   {
     name: "tv-uebersicht-start-check",
     script: "scripts/tv-uebersicht-start-check.mjs",

@@ -10,6 +10,9 @@
  *    Kontrast (4,5:1 bzw. 3:1 für großen Text), kein Blau, keine Emojis,
  *    keine laufende Animation bei prefers-reduced-motion
  *  - 390×844: Schrift ab 16 px, Ziele ab 44 px, kein waagerechtes Scrollen
+ *  - Activity-Lobby bei 960×540, 1280×600 und 1280×720: Kopf, QR, Code,
+ *    Zielvorschau und Knopfreihe überlappen nicht, halten Abstand, die Knöpfe
+ *    stehen in fester Reihenfolge und der Begriff erscheint nicht am TV
  *  - dazu einmalig: kein :has(), kein color-mix(), kein subgrid in den CSS-Dateien
  *
  * Aufruf: node scripts/tv-alle-seiten-check.mjs
@@ -370,6 +373,231 @@ async function main() {
         data.hasEmoji === false,
       { finalPath, minFont: data.minFont, scroll: `${data.scrollW}x${data.scrollH}`, pageerrors },
     );
+    await ctx.close();
+  }
+
+  // Activity-Lobby am TV bei niedriger Fire-TV-Höhe: feste Blöcke ohne Überlappung.
+  {
+    const ctx = await browser.newContext({
+      viewport: { width: 960, height: 540 },
+      storageState: TV_STATE,
+      reducedMotion: "reduce",
+      locale: "de-DE",
+    });
+    await ctx.addInitScript(() => {
+      try {
+        window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
+      } catch {}
+    });
+    const page = await ctx.newPage();
+    const pageerrors = [];
+    let crashed = false;
+    page.on("pageerror", (e) => pageerrors.push(String(e).slice(0, 180)));
+    page.on("crash", () => {
+      crashed = true;
+    });
+    const res = await page
+      .goto(`${BASE}/tv/activity`, { waitUntil: "domcontentloaded", timeout: 30000 })
+      .catch((e) => {
+        pageerrors.push(String(e).slice(0, 160));
+        return null;
+      });
+    await page.waitForSelector("[data-act-menu='neu']", { timeout: 25000 });
+    await page.waitForTimeout(500);
+    await page.locator("[data-act-menu='neu']").focus();
+    await page.keyboard.press("Enter");
+    await page.waitForSelector("[data-act-tv-phase='lobby']", { timeout: 20000 });
+    await page.waitForTimeout(500);
+    const code = ((await page.locator("[data-act-lobby-code-value]").innerText().catch(() => "")) || "").trim();
+
+    const lobbyBild = () =>
+      page.evaluate(() => {
+        const root = document.querySelector(".act-party");
+        const vis = (el) => {
+          if (!el) return false;
+          const r = el.getBoundingClientRect();
+          const cs = getComputedStyle(el);
+          return r.width > 1 && r.height > 1 && cs.display !== "none" && cs.visibility !== "hidden" && Number(cs.opacity) > 0;
+        };
+        const box = (el) => {
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return { l: +r.left.toFixed(1), t: +r.top.toFixed(1), r: +r.right.toFixed(1), b: +r.bottom.toFixed(1), w: Math.round(r.width), h: Math.round(r.height) };
+        };
+        const q = (sel) => (root ? root.querySelector(sel) : null);
+        const blocks = {
+          kopf: box(q(".act-party__kopf")),
+          marke: box(q(".act-party__marke")),
+          qr: box(q("[data-act-lobby-qr]")),
+          codebox: box(q("[data-act-lobby-codebox]")),
+          leute: box(q(".act-party__leute")),
+          vorschau: box(q("[data-act-party-vorschau]")),
+          fuss: box(q("[data-act-lobby-fuss]")),
+        };
+        const namen = Object.keys(blocks).filter((k) => blocks[k]);
+        const overlaps = [];
+        for (let i = 0; i < namen.length; i++) {
+          for (let j = i + 1; j < namen.length; j++) {
+            const a = blocks[namen[i]];
+            const b = blocks[namen[j]];
+            if (namen[i] === "kopf" && namen[j] === "marke") continue;
+            if (namen[i] === "marke" && namen[j] === "kopf") continue;
+            const ox = Math.min(a.r, b.r) - Math.max(a.l, b.l);
+            const oy = Math.min(a.b, b.b) - Math.max(a.t, b.t);
+            if (ox > 1 && oy > 1) overlaps.push([namen[i], namen[j], Math.round(Math.min(ox, oy))]);
+          }
+        }
+        const offscreen = namen.filter((k) => {
+          const b = blocks[k];
+          return b.l < -1 || b.t < -1 || b.r > innerWidth + 1 || b.b > innerHeight + 1;
+        });
+        const fuss = q("[data-act-lobby-fuss]");
+        const btns = fuss ? [...fuss.querySelectorAll("button")].filter(vis).map(box) : [];
+        const btnTexte = fuss ? [...fuss.querySelectorAll("button")].filter(vis).map((b) => (b.textContent || "").trim()) : [];
+        const btnOverlaps = [];
+        for (let i = 0; i < btns.length; i++) {
+          for (let j = i + 1; j < btns.length; j++) {
+            const a = btns[i];
+            const b = btns[j];
+            if (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1) {
+              btnOverlaps.push([btnTexte[i], btnTexte[j]]);
+            }
+          }
+        }
+        const btnReihen = new Set(btns.map((b) => Math.round(b.t))).size;
+        const btnReihenfolge = btns.every((b, i) => i === 0 || b.l > btns[i - 1].l + 1);
+        const klein = [];
+        const zieleZuKlein = [];
+        if (root) {
+          const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+          let node;
+          while ((node = walker.nextNode())) {
+            const text = (node.textContent || "").replace(/\s+/g, " ").trim();
+            if (!text) continue;
+            const el = node.parentElement;
+            if (!el || !vis(el) || el.closest("svg") || el.closest("[aria-hidden='true']")) continue;
+            const size = parseFloat(getComputedStyle(el).fontSize || "0");
+            if (size < 27.95) klein.push({ text: text.slice(0, 28), size, cls: String(el.className || el.tagName).slice(0, 30) });
+          }
+          for (const el of root.querySelectorAll("button, a[href]")) {
+            if (!vis(el)) continue;
+            const b = box(el);
+            if (b.w < 55.5 || b.h < 55.5) zieleZuKlein.push({ text: (el.textContent || "").trim().slice(0, 24), w: b.w, h: b.h });
+          }
+        }
+        const text = (root?.innerText || "").replace(/\s+/g, " ").trim();
+        return {
+          root: !!root,
+          blocks,
+          overlaps,
+          offscreen,
+          btnOverlaps,
+          btnReihen,
+          btnReihenfolge,
+          btnTexte,
+          klein: klein.slice(0, 6),
+          zieleZuKlein: zieleZuKlein.slice(0, 6),
+          gapQrKopf: blocks.marke && blocks.qr ? +(blocks.qr.t - blocks.marke.b).toFixed(1) : null,
+          gapQrCode: blocks.qr && blocks.codebox ? +(blocks.codebox.t - blocks.qr.b).toFixed(1) : null,
+          gapCodeVorschau: blocks.codebox && blocks.vorschau ? +(blocks.vorschau.t - blocks.codebox.b).toFixed(1) : null,
+          codeFont: q("[data-act-lobby-code-value]") ? parseFloat(getComputedStyle(q("[data-act-lobby-code-value]")).fontSize) : 0,
+          codeText: (q("[data-act-lobby-code-value]")?.innerText || "").trim(),
+          qrOk: !!q("[data-act-lobby-qr]") && q("[data-act-lobby-qr]").naturalWidth > 100,
+          termEl: !!document.querySelector("[data-act-term], [data-act-tv-aufloesung], [data-act-tv-jury-term], [data-act-jury-term]"),
+          gesuchtWar: /Gesucht war/.test(text),
+          noEmoji: !/\p{Extended_Pictographic}|\uFE0F/u.test(text),
+          scrollW: document.documentElement.scrollWidth,
+          scrollH: document.documentElement.scrollHeight,
+          innerW: innerWidth,
+          innerH: innerHeight,
+        };
+      });
+
+    const sollFolge = ["Begriff in Pause: Aus", "Teams", "Zufall", "Testrunde", "Start"];
+    for (const [w, h] of [
+      [960, 540],
+      [1280, 600],
+      [1280, 720],
+    ]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.waitForTimeout(450);
+      const d = await lobbyBild();
+      await shot(page, `tv-activity-lobby-${w}x${h}.png`);
+      const btnOk =
+        d.btnTexte.length === 5 &&
+        d.btnTexte.every((t, i) => t === sollFolge[i] || (i === 0 && /^Begriff in Pause: (An|Aus)$/.test(t)));
+      check(
+        `Wenn die Activity-Lobby am TV bei ${w}×${h} öffnet, dann stehen Kopf, QR, Code, Personen, Zielvorschau und Knöpfe ganz im Bild, ohne Überlappung, ohne Scrollen, mit Schrift ab 28 px und Zielen ab 56 px.`,
+        res?.status() === 200 &&
+          !crashed &&
+          pageerrors.length === 0 &&
+          d.root &&
+          d.qrOk &&
+          /^\d{4}$/.test(d.codeText) &&
+          d.codeText === code &&
+          d.codeFont >= 88 &&
+          d.overlaps.length === 0 &&
+          d.offscreen.length === 0 &&
+          d.btnOverlaps.length === 0 &&
+          d.klein.length === 0 &&
+          d.zieleZuKlein.length === 0 &&
+          d.scrollW <= d.innerW &&
+          d.scrollH <= d.innerH,
+        d,
+      );
+      check(
+        `Wenn die Activity-Lobby am TV bei ${w}×${h} steht, dann hat der QR-Code Abstand zum HAUSBOARD-Logo, der Code einen eigenen Block mit Abstand darunter zur Ziel-/Sieg-Zeile, und die Knöpfe stehen in einer festen Reihe in der Reihenfolge Begriff in Pause, Teams, Zufall, Testrunde, Start.`,
+        d.gapQrKopf !== null &&
+          d.gapQrKopf >= 8 &&
+          d.gapQrCode !== null &&
+          d.gapQrCode >= 8 &&
+          d.gapCodeVorschau !== null &&
+          d.gapCodeVorschau >= 8 &&
+          d.btnReihen === 1 &&
+          d.btnReihenfolge &&
+          btnOk,
+        { gapQrKopf: d.gapQrKopf, gapQrCode: d.gapQrCode, gapCodeVorschau: d.gapCodeVorschau, btnReihen: d.btnReihen, btnReihenfolge: d.btnReihenfolge, btnTexte: d.btnTexte },
+      );
+    }
+
+    // „Begriff in Pause: An“: der Begriff erscheint weiterhin nirgends am TV.
+    await page.setViewportSize({ width: 960, height: 540 });
+    await page.waitForTimeout(300);
+    const pauseIstAn = await page
+      .locator("[data-act-pause-aufloesung]")
+      .getAttribute("aria-pressed");
+    if (pauseIstAn !== "true") {
+      await page.locator("[data-act-pause-aufloesung]").click();
+      await page.waitForFunction(
+        () => document.querySelector("[data-act-pause-aufloesung]")?.getAttribute("aria-pressed") === "true",
+        null,
+        { timeout: 8000 },
+      );
+    }
+    await page.waitForTimeout(400);
+    const mitPause = await lobbyBild();
+    check(
+      "Wenn am TV in der Activity-Lobby „Begriff in Pause: An“ gewählt ist, dann steht der Begriff weiterhin nirgends am TV (kein Begriff, keine Auflösung, kein „Gesucht war“).",
+      mitPause.termEl === false &&
+        mitPause.gesuchtWar === false &&
+        mitPause.overlaps.length === 0 &&
+        mitPause.offscreen.length === 0 &&
+        mitPause.scrollW <= mitPause.innerW &&
+        mitPause.scrollH <= mitPause.innerH &&
+        mitPause.btnTexte[0] === "Begriff in Pause: An",
+      { termEl: mitPause.termEl, gesuchtWar: mitPause.gesuchtWar, overlaps: mitPause.overlaps, btnTexte: mitPause.btnTexte },
+    );
+
+    await page
+      .evaluate(async (c) => {
+        await fetch("/api/lobby/control", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ code: c, action: "close" }),
+          cache: "no-store",
+        });
+      }, code)
+      .catch(() => undefined);
     await ctx.close();
   }
 

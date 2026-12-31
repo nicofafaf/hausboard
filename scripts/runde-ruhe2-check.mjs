@@ -883,6 +883,8 @@ async function main() {
     await page.keyboard.press("Enter");
     await page.waitForSelector("[data-act-tv-phase='lobby']", { timeout: 15000 });
     for (const [w, h] of [
+      [960, 540],
+      [1280, 600],
       [1280, 720],
       [1920, 1080],
     ]) {
@@ -895,8 +897,38 @@ async function main() {
           const r = el.getBoundingClientRect();
           return r.width > 1 && r.height > 1 && r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1;
         };
+        const box = (el) => {
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return { l: r.left, t: r.top, r: r.right, b: r.bottom };
+        };
         const qr = document.querySelector("[data-act-lobby-qr]");
         const code = document.querySelector("[data-act-lobby-code-value]");
+        const marke = box(document.querySelector(".act-party__marke"));
+        const qrBox = box(qr);
+        const codeBox = box(document.querySelector("[data-act-lobby-codebox]"));
+        const vorschau = box(document.querySelector("[data-act-party-vorschau]"));
+        const name = ["marke", "qr", "code", "vorschau"];
+        const boxen = { marke, qr: qrBox, code: codeBox, vorschau };
+        const overlaps = [];
+        for (let i = 0; i < name.length; i++) {
+          for (let j = i + 1; j < name.length; j++) {
+            const a = boxen[name[i]];
+            const b = boxen[name[j]];
+            if (!a || !b) continue;
+            if (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1) {
+              overlaps.push([name[i], name[j]]);
+            }
+          }
+        }
+        const fuss = document.querySelector("[data-act-lobby-fuss]");
+        const btns = fuss ? [...fuss.querySelectorAll("button")].map(box) : [];
+        let btnOverlap = 0;
+        for (let i = 0; i < btns.length; i++) {
+          for (let j = i + 1; j < btns.length; j++) {
+            if (Math.min(btns[i].r, btns[j].r) - Math.max(btns[i].l, btns[j].l) > 1 && Math.min(btns[i].b, btns[j].b) - Math.max(btns[i].t, btns[j].t) > 1) btnOverlap++;
+          }
+        }
         const text = (root?.innerText || "").replace(/\s+/g, " ").trim();
         return {
           root: !!root,
@@ -907,6 +939,10 @@ async function main() {
           zufallInside: inside(document.querySelector("[data-act-team-zufall]")),
           teams: document.querySelectorAll("[data-act-party-team]").length,
           noHint: !/Am Handy|QR scannen|Wer ist dabei|So funktioniert/.test(text),
+          overlaps,
+          btnOverlap,
+          gapQrKopf: marke && qrBox ? +(qrBox.t - marke.b).toFixed(1) : null,
+          gapCodeVorschau: codeBox && vorschau ? +(vorschau.t - codeBox.b).toFixed(1) : null,
           docW: document.documentElement.scrollWidth,
           docH: document.documentElement.scrollHeight,
           innerW: innerWidth,
@@ -915,7 +951,7 @@ async function main() {
       });
       await shot(page, `activity-beitritt-${w}x${h}.png`);
       check(
-        `Wenn ich am TV die Activity-Lobby öffne, dann stehen QR, Code, Team A/B sowie Zufall und Start bei ${w}×${h} vollständig im Bild, ohne Erklärtexte und ohne Scrollen.`,
+        `Wenn ich am TV die Activity-Lobby öffne, dann stehen QR, Code, Team A/B sowie Zufall und Start bei ${w}×${h} vollständig im Bild, mit Abstand zwischen Logo, QR und Code, ohne Überlappung, ohne Erklärtexte und ohne Scrollen.`,
         res?.status() === 200 &&
           pageerrors.length === 0 &&
           d.root &&
@@ -926,6 +962,10 @@ async function main() {
           d.zufallInside &&
           d.teams === 2 &&
           d.noHint &&
+          d.overlaps.length === 0 &&
+          d.btnOverlap === 0 &&
+          d.gapQrKopf >= 8 &&
+          d.gapCodeVorschau >= 8 &&
           d.docW <= d.innerW &&
           d.docH <= d.innerH,
         d,

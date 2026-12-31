@@ -49,7 +49,7 @@ const schliesse = (tv, code) =>
 /** Größte sichtbare Schrift zu klein / Ziele zu klein / Scrollen im TV-Rahmen. */
 async function tvMessung(page) {
   return page.evaluate(() => {
-    const roots = [...document.querySelectorAll("[data-act-stage], [data-act-team-sieg]")];
+    const roots = [...document.querySelectorAll("[data-act-stage], [data-act-team-sieg], .act-party")];
     const sichtbar = (el) => {
       const r = el.getBoundingClientRect();
       const cs = getComputedStyle(el);

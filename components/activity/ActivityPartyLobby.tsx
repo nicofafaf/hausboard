@@ -570,26 +570,30 @@ export default function ActivityPartyLobby({
         <>
       <div className="act-party__raster">
         <section className="act-party__beitritt" aria-label={`Code ${lobby.code}`}>
-          {qrText ? (
-            <img
-              className="act-party__qr"
-              src={`/api/qr?text=${encodeURIComponent(qrText)}`}
-              width={400}
-              height={400}
-              alt={`QR-Code ${qrText}`}
-              data-act-lobby-qr
-            />
-          ) : (
-            <span className="act-party__qr act-party__qr--leer" aria-hidden="true" />
-          )}
-          <p
-            className="act-party__code"
-            data-act-tv-code={lobby.code}
-            data-act-lobby-code-value
-            aria-label={`Code ${lobby.code}`}
-          >
-            {lobby.code}
-          </p>
+          <div className="act-party__qrrahmen">
+            {qrText ? (
+              <img
+                className="act-party__qr"
+                src={`/api/qr?text=${encodeURIComponent(qrText)}`}
+                width={400}
+                height={400}
+                alt={`QR-Code ${qrText}`}
+                data-act-lobby-qr
+              />
+            ) : (
+              <span className="act-party__qr act-party__qr--leer" aria-hidden="true" />
+            )}
+          </div>
+          <div className="act-party__codebox" data-act-lobby-codebox>
+            <p
+              className="act-party__code"
+              data-act-tv-code={lobby.code}
+              data-act-lobby-code-value
+              aria-label={`Code ${lobby.code}`}
+            >
+              {lobby.code}
+            </p>
+          </div>
         </section>
 
         <section className="act-party__leute" aria-label="Spieler">
@@ -652,7 +656,7 @@ export default function ActivityPartyLobby({
         {activity.vorschau.text}
       </p>
 
-      <footer className="act-party__fuss">
+      <footer className="act-party__fuss" data-act-lobby-fuss>
         <button
           ref={pauseRef}
           type="button"
