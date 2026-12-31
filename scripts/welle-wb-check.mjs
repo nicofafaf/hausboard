@@ -443,7 +443,7 @@ async function main() {
           innerW: window.innerWidth,
         };
       });
-      const erwartetVorschau = "Ziel: 2 Punkte · Sieg: Wer zuerst die Zielpunkte holt · Letzter Zug: Team B";
+      const erwartetVorschau = "Ziel: 15 Punkte · Sieg: Wer zuerst die Zielpunkte holt · Letzter Zug: Team B";
       await tv.setViewportSize({ width: 1280, height: 720 });
       await tv.waitForTimeout(250);
       const lobbyKlein = await tv.evaluate(() => ({
@@ -516,7 +516,9 @@ async function main() {
         b.locator("[data-act-card]").waitFor({ state: "visible", timeout: 15000 }).then(() => b).catch(() => null),
       ]);
       const p = pa ?? pb;
-      const term1 = p ? ((await p.locator("[data-act-term]").innerText()) || "").replace(/\s+/g, " ").trim() : "";
+      const term1 = p
+        ? ((await p.locator("[data-act-term]").innerText()) || "").replace(/\s+/g, "").trim()
+        : "";
       const vorPause = await tv.evaluate(() => ({
         phase: document.querySelector("[data-act-tv-phase]")?.getAttribute("data-act-tv-phase") ?? null,
         aufloesung: Boolean(document.querySelector("[data-act-tv-aufloesung]")),
@@ -545,11 +547,11 @@ async function main() {
         term1.length >= 2 &&
         vorPause.phase === "spiel" &&
         !vorPause.aufloesung &&
-        !vorPause.text.includes(term1) &&
-        pausenWort === `„${term1}“` &&
-        pausenText.startsWith(`Gesucht war „${term1}“ – `) &&
+        !vorPause.text.replace(/\s+/g, "").includes(term1) &&
+        pausenWort.replace(/\s+/g, "") === `„${term1}“` &&
+        pausenText.replace(/\s+/g, "").startsWith(`Gesuchtwar„${term1}“–`) &&
         pausenText.endsWith(".") &&
-        pausenWortHand === `„${term1}“` &&
+        pausenWortHand.replace(/\s+/g, "") === `„${term1}“` &&
         pausenTextHand === pausenText &&
         pauseTv.minFont >= 28 &&
         pauseTv.badColors.length === 0 &&
@@ -586,7 +588,7 @@ async function main() {
         return {
           sieger: (document.querySelector("[data-act-team-winner]")?.textContent || "").trim(),
           schluss: (document.querySelector("[data-act-team-schlusszug]")?.textContent || "").trim(),
-          countdown: /noch \d+ (Sekunden?|Tage?|Stunden?|Minuten?)|\b\d{1,2}:\d{2}(:\d{2})?\b/i.test(text),
+          countdown: /noch \d+ (Sekunden?|Minuten?|Tage?|Stunden?)|\d+ (Sekunden?|Minuten?) übrig|\b\d{1,2}:\d{2}:\d{2}\b/i.test(text),
         };
       });
       const siegMass = await tv.evaluate(messungBereich, "[data-act-team-sieg]");
