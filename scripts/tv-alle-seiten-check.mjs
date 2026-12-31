@@ -373,10 +373,28 @@ async function main() {
     const ueber = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 2 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 2;
     const hero = root.querySelector(".tvka__hero");
     const stage = root.querySelector(".tvka__stage");
+    const kopf = root.querySelector(".tvka__kopfzeile");
     const active = root.querySelector("[data-tvs-card].is-active");
     const hb = vis(hero) ? rect(hero) : null;
     const sb = vis(stage) ? rect(stage) : null;
+    const kb = vis(kopf) ? rect(kopf) : null;
     const cb = vis(active) ? rect(active) : null;
+    const kopfEls = [
+      root.querySelector(".tvka__kopfzeile .tvka__title"),
+      root.querySelector(".tvka__kopfzeile .tvka__date"),
+      root.querySelector(".tvka__kopfzeile .tvka__clock"),
+      root.querySelector(".tvka__kopfzeile .tvka__pill"),
+    ];
+    const kopfRects = kopfEls.map((el) => {
+      if (!vis(el)) return null;
+      const r = rect(el);
+      return { text: (el.textContent || "").trim(), ...r, cy: (r.t + r.b) / 2 };
+    });
+    const kopfDa = kopfRects.every(Boolean);
+    const kopfEinzeilig = kopfDa && Math.max(...kopfRects.map((r) => r.t)) < Math.min(...kopfRects.map((r) => r.b)) - 2;
+    const kopfFrei = kopfDa && kopfRects.every((a, i) => kopfRects.every((b, j) => i === j || a.r <= b.l + 1 || b.r <= a.l + 1));
+    const scrim = root.querySelector(".tvka__scrim");
+    const scrimBg = scrim ? getComputedStyle(scrim).backgroundImage : "";
     const innen = { l: 0, t: 0, r: W, b: H };
     const texte = [];
     const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -421,19 +439,35 @@ async function main() {
     const bild = active?.querySelector(".tvs__img");
     const bb = vis(bild) ? rect(bild) : null;
     const punkte = [...root.querySelectorAll(".tvs__punkt")];
-    const punkteRect = punkte.length ? rect(punkte[0]) : null;
+    const punkteWrap = root.querySelector(".tvs__punkte");
+    const punkteRect = punkteWrap ? rect(punkteWrap) : null;
     const acs = active ? getComputedStyle(active) : null;
+    const ry = root.getBoundingClientRect();
     return {
       heroUnten: hb ? hb.b : -1,
       stageTop: sb ? sb.t : -1,
       stageUnten: sb ? sb.b : -1,
       stageUeberHero: Boolean(hb && sb && sb.t < hb.b - 1),
+      kopf: kb,
+      kopfRects,
+      kopfDa,
+      kopfEinzeilig,
+      kopfFrei,
+      kopfUeberStage: Boolean(kb && sb && kb.b > sb.t + 1),
+      kopfDunkel: /^linear-gradient\(rgb\(11, 13, 16\), rgb\(11, 13, 16\) [\d.]+px/.test(scrimBg),
+      scrimBg: scrimBg.slice(0, 80),
+      brandDa: root.querySelectorAll(".tvka__brand").length > 0,
+      statusDa: root.querySelectorAll(".tvka__status").length > 0,
+      beschreibungen: root.querySelectorAll(".tvs__beschreibung").length,
+      obenLuft: Math.round(((kopfRects[0] || kb || { t: 0 }).t) - ry.top),
+      untenLuft: punkteRect ? Math.round(H - punkteRect.b) : -1,
       card: cb,
       cardInStage: Boolean(cb && sb && cb.t >= sb.t - 1 && cb.b <= sb.b + 1 && cb.l >= 0 && cb.r <= W && cb.b <= H),
       sichtbar,
       activeSlug: active?.getAttribute("data-tvs-card") ?? null,
       punkte: punkte.length,
       punkteAktiv: punkte.filter((p) => p.classList.contains("is-active")).length,
+      punkteRect,
       punkteUnterKarte: Boolean(cb && punkteRect && punkteRect.t >= cb.b - 1 && punkteRect.b <= H),
       pfeile: root.querySelectorAll("[data-tvs-pfeil], .tvs__pfeil, .tvs__zaehler").length,
       cardBg: acs ? acs.backgroundColor : "",
@@ -450,7 +484,7 @@ async function main() {
       schnitteN: schnitte.length,
     };
   };
-  for (const [w, h] of [[1920, 1080], [1280, 600], [960, 540]]) {
+  for (const [w, h] of [[960, 400], [1024, 480], [1280, 520], [1280, 600], [1280, 720], [1366, 650], [1920, 900], [1920, 1080]]) {
     const { ctx, page, res, pageerrors, crashed } = await open("/tv/spiele", w, h);
     await page.waitForSelector("[data-salon-root] [data-tvs-card]", { timeout: 30000 }).catch(() => {});
     await page.waitForTimeout(500);
@@ -459,7 +493,7 @@ async function main() {
     await shot(page, `tv-spiele-${w}x${h}.png`);
     const small = data.targets.filter((t) => t.w < 56 || t.h < 56);
     check(
-      `Wenn /tv/spiele bei ${w}×${h} öffnet, dann steht genau ein Spiel groß und allein in seiner Karte (#14181d, 2 px Messingrahmen, Text links, Charakterbild rechts), sieben Punkte mit aktivem Balken darunter, keine Pfeile, Kopf und Bühne überlappen nicht, kein Text läuft aus dem Bild oder wird abgeschnitten, Schrift ≥ 28 px, Ziele ≥ 56 px, kein Scrollen, Kontrast, kein Blau, keine Emojis.`,
+      `Wenn /tv/spiele bei ${w}×${h} öffnet, dann steht der Kopf einzeilig (Spiele mit Datum links, Uhrzeit und 7 Spiele rechts, ohne HAUSBOARD und ohne Letzte Partie, Grund dahinter dunkel), genau ein Spiel groß und allein in seiner Karte (#14181d, 2 px Messingrahmen, Text links, Charakterbild rechts, ohne Beschreibung), sieben Punkte mit aktivem Balken darunter, Karte und Punkte ganz im Bild, keine Pfeile, kein Text abgeschnitten oder überlappend, Schrift ≥ 28 px, Ziele ≥ 56 px, kein Scrollen, Kontrast, kein Blau, keine Emojis.`,
       res?.status() === 200 &&
         !crashed &&
         pageerrors.length === 0 &&
@@ -487,7 +521,19 @@ async function main() {
         eng.cardBorder === "rgb(201, 162, 39)" &&
         eng.cardBorderBreite === "2px" &&
         eng.bildGeladen === true &&
-        eng.bildRechts === true,
+        eng.bildRechts === true &&
+        eng.kopfDa === true &&
+        eng.kopfEinzeilig === true &&
+        eng.kopfFrei === true &&
+        eng.kopfUeberStage === false &&
+        eng.kopfDunkel === true &&
+        eng.brandDa === false &&
+        eng.statusDa === false &&
+        eng.beschreibungen === 0 &&
+        eng.punkteRect &&
+        eng.punkteRect.t >= 0 &&
+        eng.punkteRect.b <= h - 2 &&
+        eng.card.b <= h - 2,
       {
         status: res?.status(),
         scroll: `${data.scrollW}x${data.scrollH}`,

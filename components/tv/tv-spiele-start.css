@@ -1,99 +1,107 @@
 /*
- * TV-Seite Spiele (/tv/spiele): eine große Karte je Spiel.
- * Hülle (Kopf, Datum, Titelblock, Bühne) kommt aus TvKeyart (klassisch).
- * Kopf: links HAUSBOARD in Messing, darunter Datum und Titel; rechts Uhrzeit
- * und Pill „7 Spiele“. Darunter die Zeile „Letzte Partie“ in Sekundärgrau.
- * Mitte: große Karte #14181d mit 2-px-Messingrahmen, links Texte und Knopf,
- * rechts das Charakterbild; darunter sieben Punkte, der aktive als breiter
- * Messingbalken. Farben nur #0b0d10, #14181d, #c9a227, #f2efe9, #9aa3ad.
- * Kein Neon, kein Blau, keine Emojis, kein :has(), kein color-mix(), kein
- * Subgrid; nur transform/opacity animiert.
+ * TV-Seite Spiele (/tv/spiele): eine große Karte je Spiel, kompakt und
+ * responsiv zur Viewport-Höhe (400 bis 1080 px).
+ *
+ * Kopf in einer Zeile: links „Spiele“ mit dem Datum daneben, rechts Uhrzeit
+ * und Pill „7 Spiele“. Keine HAUSBOARD-Leiste, keine Statuszeile. Hinter dem
+ * Kopf ist der Grund ruhig dunkel (#0b0d10), kein durchscheinendes Bild.
+ *
+ * Mitte: eine Karte (#14181d, 2 px Messingrahmen) mit Kategorie, Name, Status
+ * in Messing und Knopf „Öffnen“ links, Charakterbild rechts; darunter sieben
+ * Punkte, der aktive als breiter Messingbalken. Keine Pfeile.
+ * Alle Größen (Schrift, Abstände, Bild, Punkte) sind mit vh/clamp aus der
+ * Viewport-Höhe abgeleitet, damit Karte und Punkte bei jeder Höhe von 400 bis
+ * 1080 px vollständig im Bild bleiben und oben/unten ca. 3vh Luft bleiben.
+ * Farben nur #0b0d10, #14181d, #c9a227, #f2efe9, #9aa3ad. Kein Neon, kein
+ * Blau, keine Emojis, kein :has(), kein color-mix(), kein Subgrid; nur
+ * transform/opacity animiert.
  */
 
-/* ---------- Kopf ---------------------------------------------------------- */
+/* ---------- Seitenrahmen: Kopf, Bühne, untere Luft ------------------------ */
 
-.tvka[data-tvka-page="spiele"] .tvka__head {
-  min-height: clamp(56px, 7.4vh, 84px);
+.tvka[data-tvka-klassisch="true"][data-tvka-page="spiele"] {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: 0 var(--ka-pad) clamp(10px, 3vh, 32px);
 }
 
-.tvka[data-tvka-page="spiele"] .tvka__brand {
-  gap: 16px;
-  color: #c9a227;
+.tvka[data-tvka-page="spiele"] .tvka__scrim {
+  background:
+    linear-gradient(
+      180deg,
+      #0b0d10 0px,
+      #0b0d10 calc(3vh + 72px),
+      rgba(11, 13, 16, 0.84) 48%,
+      rgba(11, 13, 16, 0.94) 100%
+    ),
+    radial-gradient(60% 70% at 82% 46%, rgba(201, 162, 39, 0.12) 0%, rgba(201, 162, 39, 0) 68%);
 }
 
-.tvka[data-tvka-page="spiele"] .tvka__brand:focus-visible {
-  outline: 2px solid #c9a227 !important;
-  outline-offset: 4px !important;
+/* ---------- Kopf: eine einzige kompakte Zeile ----------------------------- */
+
+.tvka[data-tvka-page="spiele"] .tvka__kopfzeile {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(8px, 1.4vw, 28px);
+  min-width: 0;
+  padding-top: clamp(10px, 3vh, 32px);
 }
 
-.tvka[data-tvka-page="spiele"] .tvka__mark {
-  background: #c9a227;
+.tvka[data-tvka-page="spiele"] .tvka__kopf-links,
+.tvka[data-tvka-page="spiele"] .tvka__kopf-rechts {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  gap: clamp(10px, 1.1vw, 20px);
 }
 
-.tvka[data-tvka-page="spiele"] .tvka__word {
-  color: #c9a227;
-  font-family: inherit;
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: 0.3em;
-  line-height: 1;
+.tvka[data-tvka-page="spiele"] .tvka__kopf-rechts {
+  flex: 0 0 auto;
+  align-items: center;
+  gap: clamp(10px, 1.3vw, 24px);
 }
 
-.tvka[data-tvka-page="spiele"] .tvka__clock {
+.tvka[data-tvka-page="spiele"] .tvka__kopfzeile .tvka__title {
+  margin: 0;
   color: #f2efe9;
   font-family: inherit;
-  font-size: clamp(36px, 2.8vw, 54px);
-  font-weight: 300;
-  letter-spacing: 0.01em;
-  line-height: 1;
-}
-
-/* Titelblock: Datum links oben, Titel groß fett darunter, Pill rechts oben
-   unter der Uhr, Statuszeile (Letzte Partie) darunter in Sekundärgrau. */
-.tvka[data-tvka-page="spiele"] .tvka__hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto auto auto;
-  align-items: start;
-  column-gap: 24px;
-  row-gap: clamp(2px, 0.6vh, 8px);
-  max-width: none;
-  padding-top: clamp(6px, 1.4vh, 18px);
-}
-
-.tvka[data-tvka-page="spiele"] .tvka__date {
-  grid-area: 1 / 1;
-  color: #c9a227;
-  font-family: inherit;
-  font-size: clamp(28px, 1.9vw, 40px);
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  line-height: 1.15;
-  white-space: nowrap;
-}
-
-.tvka[data-tvka-page="spiele"] .tvka__title {
-  grid-area: 2 / 1;
-  color: #f2efe9;
-  font-family: inherit;
-  font-size: clamp(52px, 4.6vw, 96px);
+  font-size: clamp(30px, 1vw + 3.1vh, 64px);
   font-weight: 800;
   letter-spacing: -0.01em;
   line-height: 1;
   white-space: nowrap;
 }
 
-.tvka[data-tvka-page="spiele"] .tvka__rule {
-  display: none;
+.tvka[data-tvka-page="spiele"] .tvka__kopfzeile .tvka__date {
+  margin: 0;
+  color: #c9a227;
+  font-family: inherit;
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
 }
 
-.tvka[data-tvka-page="spiele"] .tvka__pill {
-  grid-area: 1 / 2;
-  align-self: start;
-  justify-self: end;
-  min-height: 56px;
+.tvka[data-tvka-page="spiele"] .tvka__kopfzeile .tvka__clock {
+  color: #f2efe9;
+  font-family: inherit;
+  font-size: clamp(28px, 1.2vw + 2.4vh, 44px);
+  font-weight: 300;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tvka[data-tvka-page="spiele"] .tvka__kopfzeile .tvka__pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(34px, 4.4vh, 46px);
   margin: 0;
-  padding: 0 clamp(20px, 1.6vw, 30px);
+  padding: 0 clamp(14px, 1.4vw, 24px);
   border: 2px solid #c9a227;
   border-radius: 999px;
   background: transparent;
@@ -104,35 +112,14 @@
   white-space: nowrap;
 }
 
-.tvka[data-tvka-page="spiele"] .tvka__status {
-  grid-area: 3 / 1 / 4 / 3;
-  color: #9aa3ad;
-  font-size: clamp(28px, 1.5vw, 30px);
-  font-weight: 400;
-  line-height: 1.25;
-  white-space: normal;
-}
-
-.tvka[data-tvka-page="spiele"] .tvka__scrim {
-  background:
-    linear-gradient(180deg, rgba(11, 13, 16, 0.78) 0%, rgba(11, 13, 16, 0.62) 40%, rgba(11, 13, 16, 0.9) 100%),
-    radial-gradient(120% 120% at 50% 40%, rgba(11, 13, 16, 0.1) 30%, rgba(11, 13, 16, 0.78) 100%),
-    radial-gradient(60% 70% at 82% 28%, rgba(201, 162, 39, 0.16) 0%, rgba(201, 162, 39, 0) 68%);
-}
-
 /* ---------- Bühne --------------------------------------------------------- */
 
-.tvka[data-tvka-page="spiele"] .tvka__stage {
-  padding-top: clamp(8px, 1.8vh, 20px);
-}
-
 .tvka[data-tvka-klassisch="true"][data-tvka-page="spiele"] .tvka__stage {
+  display: flex;
   align-items: stretch;
+  min-height: 0;
+  padding-top: clamp(4px, 1.2vh, 14px);
   overflow: hidden;
-}
-
-.tvka[data-tvka-klassisch="true"][data-tvka-page="spiele"] {
-  padding-bottom: clamp(12px, 2.4vh, 28px);
 }
 
 .tvs {
@@ -144,14 +131,14 @@
   min-height: 0;
 }
 
-/* ---------- Karussell: eine große Karte + sieben Punkte ------------------- */
+/* ---------- Karussell: Karte + sieben Punkte ----------------------------- */
 
 .tvs__carousel {
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
   align-items: center;
-  gap: clamp(10px, 1.6vh, 18px);
+  gap: clamp(4px, 1.1vh, 14px);
   width: 100%;
   min-height: 0;
 }
@@ -163,7 +150,7 @@
   min-height: 0;
   margin: 0 auto;
   overflow: hidden;
-  border-radius: clamp(20px, 2vw, 38px);
+  border-radius: clamp(16px, 2.2vw, 36px);
 }
 
 .tvs__row {
@@ -187,25 +174,25 @@
   min-width: 0;
   min-height: 0;
   margin: 0;
-  padding: 2px;
+  padding: 6px;
 }
 
-/* Die Karte: Fläche #14181d, 2 px Messingrahmen, Radius 36, Innenabstand 48. */
+/* Die Karte: dunkle Fläche #14181d, 2 px Messingrahmen, Größen aus der Höhe. */
 .tvs__card {
   position: relative;
   display: flex;
   flex: 1 1 0;
   flex-direction: row;
   align-items: stretch;
-  gap: clamp(20px, 2.4vw, 48px);
+  gap: clamp(14px, 2vw, 38px);
   width: 100%;
   height: 100%;
   min-width: 0;
   min-height: 0;
   margin: 0;
-  padding: clamp(22px, 2.5vw, 48px);
+  padding: clamp(10px, 2.4vh, 34px) clamp(14px, 2.2vw, 44px);
   border: 2px solid #c9a227;
-  border-radius: clamp(20px, 1.9vw, 36px);
+  border-radius: clamp(16px, 1.9vw, 34px);
   background: #14181d;
   color: #f2efe9;
   text-decoration: none;
@@ -217,7 +204,7 @@
 .tvka[data-tvka-page="spiele"] a.tvs__card:focus,
 .tvka[data-tvka-page="spiele"] a.tvs__card:focus-visible {
   outline: 3px solid #f2efe9 !important;
-  outline-offset: 4px !important;
+  outline-offset: 2px !important;
   box-shadow: 0 0 0 2px #c9a227;
 }
 
@@ -226,7 +213,7 @@
   flex: 1 1 0;
   flex-direction: column;
   justify-content: center;
-  gap: clamp(6px, 1.3vh, 16px);
+  gap: clamp(3px, 1.1vh, 14px);
   min-width: 0;
 }
 
@@ -235,8 +222,8 @@
   color: #c9a227;
   font-size: 28px;
   font-weight: 600;
-  letter-spacing: 0.18em;
-  line-height: 1.1;
+  letter-spacing: 0.16em;
+  line-height: 1;
   text-transform: uppercase;
 }
 
@@ -244,7 +231,7 @@
   display: block;
   color: #f2efe9;
   font-family: inherit;
-  font-size: clamp(44px, 4.8vw, 96px);
+  font-size: clamp(30px, 1.1vw + 3.6vh, 72px);
   font-weight: 800;
   letter-spacing: -0.01em;
   line-height: 1.02;
@@ -255,18 +242,9 @@
 .tvs__note {
   display: block;
   color: #c9a227;
-  font-size: clamp(28px, 2vw, 38px);
+  font-size: clamp(28px, 0.8vw + 1.4vh, 36px);
   font-weight: 600;
-  line-height: 1.15;
-}
-
-.tvs__beschreibung {
-  display: block;
-  max-width: 30em;
-  color: #9aa3ad;
-  font-size: clamp(28px, 1.65vw, 32px);
-  font-weight: 400;
-  line-height: 1.3;
+  line-height: 1.05;
 }
 
 /* Primärer Knopf „Öffnen“ mit Play-Symbol, 56 px hoch, 28 px Schrift. */
@@ -275,11 +253,11 @@
   align-items: center;
   align-self: flex-start;
   justify-content: center;
-  gap: 14px;
+  gap: clamp(10px, 1vw, 16px);
   min-height: 56px;
   min-width: 56px;
-  margin-top: clamp(4px, 1vh, 12px);
-  padding: 0 clamp(24px, 1.9vw, 38px);
+  margin-top: clamp(2px, 0.8vh, 10px);
+  padding: 0 clamp(18px, 1.8vw, 34px);
   border-radius: 999px;
   background: #c9a227;
   color: #0b0d10;
@@ -299,7 +277,7 @@
   border-left: 16px solid #0b0d10;
 }
 
-/* Rechte Hälfte: Charakterbild im Salon-Stil, cover, Radius 28. */
+/* Rechte Hälfte: Charakterbild im Salon-Stil, cover, Radius aus der Breite. */
 .tvs__bild {
   position: relative;
   display: block;
@@ -307,7 +285,7 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  border-radius: clamp(16px, 1.6vw, 28px);
+  border-radius: clamp(12px, 1.5vw, 28px);
   background: #0b0d10;
 }
 
@@ -318,7 +296,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 22%;
+  object-position: center 20%;
 }
 
 /* Sieben Punkte: der aktive als breiter Messingbalken, der Rest klein dunkel. */
@@ -327,179 +305,78 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  gap: clamp(10px, 0.9vw, 16px);
-  height: clamp(12px, 1.4vh, 16px);
+  gap: clamp(6px, 0.8vw, 14px);
+  height: clamp(7px, 1.3vh, 13px);
 }
 
 .tvs__punkt {
   display: block;
-  width: clamp(8px, 0.7vw, 12px);
-  height: clamp(8px, 0.7vw, 12px);
+  width: clamp(6px, 1.1vh, 11px);
+  height: clamp(6px, 1.1vh, 11px);
   border-radius: 50%;
   background: rgba(154, 163, 173, 0.34);
 }
 
 .tvs__punkt.is-active {
-  width: clamp(36px, 2.6vw, 52px);
-  height: clamp(10px, 0.8vw, 14px);
+  width: clamp(28px, 3.4vh, 48px);
+  height: clamp(7px, 1.2vh, 12px);
   border-radius: 999px;
   background: #c9a227;
-}
-
-/* ---------- 1280×720: etwas kompakter ------------------------------------- */
-
-@media (max-height: 820px) and (min-height: 701px) {
-  .tvka[data-tvka-page="spiele"] .tvka__title {
-    font-size: clamp(48px, 4.4vw, 72px);
-  }
-
-  .tvka[data-tvka-page="spiele"] .tvka__status {
-    font-size: 28px;
-  }
-
-  .tvka[data-tvka-page="spiele"] .tvka__stage {
-    padding-top: 10px;
-  }
-}
-
-/* ---------- Niedrige Fenster (Fire TV unter 700 px) ----------------------- */
-
-@media (max-height: 700px) {
-  .tvka[data-tvka-page="spiele"] .tvka__head {
-    min-height: 56px;
-  }
-
-  .tvka[data-tvka-page="spiele"] .tvka__brand {
-    min-height: 56px;
-  }
-
-  .tvka[data-tvka-page="spiele"] .tvka__clock {
-    font-size: 34px;
-  }
-
-  .tvka[data-tvka-page="spiele"] .tvka__hero {
-    row-gap: 0;
-    padding-top: 0;
-  }
-
-  .tvka[data-tvka-page="spiele"] .tvka__date {
-    font-size: 28px;
-    line-height: 1;
-  }
-
-  .tvka[data-tvka-page="spiele"] .tvka__title {
-    font-size: clamp(36px, 3.4vw, 46px);
-    line-height: 1;
-  }
-
-  .tvka[data-tvka-page="spiele"] .tvka__pill {
-    min-height: 34px;
-    padding: 0 16px;
-    font-size: 28px;
-  }
-
-  .tvka[data-tvka-page="spiele"] .tvka__status {
-    font-size: 28px;
-    line-height: 1.08;
-  }
-
-  .tvka[data-tvka-page="spiele"] .tvka__stage {
-    padding-top: 4px;
-  }
-
-  .tvka[data-tvka-klassisch="true"][data-tvka-page="spiele"] {
-    padding-bottom: 4px;
-  }
-
-  .tvs__carousel {
-    gap: 6px;
-  }
-
-  .tvs__card {
-    gap: 16px;
-    padding: 10px 16px;
-    border-radius: 20px;
-  }
-
-  .tvs__text {
-    gap: 3px;
-  }
-
-  .tvs__kategorie {
-    line-height: 1;
-  }
-
-  .tvs__label {
-    font-size: clamp(36px, 3.6vw, 48px);
-    line-height: 1;
-  }
-
-  .tvs__note {
-    font-size: 28px;
-    line-height: 1.05;
-  }
-
-  .tvs__beschreibung {
-    font-size: 28px;
-    line-height: 1.1;
-  }
-
-  .tvs__btn {
-    min-height: 56px;
-    margin-top: 2px;
-    padding: 0 24px;
-  }
-
-  .tvs__bild {
-    flex-basis: 42%;
-    border-radius: 16px;
-  }
-
-  .tvs__punkte {
-    height: 10px;
-    gap: 10px;
-  }
-
-  .tvs__punkt {
-    width: 8px;
-    height: 8px;
-  }
-
-  .tvs__punkt.is-active {
-    width: 38px;
-    height: 10px;
-  }
 }
 
 /* ---------- Schmale Fenster (Handyansicht der TV-Seite) ------------------- */
 
 @media (max-width: 899px) {
-  .tvka[data-tvka-page="spiele"] .tvka__title {
-    font-size: 48px;
+  .tvka[data-tvka-page="spiele"] .tvka__kopfzeile {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    row-gap: 6px;
+  }
+
+  .tvka[data-tvka-page="spiele"] .tvka__kopf-links {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+
+  .tvka[data-tvka-page="spiele"] .tvka__kopfzeile .tvka__date {
+    font-size: 20px;
+  }
+
+  .tvka[data-tvka-page="spiele"] .tvka__kopfzeile .tvka__clock {
+    font-size: 24px;
+  }
+
+  .tvka[data-tvka-page="spiele"] .tvka__kopfzeile .tvka__pill {
+    min-height: 32px;
+    padding: 0 12px;
   }
 
   .tvs__card {
     flex-direction: column;
-    padding: 14px;
+    gap: 10px;
+    padding: 12px;
     border-radius: 20px;
   }
 
   .tvs__text {
     flex: 0 0 auto;
+    gap: 6px;
   }
 
   .tvs__label {
-    font-size: 40px;
+    font-size: 34px;
   }
 
   .tvs__bild {
     flex: 0 0 auto;
-    height: 190px;
     order: -1;
+    height: 170px;
+    border-radius: 14px;
   }
 
   .tvs__viewport {
-    border-radius: 22px;
+    border-radius: 20px;
   }
 }
 

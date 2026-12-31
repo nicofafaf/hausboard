@@ -273,7 +273,7 @@ const CHECKS = [
   {
     name: "spiele-veredelung-check",
     script: "scripts/spiele-veredelung-check.mjs",
-    note: "Spiele-Veredelung: /tv/spiele als große Karte je Spiel im abgesegneten Design (Kopf mit HAUSBOARD, Datum, Titel, Uhrzeit, Pill 7 Spiele, Letzte Partie; Karte #14181d mit Messingrahmen, Texten links, Knopf Öffnen, Charakterbild rechts; sieben Punkte, keine Pfeile; Pfeiltasten und Wischen; 1920×1080, 1280×720, 1280×600, 960×540, 1366×650, 1920×900; reduzierte Bewegung); /bereich/spiele am Handy mit Figuren, Siegeln, Klang-/Haptik-Anbindung und Stumm-Schalter; Muster „Wenn ich …, und …, dann …“",
+    note: "Spiele-Veredelung: /tv/spiele als große Karte je Spiel im abgesegneten Design, kompakt für Sony-TV/Silk (Kopf einzeilig: Spiele mit Datum links, Uhrzeit und Pill 7 Spiele rechts, ohne HAUSBOARD und Letzte Partie, dunkler Grund dahinter; Karte #14181d mit Messingrahmen, Kategorie/Name/Status/Knopf Öffnen links, Charakterbild rechts, ohne Beschreibung; sieben Punkte, keine Pfeile; Pfeiltasten und Wischen; alle Größen aus der Viewport-Höhe, Karte und Punkte ganz im Bild bei 960×400, 1024×480, 1280×520, 1280×600, 1280×720, 1366×650, 1920×900, 1920×1080; reduzierte Bewegung); /bereich/spiele am Handy mit Figuren, Siegeln, Klang-/Haptik-Anbindung und Stumm-Schalter; Muster „Wenn ich …, und …, dann …“",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
 ];

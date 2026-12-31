@@ -135,16 +135,20 @@ Blinken, kein Alarmton. Die Jury bleibt ein Akt der Gruppe, kein Verhör.
 sieben Plätze in fester Reihenfolge, je Platz eine Figur mit Medaillon,
 Siegel, kurzer Zeile und eigenem Moment; beim Öffnen eines Spiels tritt seine
 Figur in den Vordergrund; beim Sieg feiert sie mit Goldstaub. Am TV ist der
-Salon eine große Karte je Spiel (abgesegnetes Design, 31.12.2026): Kopf links
-mit HAUSBOARD in Messing, Datum und fettem Titel „Spiele“, rechts Uhrzeit und
-Pill „7 Spiele“, darunter „Letzte Partie“ in Sekundärgrau. Die Karte
-(#14181d, 2 px Messingrahmen, Radius 36, Innenabstand 48) zeigt links
-Kategorie, Name, Status in Messing, einen Satz Beschreibung und den Knopf
-„Öffnen“ mit Play-Symbol, rechts das Charakterbild aus dem Salon (cover,
-Radius 28). Darunter sieben Punkte, der aktive als breiter Messingbalken,
-keine Pfeile. Pfeiltasten links/rechts und Wischen wechseln, OK öffnet.
-Geprüft bei 1920×1080, 1280×720, 1280×600, 960×540, 1366×650, 1920×900 und
-390×844 (`spiele-veredelung-check`, `tv-alle-seiten-check`,
+Salon eine große Karte je Spiel (abgesegnetes Design, 31.12.2026, für
+Sony-TV mit Amazon Silk kompaktisiert): Der Kopf ist eine einzige Zeile:
+links „Spiele“ mit dem Datum daneben, rechts Uhrzeit und Pill „7 Spiele“.
+Keine HAUSBOARD-Leiste, keine Zeile „Letzte Partie“, kein durchscheinendes
+Bild hinter dem Kopf (Grund #0b0d10). Die Karte (#14181d, 2 px
+Messingrahmen) zeigt links nur Kategorie, Name, Status in Messing und den
+Knopf „Öffnen“ mit Play-Symbol, rechts das Charakterbild aus dem Salon
+(cover); keine Beschreibung. Darunter sieben Punkte, der aktive als breiter
+Messingbalken, keine Pfeile. Schrift, Abstände, Karte und Bild sind mit
+vh/clamp aus der Viewport-Höhe abgeleitet, sodass Karte und Punkte bei 400
+bis 1080 px Höhe vollständig im Bild bleiben und oben/unten ca. 3vh Luft
+bleiben. Pfeiltasten links/rechts und Wischen wechseln, OK öffnet. Geprüft
+bei 960×400, 1024×480, 1280×520, 1280×600, 1280×720, 1366×650, 1920×900,
+1920×1080 und 390×844 (`spiele-veredelung-check`, `tv-alle-seiten-check`,
 `tv-fotos-17-check`).
 
 ---

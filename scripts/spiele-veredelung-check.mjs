@@ -89,7 +89,6 @@ const messeTv = () => {
       titel: (li.querySelector(".tvs__label")?.textContent ?? "").trim(),
       kategorie: (li.querySelector(".tvs__kategorie")?.textContent ?? "").trim(),
       status: (li.querySelector(".tvs__note")?.textContent ?? "").trim(),
-      beschreibung: (li.querySelector(".tvs__beschreibung")?.textContent ?? "").trim(),
       btn: (li.querySelector(".tvs__btn")?.textContent ?? "").trim(),
       aktiv: card ? card.classList.contains("is-active") : false,
       fokussiert: card ? document.activeElement === card : false,
@@ -131,10 +130,31 @@ const messeTv = () => {
     if (blue.length >= 4) break;
   }
   const punkte = [...root.querySelectorAll(".tvs__punkt")];
+  const kopfEls = [
+    document.querySelector(".tvka__kopfzeile .tvka__title"),
+    document.querySelector(".tvka__kopfzeile .tvka__date"),
+    document.querySelector(".tvka__kopfzeile .tvka__clock"),
+    document.querySelector(".tvka__kopfzeile .tvka__pill"),
+  ];
+  const kopfRects = kopfEls.map((el) => {
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { text: (el.textContent ?? "").trim(), t: Math.round(r.top), b: Math.round(r.bottom), l: Math.round(r.left), r: Math.round(r.right), cy: (r.top + r.bottom) / 2 };
+  });
+  const kopfDa = kopfRects.every(Boolean);
+  const kopfEinzeilig = kopfDa && Math.max(...kopfRects.map((r) => r.t)) < Math.min(...kopfRects.map((r) => r.b)) - 2;
+  const kopfFrei = kopfDa && kopfRects.every((a, i) => kopfRects.every((b, j) => i === j || a.r <= b.l + 1 || b.r <= a.l + 1));
   const text = document.body.innerText;
   return {
     plaetze,
     anzahl: plaetze.length,
+    kopfRects,
+    kopfDa,
+    kopfEinzeilig,
+    kopfFrei,
+    markeDa: Boolean(document.querySelector(".tvka__brand")),
+    statusDa: Boolean(document.querySelector(".tvka__status")),
+    beschreibungen: document.querySelectorAll(".tvs__beschreibung").length,
     minFont,
     smallTargets,
     blue,
@@ -274,7 +294,6 @@ try {
           p.titel === e.titel &&
           p.kategorie === e.kategorie &&
           (e.status === null ? p.status.length > 0 : p.status === e.status) &&
-          p.beschreibung.length >= 12 &&
           p.btn === "Öffnen" &&
           p.href === e.href &&
           p.bild === e.bild &&
@@ -293,8 +312,12 @@ try {
       m.pfeile === 0 &&
       m.feld === "7 Spiele" &&
       m.titelKopf === "Spiele" &&
-      m.marke.includes("HAUSBOARD") &&
-      m.status.length >= 8 &&
+      m.kopfDa === true &&
+      m.kopfEinzeilig === true &&
+      m.kopfFrei === true &&
+      m.markeDa === false &&
+      m.statusDa === false &&
+      m.beschreibungen === 0 &&
       m.minFont >= 28 &&
       m.smallTargets.length === 0 &&
       m.blue.length === 0 &&
@@ -303,7 +326,7 @@ try {
       m.scrollH <= h &&
       errors.length === 0;
     check(
-      `Wenn ich /tv/spiele bei ${w}×${h} öffne, und ich die große Karte messe, dann steht genau ein Spiel groß und allein in seiner Karte (Kategorie, Name, Status in Messing, Beschreibung, Knopf Öffnen, Charakterbild rechts), Fokus auf FamilieParty, sieben Punkte mit aktivem Messingbalken, keine Pfeile, Text ≥ 28 px, Ziele ≥ 56 px, kein Scrollen, kein Blau, keine Emojis.`,
+      `Wenn ich /tv/spiele bei ${w}×${h} öffne, und ich die große Karte messe, dann steht der Kopf einzeilig (Spiele mit Datum links, Uhrzeit und 7 Spiele rechts, ohne HAUSBOARD und ohne Letzte Partie), genau ein Spiel groß und allein in seiner Karte (Kategorie, Name, Status in Messing, Knopf Öffnen, Charakterbild rechts, ohne Beschreibung), Fokus auf FamilieParty, sieben Punkte mit aktivem Messingbalken, keine Pfeile, Text ≥ 28 px, Ziele ≥ 56 px, kein Scrollen, kein Blau, keine Emojis.`,
       ok1,
       {
         status: res?.status(),
@@ -317,8 +340,12 @@ try {
         pfeile: m.pfeile,
         feld: m.feld,
         titelKopf: m.titelKopf,
-        marke: m.marke,
-        statusZeile: m.status,
+        kopfRects: m.kopfRects,
+        kopfEinzeilig: m.kopfEinzeilig,
+        kopfFrei: m.kopfFrei,
+        markeDa: m.markeDa,
+        statusDa: m.statusDa,
+        beschreibungen: m.beschreibungen,
         minFont: m.minFont,
         small: m.smallTargets?.slice(0, 3),
         blue: m.blue,
@@ -412,6 +439,24 @@ try {
       })
       .map((el) => el.getAttribute("data-tvs-card"));
     const li = document.querySelector("[data-salon-platz].is-active");
+    const rr = (el) => {
+      if (!el) return null;
+      const b = el.getBoundingClientRect();
+      return { t: Math.round(b.top), b: Math.round(b.bottom), l: Math.round(b.left), r: Math.round(b.right), w: Math.round(b.width), h: Math.round(b.height) };
+    };
+    const innen = [".tvs__kategorie", ".tvs__label", ".tvs__note", ".tvs__btn"].map((sel) => rr(li?.querySelector(sel)));
+    const textInKarte = Boolean(cr && innen.every((x) => x && x.t >= cr.top - 1 && x.b <= cr.bottom + 1 && x.l >= cr.left - 1 && x.r <= cr.right + 1));
+    const textFrei = innen.every((a, i) => innen.every((b, j) => i === j || !a || !b || a.b <= b.t + 1 || b.b <= a.t + 1));
+    const punkteEl = document.querySelector(".tvs__punkte");
+    const pr = rr(punkteEl);
+    const kopfEls = [
+      document.querySelector(".tvka__kopfzeile .tvka__title"),
+      document.querySelector(".tvka__kopfzeile .tvka__date"),
+      document.querySelector(".tvka__kopfzeile .tvka__clock"),
+      document.querySelector(".tvka__kopfzeile .tvka__pill"),
+    ];
+    const kopfR = kopfEls.map((el) => (el ? el.getBoundingClientRect() : null));
+    const kopfEinzeilig = kopfR.every(Boolean) && Math.max(...kopfR.map((r) => r.top)) < Math.min(...kopfR.map((r) => r.bottom)) - 2;
     return {
       scrollW: document.documentElement.scrollWidth,
       scrollH: document.documentElement.scrollHeight,
@@ -421,7 +466,6 @@ try {
       titel: (li?.querySelector(".tvs__label")?.textContent ?? "").trim(),
       kategorie: (li?.querySelector(".tvs__kategorie")?.textContent ?? "").trim(),
       status: (li?.querySelector(".tvs__note")?.textContent ?? "").trim(),
-      beschreibung: (li?.querySelector(".tvs__beschreibung")?.textContent ?? "").trim(),
       btn: (li?.querySelector(".tvs__btn")?.textContent ?? "").trim(),
       bild: img?.getAttribute("src") ?? "",
       bildGeladen: Boolean(img && img.complete && img.naturalWidth > 0),
@@ -435,7 +479,11 @@ try {
       viewport: vr,
       labelFs: parseFloat(getComputedStyle(li?.querySelector(".tvs__label") ?? active ?? document.body).fontSize),
       noteFs: parseFloat(getComputedStyle(li?.querySelector(".tvs__note") ?? active ?? document.body).fontSize),
-      beschreibungFs: parseFloat(getComputedStyle(li?.querySelector(".tvs__beschreibung") ?? active ?? document.body).fontSize),
+      innen,
+      textInKarte,
+      textFrei,
+      punkteRect: pr,
+      kopfEinzeilig,
       sichtbar,
       punkte: dot.length,
       punkteAktiv: dot.filter((p) => p.classList.contains("is-active")).length,
@@ -443,7 +491,7 @@ try {
       pfeile: document.querySelectorAll("[data-tvs-pfeil], .tvs__pfeil, .tvs__zaehler").length,
     };
   };
-  for (const [w, h] of [[960, 540], [1280, 600], [1366, 650], [1920, 900]]) {
+  for (const [w, h] of [[960, 400], [1024, 480], [1280, 520], [1280, 600], [1280, 720], [1366, 650], [1920, 900]]) {
     const { ctx, page, errors } = await mitKontext(browser, { width: w, height: h, state: TV_STATE });
     await page.goto(`${BASE}/tv/spiele`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector("[data-salon-root] [data-tvs-card]", { timeout: 30000 });
@@ -474,7 +522,6 @@ try {
           m.titel === e.titel &&
           m.kategorie === e.kategorie &&
           (e.status === null ? m.status.length > 0 : m.status === e.status) &&
-          m.beschreibung.length >= 12 &&
           m.btn === "Öffnen" &&
           m.bild === e.bild &&
           m.bildGeladen === true &&
@@ -497,10 +544,15 @@ try {
           g.h >= 100 &&
           m.labelFs >= 28 &&
           m.noteFs >= 28 &&
-          m.beschreibungFs >= 28 &&
+          m.textInKarte === true &&
+          m.textFrei === true &&
+          m.kopfEinzeilig === true &&
           m.punkte === 7 &&
           m.punkteAktiv === 1 &&
           m.punkteIndex === i &&
+          m.punkteRect &&
+          m.punkteRect.t >= c.bottom - 1 &&
+          m.punkteRect.b <= m.innerH - 1 &&
           m.pfeile === 0 &&
           m.scrollW <= w &&
           m.scrollH <= h
@@ -508,7 +560,7 @@ try {
       });
     const erste = slides[0] ?? {};
     check(
-      `Wenn ich /tv/spiele mit niedriger Höhe (${w}×${h}) öffne, und ich mit den Pfeiltasten alle sieben Spiele durchgehe, dann steht jedes Spiel allein und vollständig in seiner Karte (Text links, Charakterbild rechts), sieben Punkte mit aktivem Balken, keine Pfeile, ohne den Kopf zu überlappen, Text ≥ 28 px, kein Scrollen.`,
+      `Wenn ich /tv/spiele mit der Höhe ${h} px (${w}×${h}) öffne, und ich mit den Pfeiltasten alle sieben Spiele durchgehe, dann steht der Kopf einzeilig, jedes Spiel allein und vollständig in seiner Karte (Texte links passen in die Karte, Charakterbild rechts), Karte und sieben Punkte stehen ganz im Bild mit Luft nach unten, keine Pfeile, Text ≥ 28 px, kein Scrollen.`,
       proSlug && errors.length === 0,
       {
         viewport: `${w}x${h}`,
@@ -524,7 +576,10 @@ try {
           img: m.img,
           labelFs: m.labelFs,
           noteFs: m.noteFs,
-          beschreibungFs: m.beschreibungFs,
+          textInKarte: m.textInKarte,
+          textFrei: m.textFrei,
+          kopfEinzeilig: m.kopfEinzeilig,
+          punkteRect: m.punkteRect,
           punkteIndex: m.punkteIndex,
           pfeile: m.pfeile,
           stageTop: m.stageTop,

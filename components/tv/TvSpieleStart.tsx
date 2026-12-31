@@ -3,18 +3,17 @@
 /**
  * TV-Seite Spiele (/tv/spiele): eine große Karte je Spiel.
  *
- * Hülle (Wortzeichen, Uhr, Datum, Titelblock, Rückweg) kommt aus TvKeyart.
- * Der Kopf ist für die Spiele-Seite neu geordnet: oben links HAUSBOARD in
- * Messing, darunter Datum und der fette Titel „Spiele“; oben rechts die
- * Uhrzeit und darunter der Pill „7 Spiele“. Darunter eine ruhige Zeile mit
- * der letzten Partie.
+ * Hülle (Uhr, Datum, Rückweg) kommt aus TvKeyart. Der Kopf ist eine einzige
+ * kompakte Zeile: links „Spiele“ mit dem Datum daneben, rechts die Uhrzeit
+ * und der Pill „7 Spiele“. Keine HAUSBOARD-Leiste, keine Statuszeile.
  *
  * In der Mitte steht genau ein Spiel groß und allein in seiner Karte
- * (#14181d, 2 px Messingrahmen, Radius 36): links Kategorie, Name, Status
- * in Messing, ein Satz Beschreibung und der Knopf „Öffnen“ mit Play-Symbol,
- * rechts das Charakterbild des Spiels aus dem Salon. Darunter sieben Punkte,
- * der aktive als breiter Messingbalken. Keine Pfeile. Pfeiltasten
- * links/rechts (Umlauf) und Wischen wechseln das Spiel, OK/Enter öffnet.
+ * (#14181d, 2 px Messingrahmen): links Kategorie, Name, Status in Messing
+ * und der Knopf „Öffnen“ mit Play-Symbol, rechts das Charakterbild des
+ * Spiels aus dem Salon. Darunter sieben Punkte, der aktive als breiter
+ * Messingbalken. Keine Pfeile. Alle Größen sind aus der Viewport-Höhe
+ * abgeleitet, damit die Karte bei 400 bis 1080 px Höhe ganz im Bild bleibt.
+ * Pfeiltasten links/rechts (Umlauf) und Wischen wechseln, OK/Enter öffnet.
  * Kein Scrollen, kein Ton am TV, kein Leuchtschein, keine Emojis.
  */
 import Link from "next/link";
@@ -27,7 +26,6 @@ export interface SpieleKarte {
   titel: string;
   kategorie: string;
   text: string;
-  beschreibung: string;
   href: string;
   bild: string;
 }
@@ -37,12 +35,10 @@ const WISCH_MIN = 48;
 
 export default function TvSpieleStart({
   titel,
-  status,
   feld,
   karten,
 }: {
   titel: string;
-  status: string;
   feld: string;
   karten: SpieleKarte[];
 }) {
@@ -101,9 +97,10 @@ export default function TvSpieleStart({
     <TvKeyart
       page="spiele"
       klassisch
+      kopfZeile
       bg={BG}
       titel={titel}
-      status={status}
+      status=""
       feld={feld}
       aktiv={aktuelle?.slug ?? ""}
       ariaLabel="Spiele am TV"
@@ -148,7 +145,7 @@ export default function TvSpieleStart({
                       data-tvs-card={k.slug}
                       data-active={istAktiv ? "true" : "false"}
                       aria-current={istAktiv ? "true" : undefined}
-                      aria-label={`${k.titel}: ${k.text}. ${k.beschreibung} Öffnen.`}
+                      aria-label={`${k.titel}: ${k.text}. Öffnen.`}
                       tabIndex={istAktiv ? 0 : -1}
                       onFocus={() => {
                         if (aktivRef.current !== index) setzeAktiv(index, false);
@@ -158,7 +155,6 @@ export default function TvSpieleStart({
                         <span className="tvs__kategorie">{k.kategorie}</span>
                         <span className="tvs__label">{k.titel}</span>
                         <span className="tvs__note">{k.text}</span>
-                        <span className="tvs__beschreibung">{k.beschreibung}</span>
                         <span className="tvs__btn">
                           <span className="tvs__play" aria-hidden="true" />
                           Öffnen

@@ -101,6 +101,11 @@ export interface TvKeyartProps {
   bgs?: Array<{ src: string; slug?: string; aktiv?: boolean }>;
   /** Große klassische Keyart-Seiten mit weiterem Rand und großer Serifenschrift. */
   klassisch?: boolean;
+  /**
+   * Kompakter Kopf in einer Zeile (für /tv/spiele): links Titel mit Datum,
+   * rechts Uhrzeit und Feld. Ohne HAUSBOARD-Leiste und ohne Statuszeile.
+   */
+  kopfZeile?: boolean;
   /** Ziel der Marke oben links (Standard /tv; Startseite /tv/koppeln). */
   homeHref?: string;
   homeLabel?: string;
@@ -133,6 +138,7 @@ export default function TvKeyart({
   bg,
   bgs,
   klassisch = false,
+  kopfZeile = false,
   homeHref = "/tv",
   homeLabel = "HausBoard Start",
   backFocus,
@@ -256,32 +262,55 @@ export default function TvKeyart({
         <div className="tvka__scrim" />
       </div>
 
-      <header className="tvka__head">
-        <Link href={homeHref} className="tvka__brand" data-tvka-home aria-label={homeLabel}>
-          <span className="tvka__mark" aria-hidden="true" />
-          <span className="tvka__word">HAUSBOARD</span>
-        </Link>
-        <time className="tvka__clock" dateTime={uhr} aria-label={`Uhrzeit ${uhr}`}>
-          {uhr}
-        </time>
-      </header>
+      {kopfZeile ? (
+        <header className="tvka__kopfzeile">
+          <div className="tvka__kopf-links">
+            <h1 className="tvka__title" data-tvka-title>
+              {titel}
+            </h1>
+            <p className="tvka__date" data-tvka-date>
+              {datum}
+            </p>
+          </div>
+          <div className="tvka__kopf-rechts">
+            <time className="tvka__clock" dateTime={uhr} aria-label={`Uhrzeit ${uhr}`}>
+              {uhr}
+            </time>
+            <p className="tvka__pill" data-tvka-field>
+              {feld}
+            </p>
+          </div>
+        </header>
+      ) : (
+        <>
+          <header className="tvka__head">
+            <Link href={homeHref} className="tvka__brand" data-tvka-home aria-label={homeLabel}>
+              <span className="tvka__mark" aria-hidden="true" />
+              <span className="tvka__word">HAUSBOARD</span>
+            </Link>
+            <time className="tvka__clock" dateTime={uhr} aria-label={`Uhrzeit ${uhr}`}>
+              {uhr}
+            </time>
+          </header>
 
-      <section className="tvka__hero" aria-live="polite">
-        <p className="tvka__date" data-tvka-date>
-          {datum}
-        </p>
-        <h1 className="tvka__title" data-tvka-title>
-          {titel}
-        </h1>
-        <span className="tvka__rule" aria-hidden="true" />
-        <p className="tvka__status" data-tvka-status>
-          {status}
-        </p>
-        {extra}
-        <p className="tvka__pill" data-tvka-field>
-          {feld}
-        </p>
-      </section>
+          <section className="tvka__hero" aria-live="polite">
+            <p className="tvka__date" data-tvka-date>
+              {datum}
+            </p>
+            <h1 className="tvka__title" data-tvka-title>
+              {titel}
+            </h1>
+            <span className="tvka__rule" aria-hidden="true" />
+            <p className="tvka__status" data-tvka-status>
+              {status}
+            </p>
+            {extra}
+            <p className="tvka__pill" data-tvka-field>
+              {feld}
+            </p>
+          </section>
+        </>
+      )}
 
       <section className={stageClass ? `tvka__stage ${stageClass}` : "tvka__stage"} {...stageProps}>
         {children}
