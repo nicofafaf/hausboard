@@ -796,6 +796,153 @@
   }
 }
 
+/* Anti-Schummel-Jury: Vollbild am Handy, ein-Daumen-bedienbar, Ziele ≥ 56 px. */
+.act-hand__jury {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 2vh, 20px);
+  padding: max(20px, env(safe-area-inset-top)) 18px max(20px, env(safe-area-inset-bottom));
+  background: #0b0d10;
+  color: #f2efe9;
+  overflow-y: auto;
+}
+
+.act-hand__jurykicker {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #c9a227;
+}
+
+.act-hand__juryterm {
+  margin: 0;
+  width: 100%;
+  padding: 14px 10px;
+  border: 3px solid #c9a227;
+  border-radius: 16px;
+  background: #0b0d10;
+  font-family: var(--act-serif, Georgia, "Times New Roman", serif);
+  font-size: clamp(36px, 12vw, 64px);
+  font-weight: 700;
+  line-height: 1.05;
+  text-align: center;
+  color: #f2efe9;
+  overflow-wrap: anywhere;
+}
+
+.act-hand__jurycat {
+  margin: 0;
+  font-size: 18px;
+  color: #9aa3ad;
+}
+
+.act-hand__juryfrage {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.act-hand__jurybuttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+}
+
+.act-hand__jurybtn {
+  min-height: 92px;
+  padding: 12px 10px;
+  border: 2px solid #c9a227;
+  border-radius: 16px;
+  font-size: clamp(19px, 5.6vw, 24px);
+  font-weight: 700;
+  line-height: 1.15;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.act-hand__jurybtn--ok {
+  background: #c9a227;
+  color: #0b0d10;
+}
+
+.act-hand__jurybtn--verstoss {
+  background: #15181d;
+  color: #f2efe9;
+}
+
+.act-hand__jurybtn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.act-hand__jurybtn:focus-visible {
+  outline: 3px solid #f2efe9;
+  outline-offset: 2px;
+}
+
+.act-hand__juryhint,
+.act-hand__jurywait {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.35;
+  text-align: center;
+  color: #f2efe9;
+}
+
+.act-hand__jurywait {
+  padding: 14px 12px;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  border-radius: 14px;
+  width: 100%;
+}
+
+.act-hand__juryvoters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.act-hand__juryvoter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  color: #9aa3ad;
+}
+
+.act-hand__jurydot {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #c9a227;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.act-hand__juryvoter.is-voted {
+  color: #f2efe9;
+}
+
+.act-hand__juryvoter.is-voted .act-hand__jurydot {
+  background: #c9a227;
+}
+
+.act-hand__erraten {
+  min-height: 56px;
+  margin-bottom: 10px;
+}
+
 /* Runde 18: Vollbild-Karte am Handy und sichtbare Teamwahl in der Lobby. */
 .act-hand__termcard--voll {
   position: fixed;

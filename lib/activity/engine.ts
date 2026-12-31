@@ -205,6 +205,35 @@ export interface ActivityCurrentTurn {
   terms: number;
 }
 
+export type ActivityJuryVote = "ok" | "verstoss";
+
+export interface ActivityJuryVoteEntry {
+  playerId: string;
+  vote: ActivityJuryVote;
+  at: number;
+}
+
+/**
+ * Anti-Schummel-Jury nach „Erraten“ oder Zeitablauf: Der Timer steht, der
+ * Begriff liegt offen auf dem Tisch, die anderen Personen stimmen ab.
+ * Verstoß braucht eine strikte Mehrheit aller Stimmberechtigten, sonst OK.
+ */
+export interface ActivityJury {
+  term: ActivityTerm;
+  presenterId: string;
+  cause: "erraten" | "zeit";
+  startedAt: number;
+  endsAt: number;
+  eligible: string[];
+  votes: ActivityJuryVoteEntry[];
+  art: "party" | "brett";
+  /** Restzeit beim Stopp (für den Funkenregen bei höchstens 5 s). */
+  restMs: number | null;
+}
+
+/** Dauer der Abstimmung nach dem Stopp. */
+export const ACTIVITY_JURY_MS = 6_000;
+
 export interface ActivityRoom {
   code: string;
   hostId: string;
@@ -262,6 +291,8 @@ export interface ActivityRoom {
   pauseAufloesung?: boolean;
   /** Begriff des gerade beendeten Zugs; nur in der Pause sichtbar. */
   pauseTerm?: { term: string; category: ActivityCategory } | null;
+  /** Laufende Anti-Schummel-Jury; solange sie läuft, steht der Timer. */
+  jury?: ActivityJury | null;
   /** Klassik: gewählte Risikostufe 3/4/5 und offene Runde (rotes Feld). */
   risiko: ActivityRisiko | null;
   offeneRunde: boolean;
@@ -815,6 +846,7 @@ function startTurn(room: ActivityRoom, now: number): ActivityRoom {
     nextAt: null,
     turnStartedAt: now,
     termShownAt: now,
+    jury: null,
     turnEndsAt: now + room.turnMs,
     currentTurn: { points: 0, terms: 0 },
     updatedAt: now,
@@ -947,6 +979,7 @@ function endTurn(room: ActivityRoom, now: number): ActivityRoom {
   const results = [...room.results, result];
   const cleared: ActivityRoom = {
     ...room,
+    jury: null,
     term: null,
     pauseTerm: room.term ? { term: room.term.term, category: room.term.category } : null,
     presenterId: null,
@@ -1869,6 +1902,10 @@ export function judgeBoardActivity(
 
 /** Zeitgesteuerte Übergänge: Countdown in der Lobby, Brettlauf, Zuguhr, Zwischenstand. */
 export function advanceActivity(room: ActivityRoom, now: number = Date.now()): ActivityRoom {
+  if (room.jury) {
+    if (now >= room.jury.endsAt) return loeseJury(room, now);
+    return room;
+  }
   if (room.phase === "spiel" && room.step !== null) {
     if (room.step === "laufen" && room.move && now >= room.move.endsAt) {
       const move = room.move;
@@ -1904,6 +1941,10 @@ export function advanceActivity(room: ActivityRoom, now: number = Date.now()): A
       return finishBoardTurn(room, now);
     }
     if (room.step === "karte" && room.turnEndsAt !== null && now >= room.turnEndsAt) {
+      const presenterId = room.turnPlayerId ?? room.presenterId;
+      if (presenterId && room.term) {
+        return oeffneJury(room, presenterId, "zeit", now);
+      }
       return {
         ...room,
         step: "wertung",
@@ -1953,6 +1994,9 @@ export function advanceActivity(room: ActivityRoom, now: number = Date.now()): A
     return room;
   }
   if (room.phase === "spiel" && room.turnEndsAt !== null && now >= room.turnEndsAt) {
+    if (room.party === true && room.term && room.presenterId) {
+      return oeffneJury(room, room.presenterId, "zeit", now);
+    }
     return endTurn(room, now);
   }
   if (room.phase === "zug_ende" && room.nextAt !== null && now >= room.nextAt) {
@@ -2005,6 +2049,182 @@ export function claimActivityPresenter(
  * Richtig oder Weiter – nur die darstellende Person, nur in ihrem Zug, nur vor
  * Ablauf der Zeit. Danach liegt sofort der nächste Begriff bereit.
  */
+/**
+ * Stimmberechtigt sind alle anderen Personen. Im Team-Modus (sobald die
+ * darstellende Person ein Team hat) stimmt nur das gegnerische Team ab – nicht
+ * der Darsteller und nicht sein eigenes Team.
+ */
+export function activityJuryEligible(room: ActivityRoom, presenterId: string): string[] {
+  const presenter = activityPlayer(room, presenterId);
+  return room.players
+    .filter((player) => {
+      if (player.id === presenterId) return false;
+      if (presenter?.teamId && player.teamId === presenter.teamId) return false;
+      return true;
+    })
+    .map((player) => player.id);
+}
+
+/**
+ * Öffnet die Jury: Timer stoppt in genau diesem Moment, der Begriff wird
+ * öffentlich. Gibt es niemanden, der abstimmen kann, gilt sofort OK.
+ */
+function oeffneJury(
+  room: ActivityRoom,
+  presenterId: string,
+  cause: "erraten" | "zeit",
+  now: number,
+): ActivityRoom {
+  if (room.jury) throw new Error("Die Jury entscheidet schon.");
+  if (room.phase !== "spiel" || !room.term) throw new Error("Gerade läuft kein Begriff.");
+  const art: ActivityJury["art"] = room.step === "karte" ? "brett" : "party";
+  if (art === "brett" && room.step !== "karte") throw new Error("Gerade liegt keine Karte vor.");
+  const presenter = activityPlayer(room, presenterId);
+  if (!presenter) throw new Error("Die darstellende Person fehlt.");
+  const eligible = activityJuryEligible(room, presenterId);
+  const restMs = room.turnEndsAt !== null ? Math.max(0, room.turnEndsAt - now) : null;
+  const jury: ActivityJury = {
+    term: room.term,
+    presenterId,
+    cause,
+    startedAt: now,
+    endsAt: now + ACTIVITY_JURY_MS,
+    eligible,
+    votes: [],
+    art,
+    restMs,
+  };
+  const gestoppt: ActivityRoom = {
+    ...room,
+    jury,
+    presenterId,
+    turnEndsAt: now,
+    updatedAt: now,
+  };
+  if (eligible.length === 0) return loeseJury(gestoppt, now);
+  return gestoppt;
+}
+
+/** „Erraten“ am Handy: nur die darstellende Person, nur für den aktuellen Begriff. */
+export function errateActivity(
+  room: ActivityRoom,
+  playerId: string,
+  now: number = Date.now(),
+  termId?: string,
+): ActivityRoom {
+  if (room.phase !== "spiel" || !room.term) throw new Error("Gerade läuft kein Zug.");
+  const presenterId = room.step === "karte" ? room.turnPlayerId : room.presenterId;
+  if (!presenterId || presenterId !== playerId) throw new Error("Nur die darstellende Person tippt.");
+  if (termId !== undefined && termId !== room.term.id) throw new Error("Der Begriff hat gewechselt.");
+  if (room.jury) throw new Error("Die Jury entscheidet schon.");
+  if (room.turnEndsAt !== null && now > room.turnEndsAt && room.party !== true) {
+    // Nach Ablauf startet die Zeit-Jury, nicht mehr der Tipp.
+    throw new Error("Die Zeit ist vorbei.");
+  }
+  return oeffneJury(room, playerId, "erraten", now);
+}
+
+/** Stimme in der Jury: eine pro Person und Begriff, nur Stimmberechtigte, nie nach Ablauf. */
+export function voteActivityJury(
+  room: ActivityRoom,
+  playerId: string,
+  vote: ActivityJuryVote,
+  now: number = Date.now(),
+  termId?: string,
+): ActivityRoom {
+  const jury = room.jury;
+  if (!jury) throw new Error("Gerade entscheidet keine Jury.");
+  if (now >= jury.endsAt) throw new Error("Die Abstimmung ist vorbei.");
+  if (termId !== undefined && termId !== jury.term.id) throw new Error("Der Begriff hat gewechselt.");
+  if (!jury.eligible.includes(playerId)) throw new Error("Bei dieser Jury stimmst du nicht mit.");
+  if (jury.votes.some((entry) => entry.playerId === playerId)) return room;
+  const votes = [...jury.votes, { playerId, vote, at: now }];
+  const mitStimmen: ActivityRoom = {
+    ...room,
+    jury: { ...jury, votes },
+    updatedAt: now,
+  };
+  const E = jury.eligible.length;
+  const gegen = votes.filter((entry) => entry.vote === "verstoss").length;
+  // Strikte Mehrheit gegen den Darsteller steht fest, oder alle haben gestimmt.
+  if (2 * gegen > E || votes.length === E) return loeseJury(mitStimmen, now);
+  return mitStimmen;
+}
+
+/** Wertet die Jury aus: nur eine strikte Mehrheit der Stimmberechtigten ist Verstoß, sonst OK. */
+function loeseJury(room: ActivityRoom, now: number): ActivityRoom {
+  const jury = room.jury;
+  if (!jury) return room;
+  const E = jury.eligible.length;
+  const gegen = jury.votes.filter((entry) => entry.vote === "verstoss").length;
+  const ok = 2 * gegen <= E;
+  const cleared: ActivityRoom = { ...room, jury: null };
+  if (jury.art === "brett") {
+    const wertung: ActivityRoom = {
+      ...cleared,
+      step: "wertung",
+      turnEndsAt: null,
+      nextAt: null,
+      presenterId: jury.presenterId,
+      updatedAt: now,
+    };
+    return judgeBoardActivity(wertung, room.hostId, ok ? "richtig" : "weiter", now);
+  }
+  const turn = cleared.currentTurn ?? { points: 0, terms: 0 };
+  const currentTurn: ActivityCurrentTurn = {
+    points: turn.points + (ok ? 1 : 0),
+    terms: turn.terms + 1,
+  };
+  const withScore: ActivityRoom = {
+    ...cleared,
+    teams:
+      ok && cleared.teamId
+        ? cleared.teams.map((team) =>
+            team.id === cleared.teamId ? { ...team, score: team.score + 1 } : team,
+          )
+        : cleared.teams,
+    currentTurn,
+    updatedAt: now,
+  };
+  if (cleared.party === true && ok && cleared.teamId) {
+    const scored = withScore.teams.find((team) => team.id === cleared.teamId);
+    if (scored && scored.score >= (cleared.zielPunkte ?? ACTIVITY_PARTY_ZIEL)) {
+      return endPartyWithWinner({ ...withScore, turnEndsAt: null }, now, scored.id);
+    }
+  }
+  // Team-Partie: Nach der Jury endet der Zug wie bisher beim Zeitablauf.
+  // Nur wenn vorher „Erraten“ kam und Restzeit übrig ist, geht es mit
+  // derselben Person, dem nächsten Begriff und der Restzeit weiter.
+  if (cleared.party === true) {
+    const restMs = ok ? (jury.restMs ?? 0) : 0;
+    if (restMs <= 0) {
+      return endTurn({ ...withScore, phase: "spiel", jury: null, term: jury.term }, now);
+    }
+    const nextTerm = cleared.deck[cleared.deckIndex] ?? null;
+    if (!nextTerm) {
+      return endTurn({ ...withScore, phase: "spiel", jury: null, term: jury.term }, now);
+    }
+    return {
+      ...withScore,
+      term: nextTerm,
+      deckIndex: cleared.deckIndex + 1,
+      termShownAt: now,
+      turnEndsAt: now + restMs,
+      jury: null,
+    };
+  }
+  const nextTerm = cleared.deck[cleared.deckIndex] ?? null;
+  if (!nextTerm) return endTurn({ ...withScore, phase: "spiel", jury: null }, now);
+  return {
+    ...withScore,
+    term: nextTerm,
+    deckIndex: cleared.deckIndex + 1,
+    termShownAt: now,
+    turnEndsAt: now + cleared.turnMs,
+    jury: null,
+  };
+}
+
 export function answerActivity(
   room: ActivityRoom,
   playerId: string,
@@ -2220,6 +2440,7 @@ export function isActivityExpired(room: ActivityRoom, now: number = Date.now()):
 /** Nächster Zeitpunkt, zu dem der Server von selbst weiterschalten muss. */
 export function activityDueAt(room: ActivityRoom): number | null {
   if (room.closed || room.finished) return null;
+  if (room.jury) return room.jury.endsAt;
   if (room.phase === "spiel" && room.step !== null) {
     if (room.step === "laufen") return room.move?.endsAt ?? null;
     if (room.step === "feld" || room.step === "ereignis") return room.nextAt;
@@ -2347,6 +2568,24 @@ export interface PublicActivityState {
   teamDraw: ActivityTeamDraw | null;
   /** Nur für das Handy der darstellenden Person; am TV und für alle anderen null. */
   term: ActivityTerm | null;
+  /** Laufende Anti-Schummel-Jury: öffentlicher Begriff, verdeckte Stimmpunkte, eigene Stimme. */
+  jury: {
+    active: true;
+    term: string;
+    termId: string;
+    category: ActivityCategory;
+    cause: "erraten" | "zeit";
+    startedAt: number;
+    endsAt: number;
+    restMs: number | null;
+    art: "party" | "brett";
+    voters: Array<{ id: string; name: string; hasVoted: boolean }>;
+    /** Nur am eigenen Handy: darf ich abstimmen, habe ich schon, was habe ich gewählt. */
+    canVote: boolean;
+    eligible: boolean;
+    hasVoted: boolean;
+    myVote: ActivityJuryVote | null;
+  } | null;
   termShownAt: number | null;
   endsAt: number | null;
   nextAt: number | null;
@@ -2463,6 +2702,41 @@ export function publicActivity(
       ? { term: room.pauseTerm.term, text: activityPauseText(room.pauseTerm) }
       : null;
   const schlusszug = room.phase === "ergebnis" ? room.schlusszug ?? null : null;
+  const juryAktiv = room.jury ?? null;
+  const juryVoters = juryAktiv
+    ? juryAktiv.eligible.map((id) => ({
+        id,
+        name: activityPlayer(room, id)?.name ?? "",
+        hasVoted: juryAktiv.votes.some((entry) => entry.playerId === id),
+      }))
+    : [];
+  const meineJuryStimme =
+    juryAktiv && audience === "play" && meId
+      ? (juryAktiv.votes.find((entry) => entry.playerId === meId) ?? null)
+      : null;
+  const jury = juryAktiv
+    ? {
+        active: true as const,
+        term: juryAktiv.term.term,
+        termId: juryAktiv.term.id,
+        category: juryAktiv.term.category,
+        cause: juryAktiv.cause,
+        startedAt: juryAktiv.startedAt,
+        endsAt: juryAktiv.endsAt,
+        restMs: juryAktiv.restMs,
+        art: juryAktiv.art,
+        voters: juryVoters,
+        canVote:
+          audience === "play" &&
+          meId !== null &&
+          juryAktiv.eligible.includes(meId) &&
+          meineJuryStimme === null &&
+          now < juryAktiv.endsAt,
+        eligible: audience === "play" && meId !== null && juryAktiv.eligible.includes(meId),
+        hasVoted: meineJuryStimme !== null,
+        myVote: meineJuryStimme?.vote ?? null,
+      }
+    : null;
   const schlusszugSieger = boardWinner
     ? (room.players.find((player) => player.id === room.winnerPlayerId)?.name ?? null)
     : winnerTeams.length > 0
@@ -2509,6 +2783,7 @@ export function publicActivity(
       ? { id: room.teamDraw.id, assignment: { ...room.teamDraw.assignment }, at: room.teamDraw.at }
       : null,
     term: revealTerm ? (room.term ? { ...room.term } : null) : null,
+    jury,
     termShownAt: revealTerm ? room.termShownAt : null,
     endsAt: room.phase === "spiel" ? room.turnEndsAt : null,
     nextAt: room.nextAt,

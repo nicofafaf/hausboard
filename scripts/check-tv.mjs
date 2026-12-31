@@ -223,6 +223,12 @@ const CHECKS = [
     states: { TV_STATE: "tv", AUTH_STATE: "selina" },
   },
   {
+    name: "activity-jury-check",
+    script: "scripts/activity-jury-check.mjs",
+    note: "Activity Anti-Schummel-Jury: Wenn der Darsteller „Erraten“ drückt, und die Gegner abstimmen, dann stoppt der Timer, der Begriff erscheint groß am TV (#f2efe9/#c9a227, verdeckte Punkte), nur das gegnerische Team stimmt ab, Gleichstand = OK, Mehrheit Verstoß = kein Punkt, 6-s-Timeout = OK",
+    states: { TV_STATE: "tv", AUTH_STATE: "selina" },
+  },
+  {
     name: "tv-diashow-check",
     script: "scripts/tv-diashow-check.mjs",
     note: "W2-Dia-Show am TV: 6 Folien (12 s, 600 ms Überblendung), Pause 10 min bei OK, Leiste mit 3 Zielen (88 px), Fokus/Pfeile/Zurück, Gelb #e8c34a für überfällig, 1280×720 und 1920×1080, prefers-reduced-motion hart, offline ruhig",
@@ -351,6 +357,10 @@ async function main() {
     // nach zwei Treffern kommt; der Server muss mit demselben Wert laufen.
     if (selected.some((c) => c.name === "welle-wb-check") && !process.env.HAUSBOARD_TEST_ZIEL) {
       process.env.HAUSBOARD_TEST_ZIEL = "2";
+    }
+    // Anti-Schummel-Jury: genug Punkte für drei OK-Runden in einer Partie.
+    if (selected.some((c) => c.name === "activity-jury-check") && !process.env.HAUSBOARD_TEST_ZIEL) {
+      process.env.HAUSBOARD_TEST_ZIEL = "9";
     }
     // Festes Startfeld nur für Gäste der Activity-Prüfungen: Clara auf Index 24
     // (Handy: nach drei Runden Doppel/Buzzer und Sieg) und Lukas auf Index 28

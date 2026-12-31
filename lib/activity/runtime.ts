@@ -14,6 +14,7 @@ import {
   jokerActivity,
   deleteActivityTeam,
   endActivityGame,
+  errateActivity,
   finishBoardCard,
   isActivityExpired,
   judgeBoardActivity,
@@ -42,11 +43,13 @@ import {
   startBoardActivity,
   touchActivity,
   verstossActivity,
+  voteActivityJury,
   waehleRisiko,
 } from "./engine";
 import {
   ACTIVITY_PARTY_ZIEL,
   ACTIVITY_TEAM_COLOR_KEYS,
+  type ActivityJuryVote,
   type ActivityModus,
   type ActivityRisiko,
   type ActivityRoom,
@@ -143,6 +146,7 @@ function ensureHydrated(): void {
       offeneRunden: room.offeneRunden !== false,
       pauseAufloesung: room.pauseAufloesung !== false,
       pauseTerm: room.pauseTerm ?? null,
+      jury: room.jury ?? null,
       risiko: room.risiko === 3 || room.risiko === 4 || room.risiko === 5 ? room.risiko : null,
       offeneRunde: room.offeneRunde === true,
       buzzer: room.buzzer ?? null,
@@ -728,6 +732,25 @@ export function answerActivityRoom(
   termId?: string,
 ): { room: ActivityRoom | null; error: string | null } {
   return apply(code, (room, now) => answerActivity(room, playerId, outcome, now, termId));
+}
+
+/** „Erraten“ am Handy: öffnet die Anti-Schummel-Jury und stoppt den Timer. */
+export function errateActivityRoom(
+  code: string,
+  playerId: string,
+  termId?: string,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => errateActivity(room, playerId, now, termId));
+}
+
+/** Stimme in der Jury (ok oder verstoss). */
+export function juryVoteActivityRoom(
+  code: string,
+  playerId: string,
+  vote: ActivityJuryVote,
+  termId?: string,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => voteActivityJury(room, playerId, vote, now, termId));
 }
 
 export function nextActivityTurnInRoom(

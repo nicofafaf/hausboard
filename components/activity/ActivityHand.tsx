@@ -23,6 +23,7 @@ import {
 import { ACTIVITY_CATEGORY_HINT, ACTIVITY_CATEGORY_LABEL } from "@/lib/activity/pool";
 import { ACTIVITY_FELD_LABEL, activityFeldTyp } from "@/lib/activity/brett";
 import { APP_VERSION_LABEL } from "@/lib/version";
+import { vibriere } from "@/lib/game/haptik";
 import { useActivityRoom } from "./useActivityRoom";
 import ActivityKartenruecken from "./ActivityKartenruecken";
 
@@ -191,6 +192,19 @@ export default function ActivityHand({
     },
     [code, setRoom],
   );
+
+  // Haptik bei 10 s, 5 s und 0 s für die darstellende Person am Handy.
+  const haptikRef = useRef<string>("");
+  useEffect(() => {
+    if (current.phase !== "spiel" || current.step || !current.me?.isPresenter) return;
+    if (current.endsAt === null) return;
+    const rest = Math.max(0, Math.ceil((current.endsAt - serverNow) / 1000));
+    if (rest !== 10 && rest !== 5 && rest !== 0) return;
+    const key = `${current.term?.id ?? ""}:${rest}`;
+    if (haptikRef.current === key) return;
+    haptikRef.current = key;
+    vibriere(rest === 0 ? "aktion" : "tippen");
+  }, [current.phase, current.step, current.me?.isPresenter, current.endsAt, current.term?.id, serverNow]);
 
   const me = current.me;
   const inCurrentTeam = me?.inCurrentTeam ?? false;
@@ -565,6 +579,18 @@ export default function ActivityHand({
                 </button>
                 <button
                   type="button"
+                  className="act-hand__primary act-hand__erraten"
+                  data-act-erraten
+                  disabled={pending || !current.term}
+                  onClick={() => {
+                    vibriere("aktion");
+                    void call({ action: "erraten", termId: current.term?.id });
+                  }}
+                >
+                  Erraten
+                </button>
+                <button
+                  type="button"
                   className="act-hand__secondary act-hand__fertig"
                   data-act-fertig
                   disabled={pending}
@@ -754,12 +780,14 @@ export default function ActivityHand({
                   type="button"
                   className="act-hand__primary act-hand__answer act-hand__answer--gross"
                   data-act-answer-richtig
+                  data-act-erraten
                   disabled={pending}
-                  onClick={() =>
-                    void call({ action: "answer", outcome: "richtig", termId: current.term?.id })
-                  }
+                  onClick={() => {
+                    vibriere("aktion");
+                    void call({ action: "erraten", termId: current.term?.id });
+                  }}
                 >
-                  Treffer
+                  Erraten
                 </button>
                 <button
                   type="button"
@@ -933,6 +961,74 @@ export default function ActivityHand({
           {APP_VERSION_LABEL}
         </p>
       )}
+
+      {current.jury ? (
+        <section className="act-hand__jury" data-act-jury aria-live="polite">
+          <p className="act-hand__jurykicker">Jury · Begriff prüfen</p>
+          <p className="act-hand__juryterm" data-act-jury-term>
+            {current.jury.term}
+          </p>
+          <p className="act-hand__jurycat">
+            {ACTIVITY_CATEGORY_LABEL[current.jury.category]}
+          </p>
+          {current.jury.canVote ? (
+            <>
+              <p className="act-hand__juryfrage">Stimmt der Begriff?</p>
+              <div className="act-hand__jurybuttons">
+                <button
+                  type="button"
+                  className="act-hand__jurybtn act-hand__jurybtn--ok"
+                  data-act-jury-ok
+                  disabled={pending}
+                  onClick={() => {
+                    vibriere("tippen");
+                    void call({ action: "jury", vote: "ok", termId: current.jury?.termId });
+                  }}
+                >
+                  Stimmt (OK)
+                </button>
+                <button
+                  type="button"
+                  className="act-hand__jurybtn act-hand__jurybtn--verstoss"
+                  data-act-jury-verstoss
+                  disabled={pending}
+                  onClick={() => {
+                    vibriere("tippen");
+                    void call({ action: "jury", vote: "verstoss", termId: current.jury?.termId });
+                  }}
+                >
+                  Verstoß / Falsch
+                </button>
+              </div>
+              <p className="act-hand__juryhint">Ein Tipp genügt. Jede Person zählt einmal.</p>
+            </>
+          ) : current.jury.hasVoted ? (
+            <p className="act-hand__jurywait" data-act-jury-wait>
+              Stimme abgegeben:{" "}
+              {current.jury.myVote === "ok" ? "Stimmt (OK)" : "Verstoß / Falsch"}. Die Jury entscheidet.
+            </p>
+          ) : (
+            <p className="act-hand__jurywait" data-act-jury-wait>
+              {current.jury.eligible
+                ? "Die Abstimmung ist vorbei. Die Jury entscheidet."
+                : "Die anderen stimmen ab. Schau auf den Fernseher."}
+            </p>
+          )}
+          <ul className="act-hand__juryvoters" aria-label="Abgestimmt">
+            {current.jury.voters.map((voter) => (
+              <li
+                key={voter.id}
+                className={voter.hasVoted ? "act-hand__juryvoter is-voted" : "act-hand__juryvoter"}
+                data-act-jury-voter={voter.name}
+                data-voted={voter.hasVoted ? "true" : "false"}
+              >
+                <span className="act-hand__jurydot" aria-hidden="true" />
+                <span>{voter.name}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </main>
   );
 }

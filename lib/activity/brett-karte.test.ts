@@ -16,6 +16,7 @@ import {
   setActivityFigur,
   setActivityTurnMs,
   startBoardActivity,
+  voteActivityJury,
   type ActivityRoom,
 } from "./engine";
 
@@ -118,21 +119,24 @@ describe("Activity: Karte am Handy (Baustein 5)", () => {
     expect(standard.turnEndsAt).not.toBeNull();
   });
 
-  it("läuft der Timer ab, fragt der TV Richtig; Richtig gibt einen Punkt und danach ist Lukas dran", () => {
+  it("läuft der Timer ab, öffnet die Jury; OK gibt einen Punkt und danach ist Lukas dran", () => {
     const { room, now: cardAt } = toCard(pairStarted(), T0 + 5000, 1);
     const due = room.turnEndsAt!;
     expect(advanceActivity(room, due - 1).step).toBe("karte");
-    const wertung = advanceActivity(room, due);
-    expect(wertung.step).toBe("wertung");
-    expect(wertung.turnPlayerId).toBe(NICO.id);
-    expect(wertung.turnEndsAt).toBeNull();
-    expect(activityDueAt(wertung)).toBeNull();
-    expect(publicActivity(wertung, "play", due, NICO.id).term).toBeNull();
-    expect(publicActivity(wertung, "tv", due).term).toBeNull();
-
-    expect(() => judgeBoardActivity(wertung, NICO.id, "richtig", due)).toThrow();
-    expect(() => judgeBoardActivity(wertung, LUKAS.id, "richtig", due)).toThrow(/TV/);
-    const danach = judgeBoardActivity(wertung, TV.id, "richtig", due + 10);
+    const jury = advanceActivity(room, due);
+    expect(jury.step).toBe("karte");
+    expect(jury.jury?.cause).toBe("zeit");
+    expect(jury.turnEndsAt).toBe(due);
+    expect(publicActivity(jury, "tv", due).term).toBeNull();
+    expect(publicActivity(jury, "tv", due).jury?.term).toBe(room.term!.term);
+    expect(publicActivity(jury, "play", due, NICO.id).jury?.canVote).toBe(false);
+    expect(publicActivity(jury, "play", due, NICO.id).jury?.term).toBe(room.term!.term);
+    // Lukas ist der einzige Stimmberechtigte und stimmt zu: die Jury wertet selbst aus.
+    const danach = voteActivityJury(jury, LUKAS.id, "ok", due + 100);
+    expect(danach.jury).toBeNull();
+    expect(activityDueAt(danach)).toBeNull();
+    expect(publicActivity(danach, "play", due + 150, NICO.id).term).toBeNull();
+    expect(publicActivity(danach, "tv", due + 150).term).toBeNull();
     expect(danach.phase).toBe("spiel");
     expect(danach.step).toBe("wurf");
     expect(danach.turnPlayerId).toBe(LUKAS.id);
@@ -146,12 +150,12 @@ describe("Activity: Karte am Handy (Baustein 5)", () => {
     expect(lukas.punkte).toBe(0);
     expect(lukas.feld).toBe(0);
 
-    const tv = publicActivity(danach, "tv", due + 20);
+    const tv = publicActivity(danach, "tv", due + 120);
     expect(tv.players.find((player) => player.id === NICO.id)?.punkte).toBe(1);
     expect(tv.players.find((player) => player.id === NICO.id)?.feld).toBe(1);
     expect(tv.turnPlayerId).toBe(LUKAS.id);
     expect(tv.nextPlayerId).toBe(NICO.id);
-    expect(publicActivity(danach, "play", due + 20, LUKAS.id).me?.isTurn).toBe(true);
+    expect(publicActivity(danach, "play", due + 120, LUKAS.id).me?.isTurn).toBe(true);
   });
 
   it("Fertig beendet die Karte vor Ablauf; Weiter gibt keinen Punkt; nur die Person am Zug beendet", () => {
@@ -312,7 +316,10 @@ describe("Activity: Karte am Handy (Baustein 5)", () => {
     const wertung = finishBoardCard(room, NICO.id, cardAt + 500);
     expect(activityDueAt(wertung)).toBeNull();
     expect(advanceActivity(room, cardAt + 60_000 - 1).step).toBe("karte");
-    expect(advanceActivity(room, cardAt + 60_000).step).toBe("wertung");
+    const jury = advanceActivity(room, cardAt + 60_000);
+    expect(jury.step).toBe("karte");
+    expect(jury.jury?.cause).toBe("zeit");
+    expect(activityDueAt(jury)).toBe(jury.jury!.endsAt);
     expect(ACTIVITY_MOVE_STEP_MS).toBeGreaterThan(0);
     expect(ACTIVITY_FIELD_HOLD_MS).toBeGreaterThan(0);
   });

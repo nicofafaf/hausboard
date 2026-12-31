@@ -417,6 +417,39 @@ Aufgabe 0 ms; weitere Läufe erreichten 108 ms bzw. 155 ms auf 1280×720).
 
 ---
 
+## Activity
+
+**Anti-Schummel-Jury (serverseitig).** Der aktive Darsteller drückt am Handy
+„Erraten“, oder der Timer erreicht 0:00. Der Timer stoppt in genau diesem
+Moment serverseitig (`turnEndsAt = Stoppzeit`). Der TV zeigt den Begriff groß in
+`#f2efe9` mit Messing-Rahmen `#c9a227`; alle anderen Handys bekommen zwei große
+Ziele (≥ 56 px): „Stimmt (OK)“ und „Verstoß / Falsch“. Im Team-Modus stimmt nur
+das gegnerische Team ab, nicht der Darsteller und nicht sein Team. Entscheidung:
+strikte Mehrheit der abgegebenen Stimmen; Gleichstand und fehlende Mehrheit
+(etwa eine einzige Gegenstimme) ergeben OK; sind Stimmberechtigte da, löst nach
+6 s Timeout die Auswertung mit OK auf. Doppelte Stimme pro Person und Begriff
+zählt einmal, nach Ablauf ist keine Änderung möglich. OK gibt Punkt und
+Feld-Fortschritt wie bisher, Verstoß nicht. Am TV während der Wahl nur
+verdeckte, neutrale Abstimmungspunkte (wer hat abgegeben), keine Tendenz, keine
+Farbe pro Stimme.
+
+**Figuren-Choreografie (Brett-TV).** OK: Hitstop 280 ms, Messing-Lichtkegel,
+warmer Akkord, Antizipation 200 ms in die Knie, dann Feld für Feld 360 ms mit
+leichtem Sprungbogen, Messing-Staubring und dumpfem Landeklick, weiches
+Kamera-Gleiten; Zielfeld mit kurzem Nachfedern, Drehung zur Kamera und kurzer
+Sieges-Pose, bei Restzeit ≤ 5 s zusätzlich goldener Funkenregen. Verstoß:
+abgedunkeltes Licht, dumpfer Bass-Impuls, Zurückzucken und Kopfschütteln, kein
+Fortschritt. `prefers-reduced-motion` reduziert Sprünge und Partikel, Fokus- und
+Farbsignale bleiben.
+
+**Bühne und Bedienung.** Endspurt: steht mindestens eine Figur im letzten
+Viertel des Bretts (ab Feld 24), dimmt das Umgebungslicht minimal ab und die
+Zielfelder leuchten wärmer in `#c9a227`. Der TV bleibt ruhig mit ein bis zwei
+Fokuspunkten, kein Scrollen. Das Handy ist ein-Daumen-bedienbar; Haptik bei
+10 s, 5 s und 0 s.
+
+---
+
 ## 8. Quellen (kurz)
 
 Partyspiele bündeln ihre Spiele in einem gemeinsamen Bühnenraum mit eigenständigen Figuren (Jackbox-Picker, „die Mutter, die die fünf Jungen füttert“, https://www.jackboxgames.com/blog/behind-the-scenes-of-pp10-art). Der Einstieg ist ein Knopf, Erklärungstext weicht Figuren und kurzen Clips (Fall-Guys-Hub-Redesign, https://www.andrew-connell.com/cs-fall-guys; ND Cube zu Mario Party 10, https://www.nintendolife.com/news/2015/03/interview_nintendo_and_nd_cube_on_bowser_amiibo_and_the_pure_luck_of_the_dice_in_mario_party_10). Wii Party zeigt zur Auswahl Dauer und Empfehlung (https://kentworld-blog.com/archives/21150802.html) und nutzt Figuren als sofort lesbare Identität (Iwata Asks Wii Party, https://www.nintendo.com/en-gb/Iwata-Asks/Iwata-Asks-Wii-Party/Iwata-Asks-Wii-Party/4-Making-It-Worthy-of-the-Wii-Series/4-Making-It-Worthy-of-the-Wii-Series-224505.html). Super Mario Party bestätigt die Charakterwahl in einem zweiten Schritt (https://hyper-polaris.tistory.com/entry/닌텐도-슈퍼-마리오-파티에서-배운-기획). r/MARIOPARTY kritisiert unlogische Roster-Reihenfolge (https://www.reddit.com/r/MARIOPARTY/comments/1h5sqgx/jamborees_character_select_screen_is_terribly/) und das Tempo, mit Wunsch nach überspringbaren Animationen (https://www.reddit.com/r/MARIOPARTY/comments/1hrf2ss/our_jamboree_survey_results_are_in/, https://www.reddit.com/r/MARIOPARTY/comments/1g8d1tv/overall_opinions_of_jamboree_so_far/). Fall Guys Mobile machte Belohnungen mit Tap-to-skip und „Play again“ schneller (https://lidiachia.com/fall-guys-mobile). Lokale Mehrspieler-Menüs scheitern an zu vielen Plätzen und Scrollen (https://ux.stackexchange.com/questions/107977/local-multiplayer-game-menu-design-up-to-16-people/108028, https://forums.ultra-combo.com/t/character-select-screen-idea/14408).

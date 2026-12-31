@@ -5,8 +5,10 @@ import {
   answerActivityRoom,
   buzzActivityRoom,
   claimActivityPresenterInRoom,
+  errateActivityRoom,
   finishBoardCardInRoom,
   jokerActivityRoom,
+  juryVoteActivityRoom,
   rollBoardActivityRoom,
   setActivityFigurInRoom,
   setActivityTeamInRoom,
@@ -24,6 +26,7 @@ interface ActionBody {
   name?: unknown;
   force?: unknown;
   outcome?: unknown;
+  vote?: unknown;
   termId?: unknown;
   risiko?: unknown;
 }
@@ -92,6 +95,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
       return respond(jokerActivityRoom(code, meId));
     case "fertig":
       return respond(finishBoardCardInRoom(code, meId));
+    case "erraten":
+      return respond(errateActivityRoom(code, meId, typeof body.termId === "string" ? body.termId : undefined));
+    case "jury": {
+      const vote = body.vote === "ok" || body.vote === "verstoss" ? body.vote : null;
+      if (!vote) return Response.json({ error: "Unbekannte Stimme." }, { status: 400 });
+      return respond(
+        juryVoteActivityRoom(code, meId, vote, typeof body.termId === "string" ? body.termId : undefined),
+      );
+    }
     case "answer": {
       const outcome = body.outcome === "richtig" || body.outcome === "weiter" ? body.outcome : null;
       if (!outcome) return Response.json({ error: "Unbekannte Antwort." }, { status: 400 });

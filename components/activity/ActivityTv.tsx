@@ -169,6 +169,8 @@ export default function ActivityTv({
         room.turnPlayerId,
         room.move?.endsAt,
         room.termPunkte,
+        room.jury?.termId,
+        room.jury?.voters.filter((voter) => voter.hasVoted).length,
         room.event?.text,
         ...room.players.map((player) => `${player.id}:${player.feld}:${player.punkte}`),
       ].join("|")
@@ -414,6 +416,36 @@ export default function ActivityTv({
             </ul>
             <p className="act-tv__ziel">bis {room.zielPunkte}</p>
           </div>
+          {room.jury ? (
+            <section
+              className="act-tv__jury"
+              data-act-tv-jury
+              data-act-tv-jury-art={room.jury.art}
+            >
+              <p className="act-tv__jurykicker">Jury · Begriff prüfen</p>
+              <p className="act-tv__juryterm" data-act-tv-jury-term>
+                {room.jury.term}
+              </p>
+              <p className="act-tv__jurycat">
+                {ACTIVITY_CATEGORY_LABEL[room.jury.category]}
+              </p>
+              <ul className="act-tv__juryvoters" aria-label="Abgestimmt">
+                {room.jury.voters.map((voter) => (
+                  <li
+                    key={voter.id}
+                    className={
+                      voter.hasVoted ? "act-tv__juryvoter is-voted" : "act-tv__juryvoter"
+                    }
+                    data-act-tv-jury-voter={voter.name}
+                    data-voted={voter.hasVoted ? "true" : "false"}
+                  >
+                    <span className="act-tv__jurydot" aria-hidden="true" />
+                    {voter.name}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
         </div>
       ) : null}
 

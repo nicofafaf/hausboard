@@ -24,6 +24,10 @@ export interface ActivityBrettSpieler {
   /** 0-basierter Stand auf dem Rundweg (0 = Start). */
   feld?: number;
   punkte?: number;
+  /** Kurze Choreografie nach dem Jury-Urteil. */
+  chor?: "ok" | "verstoss" | null;
+  chorSchritt?: number;
+  chorPhase?: "hitstop" | "antizipation" | "laufen" | "ziel" | "pose" | "verstoss" | null;
 }
 
 export default function ActivityBrettBoard({
@@ -114,8 +118,12 @@ export default function ActivityBrettBoard({
             const aktiv = person.id === aktivId;
             return (
               <span
-                key={person.id}
-                className={aktiv ? "act-brett__boardfigur act-brett__boardfigur--aktiv" : "act-brett__boardfigur"}
+                key={`${person.id}:${person.chor ?? ""}:${person.chorPhase ?? ""}:${person.chorSchritt ?? 0}`}
+                className={
+                  aktiv
+                    ? `act-brett__boardfigur act-brett__boardfigur--aktiv${person.chor ? ` act-brett__boardfigur--chor-${person.chor}` : ""}${person.chorPhase ? ` act-brett__boardfigur--${person.chorPhase}` : ""}`
+                    : `act-brett__boardfigur${person.chor ? ` act-brett__boardfigur--chor-${person.chor}` : ""}${person.chorPhase ? ` act-brett__boardfigur--${person.chorPhase}` : ""}`
+                }
                 style={{ left: `${links}%`, top: `${oben}%` } as CSSProperties}
                 data-act-brett-board-figur={person.id}
                 data-act-brett-board-name={person.name}

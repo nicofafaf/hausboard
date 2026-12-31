@@ -373,6 +373,21 @@ try {
       }
       const vor = (await holeSpiel()).teams.map((t) => t.score);
       await karte.locator("[data-act-answer-richtig]").click();
+      // Anti-Schummel-Jury: die anderen Handys stimmen kurz zu, damit der
+      // Treffer sofort zählt (sonst löst erst der 6-Sekunden-Timeout auf).
+      for (let runde = 0; runde < 60; runde += 1) {
+        const st = await holeSpiel();
+        if (!st.jury) break;
+        let geklickt = false;
+        for (const p of [selina, clara, emil]) {
+          const ok = p.locator("[data-act-jury-ok]");
+          if ((await ok.count()) > 0) {
+            await ok.tap().catch(() => {});
+            geklickt = true;
+          }
+        }
+        if (!geklickt) await schlaf(150);
+      }
       await warteBis(async () => {
         const s = await holeSpiel();
         return s.phase !== "spiel" || s.teams.some((t, idx) => t.score > (vor[idx] ?? 0));

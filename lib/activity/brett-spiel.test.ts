@@ -15,6 +15,7 @@ import {
   setActivityRounds,
   setActivityTeam,
   startBoardActivity,
+  voteActivityJury,
   type ActivityRoom,
 } from "./engine";
 
@@ -153,10 +154,14 @@ describe("Activity: Brettrunde – Würfeln und Laufen", () => {
     expect(publicActivity(karte, "play", 0, NICO.id).term?.term).toBe(karte.term?.term);
     expect(publicActivity(karte, "play", 0, SELINA.id).term).toBeNull();
 
-    const wertung = advanceActivity(karte, karte.turnEndsAt!);
-    expect(wertung.step).toBe("wertung");
-    expect(wertung.turnPlayerId).toBe(NICO.id);
-    const weiter = judgeBoardActivity(wertung, TV.id, "weiter", karte.turnEndsAt! + 100);
+    const jury = advanceActivity(karte, karte.turnEndsAt!);
+    expect(jury.jury?.cause).toBe("zeit");
+    const gegen = jury.jury!.eligible;
+    let aufgeloest = voteActivityJury(jury, gegen[0]!, "verstoss", karte.turnEndsAt! + 50);
+    if (aufgeloest.jury) {
+      aufgeloest = voteActivityJury(aufgeloest, gegen[1]!, "verstoss", karte.turnEndsAt! + 100);
+    }
+    const weiter = aufgeloest;
     expect(weiter.phase).toBe("spiel");
     expect(weiter.step).toBe("wurf");
     expect(weiter.turnPlayerId).toBe(SELINA.id);
@@ -166,7 +171,7 @@ describe("Activity: Brettrunde – Würfeln und Laufen", () => {
     expect(weiter.die).toBeNull();
     expect(weiter.move).toBeNull();
 
-    const tvWeiter = publicActivity(weiter, "tv", karte.turnEndsAt! + 101);
+    const tvWeiter = publicActivity(weiter, "tv", karte.turnEndsAt! + 250);
     expect(tvWeiter.turnPlayerId).toBe(SELINA.id);
     expect(tvWeiter.nextPlayerId).toBe(LUKAS.id);
     expect(publicActivity(weiter, "play", 0, SELINA.id).me?.isTurn).toBe(true);
@@ -191,8 +196,12 @@ describe("Activity: Brettrunde – Würfeln und Laufen", () => {
       expect(room.step).toBe("karte");
       now = room.turnEndsAt!;
       room = advanceActivity(room, now);
-      expect(room.step).toBe("wertung");
-      room = judgeBoardActivity(room, TV.id, "weiter", now);
+      expect(room.jury?.cause).toBe("zeit");
+      for (const stimme of room.jury!.eligible) {
+        now += 10;
+        room = voteActivityJury(room, stimme, "verstoss", now);
+      }
+      expect(room.step).toBe("wurf");
       now += 100;
     }
     expect(reihenfolge).toEqual([

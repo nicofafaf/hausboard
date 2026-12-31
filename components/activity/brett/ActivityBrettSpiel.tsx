@@ -19,7 +19,30 @@ import { activityMoveFeld } from "@/lib/activity/brett-bewegung";
 import { ACTIVITY_CATEGORY_LABEL } from "@/lib/activity/pool";
 import type { ActivityBrettSpieler } from "./ActivityBrettBoard";
 import type { PublicActivityState } from "@/lib/activity/engine";
+import { reduzierteBewegung, spieleMoment } from "@/lib/game/juice";
+import Funken from "@/components/game/juice/Funken";
+import "@/components/game/juice/juice.css";
 import "./activity-brett.css";
+
+const CHOR_HITSTOP_MS = 280;
+const CHOR_ANTIZIPATION_MS = 200;
+const CHOR_WALK_START_MS = CHOR_HITSTOP_MS + CHOR_ANTIZIPATION_MS;
+const CHOR_STEP_MS = 360;
+const CHOR_SETTLE_MS = 700;
+/** Zielfeld-Index 31: letztes Viertel beginnt bei Feld 24. */
+const ENDSPURT_FELD = Math.ceil((31 * 3) / 4);
+
+type Chor = {
+  art: "ok" | "verstoss";
+  actorId: string;
+  von: number;
+  ziel: number;
+  schritte: number;
+  startedAt: number;
+  restMs: number | null;
+  reduziert: boolean;
+  seed: number;
+};
 
 export default function ActivityBrettSpiel({
   room,
@@ -57,11 +80,135 @@ export default function ActivityBrettSpiel({
     const timer = window.setTimeout(() => setIntroAktiv(false), 1100);
     return () => window.clearTimeout(timer);
   }, []);
+  const [chor, setChor] = useState<Chor | null>(null);
+  const [chorTick, setChorTick] = useState(0);
+  const [goldAusloeser, setGoldAusloeser] = useState(0);
+  const chorSound = useRef<{ key: number; gelandet: number; pose: boolean; gold: boolean }>({
+    key: 0,
+    gelandet: 0,
+    pose: false,
+    gold: false,
+  });
+  const juryPrev = useRef<{
+    aktiv: { actorId: string | null; restMs: number | null } | null;
+    spieler: Record<string, { feld: number; punkte: number }>;
+  }>({ aktiv: null, spieler: {} });
+  const tonStill = tonStumm || kontrollansicht;
+
+  // Urteil erkennen: Solange die Jury läuft, steht der Timer; fällt sie weg,
+  // entscheidet der Vergleich von Feld und Punkten über OK oder Verstoß.
+  useEffect(() => {
+    const prev = juryPrev.current;
+    if (prev.aktiv && !room.jury) {
+      const actorId = prev.aktiv.actorId;
+      if (actorId) {
+        const vorher = prev.spieler[actorId] ?? { feld: 0, punkte: 0 };
+        const spielerJetzt = room.players.find((player) => player.id === actorId);
+        const nachher = {
+          feld: spielerJetzt?.feld ?? vorher.feld,
+          punkte: spielerJetzt?.punkte ?? vorher.punkte,
+        };
+        const ok = nachher.punkte > vorher.punkte || nachher.feld > vorher.feld;
+        const ziel = ok ? Math.max(nachher.feld, vorher.feld) : vorher.feld;
+        const schritte = ok ? Math.max(0, ziel - vorher.feld) : 0;
+        const reduziert = reduzierteBewegung();
+        chorSound.current = { key: chorSound.current.key + 1, gelandet: 0, pose: false, gold: false };
+        setChor({
+          art: ok ? "ok" : "verstoss",
+          actorId,
+          von: vorher.feld,
+          ziel,
+          schritte: reduziert ? 0 : schritte,
+          startedAt: Date.now(),
+          restMs: prev.aktiv.restMs,
+          reduziert,
+          seed: chorSound.current.key * 17 + 3,
+        });
+        spieleMoment(ok ? "sieg" : "fehler", { still: tonStill });
+      }
+    }
+    juryPrev.current = {
+      aktiv: room.jury
+        ? { actorId: room.turnPlayerId ?? null, restMs: room.jury.restMs }
+        : null,
+      spieler: Object.fromEntries(
+        room.players.map((player) => [player.id, { feld: player.feld, punkte: player.punkte ?? 0 }]),
+      ),
+    };
+  }, [room, tonStill]);
+
+  // Choreografie-Takt: 50 ms, nur solange sie läuft; danach räumt sie sich auf.
+  useEffect(() => {
+    if (!chor) return;
+    const timer = window.setInterval(() => setChorTick((value) => value + 1), 50);
+    return () => window.clearInterval(timer);
+  }, [chor]);
+
+  useEffect(() => {
+    if (!chor) return;
+    const elapsed = Date.now() - chor.startedAt;
+    const gesamt =
+      chor.art === "verstoss"
+        ? 1000
+        : CHOR_WALK_START_MS + chor.schritte * CHOR_STEP_MS + CHOR_SETTLE_MS;
+    if (chor.art === "ok" && !chor.reduziert) {
+      const walkEnde = CHOR_WALK_START_MS + chor.schritte * CHOR_STEP_MS;
+      const gelandet = Math.min(
+        chor.schritte,
+        Math.max(0, Math.floor((elapsed - CHOR_WALK_START_MS) / CHOR_STEP_MS)),
+      );
+      while (chorSound.current.gelandet < gelandet) {
+        chorSound.current.gelandet += 1;
+        spieleMoment("landen", { still: tonStill });
+      }
+      if (elapsed >= walkEnde && !chorSound.current.pose) {
+        chorSound.current.pose = true;
+        if ((chor.restMs ?? Infinity) <= 5000) {
+          chorSound.current.gold = true;
+          setGoldAusloeser((wert) => wert + 1);
+        }
+      }
+    }
+    if (elapsed >= gesamt) setChor(null);
+  }, [chor, chorTick, tonStill]);
+
+  const chorElapsed = chor ? Date.now() - chor.startedAt : 0;
+  const chorPhase: ActivityBrettSpieler["chorPhase"] = chor
+    ? chor.art === "verstoss"
+      ? "verstoss"
+      : chor.reduziert
+        ? "pose"
+        : chorElapsed < CHOR_HITSTOP_MS
+          ? "hitstop"
+          : chorElapsed < CHOR_WALK_START_MS
+            ? "antizipation"
+            : chorElapsed < CHOR_WALK_START_MS + chor.schritte * CHOR_STEP_MS
+              ? "laufen"
+              : chorElapsed < CHOR_WALK_START_MS + chor.schritte * CHOR_STEP_MS + 220
+                ? "ziel"
+                : "pose"
+    : null;
+  const chorSchritt =
+    chor && chor.art === "ok" && !chor.reduziert
+      ? Math.min(
+          chor.schritte,
+          Math.max(0, Math.floor((chorElapsed - CHOR_WALK_START_MS) / CHOR_STEP_MS)),
+        )
+      : 0;
+  const chorFeld =
+    chor && chor.art === "ok"
+      ? chor.reduziert
+        ? chor.ziel
+        : Math.min(chor.ziel, chor.von + chorSchritt)
+      : null;
+
   const spieler: ActivityBrettSpieler[] = room.players.map((player) => {
     let feld = player.feld;
     if (step === "laufen" && room.move && room.move.playerId === player.id) {
       feld = activityMoveFeld(room.move, now);
     }
+    const istChor = chor?.actorId === player.id;
+    if (istChor && chorFeld !== null) feld = chorFeld;
     return {
       id: player.id,
       name: player.name,
@@ -70,8 +217,12 @@ export default function ActivityBrettSpiel({
       bereit: player.bereit,
       feld,
       punkte: player.punkte ?? 0,
+      chor: istChor ? chor!.art : null,
+      chorSchritt: istChor ? chorSchritt : 0,
+      chorPhase: istChor ? chorPhase : null,
     };
   });
+  const endspurt = spieler.some((person) => (person.feld ?? 0) >= ENDSPURT_FELD);
   const turnPlayer = spieler.find((person) => person.id === room.turnPlayerId) ?? null;
   const nextPlayer = room.nextPlayerId
     ? spieler.find((person) => person.id === room.nextPlayerId) ?? null
@@ -473,7 +624,51 @@ export default function ActivityBrettSpiel({
   );
 
   return (
-    <div className="act-brett act-brett--spiel" data-act-tv-phase="spiel" data-act-brett>
+    <div
+      className={`act-brett act-brett--spiel${endspurt ? " act-brett--endspurt" : ""}${chor ? ` act-brett--chor-${chor.art}` : ""}`}
+      data-act-tv-phase="spiel"
+      data-act-brett
+      data-act-brett-endspurt={endspurt ? "true" : "false"}
+      data-act-chor={chor?.art ?? ""}
+      data-act-chor-phase={chorPhase ?? ""}
+      data-act-chor-actor={chor?.actorId ?? ""}
+    >
+      {room.jury ? (
+        <section
+          className="act-brett__jury"
+          data-act-tv-jury
+          data-act-tv-jury-art="brett"
+        >
+          <p className="act-brett__jurykicker">Jury · Begriff prüfen</p>
+          <p className="act-brett__juryterm" data-act-tv-jury-term>
+            {room.jury.term}
+          </p>
+          <p className="act-brett__jurycat">
+            {ACTIVITY_CATEGORY_LABEL[room.jury.category]}
+          </p>
+          <ul className="act-brett__juryvoters" aria-label="Abgestimmt">
+            {room.jury.voters.map((voter) => (
+              <li
+                key={voter.id}
+                className={voter.hasVoted ? "act-brett__juryvoter is-voted" : "act-brett__juryvoter"}
+                data-act-tv-jury-voter={voter.name}
+                data-voted={voter.hasVoted ? "true" : "false"}
+              >
+                <span className="act-brett__jurydot" aria-hidden="true" />
+                {voter.name}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {goldAusloeser > 0 && chor?.art !== "verstoss" ? (
+        <Funken
+          art="goldstaub"
+          ausloeser={goldAusloeser}
+          seed={chor?.seed ?? 7}
+          className="act-brett__goldregen"
+        />
+      ) : null}
       <header className="act-brett__kopf">
         <div className="act-brett__kopftext">
           <h2>Activity</h2>
