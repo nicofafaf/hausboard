@@ -75,7 +75,7 @@ export default async function TvSpielePage() {
     : activity
       ? "Activity läuft · bis eine Figur im Ziel ist."
       : letztePartie
-        ? `Letzte Partie: ${SPIEL_NAMEN[letztePartie.game]} · ${letztePartie.winnerName ?? letztePartie.result ?? "Beendet"} · ${chronikTagKurz(letztePartie.playedAt)}.`
+        ? `Letzte Partie: ${SPIEL_NAMEN[letztePartie.game]} · ${letztePartie.winnerName ?? letztePartie.result ?? "Beendet"} · ${chronikTagKurz(letztePartie.playedAt)}`
         : "FamilieParty, Activity, Kistenstaffel, Rückblick und Kopfgeld.";
 
   const karten: SpieleKarte[] = [

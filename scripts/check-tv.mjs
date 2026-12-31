@@ -222,6 +222,12 @@ const CHECKS = [
     note: "W2-Vorlagen: 30 Aufgabenpakete + 10 Belohnungen idempotent (zweimal einspielen doppelt nichts), Sonntagsrückblick zeigt gespeicherte Vorwoche (Woche gewechselt), Sonntagsfolie am TV",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
+  {
+    name: "welle-wa-check",
+    script: "scripts/welle-wa-check.mjs",
+    note: "Welle W-A: Wenn eine beendete Partie in der Chronik steht, und ich den TV-Spiele-Hub öffne, dann nennt er „Letzte Partie“ mit Sieger und Datum (1920×1080, 1280×720; 28 px, kein Scrollen); Sonntagsrückblick zeigt „Gespielt“ mit Datum, Sieger und Teilnehmern ohne Gäste; Ruhmesregal und Rekordbuch am Handy zeigen Auszeichnungen, Missionen, Titel (Zähler, letztes Datum, kein Countdown) in den sechs Figuren-Fächern und Bestwerte je Person mit Datum (Text ≥ 16 px, kein waagerechtes Scrollen); leer ruhig „Noch leer.“",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
 ];
 
 function parseArgs(argv) {
