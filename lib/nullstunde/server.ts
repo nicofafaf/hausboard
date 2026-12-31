@@ -52,7 +52,14 @@ export function parseNullstundeTvAktion(body: unknown): NullstundeTvAktion | nul
       const edition: NullstundeEdition | null =
         b.edition === "STANDARD" || b.edition === "TRINK" ? b.edition : null;
       if (!schwierigkeit || !edition) return null;
-      return { type: "SET_SETTINGS", schwierigkeit, edition, ...actionId };
+      if (b.tarnHinweis !== undefined && typeof b.tarnHinweis !== "boolean") return null;
+      return {
+        type: "SET_SETTINGS",
+        schwierigkeit,
+        edition,
+        ...(typeof b.tarnHinweis === "boolean" ? { tarnHinweis: b.tarnHinweis } : {}),
+        ...actionId,
+      };
     }
     default:
       return null;

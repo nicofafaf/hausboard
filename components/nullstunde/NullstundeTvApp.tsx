@@ -6,15 +6,16 @@ import { useTvFocus } from "@/components/familieparty/useTvFocus";
 import { useTvKeyartBack } from "@/components/tv/TvKeyart";
 import type { LobbyView } from "@/lib/lobby/kinds";
 import { armKlang, nsStumm, setNsStumm, spieleNsTon } from "@/lib/nullstunde/audio";
-import type {
-  NullstundeEdition,
-  NullstundeLockdownProtokoll,
-  NullstundePhase,
-  NullstundeProtokoll,
-  NullstundeSchwierigkeit,
-  NullstundeSpielerOeffentlich,
-  NullstundeTvAktion,
-  NullstundeTvSicht,
+import {
+  NULLSTUNDE_TARN_TEXT,
+  type NullstundeEdition,
+  type NullstundeLockdownProtokoll,
+  type NullstundePhase,
+  type NullstundeProtokoll,
+  type NullstundeSchwierigkeit,
+  type NullstundeSpielerOeffentlich,
+  type NullstundeTvAktion,
+  type NullstundeTvSicht,
 } from "@/lib/nullstunde/types";
 import NullstundeTresor from "./NullstundeTresor";
 import { AbzeichenSymbol, EingabeSchlossSymbol, LockdownSymbol, RissSymbol } from "./NullstundeSymbole";
@@ -457,9 +458,19 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
     const frei = Math.max(0, MAX_SPIELER - spieler.length);
     const startBereit = spieler.length >= 3 && spieler.length <= MAX_SPIELER;
     const qrText = `${origin}/verbinden?code=${lobbyCode}`;
-    const setze = (schwierigkeit: NullstundeSchwierigkeit, edition: NullstundeEdition) => {
-      if (schwierigkeit === settings.schwierigkeit && edition === settings.edition) return;
-      void tvAction({ type: "SET_SETTINGS", schwierigkeit, edition });
+    const setze = (
+      schwierigkeit: NullstundeSchwierigkeit,
+      edition: NullstundeEdition,
+      tarnHinweis: boolean = settings.tarnHinweis,
+    ) => {
+      if (
+        schwierigkeit === settings.schwierigkeit &&
+        edition === settings.edition &&
+        tarnHinweis === settings.tarnHinweis
+      ) {
+        return;
+      }
+      void tvAction({ type: "SET_SETTINGS", schwierigkeit, edition, tarnHinweis });
     };
     const regelText =
       settings.schwierigkeit === "ESKALATION"
@@ -489,6 +500,12 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
                 <img src={`/api/qr?text=${encodeURIComponent(qrText)}`} alt={`QR-Code zu ${qrText}`} />
               </div>
             </div>
+
+            {settings.tarnHinweis ? (
+              <p className="nstv__tarn" data-nstv-tarn-text>
+                {NULLSTUNDE_TARN_TEXT}
+              </p>
+            ) : null}
           </section>
 
           <section className="nstv__lobbyrechts">
@@ -565,6 +582,31 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
                     onClick={() => setze(settings.schwierigkeit, "TRINK")}
                   >
                     Trink
+                  </button>
+                </div>
+              </div>
+              <div className="nstv__einstellung nstv__einstellung--tarn" role="group" aria-label="Tarn-Hinweis">
+                <p className="nstv__einstellabel">Tarn-Hinweis</p>
+                <div className="nstv__segmente">
+                  <button
+                    type="button"
+                    className={`nstv__segment${settings.tarnHinweis ? " is-aktiv" : ""}`}
+                    aria-pressed={settings.tarnHinweis}
+                    disabled={busy}
+                    data-nstv-tarn="an"
+                    onClick={() => setze(settings.schwierigkeit, settings.edition, true)}
+                  >
+                    An
+                  </button>
+                  <button
+                    type="button"
+                    className={`nstv__segment${!settings.tarnHinweis ? " is-aktiv" : ""}`}
+                    aria-pressed={!settings.tarnHinweis}
+                    disabled={busy}
+                    data-nstv-tarn="aus"
+                    onClick={() => setze(settings.schwierigkeit, settings.edition, false)}
+                  >
+                    Aus
                   </button>
                 </div>
               </div>

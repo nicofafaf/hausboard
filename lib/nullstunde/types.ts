@@ -50,7 +50,12 @@ export type NullstundeRolle = "LOYALIST" | "SABOTEUR";
 export interface NullstundeSettings {
   schwierigkeit: NullstundeSchwierigkeit;
   edition: NullstundeEdition;
+  /** Ruhige Tarn-Ansage vor der Runde (Standard an). */
+  tarnHinweis: boolean;
 }
+
+/** Ruhiger Tarn-Hinweis: erklärt die Tarnung, ohne zu verraten wer. */
+export const NULLSTUNDE_TARN_TEXT = "Jemand trägt eine Tarnung. Wer es ist, bleibt bis zum Protokoll offen.";
 
 export interface NullstundeRegeln {
   schwierigkeit: NullstundeSchwierigkeit;
@@ -450,7 +455,13 @@ export type NullstundeHandAktion =
   | { type: "PING"; actionId?: string };
 
 export type NullstundeTvAktion =
-  | { type: "SET_SETTINGS"; schwierigkeit: NullstundeSchwierigkeit; edition: NullstundeEdition; actionId?: string }
+  | {
+      type: "SET_SETTINGS";
+      schwierigkeit: NullstundeSchwierigkeit;
+      edition: NullstundeEdition;
+      tarnHinweis?: boolean;
+      actionId?: string;
+    }
   | { type: "START"; actionId?: string }
   | { type: "NOCHMAL"; actionId?: string };
 

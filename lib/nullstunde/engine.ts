@@ -74,7 +74,7 @@ export function createRoom(code: string, tvId: string, now: number): NullstundeR
     tvId,
     revision: 0,
     status: "LOBBY",
-    settings: { schwierigkeit: "STANDARD", edition: "STANDARD" },
+    settings: { schwierigkeit: "STANDARD", edition: "STANDARD", tarnHinweis: true },
     createdAt: now,
     updatedAt: now,
     ablaufAt: now + NULLSTUNDE_ROOM_TTL_MS,
@@ -716,8 +716,14 @@ export function applyAction(
         const schwierigkeit = aktion.schwierigkeit === "ESKALATION" ? "ESKALATION" : aktion.schwierigkeit === "STANDARD" ? "STANDARD" : null;
         const edition = aktion.edition === "TRINK" ? "TRINK" : aktion.edition === "STANDARD" ? "STANDARD" : null;
         if (!schwierigkeit || !edition) return abgelehnt(UNGUELTIG, "Unbekannte Einstellung.");
-        const settings: NullstundeSettings = { schwierigkeit, edition };
-        if (raum.settings.schwierigkeit === schwierigkeit && raum.settings.edition === edition) {
+        const tarnHinweis =
+          typeof aktion.tarnHinweis === "boolean" ? aktion.tarnHinweis : raum.settings.tarnHinweis !== false;
+        const settings: NullstundeSettings = { schwierigkeit, edition, tarnHinweis };
+        if (
+          raum.settings.schwierigkeit === schwierigkeit &&
+          raum.settings.edition === edition &&
+          (raum.settings.tarnHinweis !== false) === tarnHinweis
+        ) {
           return quittung({ ok: true, code: OK, fehler: null, raum });
         }
         const draft = kopiere(raum);
@@ -972,7 +978,7 @@ export function getClientView(
     status: raum.status,
     phase: raum.phase,
     phaseEndetAt: raum.phaseEndetAt,
-    settings: { ...raum.settings },
+    settings: { ...raum.settings, tarnHinweis: raum.settings.tarnHinweis !== false },
     regeln: { ...regeln },
     runde: raum.runde,
     spieler: geordnet.map((s) => ({

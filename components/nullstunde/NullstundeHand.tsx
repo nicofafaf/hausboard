@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { armKlang, nsStumm, setNsStumm, spieleNsTon } from "@/lib/nullstunde/audio";
-import type {
-  NullstundeHandAktion,
-  NullstundeHandSicht,
-  NullstundeProtokoll,
+import {
+  NULLSTUNDE_TARN_TEXT,
+  type NullstundeHandAktion,
+  type NullstundeHandSicht,
+  type NullstundeProtokoll,
 } from "@/lib/nullstunde/types";
 import {
   AbzeichenSymbol,
@@ -252,6 +253,11 @@ export default function NullstundeHand({ code, initial, meId }: { code: string; 
               gedrückt, sobald es verteilt wird.
             </p>
             <p className="nsh__meta">Mitspieler: {sicht.spieler.length} von 8</p>
+            {sicht.settings.tarnHinweis ? (
+              <p className="nsh__text" data-ns-tarn-text>
+                {NULLSTUNDE_TARN_TEXT}
+              </p>
+            ) : null}
           </section>
         ) : null}
 

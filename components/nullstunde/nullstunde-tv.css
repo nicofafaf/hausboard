@@ -426,6 +426,18 @@ body.has-tvbar .nstv {
   line-height: 1.18;
 }
 
+.nstv__einstellung--tarn {
+  flex: 0.7;
+}
+
+.nstv__tarn {
+  margin-top: clamp(10px, 2vh, 20px);
+  font-size: 28px;
+  color: #f2efe9;
+  line-height: 1.2;
+  max-width: 34ch;
+}
+
 .nstv__lobbyaktionen {
   display: flex;
   flex-direction: column;
