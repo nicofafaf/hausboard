@@ -234,6 +234,12 @@ const CHECKS = [
     note: "Welle W-B: Wenn eine Team-Partie in der Lobby steht, und ich den TV und das Handy öffne, dann zeigen beide Ziel, Siegpunkte und letzten Zug (TV 28 px, kein Scrollen, kein Emoji); in der Pause lösen TV und Handy den gesuchten Begriff mit einer Zeile auf, der Schalter ist Standard an und lässt sich in der Lobby aus- und einschalten; am Ende nennt die Schlussbühne Sieger und letzten Zug. Wenn Karten im Album liegen, und ich den TV-Start FamilieParty und das Ruhmesregal öffne, dann steht am TV „X von 30“ je Person ohne Scrollen und am Handy das Raster mit 30 Karten je Person, gefüllt und offen, mit Weg zur Chronik (Text ≥ 16 px, Ziele ≥ 44 px).",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
+  {
+    name: "welle-wc-check",
+    script: "scripts/welle-wc-check.mjs",
+    note: "Welle W-C: Wenn ich die Nullstunde-Lobby öffne, und zwei Handys beitreten, dann ist der Tarn-Hinweis Standard an, TV und Handy zeigen die ruhige Ansage (TV ≥ 28 px, Handy ≥ 16 px, kein Emoji, kein Countdown) und der Schalter aus/an blendet sie auf beiden aus und ein. Wenn ich Kopfgeld (Blitz 20) spiele, und ein Kopfgeld gesetzt oder erledigt wird, dann zeigt der TV die ruhige Ansage mit wer, auf wen, Betrag und Uhrzeit (≥ 28 px, OK ≥ 56 px, unter der TV-Leiste, kein Scrollen, mit OK schließbar). Wenn ich Schwarzmarkt (Blitz) mit drei Handys zu Ende spiele, und das Spielende kommt, dann zeigt der TV die Abendwertung mit verdient, ausgegeben, Netto, Partien und bestem Handel aus den echten Abenddaten (kein Scrollen, ≥ 28 px), das Handy dieselbe Liste (≥ 16 px), und „Nochmal“ führt Partie 2 mit den Werten der ersten.",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
 ];
 
 function parseArgs(argv) {
