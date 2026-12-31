@@ -168,3 +168,30 @@ export function figurFuerPfad(pfad: string): SalonFigur | null {
 export function figurLabel(figur: FigurId, zustand: FigurZustand = "IDLE"): string {
   return `${FIGUR_NACH_ID[figur].name}, ${zustand}`;
 }
+
+/** Figur je Spielbereich (TV und Handy). Jedes der fünf Spiele hat genau eine Figur. */
+export const SPIEL_FIGUREN: Readonly<Record<string, FigurId>> = {
+  familieparty: "wettmeister",
+  activity: "kleine-flamme",
+  kopfgeld: "schluesselwart",
+  nullstunde: "mondwaechter",
+  schwarzmarkt: "talerhueter",
+};
+
+/** Platz jeder Figur an der Salon-Bühne (Reihenfolge des Auftritts, links nach rechts). */
+export const BUEHNEN_PLAETZE: ReadonlyArray<{
+  platz: number;
+  figur: FigurId;
+  aufgabe: string;
+}> = [
+  { platz: 1, figur: "wettmeister", aufgabe: "FamilieParty: Runde ausrufen, Rad drehen" },
+  { platz: 2, figur: "kleine-flamme", aufgabe: "Activity: Begriff entzünden, Zeit halten" },
+  { platz: 3, figur: "schluesselwart", aufgabe: "Kopfgeld: Türen öffnen, Laterne über das Ziel" },
+  { platz: 4, figur: "mondwaechter", aufgabe: "Nullstunde: Zylinder zählen, letzte Sekunden" },
+  { platz: 5, figur: "talerhueter", aufgabe: "Schwarzmarkt: Taler wiegen, Handel buchen" },
+  { platz: 6, figur: "chronistin", aufgabe: "Rückblick: Partie aufschreiben, Chronik führen" },
+];
+
+export function figurFuerSpiel(spiel: string): FigurId {
+  return SPIEL_FIGUREN[spiel] ?? "wettmeister";
+}

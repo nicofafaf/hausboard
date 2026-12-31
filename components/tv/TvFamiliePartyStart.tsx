@@ -9,6 +9,7 @@
  * Umlauf, OK/Enter öffnet.
  */
 import Link from "next/link";
+import SpielBuehne from "@/components/game/juice/SpielBuehne";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import TvKeyart from "@/components/tv/TvKeyart";
 import "./tv-familieparty-start.css";
@@ -157,6 +158,7 @@ export default function TvFamiliePartyStart({
           );
         })}
       </ul>
+      <SpielBuehne spiel="familieparty" zustand="IDLE" />
     </TvKeyart>
   );
 }

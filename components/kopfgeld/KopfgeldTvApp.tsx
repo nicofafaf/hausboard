@@ -16,6 +16,8 @@ import {
   type KopfgeldTvSicht,
 } from "@/lib/kopfgeld/types";
 import KopfgeldTvFinale from "./KopfgeldTvFinale";
+import SpielBuehne from "@/components/game/juice/SpielBuehne";
+import { useSpielImpuls } from "@/components/game/juice/useSpielImpuls";
 import KopfgeldTvRing from "./KopfgeldTvRing";
 import KopfgeldTvStage from "./KopfgeldTvStage";
 import { useKopfgeldRoom } from "./useKopfgeldRoom";
@@ -49,6 +51,7 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
     initialLobby?.kopfgeld ?? null,
   );
   const sicht = state && state.code === lobbyCode ? state : null;
+  const impuls = useSpielImpuls("kopfgeld", sicht?.ereignisse.map((e) => e.text) ?? []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(0);
@@ -239,6 +242,8 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
   if (sicht.status === "LOBBY") {
     const settings = sicht.settings;
     const spieler = [...sicht.spieler].sort((a, b) => a.sitz - b.sitz);
+  const fuehrender = [...sicht.spieler].sort((a, b) => b.feld - a.feld || b.chips - a.chips)[0] ?? null;
+  const kfZustand = sicht.phase === "MINIGAME_ACTIVE" ? "AKTION" : "AKTIV_BEREIT";
     const frei = Math.max(0, MAX_SPIELER - spieler.length);
     const startBereit = spieler.length >= 2 && spieler.length <= MAX_SPIELER;
     const qrText = `${origin}/verbinden?code=${lobbyCode}`;
@@ -374,6 +379,7 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
             </div>
           </section>
         </div>
+        <SpielBuehne spiel="kopfgeld" zustand="IDLE" />
       </main>
     );
   }
@@ -389,6 +395,7 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
           onNochmal={() => void tvAction({ type: "RESTART" })}
           onNeueRunde={() => void neueRunde()}
         />
+        <SpielBuehne spiel="kopfgeld" zustand="SIEG_FREUDE" sieg impuls={impuls} />
       </main>
     );
   }
@@ -401,6 +408,8 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
     ? (sicht.spieler.find((s) => s.id === sicht.kopfgeld.traegerId)?.name ?? "Unbekannt")
     : null;
   const spieler = [...sicht.spieler].sort((a, b) => a.sitz - b.sitz);
+  const fuehrender = [...sicht.spieler].sort((a, b) => b.feld - a.feld || b.chips - a.chips)[0] ?? null;
+  const kfZustand = sicht.phase === "MINIGAME_ACTIVE" ? "AKTION" : "AKTIV_BEREIT";
 
   return (
     <main className="kftv" ref={rootRef} aria-label="Kopfgeld" data-kopfgeld-status="RUNNING">
@@ -499,6 +508,7 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
           </p>
         ) : null}
       </div>
+      <SpielBuehne spiel="kopfgeld" zustand={kfZustand} impuls={impuls} sieg={Boolean(fuehrender && fuehrender.feld >= (sicht.settings.length === "blitz" ? 20 : 36))} />
     </main>
   );
 }

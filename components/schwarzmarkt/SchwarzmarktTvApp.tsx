@@ -20,6 +20,8 @@ import {
 import { heroBild } from "@/lib/bild/hero";
 import { formatiereGeld } from "@/lib/schwarzmarkt/umschlaege";
 import SchwarzmarktBuehne from "./SchwarzmarktBuehne";
+import SpielBuehne from "@/components/game/juice/SpielBuehne";
+import { useSpielImpuls } from "@/components/game/juice/useSpielImpuls";
 import {
   HammerSymbol,
   KofferSymbol,
@@ -82,6 +84,7 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
     initialLobby?.schwarzmarkt ?? null,
   );
   const sicht = state && state.code === lobbyCode ? state : null;
+  const smImpuls = useSpielImpuls("schwarzmarkt", sicht?.ereignisse.map((e) => e.text) ?? []);
   const [abendOffen, setAbendOffen] = useState(false);
   const endePartie = sicht?.status === "ENDE" && sicht.phase === "GAME_OVER" ? sicht.abend.partie : 0;
 
@@ -503,6 +506,7 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
             </div>
           </section>
         </div>
+        <SpielBuehne spiel="schwarzmarkt" zustand="IDLE" />
       </main>
     );
   }
@@ -726,6 +730,7 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
             {error}
           </p>
         ) : null}
+        <SpielBuehne spiel="schwarzmarkt" zustand="SIEG_FREUDE" sieg impuls={smImpuls} />
       </main>
     );
   }
@@ -951,6 +956,7 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
           {error}
         </p>
       ) : null}
+      <SpielBuehne spiel="schwarzmarkt" zustand={"AUKTION" in {} ? "AKTION" : sicht.phase === "GAME_OVER" ? "SIEG_FREUDE" : "AKTIV_BEREIT"} impuls={smImpuls} sieg={sicht.phase === "GAME_OVER"} />
     </main>
   );
 }

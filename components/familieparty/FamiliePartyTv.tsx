@@ -31,6 +31,10 @@ import ZugSequenz from "./ZugSequenz";
 import dynamic from "next/dynamic";
 import BrettPlatzhalter from "./brett3d/BrettPlatzhalter";
 import FeedbackSchalter from "./FeedbackSchalter";
+import SpielBuehne from "@/components/game/juice/SpielBuehne";
+import { useSpielImpuls } from "@/components/game/juice/useSpielImpuls";
+import Figur from "@/components/game/juice/Figur";
+import { BUEHNEN_PLAETZE } from "@/lib/game/figuren";
 
 // Das 3D-Brett (BrettScene mit three) braucht nur die Bühne, nicht der
 // Startbildschirm und nicht die 2D-Ansichten. Deshalb als eigenes Paket
@@ -597,6 +601,13 @@ function ResultStage({ fp, room }: { fp: PublicFamiliePartyState; room: PublicRo
             </li>
           ))}
         </ol>
+      </div>
+      <div className="fp-result__salon" data-fp-podium-figuren aria-hidden="true">
+        {BUEHNEN_PLAETZE.slice(0, 3).map((platz, i) => (
+          <span key={platz.figur} className={`fp-result__salonfigur fp-result__salonfigur--${i + 1}`} data-fp-figur={platz.figur}>
+            <Figur figur={platz.figur} zustand="SIEG_FREUDE" groesse={86} />
+          </span>
+        ))}
       </div>
       <p className="fp-result__hint">Zurück zum Menü am Handy.</p>
     </section>
@@ -1220,6 +1231,7 @@ export default function FamiliePartyTv({
 }) {
   const room = useRoom(code, "tv", initial);
   const fp = room.familieparty;
+  const fpImpuls = useSpielImpuls("familieparty", fp ? [`Runde ${fp.round}`] : []);
   const stageRef = useRef<HTMLElement | null>(null);
   useTvFocus(stageRef);
   const { prefs, bereit, setTon, setBewegung } = useFeedback("tv");
@@ -1610,6 +1622,12 @@ export default function FamiliePartyTv({
         </span>
         <Link href="/bereich/spiele">Zurück zur Konsole</Link>
       </footer>
+      <SpielBuehne
+        spiel="familieparty"
+        zustand={room.phase === "ergebnis" ? "SIEG_FREUDE" : room.phase === "finale" || fp?.minigame?.status === "lauf" ? "AKTION" : room.phase === "lobby" ? "IDLE" : "AKTIV_BEREIT"}
+        impuls={fpImpuls}
+        sieg={room.phase === "ergebnis"}
+      />
     </main>
   );
 }

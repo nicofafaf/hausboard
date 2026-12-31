@@ -18,6 +18,8 @@ import {
   type NullstundeTvSicht,
 } from "@/lib/nullstunde/types";
 import NullstundeTresor from "./NullstundeTresor";
+import SpielBuehne from "@/components/game/juice/SpielBuehne";
+import { useSpielImpuls } from "@/components/game/juice/useSpielImpuls";
 import { AbzeichenSymbol, EingabeSchlossSymbol, LockdownSymbol, RissSymbol } from "./NullstundeSymbole";
 import { useNullstundeRoom } from "./useNullstundeRoom";
 import "./nullstunde-tv.css";
@@ -185,6 +187,7 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
     initialLobby?.nullstunde ?? null,
   );
   const sicht = state && state.code === lobbyCode ? state : null;
+  const nsImpuls = useSpielImpuls("nullstunde", sicht?.ereignisse.map((e) => e.text) ?? []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(0);
@@ -650,6 +653,7 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
             </div>
           </section>
         </div>
+        <SpielBuehne spiel="nullstunde" zustand="IDLE" impuls={nsImpuls} />
       </main>
     );
   }
@@ -729,6 +733,7 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
             </p>
           ) : null}
         </div>
+        <SpielBuehne spiel="nullstunde" zustand="IDLE" />
       </main>
     );
   }
@@ -921,6 +926,13 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
           {error}
         </p>
       ) : null}
+      <SpielBuehne
+        spiel="nullstunde"
+        zustand={sicht.phase === "TRESOR_ACTIVE" ? "AKTION" : "AKTIV_BEREIT"}
+        ticken={kritisch}
+        impuls={nsImpuls}
+        sieg={sicht.phase === "PROTOKOLL_REVEAL"}
+      />
     </main>
   );
 }

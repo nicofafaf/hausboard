@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Bühnenbild">
+  <defs><radialGradient id="glow" cx="50%" cy="35%" r="70%"><stop offset="0" stopColor="#c9a227" stop-opacity="0.32"/><stop offset="0.5" stopColor="#c9a227" stop-opacity="0.08"/><stop offset="1" stopColor="#c9a227" stop-opacity="0"/></radialGradient><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1a140d"/><stop offset="1" stopColor="#0b0d10"/></linearGradient></defs>
+  <rect width="1600" height="900" fill="#0b0d10"/>
+
+  <rect width="1600" height="900" fill="url(#glow)"/>
+  <g fill="none" stroke="#c9a227" stroke-opacity="0.22" stroke-width="2"><rect x="90" y="60" width="1420" height="650" rx="18"/><path d="M90 140h1420M90 630h1420"/></g>
+  <g transform="translate(800 470)"><rect x="-250" y="-230" width="500" height="340" rx="12" fill="#15110b" stroke="#c9a227" stroke-opacity="0.5" stroke-width="5"/><path d="M-250 110L0 240 250 110" fill="none" stroke="#9aa3ad" stroke-opacity="0.5" stroke-width="5"/><path d="M0 240v190M-120 430h240" stroke="#9aa3ad" stroke-opacity="0.45" stroke-width="7"/></g>
+  <path d="M800 180c50 70 74 118 74 158a74 74 0 1 1-148 0c0-40 24-88 74-158Z" fill="#c9a227" fill-opacity="0.6"/>
+  <path d="M800 250c22 34 34 58 34 78a34 34 0 1 1-68 0c0-20 12-44 34-78Z" fill="#f2efe9" fill-opacity="0.55"/>
+  <g stroke="#9aa3ad" stroke-opacity="0.3" stroke-width="4" fill="none"><path d="M360 300h140M360 300v260M360 560h170M1100 300h140M1240 300v260M1070 560h170"/></g>
+  <g fill="#c9a227" fill-opacity="0.6"><circle cx="360" cy="300" r="10"/><circle cx="1240" cy="300" r="10"/><circle cx="360" cy="560" r="10"/><circle cx="1240" cy="560" r="10"/></g>
+  <rect x="0" y="720" width="1600" height="180" fill="url(#wood)"/><path d="M0 720H1600" stroke="#c9a227" stroke-opacity="0.4" stroke-width="3"/>
+
+</svg>

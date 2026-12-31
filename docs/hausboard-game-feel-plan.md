@@ -120,6 +120,17 @@ zwei Wörtern), was der nächste Schritt ist (ein fokussierter Messingknopf,
 ein Pfeil, eine Zahl). Keine Erklärkästen, keine Textwüsten, keine
 Tastaturhinweise.
 
+**Activity-Erweiterung (vereinbart, nur Plan, noch kein Activity-Code).**
+Nach „Erraten“ stimmt die Mehrheits-Jury ab: Das Handy zeigt die Abstimmungsfelder
+mit **verdeckten Abstimmungspunkten** (niemand sieht, wer wofür stimmt), der TV
+zeigt nur die laufende Stimmenzahl. Der **Begriff wird am TV enthüllt**, sobald
+die Jury steht; bei **Gleichstand** gilt **OK** (die Mehrheit war nicht eindeutig,
+die Runde bleibt für alle offen), und nach **6 Sekunden Timeout** gilt ebenfalls
+**OK** ohne Strafe. Der **Feld-für-Feld-Lauf** rastet jedes Feld in **360 ms** ein
+(ein Feld nach dem anderen, kein Springen), und im **letzten Viertel** schaltet
+das **Endspurt-Licht** ein: eine ruhige Messingkante am Spielfeldrand, kein
+Blinken, kein Alarmton. Die Jury bleibt ein Akt der Gruppe, kein Verhör.
+
 **Der Salon** (`/tv/spiele` und `/bereich/spiele`) ist der Pilot dieser DNA:
 sieben Plätze in fester Reihenfolge, je Platz eine Figur mit Medaillon,
 Siegel, kurzer Zeile und eigenem Moment; beim Öffnen eines Spiels tritt seine
@@ -197,6 +208,19 @@ und am TV zu messen:**
 | Vorhang auf | Salon betreten | zwei Hälften `translateX` ±100 % | 500 | Auslauf |
 | Ausblenden | Exit | 8 px sinken, Deckkraft 0 | 200 | Ausklang |
 | Stillstand | nach jeder Feier | Fokus erst nach 400 ms | 400 | – |
+
+**Activity-Erweiterung (vereinbart, nur Plan, noch kein Activity-Code).**
+| Baustein | Auslöser | Ablauf | Dauer | Kurve |
+| --- | --- | --- | --- | --- |
+| Feld-für-Feld-Lauf | Antwort/Feld einrasten | ein Feld nach dem anderen rastet ein, Messingkante, kurzer Staub | **360 je Feld** | `cubic-bezier(0.22, 1, 0.36, 1)` |
+| Jury-Abstimmung | „Erraten“ vorbei | verdeckte Punkte am Handy, TV zählt nur die Zahl | bis Mehrheit, max. 6000 | linear |
+| Gleichstand / 6-s-Timeout | keine Mehrheit | **OK** als ruhiger Abschluss, kein Fehlerton | 200 | Ausklang |
+| Begriff-Enthüllung | Jury steht | Begriff klappt am TV auf, warmes Licht | 240 | Auslauf |
+| Endspurt-Licht | letztes Viertel | Messingkante am Spielfeldrand glimmt ruhig | Dauer des Viertels | – |
+
+Die Jury-Töne und Bestätigungen laufen über dieselbe Klang-Bibliothek
+(`lib/game/klang.ts`), Haptik über `lib/game/haptik.ts`; nichts davon ist
+derzeit in Activity eingebaut.
 
 **Regeln.** Nur `transform` und `opacity`. Kein Federn, kein Überschwingen,
 kein Wackeln im Alltag. Häufige Bausteine kurz und leise (Prinzip 4), Sieg
@@ -298,28 +322,78 @@ Bewegung bleibt der Ton (Schalter gilt), Haptik bleibt kurz.
   Reihenfolge, Activity-Bild, `.tvs__label`/`.tvs__img`, `TvKeyart`-Status,
   `Buehne`-Klassen und Kartenmotive.
 
-### Phase 3 – Rollout auf die übrigen Spiele
+### Phase 3 – Rollout auf die übrigen Spiele (umgesetzt in diesem Chat)
 
-- **Activity** (Atelier, Kleine Flamme): Figur im Zugfenster, `AKTION` beim
-  Antworten, `SIEG_FREUDE` beim Ziel, Juice beim Einrasten der Felder.
-- **Kopfgeld** (Tresor-Club, Schlüsselwart): Lichtkegel, Shake bei Alarm,
-  Goldstaub beim Finale, Figur am Feldrand.
-- **Nullstunde** (Hochsicherheits-Raum, Mondwächter): Countdown-Ticken mit
-  Kamera-Zoom, `TREFFER_PECH` bei Fehlzugriff, Figur am Tresor.
-- **Schwarzmarkt** (Verhandlungstisch, Talerhüter): ruhiger Koffer-Moment,
-  Figur am Tisch, Sieg-Akkord beim Zuschlag.
-- **FamilieParty** (Wettmeister): Lobby mit Figureneintritt, Podium-Finale.
+Gemeinsam für alle Spiele: `components/game/juice/SpielBuehne.tsx` (Begleitfigur
+ohne Text und ohne Zeigerereignisse, fest in einer Ecke, mit eigenem Bühnenbild,
+Siegel, Figur in ihren fünf Zuständen) und `useSpielImpuls.ts` (erkennt den
+Impuls aus den laufenden Meldungen, ohne die Spiel-Logik zu ändern). Kein
+`:has()`, kein `color-mix()`, kein Subgrid, kein Neon.
+
+- **Kopfgeld** (`KopfgeldTvApp.tsx`, `KopfgeldHand.tsx`, Schlüsselwart):
+  Messing-Lichtkegel über der Figur des Führenden, **Hitstop 280 ms** bei
+  „Kopfgeld gesetzt“ und „ausgezahlt“ (alle CSS-Animationen des Spiels stehen
+  kurz still), kurzer Screen Shake 200 ms und dumpfer Bass (`landen`) mit
+  Vibration am Handy bei Auszahlung, Messing-Funken am Ziel, am Ende
+  `SIEG_FREUDE`.
+- **Nullstunde** (`NullstundeTvApp.tsx`, `NullstundeHand.tsx`, Mondwächter):
+  kühler Hochsicherheits-Look (Stahlgrau, kühle Kante), Zustände `IDLE` in der
+  Lobby, `AKTIV_BEREIT` im Spiel, `AKTION` bei `TRESOR_ACTIVE`; einrastender
+  Zylinder als eine Übergangsbewegung (900 ms, bei Impuls 520 ms), dezentes
+  Ticken in den letzten 10 Sekunden, Haptik und Klang am Handy, `SIEG_FREUDE`
+  beim Protokoll.
+- **Schwarzmarkt** (`SchwarzmarktTvApp.tsx`, `SchwarzmarktHand.tsx`,
+  Talerhüter): ruhiger Verhandlungstisch, drei Chips als physische
+  Messing-Scheiben, bei echter Buchung (Handel/Abschluss) rollt die Zahlenwalze
+  als Bild kurz ein (520 ms), Klang nur dann, kein Neon.
+- **FamilieParty** (`FamiliePartyTv.tsx`, `FamiliePartyPad.tsx`,
+  `TvFamiliePartyStart.tsx`, Wettmeister): Podium-Finale mit Figuren, die
+  nacheinander sichtbar die Bühne betreten (560 ms, Versatz 120 ms), plus
+  Begleitfigur am TV und am Handy; Rundenwechsel über dieselben Juice-Zeiten
+  (460 ms Auftritt).
+- **Activity**: nur im Plan (siehe Activity-Erweiterung oben); die
+  Activity-Dateien gehören einem anderen Chat und bleiben unangetastet.
+- Registrierung in `lib/game/figuren.ts`: `SPIEL_FIGUREN` für alle fünf Spiele,
+  `BUEHNEN_PLAETZE` mit je einem Platz für jede der sechs Figuren.
 - Jedes Spiel behält seine Verträge und bestehenden Prüfungen; der
-  `spiele-veredelung-check` wird um die jeweiligen Szenen erweitert.
+  `spiele-veredelung-check` prüft zusätzlich je Spiel die Begleitfigur am TV,
+  reduzierte Bewegung und die Leistung.
 
-### Phase 4 – 3D-Ausbau und Feinschliff
+### Phase 4 – 3D-Ausbau und Feinschliff (umgesetzt in diesem Chat)
 
-- Eigene Low-Poly-Modelle der sechs Figuren (Blender-Skripte im Repo, glTF,
-  Kompression per `glb-meshopt.mjs`), gleiche fünf Zustände, 2D-SVG bleibt
-  Rückfall; Leistungsmessung ≥ 50 fps Median bei 1280×720 und 1920×1080.
-- Keyarts je Bühne (eigener Bildgenerator, Prompts in Abschnitt 6), Videos
-  für Kamin/Vorhang stumm < 3 MB, nur mit Poster.
-- fps-Messung, Screenshots bei 1280×720, 1920×1080 und 390×844, Sichtprüfung.
+- **3D-Rückfall sauber:** Die neuen Figuren sind reines SVG/CSS und brauchen
+  kein WebGL. `Figur` zeichnet in jedem Zustand dieselbe Silhouette mit
+  denselben fünf Zuständen (`IDLE`, `AKTIV_BEREIT`, `AKTION`, `SIEG_FREUDE`,
+  `TREFFER_PECH`) – auch ohne WebGL, mit deaktiviertem JavaScript-freiem
+  WebGL-Kontext und bei reduzierter Bewegung. Das FamilieParty-Podium behält
+  seinen bestehenden 2D-Rückfall (`AvatarPortrait`) und bekommt die
+  SVG-Figuren dazu. Eigene 3D-Modelle (Blender/glTF) bleiben als späterer
+  Ausbau offen; es gab keinen Bildgenerator, daher eigene SVG/CSS-Bühnenbilder.
+- **`prefers-reduced-motion`:** Alle neuen Animationen (Begleitfigur, Kegel,
+  Tisch, Chips, Walze, Ticken, Zylinder, Auftritt, Hitstop-Shake, Podiums-
+  Figuren) stehen unter `no-preference`; der `reduce`-Block setzt sie aus,
+  Funken und Walze werden ausgeblendet.
+- **Keyarts:** sechs eigene SVG-Bühnenbilder in `public/art/spiele-buehnen/`
+  (`familieparty.svg`, `activity.svg`, `kopfgeld.svg`, `nullstunde.svg`,
+  `schwarzmarkt.svg`, `salon.svg`) plus `zahlwalze.svg`, nur Palette
+  (Obsidian, Messing, warmes Licht, Sekundärgrau), keine Personen, kein Text,
+  kein Neon. Sie liegen als Bühnenbild unter der Begleitfigur und im Salon.
+- **Messung der Idle-Animationen** im Playwright-Lauf
+  (`scripts/spiele-veredelung-check.mjs`, Block 9, 3,0 s je Ansicht,
+  `tmp/spiele-leistung.json`):
+
+| Ansicht | Größe | fps | Längster Frame-Abstand | Lange Aufgaben (> 50 ms) | Längste Aufgabe | Laufende Animationen |
+| --- | --- | --- | --- | --- | --- | --- |
+| `/tv/spiele` (Salon) | 1280×720 | 53 | 150,1 ms | 2 | 155,0 ms | 21 |
+| `/tv/spiele` (Salon) | 1920×1080 | 59,2 | 50,0 ms | 0 | 0,0 ms | 21 |
+| `/bereich/spiele` (Handy) | 390×844 | 47,6 | 150,0 ms | 1 | 71,0 ms | 15 |
+
+Die Zahlen sind Rohwerte aus einem Chromium-Lauf in der Prüf-VM (Headless,
+Software-Rendering), kein Labor-Mittelwert. Sie gelten für diese Umgebung und
+schwanken von Lauf zu Lauf (frühere Läufe: 55,9 / 59,1 / 53,6 fps, längste
+Aufgabe 0 ms; weitere Läufe erreichten 108 ms bzw. 155 ms auf 1280×720).
+- Screenshots bei 1280×720, 1920×1080 und 390×844, Sichtprüfung (Phase 2);
+  Phase 3: 1280×720 und 1920×1080 je Spiel, Sichtprüfung der Begleitfigur.
 
 ---
 
@@ -337,6 +411,9 @@ Bewegung bleibt der Ton (Schalter gilt), Haptik bleibt kurz.
 | 8 | Prozedurale 3D-Materialien (später) | `lib/haus3d` / `components/haus3d` | Three.js | Holz, Messing, Stein, Samt; Punktlicht warm; 2D-Rückfall vorhanden |
 | 9 | Keyart-Prompts je Bühne (später, Generator) | `public/art/keyart/start/spiele/*` | JPG 1392×752 | „dunkles Holz, Messing, warmes Punktlicht, keine Personen, kein Text, kein Neon, kein Blau“ |
 | 10 | Sieg-Moment | `components/game/juice/SiegMoment.tsx` (in SalonSieg) | CSS/DOM | Figur `SIEG_FREUDE`, Goldstaub, ≤ 1,5 s, abbrechbar, reduziert 200 ms |
+| 11 | Begleitfigur je Spiel | `components/game/juice/SpielBuehne.tsx` + `juice.css` | SVG/CSS | fest, ohne Text/Knöpfe, `pointer-events: none`, 5 Zustände, reduziert aus |
+| 12 | Bühnenbilder der fünf Spiele + Salon | `public/art/spiele-buehnen/*.svg` (6 + `zahlwalze.svg`) | SVG | 1600×900, nur Palette, keine Personen, kein Text, kein Neon, eigenes Werk (CC0 1.0) |
+| 13 | Podiums-Figuren FamilieParty | `FamiliePartyTv.tsx` + `app/familieparty.css` | SVG/CSS | drei Salon-Figuren betreten die Bühne (560 ms, Versatz 120 ms), reduziert Standbild |
 
 ---
 

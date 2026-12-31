@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Bühnenbild">
+  <defs><radialGradient id="glow" cx="50%" cy="35%" r="70%"><stop offset="0" stopColor="#c9a227" stop-opacity="0.32"/><stop offset="0.5" stopColor="#c9a227" stop-opacity="0.08"/><stop offset="1" stopColor="#c9a227" stop-opacity="0"/></radialGradient><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1a140d"/><stop offset="1" stopColor="#0b0d10"/></linearGradient></defs>
+  <rect width="1600" height="900" fill="#0b0d10"/>
+
+  <rect width="1600" height="900" fill="url(#glow)"/>
+  <g fill="none" stroke="#c9a227" stroke-width="4" stroke-opacity="0.45"><circle cx="800" cy="470" r="330"/><circle cx="800" cy="470" r="290" stroke-opacity="0.22" stroke-width="2"/><circle cx="800" cy="470" r="150" stroke-opacity="0.3"/></g>
+  <g stroke="#9aa3ad" stroke-opacity="0.25" stroke-width="2"><path d="M800 140v660M470 470h660"/><path d="M567 237l466 466M1033 237L567 703" stroke-opacity="0.12"/></g>
+  <g fill="#c9a227" fill-opacity="0.7"><circle cx="800" cy="140" r="10"/><circle cx="1130" cy="470" r="10"/><circle cx="800" cy="800" r="10"/><circle cx="470" cy="470" r="10"/><circle cx="567" cy="237" r="7"/><circle cx="1033" cy="237" r="7"/><circle cx="1033" cy="703" r="7"/><circle cx="567" cy="703" r="7"/></g>
+  <path d="M680 250h240l40 70v230c0 30-24 54-54 54H694c-30 0-54-24-54-54V320Z" fill="#15110b" stroke="#c9a227" stroke-opacity="0.55" stroke-width="4"/>
+  <circle cx="800" cy="420" r="54" fill="none" stroke="#c9a227" stroke-width="8" stroke-opacity="0.8"/><path d="M800 420v70M760 490h80M786 490v44M814 490v44" stroke="#c9a227" stroke-width="8" stroke-opacity="0.8" fill="none"/>
+  <ellipse cx="800" cy="790" rx="420" ry="54" fill="#0b0d10" stroke="#c9a227" stroke-opacity="0.35" stroke-width="3"/>
+
+</svg>

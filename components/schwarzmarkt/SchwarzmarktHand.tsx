@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import SpielBuehne from "@/components/game/juice/SpielBuehne";
+import { useSpielImpuls } from "@/components/game/juice/useSpielImpuls";
 import {
   armKlang,
   setSmStumm,
@@ -51,6 +53,7 @@ export default function SchwarzmarktHand({
 }) {
   const { state, setState, ended } = useSchwarzmarktRoom<SmHandSicht>(code, "play", initial);
   const sicht = state && state.code === code ? state : null;
+  const smImpuls = useSpielImpuls("schwarzmarkt", sicht?.ereignisse.map((e) => e.text) ?? []);
   const [busy, setBusy] = useState(false);
   const [hinweis, setHinweis] = useState<string | null>(null);
   const [jetzt, setJetzt] = useState(0);
@@ -759,6 +762,13 @@ export default function SchwarzmarktHand({
           <div className="smh__tresorkarte">{tresorInhalt}</div>
         </div>
       ) : null}
+      <SpielBuehne
+        spiel="schwarzmarkt"
+        handy
+        zustand={status === "ENDE" ? "SIEG_FREUDE" : ["AUKTION", "AUKTION_GEBER", "AUKTION_ZUSCHLAG", "ANGEBOT", "GEBER_WAHL", "ZIEL_WAHL"].includes(String(phase)) ? "AKTION" : status === "LOBBY" ? "IDLE" : "AKTIV_BEREIT"}
+        impuls={smImpuls}
+        sieg={status === "ENDE"}
+      />
     </main>
   );
 }

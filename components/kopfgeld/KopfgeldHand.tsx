@@ -15,6 +15,8 @@ import type {
   SabotageKarte,
 } from "@/lib/kopfgeld/types";
 import KopfgeldHandDuel from "./KopfgeldHandDuel";
+import SpielBuehne from "@/components/game/juice/SpielBuehne";
+import { useSpielImpuls } from "@/components/game/juice/useSpielImpuls";
 import { useKopfgeldRoom } from "./useKopfgeldRoom";
 import { armKlang, kfStummGeladen, setKfStumm, spieleKfTon } from "./kfKlang";
 import "./kopfgeld-handy.css";
@@ -75,6 +77,7 @@ export default function KopfgeldHand({
 }) {
   const { state, setState, ended } = useKopfgeldRoom<KopfgeldHandSicht>(code, "play", initial);
   const sicht = state && state.code === code ? state : initial;
+  const impuls = useSpielImpuls("kopfgeld", sicht?.ereignisse.map((e) => e.text) ?? []);
   const [jetzt, setJetzt] = useState(0);
   const [offset, setOffset] = useState(0);
   const [stumm, setStumm] = useState(false);
@@ -263,6 +266,7 @@ export default function KopfgeldHand({
             Neuen Code eingeben
           </Link>
         </main>
+        <SpielBuehne spiel="kopfgeld" handy zustand="IDLE" impuls={impuls} bass />
       </div>
     );
   }
@@ -310,6 +314,7 @@ export default function KopfgeldHand({
         <footer className="kfhand__unten">
           <p className="kfhand__warte">Der TV leitet die Runde.</p>
         </footer>
+        <SpielBuehne spiel="kopfgeld" handy zustand="IDLE" impuls={impuls} bass />
       </div>
     );
   }
@@ -365,6 +370,7 @@ export default function KopfgeldHand({
         <footer className="kfhand__unten">
           <p className="kfhand__warte">Schau auf den Fernseher.</p>
         </footer>
+        <SpielBuehne spiel="kopfgeld" handy zustand="SIEG_FREUDE" sieg impuls={impuls} bass />
       </div>
     );
   }
@@ -758,6 +764,7 @@ export default function KopfgeldHand({
           <p className="kfhand__vaultschluss">Loslassen zum Schließen.</p>
         </div>
       ) : null}
+      <SpielBuehne spiel="kopfgeld" handy zustand={phase === "MINIGAME_ACTIVE" ? "AKTION" : "AKTIV_BEREIT"} impuls={impuls} bass sieg={Boolean(sicht.finale)} />
     </div>
   );
 }

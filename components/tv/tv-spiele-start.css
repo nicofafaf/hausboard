@@ -406,3 +406,11 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+
+/* Salon-Keyart (eigene SVG-Bühne, Phase 4): liegt ruhig hinter dem Salon. */
+.tvka[data-tvka-page="spiele"] .tvs[data-salon-root] {
+  background-image: url("/art/spiele-buehnen/salon.svg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}

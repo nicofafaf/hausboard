@@ -1,6 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import SpielBuehne from "@/components/game/juice/SpielBuehne";
+import { useSpielImpuls } from "@/components/game/juice/useSpielImpuls";
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
   familiepartyBetAction,
@@ -1210,6 +1212,7 @@ export default function FamiliePartyPad({
   duellPing = true,
 }: Props) {
   const fp = room.familieparty;
+  const fpImpuls = useSpielImpuls("familieparty", fp ? [`Runde ${fp.round}`] : []);
   useEffect(() => {
     document.body.classList.toggle("r-fp-minigame", Boolean(fp?.minigame));
     return () => document.body.classList.remove("r-fp-minigame");
@@ -1630,6 +1633,13 @@ export default function FamiliePartyPad({
       {fp.drinks ? (
         <p className="gamepad__hint">Trinkspiel ist freiwillig. Wasser zählt immer, niemand fällt raus.</p>
       ) : null}
+      <SpielBuehne
+        spiel="familieparty"
+        handy
+        zustand={fp.result ? "SIEG_FREUDE" : fp.minigame?.status === "lauf" ? "AKTION" : "AKTIV_BEREIT"}
+        impuls={fpImpuls}
+        sieg={Boolean(fp.result)}
+      />
     </div>
   );
 }

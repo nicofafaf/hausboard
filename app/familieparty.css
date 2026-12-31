@@ -7986,3 +7986,40 @@ body.r-fptv {
     scroll-behavior: auto !important;
   }
 }
+
+/* Podium-Finale: die Salon-Figuren betreten sichtbar die Bühne. */
+.fp-result__salon {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: clamp(8px, 2vw, 28px);
+  margin-top: -8px;
+  pointer-events: none;
+}
+.fp-result__salonfigur {
+  display: block;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.5));
+}
+.fp-result__salonfigur--2 { transform: translateY(-14px); }
+@media (prefers-reduced-motion: no-preference) {
+  .fp-result__salonfigur {
+    animation: fpSalonAuftritt 560ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .fp-result__salonfigur--1 { animation-delay: 120ms; }
+  .fp-result__salonfigur--2 { animation-delay: 240ms; }
+  .fp-result__salonfigur--3 { animation-delay: 360ms; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fp-result__salonfigur { animation: none !important; }
+}
+@keyframes fpSalonAuftritt {
+  0% { opacity: 0; transform: translateY(26px) scale(0.94); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes fpSalonAuftrittMitte {
+  0% { opacity: 0; transform: translateY(40px) scale(0.94); }
+  100% { opacity: 1; transform: translateY(-14px) scale(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fp-result__salonfigur--2 { animation-name: fpSalonAuftrittMitte; }
+}

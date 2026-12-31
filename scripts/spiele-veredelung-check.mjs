@@ -465,6 +465,148 @@ try {
     );
     await ctx.close();
   }
+  // ---------- 7: Phase 3 – Begleitfigur je Spiel am TV ----------
+  const SPIELE = [
+    { spiel: "kopfgeld", pfad: "/tv/kopfgeld", figur: "schluesselwart", bereit: "[data-kopfgeld-status='LOBBY']", datei: "kopfgeld" },
+    { spiel: "nullstunde", pfad: "/tv/nullstunde", figur: "mondwaechter", bereit: "[data-nullstunde-status='LOBBY']", datei: "nullstunde" },
+    { spiel: "schwarzmarkt", pfad: "/tv/schwarzmarkt", figur: "talerhueter", bereit: "[data-sm-status='LOBBY']", datei: "schwarzmarkt" },
+    { spiel: "familieparty", pfad: "/tv/familieparty", figur: "wettmeister", bereit: ".tvka[data-tvka-page='familieparty'], .tvfa__row", datei: "familieparty" },
+  ];
+  const messeBegleiter = (spiel) => {
+    const b = document.querySelector(`[data-spiel-buehne="${spiel}"]`);
+    if (!b) return { da: false };
+    const r = b.getBoundingClientRect();
+    const cs = getComputedStyle(b);
+    const bild = b.querySelector(".spb__bild");
+    const figur = b.querySelector("[data-figur]");
+    return {
+      da: true,
+      figur: b.getAttribute("data-spiel-figur"),
+      zustand: b.getAttribute("data-spiel-zustand"),
+      text: (b.textContent ?? "").trim(),
+      handy: b.getAttribute("data-sp-handy"),
+      siegel: Boolean(b.querySelector("[data-siegel]")),
+      bild: bild ? getComputedStyle(bild).backgroundImage : "",
+      figurGleich: b.getAttribute("data-spiel-figur") === figur?.getAttribute("data-figur"),
+      zustandGleich: b.getAttribute("data-spiel-zustand") === figur?.getAttribute("data-figur-zustand"),
+      fixed: cs.position,
+      pointer: cs.pointerEvents,
+      sichtbar: r.width > 20 && r.height > 20 && cs.display !== "none" && cs.visibility !== "hidden",
+      animationen: b.getAnimations({ subtree: true }).filter((a) => a.playState === "running").length,
+      funken: b.querySelectorAll("[data-funken] .jfunken__t").length,
+    };
+  };
+  for (const sp of SPIELE) for (const [bw, bh] of [[1280, 720], [1920, 1080]]) {
+    const { ctx, page, errors } = await mitKontext(browser, { width: bw, height: bh, state: TV_STATE });
+    await page.goto(`${BASE}${sp.pfad}`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector(sp.bereit, { timeout: 30000 }).catch(() => {});
+    await page.waitForSelector(`[data-spiel-buehne="${sp.spiel}"]`, { timeout: 8000 }).catch(() => {});
+    await page.waitForTimeout(500);
+    const b = await page.evaluate(messeBegleiter, sp.spiel);
+    await page.screenshot({ path: path.join(OUT, `tv-${sp.datei}-${bw}x${bh}.png`) });
+    check(
+      `Wenn ich ${sp.pfad} am TV (${bw}×${bh}) öffne, und ich die Bühne prüfe, dann steht dort die Figur ${sp.figur} (${sp.spiel}) mit Siegel, Zustand IDLE, Bühnenbild, ruhiger Idle-Bewegung, ohne Text und ohne Zeigerereignisse.`,
+      b.da === true &&
+        b.figur === sp.figur &&
+        b.zustand === "IDLE" &&
+        b.figurGleich &&
+        b.zustandGleich &&
+        b.siegel === true &&
+        b.text === "" &&
+        b.fixed === "fixed" &&
+        b.pointer === "none" &&
+        b.sichtbar === true &&
+        b.bild.includes(`/art/spiele-buehnen/${sp.datei}.svg`) &&
+        b.animationen >= 1 &&
+        errors.length === 0,
+      { ...b, errors: errors.slice(0, 3) },
+    );
+    await ctx.close();
+  }
+
+  // ---------- 8: Phase 4 – reduzierte Bewegung in den Spielbegleitern ----------
+  {
+    const { ctx, page, errors } = await mitKontext(browser, { width: 1280, height: 720, state: TV_STATE, reducedMotion: "reduce" });
+    await page.goto(`${BASE}/tv/kopfgeld`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector("[data-kopfgeld-status='LOBBY']", { timeout: 30000 }).catch(() => {});
+    await page.waitForSelector('[data-spiel-buehne="kopfgeld"]', { timeout: 8000 }).catch(() => {});
+    await page.waitForTimeout(300);
+    const b = await page.evaluate(messeBegleiter, "kopfgeld");
+    const alle = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length);
+    check(
+      "Wenn ich bevorzugte reduzierte Bewegung am TV einschalte, und ich /tv/kopfgeld öffne, dann läuft im Begleiter 0 Animationen, keine Funken, und die Figur steht sichtbar still in IDLE.",
+      b.da === true && b.zustand === "IDLE" && b.animationen === 0 && b.funken === 0 && b.sichtbar === true && alle === 0 && errors.length === 0,
+      { animationen: b.animationen, funken: b.funken, sichtbar: b.sichtbar, alle, errors },
+    );
+    await ctx.close();
+  }
+
+  // ---------- 9: Phase 4 – Messung der Idle-Animationen (fps, Haupt-Thread-Aufgaben) ----------
+  const MESSUNG = (ms) =>
+    new Promise((resolve) => {
+      const lang = [];
+      let obs = null;
+      try {
+        obs = new PerformanceObserver((liste) => {
+          for (const e of liste.getEntries()) lang.push(e.duration);
+        });
+        obs.observe({ entryTypes: ["longtask"] });
+      } catch {}
+      let frames = 0;
+      let maxAbstand = 0;
+      let letzter = performance.now();
+      const start = letzter;
+      const tick = (t) => {
+        frames += 1;
+        maxAbstand = Math.max(maxAbstand, t - letzter);
+        letzter = t;
+        if (t - start < ms) {
+          requestAnimationFrame(tick);
+        } else {
+          if (obs) obs.disconnect();
+          const dauer = t - start;
+          resolve({
+            ms: Math.round(dauer),
+            frames,
+            fps: Number((frames / (dauer / 1000)).toFixed(1)),
+            maxAbstandMs: Number(maxAbstand.toFixed(1)),
+            longCount: lang.length,
+            longMaxMs: lang.length ? Number(Math.max(...lang).toFixed(1)) : 0,
+            longAvgMs: lang.length ? Number((lang.reduce((a, b) => a + b, 0) / lang.length).toFixed(1)) : 0,
+            animationen: document.getAnimations().filter((a) => a.playState === "running").length,
+          });
+        }
+      };
+      requestAnimationFrame(tick);
+    });
+  const leistung = [];
+  for (const [w, h, pfad, handy, state] of [
+    [1280, 720, "/tv/spiele", false, TV_STATE],
+    [1920, 1080, "/tv/spiele", false, TV_STATE],
+    [390, 844, "/bereich/spiele", true, AUTH_STATE],
+  ]) {
+    const { ctx, page, errors } = await mitKontext(browser, { width: w, height: h, state });
+    await page.addInitScript(() => {
+      try {
+        window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
+        window.localStorage.setItem("hausboard.spiele.ton", "aus");
+      } catch {}
+    });
+    await page.goto(`${BASE}${pfad}`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector(handy ? "[data-bp-root] [data-bp-card]" : "[data-salon-root] [data-tvs-card]", { timeout: 30000 });
+    await page.waitForTimeout(600);
+    const m = await page.evaluate(MESSUNG, 3000);
+    leistung.push({ pfad, groesse: `${w}x${h}`, ...m, errors: errors.length });
+    check(
+      `Wenn ich ${pfad} bei ${w}×${h} öffne, und ich die Idle-Animationen 3 Sekunden messe, dann laufen die Animationen mit mindestens 30 fps, keine Haupt-Thread-Aufgabe dauert länger als 250 ms, und es gibt keine Skriptfehler.`,
+      m.animationen >= 1 && m.fps >= 30 && m.longMaxMs < 250 && errors.length === 0,
+      { ...m, errors: errors.slice(0, 3) },
+    );
+    await ctx.close();
+  }
+  fs.writeFileSync(path.join("tmp", "spiele-leistung.json"), JSON.stringify(leistung, null, 2));
+  console.log("LEISTUNG", JSON.stringify(leistung));
+
 } catch (error) {
   check("Spiele-Veredelung: Der Lauf startet und misst ohne Fehler.", false, String(error?.stack ?? error).slice(0, 700));
 } finally {

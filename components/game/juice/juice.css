@@ -533,6 +533,274 @@
   }
 }
 
+/* ---------- Spielbegleiter (Phase 3: Kopfgeld, Nullstunde, Schwarzmarkt, FamilieParty) ---------- */
+
+.spb {
+  position: fixed;
+  right: 14px;
+  bottom: 12px;
+  width: 112px;
+  height: 150px;
+  z-index: 3;
+  pointer-events: none !important;
+  contain: layout style;
+  --spb-messing: #c9a227;
+  --spb-licht: #f2efe9;
+  --spb-grau: #9aa3ad;
+  --spb-tiefe: #0b0d10;
+}
+
+.spb__bild {
+  position: absolute;
+  inset: -24px -20px -18px -20px;
+  background-position: center bottom;
+  background-size: cover;
+  opacity: 0.5;
+  border-radius: 18px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 78%, #000 0 46%, transparent 74%);
+  mask-image: radial-gradient(ellipse at 50% 78%, #000 0 46%, transparent 74%);
+}
+
+.spb--kopfgeld .spb__bild { background-image: url("/art/spiele-buehnen/kopfgeld.svg"); }
+.spb--nullstunde .spb__bild { background-image: url("/art/spiele-buehnen/nullstunde.svg"); }
+.spb--schwarzmarkt .spb__bild { background-image: url("/art/spiele-buehnen/schwarzmarkt.svg"); }
+.spb--familieparty .spb__bild { background-image: url("/art/spiele-buehnen/familieparty.svg"); }
+.spb--activity .spb__bild { background-image: url("/art/spiele-buehnen/activity.svg"); }
+
+.spb.spb {
+  position: fixed !important;
+}
+
+.spb__siegel {
+  position: absolute;
+  right: 2px;
+  top: 4px;
+  color: #c9a227;
+  opacity: 0.9;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+.spb--handy .spb__siegel { right: -2px; top: 0; }
+
+.spb__figur {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.55));
+}
+
+/* Messing-Lichtkegel über dem Führenden (Kopfgeld) */
+.spb__kegel {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 148px;
+  height: 184px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse 46% 70% at 50% 12%, rgba(201, 162, 39, 0.5), rgba(201, 162, 39, 0.12) 52%, transparent 74%);
+  -webkit-clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+  opacity: 0.9;
+}
+.spb--kopfgeld .spb__kegel { display: block; }
+
+/* Verhandlungstisch und Messing-Chips (Schwarzmarkt) */
+.spb__tisch {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: -2px;
+  width: 154px;
+  height: 34px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 40%, rgba(201, 162, 39, 0.28), rgba(26, 20, 13, 0.9) 62%, transparent 78%);
+  border: 1px solid rgba(201, 162, 39, 0.35);
+}
+.spb--schwarzmarkt .spb__tisch { display: block; }
+
+.spb__chips {
+  display: none;
+  position: absolute;
+  right: 8px;
+  bottom: 18px;
+  gap: 4px;
+  align-items: flex-end;
+}
+.spb--schwarzmarkt .spb__chips { display: flex; }
+.spb__chips i {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f2efe9 0 8%, #c9a227 42%, #7a5f16 100%);
+  border: 2px solid #5e4a12;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+}
+.spb__chips i:nth-child(2) { transform: translateY(-6px); width: 18px; height: 18px; }
+.spb__chips i:nth-child(3) { transform: translateY(-2px); }
+
+/* Rollende Zahlenwalze bei echter Buchung (Bild, kein DOM-Text) */
+.spb__walze {
+  display: none;
+  position: absolute;
+  right: 2px;
+  bottom: 46px;
+  width: 52px;
+  height: 28px;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 2px solid rgba(201, 162, 39, 0.7);
+  background: #12100b;
+}
+.spb__walzebild {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-image: url("/art/spiele-buehnen/zahlwalze.svg");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+.spb--schwarzmarkt.spb--impuls-handel .spb__walze { display: block; }
+
+/* Dezentes Ticken unter Zeitdruck (Nullstunde) */
+.spb__tick {
+  display: none;
+  position: absolute;
+  right: 14px;
+  top: 10px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(154, 163, 173, 0.55);
+  border-top-color: rgba(201, 162, 39, 0.85);
+}
+.spb--nullstunde .spb__tick { display: block; }
+.spb--nullstunde {
+  --spb-kuehl: #9aa3ad;
+}
+.spb--nullstunde .spb__bild {
+  opacity: 0.42;
+  border: 1px solid rgba(154, 163, 173, 0.28);
+}
+
+.spb--nullstunde .spb__figur {
+  filter: drop-shadow(0 0 12px rgba(154, 163, 173, 0.35));
+}
+
+/* Handy: kleinere Begleitfigur in der Ecke, noch ruhiger */
+.spb--handy {
+  right: 8px;
+  bottom: 8px;
+  width: 68px;
+  height: 88px;
+  z-index: 6;
+  opacity: 0.94;
+}
+.spb--handy .spb__bild { opacity: 0.32; inset: -12px -10px -8px -10px; border-radius: 12px; }
+.spb--handy .spb__kegel { width: 86px; height: 104px; }
+.spb--handy .spb__tisch { width: 88px; height: 20px; }
+.spb--handy .spb__chips { right: 0; bottom: 8px; }
+.spb--handy .spb__chips i { width: 10px; height: 10px; border-width: 1px; }
+.spb--handy .spb__chips i:nth-child(2) { width: 11px; height: 11px; transform: translateY(-3px); }
+.spb--handy .spb__walze { right: -2px; bottom: 28px; width: 34px; height: 20px; }
+.spb--handy .spb__tick { right: 4px; top: 4px; width: 14px; height: 14px; }
+
+.spb__funken {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+/* ---------- Idle und Impulse: nur ohne reduzierte Bewegung ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .spb__kegel {
+    animation: spbKegel 5200ms ease-in-out infinite;
+  }
+  .spb__chips i:nth-child(1) { animation: spbChip 6000ms ease-in-out infinite; }
+  .spb__chips i:nth-child(2) { animation: spbChip 6800ms ease-in-out 400ms infinite; }
+  .spb__chips i:nth-child(3) { animation: spbChip 5600ms ease-in-out 900ms infinite; }
+  .spb--nullstunde .spb__figur { animation: spbZylinder 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .spb--nullstunde[data-sp-ticken="an"] .spb__tick { animation: spbTick 1000ms steps(2, end) infinite; }
+  .spb--nullstunde .spb__tick { animation: spbTick 2400ms steps(2, end) infinite; }
+  .spb--familieparty .spb__figur { animation: spbAuftritt 560ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .spb--impuls-kopfgeld-gesetzt .spb__kegel { animation: spbKegelBlitz 280ms steps(2, end) 1; }
+  .spb--impuls-kopfgeld-auszahlung .spb__kegel { animation: spbKegelBlitz 280ms steps(2, end) 1; }
+  .spb--impuls-kopfgeld-auszahlung .spb__figur { animation: spbAusPuls 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 1; }
+  .spb--impuls-zylinder .spb__figur { animation: spbZylinder 520ms cubic-bezier(0.2, 0.8, 0.2, 1) 1; }
+  .spb--impuls-handel .spb__chips { animation: spbChipStoss 420ms cubic-bezier(0.2, 0.8, 0.2, 1) 1; }
+  .spb--impuls-handel .spb__walzebild { animation: spbWalze 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .spb--impuls-rundenwechsel .spb__figur { animation: spbAuftritt 460ms cubic-bezier(0.2, 0.8, 0.2, 1) 1; }
+  .spb--sieg .spb__figur { filter: drop-shadow(0 0 18px rgba(201, 162, 39, 0.7)); }
+}
+
+/* Hitstop 280 ms: alle laufenden Animationen des Spiels stehen kurz still. */
+html[data-juice-hitstop="an"] .kftv *,
+html[data-juice-hitstop="an"] .nstv *,
+html[data-juice-hitstop="an"] .smtv *,
+html[data-juice-hitstop="an"] .fp-tv * {
+  animation-play-state: paused !important;
+}
+
+/* Kurzer Screen Shake bei Kopfgeld-Auszahlung. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-juice-shake="an"] .kftv__spiel,
+  html[data-juice-shake="an"] .kftv__buehne {
+    animation: spbShake 200ms linear 1;
+  }
+}
+
+@keyframes spbKegel {
+  0%, 100% { opacity: 0.74; }
+  50% { opacity: 1; }
+}
+@keyframes spbKegelBlitz {
+  0% { opacity: 1; filter: brightness(1.6); }
+  100% { opacity: 0.9; filter: brightness(1); }
+}
+@keyframes spbChip {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -2px; }
+}
+@keyframes spbChipStoss {
+  0% { translate: 0 0; }
+  40% { translate: 0 -8px; }
+  100% { translate: 0 0; }
+}
+@keyframes spbWalze {
+  0% { transform: translateY(-60%); opacity: 0.2; }
+  55% { transform: translateY(6%); opacity: 1; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes spbTick {
+  0% { transform: rotate(0deg); }
+  50% { transform: rotate(30deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes spbZylinder {
+  0% { transform: translateX(-50%) translateY(10px) rotate(-4deg); opacity: 0.4; }
+  60% { transform: translateX(-50%) translateY(-2px) rotate(1.5deg); opacity: 1; }
+  100% { transform: translateX(-50%) translateY(0) rotate(0deg); opacity: 1; }
+}
+@keyframes spbAuftritt {
+  0% { transform: translateX(-50%) translateY(18px) scale(0.92); opacity: 0; }
+  100% { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+}
+@keyframes spbAusPuls {
+  0% { transform: translateX(-50%) scale(1); }
+  35% { transform: translateX(-50%) scale(1.08); filter: drop-shadow(0 0 22px rgba(201, 162, 39, 0.85)); }
+  100% { transform: translateX(-50%) scale(1); }
+}
+@keyframes spbShake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-4px, 2px); }
+  40% { transform: translate(4px, -2px); }
+  60% { transform: translate(-3px, 1px); }
+  80% { transform: translate(2px, -1px); }
+}
+
 /* ---------- Reduzierte Bewegung ------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -557,5 +825,26 @@
 
   .jfunken {
     display: none;
+  }
+
+  .spb,
+  .spb *,
+  .spb__kegel,
+  .spb__chips i,
+  .spb__tick,
+  .spb__figur,
+  .spb__walzebild {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .spb__funken,
+  .spb__walze {
+    display: none !important;
+  }
+
+  html[data-juice-shake="an"] .kftv__spiel,
+  html[data-juice-shake="an"] .kftv__buehne {
+    animation: none !important;
   }
 }

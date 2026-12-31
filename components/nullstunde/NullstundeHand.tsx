@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import SpielBuehne from "@/components/game/juice/SpielBuehne";
+import { useSpielImpuls } from "@/components/game/juice/useSpielImpuls";
 import { armKlang, nsStumm, setNsStumm, spieleNsTon } from "@/lib/nullstunde/audio";
 import {
   NULLSTUNDE_TARN_TEXT,
@@ -68,6 +70,7 @@ function protokollKurz(p: NullstundeProtokoll, meId: string): { id: string; text
 export default function NullstundeHand({ code, initial, meId }: { code: string; initial: NullstundeHandSicht; meId: string }) {
   const { state, setState, ended } = useNullstundeRoom<NullstundeHandSicht>(code, "play", initial);
   const sicht = state && state.code === code ? state : null;
+  const nsImpuls = useSpielImpuls("nullstunde", sicht?.ereignisse.map((e) => e.text) ?? []);
   const [busy, setBusy] = useState(false);
   const [hinweis, setHinweis] = useState<string | null>(null);
   const [jetzt, setJetzt] = useState(0);
@@ -511,6 +514,14 @@ export default function NullstundeHand({ code, initial, meId }: { code: string; 
         </div>
       ) : null}
 
+      <SpielBuehne
+        spiel="nullstunde"
+        handy
+        zustand={sicht.status === "LOBBY" ? "IDLE" : sicht.phase === "TRESOR_ACTIVE" ? "AKTION" : sicht.status === "ENDE" ? "SIEG_FREUDE" : "AKTIV_BEREIT"}
+        ticken={sicht.status === "RUNNING" && sicht.phase === "TRESOR_ACTIVE" && restS <= 10}
+        impuls={nsImpuls}
+        sieg={sicht.status === "ENDE"}
+      />
     </div>
   );
 }
