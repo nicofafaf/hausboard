@@ -640,9 +640,6 @@ export default function ActivityBrettSpiel({
           data-act-tv-jury-art="brett"
         >
           <p className="act-brett__jurykicker">Jury · Begriff prüfen</p>
-          <p className="act-brett__juryterm" data-act-tv-jury-term>
-            {room.jury.term}
-          </p>
           <p className="act-brett__jurycat">
             {ACTIVITY_CATEGORY_LABEL[room.jury.category]}
           </p>

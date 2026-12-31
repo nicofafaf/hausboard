@@ -753,32 +753,6 @@
   text-align: center;
 }
 
-/* ---------- Pause: Begriff auflösen (A5) ----------------------------------- */
-
-.act-tv--ende.act-tv--ende--aufloesung {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 0.75fr);
-}
-
-.act-tv__aufloesung {
-  min-width: 0;
-}
-
-.act-tv__aufloesung-wort {
-  color: var(--ka-brass);
-  font-family: var(--ka-serif);
-  font-size: clamp(32px, 3vw, 52px);
-  font-weight: 500;
-  line-height: 1.1;
-  overflow-wrap: anywhere;
-}
-
-.act-tv__aufloesung-text {
-  margin-top: clamp(6px, 1vh, 12px);
-  color: var(--ka-light);
-  font-size: 28px;
-  line-height: 1.25;
-}
-
 /* Anti-Schummel-Jury am TV: Begriff groß in #f2efe9 mit Messing-Rahmen,
    verdeckte Stimmpunkte ohne Tendenz und ohne Farbe pro Stimme. */
 .act-tv__jury {
@@ -801,22 +775,6 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #c9a227;
-}
-
-.act-tv__juryterm {
-  margin: 0;
-  width: min(100%, 1100px);
-  padding: clamp(16px, 2.6vh, 32px) clamp(20px, 3vw, 48px);
-  border: clamp(4px, 0.7vh, 8px) solid #c9a227;
-  border-radius: clamp(16px, 2vh, 28px);
-  background: #0b0d10;
-  font-family: var(--font-serif, Georgia, "Times New Roman", serif);
-  font-size: clamp(64px, 13vh, 150px);
-  font-weight: 700;
-  line-height: 1.04;
-  text-align: center;
-  color: #f2efe9;
-  overflow-wrap: anywhere;
 }
 
 .act-tv__jurycat {
@@ -874,17 +832,6 @@
 
 .act-tv--party .act-tv__testbadge {
   font-size: 28px;
-}
-
-.act-tv__testterm {
-  margin: 4px 0 0;
-  max-width: 11em;
-  color: #f2efe9;
-  font-family: var(--ka-serif, Georgia, "Times New Roman", serif);
-  font-size: clamp(36px, 4.6vh, 60px);
-  font-weight: 500;
-  line-height: 1.05;
-  overflow-wrap: anywhere;
 }
 
 .act-sieg__test {

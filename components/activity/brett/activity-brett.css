@@ -1520,22 +1520,6 @@
   color: #c9a227;
 }
 
-.act-brett__juryterm {
-  margin: 0;
-  width: min(100%, 1000px);
-  padding: clamp(16px, 2.6vh, 32px) clamp(20px, 3vw, 48px);
-  border: clamp(4px, 0.7vh, 8px) solid #c9a227;
-  border-radius: clamp(16px, 2vh, 28px);
-  background: #0b0d10;
-  font-family: var(--act-serif, Georgia, "Times New Roman", serif);
-  font-size: clamp(60px, 12vh, 140px);
-  font-weight: 700;
-  line-height: 1.04;
-  text-align: center;
-  color: #f2efe9;
-  overflow-wrap: anywhere;
-}
-
 .act-brett__jurycat {
   margin: 0;
   font-size: clamp(28px, 3.4vh, 40px);

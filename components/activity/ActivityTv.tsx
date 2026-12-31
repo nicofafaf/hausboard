@@ -372,11 +372,6 @@ export default function ActivityTv({
                 Testrunde
               </p>
             ) : null}
-            {room.testmodus && room.term ? (
-              <p className="act-tv__testterm" data-act-tv-testterm>
-                „{room.term.term}“
-              </p>
-            ) : null}
           </div>
 
           <div className="act-tv__scorebox">
@@ -439,9 +434,6 @@ export default function ActivityTv({
                   Testrunde
                 </p>
               ) : null}
-              <p className="act-tv__juryterm" data-act-tv-jury-term>
-                {room.jury.term}
-              </p>
               <p className="act-tv__jurycat">
                 {ACTIVITY_CATEGORY_LABEL[room.jury.category]}
               </p>
@@ -467,11 +459,7 @@ export default function ActivityTv({
 
       {room && room.phase === "zug_ende" ? (
         <div
-          className={
-            room.aufloesung
-              ? "act-tv act-tv--ende act-tv--party act-tv--ende--aufloesung"
-              : "act-tv act-tv--ende act-tv--party"
-          }
+          className="act-tv act-tv--ende act-tv--party"
           data-act-tv-phase="zug_ende"
         >
           <div className="act-tv__endebox">
@@ -511,16 +499,6 @@ export default function ActivityTv({
               ))}
             </ul>
           </div>
-          {room.aufloesung ? (
-            <div className="act-tv__aufloesung" data-act-tv-aufloesung>
-              <p className="act-tv__aufloesung-wort" data-act-tv-aufloesung-wort>
-                „{room.aufloesung.term}“
-              </p>
-              <p className="act-tv__aufloesung-text" data-act-tv-aufloesung-text>
-                {room.aufloesung.text}
-              </p>
-            </div>
-          ) : null}
           <div className="act-tv__nextbox">
             {nextTeam ? (
               <>

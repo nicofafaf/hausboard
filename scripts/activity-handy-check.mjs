@@ -342,6 +342,8 @@ try {
     let tvBuzzer = "";
     let offenerHinweis = "";
     let verstoss = null;
+    let handyOhneTermOk = true;
+    let handyOhneTermDetail = null;
     for (const r of runden) {
       await tv.waitForSelector("[data-act-tv-step='risiko']", { timeout: 15000 });
       await r.akt.locator(`[data-act-risiko='${r.stufe}']`).waitFor({ state: "visible", timeout: 10000 });
@@ -360,6 +362,27 @@ try {
       await r.akt.locator("[data-act-term-zeigen]").click();
       await r.akt.locator("[data-act-term]").waitFor({ state: "visible", timeout: 5000 });
       const t1 = ((await r.akt.locator("[data-act-term]").innerText()) || "").trim();
+      const tvKarte = await tv.evaluate(() => ({
+        termEl: !!document.querySelector("[data-act-tv-jury-term], [data-act-tv-testterm], [data-act-term], [data-act-tv-aufloesung]"),
+        body: document.body.innerText,
+      }));
+      const anderKarte = await r.ander.evaluate((wort) => ({
+        termEl: !!document.querySelector("[data-act-term], [data-act-jury-term]"),
+        text: document.body.innerText.includes(wort),
+      }), t1);
+      const aktKarte = await r.akt.evaluate((wort) => ({
+        term: (document.querySelector("[data-act-term]")?.textContent || "").trim() === wort,
+        juryTerm: !!document.querySelector("[data-act-jury-term]"),
+      }), t1);
+      handyOhneTermOk =
+        handyOhneTermOk &&
+        !tvKarte.termEl &&
+        !tvKarte.body.includes(t1) &&
+        !anderKarte.termEl &&
+        !anderKarte.text &&
+        aktKarte.term &&
+        !aktKarte.juryTerm;
+      handyOhneTermDetail = { nr: r.nr, t1, tvTermEl: tvKarte.termEl, anderKarte, aktKarte };
       await messe("karte-begriff", r.akt, r.ka);
       await messe("wartet-karte", r.ander, r.kb);
       if (r.joker) {
@@ -435,6 +458,7 @@ try {
     }
 
     check("Risiko: In jeder Runde wählt die Person am Zug am Handy 3/4/5 Punkte, das andere Handy wartet.", risikoOk, { risikoOk });
+    check("Begriff am Handy: Nur die Person am Zug sieht ihn; der TV und das andere Handy zeigen ihn nicht.", handyOhneTermOk, handyOhneTermDetail);
     check("Joker: Der Joker tauscht den Begriff genau einmal; danach ist er verbraucht.", jokerGewechselt && /verbraucht/i.test(jokerText), { term1, term2, jokerText });
     check(
       "Buzzer: In der Offenen Runde sieht Clara (anderes Team) den Buzzer, der TV bestätigt „Clara buzzert zuerst!“, das Handy meldet „Du warst zuerst.“.",

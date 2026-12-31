@@ -128,9 +128,11 @@ describe("Activity: Karte am Handy (Baustein 5)", () => {
     expect(jury.jury?.cause).toBe("zeit");
     expect(jury.turnEndsAt).toBe(due);
     expect(publicActivity(jury, "tv", due).term).toBeNull();
-    expect(publicActivity(jury, "tv", due).jury?.term).toBe(room.term!.term);
+    expect(JSON.stringify(publicActivity(jury, "tv", due))).not.toContain(room.term!.term);
     expect(publicActivity(jury, "play", due, NICO.id).jury?.canVote).toBe(false);
-    expect(publicActivity(jury, "play", due, NICO.id).jury?.term).toBe(room.term!.term);
+    expect(publicActivity(jury, "play", due, NICO.id).term?.term).toBe(room.term!.term);
+    expect(publicActivity(jury, "play", due, LUKAS.id).term).toBeNull();
+    expect(JSON.stringify(publicActivity(jury, "play", due, LUKAS.id))).not.toContain(room.term!.term);
     // Lukas ist der einzige Stimmberechtigte und stimmt zu: die Jury wertet selbst aus.
     const danach = voteActivityJury(jury, LUKAS.id, "ok", due + 100);
     expect(danach.jury).toBeNull();

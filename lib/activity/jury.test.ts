@@ -75,7 +75,7 @@ function brettKarte(): { room: ActivityRoom; now: number } {
 }
 
 describe("Activity: Anti-Schummel-Jury (Team-Partie)", () => {
-  it("Erraten stoppt den Timer, zeigt den Begriff am TV und nur das gegnerische Team stimmt ab", () => {
+  it("Erraten stoppt den Timer, der Begriff bleibt am Handy der darstellenden Person, und nur das gegnerische Team stimmt ab", () => {
     const room = partyRoom();
     const stop = T0 + 5000;
     const juryRoom = errateActivity(room, SELINA.id, stop, room.term!.id);
@@ -88,7 +88,7 @@ describe("Activity: Anti-Schummel-Jury (Team-Partie)", () => {
 
     const tv = publicActivity(juryRoom, "tv", stop + 100);
     expect(tv.term).toBeNull();
-    expect(tv.jury?.term).toBe(room.term!.term);
+    expect(JSON.stringify(tv)).not.toContain(room.term!.term);
     expect(tv.jury?.voters.map((voter) => voter.name).sort()).toEqual(["Clara", "Emil"]);
     expect(tv.jury?.voters.every((voter) => voter.hasVoted === false)).toBe(true);
     expect(tv.jury?.canVote).toBe(false);
@@ -103,7 +103,13 @@ describe("Activity: Anti-Schummel-Jury (Team-Partie)", () => {
 
     const clara = publicActivity(juryRoom, "play", stop + 100, CLARA.id);
     expect(clara.jury?.canVote).toBe(true);
-    expect(clara.jury?.term).toBe(room.term!.term);
+    expect(clara.term).toBeNull();
+    expect(JSON.stringify(clara)).not.toContain(room.term!.term);
+
+    // Nur die darstellende Person sieht den Begriff auf ihrem Handy.
+    const selina = publicActivity(juryRoom, "play", stop + 100, SELINA.id);
+    expect(selina.term?.term).toBe(room.term!.term);
+    expect(selina.jury?.canVote).toBe(false);
   });
 
   it("Gleichstand ergibt OK: ein OK und eine Gegenstimme geben den Punkt", () => {
@@ -185,7 +191,7 @@ describe("Activity: Anti-Schummel-Jury (Team-Partie)", () => {
     expect(() => voteActivityJury(juryRoom, EMIL.id, "ok", stop + ACTIVITY_JURY_MS + 500, room.term!.id)).toThrow();
   });
 
-  it("Timer erreicht 0:00: der Server startet die Jury und der Begriff erscheint genau dann am TV", () => {
+  it("Timer erreicht 0:00: der Server startet die Jury, der TV zeigt den Begriff auch dann nicht", () => {
     const room = partyRoom();
     const vorher = publicActivity(room, "tv", room.turnEndsAt! - 1);
     expect(vorher.jury).toBeNull();
@@ -196,9 +202,9 @@ describe("Activity: Anti-Schummel-Jury (Team-Partie)", () => {
     expect(beiNull.jury?.cause).toBe("zeit");
     expect(beiNull.turnEndsAt).toBe(room.turnEndsAt);
     const tv = publicActivity(beiNull, "tv", room.turnEndsAt!);
-    expect(tv.jury?.term).toBe(room.term!.term);
     expect(tv.jury?.art).toBe("party");
     expect(tv.term).toBeNull();
+    expect(JSON.stringify(tv)).not.toContain(room.term!.term);
   });
 });
 
@@ -227,8 +233,10 @@ describe("Activity: Anti-Schummel-Jury (Brettkarte)", () => {
     expect(mitJury.step).toBe("karte");
     expect(mitJury.turnEndsAt).toBe(stop);
     const tv = publicActivity(mitJury, "tv", stop + 20);
-    expect(tv.jury?.term).toBe(room.term!.term);
     expect(tv.jury?.voters.map((voter) => voter.name)).toEqual(["Lukas"]);
+    expect(JSON.stringify(tv)).not.toContain(room.term!.term);
+    expect(publicActivity(mitJury, "play", stop + 20, NICO.id).term?.term).toBe(room.term!.term);
+    expect(publicActivity(mitJury, "play", stop + 20, LUKAS.id).term).toBeNull();
     expect(() => voteActivityJury(mitJury, NICO.id, "ok", stop + 50)).toThrow();
     // Lukas stimmt zu → Figur zieht ein Feld, ein Punkt.
     const okRoom = voteActivityJury(mitJury, LUKAS.id, "ok", stop + 500, room.term!.id);
@@ -252,7 +260,7 @@ describe("Activity: Anti-Schummel-Jury (Brettkarte)", () => {
     const zeit = advanceActivity(room3, room3.turnEndsAt!);
     expect(zeit.step).toBe("karte");
     expect(zeit.jury?.cause).toBe("zeit");
-    expect(publicActivity(zeit, "tv", now3 + 1).jury?.term).toBe(room3.term!.term);
+    expect(JSON.stringify(publicActivity(zeit, "tv", now3 + 1))).not.toContain(room3.term!.term);
     const danach = advanceActivity(zeit, zeit.jury!.endsAt);
     expect(danach.jury).toBeNull();
     expect(danach.players.find((player) => player.id === NICO.id)?.punkte).toBe(punkte3 + 1);

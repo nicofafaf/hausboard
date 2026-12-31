@@ -48,7 +48,9 @@ describe("Activity: Testrunde für eine Person", () => {
     expect(room.presenterId).toBe(NICO.id);
     expect(room.turnEndsAt).toBe(room.turnStartedAt! + ACTIVITY_TEST_TURN_MS);
     expect(publicActivity(room, "tv").testmodus).toBe(true);
-    expect(publicActivity(room, "tv").term).not.toBeNull();
+    expect(publicActivity(room, "tv").term).toBeNull();
+    expect(JSON.stringify(publicActivity(room, "tv"))).not.toContain(room.term!.term);
+    expect(publicActivity(room, "play", T0, NICO.id).term?.term).toBe(room.term!.term);
     expect(publicActivity(room, "play", T0, NICO.id).players.find((p) => p.id === ACTIVITY_TEST_BOT_ID)?.test).toBe(true);
 
     const normal = startActivity(
@@ -90,7 +92,10 @@ describe("Activity: Testrunde für eine Person", () => {
     room = testActivityAction(room, TV.id, "erraten", erratenAt);
     expect(room.jury?.eligible).toEqual([bot.id]);
     expect(room.jury?.term.term).toBe(room.term?.term);
-    expect(publicActivity(room, "tv", erratenAt).term?.term).toBe(room.jury?.term.term);
+    expect(publicActivity(room, "tv", erratenAt).term).toBeNull();
+    expect(JSON.stringify(publicActivity(room, "tv", erratenAt))).not.toContain(room.jury!.term.term);
+    expect(publicActivity(room, "play", erratenAt, NICO.id).term?.term).toBe(room.jury?.term.term);
+    expect(JSON.stringify(publicActivity(room, "play", erratenAt, bot.id))).not.toContain(room.jury!.term.term);
     expect(room.turnEndsAt).toBe(erratenAt);
     const vorBot = advanceActivity(room, erratenAt + ACTIVITY_TEST_BOT_VOTE_MS - 50);
     expect(vorBot.jury).not.toBeNull();
@@ -108,13 +113,19 @@ describe("Activity: Testrunde für eine Person", () => {
     expect(score(room, "t1")).toBe(2);
     expect(room.phase).toBe("zug_ende");
     expect(room.pauseTerm?.term).toBeTruthy();
-    expect(publicActivity(room, "tv").aufloesung?.term).toBe(room.pauseTerm?.term);
+    expect(publicActivity(room, "tv").aufloesung).toBeNull();
+    expect(JSON.stringify(publicActivity(room, "tv"))).not.toContain(room.pauseTerm!.term);
+    expect(publicActivity(room, "play", room.updatedAt, NICO.id).aufloesung?.term).toBe(room.pauseTerm?.term);
+    expect(publicActivity(room, "play", room.updatedAt, bot.id).aufloesung).toBeNull();
 
     // 3. Nächster Zug über den TV-Knopf „Weiter“: Test-Person zeigt, stellt sich vor und die eine Person stimmt mit Verstoß ab.
     room = testActivityAction(room, TV.id, "weiter", room.nextAt ?? room.updatedAt);
     expect(room.phase).toBe("spiel");
     expect(room.teamId).toBe("t2");
     room = advanceActivity(room, room.nextAt ?? room.updatedAt);
+    // Die Test-Person zeigt: kein Begriff am TV und keiner am Handy der Zuschauerin.
+    expect(JSON.stringify(publicActivity(room, "tv", room.updatedAt))).not.toContain(room.term!.term);
+    expect(publicActivity(room, "play", room.updatedAt, NICO.id).term).toBeNull();
     expect(room.presenterId).toBe(bot.id);
     const botStart = room.termShownAt!;
     room = advanceActivity(room, botStart + ACTIVITY_TEST_BOT_DELAY_MS + 10);

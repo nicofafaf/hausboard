@@ -298,8 +298,10 @@ export interface ActivityRoom {
   offeneRunden: boolean;
   /** Pause: Bühne löst den gesuchten Begriff auf (Standard an). */
   pauseAufloesung?: boolean;
-  /** Begriff des gerade beendeten Zugs; nur in der Pause sichtbar. */
+  /** Begriff des gerade beendeten Zugs; nur auf dem Handy der darstellenden Person sichtbar. */
   pauseTerm?: { term: string; category: ActivityCategory } | null;
+  /** Darstellende Person des gerade beendeten Zugs; Träger des Begriffs in der Pause. */
+  pausePresenterId?: string | null;
   /** Laufende Anti-Schummel-Jury; solange sie läuft, steht der Timer. */
   jury?: ActivityJury | null;
   /** Klassik: gewählte Risikostufe 3/4/5 und offene Runde (rotes Feld). */
@@ -488,6 +490,7 @@ export function createActivityRoom(
     offeneRunden: true,
     pauseAufloesung: true,
     pauseTerm: null,
+    pausePresenterId: null,
     risiko: null,
     offeneRunde: false,
     buzzer: null,
@@ -997,6 +1000,7 @@ function endTurn(room: ActivityRoom, now: number): ActivityRoom {
     jury: null,
     term: null,
     pauseTerm: room.term ? { term: room.term.term, category: room.term.category } : null,
+    pausePresenterId: room.presenterId ?? null,
     presenterId: null,
     currentTurn: null,
     turnEndsAt: null,
@@ -1016,6 +1020,7 @@ function endTurn(room: ActivityRoom, now: number): ActivityRoom {
       finished: true,
       winnerIds,
       pauseTerm: null,
+      pausePresenterId: null,
       schlusszug: {
         art: "party",
         name: result.teamName,
@@ -1049,6 +1054,7 @@ function beginNextTurn(room: ActivityRoom, now: number): ActivityRoom {
       teamId,
       term: null,
       pauseTerm: null,
+      pausePresenterId: null,
       presenterId: null,
       currentTurn: null,
       nextAt: null,
@@ -1340,6 +1346,7 @@ export function endTestRound(
     event: null,
     jury: null,
     pauseTerm: null,
+    pausePresenterId: null,
     risiko: null,
     offeneRunde: false,
     buzzer: null,
@@ -2850,10 +2857,9 @@ export interface PublicActivityState {
   teamDraw: ActivityTeamDraw | null;
   /** Nur für das Handy der darstellenden Person; am TV und für alle anderen null. */
   term: ActivityTerm | null;
-  /** Laufende Anti-Schummel-Jury: öffentlicher Begriff, verdeckte Stimmpunkte, eigene Stimme. */
+  /** Laufende Anti-Schummel-Jury: verdeckte Stimmpunkte, eigene Stimme; der Begriff bleibt am Handy der darstellenden Person. */
   jury: {
     active: true;
-    term: string;
     termId: string;
     category: ActivityCategory;
     cause: "erraten" | "zeit";
@@ -2936,15 +2942,14 @@ export function publicActivity(
   const presenterPlayer = room.presenterId ? activityPlayer(room, room.presenterId) : undefined;
   const istBrett = room.phase === "spiel" && room.step !== null;
   const boardCard = istBrett && room.step === "karte";
-  // Testrunde: Der TV zeigt den Begriff, damit eine Person allein alles am
-  // Fernseher und am Handy durchspielen kann. Normale Partien nie.
-  const tvTestTerm = audience === "tv" && room.testmodus === true && room.phase === "spiel";
+  // Der Begriff gehört nur auf das Handy der Person, die gerade darstellt.
+  // Der TV und alle anderen Handys bekommen ihn nie – auch nicht in der
+  // Testrunde und nicht während der Jury.
   const revealTerm =
-    tvTestTerm ||
-    (audience === "play" &&
-      me !== undefined &&
-      room.phase === "spiel" &&
-      (room.presenterId === me.id || (boardCard && room.turnPlayerId === me.id)));
+    audience === "play" &&
+    me !== undefined &&
+    room.phase === "spiel" &&
+    (room.presenterId === me.id || (boardCard && room.turnPlayerId === me.id));
   const nextTeamId =
     room.phase === "zug_ende" && room.results.length < room.totalTurns
       ? (room.teams[(room.turnIndex + 1) % room.teams.length]?.id ?? null)
@@ -2984,7 +2989,12 @@ export function publicActivity(
       ? room.teams.filter((team) => team.score === topScore)
       : [];
   const aufloesung =
-    room.phase === "zug_ende" && room.pauseAufloesung !== false && room.pauseTerm
+    audience === "play" &&
+    meId !== null &&
+    room.pausePresenterId === meId &&
+    room.phase === "zug_ende" &&
+    room.pauseAufloesung !== false &&
+    room.pauseTerm
       ? { term: room.pauseTerm.term, text: activityPauseText(room.pauseTerm) }
       : null;
   const schlusszug = room.phase === "ergebnis" ? room.schlusszug ?? null : null;
@@ -3003,7 +3013,6 @@ export function publicActivity(
   const jury = juryAktiv
     ? {
         active: true as const,
-        term: juryAktiv.term.term,
         termId: juryAktiv.term.id,
         category: juryAktiv.term.category,
         cause: juryAktiv.cause,

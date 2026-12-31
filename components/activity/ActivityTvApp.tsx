@@ -45,7 +45,6 @@ function ActivityStage({
   const phase = lobby.activity?.phase ?? "lobby";
   const testmodus = lobby.activity?.testmodus === true;
   const testJury = Boolean(lobby.activity?.jury);
-  const testTerm = lobby.activity?.term ?? null;
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -112,7 +111,7 @@ function ActivityStage({
               type="button"
               className="act-stage__btn act-stage__btn--primary"
               data-act-test-erraten
-              disabled={busy || !testTerm}
+              disabled={busy}
               onClick={() => void control("testAktion", { testAction: "erraten" })}
             >
               Erraten
@@ -121,7 +120,7 @@ function ActivityStage({
               type="button"
               className="act-stage__btn"
               data-act-test-weiter
-              disabled={busy || !testTerm}
+              disabled={busy}
               onClick={() => void control("testAktion", { testAction: "weiter" })}
             >
               Nächste Karte

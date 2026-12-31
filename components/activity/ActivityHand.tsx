@@ -786,32 +786,38 @@ export default function ActivityHand({
                   ? Math.max(0, Math.ceil((current.endsAt - serverNow) / 1000))
                   : ""}
               </p>
-              <div className="act-hand__cardbuttons">
-                <button
-                  type="button"
-                  className="act-hand__primary act-hand__answer act-hand__answer--gross"
-                  data-act-answer-richtig
-                  data-act-erraten
-                  disabled={pending}
-                  onClick={() => {
-                    vibriere("aktion");
-                    void call({ action: "erraten", termId: current.term?.id });
-                  }}
-                >
-                  Erraten
-                </button>
-                <button
-                  type="button"
-                  className="act-hand__secondary act-hand__answer act-hand__answer--gross"
-                  data-act-answer-weiter
-                  disabled={pending}
-                  onClick={() =>
-                    void call({ action: "answer", outcome: "weiter", termId: current.term?.id })
-                  }
-                >
-                  Nächste Karte
-                </button>
-              </div>
+              {current.jury ? (
+                <p className="act-hand__cardjury" data-act-card-jury>
+                  Jury prüft. Du behältst den Begriff.
+                </p>
+              ) : (
+                <div className="act-hand__cardbuttons">
+                  <button
+                    type="button"
+                    className="act-hand__primary act-hand__answer act-hand__answer--gross"
+                    data-act-answer-richtig
+                    data-act-erraten
+                    disabled={pending}
+                    onClick={() => {
+                      vibriere("aktion");
+                      void call({ action: "erraten", termId: current.term?.id });
+                    }}
+                  >
+                    Erraten
+                  </button>
+                  <button
+                    type="button"
+                    className="act-hand__secondary act-hand__answer act-hand__answer--gross"
+                    data-act-answer-weiter
+                    disabled={pending}
+                    onClick={() =>
+                      void call({ action: "answer", outcome: "weiter", termId: current.term?.id })
+                    }
+                  >
+                    Nächste Karte
+                  </button>
+                </div>
+              )}
             </section>
           ) : inCurrentTeam ? (
             <section className="act-hand__block">
@@ -998,10 +1004,7 @@ export default function ActivityHand({
       {current.jury ? (
         <section className="act-hand__jury" data-act-jury aria-live="polite">
           {current.testmodus ? <p className="act-hand__cardtest">Testrunde</p> : null}
-          <p className="act-hand__jurykicker">Jury · Begriff prüfen</p>
-          <p className="act-hand__juryterm" data-act-jury-term>
-            {current.jury.term}
-          </p>
+          <p className="act-hand__jurykicker">Jury · Stimmt es?</p>
           <p className="act-hand__jurycat">
             {ACTIVITY_CATEGORY_LABEL[current.jury.category]}
           </p>

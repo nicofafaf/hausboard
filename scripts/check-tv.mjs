@@ -195,7 +195,7 @@ const CHECKS = [
   {
     name: "activity-durchlauf-check",
     script: "scripts/activity-durchlauf-check.mjs",
-    note: "Activity komplett mit TV und zwei Handys (Bewohner und Gast): Neue Partie, Beitritt beider, Klassik-Runde starten, Begriff, Punkte, Runde beenden, Lobby schließen, zurück zu /tv; Rundenansicht am TV ohne Überlappung bei 1280×720 und 1920×1080",
+    note: "Activity komplett mit TV und zwei Handys (Bewohner und Gast): Neue Partie, Beitritt beider, Klassik-Runde starten, Begriff, Punkte, Runde beenden, Lobby schließen, zurück zu /tv; Begriff nur am Handy der darstellenden Person, nie am TV; Rundenansicht am TV ohne Überlappung bei 1280×720 und 1920×1080",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
   {
@@ -213,7 +213,7 @@ const CHECKS = [
   {
     name: "activity-solo-check",
     script: "scripts/activity-solo-check.mjs",
-    note: "Activity Testrunde für eine Person: am TV per Pfeiltasten/OK und am Handy durch Lobby, Begriff, Erraten, Timer, Jury, Enthüllung, Punkte, Rundenende, Sieg, zurück zur Lobby ohne Reste; TV 1280×720/960×540/1920×1080 ohne Scrollen, Text ≥ 28 px, Ziele ≥ 56 px; Handy 390×844 ≥ 16 px/44 px; prefers-reduced-motion",
+    note: "Activity Testrunde für eine Person: am TV per Pfeiltasten/OK und am Handy durch Lobby, Begriff, Erraten, Timer, Jury, Enthüllung, Punkte, Rundenende, Sieg, zurück zur Lobby ohne Reste; der Begriff steht nur am Handy der darstellenden Person, nie am TV (Spiel, Jury, Punkte); TV 1280×720/960×540/1920×1080 ohne Scrollen, Text ≥ 28 px, Ziele ≥ 56 px; Handy 390×844 ≥ 16 px/44 px; prefers-reduced-motion",
     states: { TV_STATE: "tv", AUTH_STATE: "selina" },
   },
   {
@@ -237,7 +237,7 @@ const CHECKS = [
   {
     name: "activity-jury-check",
     script: "scripts/activity-jury-check.mjs",
-    note: "Activity Anti-Schummel-Jury: Wenn der Darsteller „Erraten“ drückt, und die Gegner abstimmen, dann stoppt der Timer, der Begriff erscheint groß am TV (#f2efe9/#c9a227, verdeckte Punkte), nur das gegnerische Team stimmt ab, Gleichstand = OK, Mehrheit Verstoß = kein Punkt, 6-s-Timeout = OK",
+    note: "Activity Anti-Schummel-Jury: Wenn der Darsteller „Erraten“ drückt, und die Gegner abstimmen, dann stoppt der Timer, der Begriff bleibt groß am Handy der darstellenden Person und erscheint nirgends am TV, nur das gegnerische Team stimmt ab, Gleichstand = OK, Mehrheit Verstoß = kein Punkt, 6-s-Timeout = OK",
     states: { TV_STATE: "tv", AUTH_STATE: "selina" },
   },
   {

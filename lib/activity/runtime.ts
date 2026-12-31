@@ -149,6 +149,7 @@ function ensureHydrated(): void {
       offeneRunden: room.offeneRunden !== false,
       pauseAufloesung: room.pauseAufloesung !== false,
       pauseTerm: room.pauseTerm ?? null,
+      pausePresenterId: typeof room.pausePresenterId === "string" ? room.pausePresenterId : null,
       jury: room.jury ?? null,
       testmodus: room.testmodus === true,
       testBotId: typeof room.testBotId === "string" ? room.testBotId : null,

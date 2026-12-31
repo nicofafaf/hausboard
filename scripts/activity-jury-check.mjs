@@ -201,7 +201,6 @@ try {
     }
 
     const tvJury = "[data-act-tv-jury]";
-    const tvTerm = "[data-act-tv-jury-term]";
     const tvTimer = "[data-act-tv-timer]";
     const scoreTeam = async (id) => (await holeSpiel()).teams.find((t) => t.id === id)?.score ?? 0;
 
@@ -221,7 +220,8 @@ try {
     await presenters.page.locator("[data-act-erraten]").click();
     await tv.waitForSelector(tvJury, { timeout: 5000 });
     const tvNachStopp = await tv.evaluate(() => ({
-      term: (document.querySelector("[data-act-tv-jury-term]")?.textContent || "").trim(),
+      termEl: !!document.querySelector("[data-act-tv-jury-term], [data-act-tv-testterm], [data-act-term], [data-act-tv-aufloesung]"),
+      body: document.body.innerText,
       timer: (document.querySelector("[data-act-tv-timer]")?.textContent || "").trim(),
       juryHtml: document.querySelector("[data-act-tv-jury]")?.innerHTML || "",
       juryText: document.querySelector("[data-act-tv-jury]")?.innerText || "",
@@ -229,27 +229,51 @@ try {
       scrollH: document.documentElement.scrollHeight,
     }));
     check(
-      "Begriff erscheint am TV genau beim Stopp: groß in #f2efe9 mit Messing-Rahmen #c9a227, Timer steht in diesem Moment.",
-      tvNachStopp.term.replace(/\s+/g, "") === termA.replace(/\s+/g, "") &&
-        tvNachStopp.juryHtml.includes("#f2efe9") === false &&
+      "Jury am TV: kein Begriff und keine Auflösung irgendwo am TV, Timer steht in diesem Moment, nichts scrollt.",
+      !tvNachStopp.termEl &&
+        !tvNachStopp.body.includes(termA) &&
         tvNachStopp.juryHtml.length > 0 &&
         tvNachStopp.scrollW <= 1280 &&
         tvNachStopp.scrollH <= 720,
-      { termA, tvNachStopp: { term: tvNachStopp.term, timer: tvNachStopp.timer, scrollW: tvNachStopp.scrollW, scrollH: tvNachStopp.scrollH } },
+      { termA, tvNachStopp: { termEl: tvNachStopp.termEl, timer: tvNachStopp.timer, juryText: tvNachStopp.juryText.slice(0, 120), scrollW: tvNachStopp.scrollW, scrollH: tvNachStopp.scrollH } },
+    );
+    const presenterJury = await presenters.page.evaluate(() => {
+      const el = document.querySelector("[data-act-term]");
+      return {
+        term: (el?.textContent || "").trim(),
+        font: el ? parseFloat(getComputedStyle(el).fontSize) : 0,
+        juryTerm: !!document.querySelector("[data-act-jury-term]"),
+        cardJury: !!document.querySelector("[data-act-card-jury]"),
+      };
+    });
+    const juryOhneTerm = [];
+    for (const t of [...gegner, kollege]) {
+      const stand = await t.page.evaluate((wort) => ({
+        termEl: !!document.querySelector("[data-act-jury-term], [data-act-term]"),
+        text: document.body.innerText.includes(wort),
+      }), termA);
+      juryOhneTerm.push({ name: t.name, ...stand });
+    }
+    check(
+      "Begriff nur auf dem Handy der darstellenden Person: groß sichtbar; Jury-Handys und Teamkollege zeigen ihn nicht.",
+      presenterJury.term.replace(/\s+/g, "") === termA.replace(/\s+/g, "") &&
+        presenterJury.font >= 64 &&
+        !presenterJury.juryTerm &&
+        presenterJury.cardJury &&
+        juryOhneTerm.every((g) => !g.termEl && !g.text),
+      { presenterJury, juryOhneTerm },
     );
     const tvFarben = await tv.evaluate(() => {
-      const term = document.querySelector("[data-act-tv-jury-term]");
       const jury = document.querySelector("[data-act-tv-jury]");
-      const cs = term ? getComputedStyle(term) : null;
       const js = jury ? getComputedStyle(jury) : null;
-      return { farbe: cs?.color ?? "", rahmen: cs?.borderTopColor ?? "", font: cs ? parseFloat(cs.fontSize) : 0, bg: js?.backgroundColor ?? "" };
+      return { bg: js?.backgroundColor ?? "", text: jury?.innerText || "" };
     });
     await schlaf(1600);
     const timerNachher = await tv.evaluate((s) => (document.querySelector(s)?.textContent || "").trim(), tvTimer);
     check(
-      "Timer stoppt serverseitig: Der TV-Timer bleibt während der Jury stehen.",
-      timerNachher === tvNachStopp.timer && tvFarben.farbe === "rgb(242, 239, 233)" && tvFarben.rahmen === "rgb(201, 162, 39)" && tvFarben.font >= 64,
-      { vorher: tvNachStopp.timer, nachher: timerNachher, tvFarben },
+      "Timer stoppt serverseitig: Der TV-Timer bleibt während der Jury stehen, die Jury zeigt weiterhin keinen Begriff.",
+      timerNachher === tvNachStopp.timer && !tvFarben.text.includes(termA),
+      { vorher: tvNachStopp.timer, nachher: timerNachher, tvFarben: { ...tvFarben, text: tvFarben.text.slice(0, 120) } },
     );
 
     // Jury-Ansicht nur auf gegnerischen Handys; Teamkollege und Darsteller nicht.
@@ -375,7 +399,7 @@ try {
     await warteBis(async () => !(await holeSpiel()).jury, "Jury aufgelöst (Doppelstimme)");
 
     check(
-      "Wenn ich als darstellende Person am Handy „Erraten“ drücke, und die anderen Handys stimmen ab, dann stoppt der Timer in diesem Moment, der Begriff erscheint groß am TV, im Team-Modus stimmt nur das gegnerische Team ab, Gleichstand ergibt OK, eine Mehrheit Verstoß ergibt keinen Punkt und ohne Gegenstimme gilt nach 6 Sekunden automatisch OK.",
+      "Wenn ich als darstellende Person am Handy „Erraten“ drücke, und die anderen Handys stimmen ab, dann stoppt der Timer in diesem Moment, der Begriff bleibt groß am Handy der darstellenden Person und erscheint nirgends am TV, im Team-Modus stimmt nur das gegnerische Team ab, Gleichstand ergibt OK, eine Mehrheit Verstoß ergibt keinen Punkt und ohne Gegenstimme gilt nach 6 Sekunden automatisch OK.",
       failures.length === 0,
       { failed: failures.map((f) => f.sentence.slice(0, 90)) },
     );

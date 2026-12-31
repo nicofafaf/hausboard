@@ -314,6 +314,20 @@ try {
       await gegnerHandy.locator("[data-act-jury-ok]").click();
     };
     await p.locator("[data-act-erraten]").click();
+    await tv.waitForSelector("[data-act-tv-jury]", { timeout: 6000 });
+    const tvJuryPartie = await tv.evaluate(() => ({
+      termEl: !!document.querySelector("[data-act-tv-jury-term], [data-act-tv-testterm], [data-act-term], [data-act-tv-aufloesung]"),
+      body: document.body.innerText.replace(/\s+/g, " "),
+    }));
+    const juryHandy = await gegnerHandy.evaluate((wort) => ({
+      termEl: !!document.querySelector("[data-act-jury-term], [data-act-term]"),
+      text: document.body.innerText.includes(wort),
+    }), k1.term);
+    check(
+      "Jury in der Team-Partie: kein Begriff am TV und kein Begriff am Jury-Handy; nur die darstellende Person hat ihn am Handy.",
+      !tvJuryPartie.termEl && !tvJuryPartie.body.includes(k1.term) && !juryHandy.termEl && !juryHandy.text,
+      { term: k1.term, tvJury: tvJuryPartie.body.slice(0, 120), juryHandy },
+    );
     await juryOk();
     await tv.waitForFunction(
       async ({ c, vor }) => {

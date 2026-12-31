@@ -268,29 +268,38 @@ try {
         spielStart.players.length === 2 && spielStart.players.some((x) => x.id === "test:gegner" && x.name === "Test-Person" && x.test === true) && spielStart.players.some((x) => x.name === "Selina"),
       { testmodus: spielStart.testmodus, ziel: spielStart.zielPunkte, turnMs: spielStart.turnMs, players: spielStart.players.map((x) => [x.id, x.name, x.test, x.teamId]) },
     );
+    await p.locator("[data-act-card]").waitFor({ state: "visible", timeout: 10000 });
+    const handyCard = await p.evaluate(() => {
+      const el = document.querySelector("[data-act-term]");
+      return {
+        text: document.body.innerText.replace(/\s+/g, " ").slice(0, 260),
+        badge: document.querySelector("[data-act-test-badge]")?.textContent?.trim(),
+        term: (el?.textContent || "").trim(),
+        font: el ? parseFloat(getComputedStyle(el).fontSize) : 0,
+        erraten: !!document.querySelector("[data-act-erraten]"),
+        weiter: !!document.querySelector("[data-act-answer-weiter]"),
+      };
+    });
+    const term1 = handyCard.term;
+    check(
+      "Handy in der Testrunde: Hinweis „Testrunde · Gegenrolle automatisch“, Begriff groß sichtbar, „Erraten“ und „Nächste Karte“.",
+      /Testrunde · Gegenrolle automatisch/.test(handyCard.badge || "") && handyCard.term.length >= 2 && handyCard.font >= 64 && handyCard.erraten && handyCard.weiter,
+      handyCard,
+    );
     const tvSpiel = await tv.evaluate(() => ({
       badge: document.querySelector("[data-act-test-badge]")?.textContent?.trim(),
-      term: document.querySelector("[data-act-tv-testterm]")?.textContent?.trim(),
+      termEl: !!document.querySelector("[data-act-tv-testterm], [data-act-term], [data-act-tv-jury-term], [data-act-tv-aufloesung]"),
+      body: document.body.innerText.replace(/\s+/g, " "),
       erraten: !!document.querySelector("[data-act-test-erraten]"),
       weiter: !!document.querySelector("[data-act-test-weiter]"),
+      erratenDis: document.querySelector("[data-act-test-erraten]")?.disabled === true,
+      weiterDis: document.querySelector("[data-act-test-weiter]")?.disabled === true,
       ende: !!document.querySelector("[data-act-stage-action='end']"),
     }));
     check(
-      "TV in der Testrunde: Kennzeichnung „TESTRUNDE“, Begriff sichtbar, Knöpfe „Erraten“ und „Nächste Karte“, kein „Ende“.",
-      tvSpiel.badge === "Testrunde" && !!tvSpiel.term && tvSpiel.erraten && tvSpiel.weiter && !tvSpiel.ende,
-      tvSpiel,
-    );
-    await p.locator("[data-act-card]").waitFor({ state: "visible", timeout: 10000 });
-    const handyCard = await p.evaluate(() => ({
-      text: document.body.innerText.replace(/\s+/g, " ").slice(0, 260),
-      badge: document.querySelector("[data-act-test-badge]")?.textContent?.trim(),
-      erraten: !!document.querySelector("[data-act-erraten]"),
-      weiter: !!document.querySelector("[data-act-answer-weiter]"),
-    }));
-    check(
-      "Handy in der Testrunde: Hinweis „Testrunde · Gegenrolle automatisch“, Begriff, „Erraten“ und „Nächste Karte“.",
-      /Testrunde · Gegenrolle automatisch/.test(handyCard.badge || "") && handyCard.erraten && handyCard.weiter,
-      handyCard,
+      "TV in der Testrunde: Kennzeichnung „TESTRUNDE“, kein Begriff, Knöpfe „Erraten“ und „Nächste Karte“ aktiv, kein „Ende“.",
+      tvSpiel.badge === "Testrunde" && !tvSpiel.termEl && !tvSpiel.body.includes(term1) && tvSpiel.erraten && tvSpiel.weiter && !tvSpiel.erratenDis && !tvSpiel.weiterDis && !tvSpiel.ende,
+      { ...tvSpiel, body: tvSpiel.body.slice(0, 120), term1 },
     );
     await pruefeTv(tv, "Spiel");
     await pruefeHandy(p, "Spiel");
@@ -299,7 +308,13 @@ try {
     await screenshotHandy(p, "01-spiel");
 
     // Fernebedienung: Pfeil bewegt den Fokus in der Aktionsleiste.
+    await tv.bringToFront();
     await tv.locator("[data-act-test-erraten]").focus();
+    await schlaf(200);
+    if (!(await tv.evaluate(() => document.activeElement?.getAttribute("data-act-test-erraten") !== null))) {
+      await tv.locator("[data-act-test-erraten]").focus();
+      await schlaf(150);
+    }
     const vorPfeil = await tv.evaluate(() => document.activeElement?.getAttribute("data-act-test-erraten") !== null);
     await tv.keyboard.press("ArrowRight");
     await schlaf(150);
@@ -310,22 +325,25 @@ try {
     check("TV-Fernbedienung: Pfeiltasten wechseln den Fokus zwischen „Erraten“ und „Nächste Karte“.", vorPfeil && nachPfeil && zurueck, { vorPfeil, nachPfeil, zurueck });
 
     // 3. Erraten am Handy: Jury öffnet, Test-Person stimmt automatisch zu.
-    const term1 = spielStart.term?.term;
     await p.locator("[data-act-erraten]").tap();
     await tv.waitForSelector("[data-act-tv-jury]", { timeout: 6000 });
     await schlaf(300);
     const jury1 = await tv.evaluate(() => ({
       badge: [...document.querySelectorAll("[data-act-test-badge]")].map((el) => el.textContent?.trim()),
-      term: document.querySelector("[data-act-tv-jury-term]")?.textContent?.trim(),
-      ok: document.querySelector("[data-act-test-jury-ok]")?.textContent?.trim(),
-      verstoss: document.querySelector("[data-act-test-jury-verstoss]")?.textContent?.trim(),
+      termEl: !!document.querySelector("[data-act-tv-jury-term], [data-act-tv-testterm], [data-act-term], [data-act-tv-aufloesung]"),
+      body: document.body.innerText.replace(/\s+/g, " "),
       timer: document.querySelector("[data-act-tv-timer]")?.textContent?.trim(),
     }));
-    const handyJury1 = await p.evaluate(() => document.body.innerText.replace(/\s+/g, " ").slice(0, 520));
+    const handyJury1 = await p.evaluate(() => ({
+      text: document.body.innerText.replace(/\s+/g, " ").slice(0, 520),
+      term: (document.querySelector("[data-act-term]")?.textContent || "").trim(),
+      juryTerm: !!document.querySelector("[data-act-jury-term]"),
+      cardJury: !!document.querySelector("[data-act-card-jury]"),
+    }));
     check(
-      "Jury nach „Erraten“: TV zeigt Begriff und Testrunde, Timer steht auf 0; das Handy sieht die Jury und die Test-Person als Stimmberechtigte.",
-      jury1.term === term1 && jury1.badge.includes("Testrunde") && /^0+$/.test(jury1.timer || "") && /Jury|Stimmt|Verstoß|Begriff/.test(handyJury1) && /Test-Person/.test(handyJury1),
-      { jury1, handyJury1 },
+      "Jury nach „Erraten“: TV ohne Begriff, nur Testrunde und Timer 0; das Handy der darstellenden Person zeigt den Begriff weiter groß, die Jury und die Test-Person als Stimmberechtigte.",
+      !jury1.termEl && !jury1.body.includes(term1) && jury1.badge.includes("Testrunde") && /^0+$/.test(jury1.timer || "") && handyJury1.term === term1 && !handyJury1.juryTerm && handyJury1.cardJury && /Jury|Stimmt|Verstoß/.test(handyJury1.text) && /Test-Person/.test(handyJury1.text),
+      { jury1: { ...jury1, body: jury1.body.slice(0, 120) }, handyJury1, term1 },
     );
     await pruefeTv(tv, "Jury");
     await pruefeHandy(p, "Jury");
@@ -344,8 +362,9 @@ try {
       const el = document.querySelector("[data-act-term]");
       return !!el && (el.textContent || "").trim() !== alt;
     }, term1, { timeout: 6000 });
+    const term2 = ((await p.locator("[data-act-term]").innerText().catch(() => "")) || "").replace(/\s+/g, " ").trim();
 
-    // 4. Timer läuft ab: Zeit-Jury, Test-Person stimmt zu, Enthüllung im Zugende.
+    // 4. Timer läuft ab: Zeit-Jury, Test-Person stimmt zu, Zugende ohne Begriff am TV.
     await tv.waitForSelector("[data-act-tv-jury]", { timeout: 15000 });
     const timerJury = await hole();
     check("Timer läuft ab: Zeit-Jury öffnet von selbst, Test-Person stimmt automatisch zu.", timerJury.jury?.cause === "zeit", { cause: timerJury.jury?.cause, endsAt: timerJury.endsAt });
@@ -354,21 +373,30 @@ try {
     const zugEnde = await hole();
     const tvEnde = await tv.evaluate(() => ({
       body: document.body.innerText.replace(/\s+/g, " ").slice(0, 360),
+      full: document.body.innerText.replace(/\s+/g, " "),
       badge: [...document.querySelectorAll("[data-act-test-badge]")].map((el) => el.textContent?.trim()),
       next: document.querySelector("[data-act-test-next]")?.textContent?.trim(),
       reveal: !!(document.querySelector(".act-tv__endebox") && document.querySelector(".act-tv__endebox")?.innerText.trim()),
+      termEl: !!document.querySelector("[data-act-tv-aufloesung], [data-act-tv-jury-term], [data-act-tv-testterm], [data-act-term]"),
+      lastTurn: document.querySelector("[data-act-tv-lastturn]")?.textContent?.trim(),
     }));
     check(
-      "Rundenende: Begriff wird aufgelöst, Punkte stehen (Team A 2 : 0), „Weiter“ am TV, Testrunde gekennzeichnet.",
-      zugEnde.phase === "zug_ende" && zugEnde.aufloesung?.term && zugEnde.teams.find((t) => t.id === spielStart.teamId)?.score === 2 && tvEnde.next === "Weiter" && tvEnde.badge.includes("Testrunde") && tvEnde.reveal,
-      { phase: zugEnde.phase, pause: zugEnde.aufloesung?.term, tvEnde, scores: zugEnde.teams.map((t) => t.score) },
+      "Rundenende am TV: kein Begriff und keine Auflösung, nur Punkte und wer gepunktet hat (Team A 2 : 0), „Weiter“ am TV, Testrunde gekennzeichnet.",
+      zugEnde.phase === "zug_ende" && zugEnde.aufloesung === null && !tvEnde.termEl && !tvEnde.full.replace(/\s+/g, "").includes(term2.replace(/\s+/g, "")) && zugEnde.teams.find((t) => t.id === spielStart.teamId)?.score === 2 && tvEnde.next === "Weiter" && tvEnde.badge.includes("Testrunde") && tvEnde.reveal && /\+[1-9]/.test(tvEnde.lastTurn || ""),
+      { phase: zugEnde.phase, aufloesung: zugEnde.aufloesung, term2, tvEnde: { ...tvEnde, full: undefined }, scores: zugEnde.teams.map((t) => t.score) },
     );
     const handyEnde = await p.evaluate(() => {
       const b = document.querySelector("[data-act-test-weiter-phone]");
       const r = b?.getBoundingClientRect();
-      return { text: (b?.textContent || "").trim(), h: Math.round(r?.height || 0), w: Math.round(r?.width || 0), aufloesung: !!document.querySelector("[data-act-hand-aufloesung]") };
+      return {
+        text: (b?.textContent || "").trim(),
+        h: Math.round(r?.height || 0),
+        w: Math.round(r?.width || 0),
+        aufloesung: !!document.querySelector("[data-act-hand-aufloesung]"),
+        wort: (document.querySelector("[data-act-hand-aufloesung-wort]")?.textContent || "").trim(),
+      };
     });
-    check("Rundenende am Handy: Auflösung sichtbar und Knopf „Weiter“ (≥ 44 px) für die eine Person.", handyEnde.text === "Weiter" && handyEnde.h >= 44 && handyEnde.w >= 44 && handyEnde.aufloesung, handyEnde);
+    check("Rundenende am Handy der darstellenden Person: Auflösung mit dem Begriff sichtbar und Knopf „Weiter“ (≥ 44 px).", handyEnde.text === "Weiter" && handyEnde.h >= 44 && handyEnde.w >= 44 && handyEnde.aufloesung && handyEnde.wort.replace(/\s+/g, "").includes(term2.replace(/\s+/g, "")), handyEnde);
     await pruefeTv(tv, "Rundenende");
     await pruefeHandy(p, "Rundenende");
     await screenshotTv(tv, "03-zugende");
@@ -391,6 +419,7 @@ try {
     const handyBotJury = await p.evaluate(() => ({
       ok: !!document.querySelector("[data-act-jury-ok]"),
       verstoss: !!document.querySelector("[data-act-jury-verstoss]"),
+      termEl: !!document.querySelector("[data-act-term], [data-act-jury-term]"),
       text: document.body.innerText.replace(/\s+/g, " ").slice(0, 220),
     }));
     await tv.locator("[data-act-test-jury-ok]").waitFor({ state: "visible", timeout: 3000 });
@@ -406,11 +435,12 @@ try {
         verH: Math.round(r2?.height || 0),
         okDis: ok?.disabled,
         verDis: ver?.disabled,
+        termEl: !!document.querySelector("[data-act-tv-jury-term], [data-act-tv-testterm], [data-act-term], [data-act-tv-aufloesung]"),
       };
     });
     check(
-      "Jury der Test-Person: Handy und TV bieten „Stimmt (OK)“ / „Verstoß / Falsch“ (TV ≥ 56 px) für die eine Person.",
-      handyBotJury.ok && handyBotJury.verstoss && tvBotJury.ok === "Stimmt (OK)" && tvBotJury.verstoss === "Verstoß / Falsch" && tvBotJury.okH >= 56 && tvBotJury.verH >= 56 && !tvBotJury.okDis && !tvBotJury.verDis,
+      "Jury der Test-Person: Handy und TV bieten „Stimmt (OK)“ / „Verstoß / Falsch“ (TV ≥ 56 px); weder TV noch das Jury-Handy zeigen den Begriff.",
+      handyBotJury.ok && handyBotJury.verstoss && !handyBotJury.termEl && !tvBotJury.termEl && tvBotJury.ok === "Stimmt (OK)" && tvBotJury.verstoss === "Verstoß / Falsch" && tvBotJury.okH >= 56 && tvBotJury.verH >= 56 && !tvBotJury.okDis && !tvBotJury.verDis,
       { handyBotJury, tvBotJury },
     );
     await pruefeTv(tv, "Jury Test-Person");
@@ -422,10 +452,15 @@ try {
     await tv.waitForSelector("[data-act-tv-phase='zug_ende']", { timeout: 8000 });
     await schlaf(350);
     const nachVerstoss = await hole();
+    const handyNachVerstoss = await p.evaluate(() => ({
+      aufloesung: !!document.querySelector("[data-act-hand-aufloesung]"),
+      term: (document.querySelector("[data-act-term]")?.textContent || "").trim(),
+      next: (document.querySelector("[data-act-test-weiter-phone]")?.textContent || "").trim(),
+    }));
     check(
-      "Verstoß am Handy: kein Punkt für Team B, Zug endet mit Enthüllung (Team A 2 : 0).",
-      nachVerstoss.phase === "zug_ende" && nachVerstoss.teams.every((t) => t.score === 0 || t.id === spielStart.teamId) && nachVerstoss.teams.find((t) => t.id === spielStart.teamId)?.score === 2 && !!nachVerstoss.aufloesung?.term,
-      { phase: nachVerstoss.phase, scores: nachVerstoss.teams.map((t) => t.score), pause: nachVerstoss.aufloesung?.term },
+      "Verstoß am Handy: kein Punkt für Team B, Zug endet ohne Begriff am TV und ohne Auflösung am Handy der Zuschauerin (Team A 2 : 0).",
+      nachVerstoss.phase === "zug_ende" && nachVerstoss.teams.every((t) => t.score === 0 || t.id === spielStart.teamId) && nachVerstoss.teams.find((t) => t.id === spielStart.teamId)?.score === 2 && nachVerstoss.aufloesung === null && !handyNachVerstoss.aufloesung && !handyNachVerstoss.term && handyNachVerstoss.next === "Weiter",
+      { phase: nachVerstoss.phase, aufloesung: nachVerstoss.aufloesung, handyNachVerstoss, scores: nachVerstoss.teams.map((t) => t.score) },
     );
     await screenshotHandy(p, "05-nach-verstoss");
     await p.locator("[data-act-test-weiter-phone]").tap();
@@ -440,6 +475,19 @@ try {
       { team: dritter.teamId, presenter: dritter.presenter },
     );
     await p.locator("[data-act-card]").waitFor({ state: "visible", timeout: 10000 });
+    const dritterTerm = await p.evaluate(() => {
+      const el = document.querySelector("[data-act-term]");
+      return { term: (el?.textContent || "").replace(/\s+/g, " ").trim(), font: el ? parseFloat(getComputedStyle(el).fontSize) : 0 };
+    });
+    const tvDritter = await tv.evaluate(() => ({
+      termEl: !!document.querySelector("[data-act-tv-testterm], [data-act-tv-jury-term], [data-act-term], [data-act-tv-aufloesung]"),
+      body: document.body.innerText.replace(/\s+/g, " "),
+    }));
+    check(
+      "Dritter Zug: Begriff groß nur am Handy der darstellenden Person, nicht am TV.",
+      dritterTerm.term.length >= 2 && dritterTerm.font >= 64 && !tvDritter.termEl && !tvDritter.body.replace(/\s+/g, "").includes(dritterTerm.term.replace(/\s+/g, "")),
+      { dritterTerm, tvDritter: { termEl: tvDritter.termEl, body: tvDritter.body.slice(0, 120) } },
+    );
     await p.locator("[data-act-erraten]").tap();
     await tv.waitForSelector("[data-act-tv-jury]", { timeout: 6000 });
     await tv.waitForSelector("[data-act-team-sieg]", { timeout: 12000 });

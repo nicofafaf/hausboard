@@ -819,22 +819,6 @@
   color: #c9a227;
 }
 
-.act-hand__juryterm {
-  margin: 0;
-  width: 100%;
-  padding: 14px 10px;
-  border: 3px solid #c9a227;
-  border-radius: 16px;
-  background: #0b0d10;
-  font-family: var(--act-serif, Georgia, "Times New Roman", serif);
-  font-size: clamp(36px, 12vw, 64px);
-  font-weight: 700;
-  line-height: 1.05;
-  text-align: center;
-  color: #f2efe9;
-  overflow-wrap: anywhere;
-}
-
 .act-hand__jurycat {
   margin: 0;
   font-size: 18px;
@@ -1002,6 +986,19 @@
   grid-template-columns: 1fr 1fr;
   gap: 12px;
   width: 100%;
+}
+
+.act-hand__cardjury {
+  width: 100%;
+  margin: 0;
+  padding: 16px 12px;
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  border-radius: 16px;
+  font-size: clamp(16px, 4.5vw, 20px);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  color: #f2efe9;
 }
 
 .act-hand__answer--gross {

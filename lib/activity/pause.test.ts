@@ -65,23 +65,29 @@ describe("Activity: Begriff in der Pause auflösen (A5)", () => {
     expect(() => setActivityPauseAufloesung(started, started.hostId, false, T0)).toThrow();
   });
 
-  it("in der Pause zeigen TV und Handy den gesuchten Begriff mit einer Zeile", () => {
+  it("in der Pause zeigt nur das Handy der darstellenden Person den Begriff; der TV nie", () => {
     const { room, presenterId, gesucht } = inPause();
     expect(room.phase).toBe("zug_ende");
     const tv = publicActivity(room, "tv", T0 + 1000);
     expect(tv.term).toBeNull();
-    expect(tv.aufloesung).not.toBeNull();
-    expect(tv.aufloesung?.term).toBe(gesucht.term);
-    expect(tv.aufloesung?.text).toBe(
-      activityPauseText({ term: gesucht.term, category: gesucht.category as never }),
-    );
-    expect(tv.aufloesung?.text.startsWith(`Gesucht war „${gesucht.term}“ – `)).toBe(true);
-    expect(tv.aufloesung?.text.endsWith(".")).toBe(true);
+    expect(tv.aufloesung).toBeNull();
+    expect(JSON.stringify(tv)).not.toContain(gesucht.term);
 
-    // Auch am Handy der darstellenden Person – und ohne Begriffsfeld vorher.
+    // Nur am Handy der darstellenden Person – und ohne Begriffsfeld vorher.
     const hand = publicActivity(room, "play", T0 + 1000, presenterId);
     expect(hand.term).toBeNull();
-    expect(hand.aufloesung).toEqual(tv.aufloesung);
+    expect(hand.aufloesung).not.toBeNull();
+    expect(hand.aufloesung?.term).toBe(gesucht.term);
+    expect(hand.aufloesung?.text).toBe(
+      activityPauseText({ term: gesucht.term, category: gesucht.category as never }),
+    );
+    expect(hand.aufloesung?.text.startsWith(`Gesucht war „${gesucht.term}“ – `)).toBe(true);
+    expect(hand.aufloesung?.text.endsWith(".")).toBe(true);
+
+    // Alle anderen Handys sehen den Begriff nicht.
+    const andere = publicActivity(room, "play", T0 + 1000, "b");
+    expect(andere.aufloesung).toBeNull();
+    expect(JSON.stringify(andere)).not.toContain(gesucht.term);
   });
 
   it("vor dem Zugende bleibt der Begriff geheim", () => {
@@ -95,12 +101,12 @@ describe("Activity: Begriff in der Pause auflösen (A5)", () => {
   });
 
   it("mit Schalter aus bleibt die Bühne in der Pause still", () => {
-    const { room } = inPause();
+    const { room, presenterId } = inPause();
     const still = { ...room, pauseAufloesung: false };
     const tv = publicActivity(still, "tv", T0 + 1000);
     expect(tv.pauseAufloesung).toBe(false);
     expect(tv.aufloesung).toBeNull();
-    expect(publicActivity(still, "play", T0 + 1000, "a").aufloesung).toBeNull();
+    expect(publicActivity(still, "play", T0 + 1000, presenterId).aufloesung).toBeNull();
   });
 
   it("nach der Pause ist der Begriff wieder aus dem öffentlichen Zustand", () => {
