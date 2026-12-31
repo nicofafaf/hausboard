@@ -426,12 +426,29 @@ body.has-tvbar .nstv {
   line-height: 1.18;
 }
 
-.nstv__einstellung--tarn {
-  flex: 0.7;
+.nstv__tarnzeile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: clamp(8px, 1.6vh, 16px);
 }
 
-.nstv__tarn {
-  margin-top: clamp(10px, 2vh, 20px);
+.nstv__tarnzeile .nstv__einstellabel {
+  margin-bottom: 0;
+}
+
+.nstv__segmente--tarn {
+  flex: 0 0 auto;
+  gap: 6px;
+}
+
+.nstv__segmente--tarn .nstv__segment {
+  flex: 0 0 auto;
+  min-width: 88px;
+}
+
+.nstv__tarntext {
+  margin-top: 8px;
   font-size: 28px;
   color: #f2efe9;
   line-height: 1.2;

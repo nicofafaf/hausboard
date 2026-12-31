@@ -501,8 +501,34 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
               </div>
             </div>
 
+            <div className="nstv__tarnzeile" role="group" aria-label="Tarn-Hinweis">
+              <p className="nstv__einstellabel">Tarn-Hinweis</p>
+              <div className="nstv__segmente nstv__segmente--tarn">
+                <button
+                  type="button"
+                  className={`nstv__segment${settings.tarnHinweis ? " is-aktiv" : ""}`}
+                  aria-pressed={settings.tarnHinweis}
+                  disabled={busy}
+                  data-nstv-tarn="an"
+                  onClick={() => setze(settings.schwierigkeit, settings.edition, true)}
+                >
+                  An
+                </button>
+                <button
+                  type="button"
+                  className={`nstv__segment${!settings.tarnHinweis ? " is-aktiv" : ""}`}
+                  aria-pressed={!settings.tarnHinweis}
+                  disabled={busy}
+                  data-nstv-tarn="aus"
+                  onClick={() => setze(settings.schwierigkeit, settings.edition, false)}
+                >
+                  Aus
+                </button>
+              </div>
+            </div>
+
             {settings.tarnHinweis ? (
-              <p className="nstv__tarn" data-nstv-tarn-text>
+              <p className="nstv__tarntext" data-nstv-tarn-text>
                 {NULLSTUNDE_TARN_TEXT}
               </p>
             ) : null}
@@ -582,31 +608,6 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
                     onClick={() => setze(settings.schwierigkeit, "TRINK")}
                   >
                     Trink
-                  </button>
-                </div>
-              </div>
-              <div className="nstv__einstellung nstv__einstellung--tarn" role="group" aria-label="Tarn-Hinweis">
-                <p className="nstv__einstellabel">Tarn-Hinweis</p>
-                <div className="nstv__segmente">
-                  <button
-                    type="button"
-                    className={`nstv__segment${settings.tarnHinweis ? " is-aktiv" : ""}`}
-                    aria-pressed={settings.tarnHinweis}
-                    disabled={busy}
-                    data-nstv-tarn="an"
-                    onClick={() => setze(settings.schwierigkeit, settings.edition, true)}
-                  >
-                    An
-                  </button>
-                  <button
-                    type="button"
-                    className={`nstv__segment${!settings.tarnHinweis ? " is-aktiv" : ""}`}
-                    aria-pressed={!settings.tarnHinweis}
-                    disabled={busy}
-                    data-nstv-tarn="aus"
-                    onClick={() => setze(settings.schwierigkeit, settings.edition, false)}
-                  >
-                    Aus
                   </button>
                 </div>
               </div>
