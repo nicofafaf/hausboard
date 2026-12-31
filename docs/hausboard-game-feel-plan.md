@@ -1,0 +1,349 @@
+# HausBoard Spiele-Veredelung: Game-Feel-Masterplan
+
+Stand: 31. Dezember 2026. Branch `freebuff/stand-2026-12-22`, Ausgangspunkt
+`a74634a6`.
+Verbindlich: `docs/hausboard-spielerisches-design.md` (Spielerisches Design),
+`docs/design-bibel.md` (Farben, Fokus, Schrift), `docs/hausboard-technik-design.md`
+(Geräte, Latenz, Leistung), `plans/hausboard-welt.md` (§7 Der Salon, sechs
+Figuren), `docs/spiele-analyse.md`, `AGENTS.md`.
+
+Auftrag: die Spiele von „guter Web-App“ auf lebendiges Partyspiel-Niveau heben,
+im eigenen Stil (Obsidian `#0b0d10`, Messing `#c9a227`, warmes Licht `#f2efe9`,
+Sekundärgrau `#9aa3ad`), ruhig und edel. Kein Neon, kein Kinder-Look, keine
+Emojis. Kein `:has()`, kein `color-mix()`, kein Subgrid, nur `transform` und
+`opacity` animiert, `prefers-reduced-motion` überall respektiert, 2D-Rückfall
+ohne WebGL gleichwertig.
+
+---
+
+## 1. Bestandsaufnahme
+
+Geprüft: `app/tv/spiele`, `components/tv/TvSpieleStart.tsx`,
+`components/buehne/Buehne.tsx`, `components/tv/TvSpielUebergang.tsx`,
+`components/activity/`, `components/kopfgeld/`, `components/nullstunde/`,
+`components/schwarzmarkt/`, `components/welt/`, `lib/audio/toene.ts`,
+`lib/spiele/ruhm.ts`, `AUDIO_CREDITS.md`, die vorhandenen Prüfskripte
+(`check-tv.mjs`, `tv-alle-seiten-check.mjs`, `keyart-karten-check.mjs`,
+`runde-tv-start-check.mjs`, `handy-rand-check.mjs`).
+
+**Was schon stark ist**
+
+- **Ein Ort und ein Ton.** Jede TV-Seite trägt Keyart, Serifentitel,
+  Messingstrich, Uhr und Status (`TvKeyart`). Die Palette ist konsequent, die
+  Schriftgrößen (28/56 px TV, 16/44 px Handy), Kontraste und Fokusrahmen sind
+  geprüft. Farben sind nie allein Information (Figuren + Namen in Activity).
+- **Ein Klang-Satz.** 13 eigene Web-Audio-Signale (`lib/audio/toene.ts`,
+  Sinus/Dreieck, ≤ 400 ms, Gain ≤ 0,055, CC0, dokumentiert). Kistenstaffel,
+  Kopfgeld und Schwarzmarkt haben eigene kleine Synthesen.
+- **Feste Abläufe und Stufen.** Vorbereitung → Ergebnis → Ausklang, Stufe 0
+  (Alltag ≤ 400 ms), 1 (Belohnung ≤ 1,5 s), 2 (Höhepunkt ≤ 4,6 s,
+  überspringbar). Der Sieg-Ablauf ist beschrieben (Design-Ergänzung §4d).
+- **Eigene Welten im Ansatz.** Kopfgeld hat einen Messingtisch
+  (`public/kulissen/kopfgeld-tisch.png`), Nullstunde eine Tresor-Bühne,
+  Schwarzmarkt eine Bühne mit Regen, Activity ein 3D-Brett mit 2D-Rückfall,
+  das 3D-Haus und die Figuren-Werkstatt sind eigene Assets.
+- **Sechs Salon-Figuren sind schon benannt** (`lib/spiele/ruhm.ts`,
+  `plans/hausboard-welt.md` §7): Wettmeister, Kleine Flamme, Talerhüter,
+  Mondwächter, Schlüsselwart, Chronistin, mit klarer Zuständigkeit je Spiel.
+
+**Wo es noch wie eine Webseite wirkt**
+
+| Beobachtung | Beleg | Folge |
+| --- | --- | --- |
+| Der Spiele-Hub ist eine Kartenliste, kein Ort. | `/tv/spiele`: sieben Karten mit Keyart-Ausschnitten in einer CSS-Grid-Reihe, `TvSpieleStart.tsx`. Kein Raum, keine Figur, kein Moment. | Kein „Ich bin im Spiel“, kein Wiedererkennen. |
+| Figuren sind Text oder flache Kreise. | Activity: sechs Farben und Namen (`lib/activity/figuren.ts`); Welt/3D-Figuren stehen still (`components/welt/WeltFigures.tsx`, `components/avatar3d`). | Der Mensch liest zuerst Text, nicht Haltung. |
+| Bewegung ist Übergang, kein Spielgefühl. | `prefers-reduced-motion` in 12 Stellen der vier Spiel-CSS-Dateien, aber fast keine Idle-Animation; `TvSpielUebergang` blendet nur Text ein/aus. | Szenen sind Standbilder mit Datenwechsel. |
+| Kein gemeinsames Juice-System. | Jedes Spiel hat eigene Keyframes (`kf-puls`, `nstv-puls`, `smbRegen`), eigene Klänge (`kfKlang.ts`), keine gemeinsame Partikel-, Kamera- oder Haptik-Bibliothek. | Uneinheitliches Tempo, keine Familie. |
+| Haptik fehlt am Handy. | `navigator.vibrate` kommt in den Spiel-Komponenten nicht vor. | Aktion bleibt stumm in der Hand. |
+| Lobby und Siegerehrung sind Listen und Texte. | Lobby zeigt Namen und Knöpfe; Siegerehrung setzt Text und Zahl. | Peak-End wird nicht inszeniert. |
+| Der Salon fehlt. | „Salon“ steht nur in `plans/hausboard-welt.md` und `lib/spiele/ruhm.ts`. | Die sechs Figuren sind Namen, keine Welt. |
+
+**Wichtige Verträge, die nicht brechen dürfen** (aus den Prüfskripten
+gelesen): am TV sieben Karten in fester Reihenfolge und mit festen
+`data-tvs-card`-Werten (`familieparty`, `activity`, `kopfgeld`, `nullstunde`,
+`schwarzmarkt`, `kistenstaffel`, `rueckblick`), Activity-Bild
+`/art/keyart/start/spiele/activity.jpg`, `.tvs__label` und `.tvs__img`,
+`TvKeyart`-Hülle mit `data-tvka-status` („Letzte Partie: …“) und nur den vier
+Palettefarben als Textfarbe; am Handy `Buehne` mit `data-bp-card`,
+`.bp__card.is-active`, `.bp__frame`, `.bp__tabs`, `data-bp-foot` und den
+vorhandenen Kartenmotiven. Bei reduzierter Bewegung null laufende
+Animationen, kein Scrollen, Text ab 28/16 px, Ziele ab 56/44 px, Kontrast
+≥ 4,5:1, kein Blau, keine Emojis.
+
+---
+
+## 2. Die neue HausBoard-Spielwelt-DNA
+
+**Leitmotiv: „Mechanisches Tabletop-Diorama im Salon des alten Hauses.“**
+Jedes Spiel ist ein Tisch oder Raum in demselben Haus: dunkles Holz und Stein
+als Bühne, gebürstetes Messing als Bedienung, warmes Punktlicht von oben,
+echte Schatten und Tiefe statt flacher CSS-Rahmen. Die Spiele tragen eine
+Familie-Farbe (Obsidian, Messing, warmes Licht) und je eine eigene
+Bühnen-Stimmung:
+
+| Spiel | Figur | Bühnen-Stimmung | Licht |
+| --- | --- | --- | --- |
+| Der Salon (Hub) | alle sechs | Saal mit rundem Tisch, Rad an der Wand, Vorhang | warm, Kerzen, Messingschein |
+| FamilieParty | Wettmeister | Spieltisch im Wohnzimmer | warm, Lampenlicht von rechts |
+| Activity | Kleine Flamme | Atelier mit Zeichenblock, Kartenstapel, Sanduhr | warmes Atelierlicht, weicher Kern |
+| Kopfgeld | Schlüsselwart | Tresor-Club mit Feldring | enger Lichtkegel, harte Schatten |
+| Nullstunde | Mondwächter | kühler Hochsicherheits-Raum, Tresor | kalt-warmes Gegenlicht, Silber im Schatten (nie Blau) |
+| Schwarzmarkt | Talerhüter | ruhiger Verhandlungstisch | gedämpftes Pointenlicht, Rauch als Schleier |
+| Kistenstaffel | Talerhüter | Stufenreihe der Kisten | Licht von unten aufsteigend |
+| Rückblick | Chronistin | Schreibpult mit Buch | warme Leselampe |
+
+**Farb- und Materialregeln**
+
+- Vier Farben plus Alpha-Tönungen: `#0b0d10` Grund, `#c9a227` Messing,
+  `#f2efe9` warmes Licht, `#9aa3ad` Sekundärgrau. Kein Blau (`b > r+40`),
+  kein Neon, kein `#e8c34a` (nur überfällige Aufgaben).
+- Materialien nur mit CSS-Verläufen und Schatten in derselben Palette:
+  gebürstetes Messing (linearer Verlauf mit feinen hellen Kante), dunkles
+  Holz (warme dunkle Schatten, 1-px-Lichtkante), Stein (matte Fläche, weicher
+  Rand), Samt (tiefe dunkle Fläche mit Alpha). Kein `backdrop-filter`, kein
+  Dauer-`blur`, kein `box-shadow`-Animieren.
+- Karten und Rahmen sind **geprägte Messing-Schilder**: 2-px-Messingkante,
+  dunkle Fase, kleine Niete in den Ecken (CSS-Pseudoelemente), Titel in
+  Serif. Der Fokus ist ein **beleuchteter Messingring** (3 px, 2 px Abstand),
+  nie ein Leuchtschein.
+- Typografie am TV: Titel Serif ≥ 28 px (Sieger ≥ 56 px), Labels halbfett,
+  Zahlen mit tabellarischen Ziffern (`font-variant-numeric: tabular-nums`).
+- Derzeit kein KI-Bildgenerator verfügbar (Limit erreicht). Deshalb sind alle
+  neuen Figuren- und Bühnen-Assets **eigene SVG/CSS-Zeichnungen** im Projekt
+  (CC0 1.0), sauber im Code gebaut, keine Platzhalter und keine Fremdware.
+  Wo ein späteres Keyart sinnvoll ist, steht es in der Asset-Liste (Abschnitt 6)
+  mit Prompt.
+
+**Diegetische UI (3-Sekunden-Regel).** Auf jedem Screen ist in drei Sekunden
+klar: Wer ist dran (Figur + Name + Licht am Platz), was passiert (Zustand in
+zwei Wörtern), was der nächste Schritt ist (ein fokussierter Messingknopf,
+ein Pfeil, eine Zahl). Keine Erklärkästen, keine Textwüsten, keine
+Tastaturhinweise.
+
+**Der Salon** (`/tv/spiele` und `/bereich/spiele`) ist der Pilot dieser DNA:
+sieben Plätze in fester Reihenfolge, je Platz eine Figur mit Medaillon,
+Siegel, kurzer Zeile und eigenem Moment; beim Öffnen eines Spiels tritt seine
+Figur in den Vordergrund; beim Sieg feiert sie mit Goldstaub.
+
+---
+
+## 3. Figuren- und Animations-System
+
+**Sechs Figuren, ein System.** Jede Figur ist eine eigene SVG-Illustration
+mit klarer Silhouette (aus 3 m lesbar: Hut/Schulterbreite/Laterne/Rock/Rad),
+warmen Messing-Akzenten und zwei ruhigen Augen. Daten stehen an einer Stelle
+(`lib/game/figuren.ts`, deckungsgleich mit `lib/spiele/ruhm.ts`):
+
+| Figur | Silhouette | Akzent | Siegel |
+| --- | --- | --- | --- |
+| Wettmeister | breite Schultern, hochgekrempelte Ärmel, Rad unterm Arm | Messingschild am Kragen | Rad |
+| Kleine Flamme | winziger Docht mit Augen, schwebt | warmer Flammenkern | Flamme |
+| Talerhüter | rund, Waage in der Hand, Samtkissen | Münzen | Waage |
+| Mondwächter | hoch und schmal, langer silberner Mantel | Mondsichel-Lampe | Mond |
+| Schlüsselwart | groß, breiter Filzmantel, Gesicht im Schatten | Laterne, Messingring | Schlüssel |
+| Chronistin | schmal, langer Rock, strenge Haare, Brille | Feder und Buch | Feder |
+
+**5 Pflicht-Zustände** (`FigurZustand`, überall gleich benannt):
+
+| Zustand | Wann | Bewegung | Dauer |
+| --- | --- | --- | --- |
+| `IDLE` | Platz inaktiv | Atmen (Schultern 1,5 %), Wippen 2 px, Kopfdrehen 2°, Blinzeln (Skala Y 1 → 0,1) im 5–7-s-Takt, Versatz je Figur | dauerhaft, ruhig |
+| `AKTIV_BEREIT` | Platz fokussiert / an der Reihe | Figur richtet sich auf (4 px), Kopf hebt sich, Messingring pulst 1×/2 s leise, Lichtkegel hellt auf | 240 ms rein, ruhiger Puls |
+| `AKTION` | OK/Tippen, Würfeln, Wählen, Öffnen | Antizipation 60 ms (Squash 0,94), dann Streckung 1,06 und Vorwärts (8 px), Follow-Through 160 ms | 320 ms |
+| `SIEG_FREUDE` | Sieg, Serie, Champion | zwei kleine Sprünge (je 180 ms, 8 % hoch), Arme/Flamme hoch, warmer Goldglanz hinter der Figur, Funken | 900 ms, einmal, dann `IDLE` |
+| `TREFFER_PECH` | Fehler, daneben, Pech | kurzes Zurückweichen (10 px) und Zucken (2× 3°, 60 ms), dann Nicken | 360 ms |
+
+**3D und 2D.** Die Figuren sind heute 2D-SVG (sofort lesbar, klein, kein
+WebGL nötig, gleiche Qualität auf Fire TV Silk). Die bestehende Figuren-
+Werkstatt (`lib/haus3d`, `components/avatar3d`) bleibt für die echten
+Bewohner. Für die Salon-Figuren ist ein 3D-Ausbau (eigene Low-Poly-Modelle,
+gleiche Namen, fünf Zustände über AnimationMixer) als Phase 4 vorgesehen; die
+SVG-Figuren sind der verbindliche Rückfall und müssen dieselbe Zustandslogik
+tragen. Kein Mixamo, kein Ready Player Me, keine Fremdmodelle.
+
+**Zustandswechsel** werden über ein Datenattribut gesetzt
+(`data-figur-zustand`), nicht über `:has()`. Bei `prefers-reduced-motion:
+reduce` stehen alle Figuren still im Endzustand; nur Zustandswechsel blenden in
+200 ms ein.
+
+**Handy.** Figuren erscheinen als Medaillon auf der Karte (48 px), in der
+Lobby größer (72 px). Am Handy wird jede Zustandsänderung zusätzlich von
+kurzer Vibration begleitet (siehe Abschnitt 5).
+
+---
+
+## 4. Juice-, Kamera- und Partikel-Bibliothek
+
+Ort: `components/game/juice/` (Komponenten + `juice.css`) und `lib/game/`
+(Timings, Klang, Figuren). Alles wird von allen Spielen importiert, keiner
+baut eigenen Feierstil.
+
+**Timings (ms), alle ohne Quelle Schätzung aus dem Token-Satz 120/240/380/500
+und am TV zu messen:**
+
+| Baustein | Auslöser | Ablauf | Dauer | Kurve |
+| --- | --- | --- | --- | --- |
+| Fokus-Antwort | Pfeiltaste | Platz hebt 2 %, Messingring, Licht +20 % | 120 | `cubic-bezier(0.22, 1, 0.36, 1)` |
+| Druck | OK/Tippen | Fläche 0,98 und zurück | 90 + 90 | `cubic-bezier(0.4, 0, 0.2, 1)` |
+| Squash & Stretch | Antizipation Aktion | 0,94 für 60 ms, dann 1,06 | 60 + 100 | Ankunft / Antritt |
+| Hitstop | großes Ergebnis | 1 Bildstand 80–220 ms (Standard 120, Sieg 200), danach Auslauf | 80–220 | linear |
+| Messing-Funken | Einrasten, Fokusmoment | 8–16 kurze Striche, 24–48 px, verglühen | 600–800 | Auslauf |
+| Goldstaub | Sieg | ≤ 24 warme Punkte steigen 32–64 px und verblassen | 900 | Auslauf |
+| Staub beim Landen | Figur landet | 6–10 Punkte, 8–16 px seitlich | 260 | Auslauf |
+| Kamera-Zoom | Ergebnis | Bühne skaliert 1,00 → 1,03, rückt 8 px auf Gewinner | 380 | Auslauf |
+| Kamera-Schwenk | Sieger | `translateX` ≤ 16 px zum Sieger, Gegenseite −6 px | 420 | Auslauf |
+| Screen Shake | Alarm, Treffer | 3 px / 2 px / 1 px in 3 Schritten, danach 0 | 180 | Antritt |
+| Spannungs-Schleier | Ergebnis steht bevor | Dunkelung + Inhalt 4 px zurück | 240 | Antritt |
+| Vorhang auf | Salon betreten | zwei Hälften `translateX` ±100 % | 500 | Auslauf |
+| Ausblenden | Exit | 8 px sinken, Deckkraft 0 | 200 | Ausklang |
+| Stillstand | nach jeder Feier | Fokus erst nach 400 ms | 400 | – |
+
+**Regeln.** Nur `transform` und `opacity`. Kein Federn, kein Überschwingen,
+kein Wackeln im Alltag. Häufige Bausteine kurz und leise (Prinzip 4), Sieg
+selten und groß (Prinzip 5). Jede Folge ist mit OK/Zurück abbrechbar, Fokus
+bleibt sichtbar geparkt. Bei `prefers-reduced-motion: reduce`: Endzustand +
+200 ms Einblenden, keine Funken, kein Shake, kein Zoom. Helligkeitswechsel
+≤ 3× pro Sekunde.
+
+**Partikel.** `Funken` zeichnet per DOM oder Canvas ≤ 24 begrenzte Teilchen
+einmalig (kein Dauerlauf). Standard ist DOM (`span` mit `transform`/`opacity`),
+weil es ohne Canvas-Kontext und ohne WebGL auf jedem Gerät läuft; die
+Komponente startet nur nach Auslöser, räumt sich nach Ende selbst auf und tut
+bei reduzierter Bewegung nichts.
+
+**Kamera.** `JuiceKamera` ist eine Hülle mit `data-kamera` (`ruhig`, `zoom`,
+`schwenk`, `shake`). Sie animiert nur `transform` der Bühne, nicht der
+Fokusziele; bei reduzierter Bewegung `none`.
+
+**Sieg-Folge (Pilot Salon, angelehnt an Design-Ergänzung §4d):**
+0–240 ms Spannungs-Schleier, 240–900 ms Figur `SIEG_FREUDE` + kleines
+Hitstop (120 ms) am Anfang, 900–1500 ms Goldstaub (≤ 24) und warmer Glanz,
+danach Stillstand 400 ms, Fokus auf „Nochmal“ (≤ 2,6 s gesamt statt 4,2 s,
+weil der Hub nur eine kurze Feier braucht). Ab 1,2 s mit Zurück abbrechbar.
+
+---
+
+## 5. Audio- und Haptik-System
+
+**Eine Engine:** `lib/game/klang.ts` (Web Audio, Sinus/Dreieck/Rauschen,
+Gain ≤ 0,055, jeder Ton ≤ 400 ms, erst nach einer echten Geste). Bestehende
+Töne aus `lib/audio/toene.ts` bleiben und werden wiederverwendet. Neue
+Spiel-Signale (eigene Komposition, CC0 1.0, Eintrag in `AUDIO_CREDITS.md`):
+
+| Signal | Charakter | Werte (Hz, Start s, Dauer ms) | Wann |
+| --- | --- | --- | --- |
+| `fokus` | leiser Messing-Klick | Dreieck 660 @ 0 (50), Gain 0,028 | Fokuswechsel |
+| `druck` | mechanischer Klick | Dreieck 320 @ 0 (60) + Rauschen 2400→900 (40) | OK/Tippen |
+| `figuren-ruf` | kurzer warmer Zweiklang je Figur | zwei Töne 90 + 110 ms, Gain 0,032 | Platz wird aktiv |
+| `landen` | dumpfer Holz-/Bass-Impuls | Sinus 90 @ 0 (120), Gain 0,05 | Figur landet |
+| `sieg-akkord` | warmer Messing-Akkord | Dreieck 262, 392, 523, 659 versetzt 0/70/140/210 ms, Gain 0,045 | Sieg |
+| `fehler` | dumpfes Zurückweichen | Sinus 180→130 (150), Gain 0,036 | `TREFFER_PECH` |
+
+**Globaler Stumm-Schalter:** Einstellung `hausboard.spiele.ton`
+(`"an"`/`"aus"`, Standard `an`) in `localStorage`; die Engine liest sie vor
+jedem Ton. Die bestehende Einstellung „Töne“ bleibt unberührt. Kein Ton vor
+der ersten Geste.
+
+**Haptik:** `lib/game/haptik.ts` kapselt `navigator.vibrate` (Muster in ms,
+nur nach Geste, ruhig): Fokus am Handy 8 ms, Tippen 12 ms, Aktion/Öffnen
+18 ms, Sieg 30-20-30 ms, Fehler 24 ms. Am TV keine Haptik.
+
+**Synchronität:** Jede Aktion ruft einen gemeinsamen Auslöser auf
+(`spieleMoment(art, ziel)`), der Bildzustand, Klang und Haptik im selben
+Frame startet (Bild zuerst im DOM, Ton/Haptik direkt danach). Bei reduzierter
+Bewegung bleibt der Ton (Schalter gilt), Haptik bleibt kurz.
+
+---
+
+## 6. Umbau-Plan in 4 Phasen
+
+### Phase 1 – Gemeinsame Basis (in diesem Chat)
+
+- `lib/game/figuren.ts`: sechs Figuren (Name, Rolle, Spiel, Siegel, Sage,
+  Farbakzent, Zustände), Zuordnung zu `lib/spiele/ruhm.ts`.
+- `lib/game/juice.ts`: Timings, Easing, `reduziertBewegung()`,
+  `spieleMoment(art, ziel)` verbindet Bild/Ton/Haptik.
+- `lib/game/klang.ts`, `lib/game/haptik.ts`: Engine, Stumm-Schalter, Vibrationsmuster.
+- `components/game/juice/Figur.tsx`: sechs eigene SVG-Figuren, fünf Zustände,
+  permanente ruhige Idle-Animation, reduziert statisch.
+- `components/game/juice/Funken.tsx`: Partikel (Funken, Goldstaub, Staub).
+- `components/game/juice/JuiceKamera.tsx`, `JuiceSchild.tsx`: Kamera-Hülle und
+  diegetisches Messing-Schild (Knopf/Plakette mit Fokusring).
+- `components/game/juice/juice.css`: Materialien, Zustände, Keyframes,
+  `prefers-reduced-motion`-Block.
+- `lib/game/juice.test.ts`: Figuren, Zustände, Timings-Grenzen, Klang-Werte,
+  Stumm-Schalter, Haptik-Muster.
+- `AUDIO_CREDITS.md`: neue Signale.
+
+### Phase 2 – Pilot-Spiel auf Weltklasse (in diesem Chat): Der Salon
+
+`/tv/spiele` und `/bereich/spiele` als eigene Welt statt Kartenliste:
+
+- TV: Salon-Bühne mit Messingbogen, Holz-/Steintisch, warmem Punktlicht, Vorhang
+  beim Betreten (500 ms, reduziert keiner); sieben geprägte Messingplätze mit
+  Figurenmedaillon, Name, kurzer Zeile, Siegel; Fokus startet auf FamilieParty,
+  Pfeile mit Umlauf, OK/Enter öffnet; aktiver Platz `AKTIV_BEREIT` mit
+  Lichtmoment, kurzem Funkenregen und (ohne Ton am TV) ruhiger Kamera;
+  Platz öffnet mit `AKTION`; Rückkehr mit Sieg (`?sieg=<figur>` oder Ereignis
+  `hausboard:salon-sieg`) zeigt `SIEG_FREUDE` + Goldstaub.
+- Handy: Salon-Bühne mit denselben Figurenmedaillons auf den Karten, Figur im
+  Hinweis, `AKTIV_BEREIT`/`AKTION`/`SIEG_FREUDE`, Klang und Haptik nur nach
+  Geste, Stumm-Schalter in der Engine; Verträge der `Buehne` bleiben.
+- Übergang: `TvSpielUebergang` zeigt Figur + Siegel des Zielspiels (gleiche
+  Dauer, reduziert ohne Bewegung).
+- Prüfungen: neu `spiele-veredelung-check` in `scripts/check-tv.mjs`
+  (Muster „Wenn ich …, und …, dann …“), dazu `tv-alle-seiten-check`,
+  `tv-spieluebergang-check`, `activity-check` (Spiele-Karten).
+- Alle bisherigen Verträge bleiben: sieben `data-tvs-card` in fester
+  Reihenfolge, Activity-Bild, `.tvs__label`/`.tvs__img`, `TvKeyart`-Status,
+  `Buehne`-Klassen und Kartenmotive.
+
+### Phase 3 – Rollout auf die übrigen Spiele
+
+- **Activity** (Atelier, Kleine Flamme): Figur im Zugfenster, `AKTION` beim
+  Antworten, `SIEG_FREUDE` beim Ziel, Juice beim Einrasten der Felder.
+- **Kopfgeld** (Tresor-Club, Schlüsselwart): Lichtkegel, Shake bei Alarm,
+  Goldstaub beim Finale, Figur am Feldrand.
+- **Nullstunde** (Hochsicherheits-Raum, Mondwächter): Countdown-Ticken mit
+  Kamera-Zoom, `TREFFER_PECH` bei Fehlzugriff, Figur am Tresor.
+- **Schwarzmarkt** (Verhandlungstisch, Talerhüter): ruhiger Koffer-Moment,
+  Figur am Tisch, Sieg-Akkord beim Zuschlag.
+- **FamilieParty** (Wettmeister): Lobby mit Figureneintritt, Podium-Finale.
+- Jedes Spiel behält seine Verträge und bestehenden Prüfungen; der
+  `spiele-veredelung-check` wird um die jeweiligen Szenen erweitert.
+
+### Phase 4 – 3D-Ausbau und Feinschliff
+
+- Eigene Low-Poly-Modelle der sechs Figuren (Blender-Skripte im Repo, glTF,
+  Kompression per `glb-meshopt.mjs`), gleiche fünf Zustände, 2D-SVG bleibt
+  Rückfall; Leistungsmessung ≥ 50 fps Median bei 1280×720 und 1920×1080.
+- Keyarts je Bühne (eigener Bildgenerator, Prompts in Abschnitt 6), Videos
+  für Kamin/Vorhang stumm < 3 MB, nur mit Poster.
+- fps-Messung, Screenshots bei 1280×720, 1920×1080 und 390×844, Sichtprüfung.
+
+---
+
+## 7. Asset-Liste
+
+| Nr. | Asset | Datei / Ort | Format | Qualitätskriterium |
+| --- | --- | --- | --- | --- |
+| 1 | Sechs Figuren-Zeichnungen | `components/game/juice/Figur.tsx` (SVG inline) | SVG | klare Silhouette, zwei Augen, Messingakzent, gleiche Strichstärke, bei 96 px und 720 px scharf |
+| 2 | Sechs Siegel | `components/game/juice/Siegel.tsx` (SVG inline) | SVG | Rad, Flamme, Waage, Mond, Schlüssel, Feder; einfarbig, 24–96 px lesbar |
+| 3 | Messing-Schild / Plakette | `components/game/juice/juice.css` (`JuiceSchild`) | CSS | Kante 2 px, Fase, Niete, Fokusring 3 px/2 px, Kontrast ≥ 4,5:1 |
+| 4 | Partikel (Funken, Goldstaub, Staub) | `components/game/juice/Funken.tsx` | CSS/DOM | ≤ 24 Teilchen, einmalig, 60 fps, reduziert aus |
+| 5 | Salon-Bühne | `components/tv/tv-spiele-start.css` + SVG `components/tv/SalonBuehne.tsx` | CSS/SVG | Holz, Stein, Messingbogen, Vorhang, warmes Punktlicht, Tiefe ohne Unschärfe-Dauerzustand |
+| 6 | Übergangs-Siegel und Figur | `components/tv/TvSpielUebergang.tsx` | SVG/CSS | Figur+Siegel zum Zielspiel, Dauer 300–500 ms, reduziert ohne Bewegung |
+| 7 | Klänge (6 neue Signale) | `lib/game/klang.ts`, `lib/audio/toene.ts` | Web Audio | ≤ 400 ms, Gain ≤ 0,055, CC0, in `AUDIO_CREDITS.md` |
+| 8 | Prozedurale 3D-Materialien (später) | `lib/haus3d` / `components/haus3d` | Three.js | Holz, Messing, Stein, Samt; Punktlicht warm; 2D-Rückfall vorhanden |
+| 9 | Keyart-Prompts je Bühne (später, Generator) | `public/art/keyart/start/spiele/*` | JPG 1392×752 | „dunkles Holz, Messing, warmes Punktlicht, keine Personen, kein Text, kein Neon, kein Blau“ |
+| 10 | Sieg-Moment | `components/game/juice/SiegMoment.tsx` (in SalonSieg) | CSS/DOM | Figur `SIEG_FREUDE`, Goldstaub, ≤ 1,5 s, abbrechbar, reduziert 200 ms |
+
+---
+
+## 8. Quellen (kurz)
+
+Partyspiele bündeln ihre Spiele in einem gemeinsamen Bühnenraum mit eigenständigen Figuren (Jackbox-Picker, „die Mutter, die die fünf Jungen füttert“, https://www.jackboxgames.com/blog/behind-the-scenes-of-pp10-art). Der Einstieg ist ein Knopf, Erklärungstext weicht Figuren und kurzen Clips (Fall-Guys-Hub-Redesign, https://www.andrew-connell.com/cs-fall-guys; ND Cube zu Mario Party 10, https://www.nintendolife.com/news/2015/03/interview_nintendo_and_nd_cube_on_bowser_amiibo_and_the_pure_luck_of_the_dice_in_mario_party_10). Wii Party zeigt zur Auswahl Dauer und Empfehlung (https://kentworld-blog.com/archives/21150802.html) und nutzt Figuren als sofort lesbare Identität (Iwata Asks Wii Party, https://www.nintendo.com/en-gb/Iwata-Asks/Iwata-Asks-Wii-Party/Iwata-Asks-Wii-Party/4-Making-It-Worthy-of-the-Wii-Series/4-Making-It-Worthy-of-the-Wii-Series-224505.html). Super Mario Party bestätigt die Charakterwahl in einem zweiten Schritt (https://hyper-polaris.tistory.com/entry/닌텐도-슈퍼-마리오-파티에서-배운-기획). r/MARIOPARTY kritisiert unlogische Roster-Reihenfolge (https://www.reddit.com/r/MARIOPARTY/comments/1h5sqgx/jamborees_character_select_screen_is_terribly/) und das Tempo, mit Wunsch nach überspringbaren Animationen (https://www.reddit.com/r/MARIOPARTY/comments/1hrf2ss/our_jamboree_survey_results_are_in/, https://www.reddit.com/r/MARIOPARTY/comments/1g8d1tv/overall_opinions_of_jamboree_so_far/). Fall Guys Mobile machte Belohnungen mit Tap-to-skip und „Play again“ schneller (https://lidiachia.com/fall-guys-mobile). Lokale Mehrspieler-Menüs scheitern an zu vielen Plätzen und Scrollen (https://ux.stackexchange.com/questions/107977/local-multiplayer-game-menu-design-up-to-16-people/108028, https://forums.ultra-combo.com/t/character-select-screen-idea/14408).
+
+Abgeleitet für HausBoard: feste Reihenfolge ohne Scrollen, je Platz eine
+Figur als Identität, kurze (≤ 500 ms) und abbrechbare Übergänge, ruhige
+Dauer-Idle-Bewegung, seltene kurze Sieg-Folge, satte Materialien statt Neon.
