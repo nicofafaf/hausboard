@@ -700,3 +700,52 @@
 .act-party__spieler {
   min-width: 0;
 }
+
+/* Auf kleinen und mittleren TVs (Fire TV, 960×480 bis 1600 breit) passt eine
+   Zweispalten-Liste nicht: Name, Farbe und Team-Plakette liefen in die
+   Nachbarspalte. Dort steht jede Person in einer eigenen, kompakten Zeile,
+   damit auch drei oder vier Handys vollständig und ohne Überlappung zu sehen
+   sind. Die Schrift bleibt bei 28 px. */
+@media (max-width: 1600px) {
+  .act-party__liste {
+    grid-template-columns: 1fr;
+    gap: clamp(4px, 0.8vh, 8px);
+  }
+
+  .act-party__spieler {
+    min-height: 44px;
+    gap: 10px;
+    padding: 3px 12px;
+  }
+
+  .act-party__figur {
+    width: 32px;
+    height: 32px;
+  }
+
+  .act-party__farbe {
+    gap: 6px;
+  }
+
+  .act-party__farbpunkt {
+    width: 16px;
+    height: 16px;
+  }
+
+  .act-party__teambadge {
+    gap: 6px;
+    padding: 2px 10px;
+  }
+
+  .act-party__teambadge .act-party__symbol {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .act-party__name {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+}

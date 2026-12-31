@@ -773,3 +773,14 @@
 .act-stage__bar--test {
   gap: 8px;
 }
+
+/* Schmale TVs (z. B. 960×480): Die Leiste mittig lag auf dem HAUSBOARD-Logo.
+   Sie rückt zwischen Logo und Uhr, damit Kopf und Knöpfe frei bleiben. */
+@media (max-width: 1100px) {
+  .act-stage__bar,
+  .act-stage__bar--test {
+    left: auto;
+    right: 120px;
+    transform: none;
+  }
+}

@@ -33,7 +33,9 @@ function shortToken(value: unknown): string | null {
  */
 export async function POST(request: Request) {
   let viewer: Viewer | null = await getViewer();
-  if (!viewer) {
+  // Ein Handy mit alter TV-Sitzung ist beim Scan/Füttern des Codes ein Gast,
+  // kein Fernseher: sonst würde der Code abgelehnt („Der Code passt nicht“).
+  if (!viewer || (viewer.kind === "family" && viewer.role === "TV")) {
     const ttl = CONNECT_CODE_TTL_MS;
     const sessionId = await createEphemeralGuestSession(ttl);
     viewer = { kind: "guest", role: "GUEST", expiresAt: Date.now() + ttl, sessionId };

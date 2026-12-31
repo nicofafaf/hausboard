@@ -182,6 +182,11 @@ export default function ActivityTvApp({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const openingRef = useRef(false);
+  const lobbyRef = useRef<LobbyView | null>(lobby);
+
+  useEffect(() => {
+    lobbyRef.current = lobby;
+  }, [lobby]);
 
   // Der Ruhebildschirm soll das Menü stehen lassen, solange Activity offen ist.
   useEffect(() => {
@@ -202,12 +207,27 @@ export default function ActivityTvApp({
       const data = (await res.json()) as StateResponse;
       const next = asActivityLobby(data.lobby);
       // Das Ergebnis blendet die Lobby-Ansicht aus (viewSession liefert dann
-      // null); die Bühne zeigt es weiter an. Geschlossen wird nur über den Knopf.
-      setLobby((previous) => {
-        if (!next) return previous;
-        return next;
-      });
-      if (next) setError(null);
+      // null); die Bühne zeigt es weiter an. Wurde die Lobby dagegen wirklich
+      // geschlossen (z. B. von einem zweiten Tab oder über die Leitung), darf
+      // der TV nicht in der alten Lobby hängen bleiben – er geht ins Menü.
+      if (!next) {
+        const previousCode = lobbyRef.current?.code ?? null;
+        if (!previousCode) return;
+        const stateRes = await fetch(`/api/activity/${previousCode}/state?view=tv`, {
+          cache: "no-store",
+        });
+        if (!stateRes.ok) {
+          setLobby(null);
+          return;
+        }
+        const state = (await stateRes.json().catch(() => null)) as
+          | { closed?: boolean }
+          | null;
+        if (state?.closed === true) setLobby(null);
+        return;
+      }
+      setLobby(next);
+      setError(null);
     } catch {
       // Kein Netz: der nächste Takt versucht es erneut.
     }

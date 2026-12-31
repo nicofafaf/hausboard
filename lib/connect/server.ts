@@ -418,15 +418,25 @@ export async function redeemConnectCode(options: {
   }
 
   // Activity: Das Handy tritt nur als Spieler bei – Zuschauer bleiben draußen.
-  // Team, Name und Gerät stehen am TV, noch bevor die Seite lädt.
+  // Team, Name und Gerät stehen am TV, noch bevor die Seite lädt. Wer eine
+  // laufende Testrunde (nur eine Person) scannt, schaut ruhig zu, statt eine
+  // falsche Meldung „Runde beendet“ zu sehen.
   if (session.kind === "activity" && session.roomCode && role === "activity") {
-    const joined = addActivityPlayer(session.roomCode, {
-      id: identity.identityKey,
-      name: identity.name,
-      guest: identity.viewerRole === "GUEST",
-    });
-    if (!joined.room || joined.room.closed || joined.error) {
-      return { ok: false, status: 410, reason: "ended" };
+    const roomBefore = getActivityRoom(session.roomCode);
+    if (
+      roomBefore?.testmodus === true &&
+      !roomBefore.players.some((player) => player.id === identity.identityKey)
+    ) {
+      role = "zuschauer";
+    } else {
+      const joined = addActivityPlayer(session.roomCode, {
+        id: identity.identityKey,
+        name: identity.name,
+        guest: identity.viewerRole === "GUEST",
+      });
+      if (!joined.room || joined.room.closed || joined.error) {
+        return { ok: false, status: 410, reason: "ended" };
+      }
     }
   }
 

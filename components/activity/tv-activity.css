@@ -843,3 +843,52 @@
   text-transform: uppercase;
   line-height: 1.1;
 }
+
+/* Niedrige TVs (z. B. 960×480): Siegesbild kompakt, damit Karten und Knöpfe
+   untereinander stehen und sich nicht überlappen. Schrift bleibt ≥ 28 px. */
+@media (max-height: 520px) {
+  .act-sieg {
+    padding: 12px 24px;
+    gap: 8px;
+  }
+
+  .act-sieg__mitte {
+    gap: 8px;
+  }
+
+  .act-sieg__sieger {
+    font-size: clamp(40px, 10vh, 56px);
+  }
+
+  .act-sieg__teams {
+    width: min(1000px, 94vw);
+    gap: clamp(14px, 2vw, 28px);
+  }
+
+  .act-sieg__team {
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 12px;
+  }
+
+  .act-sieg__teamname {
+    gap: 10px;
+    font-size: 28px;
+  }
+
+  .act-sieg__punkte {
+    font-size: clamp(64px, 16vh, 88px);
+  }
+
+  .act-sieg__members {
+    gap: 4px 10px;
+    font-size: 28px;
+  }
+
+  .act-sieg__btn {
+    min-width: clamp(180px, 18vw, 260px);
+    min-height: 56px;
+    padding: 8px 24px;
+    font-size: 28px;
+  }
+}

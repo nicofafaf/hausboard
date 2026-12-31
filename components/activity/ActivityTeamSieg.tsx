@@ -144,28 +144,37 @@ export default function ActivityTeamSieg({
             Zurück zur Lobby
           </button>
         ) : (
-          <button
-            ref={nochmalRef}
-            type="button"
-            className="act-sieg__btn act-sieg__btn--start"
-            data-act-sieg-nochmal
-            disabled={busy}
-            onClick={onNochmal}
-          >
-            Nochmal
-          </button>
+          <>
+            <button
+              ref={nochmalRef}
+              type="button"
+              className="act-sieg__btn act-sieg__btn--start"
+              data-act-sieg-nochmal
+              disabled={busy}
+              onClick={onNochmal}
+            >
+              Nochmal
+            </button>
+            <button
+              type="button"
+              className="act-sieg__btn"
+              data-act-sieg-zurlobby
+              disabled={busy}
+              onClick={() => onZurLobby?.()}
+            >
+              Zurück zur Lobby
+            </button>
+            <button
+              type="button"
+              className="act-sieg__btn"
+              data-act-sieg-close
+              disabled={busy}
+              onClick={onClose}
+            >
+              Lobby schließen
+            </button>
+          </>
         )}
-        {!testmodus ? (
-          <button
-            type="button"
-            className="act-sieg__btn"
-            data-act-sieg-close
-            disabled={busy}
-            onClick={onClose}
-          >
-            Lobby schließen
-          </button>
-        ) : null}
       </footer>
 
       {error ? (

@@ -387,6 +387,11 @@ try {
       const st = await holeSpiel();
       return st.jury?.voters?.filter((v) => v.hasVoted).length === 1;
     }, "erste Stimme");
+    // Das Handy bekommt den neuen Stand per SSE; ihm einen Moment geben, bis
+    // die Abstimmknöpfe wirklich verschwunden sind (kein Timing-Zufall).
+    await voterD[0].page
+      .waitForFunction(() => document.querySelectorAll("[data-act-jury-verstoss]").length === 0, null, { timeout: 4000 })
+      .catch(() => {});
     const doppelt = await voterD[0].page.locator("[data-act-jury-verstoss]").count();
     const stimmenStand = (await holeSpiel()).jury?.voters?.filter((v) => v.hasVoted).length;
     check(

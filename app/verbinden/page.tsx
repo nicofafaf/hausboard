@@ -40,7 +40,7 @@ export default async function VerbindenPage({
       initialCode={initialCode}
       auto={initialCode.length === 4 && notice === null}
       notice={notice}
-      askName={!viewer || viewer.kind === "guest"}
+      askName={!viewer || viewer.kind === "guest" || viewer.role === "TV"}
       canResume={viewer !== null}
       suggestions={suggestions}
     />
