@@ -20,7 +20,8 @@ import {
   errateActivity,
   finishBoardCard,
   isActivityExpired,
-  judgeBoardActivity,
+  setActivityReduziert,
+  ueberschreibeJuryActivity,
   joinActivity,
   nextActivityTurn,
   publicActivity,
@@ -813,13 +814,22 @@ export function finishBoardCardInRoom(
   return apply(code, (room, now) => finishBoardCard(room, playerId, now));
 }
 
-/** Der TV entscheidet Richtig oder Weiter; danach ist die nächste Person dran. */
-export function judgeBoardActivityRoom(
+/** Ruhiger TV-Override in einer offenen Jury (nur Host). */
+export function ueberschreibeJuryActivityRoom(
   code: string,
   actorId: string,
-  outcome: "richtig" | "weiter",
+  outcome: "ok" | "verstoss",
 ): { room: ActivityRoom | null; error: string | null } {
-  return apply(code, (room, now) => judgeBoardActivity(room, actorId, outcome, now));
+  return apply(code, (room, now) => ueberschreibeJuryActivity(room, actorId, outcome, now));
+}
+
+/** TV meldet prefers-reduced-motion; der Server kürzt die Auflösungsphase. */
+export function setActivityReduziertInRoom(
+  code: string,
+  actorId: string,
+  reduziert: boolean,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => setActivityReduziert(room, actorId, reduziert, now));
 }
 
 /**

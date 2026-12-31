@@ -1,6 +1,6 @@
 import { getViewer } from "@/lib/auth";
 import { activityPlayerIdForViewer } from "@/lib/activity/server";
-import { subscribeActivity, viewActivity } from "@/lib/activity/runtime";
+import { subscribeActivity, touchActivityPlayer, viewActivity } from "@/lib/activity/runtime";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +17,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
     const viewer = await getViewer();
     meId = activityPlayerIdForViewer(viewer);
     if (!meId) return new Response("Nicht angemeldet.", { status: 401 });
+    touchActivityPlayer(code, meId);
   }
 
   const initial = viewActivity(code, audience, meId);
@@ -41,7 +42,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
         const snapshot = viewActivity(code, audience, meId);
         if (snapshot) send(snapshot);
       });
-      heartbeat = setInterval(() => send({ type: "ping", at: Date.now() }), 20_000);
+      heartbeat = setInterval(() => {
+        if (meId) touchActivityPlayer(code, meId);
+        send({ type: "ping", at: Date.now() });
+      }, 5_000);
     },
     cancel() {
       unsubscribe?.();

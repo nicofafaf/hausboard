@@ -8,7 +8,6 @@ import {
   advanceActivity,
   createActivityRoom,
   joinActivity,
-  judgeBoardActivity,
   publicActivity,
   rollBoardActivity,
   setActivityFigur,
@@ -43,6 +42,10 @@ function started(rounds = 2): ActivityRoom {
 }
 
 const die = (wert: number) => () => (wert - 0.5) / 6;
+
+function frisch(room: ActivityRoom, at: number): ActivityRoom {
+  return { ...room, players: room.players.map((player) => ({ ...player, lastSeenAt: at })) };
+}
 
 describe("Activity: Brettrunde – Würfeln und Laufen", () => {
   it("startet auf Start, erste Person in Lobby-Reihenfolge ist dran, noch kein Begriff", () => {
@@ -150,14 +153,15 @@ describe("Activity: Brettrunde – Würfeln und Laufen", () => {
     expect(publicActivity(karte, "play", 0, NICO.id).term?.term).toBe(karte.term?.term);
     expect(publicActivity(karte, "play", 0, SELINA.id).term).toBeNull();
 
-    const jury = advanceActivity(karte, karte.turnEndsAt!);
+    const jury = advanceActivity(frisch(karte, karte.turnEndsAt!), karte.turnEndsAt!);
     expect(jury.jury?.cause).toBe("zeit");
     const gegen = jury.jury!.eligible;
     let aufgeloest = voteActivityJury(jury, gegen[0]!, "verstoss", karte.turnEndsAt! + 50);
     if (aufgeloest.jury) {
       aufgeloest = voteActivityJury(aufgeloest, gegen[1]!, "verstoss", karte.turnEndsAt! + 100);
     }
-    const weiter = aufgeloest;
+    expect(aufgeloest.step).toBe("aufloesung");
+    const weiter = advanceActivity(aufgeloest, aufgeloest.aufloesung!.endsAt);
     expect(weiter.phase).toBe("spiel");
     expect(weiter.step).toBe("wurf");
     expect(weiter.turnPlayerId).toBe(SELINA.id);
@@ -192,11 +196,15 @@ describe("Activity: Brettrunde – Würfeln und Laufen", () => {
       room = advanceActivity(room, now);
       if (room.step === "karte") {
         now = room.turnEndsAt!;
-        room = advanceActivity(room, now);
+        room = advanceActivity(frisch(room, now), now);
         expect(room.jury?.cause).toBe("zeit");
         for (const stimme of room.jury!.eligible) {
           now += 10;
           room = voteActivityJury(room, stimme, "verstoss", now);
+        }
+        if (room.step === "aufloesung") {
+          now = room.aufloesung!.endsAt;
+          room = advanceActivity(room, now);
         }
       } else if (room.step === "ereignis") {
         now = room.nextAt!;

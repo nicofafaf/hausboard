@@ -9,10 +9,10 @@ import {
   advanceActivity,
   buzzActivity,
   createActivityRoom,
+  errateActivity,
   finishBoardCard,
   joinActivity,
   jokerActivity,
-  judgeBoardActivity,
   publicActivity,
   restartBoardActivity,
   rollBoardActivity,
@@ -20,7 +20,7 @@ import {
   setActivityModus,
   setActivityTeam,
   startBoardActivity,
-  verstossActivity,
+  voteActivityJury,
   waehleRisiko,
 } from "./engine";
 import { BEGRIFFE, BEGRIFF_KATEGORIEN, BEGRIFF_STUFEN } from "./begriffe";
@@ -128,10 +128,13 @@ describe("Klassik", () => {
     expect(publicActivity(room, "tv", T0 + 3300).buzzer?.teamName).toBe("Kleine Flamme");
 
     room = buzzerWertungActivity(room, HOST.id, "richtig", T0 + 3400);
+    expect(room.step).toBe("aufloesung");
+    expect(room.aufloesung?.gold).toBe(true);
     expect(room.players.find((p) => p.id === HOST.id)!.feld).toBe(5);
     expect(room.players.find((p) => p.id === SELINA.id)!.feld).toBe(6);
     expect(room.teams.find((t) => t.id === "t2")!.score).toBe(6);
     expect(room.usedIds).toContain(geheimId);
+    room = advanceActivity(room, room.aufloesung!.endsAt);
     // Danach ist Team 2 dran; es steht auf Feld 6 (kein Doppel-Feld) und wählt normal Risiko.
     expect(room.turnPlayerId).toBe(SELINA.id);
     expect(room.step).toBe("risiko");
@@ -146,16 +149,21 @@ describe("Klassik", () => {
     expect(() => jokerActivity(jokerRoom, HOST.id, T0 + 1400)).toThrow();
   });
 
-  it("Verstoß gibt in Klassik kein Feld zurück und protokolliert kurz", () => {
+  it("Verstoß über die Jury gibt in Klassik 0 Punkte und kein Feld zurück", () => {
     let room = klassikRoom();
     room = setTeamFeld(room, "t1", 6);
     room = waehleRisiko(room, HOST.id, 3, T0 + 1200, seeded());
-    room = finishBoardCard(room, HOST.id, T0 + 1300);
-    room = verstossActivity(room, HOST.id, T0 + 1400);
+    const jury = errateActivity(room, HOST.id, T0 + 1250, room.term!.id);
+    room = voteActivityJury(jury, SELINA.id, "verstoss", T0 + 1400, room.term!.id);
+    expect(room.step).toBe("aufloesung");
+    expect(room.aufloesung?.art).toBe("verstoss");
+    expect(room.aufloesung?.punkte).toBe(0);
     expect(room.players.find((p) => p.id === HOST.id)!.feld).toBe(6);
-    expect(room.verstoesse).toHaveLength(1);
-    expect(room.verstoesse[0]!.text).toContain("0 Punkte");
+    expect(room.players.find((p) => p.id === HOST.id)!.punkte).toBe(0);
     expect(room.usedIds.length).toBe(1);
+    const danach = advanceActivity(room, room.aufloesung!.endsAt);
+    expect(danach.players.find((p) => p.id === HOST.id)!.feld).toBe(6);
+    expect(danach.step).toBe("risiko");
   });
 
   it("setzt usedIds erst nach komplettem Durchlauf zurück", () => {
@@ -192,8 +200,9 @@ describe("Blitz-Party", () => {
     let room = klassikRoom();
     room = waehleRisiko(room, HOST.id, 3, T0 + 1200, seeded());
     room = finishBoardCard(room, HOST.id, T0 + 1300);
+    expect(room.step).toBe("aufloesung");
     room = {
-      ...verstossActivity(room, HOST.id, T0 + 1400),
+      ...room,
       phase: "ergebnis",
       finished: true,
     };
@@ -216,9 +225,11 @@ describe("Solo-Schutz", () => {
     expect(publicActivity(nachFeld, "play", T0 + 1500, SELINA.id).term).toBeNull();
     expect(publicActivity(nachFeld, "play", T0 + 1500, HOST.id).term).not.toBeNull();
     const wertung = finishBoardCard(nachFeld, HOST.id, T0 + 1800);
-    // Handy darf nie selbst bewerten; nur der TV-Host (Jury) entscheidet.
-    expect(() => judgeBoardActivity(wertung, SELINA.id, "richtig", T0 + 2000)).toThrow();
-    expect(() => judgeBoardActivity(wertung, HOST.id, "richtig", T0 + 2000)).not.toThrow();
+    // Fertig heißt 0 Punkte ohne Jury; kein Handy bewertet selbst.
+    expect(wertung.step).toBe("aufloesung");
+    expect(wertung.jury).toBeNull();
+    expect(wertung.aufloesung?.punkte).toBe(0);
+    expect(() => voteActivityJury(wertung, SELINA.id, "ok", T0 + 2000)).toThrow();
   });
 });
 

@@ -1623,11 +1623,11 @@
 }
 
 .act-brett__boardfigur--antizipation .act-brett__boardfigursvg {
-  animation: actChorKnie 200ms ease-in-out both;
+  animation: actChorKnie 180ms ease-in-out both;
 }
 
 .act-brett__boardfigur--laufen {
-  animation: actChorSprung 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: actChorSprung 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .act-brett__boardfigur--laufen::after {
@@ -1641,11 +1641,11 @@
   border: 2px solid #c9a227;
   border-radius: 50%;
   pointer-events: none;
-  animation: actChorStaubring 360ms ease-out both;
+  animation: actChorStaubring 340ms ease-out both;
 }
 
 .act-brett__boardfigur--ziel {
-  animation: actChorNachfedern 220ms ease-out both;
+  animation: actChorNachfedern 240ms ease-out both;
 }
 
 .act-brett__boardfigur--pose {
@@ -1656,7 +1656,15 @@
 }
 
 .act-brett__boardfigur--verstoss {
-  animation: actChorZuck 520ms ease-out both;
+  animation: actChorZuck 600ms ease-out both;
+}
+
+.act-brett[data-act-chor-schritt-ms="280"] .act-brett__boardfigur--laufen {
+  animation-duration: 280ms;
+}
+
+.act-brett[data-act-chor-schritt-ms="280"] .act-brett__boardfigur--laufen::after {
+  animation-duration: 280ms;
 }
 
 .act-brett__boardfigur--verstoss .act-brett__boardfigursvg {
@@ -2493,5 +2501,249 @@
 
   .act-brett__offenpunkte {
     font-size: 28px;
+  }
+}
+
+
+/* ---------- Schritt 4: Auflösung, Jury-Begriff, ruhiger Override ---------- */
+.act-brett__wurfbox--aufloesung {
+  gap: clamp(8px, 1.4vh, 18px);
+}
+
+.act-brett__aufloesungsterm {
+  margin: 0;
+  max-width: 92%;
+  font-size: clamp(56px, 7.2vw, 112px);
+  font-weight: 800;
+  line-height: 1.04;
+  text-align: center;
+  color: #f2efe9;
+  overflow-wrap: anywhere;
+}
+
+.act-brett__wurfbox--aufloesung-ok .act-brett__aufloesungsterm {
+  color: #c9a227;
+}
+
+.act-brett__aufloesungskat {
+  margin: 0;
+  font-size: clamp(28px, 2.2vw, 38px);
+  font-weight: 600;
+  color: #9aa3ad;
+  text-align: center;
+}
+
+.act-brett__aufloesungsgold {
+  color: #c9a227;
+  font-weight: 700;
+}
+
+.act-brett__juryterm {
+  margin: 0;
+  max-width: 88vw;
+  font-size: clamp(44px, 5.4vw, 88px);
+  font-weight: 800;
+  line-height: 1.05;
+  text-align: center;
+  color: #f2efe9;
+  overflow-wrap: anywhere;
+}
+
+.act-brett__juryoverride {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: clamp(8px, 1.4vh, 18px);
+}
+
+.act-brett__juryoverridebtn {
+  min-height: 56px;
+  padding: 8px 18px;
+  border: 1px solid rgba(154, 163, 173, 0.55);
+  border-radius: 12px;
+  background: #15181d;
+  color: #f2efe9;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.act-brett__juryoverridebtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.act-brett__juryoverridebtn:focus-visible,
+.act-brett__tonbtn:focus-visible {
+  outline: 3px solid #f2efe9;
+  outline-offset: 2px;
+}
+
+.act-brett__tonbtn {
+  min-height: 56px;
+  padding: 6px 14px;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  border-radius: 12px;
+  background: #15181d;
+  color: #f2efe9;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.act-brett__kopf-rechts {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.act-brett__wurfbox--aufloesung-verstoss .act-brett__wurfstatus {
+  font-size: clamp(28px, 2.4vw, 40px);
+  font-weight: 700;
+  color: #f2efe9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .act-brett__boardfigur--ziel,
+  .act-brett__boardfigur--pose {
+    animation: none !important;
+  }
+  .act-brett--chor-verstoss .act-brett__szene {
+    filter: brightness(0.72) saturate(0.9);
+    transition: none;
+  }
+  .act-brett__boardfigur--chor-ok,
+  .act-brett__boardfigur--chor-verstoss {
+    box-shadow: 0 0 0 3px #c9a227;
+  }
+}
+
+/* Auflösung als ruhige, zentrierte Tafel über der Bühne: Begriff groß,
+   auf 450/720/1080 px Höhe vollständig lesbar, nicht abgeschnitten. */
+.act-brett__wurfbox--aufloesung {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 70;
+  width: min(88vw, 1120px);
+  max-width: 88vw;
+  max-height: 88vh;
+  padding: clamp(16px, 4vh, 44px) clamp(20px, 4vw, 56px);
+  border: 2px solid #c9a227;
+  border-radius: 24px;
+  background: rgba(11, 13, 16, 0.95);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.65);
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+}
+
+.act-brett__wurfbox--aufloesung .act-brett__aufloesungsterm {
+  max-width: 100%;
+  font-size: clamp(48px, 6.4vw, 96px);
+  line-height: 1.04;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  hyphens: none;
+}
+
+/* Siegesbild auf 450 px Höhe: alles sichtbar, „Nochmal“ bleibt groß. */
+@media (max-height: 560px) {
+  .act-brett--sieg > .act-brett__kopf {
+    min-height: 40px;
+    height: 40px;
+    padding: 2px 18px;
+  }
+
+  .act-brett--sieg .act-brett__kopf h2 {
+    font-size: 28px;
+  }
+
+  .act-brett--sieg .act-brett__sieg {
+    padding-top: 4px;
+    padding-bottom: 2px;
+    gap: 18px;
+  }
+
+  .act-brett--sieg .act-brett__siegerblock {
+    gap: 0;
+  }
+
+  .act-brett--sieg .act-brett__siegkicker {
+    display: none;
+  }
+
+  .act-brett--sieg .act-brett__siegerbuehne {
+    width: 86px;
+    height: 94px;
+  }
+
+  .act-brett--sieg .act-brett__sieger {
+    font-size: 40px;
+    line-height: 1;
+  }
+
+  .act-brett--sieg .act-brett__siegeransage {
+    font-size: 28px;
+    line-height: 1.05;
+  }
+
+  .act-brett--sieg .act-brett__schlusszug {
+    font-size: 28px;
+    line-height: 1.1;
+  }
+
+  .act-brett--sieg .act-brett__rangblock {
+    padding: 6px 12px;
+    gap: 4px;
+    border-radius: 12px;
+  }
+
+  .act-brett--sieg .act-brett__ranghead {
+    line-height: 1;
+  }
+
+  .act-brett--sieg .act-brett__podium {
+    gap: 6px;
+  }
+
+  .act-brett--sieg .act-brett__podium .act-brett__rang[data-act-podium-platz],
+  .act-brett--sieg .act-brett__podium .act-brett__rang[data-act-podium-platz="1"] {
+    min-height: 0;
+    padding: 4px 6px;
+    gap: 0;
+  }
+
+  .act-brett--sieg .act-brett__podium .act-brett__rang[data-act-podium-platz] .act-brett__rangfigur {
+    width: 24px;
+    height: 30px;
+  }
+
+  .act-brett--sieg .act-brett__podium .act-brett__rang[data-act-podium-platz] .act-brett__rangplatz {
+    font-size: 28px;
+    line-height: 1;
+  }
+
+  .act-brett--sieg .act-brett__podium .act-brett__rang[data-act-podium-platz] .act-brett__rangname,
+  .act-brett--sieg .act-brett__podium .act-brett__rang[data-act-podium-platz] .act-brett__rangpunkte {
+    font-size: 28px;
+    line-height: 1.05;
+  }
+
+  .act-brett--sieg .act-brett__mvp {
+    gap: 0;
+    padding-top: 4px;
+    line-height: 1.1;
+  }
+
+  .act-brett--sieg .act-brett__siegfuss {
+    padding: 4px 16px;
+  }
+
+  .act-brett--sieg .act-brett__siegbtn {
+    min-height: 56px;
   }
 }

@@ -30,16 +30,14 @@ function ActivityStage({
   control,
   busy,
   error,
-  onWertung,
-  onVerstoss,
+  onJuryOverride,
   onBuzzerWertung,
 }: {
   lobby: LobbyView;
   control: (action: string, extra?: Record<string, unknown>) => Promise<boolean>;
   busy: boolean;
   error: string | null;
-  onWertung: (outcome: "richtig" | "weiter") => void;
-  onVerstoss: () => void;
+  onJuryOverride: (outcome: "ok" | "verstoss") => void;
   onBuzzerWertung: (outcome: "richtig" | "falsch") => void;
 }) {
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -47,6 +45,32 @@ function ActivityStage({
   const phase = lobby.activity?.phase ?? "lobby";
   const testmodus = lobby.activity?.testmodus === true;
   const testJury = Boolean(lobby.activity?.jury);
+
+  // prefers-reduced-motion an den Server melden; der kürzt die Auflösung auf 1,2 s.
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let letzter: boolean | null = null;
+    const senden = () => {
+      const wert = mq.matches;
+      if (wert === letzter) return;
+      letzter = wert;
+      void fetch("/api/lobby/control", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ code: lobby.code, action: "reduziert", reduziert: wert }),
+        cache: "no-store",
+      }).catch(() => {});
+    };
+    senden();
+    const onChange = () => senden();
+    if (typeof mq.addEventListener === "function") mq.addEventListener("change", onChange);
+    else mq.addListener(onChange);
+    return () => {
+      if (typeof mq.removeEventListener === "function") mq.removeEventListener("change", onChange);
+      else mq.removeListener(onChange);
+    };
+  }, [lobby.code]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -75,8 +99,7 @@ function ActivityStage({
         onClose={() => void control("close")}
         onNochmal={() => void control("nochmal")}
         onZurLobby={() => void control("zurLobby")}
-        onWertung={onWertung}
-        onVerstoss={onVerstoss}
+        onJuryOverride={onJuryOverride}
         onBuzzerWertung={onBuzzerWertung}
         busy={busy}
         error={error}
@@ -291,7 +314,7 @@ export default function ActivityTvApp({
           setError(data?.error ?? "Das hat nicht geklappt.");
           return false;
         }
-        if (action === "end" || action === "wertung" || action === "verstoss") {
+        if (action === "end" || action === "juryOverride" || action === "verstoss") {
           // Nach dem Ende (Sieg) liefert die Lobby null; den Endstand direkt
           // vom Activity-Kanal holen, damit das Siegesbild stehen bleibt.
           const stateRes = await fetch(`/api/activity/${lobby.code}/state?view=tv`, {
@@ -344,9 +367,8 @@ export default function ActivityTvApp({
       control={control}
       busy={busy}
       error={error}
-      onWertung={(outcome) => void control("wertung", { outcome })}
+      onJuryOverride={(outcome) => void control("juryOverride", { outcome })}
       onBuzzerWertung={(outcome) => void control("buzzerWertung", { outcome })}
-      onVerstoss={() => void control("verstoss")}
     />
   );
 }

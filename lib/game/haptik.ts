@@ -12,7 +12,10 @@ export type HaptikArt =
   | "timer10"
   | "timer5"
   | "timer0"
-  | "buzzer";
+  | "buzzer"
+  | "jury"
+  | "juryOk"
+  | "juryVerstoss";
 
 export const HAPTIK_MUSTER: Record<HaptikArt, readonly number[]> = {
   fokus: [8],
@@ -24,6 +27,9 @@ export const HAPTIK_MUSTER: Record<HaptikArt, readonly number[]> = {
   timer5: [25, 60, 25],
   timer0: [120],
   buzzer: [45, 30, 45],
+  jury: [16, 36, 16],
+  juryOk: [18],
+  juryVerstoss: [28],
 };
 
 export function haptikMoeglich(): boolean {

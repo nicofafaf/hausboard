@@ -274,6 +274,19 @@ export default function ActivityHand({
     serverNow,
   ]);
 
+  // Haptik für offene Jury: einmal pro Begriff für stimmberechtigte Handys.
+  const juryHaptikRef = useRef<string>("");
+  useEffect(() => {
+    if (current.jury && current.jury.canVote) {
+      if (juryHaptikRef.current !== current.jury.termId) {
+        juryHaptikRef.current = current.jury.termId;
+        vibriere("jury");
+      }
+    } else if (!current.jury) {
+      juryHaptikRef.current = "";
+    }
+  }, [current.jury?.termId, current.jury?.canVote, current.jury]);
+
   const me = current.me;
   const inCurrentTeam = me?.inCurrentTeam ?? false;
   const turnKey = `${current.phase}-${current.turnIndex}`;
@@ -336,7 +349,7 @@ export default function ActivityHand({
   const turnPlayer = current.players.find((player) => player.id === current.turnPlayerId) ?? null;
   const zielFeld =
     current.move &&
-    (current.step === "laufen" || current.step === "feld" || current.step === "karte" || current.step === "wertung")
+    (current.step === "laufen" || current.step === "feld" || current.step === "karte")
       ? current.move.to
       : (me?.feld ?? 0);
   const zielLabel = current.feldart
@@ -390,8 +403,8 @@ export default function ActivityHand({
                     ? "Dein Feld"
                     : current.step === "karte"
                       ? "Dein Begriff"
-                      : current.step === "wertung"
-                        ? "Richtig?"
+                      : current.step === "aufloesung"
+                        ? "Auflösung"
                         : "Ereignis"
             : "Wartet"
           : current.term && me?.isPresenter
@@ -838,23 +851,38 @@ export default function ActivityHand({
                 </p>
               </section>
             )
-          ) : current.step === "wertung" ? (
+          ) : current.step === "aufloesung" ? (
             <section
-              className="act-hand__block act-hand__turncard"
+              className={`act-hand__block act-hand__turncard act-hand__aufloesung${
+                current.brettAufloesung?.art === "ok" ? " act-hand__aufloesung--ok" : ""
+              }`}
               data-act-turn-card
-              data-act-step="wertung"
+              data-act-step="aufloesung"
+              data-act-aufloesung={current.brettAufloesung?.art ?? ""}
+              data-act-aufloesung-outcome={current.brettAufloesung?.outcome ?? ""}
             >
-              <p className="act-hand__value" data-act-wertung-wait>
-                {me?.isTurn
-                  ? "Fertig. Schau auf den Fernseher: Richtig oder Weiter?"
-                  : "Wartet. Der TV fragt Richtig?"}
-              </p>
-              <p className="act-hand__hint">
-                {turnPlayer
-                  ? `${turnPlayer.name}: ${kartenKategorie ?? zielLabel}. ${
-                      current.termPunkte > 1 ? `${current.termPunkte} Punkte bei Richtig.` : "1 Punkt bei Richtig."
+              <p className="act-hand__value" data-act-aufloesung-text>
+                {current.brettAufloesung?.art === "ok"
+                  ? `Richtig · +${current.brettAufloesung.punkte} ${
+                      current.brettAufloesung.punkte === 1 ? "Punkt" : "Punkte"
                     }`
-                  : "Schau auf den Fernseher."}
+                  : current.brettAufloesung?.outcome === "zeit"
+                    ? "Zeit vorbei · 0 Punkte"
+                    : current.brettAufloesung?.outcome === "fertig"
+                      ? "Fertig · 0 Punkte"
+                      : current.brettAufloesung?.outcome === "falsch"
+                        ? "Falsch · 0 Punkte"
+                        : "Verstoß · 0 Punkte"}
+              </p>
+              {current.term ? (
+                <p className="act-hand__aufloesungsterm" data-act-aufloesung-term>
+                  {current.term.term}
+                </p>
+              ) : null}
+              <p className="act-hand__hint">
+                {current.category ? ACTIVITY_CATEGORY_LABEL[current.category] : ""}
+                {" · "}
+                Schau auf den Fernseher.
               </p>
             </section>
           ) : current.step === "ereignis" ? (
@@ -973,7 +1001,7 @@ export default function ActivityHand({
               </p>
               {current.jury ? (
                 <p className="act-hand__cardjury" data-act-card-jury>
-                  Jury prüft. Du behältst den Begriff.
+                  Jury prüft. Schau auf den Fernseher.
                 </p>
               ) : (
                 <div className="act-hand__cardbuttons">
@@ -1326,6 +1354,11 @@ export default function ActivityHand({
         <section className="act-hand__jury" data-act-jury aria-live="polite">
           {current.testmodus ? <p className="act-hand__cardtest">Testrunde</p> : null}
           <p className="act-hand__jurykicker">Jury · Stimmt es?</p>
+          {current.term ? (
+            <p className="act-hand__juryterm" data-act-jury-term>
+              {current.term.term}
+            </p>
+          ) : null}
           <p className="act-hand__jurycat">
             {ACTIVITY_CATEGORY_LABEL[current.jury.category]}
           </p>
@@ -1340,7 +1373,11 @@ export default function ActivityHand({
                   disabled={pending}
                   onClick={() => {
                     vibriere("tippen");
-                    void call({ action: "jury", vote: "ok", termId: current.jury?.termId });
+                    void call({ action: "jury", vote: "ok", termId: current.jury?.termId }).then(
+                      (ok) => {
+                        if (ok) vibriere("juryOk");
+                      },
+                    );
                   }}
                 >
                   Stimmt (OK)
@@ -1352,7 +1389,11 @@ export default function ActivityHand({
                   disabled={pending}
                   onClick={() => {
                     vibriere("tippen");
-                    void call({ action: "jury", vote: "verstoss", termId: current.jury?.termId });
+                    void call({ action: "jury", vote: "verstoss", termId: current.jury?.termId }).then(
+                      (ok) => {
+                        if (ok) vibriere("juryVerstoss");
+                      },
+                    );
                   }}
                 >
                   Verstoß / Falsch

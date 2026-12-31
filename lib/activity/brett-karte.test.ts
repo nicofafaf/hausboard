@@ -8,9 +8,9 @@ import {
   activityDueAt,
   advanceActivity,
   createActivityRoom,
+  errateActivity,
   finishBoardCard,
   joinActivity,
-  judgeBoardActivity,
   publicActivity,
   rollBoardActivity,
   setActivityFigur,
@@ -40,6 +40,13 @@ function lobbyPair(): ActivityRoom {
 }
 
 const die = (wert: number) => () => (wert - 0.5) / 6;
+
+function frisch(room: ActivityRoom, at: number): ActivityRoom {
+  return {
+    ...room,
+    players: room.players.map((player) => ({ ...player, lastSeenAt: at })),
+  };
+}
 
 function setFeld(room: ActivityRoom, playerId: string, feld: number, punkte?: number): ActivityRoom {
   const teamId = room.players.find((player) => player.id === playerId)?.teamId ?? "t1";
@@ -127,19 +134,24 @@ describe("Activity: Karte am Handy (Baustein 5)", () => {
     const { room, now: cardAt } = toCard(pairStarted(), T0 + 5000, 1);
     const due = room.turnEndsAt!;
     expect(advanceActivity(room, due - 1).step).toBe("karte");
-    const jury = advanceActivity(room, due);
+    const jury = advanceActivity(frisch(room, due), due);
     expect(jury.step).toBe("karte");
     expect(jury.jury?.cause).toBe("zeit");
     expect(jury.turnEndsAt).toBe(due);
-    expect(publicActivity(jury, "tv", due).term).toBeNull();
-    expect(JSON.stringify(publicActivity(jury, "tv", due))).not.toContain(room.term!.term);
+    // Normale Jury: Begriff sofort für TV und Jury-Handys sichtbar.
+    expect(publicActivity(jury, "tv", due).term?.term).toBe(room.term!.term);
     expect(publicActivity(jury, "play", due, NICO.id).jury?.canVote).toBe(false);
     expect(publicActivity(jury, "play", due, NICO.id).term?.term).toBe(room.term!.term);
-    expect(publicActivity(jury, "play", due, LUKAS.id).term).toBeNull();
-    expect(JSON.stringify(publicActivity(jury, "play", due, LUKAS.id))).not.toContain(room.term!.term);
+    expect(publicActivity(jury, "play", due, LUKAS.id).term?.term).toBe(room.term!.term);
+    expect(publicActivity(jury, "play", due, LUKAS.id).jury?.canVote).toBe(true);
     // Lukas ist der einzige Stimmberechtigte und stimmt zu: die Jury wertet selbst aus.
-    const danach = voteActivityJury(jury, LUKAS.id, "ok", due + 100);
-    expect(danach.jury).toBeNull();
+    const aufgeloest = voteActivityJury(jury, LUKAS.id, "ok", due + 100);
+    expect(aufgeloest.jury).toBeNull();
+    expect(aufgeloest.step).toBe("aufloesung");
+    expect(activityDueAt(aufgeloest)).toBe(aufgeloest.aufloesung!.endsAt);
+    expect(publicActivity(aufgeloest, "play", due + 150, NICO.id).term?.term).toBe(room.term!.term);
+    expect(publicActivity(aufgeloest, "tv", due + 150).term?.term).toBe(room.term!.term);
+    const danach = advanceActivity(aufgeloest, aufgeloest.aufloesung!.endsAt);
     expect(activityDueAt(danach)).toBeNull();
     expect(publicActivity(danach, "play", due + 150, NICO.id).term).toBeNull();
     expect(publicActivity(danach, "tv", due + 150).term).toBeNull();
@@ -169,14 +181,19 @@ describe("Activity: Karte am Handy (Baustein 5)", () => {
     expect(() => finishBoardCard(room, LUKAS.id, cardAt + 500)).toThrow(/Person am Zug/);
     expect(() => finishBoardCard(room, TV.id, cardAt + 500)).toThrow(/Person am Zug/);
     const wertung = finishBoardCard(room, NICO.id, cardAt + 1000);
-    expect(wertung.step).toBe("wertung");
+    expect(wertung.step).toBe("aufloesung");
+    expect(wertung.jury).toBeNull();
+    expect(wertung.aufloesung?.outcome).toBe("fertig");
+    expect(wertung.aufloesung?.punkte).toBe(0);
     expect(wertung.turnEndsAt).toBeNull();
-    expect(activityDueAt(wertung)).toBeNull();
-    expect(publicActivity(wertung, "play", cardAt + 1001, NICO.id).term).toBeNull();
-    expect(publicActivity(wertung, "tv", cardAt + 1001).term).toBeNull();
+    expect(activityDueAt(wertung)).toBe(wertung.aufloesung!.endsAt);
+    // Fertig heißt 0 Punkte ohne Jury; die Auflösung zeigt den Begriff.
+    expect(publicActivity(wertung, "play", cardAt + 1001, NICO.id).term?.term).toBe(room.term!.term);
+    expect(publicActivity(wertung, "tv", cardAt + 1001).term?.term).toBe(room.term!.term);
     expect(() => finishBoardCard(wertung, NICO.id, cardAt + 1100)).toThrow();
+    expect(() => finishBoardCard(room, NICO.id, cardAt + 1100)).not.toThrow();
 
-    const danach = judgeBoardActivity(wertung, TV.id, "weiter", cardAt + 1100);
+    const danach = advanceActivity(wertung, wertung.aufloesung!.endsAt);
     expect(danach.turnPlayerId).toBe(LUKAS.id);
     expect(danach.players.find((player) => player.id === NICO.id)?.punkte).toBe(0);
     expect(danach.players.find((player) => player.id === NICO.id)?.feld).toBe(1);
@@ -193,8 +210,11 @@ describe("Activity: Karte am Handy (Baustein 5)", () => {
     expect(tv.term).toBeNull();
     expect(tv.category).toBe(room.term?.category);
 
-    const wertung = finishBoardCard(room, NICO.id, cardAt + 1000);
-    const danach = judgeBoardActivity(wertung, TV.id, "richtig", cardAt + 1100);
+    // Richtig läuft über die Jury: Lukas stimmt zu, dann Auflösung.
+    const jury = errateActivity(room, NICO.id, cardAt + 1000, room.term!.id);
+    const aufgeloest = voteActivityJury(jury, LUKAS.id, "ok", cardAt + 1100, room.term!.id);
+    expect(aufgeloest.aufloesung?.art).toBe("ok");
+    const danach = advanceActivity(aufgeloest, aufgeloest.aufloesung!.endsAt);
     expect(danach.players.find((player) => player.id === NICO.id)?.punkte).toBe(2);
     expect(danach.players.find((player) => player.id === NICO.id)?.feld).toBe(5);
     expect(danach.turnPlayerId).toBe(LUKAS.id);
@@ -205,9 +225,9 @@ describe("Activity: Karte am Handy (Baustein 5)", () => {
     const erste = toCard(pairStarted(), now, 1).room;
     expect(erste.term?.category).toBe("zeichnen");
     const wertung = finishBoardCard(erste, NICO.id, erste.turnEndsAt! + 100);
-    const nachNico = judgeBoardActivity(wertung, TV.id, "weiter", erste.turnEndsAt! + 200);
+    const nachNico = advanceActivity(wertung, wertung.aufloesung!.endsAt);
     expect(nachNico.turnPlayerId).toBe(LUKAS.id);
-    const zweite = toCard(nachNico, erste.turnEndsAt! + 1000, 1).room;
+    const zweite = toCard(nachNico, wertung.aufloesung!.endsAt + 1000, 1).room;
     expect(zweite.turnPlayerId).toBe(LUKAS.id);
     expect(zweite.term?.category).toBe("zeichnen");
     expect(zweite.term?.id).not.toBe(erste.term?.id);
@@ -314,9 +334,9 @@ describe("Activity: Karte am Handy (Baustein 5)", () => {
     const { room, now: cardAt } = toCard(pairStarted(), T0 + 5000, 1);
     expect(activityDueAt(room)).toBe(cardAt + 60_000);
     const wertung = finishBoardCard(room, NICO.id, cardAt + 500);
-    expect(activityDueAt(wertung)).toBeNull();
+    expect(activityDueAt(wertung)).toBe(wertung.aufloesung!.endsAt);
     expect(advanceActivity(room, cardAt + 60_000 - 1).step).toBe("karte");
-    const jury = advanceActivity(room, cardAt + 60_000);
+    const jury = advanceActivity(frisch(room, cardAt + 60_000), cardAt + 60_000);
     expect(jury.step).toBe("karte");
     expect(jury.jury?.cause).toBe("zeit");
     expect(activityDueAt(jury)).toBe(jury.jury!.endsAt);

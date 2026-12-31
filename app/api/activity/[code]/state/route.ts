@@ -1,6 +1,6 @@
 import { getViewer } from "@/lib/auth";
 import { activityPlayerIdForViewer } from "@/lib/activity/server";
-import { viewActivity } from "@/lib/activity/runtime";
+import { touchActivityPlayer, viewActivity } from "@/lib/activity/runtime";
 import { settleActivityRoom } from "@/lib/spiele/settle";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +21,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
     if (!meId) {
       return Response.json({ error: "Du bist nicht angemeldet." }, { status: 401 });
     }
+    // Jeder Abruf am Handy ist ein Lebenszeichen für die Jury-Berechtigung.
+    touchActivityPlayer(code, meId);
   }
 
   const room = viewActivity(code, audience, meId);

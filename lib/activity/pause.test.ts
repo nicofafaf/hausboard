@@ -44,7 +44,12 @@ function inPause(): { room: ActivityRoom; presenterId: string; gesucht: { term: 
   room = answerActivity(room, presenter.id, "richtig", T0 + 300, erste.id);
   const gesucht = { term: room.term!.term, category: room.term!.category };
   // Die Zugzeit läuft ab: die Jury öffnet, nach ihrem Timeout endet der Zug und die Pause beginnt.
-  room = advanceActivity(room, room.turnEndsAt ?? T0 + 60_000);
+  const due = room.turnEndsAt ?? T0 + 60_000;
+  room = {
+    ...room,
+    players: room.players.map((player) => ({ ...player, lastSeenAt: due })),
+  };
+  room = advanceActivity(room, due);
   expect(room.jury).not.toBeNull();
   room = advanceActivity(room, room.jury!.endsAt);
   expect(room.phase).toBe("zug_ende");

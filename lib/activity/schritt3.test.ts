@@ -7,16 +7,16 @@ import {
   buzzActivity,
   buzzerWertungActivity,
   createActivityRoom,
+  errateActivity,
   finishBoardCard,
   joinActivity,
-  judgeBoardActivity,
   publicActivity,
   setActivityFigur,
   setActivityModus,
   setActivityTeam,
   setActivityTeamCount,
   startBoardActivity,
-  verstossActivity,
+  voteActivityJury,
   waehleRisiko,
   type ActivityRoom,
 } from "./engine";
@@ -63,6 +63,13 @@ function zweiTeams(): ActivityRoom {
   return room;
 }
 
+function frisch(room: ActivityRoom, at: number): ActivityRoom {
+  return {
+    ...room,
+    players: room.players.map((player) => ({ ...player, lastSeenAt: at })),
+  };
+}
+
 function teamFeld(room: ActivityRoom, teamId: string, feld: number): ActivityRoom {
   return {
     ...room,
@@ -85,7 +92,7 @@ function offeneRundeKarte(base: ActivityRoom = dreiTeams()): ActivityRoom {
   expect(room.step).toBe("karte");
   expect(room.offeneRunde).toBe(true);
   expect(room.termPunkte).toBe(6);
-  return room;
+  return frisch(room, NOW);
 }
 
 describe("Activity Schritt 3: Offene Runde und Buzzer", () => {
@@ -146,8 +153,12 @@ describe("Activity Schritt 3: Offene Runde und Buzzer", () => {
     expect(clara.buzzer?.teamId).toBe("t3");
     // Die Uhr läuft nach Falsch bis zum Ablauf weiter und beendet dann den Zug.
     const nachAblauf = advanceActivity(falsch, falschAt + rest + 1);
-    expect(nachAblauf.step).not.toBe("karte");
-    expect(nachAblauf.term).toBeNull();
+    expect(nachAblauf.step).toBe("aufloesung");
+    expect(nachAblauf.term?.id).toBe(room.term?.id);
+    expect(publicActivity(nachAblauf, "tv", falschAt + rest + 2).term?.id).toBe(room.term?.id);
+    const danach = advanceActivity(nachAblauf, nachAblauf.aufloesung!.endsAt);
+    expect(danach.step).not.toBe("karte");
+    expect(danach.term).toBeNull();
   });
 
   it("gibt bei Richtig nur dem Buzzer-Team 6 Felder und erlaubt den Zielgewinn", () => {
@@ -156,8 +167,15 @@ describe("Activity Schritt 3: Offene Runde und Buzzer", () => {
     room = teamFeld(room, "t2", 26);
     room = buzzActivity(room, LUKAS.id, NOW);
     const gewonnen = buzzerWertungActivity(room, TV.id, "richtig", NOW + 500);
-    expect(gewonnen.phase).toBe("ergebnis");
-    expect(gewonnen.winnerPlayerId).toBe(LUKAS.id);
+    expect(gewonnen.step).toBe("aufloesung");
+    expect(gewonnen.aufloesung?.sieg).toBe(true);
+    expect(gewonnen.aufloesung?.schritte).toBe(6);
+    expect(gewonnen.aufloesung?.gold).toBe(true);
+    expect(gewonnen.term?.id).toBe(room.term?.id);
+    const ergebnis = advanceActivity(gewonnen, gewonnen.aufloesung!.endsAt);
+    expect(ergebnis.phase).toBe("ergebnis");
+    expect(ergebnis.winnerPlayerId).toBe(LUKAS.id);
+    expect(ergebnis.teams.find((team) => team.id === "t2")?.feld).toBe(31);
     expect(gewonnen.teams.find((team) => team.id === "t2")?.feld).toBe(31);
     expect(gewonnen.teams.find((team) => team.id === "t1")?.feld).toBe(5);
     expect(gewonnen.teams.find((team) => team.id === "t1")?.score).toBe(0);
@@ -168,12 +186,18 @@ describe("Activity Schritt 3: Offene Runde und Buzzer", () => {
     room = buzzActivity(room, LUKAS.id, NOW);
     const geteilt = buzzerWertungActivity(room, TV.id, "falsch", NOW + 100);
     // Kein weiteres Team mehr übrig: Zug endet mit 0 Punkten, Team 1 bleibt auf Feld 5.
-    expect(geteilt.term).toBeNull();
+    // Der Begriff bleibt für die Auflösung erhalten und wird jetzt enthüllt.
+    expect(geteilt.step).toBe("aufloesung");
+    expect(geteilt.aufloesung?.art).toBe("verstoss");
+    expect(geteilt.term?.id).toBe(room.term?.id);
     expect(geteilt.offeneRunde).toBe(false);
     expect(geteilt.teams.find((team) => team.id === "t1")?.feld).toBe(5);
     expect(geteilt.teams.find((team) => team.id === "t2")?.feld).toBe(0);
-    expect(geteilt.phase).toBe("spiel");
-    expect(geteilt.turnPlayerId).toBe(LUKAS.id);
+    expect(publicActivity(geteilt, "tv", NOW + 101).term?.id).toBe(room.term?.id);
+    const weiter = advanceActivity(geteilt, geteilt.aufloesung!.endsAt);
+    expect(weiter.phase).toBe("spiel");
+    expect(weiter.term).toBeNull();
+    expect(weiter.turnPlayerId).toBe(LUKAS.id);
 
     let drei = offeneRundeKarte();
     drei = buzzActivity(drei, LUKAS.id, NOW);
@@ -231,21 +255,35 @@ describe("Activity Schritt 3: Offene Runde und Buzzer", () => {
     // Nur der Darsteller wählt Risiko.
     expect(() => waehleRisiko(room, LUKAS.id, 4, NOW + 10, seeded())).toThrow();
     const wertung = finishBoardCard(room, NICO.id, NOW + 100);
-    const weiter = judgeBoardActivity(wertung, TV.id, "weiter", NOW + 200);
+    expect(wertung.step).toBe("aufloesung");
+    expect(wertung.jury).toBeNull();
+    expect(wertung.aufloesung?.punkte).toBe(0);
+    const weiter = advanceActivity(wertung, wertung.aufloesung!.endsAt);
     expect(weiter.teams.find((team) => team.id === "t1")?.feld).toBe(7);
     expect(weiter.players.find((player) => player.id === NICO.id)?.feld).toBe(7);
 
     const zeit = waehleRisiko(basis, NICO.id, 5, NOW + 500, seeded());
     const vorbei = advanceActivity(zeit, zeit.turnEndsAt! + 1);
-    expect(vorbei.term).toBeNull();
+    // Klassik 0:00: keine Jury, 0 Punkte, Figur bleibt, Begriff wird enthüllt.
+    expect(vorbei.jury).toBeNull();
+    expect(vorbei.step).toBe("aufloesung");
+    expect(vorbei.term?.id).toBe(zeit.term?.id);
+    expect(vorbei.aufloesung?.outcome).toBe("zeit");
+    expect(vorbei.aufloesung?.punkte).toBe(0);
     expect(vorbei.teams.find((team) => team.id === "t1")?.feld).toBe(7);
     expect(vorbei.phase).toBe("spiel");
+    const nachZeit = advanceActivity(vorbei, vorbei.aufloesung!.endsAt);
+    expect(nachZeit.term).toBeNull();
+    expect(nachZeit.step).toBe("risiko");
 
-    let verstoss = waehleRisiko(basis, NICO.id, 3, NOW + 900, seeded());
-    verstoss = finishBoardCard(verstoss, NICO.id, NOW + 1000);
-    verstoss = verstossActivity(verstoss, TV.id, NOW + 1100);
+    // Verstoß über die Mehrheits-Jury: 0 Punkte, kein Feldverlust.
+    const versuch = waehleRisiko(basis, NICO.id, 3, NOW + 900, seeded());
+    const jury = errateActivity(versuch, NICO.id, NOW + 950, versuch.term!.id);
+    const verstoss = voteActivityJury(jury, LUKAS.id, "verstoss", NOW + 1000, versuch.term!.id);
+    expect(verstoss.step).toBe("aufloesung");
+    expect(verstoss.aufloesung?.art).toBe("verstoss");
     expect(verstoss.teams.find((team) => team.id === "t1")?.feld).toBe(7);
-    expect(verstoss.verstoesse.at(-1)?.text).toBe("Verstoß: 0 Punkte.");
+    expect(verstoss.teams.find((team) => team.id === "t1")?.score).toBe(0);
   });
 
   it("erhält Begriff, Restzeit und Sperren bei einem Darsteller-Reload", () => {

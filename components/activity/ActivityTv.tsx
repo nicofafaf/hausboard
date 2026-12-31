@@ -17,6 +17,7 @@ import {
   activityTonStumm,
   playActivityTon,
   setActivityTonStumm,
+  unlockActivityTon,
 } from "@/lib/activity/audio";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 import { ACTIVITY_TEAM_COLOR } from "@/lib/activity/engine";
@@ -62,8 +63,7 @@ export default function ActivityTv({
   onClose,
   onNochmal,
   onZurLobby,
-  onWertung,
-  onVerstoss,
+  onJuryOverride,
   onBuzzerWertung,
   busy = false,
   error = null,
@@ -74,8 +74,7 @@ export default function ActivityTv({
   onClose?: () => void;
   onNochmal?: () => void;
   onZurLobby?: () => void;
-  onWertung?: (outcome: "richtig" | "weiter") => void;
-  onVerstoss?: () => void;
+  onJuryOverride?: (outcome: "ok" | "verstoss") => void;
   onBuzzerWertung?: (outcome: "richtig" | "falsch") => void;
   busy?: boolean;
   error?: string | null;
@@ -94,6 +93,17 @@ export default function ActivityTv({
 
   useEffect(() => {
     setTonStumm(activityTonStumm());
+  }, []);
+
+  // Erste echte Geste am TV entsperrt den gemeinsamen Audio-Context.
+  useEffect(() => {
+    const unlock = () => unlockActivityTon();
+    window.addEventListener("pointerdown", unlock, { once: true });
+    window.addEventListener("keydown", unlock, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
   }, []);
 
   // Die stille Kontrollansicht gilt nur für eine laufende Solo-Runde.
@@ -172,7 +182,11 @@ export default function ActivityTv({
         room.move?.endsAt,
         room.termPunkte,
         room.jury?.termId,
+        room.jury?.endsAt,
         room.jury?.voters.filter((voter) => voter.hasVoted).length,
+        room.brettAufloesung?.startedAt,
+        room.brettAufloesung?.endsAt,
+        room.brettAufloesung?.gold,
         room.event?.text,
         ...room.players.map((player) => `${player.id}:${player.feld}:${player.punkte}`),
       ].join("|")
@@ -193,20 +207,8 @@ export default function ActivityTv({
         playActivityTon("wurf");
       }
       if (room.verstoesse.length > prev.verstoesse) playActivityTon("verstoss");
-      if (
-        room.phase === "spiel" &&
-        room.step !== "wertung" &&
-        punkteSumme > prev.punkte
-      ) {
+      if (room.phase === "spiel" && room.step !== "aufloesung" && punkteSumme > prev.punkte) {
         playActivityTon("richtig");
-      }
-      if (
-        prev.step === "karte" &&
-        room.step === "wertung" &&
-        prev.endsAt !== null &&
-        room.now >= prev.endsAt
-      ) {
-        playActivityTon("gong");
       }
     }
     tonPrev.current = {
@@ -263,8 +265,7 @@ export default function ActivityTv({
         now={spielNow}
         onEnd={() => onEnd?.()}
         onClose={() => onClose?.()}
-        onWertung={(outcome) => onWertung?.(outcome)}
-        onVerstoss={() => onVerstoss?.()}
+        onJuryOverride={(outcome) => onJuryOverride?.(outcome)}
         onBuzzerWertung={(outcome) => onBuzzerWertung?.(outcome)}
         tonStumm={tonStumm}
         onTonStumm={toggleTon}

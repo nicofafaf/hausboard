@@ -11,9 +11,9 @@ import {
   activityZielIndex,
   advanceActivity,
   createActivityRoom,
+  errateActivity,
   finishBoardCard,
   joinActivity,
-  judgeBoardActivity,
   publicActivity,
   rollBoardActivity,
   setActivityFigur,
@@ -22,6 +22,7 @@ import {
   setActivityTeam,
   setActivityTurnMs,
   startBoardActivity,
+  voteActivityJury,
   waehleRisiko,
   type ActivityRoom,
 } from "./engine";
@@ -146,8 +147,10 @@ describe("Activity Schritt 2: Spielzeit statt Rundenlimit", () => {
     room = setActivitySpielzeit(room, TV.id, 40, T0);
     room = startBoardActivity(room, TV.id, T0 + 1000, seeded());
     room = waehleRisiko(room, NICO.id, 4, T0 + 1200, seeded());
-    room = finishBoardCard(room, NICO.id, T0 + 1300);
-    room = judgeBoardActivity(room, TV.id, "richtig", T0 + 1400);
+    const jury = errateActivity(room, NICO.id, T0 + 1250, room.term!.id);
+    const aufgeloest = voteActivityJury(jury, LUKAS.id, "ok", T0 + 1400, room.term!.id);
+    expect(aufgeloest.step).toBe("aufloesung");
+    room = advanceActivity(aufgeloest, aufgeloest.aufloesung!.endsAt);
     expect(room.teams.find((team) => team.id === "t1")?.feld).toBe(4);
     expect(room.teams.find((team) => team.id === "t1")?.score).toBe(4);
     expect(room.teams.find((team) => team.id === "t2")?.feld).toBe(0);

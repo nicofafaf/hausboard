@@ -92,10 +92,11 @@ describe("Activity: Testrunde für eine Person", () => {
     room = testActivityAction(room, TV.id, "erraten", erratenAt);
     expect(room.jury?.eligible).toEqual([bot.id]);
     expect(room.jury?.term.term).toBe(room.term?.term);
-    expect(publicActivity(room, "tv", erratenAt).term).toBeNull();
-    expect(JSON.stringify(publicActivity(room, "tv", erratenAt))).not.toContain(room.jury!.term.term);
+    // Normale Jury: Begriff sofort für TV und Jury-Handys sichtbar.
+    expect(publicActivity(room, "tv", erratenAt).term?.term).toBe(room.jury!.term.term);
     expect(publicActivity(room, "play", erratenAt, NICO.id).term?.term).toBe(room.jury?.term.term);
-    expect(JSON.stringify(publicActivity(room, "play", erratenAt, bot.id))).not.toContain(room.jury!.term.term);
+    expect(publicActivity(room, "play", erratenAt, bot.id).term?.term).toBe(room.jury!.term.term);
+    expect(publicActivity(room, "play", erratenAt, bot.id).jury?.canVote).toBe(true);
     expect(room.turnEndsAt).toBe(erratenAt);
     const vorBot = advanceActivity(room, erratenAt + ACTIVITY_TEST_BOT_VOTE_MS - 50);
     expect(vorBot.jury).not.toBeNull();
@@ -128,6 +129,10 @@ describe("Activity: Testrunde für eine Person", () => {
     expect(publicActivity(room, "play", room.updatedAt, NICO.id).term).toBeNull();
     expect(room.presenterId).toBe(bot.id);
     const botStart = room.termShownAt!;
+    room = {
+      ...room,
+      players: room.players.map((player) => ({ ...player, lastSeenAt: botStart })),
+    };
     room = advanceActivity(room, botStart + ACTIVITY_TEST_BOT_DELAY_MS + 10);
     expect(room.jury?.eligible).toEqual([NICO.id]);
     expect(room.presenterId).toBe(bot.id);
@@ -141,6 +146,10 @@ describe("Activity: Testrunde für eine Person", () => {
     room = advanceActivity(room, room.nextAt!);
     room = advanceActivity(room, room.updatedAt);
     expect(room.presenterId).toBe(NICO.id);
+    room = {
+      ...room,
+      players: room.players.map((player) => ({ ...player, lastSeenAt: room.updatedAt })),
+    };
     room = testActivityAction(room, TV.id, "erraten", room.updatedAt + 50);
     room = advanceActivity(room, room.jury!.startedAt + ACTIVITY_TEST_BOT_VOTE_MS + 10);
     expect(room.phase).toBe("ergebnis");

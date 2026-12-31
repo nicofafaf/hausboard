@@ -21,7 +21,6 @@ import {
   endTestRoundInRoom,
   getActivityRoom,
   buzzerWertungActivityRoom,
-  judgeBoardActivityRoom,
   latestActivityRoom,
   listActivityRooms,
   openTvActivityRoom,
@@ -37,12 +36,14 @@ import {
   setActivityTeamCountInRoom,
   setActivityOffeneRundenInRoom,
   setActivityPauseAufloesungInRoom,
+  setActivityReduziertInRoom,
   setActivityTurnMsInRoom,
   setActivityZaehlungInRoom,
   spinActivityTeamsInRoom,
   startActivityRoom,
   startTestRoundInRoom,
   testActivityActionInRoom,
+  ueberschreibeJuryActivityRoom,
   verstossActivityRoom,
 } from "@/lib/activity/runtime";
 import {
@@ -580,6 +581,7 @@ export interface LobbyControlInput {
   zaehlung?: unknown;
   offenRunden?: unknown;
   pauseAufloesung?: unknown;
+  reduziert?: unknown;
   party?: unknown;
   testAction?: unknown;
 }
@@ -776,16 +778,16 @@ export function controlLobby(input: LobbyControlInput): { ok: boolean; error: st
       case "teamZufall":
         result = spinActivityTeamsInRoom(roomCode, actor);
         break;
-      case "wertung": {
-        if (input.outcome !== "richtig" && input.outcome !== "weiter") {
-          return { ok: false, error: "Unbekannte Wertung." };
+      case "juryOverride": {
+        if (input.outcome !== "ok" && input.outcome !== "verstoss") {
+          return { ok: false, error: "Unbekannter Jury-Entscheid." };
         }
-        const offen = getActivityRoom(roomCode)?.offeneRunde === true;
-        result = offen
-          ? buzzerWertungActivityRoom(roomCode, actor, input.outcome === "richtig" ? "richtig" : "falsch")
-          : judgeBoardActivityRoom(roomCode, actor, input.outcome);
+        result = ueberschreibeJuryActivityRoom(roomCode, actor, input.outcome);
         break;
       }
+      case "reduziert":
+        result = setActivityReduziertInRoom(roomCode, actor, input.reduziert === true);
+        break;
       case "buzzerWertung": {
         if (input.outcome !== "richtig" && input.outcome !== "falsch") {
           return { ok: false, error: "Unbekannte Buzzer-Wertung." };

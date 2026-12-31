@@ -469,7 +469,7 @@ export default function LobbyTv({
           onClose={() => void control("close")}
           onNochmal={() => void control("nochmal")}
           onZurLobby={() => void control("zurLobby")}
-          onWertung={(outcome) => void control("wertung", { outcome })}
+          onJuryOverride={(outcome) => void control("juryOverride", { outcome })}
           busy={busy}
           error={error}
         />

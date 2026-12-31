@@ -1546,3 +1546,69 @@
     font-size: 21px;
   }
 }
+
+
+/* ---------- Schritt 4: Jury-Begriff, Auflösung, Haptik-Status ---------- */
+.act-hand__juryterm {
+  margin: 0;
+  max-width: 100%;
+  font-size: clamp(34px, 10vw, 56px);
+  font-weight: 800;
+  line-height: 1.05;
+  text-align: center;
+  color: #f2efe9;
+  overflow-wrap: anywhere;
+}
+
+.act-hand__aufloesungsterm {
+  margin: 0;
+  width: 100%;
+  font-size: clamp(34px, 10vw, 56px);
+  font-weight: 800;
+  line-height: 1.05;
+  text-align: center;
+  color: #c9a227;
+  overflow-wrap: anywhere;
+}
+
+.act-hand__aufloesung--ok .act-hand__value {
+  color: #c9a227;
+}
+
+.act-hand__aufloesung {
+  justify-content: center;
+  gap: 12px;
+}
+
+@media (max-height: 700px) {
+  .act-hand__jury {
+    gap: 8px;
+    padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+  }
+  .act-hand__jurykicker,
+  .act-hand__jurycat {
+    font-size: 15px;
+  }
+  .act-hand__juryfrage {
+    font-size: 18px;
+  }
+  .act-hand__jurybtn {
+    min-height: 76px;
+  }
+  .act-hand__juryterm {
+    font-size: clamp(28px, 8vw, 44px);
+  }
+  .act-hand__juryhint {
+    display: none;
+  }
+  .act-hand__jurywait {
+    padding: 10px;
+    font-size: 16px;
+  }
+  .act-hand__juryvoter {
+    font-size: 16px;
+  }
+  .act-hand__aufloesungsterm {
+    font-size: clamp(28px, 8vw, 44px);
+  }
+}
