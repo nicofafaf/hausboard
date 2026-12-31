@@ -156,11 +156,16 @@ export default function ActivityHand({
     async (payload: Record<string, unknown>): Promise<boolean> => {
       setPending(true);
       setError(null);
+      // Kein Knopf bleibt hängen: eine Anfrage bricht nach 8 s ab und gibt die
+      // Auswahl wieder frei, auch wenn das Netz auf dem Handy stockt.
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 8000);
       try {
         const response = await fetch(`/api/activity/${code}/action`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
+          signal: controller.signal,
         });
         const data = (await response.json().catch(() => ({}))) as {
           state?: PublicActivityState;
@@ -172,10 +177,15 @@ export default function ActivityHand({
           return false;
         }
         return true;
-      } catch {
-        setError("Verbindung weg – versuch es noch einmal.");
+      } catch (error) {
+        setError(
+          error instanceof DOMException && error.name === "AbortError"
+            ? "Das dauert zu lange – versuch es noch einmal."
+            : "Verbindung weg – versuch es noch einmal.",
+        );
         return false;
       } finally {
+        window.clearTimeout(timer);
         setPending(false);
       }
     },
@@ -364,7 +374,6 @@ export default function ActivityHand({
                     }
                     data-act-figur-option={figur.key}
                     aria-pressed={aktiv}
-                    disabled={pending}
                     onClick={() => setFigurWahl(figur.key)}
                   >
                     <AvatarPortrait seed={figur.seed} className="act-hand__figthumb" />
@@ -391,7 +400,6 @@ export default function ActivityHand({
                     }
                     data-act-farbe-option={farbe.key}
                     aria-pressed={aktiv}
-                    disabled={pending}
                     onClick={() => setFarbeWahl(farbe.key)}
                   >
                     <span

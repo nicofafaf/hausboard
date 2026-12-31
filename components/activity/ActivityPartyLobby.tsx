@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
+import { useTvFocus } from "@/components/familieparty/useTvFocus";
 import TvClock from "@/components/tv/TvClock";
 import { ACTIVITY_TEAM_COLOR, type PublicActivityPlayer } from "@/lib/activity/engine";
 import { activityFarbeInfo, activityFigurSeed } from "@/lib/activity/figuren";
@@ -162,12 +163,58 @@ export default function ActivityPartyLobby({
   const [drawId, setDrawId] = useState<number | null>(null);
   const [montiert, setMontiert] = useState(false);
   const seenDraw = useRef<number>(0);
+  const rootRef = useRef<HTMLElement | null>(null);
+  const startRef = useRef<HTMLButtonElement | null>(null);
+  const pauseRef = useRef<HTMLButtonElement | null>(null);
+  const okRef = useRef<HTMLElement | null>(null);
+  useTvFocus(rootRef);
 
   useEffect(() => {
     setMontiert(true);
     setOrigin(window.location.origin);
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReduced(media.matches);
+  }, []);
+
+  // Start hat den Fokus (sonst der erste bedienbare Knopf); die Fernbedienung
+  // wechselt mit Pfeilen und löst mit OK aus.
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      const ziel = startRef.current && !startRef.current.disabled ? startRef.current : pauseRef.current;
+      ziel?.focus({ preventScroll: true });
+    }, 40);
+    return () => window.clearTimeout(id);
+  }, [lobby.code]);
+
+  // Wird ein Knopf während der Anfrage deaktiviert, verliert der Browser den
+  // Fokus. Danach kehrt er zum selben Knopf zurück, damit OK mehrfach geht.
+  useEffect(() => {
+    if (busy) return;
+    const ziel = okRef.current;
+    if (!ziel || !rootRef.current?.contains(ziel)) return;
+    if (document.activeElement !== document.body) return;
+    if ((ziel as HTMLButtonElement).disabled) return;
+    ziel.focus({ preventScroll: true });
+  }, [busy]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key !== "OK" && event.key !== "Enter") return;
+      const active = document.activeElement as HTMLElement | null;
+      if (
+        active &&
+        rootRef.current?.contains(active) &&
+        (active.tagName === "BUTTON" || active.tagName === "A") &&
+        !(active as HTMLButtonElement).disabled
+      ) {
+        event.preventDefault();
+        okRef.current = active;
+        active.click();
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, []);
 
   useEffect(() => {
@@ -186,6 +233,7 @@ export default function ActivityPartyLobby({
 
   return createPortal(
     <main
+      ref={rootRef}
       className="act-party"
       data-act-tv-phase="lobby"
       data-act-lobby-code={lobby.code}
@@ -282,6 +330,7 @@ export default function ActivityPartyLobby({
 
       <footer className="act-party__fuss">
         <button
+          ref={pauseRef}
           type="button"
           className="act-party__btn act-party__btn--schalter"
           data-act-pause-aufloesung
@@ -304,6 +353,7 @@ export default function ActivityPartyLobby({
           Zufall
         </button>
         <button
+          ref={startRef}
           type="button"
           className="act-party__btn act-party__btn--start"
           data-act-lobby-start

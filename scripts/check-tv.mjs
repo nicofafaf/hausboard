@@ -211,6 +211,12 @@ const CHECKS = [
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
   {
+    name: "activity-klick-check",
+    script: "scripts/activity-klick-check.mjs",
+    note: "Activity-Handy als Selina: Figur/Farbe sofort, Fertig angenommen, keine Schicht über den Knöpfen, Teamwahl; TV-Fernbedienung (Pfeile, OK) in der Team-Lobby",
+    states: { TV_STATE: "tv", AUTH_STATE: "selina" },
+  },
+  {
     name: "tv-diashow-check",
     script: "scripts/tv-diashow-check.mjs",
     note: "W2-Dia-Show am TV: 6 Folien (12 s, 600 ms Überblendung), Pause 10 min bei OK, Leiste mit 3 Zielen (88 px), Fokus/Pfeile/Zurück, Gelb #e8c34a für überfällig, 1280×720 und 1920×1080, prefers-reduced-motion hart, offline ruhig",

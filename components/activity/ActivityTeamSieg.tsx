@@ -5,7 +5,9 @@
  * Punktestand beider Teams, „Nochmal“ (startet direkt die nächste Runde mit
  * denselben Teams) und „Lobby schließen“.
  */
+import { useEffect, useRef } from "react";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
+import { useTvFocus } from "@/components/familieparty/useTvFocus";
 import TvClock from "@/components/tv/TvClock";
 import { ACTIVITY_TEAM_COLOR, type PublicActivityState } from "@/lib/activity/engine";
 import { activityFigurSeed } from "@/lib/activity/figuren";
@@ -23,6 +25,34 @@ export default function ActivityTeamSieg({
   busy: boolean;
   error: string | null;
 }) {
+  const rootRef = useRef<HTMLElement | null>(null);
+  const nochmalRef = useRef<HTMLButtonElement | null>(null);
+  useTvFocus(rootRef);
+  // Der TV-Rahmen endet außerhalb dieses Portals: Fokus auf „Nochmal“, Pfeile
+  // wechseln, OK/Enter löst aus.
+  useEffect(() => {
+    const id = window.setTimeout(() => nochmalRef.current?.focus({ preventScroll: true }), 40);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key !== "OK" && event.key !== "Enter") return;
+      const active = document.activeElement as HTMLElement | null;
+      if (
+        active &&
+        rootRef.current?.contains(active) &&
+        active.tagName === "BUTTON" &&
+        !(active as HTMLButtonElement).disabled
+      ) {
+        event.preventDefault();
+        active.click();
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener("keydown", onKey, true);
+    };
+  }, []);
+
   const top = Math.max(0, ...room.teams.map((team) => team.score));
   const winners = room.teams.filter(
     (team) => room.winnerTeamIds.includes(team.id) || (room.winnerTeamIds.length === 0 && team.score === top),
@@ -30,7 +60,7 @@ export default function ActivityTeamSieg({
   const winnerNames = winners.map((team) => team.name).join(" · ");
 
   return (
-    <main className="act-sieg" data-act-team-sieg data-act-tv-phase="ergebnis" aria-label="Ergebnis">
+    <main ref={rootRef} className="act-sieg" data-act-team-sieg data-act-tv-phase="ergebnis" aria-label="Ergebnis">
       <header className="act-sieg__kopf">
         <p className="act-sieg__marke">
           <span className="act-sieg__raute" aria-hidden="true" />
@@ -89,6 +119,7 @@ export default function ActivityTeamSieg({
 
       <footer className="act-sieg__fuss">
         <button
+          ref={nochmalRef}
           type="button"
           className="act-sieg__btn act-sieg__btn--start"
           data-act-sieg-nochmal

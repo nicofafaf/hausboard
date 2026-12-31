@@ -53,7 +53,9 @@ export default function TvKeys() {
       // Taste schon behandelt, bleibt sie unberührt – nichts doppelt auslösen.
       if (event.defaultPrevented) return;
       if (event.altKey || event.ctrlKey || event.metaKey) return;
-      const target = event.target as HTMLElement | null;
+      // Bei Tastendrücken ohne Elementziel (etwa window oder document) nicht
+      // abstürzen: dann gelten die allgemeinen Pfeiltasten.
+      const target = event.target instanceof HTMLElement ? event.target : null;
       const inField =
         target?.tagName === "INPUT" ||
         target?.tagName === "TEXTAREA" ||
