@@ -398,6 +398,10 @@ try {
           if ((await zeigen.count()) && (await zeigen.first().isVisible())) {
             await zeigen.first().click().catch(() => {});
             await schlaf(250);
+            // Die Karte steht am TV nur kurz zwischen „zeigen“ und „fertig“;
+            // deshalb hier sofort messen, bevor der nächste Schritt sie überspringt.
+            const sJetzt = await schritt();
+            if (sJetzt) await messe(sJetzt);
             const fertig = ph.locator("[data-act-fertig]");
             if ((await fertig.count()) && (await fertig.first().isVisible())) {
               await fertig.first().click().catch(() => {});

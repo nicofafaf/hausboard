@@ -193,13 +193,12 @@ export interface LoadDiashowOptions {
 
 export async function loadTvDiashow(dayKey: DayKey = todayKey(), options: LoadDiashowOptions = {}): Promise<DiaData> {
   const guestId = options.guestId ?? null;
-  const overview = await loadTvOverview(dayKey);
-  let snapshot = null;
-  try {
-    snapshot = await loadSnapshot(dayKey);
-  } catch {
-    snapshot = null;
-  }
+  // Übersicht und Snapshot parallel laden: die Übersicht holt ihren Snapshot
+  // selbst; nacheinander verdoppelte das die Wartezeit beim Öffnen von /tv.
+  const [overview, snapshot] = await Promise.all([
+    loadTvOverview(dayKey),
+    loadSnapshot(dayKey).catch(() => null),
+  ]);
   const people = snapshot?.people ?? [];
   const pauses = snapshot?.pauses ?? [];
   let tasks: TaskView[] = [];
