@@ -182,3 +182,23 @@ export function writeActivityFigur(figur: string): void {
     // egal
   }
 }
+
+/** Dauerhafter Fingerabdruck dieses Handys für Activity (localStorage). */
+const ACTIVITY_FP_KEY = "hausboard_activity_fingerprint";
+
+export function getActivityFingerprint(): string {
+  try {
+    const store = localStore();
+    let id = store?.getItem(ACTIVITY_FP_KEY) || "";
+    if (!id) {
+      id =
+        typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : `a${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+      store?.setItem(ACTIVITY_FP_KEY, id);
+    }
+    return id;
+  } catch {
+    return "";
+  }
+}

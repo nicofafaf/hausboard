@@ -597,12 +597,21 @@ export function setActivityPauseAufloesungInRoom(
   return apply(code, (room, now) => setActivityPauseAufloesung(room, actorId, enabled, now));
 }
 
+/** Testseam für die automatisierte Prüfung: feste Darstellungsart (z. B. zeichnen). */
+function risikoZufall(): () => number {
+  const raw = process.env.HAUSBOARD_TEST_DARSTELLUNG;
+  if (raw === "zeichnen") return () => 0.05;
+  if (raw === "pantomime") return () => 0.5;
+  if (raw === "beschreiben") return () => 0.95;
+  return Math.random;
+}
+
 export function waehleRisikoInRoom(
   code: string,
   playerId: string,
   risiko: number,
 ): { room: ActivityRoom | null; error: string | null } {
-  return apply(code, (room, now) => waehleRisiko(room, playerId, risiko, now));
+  return apply(code, (room, now) => waehleRisiko(room, playerId, risiko, now, risikoZufall()));
 }
 
 export function buzzActivityRoom(

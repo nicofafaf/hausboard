@@ -22,6 +22,8 @@ import {
 } from "./pool";
 import { BEGRIFF_TERMS, begriffDeck, type BegriffKategorie } from "./begriffe";
 import {
+  ACTIVITY_FARBE_KEYS,
+  ACTIVITY_FIGUR_KEYS,
   activityFarbeForIndex,
   activityFigurForIndex,
   isActivityFarbe,
@@ -238,6 +240,10 @@ export interface ActivityPlayer {
   bereit: boolean;
   /** Am TV hinzugefügter Gast ohne eigenes Handy (Akku leer, kein Gerät). */
   ohneHandy?: boolean;
+  /** Während der laufenden Partie dazugekommen: erst in der nächsten Runde dran. */
+  lateJoin?: boolean;
+  /** Brettrunde: Zugnummer beim Beitritt, schützt den laufenden Umlauf. */
+  joinCycle?: number;
   joinedAt: number;
   lastSeenAt: number;
 }
@@ -670,6 +676,32 @@ function setzeTeamFeld(
   return { ...room, teams, players };
 }
 
+/** Freie Figur/Farbe bevorzugen; sind alle belegt, weiter der Reihe nach. */
+function freieFigur(room: ActivityRoom): ActivityFigurKey {
+  const belegt = new Set(room.players.map((player) => player.figur));
+  const frei = ACTIVITY_FIGUR_KEYS.find((key) => !belegt.has(key));
+  return frei ?? activityFigurForIndex(room.players.length);
+}
+
+function freieFarbe(room: ActivityRoom): ActivityFarbe {
+  const belegt = new Set(room.players.map((player) => player.farbe));
+  const frei = ACTIVITY_FARBE_KEYS.find((key) => !belegt.has(key));
+  return frei ?? activityFarbeForIndex(room.players.length);
+}
+
+/** Gleicher Name in einer Runde? Gäste bekommen still eine laufende Nummer. */
+function eindeutigerName(room: ActivityRoom, name: string, guest: boolean): string {
+  const clean = clampPlayerName(name);
+  const belegt = new Set(room.players.map((player) => player.name.toLocaleLowerCase("de-DE")));
+  if (!belegt.has(clean.toLocaleLowerCase("de-DE"))) return clean;
+  if (!guest) return clean;
+  for (let nummer = 2; nummer < 100; nummer += 1) {
+    const kandidat = `${clean} ${nummer}`.slice(0, 20);
+    if (!belegt.has(kandidat.toLocaleLowerCase("de-DE"))) return kandidat;
+  }
+  return clean;
+}
+
 /**
  * Beitritt ohne Formular: Wer schon drin ist, bleibt drin (auch nach Neuladen).
  * Neue Handys kommen auch in einer laufenden Runde dazu und landen automatisch
@@ -693,22 +725,24 @@ export function joinActivity(
     typeof player.teamId === "string" && room.teams.some((team) => team.id === player.teamId)
       ? player.teamId
       : smallestTeamId(room);
+  const mittenInPartie = room.phase === "spiel";
   const joined: ActivityRoom = {
     ...room,
     players: [
       ...room.players,
       {
         id: player.id,
-        name: clampPlayerName(player.name),
+        name: eindeutigerName(room, player.name, player.guest),
         guest: player.guest,
         teamId: wunschTeam,
-        figur: activityFigurForIndex(room.players.length),
-        farbe: activityFarbeForIndex(room.players.length),
+        figur: freieFigur(room),
+        farbe: freieFarbe(room),
         feld: 0,
         punkte: 0,
         // Wer während der Partie dazukommt, spielt sofort mit seiner Figur mit;
         // in der Lobby wählt die Person Figur und Farbe noch selbst.
         bereit: room.phase !== "lobby",
+        ...(mittenInPartie ? { lateJoin: true, joinCycle: room.step ? room.turnIndex : undefined } : {}),
         joinedAt: now,
         lastSeenAt: now,
       },
@@ -754,7 +788,7 @@ export function touchActivity(room: ActivityRoom, playerId: string, now: number)
   };
 }
 
-/** Figur und Farbe wählen – nur in der Lobby, nur für die eigene Person. */
+/** Figur und Farbe wählen – in der Lobby oder als später Beitritt in der Partie. */
 export function setActivityFigur(
   room: ActivityRoom,
   playerId: string,
@@ -762,17 +796,19 @@ export function setActivityFigur(
   farbe: ActivityFarbe,
   now: number = Date.now(),
 ): ActivityRoom {
-  if (room.phase !== "lobby") throw new Error("Figur und Farbe lassen sich nur in der Lobby wählen.");
-  if (!activityPlayer(room, playerId)) throw new Error("Du bist nicht in dieser Runde.");
+  const player = activityPlayer(room, playerId);
+  if (!player) throw new Error("Du bist nicht in dieser Runde.");
+  const darfAendern = room.phase === "lobby" || (room.phase === "spiel" && player.lateJoin === true);
+  if (!darfAendern) throw new Error("Figur und Farbe lassen sich nur in der Lobby wählen.");
   if (!isActivityFigur(figur)) throw new Error("Diese Figur gibt es nicht.");
   if (!isActivityFarbe(farbe)) throw new Error("Diese Farbe gibt es nicht.");
   return syncLobbyCountdown(
     {
       ...room,
-      players: room.players.map((player) =>
-        player.id === playerId
-          ? { ...player, figur, farbe, bereit: true, lastSeenAt: now }
-          : player,
+      players: room.players.map((entry) =>
+        entry.id === playerId
+          ? { ...entry, figur, farbe, bereit: true, lastSeenAt: now }
+          : entry,
       ),
       updatedAt: now,
     },
@@ -786,11 +822,12 @@ export function setActivityTeam(
   teamId: string,
   now: number = Date.now(),
 ): ActivityRoom {
-  const waehrendSpiel = room.phase === "spiel" && room.party === true;
+  const player = activityPlayer(room, playerId);
+  if (!player) throw new Error("Du bist nicht in dieser Runde.");
+  const waehrendSpiel = room.phase === "spiel" && (room.party === true || player.lateJoin === true);
   if (room.phase !== "lobby" && !waehrendSpiel) {
     throw new Error("Das Team lässt sich nur in der Lobby wechseln.");
   }
-  if (!activityPlayer(room, playerId)) throw new Error("Du bist nicht in dieser Runde.");
   if (!room.teams.some((team) => team.id === teamId)) throw new Error("Das Team gibt es nicht.");
   return syncLobbyCountdown(
     {
@@ -1100,6 +1137,9 @@ function startTurn(room: ActivityRoom, now: number): ActivityRoom {
     ...room,
     phase: "spiel",
     teamId,
+    players: room.players.map((player) =>
+      player.teamId === teamId && player.lateJoin === true ? { ...player, lateJoin: false } : player,
+    ),
     term,
     deckIndex: room.deckIndex + 1,
     presenterId: null,
@@ -1722,7 +1762,14 @@ export function startBoardActivity(
       feld: 0,
       figur: team.figur ?? ACTIVITY_SALON[room.teams.findIndex((entry) => entry.id === team.id)]?.figur ?? null,
     })),
-    players: order.map((player) => ({ ...player, feld: 0, punkte: 0, bereit: true })),
+    players: order.map((player) => ({
+      ...player,
+      feld: 0,
+      punkte: 0,
+      bereit: true,
+      lateJoin: false,
+      joinCycle: undefined,
+    })),
     phase: "spiel",
     step: room.modus === "klassik" ? "risiko" : "wurf",
     die: null,
@@ -2424,11 +2471,26 @@ function finishBoardWin(
   };
 }
 
+function allIndexOf(list: ActivityPlayer[], playerId: string | null): number {
+  if (!playerId) return -1;
+  return list.findIndex((player) => player.id === playerId);
+}
+
 /** Nach der Ruhe: nächster Zug – ohne Rundenlimit, Klassik teamweise, sonst Person für Person. */
 function finishBoardTurn(room: ActivityRoom, now: number): ActivityRoom {
-  const order = room.players;
-  const currentIdx = order.findIndex((player) => player.id === room.turnPlayerId);
-  if (order.length === 0 || currentIdx < 0) {
+  const alle = room.players;
+  // Spät Beigetretene kommen erst im nächsten Umlauf dran: der laufende Zug
+  // und die übrigen Personen dieser Runde bleiben unangetastet.
+  const offen = alle.filter(
+    (player) =>
+      player.lateJoin !== true ||
+      player.joinCycle === undefined ||
+      player.joinCycle < room.turnIndex,
+  );
+  const order = offen.length > 0 ? offen : alle;
+  const currentIdx = allIndexOf(alle, room.turnPlayerId);
+  const currentOffenIdx = order.findIndex((player) => player.id === room.turnPlayerId);
+  if (alle.length === 0 || currentIdx < 0) {
     return {
       ...room,
       phase: "ergebnis",
@@ -2468,14 +2530,22 @@ function finishBoardTurn(room: ActivityRoom, now: number): ActivityRoom {
     const currentTeamIdx = teamList.findIndex((team) => team.id === room.teamId);
     const nextTeam = teamList[(currentTeamIdx + 1) % teamList.length] ?? teamList[0]!;
     const members = order.filter((player) => player.teamId === nextTeam.id);
-    nextPlayer = members[(room.turnIndex + 1) % members.length] ?? members[0] ?? order[0]!;
+    const alleMember = alle.filter((player) => player.teamId === nextTeam.id);
+    const pool = members.length > 0 ? members : alleMember;
+    nextPlayer = pool[(room.turnIndex + 1) % pool.length] ?? pool[0] ?? alle[0]!;
   } else {
-    nextPlayer = order[(currentIdx + 1) % order.length]!;
+    const startIdx = currentOffenIdx >= 0 ? currentOffenIdx : Math.max(0, currentIdx - 1);
+    nextPlayer = order[(startIdx + 1) % order.length]!;
   }
   const nextIndex = room.turnIndex + 1;
   const weiter: ActivityRoom = {
     ...room,
     phase: "spiel",
+    players: alle.map((player) =>
+      player.id === nextPlayer.id && player.lateJoin === true
+        ? { ...player, lateJoin: false }
+        : player,
+    ),
     step: room.modus === "klassik" ? "risiko" : "wurf",
     die: null,
     move: null,
@@ -3857,7 +3927,7 @@ export function publicActivity(
             room.offeneRunde === true &&
             room.buzzer === null &&
             me.id === adminId,
-          lateJoin: room.phase === "spiel" && room.party === true && me.joinedAt > room.phaseAt,
+          lateJoin: room.phase === "spiel" && me.lateJoin === true,
           jokerAvailable:
             room.phase === "spiel" &&
             room.step === "karte" &&

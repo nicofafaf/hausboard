@@ -832,6 +832,14 @@ export default function ActivityBrettSpiel({
                             {abstand === 0 ? "Im Ziel" : `noch ${abstand} ${abstand === 1 ? "Feld" : "Felder"}`}
                           </span>
                         </p>
+                        {room.players.some((player) => player.teamId === team.id) ? (
+                          <p className="act-brett__teammitglieder" data-act-team-members>
+                            {room.players
+                              .filter((player) => player.teamId === team.id)
+                              .map((player) => `${player.name} ${player.punkte ?? 0}`)
+                              .join(" · ")}
+                          </p>
+                        ) : null}
                       </div>
                     </li>
                   );

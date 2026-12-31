@@ -7,6 +7,7 @@
  * nie – die Bühne (ActivityTv) zeigt nur Kategorie, Zeit und Punkte.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTvFocus } from "@/components/familieparty/useTvFocus";
 import type { LobbyView } from "@/lib/lobby/kinds";
 import ActivityLobby from "./ActivityLobby";
@@ -46,6 +47,40 @@ function ActivityStage({
   const phase = lobby.activity?.phase ?? "lobby";
   const testmodus = lobby.activity?.testmodus === true;
   const testJury = Boolean(lobby.activity?.jury);
+  const [origin, setOrigin] = useState("");
+  const [toast, setToast] = useState<string | null>(null);
+  const bekannteSpieler = useRef<Set<string> | null>(null);
+  const toastTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
+
+  // Kurzer, nicht blockierender Hinweis, wenn jemand mitten in der Partie
+  // dazukommt. Die laufende Runde und ihre Bedienelemente bleiben frei.
+  useEffect(() => {
+    const players = lobby.activity?.players ?? [];
+    const ids = new Set(players.map((player) => player.id));
+    if (bekannteSpieler.current) {
+      const neu = players.filter((player) => !bekannteSpieler.current?.has(player.id));
+      if (neu.length > 0 && lobby.activity?.phase === "spiel") {
+        const namen = neu.map((player) => player.name).join(", ");
+        setToast(neu.length === 1 ? `${namen} ist dazugekommen` : `${namen} sind dazugekommen`);
+        if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
+        toastTimer.current = window.setTimeout(() => setToast(null), 3600);
+      }
+    }
+    bekannteSpieler.current = ids;
+  }, [lobby.activity?.players, lobby.activity?.phase]);
+
+  useEffect(
+    () => () => {
+      if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
+    },
+    [],
+  );
+
+  const qrText = origin ? `${origin}/verbinden?code=${lobby.code}` : "";
 
   // prefers-reduced-motion an den Server melden; der kürzt die Auflösung auf 1,2 s.
   useEffect(() => {
@@ -193,6 +228,32 @@ function ActivityStage({
           {error}
         </p>
       ) : null}
+      {origin && qrText
+        ? createPortal(
+            <>
+              <aside className="act-join-qr" data-act-tv-join-qr aria-label="Mitspielen">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  className="act-join-qr__bild"
+                  src={`/api/qr?text=${encodeURIComponent(qrText)}`}
+                  alt={`QR-Code ${qrText}`}
+                  width={96}
+                  height={96}
+                  data-act-tv-join-qr-img
+                />
+                <span className="act-join-qr__code" data-act-tv-join-code>
+                  {lobby.code}
+                </span>
+              </aside>
+              {toast ? (
+                <p className="act-late-toast" data-act-tv-late-toast role="status">
+                  {toast}
+                </p>
+              ) : null}
+            </>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }
