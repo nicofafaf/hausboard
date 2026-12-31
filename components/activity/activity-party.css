@@ -372,3 +372,16 @@
   line-height: 1.2;
   text-align: center;
 }
+
+/* ---------- Schalter: Begriff in der Pause auflösen (A5) ------------------- */
+
+.act-party__btn--schalter {
+  min-width: 0;
+  padding: 12px 24px;
+  font-size: clamp(28px, 1.8vw, 32px);
+}
+
+.act-party__btn--schalter[aria-pressed="true"] {
+  border-color: #c9a227;
+  color: #c9a227;
+}

@@ -30,6 +30,7 @@ import {
   returnBoardActivityToLobbyRoom,
   setActivityModusInRoom,
   setActivityOffeneRundenInRoom,
+  setActivityPauseAufloesungInRoom,
   setActivityTurnMsInRoom,
   setActivityZaehlungInRoom,
   spinActivityTeamsInRoom,
@@ -549,6 +550,7 @@ export interface LobbyControlInput {
   modus?: unknown;
   zaehlung?: unknown;
   offenRunden?: unknown;
+  pauseAufloesung?: unknown;
   party?: unknown;
 }
 
@@ -677,6 +679,9 @@ export function controlLobby(input: LobbyControlInput): { ok: boolean; error: st
         break;
       case "offenRunden":
         result = setActivityOffeneRundenInRoom(roomCode, actor, input.offenRunden === true);
+        break;
+      case "pauseAufloesung":
+        result = setActivityPauseAufloesungInRoom(roomCode, actor, input.pauseAufloesung === true);
         break;
       case "verstoss":
         result = verstossActivityRoom(roomCode, actor);

@@ -258,6 +258,10 @@ export interface ActivityRoom {
   modusGewaehlt?: boolean;
   zaehlung: ActivityZaehlung;
   offeneRunden: boolean;
+  /** Pause: Bühne löst den gesuchten Begriff auf (Standard an). */
+  pauseAufloesung?: boolean;
+  /** Begriff des gerade beendeten Zugs; nur in der Pause sichtbar. */
+  pauseTerm?: { term: string; category: ActivityCategory } | null;
   /** Klassik: gewählte Risikostufe 3/4/5 und offene Runde (rotes Feld). */
   risiko: ActivityRisiko | null;
   offeneRunde: boolean;
@@ -439,6 +443,8 @@ export function createActivityRoom(
     modusGewaehlt: false,
     zaehlung: "felder",
     offeneRunden: true,
+    pauseAufloesung: true,
+    pauseTerm: null,
     risiko: null,
     offeneRunde: false,
     buzzer: null,
@@ -916,6 +922,7 @@ function endTurn(room: ActivityRoom, now: number): ActivityRoom {
   const cleared: ActivityRoom = {
     ...room,
     term: null,
+    pauseTerm: room.term ? { term: room.term.term, category: room.term.category } : null,
     presenterId: null,
     currentTurn: null,
     turnEndsAt: null,
@@ -934,6 +941,7 @@ function endTurn(room: ActivityRoom, now: number): ActivityRoom {
       phase: "ergebnis",
       finished: true,
       winnerIds,
+      pauseTerm: null,
       schlusszug: {
         art: "party",
         name: result.teamName,
@@ -966,6 +974,7 @@ function beginNextTurn(room: ActivityRoom, now: number): ActivityRoom {
       round,
       teamId,
       term: null,
+      pauseTerm: null,
       presenterId: null,
       currentTurn: null,
       nextAt: null,
@@ -1112,6 +1121,18 @@ export function setActivityOffeneRunden(
   if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person schaltet die Offenen Runden.");
   if (room.phase !== "lobby") throw new Error("Das lässt sich nur in der Lobby wählen.");
   return { ...room, offeneRunden: enabled === true, updatedAt: now };
+}
+
+/** Lobby: In der Pause zeigt die Bühne, welcher Begriff gesucht war (Standard an). */
+export function setActivityPauseAufloesung(
+  room: ActivityRoom,
+  actorId: string,
+  enabled: boolean,
+  now: number = Date.now(),
+): ActivityRoom {
+  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person schaltet die Pausenauflösung.");
+  if (room.phase !== "lobby") throw new Error("Das lässt sich nur in der Lobby wählen.");
+  return { ...room, pauseAufloesung: enabled === true, updatedAt: now };
 }
 
 /**
@@ -2239,6 +2260,17 @@ export function activityVorschau(room: ActivityRoom): ActivityVorschau {
 }
 
 /** Eine ruhige Zeile für die Schlussbühne, die den letzten Zug erklärt. */
+/** Eine Zeile für die Pause: welcher Begriff gesucht war und wie er gezeigt wurde. */
+export function activityPauseText(term: { term: string; category: ActivityCategory }): string {
+  const art =
+    term.category === "zeichnen"
+      ? "gezeichnet, nicht gesprochen"
+      : term.category === "pantomime"
+        ? "ohne Worte gezeigt"
+        : "mit Worten erklärt, ohne den Begriff zu nennen";
+  return `Gesucht war „${term.term}“ – ${art}.`;
+}
+
 export function activitySchlusszugText(zug: ActivitySchlusszug): string {
   if (zug.art === "brett") {
     if (zug.die !== null && zug.feld !== null) {
@@ -2296,6 +2328,10 @@ export interface PublicActivityState {
   vorschau: ActivityVorschau;
   /** Schlussbühne: Sieger und eine Zeile zum letzten Zug; sonst null. */
   schlusszug: { sieger: string | null; text: string } | null;
+  /** Pause: die Bühne löst den gesuchten Begriff auf (Schalter, Standard an). */
+  pauseAufloesung: boolean;
+  /** Nur in der Pause und mit Schalter an: gesuchter Begriff und eine Zeile. */
+  aufloesung: { term: string; text: string } | null;
   results: ActivityTurnResult[];
   winnerIds: string[];
   /** Brettrunde: wer zuerst im Ziel stand; im Legacy-Spiel null. */
@@ -2394,6 +2430,10 @@ export function publicActivity(
     room.phase === "ergebnis" && !boardWinner && topScore > 0
       ? room.teams.filter((team) => team.score === topScore)
       : [];
+  const aufloesung =
+    room.phase === "zug_ende" && room.pauseAufloesung !== false && room.pauseTerm
+      ? { term: room.pauseTerm.term, text: activityPauseText(room.pauseTerm) }
+      : null;
   const schlusszug = room.phase === "ergebnis" ? room.schlusszug ?? null : null;
   const schlusszugSieger = boardWinner
     ? (room.players.find((player) => player.id === room.winnerPlayerId)?.name ?? null)
@@ -2450,6 +2490,8 @@ export function publicActivity(
     schlusszug: schlusszug
       ? { sieger: schlusszugSieger, text: activitySchlusszugText(schlusszug) }
       : null,
+    pauseAufloesung: room.pauseAufloesung !== false,
+    aufloesung,
     results: room.results.map((result) => ({ ...result })),
     winnerIds: room.winnerIds,
     winnerPlayerId: boardWinner ? room.winnerPlayerId : null,

@@ -810,6 +810,16 @@ export default function ActivityHand({
               </li>
             ))}
           </ul>
+          {current.aufloesung ? (
+            <div className="act-hand__aufloesung" data-act-hand-aufloesung>
+              <p className="act-hand__aufloesung-wort" data-act-hand-aufloesung-wort>
+                „{current.aufloesung.term}“
+              </p>
+              <p className="act-hand__aufloesung-text" data-act-hand-aufloesung-text>
+                {current.aufloesung.text}
+              </p>
+            </div>
+          ) : null}
           {nextTeam ? (
             <p className="act-hand__next">
               Gleich dran: <strong>{nextTeam.name}</strong>

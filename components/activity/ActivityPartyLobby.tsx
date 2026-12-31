@@ -283,6 +283,19 @@ export default function ActivityPartyLobby({
       <footer className="act-party__fuss">
         <button
           type="button"
+          className="act-party__btn act-party__btn--schalter"
+          data-act-pause-aufloesung
+          aria-pressed={activity.pauseAufloesung}
+          aria-label={`Begriff in der Pause auflösen: ${activity.pauseAufloesung ? "An" : "Aus"}`}
+          disabled={busy}
+          onClick={() =>
+            void control("pauseAufloesung", { pauseAufloesung: !activity.pauseAufloesung })
+          }
+        >
+          {activity.pauseAufloesung ? "Begriff in Pause: An" : "Begriff in Pause: Aus"}
+        </button>
+        <button
+          type="button"
           className="act-party__btn"
           data-act-team-zufall
           disabled={busy || activity.players.length < 2 || drawId !== null}

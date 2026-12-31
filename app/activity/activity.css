@@ -948,3 +948,29 @@
   font-size: 18px;
   line-height: 1.35;
 }
+
+/* ---------- Pause: Begriff auflösen (A5) ----------------------------------- */
+
+.act-hand__aufloesung {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 2px solid rgba(201, 162, 39, 0.55);
+  border-radius: 12px;
+  background: rgba(201, 162, 39, 0.06);
+}
+
+.act-hand__aufloesung-wort {
+  color: var(--act-brass);
+  font-family: var(--act-serif);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.act-hand__aufloesung-text {
+  margin-top: 6px;
+  color: var(--act-light);
+  font-size: 18px;
+  line-height: 1.35;
+}

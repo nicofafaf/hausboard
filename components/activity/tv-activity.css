@@ -678,3 +678,29 @@
   line-height: 1.25;
   text-align: center;
 }
+
+/* ---------- Pause: Begriff auflösen (A5) ----------------------------------- */
+
+.act-tv--ende:has(.act-tv__aufloesung) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 0.75fr);
+}
+
+.act-tv__aufloesung {
+  min-width: 0;
+}
+
+.act-tv__aufloesung-wort {
+  color: var(--ka-brass);
+  font-family: var(--ka-serif);
+  font-size: clamp(32px, 3vw, 52px);
+  font-weight: 500;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.act-tv__aufloesung-text {
+  margin-top: clamp(6px, 1vh, 12px);
+  color: var(--ka-light);
+  font-size: 28px;
+  line-height: 1.25;
+}

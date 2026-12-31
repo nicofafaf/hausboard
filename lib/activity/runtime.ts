@@ -31,6 +31,7 @@ import {
   setActivityFigur,
   setActivityModus,
   setActivityOffeneRunden,
+  setActivityPauseAufloesung,
   setActivityRounds,
   setActivityTeam,
   setActivityTurnMs,
@@ -139,6 +140,8 @@ function ensureHydrated(): void {
       modus: room.modus === "solo" || room.modus === "blitz" ? room.modus : "klassik",
       zaehlung: room.zaehlung === "punkte" ? "punkte" : "felder",
       offeneRunden: room.offeneRunden !== false,
+      pauseAufloesung: room.pauseAufloesung !== false,
+      pauseTerm: room.pauseTerm ?? null,
       risiko: room.risiko === 3 || room.risiko === 4 || room.risiko === 5 ? room.risiko : null,
       offeneRunde: room.offeneRunde === true,
       buzzer: room.buzzer ?? null,
@@ -502,6 +505,14 @@ export function setActivityOffeneRundenInRoom(
   enabled: boolean,
 ): { room: ActivityRoom | null; error: string | null } {
   return apply(code, (room, now) => setActivityOffeneRunden(room, actorId, enabled, now));
+}
+
+export function setActivityPauseAufloesungInRoom(
+  code: string,
+  actorId: string,
+  enabled: boolean,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => setActivityPauseAufloesung(room, actorId, enabled, now));
 }
 
 export function waehleRisikoInRoom(

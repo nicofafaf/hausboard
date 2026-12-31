@@ -441,6 +441,16 @@ export default function ActivityTv({
               ))}
             </ul>
           </div>
+          {room.aufloesung ? (
+            <div className="act-tv__aufloesung" data-act-tv-aufloesung>
+              <p className="act-tv__aufloesung-wort" data-act-tv-aufloesung-wort>
+                „{room.aufloesung.term}“
+              </p>
+              <p className="act-tv__aufloesung-text" data-act-tv-aufloesung-text>
+                {room.aufloesung.text}
+              </p>
+            </div>
+          ) : null}
           <div className="act-tv__nextbox">
             {nextTeam ? (
               <>
