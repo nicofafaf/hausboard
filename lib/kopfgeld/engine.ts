@@ -313,6 +313,7 @@ export function pruefeKopfgeld(raum: KopfgeldRaum, now: number, rundenEnde: bool
     leader.missionFortschritt.kopfgeldGetragen = true;
     fuegeEreignis(raum, "KOPFGELD", now, {
       spielerId: leader.id,
+      zielId: leader.id,
       wert: kopfgeldWert(raum),
       text: `${leader.name} trägt das Kopfgeld.`,
     });

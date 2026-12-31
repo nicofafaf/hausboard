@@ -20,6 +20,8 @@ export const KOPFGELD_ROOM_TTL_MS = 2 * 60 * 60 * 1000;
 export const KOPFGELD_FINALE_MS = 7000;
 export const KOPFGELD_ROLL_PROMPT_MS = 15000;
 export const KOPFGELD_CHOICE_MS = 10000;
+/** Ruhige TV-Ansage zu Kopfgeld gesetzt oder erledigt. */
+export const KOPFGELD_ANSAGE_MS = 6000;
 
 export type KopfgeldLength = "standard" | "blitz";
 export type KopfgeldEdition = "standard" | "trink";

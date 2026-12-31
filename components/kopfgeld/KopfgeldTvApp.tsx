@@ -5,13 +5,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTvFocus } from "@/components/familieparty/useTvFocus";
 import { useTvKeyartBack } from "@/components/tv/TvKeyart";
 import type { LobbyView } from "@/lib/lobby/kinds";
+import { naechsteKopfgeldAnsage, type KopfgeldAnsage } from "@/lib/kopfgeld/ansage";
 import { aktVonFeld } from "@/lib/kopfgeld/felder";
-import type {
-  KopfgeldAktion,
-  KopfgeldEdition,
-  KopfgeldLength,
-  KopfgeldPhase,
-  KopfgeldTvSicht,
+import {
+  KOPFGELD_ANSAGE_MS,
+  type KopfgeldAktion,
+  type KopfgeldEdition,
+  type KopfgeldLength,
+  type KopfgeldPhase,
+  type KopfgeldTvSicht,
 } from "@/lib/kopfgeld/types";
 import KopfgeldTvFinale from "./KopfgeldTvFinale";
 import KopfgeldTvRing from "./KopfgeldTvRing";
@@ -51,6 +53,32 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(0);
   const [origin, setOrigin] = useState("https://hausnsu.de");
+  const [ansage, setAnsage] = useState<KopfgeldAnsage | null>(null);
+  const letzteAnsageFolge = useRef<number | null>(null);
+  const ansageSicht = sicht?.status === "RUNNING" ? sicht : null;
+
+  // Ruhige Ansage nur bei neuem Ereignis „Kopfgeld gesetzt“ oder „erledigt“.
+  useEffect(() => {
+    if (!ansageSicht) {
+      letzteAnsageFolge.current = null;
+      setAnsage(null);
+      return;
+    }
+    const hoechste = ansageSicht.ereignisse.reduce((max, e) => Math.max(max, e.folge), 0);
+    if (letzteAnsageFolge.current === null) {
+      letzteAnsageFolge.current = hoechste;
+      return;
+    }
+    const neu = naechsteKopfgeldAnsage(ansageSicht.ereignisse, ansageSicht.spieler, letzteAnsageFolge.current);
+    letzteAnsageFolge.current = hoechste;
+    if (neu) setAnsage(neu);
+  }, [ansageSicht]);
+
+  useEffect(() => {
+    if (!ansage) return;
+    const timer = window.setTimeout(() => setAnsage(null), KOPFGELD_ANSAGE_MS);
+    return () => window.clearTimeout(timer);
+  }, [ansage]);
 
   useEffect(() => {
     const tick = () => setNow(Date.now());
@@ -439,6 +467,26 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
             </ul>
           </aside>
         </div>
+
+        {ansage ? (
+          <section className="kfansage" role="status" aria-live="polite" data-kg-ansage={ansage.art}>
+            <p className="kfansage__kicker">{ansage.art === "GESETZT" ? "Kopfgeld gesetzt" : "Kopfgeld erledigt"}</p>
+            <p className="kfansage__titel">
+              {ansage.art === "GESETZT"
+                ? `Kopfgeld auf ${ansage.aufWen}`
+                : `${ansage.wer} kassiert von ${ansage.aufWen}`}
+            </p>
+            <p className="kfansage__betrag">
+              {ansage.wert} {ansage.wert === 1 ? "Feld" : "Felder"}
+            </p>
+            <p className="kfansage__zeit">
+              {new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit" }).format(new Date(ansage.bei))} Uhr
+            </p>
+            <button type="button" className="kfansage__ok" data-kg-ansage-ok onClick={() => setAnsage(null)}>
+              OK
+            </button>
+          </section>
+        ) : null}
 
         <footer className="kftv__ticker" aria-live="polite">
           <span className="kftv__tickerstrich" aria-hidden="true" />
