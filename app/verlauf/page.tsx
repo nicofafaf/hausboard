@@ -115,6 +115,14 @@ export default async function HistoryPage({
         </Karte>
       ) : null}
 
+      <Karte as="section" aria-label="Rekordbuch und Ruhmesregal">
+        <div className="verlauf__parties-head">
+          <h2><Icon name="trophy" size={20} /> Rekordbuch</h2>
+          <SekundaerKnopf href="/spiele/ehren">Öffnen</SekundaerKnopf>
+        </div>
+        <p className="verlauf__meta">Bestwerte je Person mit Datum – FamilieParty und Activity.</p>
+      </Karte>
+
       {finishedDuels.length > 0 ? (
         <Karte as="section" aria-label="Koch-Duelle">
           <div className="verlauf__duels-head">

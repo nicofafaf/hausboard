@@ -1082,3 +1082,26 @@ model GameChronicle {
   @@index([playedAt])
   @@index([game, playedAt])
 }
+
+/// Rekordbuch: dauerhafter Bestwert je Person, Spiel und Kernwert. Nur ein
+/// besserer Wert überschreibt und trägt ein neues Datum. Gilt für
+/// FamilieParty und Activity; Gäste nie.
+model GameRecord {
+  id         String   @id @default(cuid())
+  /// familieparty | activity
+  game       String
+  /// familieparty:<minigameId> | activity:brettrunde
+  metric     String
+  personId   String
+  personName String
+  value      Float
+  unit       String
+  better     String   @default("higher")
+  achievedAt DateTime
+  /// Chronik-Eintrag, mit dem der Bestwert kam.
+  ref        String?
+  updatedAt  DateTime @updatedAt
+
+  @@unique([game, metric, personId])
+  @@index([game, metric])
+}

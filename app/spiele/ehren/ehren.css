@@ -1,0 +1,90 @@
+/*
+ * Rekordbuch und Ruhmesregal (/spiele/ehren): ruhige Listen in der Handy-
+ * Sprache. Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad; Text ab 16 px,
+ * keine Emojis, kein Leuchtschein.
+ */
+.ehren {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 4px 0 24px;
+  color: #f2efe9;
+}
+
+.ehren__leise {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  color: #9aa3ad;
+}
+
+.ehren__block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid rgba(154, 163, 173, 0.25);
+  border-radius: 10px;
+  background: #11151a;
+}
+
+.ehren__titel {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #c9a227;
+}
+
+.ehren__leer {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  color: #9aa3ad;
+}
+
+.ehren__gruppe {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ehren__gruppe-titel {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #f2efe9;
+}
+
+.ehren__liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.ehren__zeile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(154, 163, 173, 0.18);
+}
+
+.ehren__zeile:last-child {
+  border-bottom: none;
+}
+
+.ehren__name {
+  font-size: 16px;
+  color: #f2efe9;
+}
+
+.ehren__wert {
+  font-size: 16px;
+  color: #9aa3ad;
+}

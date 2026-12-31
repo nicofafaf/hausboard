@@ -9,6 +9,7 @@ import { todayKey, weekKeyOf } from "../date";
 import type { FamiliePartyRoom } from "../games/types";
 import { familyPartyId, partyHistoryForRoom } from "./history";
 import { chronikAusFamilieParty, settleChronik } from "../spiele/chronik";
+import { settleRekorde } from "../spiele/rekorde";
 
 export const PARTY_TALER_CAP = 100;
 
@@ -63,9 +64,10 @@ export async function creditPartyTaler(room: FamiliePartyRoom): Promise<PartyTal
       rows: historyRows,
     },
   });
-  // Dieselbe beendete Partie geht einmalig in die Spiel-Chronik (nur Haushalt,
-  // Gäste nie). Der Verlauf oben bleibt davon unberührt.
-  await settleChronik(chronikAusFamilieParty(room));
+  // Dieselbe beendete Partie geht einmalig in die Spiel-Chronik und ins
+  // Rekordbuch (nur Haushalt, Gäste nie). Der Verlauf oben bleibt unberührt.
+  const chronik = chronikAusFamilieParty(room);
+  if (await settleChronik(chronik)) await settleRekorde(chronik);
 
   const familyPlayers = room.players.filter(
     (player) => !player.guest && player.id.startsWith("p:"),

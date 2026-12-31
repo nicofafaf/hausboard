@@ -357,7 +357,6 @@ export async function saveChronik(eintrag: ChronikEintrag): Promise<boolean> {
   } catch (error) {
     // Zwei Geräte schließen dieselbe Partie gleichzeitig: `ref` ist eindeutig.
     if ((error as { code?: string }).code === "P2002") {
-      settled.add(eintrag.ref);
       return false;
     }
     throw error;
@@ -366,13 +365,17 @@ export async function saveChronik(eintrag: ChronikEintrag): Promise<boolean> {
   return true;
 }
 
-/** Wie `saveChronik`, aber ein Fehler der Ablage bricht den Aufrufer nie ab. */
-export async function settleChronik(eintrag: ChronikEintrag | null): Promise<void> {
-  if (!eintrag) return;
+/**
+ * Wie `saveChronik`, aber ein Fehler der Ablage bricht den Aufrufer nie ab.
+ * Liefert true nur beim ersten Schreiben – daran hängt das Rekordbuch.
+ */
+export async function settleChronik(eintrag: ChronikEintrag | null): Promise<boolean> {
+  if (!eintrag) return false;
   try {
-    await saveChronik(eintrag);
+    return await saveChronik(eintrag);
   } catch (error) {
     console.error("Spiel-Chronik: Eintrag nicht gespeichert.", eintrag.ref, error);
+    return false;
   }
 }
 
