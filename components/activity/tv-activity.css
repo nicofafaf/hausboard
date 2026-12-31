@@ -517,7 +517,7 @@
 /* Siegesbild Team-Partie */
 .act-sieg {
   position: fixed;
-  inset: 0;
+  inset: 56px 0 56px;
   z-index: 400;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
@@ -756,7 +756,7 @@
 /* Anti-Schummel-Jury am TV: Begriff groß in #f2efe9 mit Messing-Rahmen,
    verdeckte Stimmpunkte ohne Tendenz und ohne Farbe pro Stimme. */
 .act-tv__jury {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 70;
   display: flex;

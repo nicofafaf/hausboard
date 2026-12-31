@@ -35,10 +35,10 @@ export const TV_COLOR_KEY_LABEL: Record<TvColorKey, string> = {
 /** Zuordnung je Stufe. Die Pfade sind ohne abschließenden Schrägstrich. */
 export const TV_COLOR_TARGETS: Record<string, TvColorTarget[]> = {
   "/tv": [
-    { key: "red", label: "Übersicht", selector: ".tvh__stage", fallback: ".tvh" },
-    { key: "green", label: "Aufgaben", selector: ".tvh__board", fallback: ".tvh__stage" },
-    { key: "yellow", label: "Karten", selector: ".tvh__row", fallback: ".tvh__stage" },
-    { key: "blue", label: "Ansichten", selector: ".tvh__nav", fallback: ".tvh__foot" },
+    { key: "red", label: "Folie", selector: ".tvd__folie.is-active", fallback: ".tvd__buehne" },
+    { key: "green", label: "Leiste", selector: ".tvd__leiste .tvd__ziel", fallback: ".tvd__leiste" },
+    { key: "yellow", label: "Kopf", selector: ".tvd__kopf", fallback: ".tvd" },
+    { key: "blue", label: "Uhr", selector: ".tvd__uhr", fallback: ".tvd__kopf" },
   ],
   "/tv/buehne": [
     { key: "red", label: "Inhalt", selector: ".tvb__main", fallback: ".tvb__view" },
@@ -47,10 +47,16 @@ export const TV_COLOR_TARGETS: Record<string, TvColorTarget[]> = {
     { key: "blue", label: "Koppeln", selector: ".tvb__docklink", fallback: ".tvb__dockitem" },
   ],
   "/tv/koppeln": [
-    { key: "red", label: "Code", selector: ".tvk__code", fallback: ".tvk__plate" },
-    { key: "green", label: "Hinweis", selector: ".tvk__lead", fallback: ".tvk__stage" },
-    { key: "yellow", label: "Status", selector: ".tvk__status", fallback: ".tvk__stage" },
-    { key: "blue", label: "Zurück", selector: ".tvk__back", fallback: ".tvk__top" },
+    { key: "red", label: "Code", selector: ".tvpair__code", fallback: ".tvpair__panel" },
+    { key: "green", label: "Hinweis", selector: ".tvpair__hint", fallback: ".tvpair__hero" },
+    { key: "yellow", label: "Status", selector: ".tvpair__gueststate", fallback: ".tvpair__panel" },
+    { key: "blue", label: "Kopf", selector: ".tvpair__head", fallback: ".tvpair" },
+  ],
+  "/tv/offen": [
+    { key: "red", label: "Überfällig", selector: ".tvof__zahl--ueber, .tvof__zahl--ruhig", fallback: ".tvof__hero" },
+    { key: "green", label: "Aufgaben", selector: ".tvof__liste", fallback: ".tvof__liste-wrap" },
+    { key: "yellow", label: "Ansage", selector: ".tvof__ansage", fallback: ".tvof__hero" },
+    { key: "blue", label: "Kopf", selector: ".tvof__head", fallback: ".tvof" },
   ],
   "/tv/zug": [
     { key: "red", label: "Ziehen", selector: ".tvzug__btn--primary", fallback: ".tvzug__btn" },
@@ -59,10 +65,58 @@ export const TV_COLOR_TARGETS: Record<string, TvColorTarget[]> = {
     { key: "blue", label: "Ton", selector: ".tvzug__sound", fallback: ".tvzug__head" },
   ],
   "/tv/kisten": [
-    { key: "red", label: "Ziehen", selector: ".kkv__draw", fallback: ".kkv__actions" },
-    { key: "green", label: "Kisten", selector: ".kkv__chests", fallback: ".kkv__picked" },
-    { key: "yellow", label: "Chronik", selector: ".kkv__chronik", fallback: ".kkv__actions" },
-    { key: "blue", label: "Kopf", selector: ".kkv__top", fallback: ".kkv" },
+    { key: "red", label: "Karte", selector: ".tvks__card.is-active", fallback: ".tvks__row" },
+    { key: "green", label: "Kisten", selector: ".tvks__row", fallback: ".tvks__item" },
+    { key: "yellow", label: "Titel", selector: ".tvks__label", fallback: ".tvks__row" },
+    { key: "blue", label: "Kopf", selector: ".tvka__hero", fallback: ".tvka" },
+  ],
+  "/tv/spiele": [
+    { key: "red", label: "Karten", selector: ".tvs__row", fallback: ".tvs" },
+    { key: "green", label: "Auswahl", selector: ".tvs__card.is-active", fallback: ".tvs__row" },
+    { key: "yellow", label: "Text", selector: ".tvs__text", fallback: ".tvs__card" },
+    { key: "blue", label: "Beitreten", selector: ".tvs__btn", fallback: ".tvs__card" },
+  ],
+  "/tv/essen/sammlung": [
+    { key: "red", label: "Karten", selector: ".tvsam__grid", fallback: ".tvsam" },
+    { key: "green", label: "Filter", selector: ".tvsam__filters", fallback: ".tvsam" },
+    { key: "yellow", label: "Blättern", selector: ".tvsam__pager", fallback: ".tvsam__foot" },
+    { key: "blue", label: "Kisten", selector: ".tvsam__back", fallback: ".tvsam__foot" },
+  ],
+  "/tv/essen/duell": [
+    { key: "red", label: "Karte", selector: ".tvdu__dish", fallback: ".tvdu" },
+    { key: "green", label: "Gericht", selector: ".tvdu__dishname", fallback: ".tvdu__dish" },
+    { key: "yellow", label: "Seite", selector: ".tvdu__side", fallback: ".tvdu__dish" },
+    { key: "blue", label: "Kopf", selector: ".tvka__hero", fallback: ".tvka" },
+  ],
+  "/tv/lobby": [
+    { key: "red", label: "Auswahl", selector: ".lobbytv__kind, .lobbytv__stagebar .lobbytv__btn", fallback: ".lobbytv" },
+    { key: "green", label: "Code", selector: ".lobbytv__code", fallback: ".lobbytv__join" },
+    { key: "yellow", label: "Leute", selector: ".lobbytv__teams", fallback: ".lobbytv__grid" },
+    { key: "blue", label: "Kopf", selector: ".lobbytv__head", fallback: ".lobbytv" },
+  ],
+  "/tv/schwarzmarkt": [
+    { key: "red", label: "Code", selector: ".smtv__codepanel", fallback: ".smtv__lobbylinks" },
+    { key: "green", label: "Spieler", selector: ".smtv__spielerbox", fallback: ".smtv__lobbyrechts" },
+    { key: "yellow", label: "Start", selector: ".smtv__btn--gross", fallback: ".smtv__lobbyaktionen" },
+    { key: "blue", label: "Kopf", selector: ".smtv__titelgross", fallback: ".smtv" },
+  ],
+  "/tv/kopfgeld": [
+    { key: "red", label: "Code", selector: ".kftv__codepanel", fallback: ".kftv__lobbylinks" },
+    { key: "green", label: "Spieler", selector: ".kftv__spielerbox", fallback: ".kftv__lobbyrechts" },
+    { key: "yellow", label: "Start", selector: ".kftv__btn--gross", fallback: ".kftv__lobbyaktionen" },
+    { key: "blue", label: "Kopf", selector: ".kftv__titelgross", fallback: ".kftv" },
+  ],
+  "/tv/nullstunde": [
+    { key: "red", label: "Code", selector: ".nstv__codepanel", fallback: ".nstv__lobbylinks" },
+    { key: "green", label: "Spieler", selector: ".nstv__spielerbox", fallback: ".nstv__lobbyrechts" },
+    { key: "yellow", label: "Start", selector: ".nstv__btn--gross", fallback: ".nstv__lobbyaktionen" },
+    { key: "blue", label: "Kopf", selector: ".nstv__titelgross", fallback: ".nstv" },
+  ],
+  "/tv/activity": [
+    { key: "red", label: "Menü", selector: ".act-menu__nav, .act-lobby__join, .act-salon__join", fallback: ".act-menu, .act-lobby, .act-salon" },
+    { key: "green", label: "Code", selector: ".act-lobby__codebox, .act-salon__join", fallback: ".act-lobby__join, .act-salon" },
+    { key: "yellow", label: "Leute", selector: ".act-lobby__leute, .act-salon__teams", fallback: ".act-lobby, .act-salon" },
+    { key: "blue", label: "Kopf", selector: ".act-lobby__head, .act-salon__head, .act-menu__panel", fallback: ".act-menu, .act-lobby, .act-salon" },
   ],
   "/tv/chronik": [
     { key: "red", label: "Neuester", selector: ".chrontv__hero", fallback: ".chrontv__empty" },

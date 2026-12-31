@@ -135,7 +135,7 @@
 /* Die feste TV-Leiste oben ist 76 px hoch; die Kopfgeld-Lobby beginnt darunter,
    damit „Spieler“ und der Kopf nicht unter der Leiste verschwinden. */
 body.has-tvbar .kftv__lobby {
-  top: 76px;
+  top: 0;
 }
 
 
@@ -1420,4 +1420,53 @@ body.has-tvbar .kftv__lobby {
   to {
     opacity: 1;
   }
+}
+
+/* ---------- Welle 2: Titeltoken und kompakte Lobby ------------------------ */
+.kftv__titelgross {
+  font-size: clamp(var(--tv-title-min, 36px), 2.6vw, var(--tv-title-max, 42px));
+  line-height: 1.05;
+  margin-top: 2px;
+}
+@media (max-height: 520px) {
+  .kftv__lobby { padding: 2px 14px 4px 24px; gap: 14px; align-items: start; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+  .kftv__lobbylinks { justify-content: flex-start; }
+  .kftv__strich { display: none; }
+  .kftv__claim { margin: 2px 0; font-size: 28px; line-height: 1.08; }
+  .kftv__codepanel { margin-top: 4px; padding: 4px 10px; gap: 10px; }
+  .kftv__codelabel { line-height: 1; }
+  .kftv__code { font-size: 56px; line-height: 1; }
+  .kftv__codeurl { font-size: 28px; line-height: 1.05; }
+  .kftv__qr { width: 84px; height: 84px; padding: 4px; }
+  .kftv__lobbyrechts { display: flex; flex-direction: column; justify-content: flex-start; gap: 4px; }
+  .kftv__spielerbox { padding: 4px 8px; }
+  .kftv__boxkopf { margin-bottom: 2px; align-items: center; }
+  .kftv__boxkopf h2 { font-size: 28px; line-height: 1.05; }
+  .kftv__boxkopf p { line-height: 1.05; }
+  .kftv__sitze { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; margin-top: 2px; }
+  .kftv__sitze { grid-auto-rows: 36px; }
+  .kftv__sitz { height: 36px; min-height: 0; padding: 0 6px; gap: 4px; overflow: hidden; }
+  .kftv__einstellungen { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; padding: 4px 8px; }
+  .kftv__einstellung { flex-direction: column; align-items: stretch; gap: 2px; }
+  .kftv__einstellabel { width: auto; line-height: 1; }
+  .kftv__segmente { gap: 4px; }
+  .kftv__segment { padding: 0 4px; }
+  .kftv__lobbyaktionen { width: 100%; flex-direction: row; align-items: center; gap: 4px; }
+  .kftv__nebenaktionen { flex: 1 1 auto; justify-content: flex-end; gap: 4px; min-width: 0; }
+  .kftv__nebenaktionen .kftv__btn { flex: 0 0 auto; min-width: 0; padding: 0 6px; }
+  .kftv__btn { min-height: 56px; padding: 0 6px; font-size: 28px; }
+  .kftv__btn--gross { flex: 0 0 auto; width: auto; min-height: 56px; padding: 0 12px; font-size: 28px; }
+  .kftv__hinweis { display: none; }
+}
+
+@media (max-height: 460px) {
+  .kftv__kicker, .kftv__strich { display: none; }
+}
+
+@media (min-height: 521px) and (max-height: 820px) {
+  .kftv__lobbyrechts { gap: 4px; }
+  .kftv__spielerbox { padding-top: 6px; padding-bottom: 6px; }
+  .kftv__sitze { gap: 4px; margin-top: 4px; }
+  .kftv__lobbyaktionen { margin-top: 2px; }
+  .kftv__hinweis { line-height: 1.1; }
 }

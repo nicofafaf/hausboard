@@ -19,7 +19,7 @@
 /* Die feste TV-Leiste oben ist 76 px hoch. NULLSTUNDE beginnt darunter,
    damit Titel, Uhr und Protokoll nie verdeckt werden. */
 body.has-tvbar .nstv {
-  top: 76px;
+  top: 0;
 }
 
 .nstv *,
@@ -978,4 +978,42 @@ body.has-tvbar .nstv {
 .nstv.is-ruhig *::after {
   animation: none !important;
   transition: none !important;
+}
+
+/* ---------- Welle 2: Titeltoken und kompakte Lobby ------------------------ */
+.nstv__titelgross {
+  font-size: clamp(var(--tv-title-min, 36px), 2.6vw, var(--tv-title-max, 42px));
+  line-height: 1.05;
+  margin-top: 0;
+}
+@media (max-height: 520px) {
+  .nstv__lobby { padding: 2px 14px 4px 20px; gap: 14px; align-items: start; grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr); }
+  .nstv__lobbylinks { justify-content: flex-start; }
+  .nstv__claim { margin: 0; font-size: 28px; line-height: 1.08; }
+  .nstv__codepanel { margin-top: 4px; padding: 4px 10px; gap: 10px; }
+  .nstv__codelabel { line-height: 1; }
+  .nstv__code { font-size: 48px; line-height: 1; }
+  .nstv__codeurl { margin-top: 0; font-size: 28px; line-height: 1.05; }
+  .nstv__qr { width: 84px; height: 84px; padding: 4px; }
+  .nstv__lobbyrechts { display: flex; flex-direction: column; justify-content: flex-start; gap: 4px; }
+  .nstv__spielerbox { padding: 4px 8px; }
+  .nstv__boxkopf { margin-bottom: 2px; align-items: center; }
+  .nstv__boxkopf h2 { font-size: 28px; line-height: 1.05; }
+  .nstv__boxkopf p { line-height: 1.05; }
+  .nstv__sitze { gap: 3px 4px; margin-top: 2px; }
+  .nstv__sitz { min-height: 36px; padding: 0 6px; gap: 4px; }
+  .nstv__einstellungen { gap: 8px; }
+  .nstv__einstellabel { margin-bottom: 2px; line-height: 1; }
+  .nstv__segmente { gap: 4px; }
+  .nstv__segment { padding: 0 4px; }
+  .nstv__tarnzeile, .nstv__tarntext, .nstv__regeln, .nstv__hinweis { display: none; }
+  .nstv__lobbyaktionen { width: 100%; flex-direction: row; align-items: center; gap: 4px; }
+  .nstv__nebenaktionen { flex: 1 1 auto; justify-content: flex-end; gap: 4px; flex-wrap: nowrap; min-width: 0; }
+  .nstv__nebenaktionen .nstv__btn { flex: 0 0 auto; min-width: 0; padding: 0 6px; }
+  .nstv__btn { min-height: 56px; padding: 0 6px; font-size: 28px; }
+  .nstv__btn--gross { flex: 0 0 auto; width: auto; min-height: 56px; padding: 0 12px; font-size: 28px; }
+}
+
+@media (max-height: 460px) {
+  .nstv__kicker, .nstv__strich { display: none; }
 }

@@ -1,8 +1,8 @@
 /* W2-Dia-Show am TV. Kein :has(), kein color-mix(), kein Subgrid (Amazon Silk). */
 .tvd {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 60;
+  z-index: 2;
   overflow: hidden;
   background: #0b0d10;
   color: #f2efe9;
@@ -20,7 +20,7 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 84px;
+  height: 56px;
   padding: 0 40px;
   display: flex;
   align-items: center;
@@ -45,16 +45,16 @@
 
 .tvd__buehne {
   position: absolute;
-  top: 84px;
+  top: 56px;
   left: 0;
   right: 0;
-  bottom: 88px;
+  bottom: 64px;
 }
 
 .tvd__folie {
   position: absolute;
   inset: 0;
-  padding: 16px 48px 24px;
+  padding: 8px 32px 10px;
   opacity: 0;
   visibility: hidden;
   transition-property: opacity;
@@ -148,7 +148,7 @@
 }
 
 .tvd__task-meta {
-  font-size: 24px;
+  font-size: 28px;
   line-height: 1.2;
   color: #9aa3ad;
 }
@@ -197,7 +197,7 @@
 }
 
 .tvd__termin-zusatz {
-  font-size: 24px;
+  font-size: 28px;
   color: #9aa3ad;
 }
 
@@ -230,7 +230,7 @@
 }
 
 .tvd__person-name {
-  font-size: 16px;
+  font-size: 28px;
   line-height: 1.2;
   color: #f2efe9;
 }
@@ -283,7 +283,7 @@
 }
 
 .tvd__zahllabel {
-  font-size: 16px;
+  font-size: 28px;
   color: #9aa3ad;
 }
 
@@ -373,7 +373,7 @@
 .tvd__bild-datum {
   left: 40px;
   bottom: 112px;
-  font-size: 24px;
+  font-size: 28px;
 }
 
 .tvd__bild-uhr {
@@ -408,7 +408,7 @@
 
 .tvd__uhrtermin {
   margin: 0;
-  font-size: 24px;
+  font-size: 28px;
   color: #9aa3ad;
 }
 
@@ -448,62 +448,62 @@
 
 .tvd__rueckblick-next {
   margin: 0;
-  font-size: 24px;
+  font-size: 28px;
   color: #9aa3ad;
 }
 
 .tvd__offline {
   position: absolute;
-  bottom: 100px;
-  right: 40px;
+  bottom: 72px;
+  right: 32px;
   margin: 0;
-  font-size: 16px;
+  font-size: 28px;
   color: #9aa3ad;
   z-index: 6;
 }
 
-/* Untere Leiste: 88 px, drei Ziele, Symbole 40 px, Label 20 px. */
+/* Untere Leiste: 64 px, drei Ziele ab 56 px, Label 28 px. */
 .tvd__leiste {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 88px;
+  height: 64px;
   z-index: 20;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  gap: 24px;
+  gap: 18px;
   background: #0b0d10;
   border-top: 1px solid rgba(201, 162, 39, 0.35);
 }
 
 .tvd__ziel {
-  min-width: 200px;
-  height: 64px;
-  margin-bottom: 26px;
-  padding: 0 24px;
+  min-width: 184px;
+  height: 56px;
+  margin: 0;
+  padding: 0 18px;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 0;
+  gap: 8px;
   color: #9aa3ad;
   text-decoration: none;
-  border-radius: 4px;
+  border-radius: 999px;
   outline: none;
 }
 
 .tvd__ziel svg {
-  width: 40px;
-  height: 40px;
+  width: 28px;
+  height: 28px;
   display: block;
   flex-shrink: 0;
 }
 
 .tvd__ziel-label {
-  font-size: 20px;
-  line-height: 22px;
+  font-size: 28px;
+  line-height: 1;
 }
 
 .tvd .tvd__leiste .tvd__ziel:focus,
@@ -511,4 +511,33 @@
   color: #f2efe9;
   outline: 3px solid #c9a227 !important;
   outline-offset: 2px !important;
+}
+
+/* ---------- Welle 2: kompakte Höhenstufen für 400–520 px ------------------ */
+@media (max-height: 520px) {
+  .tvd__kopf { height: 48px; padding: 0 24px; }
+  .tvd__buehne { top: 48px; bottom: 60px; }
+  .tvd__leiste { height: 60px; gap: 12px; }
+  .tvd__ziel { min-width: 170px; height: 56px; padding: 0 14px; }
+  .tvd__folie { padding: 0 24px; }
+  .tvd__spalten { gap: 16px; }
+  .tvd__spaltenname { margin-bottom: 1px; font-size: 28px; line-height: 1; }
+  .tvd__liste { gap: 0; }
+  .tvd__task { padding: 0 8px; gap: 0; }
+  .tvd__task-titel, .tvd__task-meta { line-height: 1; }
+  .tvd__task-titel { font-size: 28px; }
+  .tvd__termine { gap: 2px; }
+  .tvd__termin { padding: 2px 6px; }
+  .tvd__termin-datum, .tvd__termin-titel, .tvd__termin-zusatz { line-height: 1.08; }
+  .tvd__heute, .tvd__essen { gap: 8px; }
+  .tvd__person { gap: 2px; }
+  .tvd__figur { height: 64px; }
+  .tvd__zahl { line-height: 0.95; }
+  .tvd__bild-datum, .tvd__bild-uhr { bottom: 68px; }
+}
+
+@media (max-height: 460px) {
+  .tvd__kopf { display: none; }
+  .tvd__buehne { top: 0; bottom: 56px; }
+  .tvd__leiste { height: 56px; }
 }

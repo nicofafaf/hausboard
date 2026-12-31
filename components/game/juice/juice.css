@@ -907,3 +907,80 @@ html[data-juice-hitstop="an"] .fp-tv * {
     animation: none !important;
   }
 }
+
+/* ---------- TV Welle 2: kompakte Lobbys bei 400–520 px ------------------- */
+@media (max-height: 520px) {
+  html[data-spb="tv"] .smtv__lobby {
+    gap: 12px;
+    padding: 2px 14px 4px 22px;
+    align-items: start;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  }
+
+  html[data-spb="tv"] .smtv__codepanel {
+    margin-top: 4px;
+    padding: 4px 10px;
+    gap: 10px;
+  }
+
+  html[data-spb="tv"] .smtv__code {
+    font-size: 44px;
+    line-height: 1;
+    letter-spacing: 0.08em;
+  }
+
+  html[data-spb="tv"] .smtv__qr {
+    width: 84px;
+    height: 84px;
+    padding: 4px;
+  }
+
+  html[data-spb="tv"] .kftv__lobby {
+    gap: 12px;
+    padding: 2px 14px 4px 24px;
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    align-items: start;
+  }
+
+  html[data-spb="tv"] .kftv__codepanel {
+    margin-top: 4px;
+    padding: 4px 10px;
+    gap: 10px;
+  }
+
+  html[data-spb="tv"] .kftv__code {
+    font-size: 48px;
+    line-height: 1;
+    letter-spacing: 0.06em;
+  }
+
+  html[data-spb="tv"] .kftv__qr {
+    width: 84px;
+    height: 84px;
+    padding: 4px;
+  }
+
+  html[data-spb="tv"] .nstv__lobby {
+    padding: 2px 14px 4px 20px;
+    gap: 12px;
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    align-items: start;
+  }
+
+  html[data-spb="tv"] .nstv__codepanel {
+    margin-top: 4px;
+    padding: 4px 10px;
+    gap: 10px;
+  }
+
+  html[data-spb="tv"] .nstv__code {
+    font-size: 40px;
+    line-height: 1;
+  }
+
+  html[data-spb="tv"] .nstv__qr {
+    width: 84px;
+    height: 84px;
+    padding: 4px;
+  }
+}

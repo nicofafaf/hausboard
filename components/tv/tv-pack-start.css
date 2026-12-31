@@ -206,3 +206,29 @@
   font-size: clamp(30px, 2.3vw, 40px);
   line-height: 1.28;
 }
+
+/* ---------- Welle 2: Titel-Token und kompakte Tageskarten ----------------- */
+.tvka[data-tvka-page="pack"] { padding-bottom: clamp(6px, 1.2vh, 16px); }
+.tvka[data-tvka-klassisch="true"][data-tvka-page="pack"] .tvka__title,
+.tvka[data-tvka-page="pack"] .tvka__title {
+  margin-top: 0;
+  font-size: clamp(var(--tv-title-min, 36px), 2.6vw, var(--tv-title-max, 42px));
+  line-height: 1.05;
+}
+.tvka[data-tvka-page="pack"] .tvka__hero { max-width: min(64rem, 82vw); }
+.tvka[data-tvka-page="pack"] .tvka__rule { margin: clamp(2px, 0.5vh, 8px) 0; }
+.tvka[data-tvka-page="pack"] .tvka__pill { margin: clamp(2px, 0.5vh, 8px) 0 0; }
+.tvka[data-tvka-page="pack"] .tvka__stage { padding-top: clamp(4px, 0.7vh, 10px); }
+.tvpa__row { gap: clamp(6px, 0.8vw, 12px); }
+.tvpa__card { padding: clamp(6px, 0.9vw, 12px) clamp(8px, 1vw, 14px); border-radius: 14px; }
+.tvpa__symbol { width: 34px; height: 34px; }
+.tvpa__label { padding-top: 2px; line-height: 1.08; }
+.tvpa__stand { padding-top: 2px; line-height: 1.12; }
+.tvpa__card.is-active { transform: translateY(-3px) scale(1.025); }
+@media (max-height: 450px) {
+  .tvka[data-tvka-page="pack"] { padding-bottom: 2px; }
+  .tvpa__row { gap: 5px; }
+  .tvpa__card { padding: 3px 8px; }
+  .tvpa__symbol { width: 26px; height: 26px; }
+  .tvpa__label, .tvpa__stand { padding-top: 0; line-height: 1.04; }
+}

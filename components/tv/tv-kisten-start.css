@@ -181,3 +181,27 @@
     animation: none;
   }
 }
+
+/* ---------- Welle 2: Titel-Token und kompakte Bühne in der Resthöhe -------- */
+.tvka[data-tvka-page="kisten"] .tvka__title {
+  margin: 0;
+  font-size: clamp(var(--tv-title-min, 36px), 2.6vw, var(--tv-title-max, 42px));
+  line-height: 1.05;
+}
+.tvka[data-tvka-page="kisten"] .tvka__rule { margin: clamp(2px, 0.6vh, 8px) 0; }
+.tvka[data-tvka-page="kisten"] .tvka__pill { margin-top: clamp(2px, 0.6vh, 8px); }
+.tvka[data-tvka-page="kisten"] .tvka__stage { padding-top: clamp(4px, 0.8vh, 10px); }
+.tvks__row { gap: clamp(10px, 1.4vw, 28px); }
+.tvks__card { padding: clamp(8px, 1.1vw, 16px); border-radius: 14px; }
+.tvks__top { min-height: clamp(36px, 2.6vw, 52px); }
+.tvks__art { width: clamp(48px, 3.4vw, 68px); }
+.tvks__label { padding-top: clamp(4px, 0.6vh, 8px); line-height: 1.1; }
+.tvks__bringt { padding-top: clamp(4px, 0.6vh, 8px); line-height: 1.15; }
+.tvks__card.is-active { transform: translateY(-4px) scale(1.03); }
+@media (max-height: 450px) {
+  .tvks__row { gap: 8px; }
+  .tvks__card { padding: 5px 10px; }
+  .tvks__top { min-height: 30px; }
+  .tvks__art { width: clamp(36px, 3vw, 48px); }
+  .tvks__label, .tvks__bringt { padding-top: 2px; }
+}

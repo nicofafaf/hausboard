@@ -26,7 +26,7 @@
 /* Die feste TV-Leiste oben ist 76 px hoch; die Lobby beginnt darunter, sonst
    liegt der Titel bei 720 unter der Leiste. */
 body.has-tvbar .lobbytv {
-  top: 76px;
+  top: 0;
 }
 
 .lobbytv *,
@@ -719,8 +719,8 @@ body.has-tvbar .lobbytv {
 }
 
 .lobbytv__stagebar {
-  position: fixed;
-  top: clamp(12px, 2vh, 24px);
+  position: absolute;
+  top: clamp(4px, 1vh, 12px);
   left: 50%;
   transform: translateX(-50%);
   z-index: 130;
@@ -739,9 +739,9 @@ body.has-tvbar .lobbytv {
 }
 
 .lobbytv__stageerror {
-  position: fixed;
+  position: absolute;
   left: 50%;
-  top: clamp(86px, 11vh, 118px);
+  top: 70px;
   transform: translateX(-50%);
   z-index: 131;
   color: #f2efe9;
@@ -808,4 +808,45 @@ body.has-tvbar .lobbytv {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* ---------- Welle 2: Höhenstufen 520/450/400 ------------------------------- */
+@media (max-height: 520px) {
+  .lobbytv { gap: 4px; padding: 4px clamp(18px, 2vw, 28px); }
+  .lobbytv__head { min-height: 28px; }
+  .lobbytv__title { font-size: clamp(var(--tv-title-min, 36px), 2.6vw, var(--tv-title-max, 42px)); line-height: 1.05; }
+  .lobbytv__rule { margin: 2px 0; }
+  .lobbytv__choosebody { justify-content: flex-start; }
+  .lobbytv__kinds { gap: 6px; margin-top: 6px; }
+  .lobbytv__kind { min-height: 56px; padding: 4px 12px; border-radius: 12px; font-size: 28px; }
+  .lobbytv__grid { gap: 12px; }
+  .lobbytv__qr { width: clamp(76px, 11vh, 120px); height: clamp(76px, 11vh, 120px); }
+  .lobbytv__side { gap: 4px; padding: 6px 8px; }
+  .lobbytv__team { padding: 2px 6px 2px 10px; }
+  .lobbytv__codes { gap: 2px; }
+  .lobbytv__code { font-size: clamp(52px, 8vh, 76px); }
+}
+
+/* Welle 2: offene Lobby bei 400–450 px */
+@media (max-height: 460px) {
+  .lobbytv__grid { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 8px; }
+  .lobbytv__controls { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 8px; padding-top: 4px; }
+  .lobbytv__controlrow { flex-wrap: nowrap; gap: 8px; }
+  .lobbytv__controlrow--end { flex: 0 1 auto; }
+  .lobbytv__label, .lobbytv__status { white-space: nowrap; }
+  .lobbytv__actions { flex-wrap: nowrap; gap: 4px; }
+  .lobbytv__actions .lobbytv__btn { padding: 0 8px; }
+  .lobbytv__team { min-height: 0; padding: 2px 6px 2px 10px; }
+  .lobbytv__teamactions { gap: 2px; }
+  .lobbytv__teamactions .lobbytv__btn { padding: 0 8px; }
+}
+
+@media (max-height: 460px) {
+  .lobbytv[data-lobby-open-view] > .lobbytv__head { display: none; }
+  .lobbytv__grid { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); }
+  .lobbytv__side { padding: 3px 8px; }
+  .lobbytv__controlrow { gap: 6px; }
+  .lobbytv__setting { gap: 6px; }
+  .lobbytv__choice { min-width: 52px; padding: 0 6px; }
+  .lobbytv__actions .lobbytv__btn { padding: 0 6px; }
 }

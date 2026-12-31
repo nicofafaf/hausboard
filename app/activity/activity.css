@@ -745,11 +745,11 @@
 
 .act-hand__karte .act-hand__joker {
   margin-top: 0;
-  min-height: 48px;
+  min-height: 56px;
 }
 
 .act-hand__karte .act-hand__fertig {
-  min-height: 52px;
+  min-height: 56px;
 }
 
 .act-hand__kartehint {
@@ -784,11 +784,11 @@
   }
 
   .act-hand__karte .act-hand__joker {
-    min-height: 46px;
+    min-height: 56px;
   }
 
   .act-hand__karte .act-hand__fertig {
-    min-height: 48px;
+    min-height: 56px;
   }
 
   .act-hand__kartehint {

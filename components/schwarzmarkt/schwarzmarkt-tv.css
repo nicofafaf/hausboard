@@ -17,7 +17,7 @@
 }
 
 body.has-tvbar .smtv {
-  top: 76px;
+  top: 0;
 }
 
 .smtv *,
@@ -1074,8 +1074,8 @@ body.has-tvbar .smtv {
 
 /* ---------- Abendwertung: ruhige Buehne am Spielende ---------------------- */
 .smtv__abend {
-  position: fixed;
-  inset: 84px 26px 24px;
+  position: absolute;
+  inset: 8px 16px;
   z-index: 20;
   display: flex;
   flex-direction: column;
@@ -1165,4 +1165,54 @@ body.has-tvbar .smtv {
   to {
     opacity: 1;
   }
+}
+
+/* ---------- Welle 2: Titeltoken und kompakte Lobby ------------------------ */
+.smtv__titelgross {
+  font-size: clamp(var(--tv-title-min, 36px), 2.6vw, var(--tv-title-max, 42px));
+  line-height: 1.05;
+  margin-top: 2px;
+}
+@media (max-height: 520px) {
+  .smtv__lobby { padding: 2px 14px 4px 22px; gap: 14px; align-items: start; }
+  .smtv__lobbylinks { justify-content: flex-start; }
+  .smtv__kicker { line-height: 1; }
+  .smtv__strich { display: none; }
+  .smtv__claim { margin: 2px 0; max-width: none; font-size: 28px; line-height: 1.08; }
+  .smtv__codepanel { margin-top: 4px; padding: 4px 10px; gap: 10px; }
+  .smtv__codelabel { line-height: 1; }
+  .smtv__code { font-size: 48px; line-height: 1; }
+  .smtv__codeurl { margin-top: 0; font-size: 28px; line-height: 1.05; }
+  .smtv__qr { width: 84px; height: 84px; padding: 4px; }
+  .smtv__lobbyrechts { display: flex; flex-direction: column; justify-content: flex-start; gap: 4px; }
+  .smtv__spielerbox { padding: 4px 8px; }
+  .smtv__boxkopf { margin-bottom: 2px; align-items: center; }
+  .smtv__boxkopf h2 { font-size: 28px; line-height: 1.05; }
+  .smtv__boxkopf p { line-height: 1.05; }
+  .smtv__sitze { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; margin-top: 2px; }
+  .smtv__sitz { height: 36px; gap: 4px; padding: 0 4px; }
+  .smtv__sitzzeichen, .smtv__sitzleer { width: 28px; height: 28px; font-size: 28px; }
+  .smtv__einstellungen { margin-top: 2px; gap: 8px; }
+  .smtv__einstellung { gap: 2px; }
+  .smtv__einstellabel { line-height: 1; }
+  .smtv__segmente { gap: 4px; }
+  .smtv__segment { padding: 0 4px; }
+  .smtv__regeln, .smtv__hinweis { display: none; }
+  .smtv__lobbyaktionen { width: 100%; margin-top: 0; flex-direction: row; align-items: center; gap: 4px; }
+  .smtv__nebenaktionen { flex: 1 1 auto; justify-content: flex-end; gap: 4px; min-width: 0; }
+  .smtv__nebenaktionen > * { flex: 0 0 auto; min-width: 0; padding: 0 6px; }
+  .smtv__btn { min-height: 56px; padding: 0 6px; font-size: 28px; }
+  .smtv__btn--gross { flex: 0 0 auto; width: auto; min-height: 56px; padding: 0 12px; font-size: 28px; }
+}
+
+@media (max-height: 460px) {
+  .smtv__kicker, .smtv__strich { display: none; }
+}
+
+@media (min-height: 521px) and (max-height: 820px) {
+  .smtv__lobbyrechts { gap: 4px; }
+  .smtv__spielerbox { padding-top: 6px; padding-bottom: 6px; }
+  .smtv__sitze { gap: 4px; margin-top: 4px; }
+  .smtv__lobbyaktionen { margin-top: 2px; }
+  .smtv__hinweis { line-height: 1.1; }
 }

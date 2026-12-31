@@ -440,3 +440,12 @@
   .tvs__label { font-size: clamp(32px, 3.6vh + 14px, 44px); }
   .tvs__btn { margin-top: 2px; padding: 0 18px; }
 }
+
+/* ---------- Welle 2: Pillen mindestens 48 px, Ziele 56 px ---------------- */
+.tvka[data-tvka-page="spiele"] .tvka__hero--kopf .tvka__pill,
+.tvka[data-tvka-page="spiele"] .tvka__kopfzeile .tvka__pill {
+  min-height: 48px;
+  padding: 0 16px;
+}
+.tvka[data-tvka-page="spiele"] .tvs__btn { min-height: 56px; }
+.tvka[data-tvka-page="spiele"] .tvs__card { min-height: 56px; }

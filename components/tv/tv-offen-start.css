@@ -16,14 +16,13 @@
   --tvof-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia,
     "Liberation Serif", "DejaVu Serif", "Times New Roman", serif;
 
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 80;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   width: 100%;
-  height: 100vh;
-  height: 100dvh;
+  height: auto;
   margin: 0;
   padding: clamp(10px, 1.6vh, 22px) clamp(32px, 3.4vw, 68px) clamp(12px, 1.8vh, 24px);
   overflow: hidden;
@@ -41,11 +40,10 @@
   box-sizing: border-box;
 }
 
-/* Mit der TV-Leiste oben beginnt die feste Seite 76 px tiefer, wie TvKeyart. */
+/* Die Seite lebt in der Rahmenzeile zwischen Bereichsleiste und Farbtasten. */
 body.has-tvbar .tvof {
-  top: 76px;
-  height: calc(100vh - 76px);
-  height: calc(100dvh - 76px);
+  top: 0;
+  height: auto;
 }
 
 /* ---------- Hintergrund: ruhiges Keyart, links und unten dunkel ----------- */
@@ -488,4 +486,52 @@ body.has-tvbar .tvof {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* ---------- Welle 2: Höhenstufen 520/450/400 ------------------------------- */
+@media (max-height: 520px) {
+  .tvof { padding: 2px clamp(24px, 3vw, 56px); }
+  .tvof__brand { min-height: 56px; }
+  .tvof__head { min-height: 56px; }
+  .tvof__hero { padding-top: 0; margin-top: 0; }
+  .tvof__datum { line-height: 1; }
+  .tvof__zahlen { margin-top: 0; gap: 2px 24px; }
+  .tvof__zahlwert { font-size: clamp(40px, 4.8vw, 56px); }
+  .tvof__zahlwort { font-size: 28px; }
+  .tvof__zahl--ruhig { font-size: clamp(36px, 4.2vw, 48px); }
+  .tvof__satz { margin-top: 2px; font-size: 28px; line-height: 1.1; }
+  .tvof__ansage { margin-top: 4px; padding: 4px clamp(12px, 1.4vw, 20px); }
+  .tvof__ansage-meta { font-size: 28px; line-height: 1.08; }
+  .tvof__ansage-satz { margin-top: 0; font-size: 28px; line-height: 1.12; }
+  .tvof__liste-wrap { margin-top: 4px; margin-bottom: 0; }
+  .tvof__liste { gap: 3px; }
+  .tvof__task { padding: 2px clamp(12px, 1.4vw, 20px); }
+  .tvof__titel, .tvof__handlung, .tvof__meta { font-size: 28px; }
+  .tvof__titel, .tvof__meta { line-height: 1.08; }
+}
+@media (max-height: 450px) {
+  .tvof__ansage { margin-top: 2px; padding: 2px 12px; }
+  .tvof__ansage-satz { line-height: 1.05; }
+  .tvof__liste { gap: 2px; }
+  .tvof__task { padding: 1px 12px; }
+}
+
+/* Welle 2: bei 400–520 px Aufgaben in zwei Spalten, Kopfzeile einzeilig. */
+@media (max-height: 520px) {
+  .tvof__hero { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; }
+  .tvof__zahlen { margin-top: 0; }
+  .tvof__satz { flex: 0 0 100%; margin-top: 2px; font-size: 28px; line-height: 1.05; }
+  .tvof__liste-wrap { margin-top: 4px; }
+  .tvof__liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; }
+  .tvof__task { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding: 1px 12px; }
+  .tvof__titel, .tvof__handlung, .tvof__meta { font-size: 28px; line-height: 1; }
+  .tvof__meta { flex-wrap: wrap; white-space: normal; }
+}
+
+@media (max-height: 460px) {
+  .tvof__head { display: none; }
+}
+
+@media (max-height: 420px) {
+  .tvof__satz { display: none; }
 }
