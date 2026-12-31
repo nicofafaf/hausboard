@@ -449,3 +449,27 @@
 }
 .tvka[data-tvka-page="spiele"] .tvs__btn { min-height: 56px; }
 .tvka[data-tvka-page="spiele"] .tvs__card { min-height: 56px; }
+
+
+/* ---------- Welle 3: volle Breite, klarer Kopf, Kicker/Titel ≥ 28 px ---- */
+.tvka[data-tvka-page="spiele"] .tvka__hero--kopf .tvka__date {
+  color: #9aa3ad;
+}
+@media (max-height: 520px) {
+  .tvka[data-tvka-klassisch="true"][data-tvka-page="spiele"] {
+    padding-top: 4px;
+    padding-bottom: 2px;
+  }
+  .tvka[data-tvka-page="spiele"] .tvka__stage { padding-top: 3px; }
+  .tvka[data-tvka-page="spiele"] .tvs__viewport { max-width: none; }
+  .tvka[data-tvka-page="spiele"] .tvs__item { padding: 4px; }
+  .tvka[data-tvka-page="spiele"] .tvs__carousel { gap: 3px; }
+  .tvka[data-tvka-page="spiele"] .tvs__card { padding: 6px 16px; gap: 12px; }
+  .tvka[data-tvka-page="spiele"] .tvs__kategorie { font-size: 28px; line-height: 1; }
+  .tvka[data-tvka-page="spiele"] .tvs__label {
+    font-size: clamp(36px, 3.6vh + 14px, 44px);
+    line-height: 1.02;
+  }
+  .tvka[data-tvka-page="spiele"] .tvs__note { font-size: 28px; line-height: 1; }
+  .tvka[data-tvka-page="spiele"] .tvs__btn { margin-top: 0; padding: 0 16px; }
+}

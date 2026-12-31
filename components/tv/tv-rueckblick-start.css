@@ -6,7 +6,7 @@
  */
 
 .tvka[data-tvka-page="rueckblick"] .tvka__hero {
-  max-width: min(52rem, 66vw);
+  max-width: none;
   padding-top: clamp(8px, 2.4vh, 32px);
 }
 

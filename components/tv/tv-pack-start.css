@@ -212,10 +212,10 @@
 .tvka[data-tvka-klassisch="true"][data-tvka-page="pack"] .tvka__title,
 .tvka[data-tvka-page="pack"] .tvka__title {
   margin-top: 0;
-  font-size: clamp(var(--tv-title-min, 36px), 2.6vw, var(--tv-title-max, 42px));
+  font-size: var(--ka-title);
   line-height: 1.05;
 }
-.tvka[data-tvka-page="pack"] .tvka__hero { max-width: min(64rem, 82vw); }
+.tvka[data-tvka-page="pack"] .tvka__hero { max-width: none; }
 .tvka[data-tvka-page="pack"] .tvka__rule { margin: clamp(2px, 0.5vh, 8px) 0; }
 .tvka[data-tvka-page="pack"] .tvka__pill { margin: clamp(2px, 0.5vh, 8px) 0 0; }
 .tvka[data-tvka-page="pack"] .tvka__stage { padding-top: clamp(4px, 0.7vh, 10px); }

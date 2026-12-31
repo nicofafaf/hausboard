@@ -304,7 +304,7 @@
 .tvka[data-tvka-page="sammlung"] { padding-bottom: clamp(6px, 1.2vh, 16px); }
 .tvka[data-tvka-page="sammlung"] .tvka__head { min-height: 44px; }
 .tvka[data-tvka-page="sammlung"] .tvka__title {
-  font-size: clamp(var(--tv-title-min, 36px), 2.6vw, var(--tv-title-max, 42px));
+  font-size: var(--ka-title);
   line-height: 1.05;
 }
 .tvka[data-tvka-page="sammlung"] .tvka__hero { gap: 2px 10px; }
@@ -337,7 +337,7 @@
 @media (max-height: 520px) {
   .tvka[data-tvka-page="sammlung"] { padding-top: 2px; padding-bottom: 2px; }
   .tvka[data-tvka-page="sammlung"] .tvka__hero { min-height: 36px; }
-  .tvka[data-tvka-page="sammlung"] .tvka__title { font-size: 36px; line-height: 1; }
+  .tvka[data-tvka-page="sammlung"] .tvka__title { font-size: var(--ka-title); line-height: 1; }
   .tvka[data-tvka-page="sammlung"] .tvka__stage { padding-top: 0; }
   .tvka[data-tvka-page="sammlung"] .tvka__foot { position: absolute; top: 38px; right: var(--ka-pad); z-index: 5; width: auto; min-height: 56px; padding: 0; }
   .tvsam { gap: 2px; }

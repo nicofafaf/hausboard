@@ -153,3 +153,17 @@
 .tve__label { padding-top: clamp(4px, 0.8vh, 8px); font-size: clamp(28px, 1.5vw, 34px); white-space: normal; overflow-wrap: anywhere; }
 .tve__note { font-size: 28px; line-height: 1.1; white-space: normal; }
 .tve__card.is-active { transform: translateY(-4px) scale(1.03); }
+
+
+/* ---------- Welle 3: Karten füllen die Resthöhe, Bilder ≥ 90 px ---------- */
+@media (max-height: 520px) {
+  .tvka[data-tvka-page="essen"] { padding-top: 4px; padding-bottom: 6px; }
+  .tvka[data-tvka-page="essen"] .tvka__stage { align-items: stretch; padding-top: 4px; }
+  .tvka[data-tvka-page="essen"] .tve__row { height: 100%; align-items: stretch; gap: 12px; }
+  .tve__item { min-height: 0; }
+  .tve__card { height: 100%; }
+  .tve__frame { flex: 1 1 auto; height: auto; min-height: 96px; }
+  .tve__label { padding-top: 6px; font-size: 30px; line-height: 1.05; white-space: nowrap; }
+  .tve__note { padding-top: 0; font-size: 28px; line-height: 1.05; white-space: nowrap; }
+  .tve__card.is-active { transform: translateY(-2px) scale(1.015); }
+}

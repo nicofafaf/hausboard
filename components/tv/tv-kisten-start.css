@@ -185,7 +185,7 @@
 /* ---------- Welle 2: Titel-Token und kompakte Bühne in der Resthöhe -------- */
 .tvka[data-tvka-page="kisten"] .tvka__title {
   margin: 0;
-  font-size: clamp(var(--tv-title-min, 36px), 2.6vw, var(--tv-title-max, 42px));
+  font-size: var(--ka-title);
   line-height: 1.05;
 }
 .tvka[data-tvka-page="kisten"] .tvka__rule { margin: clamp(2px, 0.6vh, 8px) 0; }

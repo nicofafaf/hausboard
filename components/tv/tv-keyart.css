@@ -16,7 +16,7 @@
   --ka-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ka-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia,
     "Liberation Serif", "DejaVu Serif", "Times New Roman", serif;
-  --ka-title: clamp(36px, 2.6vw, 42px);
+  --ka-title: clamp(40px, 2.6vw, 42px);
 
   position: absolute;
   inset: 0;
@@ -99,13 +99,14 @@
 }
 
 .tvka__date {
-  flex: 0 0 auto;
+  flex: 0 0 100%;
+  order: -1;
   margin: 0;
-  color: var(--ka-brass);
+  color: var(--ka-muted);
   font-size: 28px;
   font-weight: 500;
   letter-spacing: 0.04em;
-  line-height: 1.1;
+  line-height: 1.05;
   white-space: nowrap;
 }
 
@@ -133,15 +134,20 @@
 .tvka__status {
   flex: 0 1 auto;
   min-width: 0;
-  margin: 0;
+  margin: 0 0 0 auto;
   color: var(--ka-light);
   font-size: 28px;
   font-weight: 400;
-  line-height: 1.1;
+  line-height: 1.05;
+  text-align: right;
   overflow-wrap: anywhere;
 }
 
-.tvka__hero--kopf .tvka__date { order: 2; }
+.tvka__status:empty + .tvka__pill {
+  margin-left: auto;
+}
+
+.tvka__hero--kopf .tvka__date { order: -1; flex: 0 0 100%; }
 .tvka__hero--kopf .tvka__title { order: 1; }
 .tvka__hero--kopf .tvka__rule { display: none; }
 .tvka__hero--kopf .tvka__status { display: none; }
@@ -320,7 +326,7 @@
 }
 
 @media (max-height: 450px) {
-  .tvka__hero { gap: 2px 10px; }
+  .tvka__hero { gap: 1px 10px; }
   .tvka__pill { min-height: 38px; padding: 0 12px; }
 }
 
@@ -341,4 +347,34 @@
     transition-duration: 0s !important;
     transition-delay: 0s !important;
   }
+}
+
+
+/* ---------- Welle 3: ruhiger Kopf, Datum über dem Titel ---------------- */
+/* Datum steht als kleine graue Zeile über dem 40–42-px-Titel; Status und
+   Feld bleiben rechts. Kein zweiter Kopf, keine doppelte Leiste. */
+.tvka__hero {
+  row-gap: 1px;
+  column-gap: 12px;
+  align-items: center;
+}
+.tvka__date {
+  flex: 0 0 100%;
+  order: -1;
+  color: var(--ka-muted);
+  line-height: 1.05;
+}
+.tvka__title {
+  line-height: 1.02;
+}
+.tvka__hero--kopf .tvka__date {
+  order: -1;
+  flex: 0 0 100%;
+}
+.tvka__hero--kopf .tvka__clock {
+  margin-left: auto;
+}
+@media (max-height: 520px) {
+  .tvka__hero { row-gap: 0; column-gap: 12px; }
+  .tvka__status { line-height: 1.02; }
 }

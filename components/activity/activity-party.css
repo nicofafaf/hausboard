@@ -682,3 +682,36 @@ body.has-tvbar .act-salon {
   .act-salon__team { padding: 4px 6px; }
   .act-salon__leer { line-height: 1.05; }
 }
+
+
+/* ---------- Welle 3: Lobby kompakt, Code/QR groß, Teams füllen rechts --- */
+@media (max-height: 520px) {
+  .act-salon { padding-top: 2px; padding-bottom: 2px; }
+  .act-salon__raster {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    margin-top: 0;
+    gap: 12px;
+    align-items: stretch;
+  }
+  .act-salon__beitritt { align-items: stretch; gap: 12px; }
+  .act-salon__qrrahmen { height: 150px; flex: none; align-self: flex-start; }
+  .act-salon__steuerung { justify-content: flex-start; gap: 4px; }
+  .act-salon__code { font-size: 72px; line-height: 0.95; }
+  .act-salon__anzahl { gap: 4px; }
+  .act-salon__zeit { flex-wrap: nowrap; gap: 5px; }
+  .act-salon__zeitbtn { padding: 0 4px; }
+  .act-salon__felder { flex-basis: auto; font-size: 28px; }
+  .act-salon__aktionen { margin-top: auto; gap: 8px; }
+  .act-salon__btn { min-height: 56px; padding: 0 10px; }
+  .act-salon__btn--start { min-height: 56px; padding: 0 18px; font-size: 30px; }
+  .act-salon__teams {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    align-content: stretch;
+    gap: 8px;
+  }
+  .act-salon__team { justify-content: center; gap: 4px; padding: 6px 8px; }
+  .act-salon__members { flex: 0 1 auto; gap: 2px; }
+  .act-salon__bild { width: 52px; height: 52px; }
+  .act-salon__spieler { min-height: 40px; padding: 2px 6px; }
+}
