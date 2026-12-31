@@ -64,6 +64,7 @@ export default function ActivityTv({
   onZurLobby,
   onWertung,
   onVerstoss,
+  onBuzzerWertung,
   busy = false,
   error = null,
 }: {
@@ -75,6 +76,7 @@ export default function ActivityTv({
   onZurLobby?: () => void;
   onWertung?: (outcome: "richtig" | "weiter") => void;
   onVerstoss?: () => void;
+  onBuzzerWertung?: (outcome: "richtig" | "falsch") => void;
   busy?: boolean;
   error?: string | null;
 }) {
@@ -263,6 +265,7 @@ export default function ActivityTv({
         onClose={() => onClose?.()}
         onWertung={(outcome) => onWertung?.(outcome)}
         onVerstoss={() => onVerstoss?.()}
+        onBuzzerWertung={(outcome) => onBuzzerWertung?.(outcome)}
         tonStumm={tonStumm}
         onTonStumm={toggleTon}
         kontrollansicht={kontrollansicht}

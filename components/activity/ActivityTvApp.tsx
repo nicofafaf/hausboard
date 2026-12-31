@@ -32,6 +32,7 @@ function ActivityStage({
   error,
   onWertung,
   onVerstoss,
+  onBuzzerWertung,
 }: {
   lobby: LobbyView;
   control: (action: string, extra?: Record<string, unknown>) => Promise<boolean>;
@@ -39,6 +40,7 @@ function ActivityStage({
   error: string | null;
   onWertung: (outcome: "richtig" | "weiter") => void;
   onVerstoss: () => void;
+  onBuzzerWertung: (outcome: "richtig" | "falsch") => void;
 }) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   useTvFocus(rootRef);
@@ -75,6 +77,7 @@ function ActivityStage({
         onZurLobby={() => void control("zurLobby")}
         onWertung={onWertung}
         onVerstoss={onVerstoss}
+        onBuzzerWertung={onBuzzerWertung}
         busy={busy}
         error={error}
       />
@@ -342,6 +345,7 @@ export default function ActivityTvApp({
       busy={busy}
       error={error}
       onWertung={(outcome) => void control("wertung", { outcome })}
+      onBuzzerWertung={(outcome) => void control("buzzerWertung", { outcome })}
       onVerstoss={() => void control("verstoss")}
     />
   );

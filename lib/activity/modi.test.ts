@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   ACTIVITY_BLITZ_TURN_MS,
   ACTIVITY_BLITZ_ZIEL_INDEX,
+  ACTIVITY_OFFEN_MS,
+  activityBeginneZug,
   activityZielIndex,
+  buzzerWertungActivity,
   advanceActivity,
   buzzActivity,
   createActivityRoom,
@@ -47,6 +50,9 @@ function setTeamFeld(room: ReturnType<typeof createActivityRoom>, teamId: string
   return {
     ...room,
     teams: room.teams.map((team) => (team.id === teamId ? { ...team, feld } : team)),
+    players: room.players.map((player) =>
+      player.teamId === teamId ? { ...player, feld } : player,
+    ),
   };
 }
 
@@ -86,7 +92,9 @@ describe("Klassik", () => {
     expect(room.term?.stufe).toBe(4);
     expect(ACTIVITY_CATEGORIES).toContain(room.term?.category);
     expect(room.usedIds).toContain(room.term?.id);
-    expect(room.term?.tabuHints?.length).toBeGreaterThan(0);
+    if (room.term?.category === "beschreiben") {
+      expect(room.term?.tabuHints?.length).toBeGreaterThan(0);
+    }
 
     const tv = publicActivity(room, "tv", T0 + 1210);
     expect(tv.term).toBeNull();
@@ -96,34 +104,37 @@ describe("Klassik", () => {
     expect(publicActivity(room, "play", T0 + 1210, HOST.id).me?.jokerAvailable).toBe(true);
   });
 
-  it("wertet Richtig mit Risikoschritten und offener Runde für beide Teams", () => {
+  it("öffnet auf dem Doppel-Feld die Offene Runde mit 6 Punkten und lässt nur das Buzzer-Team ziehen", () => {
     let room = klassikRoom();
-    // Rotes Feld (Doppel) als Ausgangsfeld für die Offene Runde.
+    // Team 1 steht auf dem Doppel-Feld (Index 5) am Zug.
     room = setTeamFeld(room, "t1", 5);
-    room = waehleRisiko(room, HOST.id, 4, T0 + 1200, seeded());
+    room = activityBeginneZug(room, T0 + 1100);
+    expect(room.step).toBe("offen");
+    expect(room.term).toBeNull();
+    room = advanceActivity(room, T0 + 1100 + ACTIVITY_OFFEN_MS);
+    expect(room.step).toBe("karte");
     expect(room.offeneRunde).toBe(true);
+    expect(room.termPunkte).toBe(6);
+    expect(room.risiko).toBeNull();
     const geheimId = room.term!.id;
 
-    room = buzzActivity(room, SELINA.id, T0 + 1500);
+    // Darsteller darf nicht buzzern, Gegner schon.
+    expect(() => buzzActivity(room, HOST.id, T0 + 3200)).toThrow();
+    room = buzzActivity(room, SELINA.id, T0 + 3200);
     expect(room.buzzer?.playerId).toBe(SELINA.id);
-    expect(room.buzzerSperreBis).toBe(T0 + 1500 + 3000);
-    expect(publicActivity(room, "tv", T0 + 1600).buzzer?.playerName).toBe("Selina");
-    // Zweiter Druck zur gleichen Zeit verliert.
-    expect(() => buzzActivity(room, SELINA.id, T0 + 1500)).toThrow();
-    expect(() => buzzActivity(room, HOST.id, T0 + 1500)).toThrow();
+    expect(room.buzzer?.teamName).toBe("Kleine Flamme");
+    expect(room.buzzerRestMs).toBeGreaterThan(0);
+    expect(room.turnEndsAt).not.toBeNull();
+    expect(publicActivity(room, "tv", T0 + 3300).buzzer?.teamName).toBe("Kleine Flamme");
 
-    room = finishBoardCard(room, HOST.id, T0 + 2000);
-    room = judgeBoardActivity(room, HOST.id, "richtig", T0 + 2100);
-    const nico = room.players.find((p) => p.id === HOST.id)!;
-    const selina = room.players.find((p) => p.id === SELINA.id)!;
-    expect(nico.feld).toBe(9);
-    expect(selina.feld).toBe(4);
-    expect(nico.punkte).toBe(4);
-    expect(selina.punkte).toBe(4);
-    expect(room.step).toBe("risiko");
+    room = buzzerWertungActivity(room, HOST.id, "richtig", T0 + 3400);
+    expect(room.players.find((p) => p.id === HOST.id)!.feld).toBe(5);
+    expect(room.players.find((p) => p.id === SELINA.id)!.feld).toBe(6);
+    expect(room.teams.find((t) => t.id === "t2")!.score).toBe(6);
     expect(room.usedIds).toContain(geheimId);
-
-    // Joker: einmal pro Team, serverseitig neuer Begriff.
+    // Danach ist Team 2 dran; es steht auf Feld 6 (kein Doppel-Feld) und wählt normal Risiko.
+    expect(room.turnPlayerId).toBe(SELINA.id);
+    expect(room.step).toBe("risiko");
 
     // Joker: einmal pro Team, serverseitig neuer Begriff.
     let jokerRoom = klassikRoom();
@@ -135,15 +146,15 @@ describe("Klassik", () => {
     expect(() => jokerActivity(jokerRoom, HOST.id, T0 + 1400)).toThrow();
   });
 
-  it("Verstoß gibt in Klassik ein Feld zurück und protokolliert kurz", () => {
+  it("Verstoß gibt in Klassik kein Feld zurück und protokolliert kurz", () => {
     let room = klassikRoom();
     room = setTeamFeld(room, "t1", 6);
     room = waehleRisiko(room, HOST.id, 3, T0 + 1200, seeded());
     room = finishBoardCard(room, HOST.id, T0 + 1300);
     room = verstossActivity(room, HOST.id, T0 + 1400);
-    expect(room.players.find((p) => p.id === HOST.id)!.feld).toBe(5);
+    expect(room.players.find((p) => p.id === HOST.id)!.feld).toBe(6);
     expect(room.verstoesse).toHaveLength(1);
-    expect(room.verstoesse[0]!.text).toContain("Feld zurück");
+    expect(room.verstoesse[0]!.text).toContain("0 Punkte");
     expect(room.usedIds.length).toBe(1);
   });
 

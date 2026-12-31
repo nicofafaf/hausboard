@@ -4,6 +4,7 @@ import { publicActivity } from "@/lib/activity/engine";
 import {
   answerActivityRoom,
   buzzActivityRoom,
+  buzzerWertungActivityRoom,
   claimActivityPresenterInRoom,
   errateActivityRoom,
   finishBoardCardInRoom,
@@ -92,7 +93,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
     case "risiko":
       return respond(waehleRisikoInRoom(code, meId, Number(body.risiko)));
     case "buzzer":
-      return respond(buzzActivityRoom(code, meId));
+      return respond(
+        buzzActivityRoom(code, meId, typeof body.teamId === "string" ? body.teamId : null),
+      );
+    case "buzzerWertung": {
+      const outcome = body.outcome === "richtig" || body.outcome === "falsch" ? body.outcome : null;
+      if (!outcome) return Response.json({ error: "Unbekannte Buzzer-Wertung." }, { status: 400 });
+      return respond(buzzerWertungActivityRoom(code, meId, outcome));
+    }
     case "joker":
       return respond(jokerActivityRoom(code, meId));
     case "fertig":

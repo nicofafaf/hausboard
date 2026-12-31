@@ -29,6 +29,8 @@ import {
   assignActivityTeam,
   renameActivityTeam,
   resetActivity,
+  activityBeginneZug,
+  buzzerWertungActivity,
   restartBoardActivity,
   returnBoardToLobby,
   rollBoardActivity,
@@ -192,6 +194,11 @@ function ensureHydrated(): void {
       offeneRunde: room.offeneRunde === true,
       buzzer: room.buzzer ?? null,
       buzzerSperreBis: typeof room.buzzerSperreBis === "number" ? room.buzzerSperreBis : null,
+      buzzerGesperrt: Array.isArray(room.buzzerGesperrt)
+        ? room.buzzerGesperrt.filter((entry): entry is string => typeof entry === "string")
+        : [],
+      buzzerRestMs:
+        typeof room.buzzerRestMs === "number" && room.buzzerRestMs >= 0 ? room.buzzerRestMs : null,
       verstoesse: Array.isArray(room.verstoesse) ? room.verstoesse : [],
       jokerUsedBy: Array.isArray(room.jokerUsedBy) ? room.jokerUsedBy : [],
       usedIds: Array.isArray(room.usedIds) ? room.usedIds : [],
@@ -600,8 +607,18 @@ export function waehleRisikoInRoom(
 export function buzzActivityRoom(
   code: string,
   playerId: string,
+  fuerTeamId: string | null = null,
 ): { room: ActivityRoom | null; error: string | null } {
-  return apply(code, (room, now) => buzzActivity(room, playerId, now));
+  return apply(code, (room, now) => buzzActivity(room, playerId, now, fuerTeamId));
+}
+
+/** Richtig/Falsch nach einem Buzzer: TV oder Darsteller, erster Treffer zählt. */
+export function buzzerWertungActivityRoom(
+  code: string,
+  actorId: string,
+  outcome: "richtig" | "falsch",
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => buzzerWertungActivity(room, actorId, outcome, now));
 }
 
 export function jokerActivityRoom(
@@ -710,7 +727,8 @@ export function startActivityRoom(
       };
     }
     const override = testKartenMs();
-    return override !== null ? { ...started, turnMs: override } : started;
+    started = override !== null ? { ...started, turnMs: override } : started;
+    return started.modus === "klassik" ? activityBeginneZug(started, now) : started;
   });
 }
 

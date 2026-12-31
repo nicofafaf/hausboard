@@ -20,6 +20,7 @@ import {
   endActivityGameInRoom,
   endTestRoundInRoom,
   getActivityRoom,
+  buzzerWertungActivityRoom,
   judgeBoardActivityRoom,
   latestActivityRoom,
   listActivityRooms,
@@ -779,7 +780,17 @@ export function controlLobby(input: LobbyControlInput): { ok: boolean; error: st
         if (input.outcome !== "richtig" && input.outcome !== "weiter") {
           return { ok: false, error: "Unbekannte Wertung." };
         }
-        result = judgeBoardActivityRoom(roomCode, actor, input.outcome);
+        const offen = getActivityRoom(roomCode)?.offeneRunde === true;
+        result = offen
+          ? buzzerWertungActivityRoom(roomCode, actor, input.outcome === "richtig" ? "richtig" : "falsch")
+          : judgeBoardActivityRoom(roomCode, actor, input.outcome);
+        break;
+      }
+      case "buzzerWertung": {
+        if (input.outcome !== "richtig" && input.outcome !== "falsch") {
+          return { ok: false, error: "Unbekannte Buzzer-Wertung." };
+        }
+        result = buzzerWertungActivityRoom(roomCode, actor, input.outcome);
         break;
       }
       case "end":

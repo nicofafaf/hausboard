@@ -51,6 +51,7 @@ export default function ActivityBrettSpiel({
   onClose,
   onWertung,
   onVerstoss,
+  onBuzzerWertung,
   tonStumm = false,
   onTonStumm,
   kontrollansicht = false,
@@ -64,6 +65,7 @@ export default function ActivityBrettSpiel({
   onClose: () => void;
   onWertung: (outcome: "richtig" | "weiter") => void;
   onVerstoss?: () => void;
+  onBuzzerWertung?: (outcome: "richtig" | "falsch") => void;
   tonStumm?: boolean;
   onTonStumm?: () => void;
   kontrollansicht?: boolean;
@@ -262,15 +264,21 @@ export default function ActivityBrettSpiel({
   const die = room.die;
   const dieText = die === null || step === "wurf" ? "–" : String(die);
   const timerSekunden =
-    step === "karte" && room.endsAt !== null
-      ? Math.max(0, Math.ceil((room.endsAt - now) / 1000))
-      : Math.max(0, Math.ceil(room.turnMs / 1000));
+    step === "karte" && room.buzzer && room.buzzerRestMs !== null
+      ? Math.max(0, Math.ceil(room.buzzerRestMs / 1000))
+      : step === "karte" && room.endsAt !== null
+        ? Math.max(0, Math.ceil((room.endsAt - now) / 1000))
+        : Math.max(0, Math.ceil(room.turnMs / 1000));
   const ruhig = kontrollansicht && room.modus === "solo";
   const dauerText =
     room.modus === "blitz"
       ? "Blitz-Party · Ziel Feld 16"
       : `${room.spielzeitMin} min · ${laenge} Felder`;
   const countdownText = `${Math.floor(timerSekunden / 60)}:${String(timerSekunden % 60).padStart(2, "0")}`;
+  const timerKnapp = step === "karte" && timerSekunden > 0 && timerSekunden <= 10;
+  const gesperrteTeams = (room.buzzerGesperrt ?? [])
+    .map((id) => room.teams.find((team) => team.id === id)?.name)
+    .filter((name): name is string => Boolean(name));
   let naechsterSchritt = "Gleich geht es los.";
   if (step === "wurf") {
     naechsterSchritt = turnPlayerRaw ? `${turnPlayerRaw.name} würfelt am Handy.` : "Handy bereit.";
@@ -292,15 +300,20 @@ export default function ActivityBrettSpiel({
     naechsterSchritt = room.event?.text ?? "Kurze Feldansage.";
   } else if (step === "risiko") {
     naechsterSchritt = turnPlayerRaw ? `${turnPlayerRaw.name} wählt die Risikostufe.` : "Risiko wählen.";
+  } else if (step === "offen") {
+    naechsterSchritt = "Offene Runde · 6 Punkte · alle raten mit.";
   }
 
   // Die Antwortknöpfe liegen im Portal außerhalb des TV-Fokusrahmens. Damit
   // die Fernbedienung sie erreicht, bekommt „Richtig“ den Startfokus und
   // Links/Rechts wechselt; OK/Enter löst den Knopf aus.
+  const buzzerWertungOffen = step === "karte" && room.offeneRunde && Boolean(room.buzzer);
   useEffect(() => {
-    if (step !== "wertung") return;
+    if (step !== "wertung" && !buzzerWertungOffen) return;
     const buttons = () => [
-      ...(antwortRef.current?.querySelectorAll<HTMLButtonElement>("[data-act-tv-answer]") ?? []),
+      ...(antwortRef.current?.querySelectorAll<HTMLButtonElement>(
+        "[data-act-tv-answer], [data-act-tv-buzzer-answer]",
+      ) ?? []),
     ];
     buttons()[0]?.focus();
     const onKey = (event: KeyboardEvent) => {
@@ -334,7 +347,7 @@ export default function ActivityBrettSpiel({
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [step, busy]);
+  }, [step, busy, buzzerWertungOffen, room.buzzer?.playerId]);
 
   const mitte = (
     <div className="act-brett__spielmitte" data-act-tv-spiel>
@@ -361,8 +374,25 @@ export default function ActivityBrettSpiel({
             ))}
           </div>
         </div>
+      ) : step === "offen" ? (
+        <div
+          className="act-brett__wurfbox act-brett__offen"
+          data-act-tv-step="offen"
+          data-act-tv-offen-banner
+        >
+          <p className="act-brett__offenkicker">Nächstes Feld</p>
+          <p className="act-brett__offentitel" data-act-tv-offen-titel>
+            OFFENE RUNDE
+          </p>
+          <p className="act-brett__offenpunkte">6 PUNKTE · ALLE RATEN MIT</p>
+          <p className="act-brett__wurfstatus">
+            {turnPlayer ? `${turnPlayer.name} zeigt gleich den Begriff.` : "Gleich geht es los."}
+          </p>
+        </div>
       ) : step === "karte" ? (
-        <div className="act-brett__wurfbox act-brett__wurfbox--karte">
+        <div
+          className={`act-brett__wurfbox act-brett__wurfbox--karte${room.offeneRunde ? " act-brett__wurfbox--offen" : ""}`}
+        >
           <span
             className="act-brett__kartenruecken"
             data-act-tv-kartenruecken
@@ -377,8 +407,9 @@ export default function ActivityBrettSpiel({
             <div className="act-brett__diebox">
               <p className="act-brett__dielabel">Zeit</p>
               <div
-                className="act-brett__die act-brett__die--timer"
+                className={`act-brett__die act-brett__die--timer${timerKnapp ? " act-brett__die--knapp" : ""}`}
                 data-act-tv-timer={String(timerSekunden)}
+                data-act-tv-knapp={timerKnapp ? "true" : "false"}
                 aria-label={`Noch ${timerSekunden} Sekunden`}
               >
                 {timerSekunden}
@@ -397,13 +428,18 @@ export default function ActivityBrettSpiel({
                 </p>
               ) : null}
               {room.offeneRunde ? (
-                <p className="act-brett__wurfstatus" data-act-tv-offen>
-                  Offenes Feld · alle anderen Teams buzzern
+                <p className="act-brett__wurfstatus act-brett__offenzeile" data-act-tv-offen>
+                  OFFENE RUNDE · 6 PUNKTE · ALLE RATEN MIT
                 </p>
               ) : null}
               {room.buzzer ? (
-                <p className="act-brett__wurfstatus" data-act-tv-buzzer>
-                  {room.buzzer.playerName} buzzert zuerst!
+                <p className="act-brett__wurfstatus act-brett__buzzerzeile" data-act-tv-buzzer>
+                  {room.buzzer.playerName} · {room.buzzer.teamName ?? "Team"} · Uhr steht
+                </p>
+              ) : null}
+              {gesperrteTeams.length > 0 ? (
+                <p className="act-brett__wurfstatus act-brett__gesperrt" data-act-tv-gesperrt>
+                  Gesperrt: {gesperrteTeams.join(", ")}
                 </p>
               ) : null}
               <p
@@ -421,6 +457,28 @@ export default function ActivityBrettSpiel({
               <p className="act-brett__wurfstatus" data-act-tv-step="karte">
                 {turnPlayer ? `${turnPlayer.name} zeigt am Handy.` : "Handy zeigt den Begriff."}
               </p>
+              {buzzerWertungOffen ? (
+                <div className="act-brett__buzzerwertung" data-act-tv-buzzerwertung>
+                  <button
+                    type="button"
+                    className="act-brett__antwort act-brett__antwort--richtig"
+                    data-act-tv-buzzer-answer="richtig"
+                    disabled={busy}
+                    onClick={() => onBuzzerWertung?.("richtig")}
+                  >
+                    Richtig
+                  </button>
+                  <button
+                    type="button"
+                    className="act-brett__antwort"
+                    data-act-tv-buzzer-answer="falsch"
+                    disabled={busy}
+                    onClick={() => onBuzzerWertung?.("falsch")}
+                  >
+                    Falsch
+                  </button>
+                </div>
+              ) : null}
             </div>
           </div>
         </div>
@@ -659,7 +717,12 @@ export default function ActivityBrettSpiel({
           </p>
         </div>
         <div className="act-brett__kopf-rechts">
-          <p className="act-brett__countdown" data-act-tv-countdown={countdownText} aria-live="off">
+          <p
+            className={`act-brett__countdown${timerKnapp ? " act-brett__countdown--knapp" : ""}`}
+            data-act-tv-countdown={countdownText}
+            data-act-tv-countdown-knapp={timerKnapp ? "true" : "false"}
+            aria-live="off"
+          >
             {countdownText}
           </p>
         </div>

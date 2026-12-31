@@ -155,6 +155,22 @@ export default function ActivityHand({
     setBegriffSichtbar(false);
   }, [current.step, current.turnPlayerId, current.term?.id]);
 
+  // Tab-Wechsel, App-Wechsel oder Fokusverlust verbergen den Begriff sofort.
+  useEffect(() => {
+    const verbergen = () => setBegriffSichtbar(false);
+    const onSicht = () => {
+      if (document.visibilityState === "hidden") verbergen();
+    };
+    document.addEventListener("visibilitychange", onSicht);
+    window.addEventListener("blur", verbergen);
+    window.addEventListener("pagehide", verbergen);
+    return () => {
+      document.removeEventListener("visibilitychange", onSicht);
+      window.removeEventListener("blur", verbergen);
+      window.removeEventListener("pagehide", verbergen);
+    };
+  }, []);
+
   // Der Server bleibt maßgeblich: wechselt dort Figur oder Farbe, zieht die
   // Auswahl am Handy ruhig nach. Eine nur lokal gemerkte Figur bleibt stehen,
   // bis die Person in der Lobby „Fertig“ tippt.
@@ -238,15 +254,25 @@ export default function ActivityHand({
   // Haptik bei 10 s, 5 s und 0 s für die darstellende Person am Handy.
   const haptikRef = useRef<string>("");
   useEffect(() => {
-    if (current.phase !== "spiel" || current.step || !current.me?.isPresenter) return;
+    if (current.phase !== "spiel") return;
+    if (current.step !== "karte" && current.step !== null) return;
+    if (!current.me?.isPresenter) return;
     if (current.endsAt === null) return;
     const rest = Math.max(0, Math.ceil((current.endsAt - serverNow) / 1000));
     if (rest !== 10 && rest !== 5 && rest !== 0) return;
-    const key = `${current.term?.id ?? ""}:${rest}`;
+    const key = `${current.term?.id ?? ""}:${rest}:${current.turnPlayerId ?? ""}`;
     if (haptikRef.current === key) return;
     haptikRef.current = key;
-    vibriere(rest === 0 ? "aktion" : "tippen");
-  }, [current.phase, current.step, current.me?.isPresenter, current.endsAt, current.term?.id, serverNow]);
+    vibriere(rest === 10 ? "timer10" : rest === 5 ? "timer5" : "timer0");
+  }, [
+    current.phase,
+    current.step,
+    current.me?.isPresenter,
+    current.endsAt,
+    current.term?.id,
+    current.turnPlayerId,
+    serverNow,
+  ]);
 
   const me = current.me;
   const inCurrentTeam = me?.inCurrentTeam ?? false;
@@ -316,11 +342,31 @@ export default function ActivityHand({
   const zielLabel = current.feldart
     ? ACTIVITY_FELD_LABEL[current.feldart]
     : ACTIVITY_FELD_LABEL[activityFeldTyp(zielFeld)];
+  const kartenRestMs =
+    current.step === "karte" && current.buzzer && current.buzzerRestMs !== null
+      ? current.buzzerRestMs
+      : current.endsAt !== null
+        ? Math.max(0, current.endsAt - serverNow)
+        : 0;
   const kartenSekunden =
-    current.step === "karte" && current.endsAt !== null
-      ? Math.max(0, Math.ceil((current.endsAt - serverNow) / 1000))
-      : 0;
+    current.step === "karte" ? Math.max(0, Math.ceil(kartenRestMs / 1000)) : 0;
   const kartenKategorie = current.category ? ACTIVITY_CATEGORY_LABEL[current.category] : null;
+  const kartenMs = Math.max(1, current.turnMs || 60_000);
+  const timerAnteil = Math.max(0, Math.min(100, Math.round((kartenRestMs / kartenMs) * 100)));
+  const meinTeamGesperrt =
+    current.step === "karte" &&
+    !!me?.teamId &&
+    (current.buzzerGesperrt ?? []).includes(me.teamId);
+  const fallbackTeams =
+    current.step === "karte" && current.offeneRunde && me?.kannBuzzerFallback
+      ? current.teams.filter(
+          (team) =>
+            !(current.buzzerGesperrt ?? []).includes(team.id) &&
+            !current.players.some(
+              (player) => player.teamId === team.id && player.online && !player.ohneHandy,
+            ),
+        )
+      : [];
 
   const title =
     current.phase === "lobby"
@@ -331,7 +377,9 @@ export default function ActivityHand({
           : "Figur wählen"
       : current.phase === "spiel"
         ? current.step
-          ? me?.isTurn
+          ? current.step === "offen" || (current.offeneRunde && current.step === "karte" && !me?.isTurn)
+            ? "Offene Runde"
+            : me?.isTurn
             ? current.step === "risiko"
               ? "Risiko wählen"
               : current.step === "wurf"
@@ -494,7 +542,7 @@ export default function ActivityHand({
       {current.phase === "spiel" && current.step ? (
         <>
           {current.step === "risiko" ? (
-            me?.inCurrentTeam ? (
+            me?.isTurn ? (
               <section className="act-hand__block act-hand__turncard" data-act-risk-card>
                 <p className="act-hand__value" data-act-risk-text>
                   Wähle deine Risikostufe. Sie bestimmt Punkte und Schritte bei Erfolg.
@@ -518,10 +566,26 @@ export default function ActivityHand({
             ) : (
               <section className="act-hand__block act-hand__turncard" data-act-risk-wait>
                 <p className="act-hand__value" data-act-risiko-wait>
-                  Wartet. {currentTeam?.name ?? "Das aktive Team"} wählt die Risikostufe.
+                  Wartet. {turnPlayer?.name ?? "Der Darsteller"} wählt 3, 4 oder 5 Punkte.
                 </p>
               </section>
             )
+          ) : current.step === "offen" ? (
+            <section
+              className="act-hand__block act-hand__turncard act-hand__offenintro"
+              data-act-turn-card
+              data-act-step="offen"
+            >
+              <p className="act-hand__offentitel" data-act-hand-offen>
+                OFFENE RUNDE
+              </p>
+              <p className="act-hand__offenpunkte">6 PUNKTE · ALLE RATEN MIT</p>
+              <p className="act-hand__hint">
+                {me?.isTurn
+                  ? "Mach dich bereit. Gleich erscheint dein Begriff."
+                  : "Gleich buzzert ihr alle um die Wette."}
+              </p>
+            </section>
           ) : current.step === "karte" ? (
             me?.isTurn ? (
               <section
@@ -531,24 +595,26 @@ export default function ActivityHand({
                 data-act-karte
                 aria-live="polite"
               >
-                <div className="act-hand__kartehead">
-                  <p className="act-hand__category" data-act-term-category>
-                    {kartenKategorie ?? "Karte"}
+                <div className="act-hand__kartehead" data-act-karte-top>
+                  <p className="act-hand__karteart" data-act-term-category>
+                    {current.offeneRunde ? "OFFENE RUNDE" : kartenKategorie ?? "Karte"}
                   </p>
-                  <p
-                    className="act-hand__termtimer"
-                    data-act-term-timer={String(kartenSekunden)}
-                    aria-label={`Noch ${kartenSekunden} Sekunden`}
-                  >
-                    {kartenSekunden} s
+                  <p className="act-hand__kartepunkte" data-act-karte-punkte>
+                    {current.termPunkte} {current.termPunkte === 1 ? "Punkt" : "Punkte"}
                   </p>
                 </div>
+                {current.offeneRunde ? (
+                  <p className="act-hand__offenzeile" data-act-offen-hinweis>
+                    6 PUNKTE · ALLE RATEN MIT
+                  </p>
+                ) : null}
                 <div
                   className={
                     begriffSichtbar
                       ? "act-hand__kartebody act-hand__kartebody--offen"
                       : "act-hand__kartebody"
                   }
+                  data-act-karte-mitte
                 >
                   {!begriffSichtbar ? (
                     <div
@@ -564,33 +630,16 @@ export default function ActivityHand({
                     </div>
                   ) : null}
                   <div className="act-hand__kartetext">
-                    {current.modus === "klassik" && current.risiko ? (
-                      <p className="act-hand__rule" data-act-risiko-anzeige>
-                        Risiko {current.risiko} · {current.risiko} Schritte bei Erfolg.
-                      </p>
-                    ) : null}
-                    {current.termPunkte > 1 && current.modus !== "klassik" ? (
-                      <p className="act-hand__rule" data-act-doppel>
-                        Doppel · {current.termPunkte} Punkte für diesen Begriff.
-                      </p>
-                    ) : null}
-                    <p className="act-hand__rule">
-                      {current.category
-                        ? ACTIVITY_CATEGORY_HINT[current.category]
-                        : "Begriff zeigen und erklären."}
-                    </p>
-                    {current.modus === "klassik" && current.offeneRunde ? (
-                      <p className="act-hand__rule" data-act-offen-hinweis>
-                        Offenes Feld: Alle anderen Teams buzzern. TV löst auf.
-                      </p>
-                    ) : null}
                     {!begriffSichtbar ? (
                       <button
                         type="button"
                         className="act-hand__primary act-hand__showterm"
                         data-act-term-zeigen
                         disabled={pending || !current.term}
-                        onClick={() => setBegriffSichtbar(true)}
+                        onClick={() => {
+                          setBegriffSichtbar(true);
+                          vibriere("aktion");
+                        }}
                       >
                         Begriff zeigen
                       </button>
@@ -602,7 +651,7 @@ export default function ActivityHand({
                         </p>
                         {current.term.tabuHints?.length ? (
                           <ul className="act-hand__tabu" data-act-tabu-hints>
-                            {current.term.tabuHints.map((hinweis) => (
+                            {current.term.tabuHints.slice(0, 3).map((hinweis) => (
                               <li key={hinweis}>{hinweis}</li>
                             ))}
                           </ul>
@@ -619,83 +668,174 @@ export default function ActivityHand({
                     ) : null}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  className="act-hand__secondary act-hand__joker"
-                  data-act-joker
-                  disabled={pending || !me?.jokerAvailable}
-                  onClick={() => void call({ action: "joker" })}
-                >
-                  {me?.jokerAvailable ? "Joker: Begriff tauschen" : "Joker verbraucht"}
-                </button>
-                <button
-                  type="button"
-                  className="act-hand__primary act-hand__erraten"
-                  data-act-erraten
-                  disabled={pending || !current.term}
-                  onClick={() => {
-                    vibriere("aktion");
-                    void call({ action: "erraten", termId: current.term?.id });
-                  }}
-                >
-                  Erraten
-                </button>
-                <button
-                  type="button"
-                  className="act-hand__secondary act-hand__fertig"
-                  data-act-fertig
-                  disabled={pending}
-                  onClick={() => void call({ action: "fertig" })}
-                >
-                  Fertig
-                </button>
-                <p className="act-hand__hint act-hand__kartehint">Nur du siehst den Begriff. Der TV zeigt Kategorie und Zeit.</p>
+                <div className="act-hand__kartefuss" data-act-karte-unten>
+                  <div className="act-hand__timebar" aria-hidden="true">
+                    <span style={{ width: `${timerAnteil}%` }} data-act-timebar />
+                  </div>
+                  {current.offeneRunde ? (
+                    current.buzzer ? (
+                      <>
+                        <p className="act-hand__buzzerinfo" data-act-buzzer-ergebnis>
+                          {current.buzzer.playerId === me.id
+                            ? "Du warst zuerst. Richtig oder Falsch?"
+                            : `${current.buzzer.playerName} · ${current.buzzer.teamName ?? "Team"} war zuerst. Richtig oder Falsch?`}
+                        </p>
+                        <div className="act-hand__answers act-hand__buzzerwertung">
+                          <button
+                            type="button"
+                            className="act-hand__primary act-hand__answer"
+                            data-act-buzzer-richtig
+                            disabled={pending}
+                            onClick={() => {
+                              vibriere("aktion");
+                              void call({ action: "buzzerWertung", outcome: "richtig" });
+                            }}
+                          >
+                            Richtig
+                          </button>
+                          <button
+                            type="button"
+                            className="act-hand__secondary act-hand__answer"
+                            data-act-buzzer-falsch
+                            disabled={pending}
+                            onClick={() => void call({ action: "buzzerWertung", outcome: "falsch" })}
+                          >
+                            Falsch
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      <p className="act-hand__hint" data-act-offen-warten>
+                        Alle anderen Teams buzzern. Du zeigst den Begriff.
+                      </p>
+                    )
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        className="act-hand__primary act-hand__erraten"
+                        data-act-erraten
+                        disabled={pending || !current.term}
+                        onClick={() => {
+                          vibriere("aktion");
+                          void call({ action: "erraten", termId: current.term?.id });
+                        }}
+                      >
+                        Erraten
+                      </button>
+                      <div className="act-hand__kartenextra">
+                        <button
+                          type="button"
+                          className="act-hand__secondary act-hand__joker"
+                          data-act-joker
+                          disabled={pending || !me?.jokerAvailable}
+                          onClick={() => void call({ action: "joker" })}
+                        >
+                          {me?.jokerAvailable ? "Joker" : "Joker verbraucht"}
+                        </button>
+                        <button
+                          type="button"
+                          className="act-hand__secondary act-hand__fertig"
+                          data-act-fertig
+                          disabled={pending}
+                          onClick={() => void call({ action: "fertig" })}
+                        >
+                          Fertig
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
               </section>
             ) : (
               <section
-                className="act-hand__block act-hand__turncard"
+                className="act-hand__block act-hand__turncard act-hand__kartewarten"
                 data-act-turn-card
                 data-act-step="karte"
+                data-act-karte-anderes
               >
-                {current.offeneRunde && current.offeneRunden ? (
+                {current.offeneRunde ? (
                   <>
-                    <p className="act-hand__value" data-act-offen-runde>
-                      Offenes Feld! Rate mit und drück den Buzzer.
+                    <p className="act-hand__offenzeile" data-act-offen-hinweis>
+                      OFFENE RUNDE · 6 PUNKTE · ALLE RATEN MIT
                     </p>
-                    {current.buzzer ? (
-                      <p className="act-hand__hint" data-act-buzzer-ergebnis>
-                        {current.buzzer.playerId === me.id
-                          ? "Du warst zuerst. Der TV löst auf."
-                          : `${current.buzzer.playerName} war zuerst.`}
+                    {meinTeamGesperrt ? (
+                      <p className="act-hand__buzzerstatus" data-act-buzzer-gesperrt>
+                        Team gesperrt · Diese Karte ist vorbei für euch.
                       </p>
-                    ) : (
+                    ) : current.buzzer ? (
+                      <p className="act-hand__buzzerstatus" data-act-buzzer-ergebnis>
+                        {current.buzzer.playerId === me.id
+                          ? "Du warst zuerst. Der TV entscheidet."
+                          : `${current.buzzer.playerName} · ${current.buzzer.teamName ?? "Team"} war zuerst.`}
+                      </p>
+                    ) : me?.darfBuzzern ? (
                       <button
                         type="button"
-                        className="act-hand__primary act-hand__buzzer"
+                        className="act-hand__primary act-hand__buzzer act-hand__buzzer--gross"
                         data-act-buzzer
-                        disabled={pending || current.buzzer !== null}
-                        onClick={() => void call({ action: "buzzer" })}
+                        disabled={pending}
+                        onClick={() => {
+                          void call({ action: "buzzer" }).then((ok) => {
+                            if (ok) vibriere("buzzer");
+                          });
+                        }}
                       >
-                        Ich weiß es
+                        BUZZER
                       </button>
+                    ) : (
+                      <p className="act-hand__buzzerstatus" data-act-buzzer-warten>
+                        Gleich buzzert ihr. Alle außer dem Darsteller sind dran.
+                      </p>
                     )}
+                    {fallbackTeams.length > 0 && !current.buzzer ? (
+                      <div className="act-hand__fallback" data-act-buzzer-fallback>
+                        {fallbackTeams.map((team) => (
+                          <button
+                            key={team.id}
+                            type="button"
+                            className="act-hand__secondary"
+                            data-act-buzzer-team={team.id}
+                            disabled={pending}
+                            onClick={() => {
+                              void call({ action: "buzzer", teamId: team.id }).then((ok) => {
+                                if (ok) vibriere("buzzer");
+                              });
+                            }}
+                          >
+                            Für {team.name} buzzern
+                          </button>
+                        ))}
+                      </div>
+                    ) : null}
                   </>
                 ) : (
-                  <p className="act-hand__value" data-act-wurf-wait>
-                    Wartet.{" "}
-                    {turnPlayer ? `${turnPlayer.name} zeigt einen Begriff.` : "Gleich geht es weiter."}
-                  </p>
+                  <>
+                    <p className="act-hand__value" data-act-rollenhinweis>
+                      {me?.inCurrentTeam
+                        ? `Dein Team rät · ${turnPlayer?.name ?? "Darsteller"} · ${kartenKategorie ?? "Karte"}`
+                        : "Gegner dran · Auf Regeln achten"}
+                    </p>
+                    <p className="act-hand__hint">
+                      {me?.inCurrentTeam
+                        ? "Hör zu und rate mit."
+                        : `${turnPlayer?.name ?? "Der Darsteller"} zeigt einen Begriff · ${kartenKategorie ?? "Karte"}`}
+                    </p>
+                  </>
                 )}
+                <div className="act-hand__timebar" aria-hidden="true">
+                  <span style={{ width: `${timerAnteil}%` }} data-act-timebar />
+                </div>
                 <p className="act-hand__hint">
-                  {kartenKategorie ? `Kategorie: ${kartenKategorie} · ` : ""}Noch {" "}
+                  Noch{" "}
                   <span
                     className="act-hand__termtimer"
                     data-act-term-timer={String(kartenSekunden)}
                   >
                     {kartenSekunden} s
                   </span>
+                  {current.offeneRunde && current.buzzer ? " · Uhr steht" : ""}
                 </p>
-                <p className="act-hand__hint">Der Begriff bleibt auf dem Handy der Person am Zug.</p>
               </section>
             )
           ) : current.step === "wertung" ? (

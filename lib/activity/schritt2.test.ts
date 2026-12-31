@@ -3,8 +3,10 @@ import { ACTIVITY_MOVE_STEP_MS } from "./brett-bewegung";
 import {
   ACTIVITY_BLITZ_TURN_MS,
   ACTIVITY_BLITZ_ZIEL_INDEX,
+  ACTIVITY_OFFEN_MS,
   ACTIVITY_SPIELZEITEN,
   ACTIVITY_TURN_OPTIONS,
+  activityBeginneZug,
   activityBrettLaengeForRoom,
   activityZielIndex,
   advanceActivity,
@@ -121,8 +123,11 @@ describe("Activity Schritt 2: Spielzeit statt Rundenlimit", () => {
       room = setActivitySpielzeit(room, TV.id, min, T0);
       room = startBoardActivity(room, TV.id, T0 + 1000, seeded());
       room = teamFeld(room, "t1", feld);
-      room = waehleRisiko(room, NICO.id, 4, T0 + 1200, seeded());
+      room = activityBeginneZug(room, T0 + 1200);
+      expect(room.step).toBe("offen");
+      room = advanceActivity(room, T0 + 1200 + ACTIVITY_OFFEN_MS);
       expect(room.offeneRunde).toBe(true);
+      expect(room.termPunkte).toBe(6);
       expect(publicActivity(room, "tv", T0 + 1300).feldart).toBe("doppel");
     }
     let room = lobby();
@@ -130,7 +135,8 @@ describe("Activity Schritt 2: Spielzeit statt Rundenlimit", () => {
     room = setActivitySpielzeit(room, TV.id, 20, T0);
     room = startBoardActivity(room, TV.id, T0 + 1000, seeded());
     room = teamFeld(room, "t1", 5);
-    room = waehleRisiko(room, NICO.id, 4, T0 + 1200, seeded());
+    room = activityBeginneZug(room, T0 + 1200);
+    expect(room.step).toBe("risiko");
     expect(room.offeneRunde).toBe(false);
   });
 

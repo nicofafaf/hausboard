@@ -60,7 +60,7 @@ export type ActivityPhase = "lobby" | "spiel" | "zug_ende" | "ergebnis";
  * Schritt im Brettspiel: würfeln, laufen, Feld zeigen, Begriffskarte,
  * Wertung am TV (Richtig?) oder kurze Ansage eines Sonderfelds.
  */
-export type ActivityStep = "risiko" | "wurf" | "laufen" | "feld" | "karte" | "wertung" | "ereignis";
+export type ActivityStep = "risiko" | "offen" | "wurf" | "laufen" | "feld" | "karte" | "wertung" | "ereignis";
 
 export type ActivityModus = "klassik" | "solo" | "blitz";
 export type ActivityZaehlung = "felder" | "punkte";
@@ -81,11 +81,16 @@ export const ACTIVITY_RISIKO_OPTIONS: readonly ActivityRisiko[] = [3, 4, 5];
 export const ACTIVITY_BLITZ_ZIEL_INDEX = 15;
 export const ACTIVITY_BLITZ_TURN_MS = 30_000;
 export const ACTIVITY_BUZZER_SPERRE_MS = 3_000;
+/** Ruhige Ankündigung der Offenen Runde am TV, bevor die Karte öffnet. */
+export const ACTIVITY_OFFEN_MS = 1_800;
 
 export interface ActivityBuzzer {
   playerId: string;
   playerName: string;
   teamId: string | null;
+  teamName?: string | null;
+  /** Admin-Handy springt für ein Team ohne aktives Handy ein. */
+  vertretung?: boolean;
   at: number;
 }
 
@@ -359,6 +364,10 @@ export interface ActivityRoom {
   offeneRunde: boolean;
   buzzer: ActivityBuzzer | null;
   buzzerSperreBis: number | null;
+  /** Team-IDs, die in dieser Karte wegen falschem Buzzer gesperrt sind. */
+  buzzerGesperrt: string[];
+  /** Eingefrorene Restzeit in ms, solange ein Buzzer offen ist. */
+  buzzerRestMs: number | null;
   verstoesse: ActivityVerstossLog[];
   jokerUsedBy: string[];
   /** Serverseitiger Duplikat-Schutz pro Lobby; Reset erst nach komplettem Durchlauf. */
@@ -557,6 +566,8 @@ export function createActivityRoom(
     offeneRunde: false,
     buzzer: null,
     buzzerSperreBis: null,
+    buzzerGesperrt: [],
+    buzzerRestMs: null,
     verstoesse: [],
     jokerUsedBy: [],
     usedIds: [],
@@ -1514,6 +1525,8 @@ export function endTestRound(
     offeneRunde: false,
     buzzer: null,
     buzzerSperreBis: null,
+    buzzerGesperrt: [],
+    buzzerRestMs: null,
     verstoesse: [],
     party: false,
     turnMs: ACTIVITY_TURN_MS,
@@ -1702,6 +1715,8 @@ export function startBoardActivity(
     offeneRunde: false,
     buzzer: null,
     buzzerSperreBis: null,
+    buzzerGesperrt: [],
+    buzzerRestMs: null,
     verstoesse: [],
     jokerUsedBy: [],
     usedIds,
@@ -1805,6 +1820,80 @@ function drawBoardTerm(
   return { term: entry, deck, deckIndex: room.deckIndex + 1, usedIds };
 }
 
+/** Admin-Handy: erstes verbundenes Handy (nicht Testrolle, nicht Gast ohne Handy). */
+export function activityAdminPlayerId(room: ActivityRoom): string | null {
+  return (
+    [...room.players]
+      .filter((player) => !istTestName(player.id) && player.ohneHandy !== true)
+      .sort((a, b) => a.joinedAt - b.joinedAt)[0]?.id ?? null
+  );
+}
+
+/** Klassik: Steht das Team am Zug auf einem Offene-Runde-Feld? */
+function klassikOffeneRunde(room: ActivityRoom): boolean {
+  if (room.modus !== "klassik" || room.offeneRunden !== true || !room.teamId) return false;
+  const feld = activityTeamFeld(room, room.teamId);
+  return activityFeldTyp(feld, activityBrettLaengeForRoom(room)) === "doppel";
+}
+
+/** Ruhige 1,8-s-Ankündigung vor der Offene-Runde-Karte. */
+function starteOffenAnkuendigung(room: ActivityRoom, now: number): ActivityRoom {
+  return {
+    ...room,
+    step: "offen",
+    risiko: null,
+    offeneRunde: false,
+    term: null,
+    termPunkte: 0,
+    buzzer: null,
+    buzzerSperreBis: null,
+    buzzerGesperrt: [],
+    buzzerRestMs: null,
+    event: null,
+    presenterId: null,
+    currentTurn: null,
+    turnStartedAt: null,
+    turnEndsAt: null,
+    termShownAt: null,
+    nextAt: now + ACTIVITY_OFFEN_MS,
+    phaseAt: now,
+    updatedAt: now,
+  };
+}
+
+/** Klassik-Zugbeginn: Offene Runde auf dem Doppel-Feld, sonst normale Risikowahl. */
+function beginneKlassikZug(room: ActivityRoom, now: number): ActivityRoom {
+  return klassikOffeneRunde(room) ? starteOffenAnkuendigung(room, now) : room;
+}
+
+/** Öffentlich für Runtime/Test-Seams: prüft den Zugbeginn auf ein Offene-Runde-Feld. */
+export function activityBeginneZug(room: ActivityRoom, now: number = Date.now()): ActivityRoom {
+  return room.phase === "spiel" && room.modus === "klassik" && room.step === "risiko"
+    ? beginneKlassikZug(room, now)
+    : room;
+}
+
+function clearBoardCard(room: ActivityRoom): ActivityRoom {
+  return {
+    ...room,
+    term: null,
+    termPunkte: 0,
+    risiko: null,
+    offeneRunde: false,
+    buzzer: null,
+    buzzerSperreBis: null,
+    buzzerGesperrt: [],
+    buzzerRestMs: null,
+    event: null,
+    presenterId: null,
+    currentTurn: null,
+    turnStartedAt: null,
+    turnEndsAt: null,
+    termShownAt: null,
+    nextAt: null,
+  };
+}
+
 /** Öffnet die Begriffskarte für das Feld, auf dem die Figur stehen geblieben ist. */
 function startBoardCard(room: ActivityRoom, now: number): ActivityRoom {
   const move = room.move;
@@ -1838,6 +1927,8 @@ function startBoardCard(room: ActivityRoom, now: number): ActivityRoom {
     offeneRunde: blitz && typ !== "doppel" && room.offeneRunden,
     buzzer: null,
     buzzerSperreBis: null,
+    buzzerGesperrt: [],
+    buzzerRestMs: null,
     event: null,
     presenterId: room.turnPlayerId,
     turnStartedAt: now,
@@ -1870,7 +1961,9 @@ export function waehleRisiko(
   if (room.modus !== "klassik") throw new Error("Risiko gibt es nur im Klassik-Modus.");
   const player = activityPlayer(room, playerId);
   if (!player) throw new Error("Du bist nicht in dieser Runde.");
-  if (player.teamId !== room.teamId) throw new Error("Du bist nicht mit dem aktiven Team dran.");
+  if (player.id !== room.turnPlayerId) {
+    throw new Error("Nur der Darsteller wählt die Risikostufe.");
+  }
   if (risiko !== 3 && risiko !== 4 && risiko !== 5) {
     throw new Error("Wähle 3, 4 oder 5 Punkte.");
   }
@@ -1878,25 +1971,57 @@ export function waehleRisiko(
   const darstellung =
     DARSTELLUNGEN[Math.min(DARSTELLUNGEN.length - 1, Math.floor(random() * DARSTELLUNGEN.length))] ??
     "beschreiben";
-  const drawn = drawBoardTerm(room, null, stufe);
-  if (!drawn) throw new Error("Kein Begriff für diese Stufe gefunden.");
+  const drawn = drawBoardTerm(room, darstellung, stufe);
+  if (!drawn) throw new Error("Kein Begriff für diese Stufe und Art gefunden.");
   const term: ActivityTerm = { ...drawn.term, category: darstellung };
-  const teamId = player.teamId ?? room.teamId;
-  const offeneRunde =
-    room.offeneRunden === true &&
-    activityFeldTyp(activityTeamFeld(room, teamId), activityBrettLaengeForRoom(room)) === "doppel";
   return {
     ...room,
     step: "karte",
     risiko: stufe,
-    offeneRunde,
+    offeneRunde: false,
     buzzer: null,
     buzzerSperreBis: null,
+    buzzerGesperrt: [],
+    buzzerRestMs: null,
     term,
     deck: drawn.deck,
     deckIndex: drawn.deckIndex,
     usedIds: drawn.usedIds,
     termPunkte: stufe,
+    event: null,
+    presenterId: room.turnPlayerId,
+    turnStartedAt: now,
+    turnEndsAt: now + room.turnMs,
+    termShownAt: now,
+    nextAt: null,
+    currentTurn: { points: 0, terms: 0 },
+    phaseAt: now,
+    updatedAt: now,
+  };
+}
+
+/** Öffnet die Karte der Offenen Runde mit 6 Punkten nach der Ankündigung. */
+function starteOffeneRundeKarte(room: ActivityRoom, now: number, random: () => number = Math.random): ActivityRoom {
+  const darstellung =
+    DARSTELLUNGEN[Math.min(DARSTELLUNGEN.length - 1, Math.floor(random() * DARSTELLUNGEN.length))] ??
+    "beschreiben";
+  const drawn = drawBoardTerm(room, darstellung, 5);
+  if (!drawn) return finishBoardTurn(room, now);
+  const term: ActivityTerm = { ...drawn.term, category: darstellung };
+  return {
+    ...room,
+    step: "karte",
+    risiko: null,
+    offeneRunde: true,
+    buzzer: null,
+    buzzerSperreBis: null,
+    buzzerGesperrt: [],
+    buzzerRestMs: null,
+    term,
+    deck: drawn.deck,
+    deckIndex: drawn.deckIndex,
+    usedIds: drawn.usedIds,
+    termPunkte: 6,
     event: null,
     presenterId: room.turnPlayerId,
     turnStartedAt: now,
@@ -1917,6 +2042,7 @@ export function buzzActivity(
   room: ActivityRoom,
   playerId: string,
   now: number = Date.now(),
+  fuerTeamId: string | null = null,
 ): ActivityRoom {
   if (room.phase !== "spiel" || room.step !== "karte" || !room.offeneRunde) {
     throw new Error("Gerade läuft keine Offene Runde.");
@@ -1924,20 +2050,122 @@ export function buzzActivity(
   if (room.offeneRunden !== true) throw new Error("Offene Runden sind ausgeschaltet.");
   const player = activityPlayer(room, playerId);
   if (!player) throw new Error("Du bist nicht in dieser Runde.");
-  if (player.id === room.turnPlayerId || player.teamId === room.teamId) {
-    throw new Error("Das eigene Team darf nicht buzzern.");
-  }
   if (room.buzzer) throw new Error(`${room.buzzer.playerName} war zuerst.`);
-  if (room.buzzerSperreBis !== null && now < room.buzzerSperreBis) {
-    throw new Error("Buzzer gesperrt. Gleich noch einmal.");
+
+  let teamId = player.teamId;
+  let vertretung = false;
+  const zielTeamId = typeof fuerTeamId === "string" && fuerTeamId.length > 0 ? fuerTeamId : null;
+  if (zielTeamId) {
+    if (player.id !== activityAdminPlayerId(room)) {
+      throw new Error("Nur das Admin-Handy buzzert stellvertretend.");
+    }
+    const zielTeam = room.teams.find((team) => team.id === zielTeamId);
+    if (!zielTeam) throw new Error("Das Team gibt es nicht.");
+    const aktivesHandy = room.players.some(
+      (entry) =>
+        entry.teamId === zielTeam.id &&
+        entry.ohneHandy !== true &&
+        now - entry.lastSeenAt <= ACTIVITY_OFFLINE_MS,
+    );
+    if (aktivesHandy) throw new Error("Dieses Team hat ein eigenes Handy.");
+    teamId = zielTeam.id;
+    vertretung = true;
   }
+  if (player.id === room.presenterId || player.id === room.turnPlayerId) {
+    throw new Error("Der Darsteller buzzert nicht.");
+  }
+  if (teamId && room.buzzerGesperrt.includes(teamId)) {
+    throw new Error("Dieses Team ist für diese Karte gesperrt.");
+  }
+  const team = room.teams.find((entry) => entry.id === teamId) ?? null;
+  const rest =
+    room.turnEndsAt !== null ? Math.max(0, room.turnEndsAt - now) : (room.buzzerRestMs ?? 0);
   return {
     ...room,
-    buzzer: { playerId: player.id, playerName: player.name, teamId: player.teamId, at: now },
-    buzzerSperreBis: now + ACTIVITY_BUZZER_SPERRE_MS,
+    buzzer: {
+      playerId: player.id,
+      playerName: player.name,
+      teamId,
+      teamName: team?.name ?? null,
+      vertretung,
+      at: now,
+    },
+    buzzerRestMs: rest,
+    // Die Uhr bleibt auf dem eingefrorenen Endzeitpunkt stehen; activityDueAt
+    // feuert während des Buzzers nicht, sondern wartet auf Richtig/Falsch.
+    turnEndsAt: now + rest,
+    buzzerSperreBis: null,
     phaseAt: now,
     updatedAt: now,
   };
+}
+
+/**
+ * Entscheidung nach einem Buzzer: Der TV oder der Darsteller entscheidet.
+ * Der erste serverseitige Treffer zählt; ein zweiter Aufruf findet keinen Buzzer mehr.
+ */
+export function buzzerWertungActivity(
+  room: ActivityRoom,
+  actorId: string,
+  outcome: "richtig" | "falsch",
+  now: number = Date.now(),
+): ActivityRoom {
+  if (room.phase !== "spiel" || room.step !== "karte" || !room.offeneRunde) {
+    throw new Error("Gerade läuft keine Offene Runde.");
+  }
+  if (actorId !== room.hostId && actorId !== room.presenterId) {
+    throw new Error("Nur TV oder Darsteller entscheiden über den Buzzer.");
+  }
+  const buzzer = room.buzzer;
+  if (!buzzer) throw new Error("Es hat noch niemand gebuzzert.");
+  if (outcome !== "richtig" && outcome !== "falsch") {
+    throw new Error("Unbekannte Buzzer-Wertung.");
+  }
+  const base: ActivityRoom = {
+    ...room,
+    buzzer: null,
+    buzzerSperreBis: null,
+    buzzerRestMs: null,
+    turnEndsAt: null,
+    nextAt: null,
+    phaseAt: now,
+    updatedAt: now,
+  };
+  if (outcome === "falsch") {
+    const teamId = buzzer.teamId;
+    const gesperrt =
+      teamId && !room.buzzerGesperrt.includes(teamId)
+        ? [...room.buzzerGesperrt, teamId]
+        : [...room.buzzerGesperrt];
+    const rest = Math.max(0, room.buzzerRestMs ?? 0);
+    const weiter: ActivityRoom = { ...base, buzzerGesperrt: gesperrt, turnEndsAt: now + rest };
+    const offen = room.players.some(
+      (entry) =>
+        entry.id !== room.presenterId &&
+        entry.id !== room.turnPlayerId &&
+        !gesperrt.includes(entry.teamId ?? ""),
+    );
+    if (rest <= 0 || !offen) return finishBoardTurn(clearBoardCard(weiter), now);
+    return weiter;
+  }
+  const ziel = activityZielIndex(room);
+  const teamId = buzzer.teamId ?? room.teamId;
+  const vorher = activityTeamFeld(room, teamId);
+  const feld = Math.min(ziel, vorher + 6);
+  const stand = setzeTeamFeld(room, teamId, feld, 6);
+  const cleared = clearBoardCard({ ...base, teams: stand.teams, players: stand.players });
+  if (feld >= ziel) {
+    const gewinner =
+      room.players.find((entry) => entry.teamId === teamId && entry.ohneHandy !== true) ??
+      room.players.find((entry) => entry.teamId === teamId) ??
+      room.players.find((entry) => entry.id === buzzer.playerId);
+    return finishBoardWin(cleared, gewinner?.id ?? buzzer.playerId, now, {
+      die: null,
+      schritte: 6,
+      feld,
+    });
+  }
+  return finishBoardTurn(cleared, now);
 }
 
 /** Joker: 1× pro Partie pro Team (Klassik) bzw. Figur (Solo/Blitz). */
@@ -1991,14 +2219,9 @@ export function verstossActivity(
     throw new Error("Ein Verstoß geht nur bei der Wertung.");
   }
   const art: ActivityCategory = room.term?.category ?? "beschreiben";
-  const text = room.modus === "klassik" ? "Verstoß: ein Feld zurück." : "Verstoß: 0 Punkte.";
-  const teamId = room.turnPlayerId
-    ? (activityPlayer(room, room.turnPlayerId)?.teamId ?? room.teamId)
-    : room.teamId;
-  const teamStand =
-    room.modus === "klassik" && teamId
-      ? setzeTeamFeld(room, teamId, Math.max(0, activityTeamFeld(room, teamId) - 1))
-      : room;
+  const text = "Verstoß: 0 Punkte.";
+  // Auch im Klassik-Modus kein Feldverlust: Figur bleibt stehen, nächstes Team.
+  const teamStand = room;
   const players = teamStand.players;
   const log: ActivityVerstossLog = {
     at: now,
@@ -2018,6 +2241,8 @@ export function verstossActivity(
       offeneRunde: false,
       buzzer: null,
       buzzerSperreBis: null,
+      buzzerGesperrt: [],
+      buzzerRestMs: null,
       event: null,
       presenterId: null,
       turnEndsAt: null,
@@ -2160,6 +2385,8 @@ function finishBoardTurn(room: ActivityRoom, now: number): ActivityRoom {
       offeneRunde: false,
       buzzer: null,
       buzzerSperreBis: null,
+      buzzerGesperrt: [],
+      buzzerRestMs: null,
       event: null,
       presenterId: null,
       currentTurn: null,
@@ -2187,7 +2414,7 @@ function finishBoardTurn(room: ActivityRoom, now: number): ActivityRoom {
     nextPlayer = order[(currentIdx + 1) % order.length]!;
   }
   const nextIndex = room.turnIndex + 1;
-  return {
+  const weiter: ActivityRoom = {
     ...room,
     phase: "spiel",
     step: room.modus === "klassik" ? "risiko" : "wurf",
@@ -2203,6 +2430,8 @@ function finishBoardTurn(room: ActivityRoom, now: number): ActivityRoom {
     offeneRunde: false,
     buzzer: null,
     buzzerSperreBis: null,
+    buzzerGesperrt: [],
+    buzzerRestMs: null,
     event: null,
     presenterId: null,
     currentTurn: null,
@@ -2213,6 +2442,7 @@ function finishBoardTurn(room: ActivityRoom, now: number): ActivityRoom {
     phaseAt: now,
     updatedAt: now,
   };
+  return room.modus === "klassik" ? beginneKlassikZug(weiter, now) : weiter;
 }
 
 /**
@@ -2229,6 +2459,9 @@ export function finishBoardCard(
   }
   if (!room.turnPlayerId || room.turnPlayerId !== playerId) {
     throw new Error("Nur die Person am Zug beendet die Karte.");
+  }
+  if (room.offeneRunde) {
+    throw new Error("In der Offenen Runde entscheidet der Buzzer.");
   }
   return {
     ...room,
@@ -2270,19 +2503,10 @@ export function judgeBoardActivity(
     const zaehlPunkte = room.zaehlung === "felder" ? schritte : 1;
     const presenterId = room.turnPlayerId;
     const presenterTeam = teamFuerSpieler(room, presenterId);
-    const guesserId =
-      room.offeneRunde && room.buzzer && room.buzzer.teamId !== room.teamId
-        ? room.buzzer.playerId
-        : null;
+    // Offene Runde läuft über buzzerWertungActivity: nur das Buzzer-Team bekommt 6 Felder.
     const ziele: Array<{ teamId: string | null; playerId: string }> = [
       { teamId: presenterTeam?.id ?? room.teamId, playerId: presenterId },
     ];
-    if (guesserId) {
-      const guesserTeam = teamFuerSpieler(room, guesserId);
-      if (guesserTeam && guesserTeam.id !== ziele[0]!.teamId) {
-        ziele.push({ teamId: guesserTeam.id, playerId: guesserId });
-      }
-    }
     for (const eintrag of ziele) {
       const vorher = activityTeamFeld(room, eintrag.teamId);
       const feld = Math.min(ziel, vorher + schritte);
@@ -2350,6 +2574,8 @@ export function judgeBoardActivity(
     offeneRunde: false,
     buzzer: null,
     buzzerSperreBis: null,
+    buzzerGesperrt: [],
+    buzzerRestMs: null,
     event: null,
     presenterId: null,
     turnEndsAt: null,
@@ -2374,6 +2600,9 @@ export function advanceActivity(room: ActivityRoom, now: number = Date.now()): A
     return room;
   }
   if (room.phase === "spiel" && room.step !== null) {
+    if (room.step === "offen" && room.nextAt !== null && now >= room.nextAt) {
+      return starteOffeneRundeKarte(room, now);
+    }
     if (room.step === "laufen" && room.move && now >= room.move.endsAt) {
       const move = room.move;
       if (move.to >= activityZielIndex(room)) {
@@ -2407,17 +2636,18 @@ export function advanceActivity(room: ActivityRoom, now: number = Date.now()): A
       }
       return finishBoardTurn(room, now);
     }
-    if (room.step === "karte" && room.turnEndsAt !== null && now >= room.turnEndsAt) {
+    if (room.step === "karte" && !room.buzzer && room.turnEndsAt !== null && now >= room.turnEndsAt) {
+      // Klassik: Zeitablauf = 0 Punkte, Figur bleibt stehen, nächstes Team.
+      if (room.modus === "klassik") {
+        return finishBoardTurn(clearBoardCard(room), now);
+      }
       const presenterId = room.turnPlayerId ?? room.presenterId;
       if (presenterId && room.term) {
         return oeffneJury(room, presenterId, "zeit", now);
       }
       return {
-        ...room,
+        ...clearBoardCard(room),
         step: "wertung",
-        presenterId: null,
-        turnEndsAt: null,
-        nextAt: null,
         phaseAt: now,
         updatedAt: now,
       };
@@ -2428,7 +2658,7 @@ export function advanceActivity(room: ActivityRoom, now: number = Date.now()): A
       now >= room.nextAt
     ) {
       if (room.event?.action === "nochmal") {
-        return {
+        const nochmal: ActivityRoom = {
           ...room,
           step: room.modus === "klassik" ? "risiko" : "wurf",
           die: null,
@@ -2436,6 +2666,12 @@ export function advanceActivity(room: ActivityRoom, now: number = Date.now()): A
           event: null,
           term: null,
           termPunkte: 0,
+          risiko: null,
+          offeneRunde: false,
+          buzzer: null,
+          buzzerSperreBis: null,
+          buzzerGesperrt: [],
+          buzzerRestMs: null,
           presenterId: null,
           currentTurn: null,
           turnStartedAt: null,
@@ -2445,6 +2681,7 @@ export function advanceActivity(room: ActivityRoom, now: number = Date.now()): A
           phaseAt: now,
           updatedAt: now,
         };
+        return room.modus === "klassik" ? beginneKlassikZug(nochmal, now) : nochmal;
       }
       return finishBoardTurn(room, now);
     }
@@ -2819,6 +3056,8 @@ export function restartBoardActivity(
     offeneRunde: false,
     buzzer: null,
     buzzerSperreBis: null,
+    buzzerGesperrt: [],
+    buzzerRestMs: null,
     verstoesse: [],
     jokerUsedBy: [],
     usedIds,
@@ -2908,8 +3147,8 @@ export function activityDueAt(room: ActivityRoom): number | null {
     if (room.jury) return room.jury.endsAt;
     if (room.phase === "spiel" && room.step !== null) {
       if (room.step === "laufen") return room.move?.endsAt ?? null;
-      if (room.step === "feld" || room.step === "ereignis") return room.nextAt;
-      if (room.step === "karte") return room.turnEndsAt;
+      if (room.step === "feld" || room.step === "ereignis" || room.step === "offen") return room.nextAt;
+      if (room.step === "karte") return room.buzzer ? null : room.turnEndsAt;
       return null;
     }
     if (room.phase === "lobby") return activityCanStart(room) ? room.nextAt : null;
@@ -3105,6 +3344,8 @@ export interface PublicActivityState {
   offeneRunde: boolean;
   buzzer: ActivityBuzzer | null;
   buzzerSperreBis: number | null;
+  buzzerGesperrt: string[];
+  buzzerRestMs: number | null;
   verstoesse: ActivityVerstossLog[];
   stats: ActivityStats;
   zielIndex: number;
@@ -3122,6 +3363,8 @@ export interface PublicActivityState {
     /** In der Brettrunde: diese Person ist gerade am Zug. */
     isTurn: boolean;
     jokerAvailable: boolean;
+    darfBuzzern: boolean;
+    kannBuzzerFallback: boolean;
     /** Darf die kompakte Admin-Steuerleiste am Handy bedienen. */
     isAdmin: boolean;
     /** Während der Partie dazugekommen: darf direkt ein Team wählen. */
@@ -3248,11 +3491,7 @@ export function publicActivity(
   // Admin-Handy: erstes verbundenes Handy (nicht Testrolle, nicht Gast ohne
   // Handy). Die bestehende Admin-Rolle am Handy wird in der API zusätzlich
   // bevorzugt; ohne sie greift dieser ruhige Fallback.
-  const adminPlayer =
-    [...room.players]
-      .filter((player) => !istTestName(player.id) && player.ohneHandy !== true)
-      .sort((a, b) => a.joinedAt - b.joinedAt)[0] ?? null;
-  const adminId = adminPlayer?.id ?? null;
+  const adminId = activityAdminPlayerId(room);
   return {
     code: room.code,
     phase: room.phase,
@@ -3302,7 +3541,12 @@ export function publicActivity(
     term: revealTerm ? (room.term ? { ...room.term } : null) : null,
     jury,
     termShownAt: revealTerm ? room.termShownAt : null,
-    endsAt: room.phase === "spiel" ? room.turnEndsAt : null,
+    endsAt:
+      room.phase === "spiel"
+        ? room.buzzer && room.buzzerRestMs !== null
+          ? now + room.buzzerRestMs
+          : room.turnEndsAt
+        : null,
     nextAt: room.nextAt,
     currentTurn: room.currentTurn ? { ...room.currentTurn } : null,
     lastTurn: room.lastTurn ? { ...room.lastTurn } : null,
@@ -3332,8 +3576,18 @@ export function publicActivity(
     offeneRunden: room.offeneRunden === true,
     risiko: room.risiko ?? null,
     offeneRunde: room.offeneRunde === true,
-    buzzer: room.buzzer ? { ...room.buzzer } : null,
+    buzzer: room.buzzer
+      ? {
+          ...room.buzzer,
+          teamName:
+            room.buzzer.teamName ??
+            room.teams.find((team) => team.id === room.buzzer?.teamId)?.name ??
+            null,
+        }
+      : null,
     buzzerSperreBis: room.buzzerSperreBis ?? null,
+    buzzerGesperrt: room.buzzerGesperrt ? [...room.buzzerGesperrt] : [],
+    buzzerRestMs: room.buzzerRestMs ?? null,
     verstoesse: room.verstoesse ? room.verstoesse.map((entry) => ({ ...entry })) : [],
     stats: room.stats
       ? { ...room.stats, correctByPlayer: { ...room.stats.correctByPlayer } }
@@ -3353,6 +3607,20 @@ export function publicActivity(
           inCurrentTeam: room.phase === "spiel" && me.teamId === room.teamId,
           isTurn: istBrett && room.turnPlayerId === me.id,
           isAdmin: me.id === adminId,
+          darfBuzzern:
+            istBrett &&
+            room.step === "karte" &&
+            room.offeneRunde === true &&
+            room.buzzer === null &&
+            room.presenterId !== me.id &&
+            room.turnPlayerId !== me.id &&
+            !(me.teamId && (room.buzzerGesperrt ?? []).includes(me.teamId)),
+          kannBuzzerFallback:
+            istBrett &&
+            room.step === "karte" &&
+            room.offeneRunde === true &&
+            room.buzzer === null &&
+            me.id === adminId,
           lateJoin: room.phase === "spiel" && room.party === true && me.joinedAt > room.phaseAt,
           jokerAvailable:
             room.phase === "spiel" &&

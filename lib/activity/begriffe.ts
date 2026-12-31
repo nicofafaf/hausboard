@@ -5,7 +5,7 @@
  * 5 (schwer) sowie sechs Themen für die Kartenrücken. Jeder Begriff hat
  * optionale Tabu-Hinweise für die Beschreiben-Kontrolle. IDs sind stabil.
  */
-import type { ActivityTerm } from "./pool";
+import { ACTIVITY_TERMS, normalizeTerm, type ActivityTerm } from "./pool";
 
 export type BegriffKategorie =
   | "alltag"
@@ -251,16 +251,137 @@ function buildBegriffe(): Begriff[] {
 
 export const BEGRIFFE: readonly Begriff[] = buildBegriffe();
 
-/** Bibliothek als Activity-Begriffe für das serverseitige Deck. */
-export const BEGRIFF_TERMS: readonly ActivityTerm[] = BEGRIFFE.map((eintrag) => ({
-  id: `lib-${eintrag.id}`,
-  term: eintrag.begriff,
-  category: "beschreiben",
-  difficulty: eintrag.stufe === 3 ? "leicht" : "schwer",
-  thema: eintrag.kategorie,
-  stufe: eintrag.stufe,
-  tabuHints: eintrag.tabuHints,
-}));
+/**
+ * Rund 70 schwere Beschreiben-Begriffe mit echten, kurzen Tabu-Hinweisen.
+ * Sie ergänzen den Klassik-Pool um Stufe 5.
+ */
+const SCHWERE_TABU: ReadonlyArray<readonly [string, string, string]> = [
+  ["Schadenfreude", "Lachen", "Unglück"],
+  ["Fernweh", "Reise", "Heimweh"],
+  ["Zeitdruck", "Uhr", "Stress"],
+  ["Morgengrauen", "Sonne", "Aufstehen"],
+  ["Stille Post", "Flüstern", "Weitergeben"],
+  ["Bauernschläue", "Bauer", "List"],
+  ["Wortgefecht", "Streit", "Rede"],
+  ["Kopfkino", "Film", "Vorstellung"],
+  ["Fingerspitzengefühl", "Hand", "Gefühl"],
+  ["Bauchgefühl", "Magen", "Intuition"],
+  ["Lampenfieber", "Bühne", "Angst"],
+  ["Heimvorteil", "Zuhause", "Sport"],
+  ["Denkzettel", "Strafe", "Merken"],
+  ["Augenmaß", "Auge", "Schätzen"],
+  ["Gleichgewicht", "Waage", "Balance"],
+  ["Weitsicht", "Weit", "Zukunft"],
+  ["Nächstenliebe", "Nächster", "Liebe"],
+  ["Gastfreundschaft", "Gast", "Freund"],
+  ["Lebensfreude", "Leben", "Freude"],
+  ["Gelassenheit", "Ruhe", "Gelassen"],
+  ["Aufbruchstimmung", "Aufbruch", "Stimmung"],
+  ["Erinnerungslücke", "Erinnern", "Lücke"],
+  ["Torschlusspanik", "Tor", "Panik"],
+  ["Risikobereitschaft", "Risiko", "Bereit"],
+  ["Verantwortung", "Pflicht", "Tragen"],
+  ["Zivilcourage", "Mut", "Bürger"],
+  ["Kompromiss", "Mitte", "Streit"],
+  ["Vertrauensbruch", "Vertrauen", "Bruch"],
+  ["Missverständnis", "Verstehen", "Falsch"],
+  ["Geistesblitz", "Idee", "Blitz"],
+  ["Denkpause", "Pause", "Nachdenken"],
+  ["Kopfnuss", "Kopf", "Schlag"],
+  ["Handschlag", "Hand", "Begrüßung"],
+  ["Bauchlandung", "Bauch", "Landen"],
+  ["Bauchgefühl", "Magen", "Ahnung"],
+  ["Blickfang", "Auge", "Hingucker"],
+  ["Blickwinkel", "Auge", "Perspektive"],
+  ["Grenzerfahrung", "Grenze", "Erfahrung"],
+  ["Gratwanderung", "Grat", "Wandern"],
+  ["Schlüsselerlebnis", "Schlüssel", "Erlebnis"],
+  ["Wendepunkt", "Wende", "Punkt"],
+  ["Umdenken", "Denken", "Neu"],
+  ["Querdenker", "Quer", "Denken"],
+  ["Gedankengang", "Gedanke", "Gang"],
+  ["Vorahnung", "Ahnung", "Vorher"],
+  ["Nachwirkung", "Wirken", "Später"],
+  ["Nebenwirkung", "Neben", "Wirkung"],
+  ["Wechselwirkung", "Wechsel", "Wirkung"],
+  ["Anziehungskraft", "Anziehen", "Kraft"],
+  ["Schwerkraft", "Schwer", "Kraft"],
+  ["Vorstellungskraft", "Vorstellen", "Kraft"],
+  ["Hilfsbereitschaft", "Hilfe", "Bereit"],
+  ["Kontaktfreude", "Kontakt", "Freude"],
+  ["Entdeckerlust", "Entdecken", "Lust"],
+  ["Neugier", "Neu", "Gier"],
+  ["Wissensdurst", "Wissen", "Durst"],
+  ["Lesehunger", "Lesen", "Hunger"],
+  ["Fernbedienung", "Fern", "Bedienen"],
+  ["Sicherheitsnetz", "Sicher", "Netz"],
+  ["Notausgang", "Not", "Ausgang"],
+  ["Rettungsanker", "Rettung", "Anker"],
+  ["Lebensplan", "Leben", "Plan"],
+  ["Umweg", "Weg", "Um"],
+  ["Irrweg", "Irren", "Weg"],
+  ["Holzweg", "Holz", "Weg"],
+  ["Seitenstraße", "Seite", "Straße"],
+  ["Sackgasse", "Sack", "Gasse"],
+  ["Kreuzung", "Kreuz", "Straße"],
+  ["Abzweigung", "Abzweigen", "Weg"],
+  ["Wegweiser", "Weg", "Weisen"],
+];
+
+function klareTabu(term: string): string[] {
+  return [`„${term}“ nicht nennen`, "Keine Wortteile aus dem Begriff"];
+}
+
+function baueKlassikPool(): ActivityTerm[] {
+  const out: ActivityTerm[] = [];
+  const seen = new Set<string>();
+  const add = (entry: ActivityTerm) => {
+    const key = normalizeTerm(entry.term);
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    out.push(entry);
+  };
+  const schwerIndex = new Map<string, number>();
+  for (const entry of ACTIVITY_TERMS) {
+    let stufe: 3 | 4 | 5 = 3;
+    if (entry.difficulty === "schwer") {
+      const n = schwerIndex.get(entry.category) ?? 0;
+      stufe = n % 2 === 0 ? 4 : 5;
+      schwerIndex.set(entry.category, n + 1);
+    }
+    add({
+      ...entry,
+      stufe,
+      tabuHints: entry.category === "beschreiben" ? klareTabu(entry.term) : entry.tabuHints,
+    });
+  }
+  for (const eintrag of BEGRIFFE) {
+    add({
+      id: `lib-${eintrag.id}`,
+      term: eintrag.begriff,
+      category: "beschreiben",
+      difficulty: eintrag.stufe === 3 ? "leicht" : "schwer",
+      thema: eintrag.kategorie,
+      stufe: eintrag.stufe,
+      tabuHints: eintrag.tabuHints,
+    });
+  }
+  SCHWERE_TABU.forEach(([term, tabuA, tabuB], index) => {
+    add({
+      id: `tabu-5-${String(index + 1).padStart(3, "0")}`,
+      term,
+      category: "beschreiben",
+      difficulty: "schwer",
+      thema: "alltag",
+      stufe: 5,
+      tabuHints: [tabuA, tabuB],
+    });
+  });
+  return out;
+}
+
+/** Gemeinsamer Klassik-Pool: alle drei Arten, Stufen 3/4/5, ohne Doppelungen. */
+export const BEGRIFF_TERMS: readonly ActivityTerm[] = baueKlassikPool();
 
 export function begriffTerm(eintrag: Begriff): ActivityTerm {
   return {

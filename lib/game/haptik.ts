@@ -3,7 +3,16 @@
  * Nur nach einer echten Geste aufrufen. Am TV gibt es keine Haptik.
  */
 
-export type HaptikArt = "fokus" | "tippen" | "aktion" | "sieg" | "fehler";
+export type HaptikArt =
+  | "fokus"
+  | "tippen"
+  | "aktion"
+  | "sieg"
+  | "fehler"
+  | "timer10"
+  | "timer5"
+  | "timer0"
+  | "buzzer";
 
 export const HAPTIK_MUSTER: Record<HaptikArt, readonly number[]> = {
   fokus: [8],
@@ -11,6 +20,10 @@ export const HAPTIK_MUSTER: Record<HaptikArt, readonly number[]> = {
   aktion: [18],
   sieg: [30, 20, 30],
   fehler: [24],
+  timer10: [25],
+  timer5: [25, 60, 25],
+  timer0: [120],
+  buzzer: [45, 30, 45],
 };
 
 export function haptikMoeglich(): boolean {

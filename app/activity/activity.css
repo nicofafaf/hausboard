@@ -1286,3 +1286,263 @@
   line-height: 1;
   white-space: nowrap;
 }
+
+
+/* ---------- Schritt 3: Handy-Spielkarte, Offene Runde, Buzzer ------------- */
+.act-hand__timebar {
+  width: 100%;
+  height: 8px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(154, 163, 173, 0.22);
+}
+
+.act-hand__timebar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #c9a227;
+  transition: width 0.25s linear;
+}
+
+.act-hand__karte {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 14px 12px;
+}
+
+.act-hand__kartehead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.act-hand__karteart {
+  margin: 0;
+  color: #c9a227;
+  font-family: var(--act-serif);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.act-hand__kartepunkte {
+  margin: 0;
+  padding: 6px 14px;
+  border: 2px solid #c9a227;
+  border-radius: 999px;
+  color: #c9a227;
+  font-family: var(--act-serif);
+  font-size: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.act-hand__offenzeile {
+  margin: 0;
+  color: #c9a227;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.act-hand__karte .act-hand__kartebody {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 10px;
+  border: 1px dashed rgba(201, 162, 39, 0.45);
+  border-radius: 14px;
+  background: rgba(11, 13, 16, 0.72);
+}
+
+.act-hand__karte .act-hand__kartebody .act-hand__kartenruecken {
+  align-self: center;
+  width: clamp(96px, 28vw, 128px);
+}
+
+.act-hand__karte .act-hand__kartetext {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.act-hand__karte .act-hand__term {
+  margin: 0;
+  color: #f2efe9;
+  font-family: var(--act-serif);
+  font-size: clamp(32px, 9.5vw, 52px);
+  font-weight: 500;
+  line-height: 1.04;
+  text-align: center;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.act-hand__kartefuss {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: none;
+}
+
+.act-hand__karte .act-hand__showterm {
+  width: 100%;
+  min-height: 64px !important;
+  padding: 0 10px;
+  font-size: 22px;
+}
+
+.act-hand__karte .act-hand__hide {
+  width: 100%;
+  min-height: 64px !important;
+  font-size: 18px;
+}
+
+.act-hand__karte .act-hand__erraten {
+  width: 100%;
+  min-height: 56px !important;
+  font-size: 22px;
+}
+
+/* Die globale 48-px-Regel der Shell (mobil) nicht kleiner als die Spielziele. */
+.act-hand__answers .act-hand__answer {
+  min-height: 72px !important;
+}
+
+.act-hand__kartenextra {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.act-hand__kartenextra .act-hand__joker,
+.act-hand__kartenextra .act-hand__fertig {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 0;
+  font-size: 16px;
+}
+
+.act-hand__buzzer--gross {
+  width: clamp(128px, 38vw, 176px);
+  height: clamp(128px, 38vw, 176px);
+  min-width: 128px;
+  min-height: 128px;
+  margin: 4px auto;
+  border-radius: 50%;
+  font-size: 26px;
+  letter-spacing: 0.06em;
+  box-shadow: 0 0 0 8px rgba(201, 162, 39, 0.18);
+}
+
+.act-hand__buzzerstatus,
+.act-hand__buzzerinfo {
+  margin: 0;
+  color: #f2efe9;
+  font-size: 18px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.act-hand__kartewarten {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.act-hand__fallback {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.act-hand__fallback button {
+  min-height: 52px;
+  font-size: 17px;
+}
+
+.act-hand__offenintro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.act-hand__offentitel {
+  margin: 0;
+  color: #c9a227;
+  font-family: var(--act-serif);
+  font-size: 34px;
+  letter-spacing: 0.08em;
+}
+
+.act-hand__offenpunkte {
+  margin: 0;
+  color: #f2efe9;
+  font-size: 19px;
+  letter-spacing: 0.06em;
+}
+
+.act-hand__buzzerwertung .act-hand__answer {
+  min-height: 60px !important;
+  font-size: 21px;
+}
+
+@media (max-height: 700px) {
+  .act-hand__karte {
+    gap: 6px;
+    padding: 10px;
+  }
+
+  .act-hand__kartehead {
+    min-height: 36px;
+  }
+
+  .act-hand__karte .act-hand__kartebody {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .act-hand__karte .act-hand__kartenruecken {
+    width: 84px;
+  }
+
+  .act-hand__karte .act-hand__term {
+    font-size: clamp(28px, 8.5vw, 40px);
+  }
+
+  .act-hand__kartefuss {
+    gap: 6px;
+  }
+
+  .act-hand__kartenextra .act-hand__joker,
+  .act-hand__kartenextra .act-hand__fertig {
+    min-height: 44px;
+  }
+
+  .act-hand__buzzer--gross {
+    width: 128px;
+    height: 128px;
+    min-width: 128px;
+    min-height: 128px;
+    font-size: 21px;
+  }
+}
