@@ -28,6 +28,8 @@ fünf Reize, ein Tipp je Reiz, die schnellste gültige Eingabe gewinnt.
 ## Barrierefreiheit
 
 - Reize sind Form **und** Farbe (`WELT_SHAPES`, `WELT_COLORS`) – nie nur Farbe.
+- Die Farben liegen in Messing und Warmtönen (Messing `#c9a227`, Warmlicht `#f2efe9`,
+  Nebel `#9aa3ad`, Sand `#d8c9a3`); kein Neon, kein Blau.
 - Das Handy braucht nur eine große Fläche; keine Wischgeste, kein Ton.
 - `prefers-reduced-motion` wird in den Bühnenstilen beachtet.
 

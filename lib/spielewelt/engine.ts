@@ -32,11 +32,12 @@ export const WELT_RETURN_GAP_MS = 5_000;
 /** So lange bleibt „X ist zurück“ am TV stehen. */
 export const WELT_NOTICE_MS = 6_000;
 
+/** Farben in Messing und Warmtönen, kein Neon und kein Blau. */
 export const WELT_COLORS = [
-  { id: "cyan", name: "Cyan", hex: "#26E0F0" },
-  { id: "magenta", name: "Magenta", hex: "#FF3D9A" },
-  { id: "limette", name: "Limette", hex: "#C6F24E" },
-  { id: "warm", name: "Warmlicht", hex: "#FFB347" },
+  { id: "messing", name: "Messing", hex: "#c9a227" },
+  { id: "warm", name: "Warmlicht", hex: "#f2efe9" },
+  { id: "nebel", name: "Nebel", hex: "#9aa3ad" },
+  { id: "sand", name: "Sand", hex: "#d8c9a3" },
 ] as const;
 
 export const WELT_SHAPES = [
