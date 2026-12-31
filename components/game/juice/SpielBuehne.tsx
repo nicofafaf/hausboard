@@ -62,6 +62,18 @@ export default function SpielBuehne({
 }) {
   const figur = SPIEL_FIGUREN[spiel];
   const letzteNr = useRef<number>(impuls?.nr ?? 0);
+
+  // Die Begleitfigur bekommt eine eigene Ecke mit fester Reserve im Layout
+  // (siehe juice.css). Die Seite erkennt daran, ob sie TV- oder Handy-Reserve
+  // anlegen muss; kein :has() nötig.
+  useEffect(() => {
+    const wurzel = document.documentElement;
+    const art = handy ? "handy" : "tv";
+    wurzel.setAttribute("data-spb", art);
+    return () => {
+      if (wurzel.getAttribute("data-spb") === art) wurzel.removeAttribute("data-spb");
+    };
+  }, [handy]);
   const [aktiv, setAktiv] = useState<SpielImpuls | null>(null);
   const [hitstop, setHitstop] = useState(false);
   const [shake, setShake] = useState(false);
@@ -145,7 +157,7 @@ export default function SpielBuehne({
       <span className="spb__tick" />
       <span className="spb__chips"><i /><i /><i /></span>
       <span className="spb__walze"><span className="spb__walzebild" /></span>
-      <Figur figur={figur} zustand={zustand} groesse={handy ? 52 : 104} className="spb__figur" />
+      <Figur figur={figur} zustand={zustand} groesse={handy ? 34 : 62} className="spb__figur" />
       <span className="spb__siegel"><Siegel art={FIGUR_NACH_ID[figur].siegel} groesse={handy ? 18 : 26} /></span>
       {aktiv && (aktiv.art === "kopfgeld-auszahlung" || aktiv.art === "kopfgeld-gesetzt" || aktiv.art === "handel" || aktiv.art === "zylinder") ? (
         <span className="spb__funken">

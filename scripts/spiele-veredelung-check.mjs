@@ -569,6 +569,24 @@ try {
     const cs = getComputedStyle(b);
     const bild = b.querySelector(".spb__bild");
     const figur = b.querySelector("[data-figur]");
+    // Die Begleitfigur darf weder Text noch Karten, Fokusrahmen noch Knöpfe
+    // überlagern und muss ganz im Bild liegen.
+    const ueber = (a, c) => a.left < c.right - 1 && a.right > c.left + 1 && a.top < c.bottom - 1 && a.bottom > c.top + 1;
+    const ueberlappt = [];
+    for (const el of document.querySelectorAll("main *, [data-tvka-root] *")) {
+      if (el.closest("[data-spiel-buehne]")) continue;
+      const ecs = getComputedStyle(el);
+      if (ecs.display === "none" || ecs.visibility === "hidden" || Number(ecs.opacity) <= 0.05) continue;
+      const er = el.getBoundingClientRect();
+      if (er.width < 2 || er.height < 2) continue;
+      const hatText = [...el.childNodes].some((n) => n.nodeType === 3 && (n.textContent ?? "").trim());
+      const interaktiv = el.matches("button, a[href], input, select, textarea, [tabindex], [role='button'], [data-tvs-card], [data-bp-card]");
+      if ((hatText || interaktiv) && ueber(r, er)) {
+        ueberlappt.push({ tag: el.tagName, cls: String(el.className?.baseVal ?? el.className ?? "").slice(0, 40), text: (el.textContent ?? "").trim().slice(0, 30) });
+        if (ueberlappt.length >= 5) break;
+      }
+    }
+    const imBild = r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1;
     return {
       da: true,
       figur: b.getAttribute("data-spiel-figur"),
@@ -582,6 +600,8 @@ try {
       fixed: cs.position,
       pointer: cs.pointerEvents,
       sichtbar: r.width > 20 && r.height > 20 && cs.display !== "none" && cs.visibility !== "hidden",
+      imBild,
+      ueberlappt,
       animationen: b.getAnimations({ subtree: true }).filter((a) => a.playState === "running").length,
       funken: b.querySelectorAll("[data-funken] .jfunken__t").length,
     };
@@ -595,7 +615,7 @@ try {
     const b = await page.evaluate(messeBegleiter, sp.spiel);
     await page.screenshot({ path: path.join(OUT, `tv-${sp.datei}-${bw}x${bh}.png`) });
     check(
-      `Wenn ich ${sp.pfad} am TV (${bw}×${bh}) öffne, und ich die Bühne prüfe, dann steht dort die Figur ${sp.figur} (${sp.spiel}) mit Siegel, Zustand IDLE, Bühnenbild, ruhiger Idle-Bewegung, ohne Text und ohne Zeigerereignisse.`,
+      `Wenn ich ${sp.pfad} am TV (${bw}×${bh}) öffne, und ich die Bühne prüfe, dann steht dort die Figur ${sp.figur} (${sp.spiel}) mit Siegel, Zustand IDLE, Bühnenbild, ruhiger Idle-Bewegung, ohne Text und ohne Zeigerereignisse, ganz im Bild und ohne Überlappung von Text, Karten oder Knöpfen.`,
       b.da === true &&
         b.figur === sp.figur &&
         b.zustand === "IDLE" &&
@@ -603,9 +623,11 @@ try {
         b.zustandGleich &&
         b.siegel === true &&
         b.text === "" &&
-        b.fixed === "fixed" &&
+        (b.fixed === "fixed" || b.fixed === "absolute") &&
         b.pointer === "none" &&
         b.sichtbar === true &&
+        b.imBild === true &&
+        b.ueberlappt?.length === 0 &&
         b.bild.includes(`/art/spiele-buehnen/${sp.datei}.svg`) &&
         b.animationen >= 1 &&
         errors.length === 0,

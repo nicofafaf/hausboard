@@ -465,10 +465,10 @@
 
 .spb {
   position: fixed;
-  right: 14px;
-  bottom: 12px;
-  width: 112px;
-  height: 150px;
+  right: 6px;
+  bottom: 6px;
+  width: 76px;
+  height: 100px;
   z-index: 3;
   pointer-events: none !important;
   contain: layout style;
@@ -480,7 +480,7 @@
 
 .spb__bild {
   position: absolute;
-  inset: -24px -20px -18px -20px;
+  inset: -8px -4px -6px -4px;
   background-position: center bottom;
   background-size: cover;
   opacity: 0.5;
@@ -523,8 +523,8 @@
   position: absolute;
   left: 50%;
   bottom: 2px;
-  width: 148px;
-  height: 184px;
+  width: 84px;
+  height: 102px;
   transform: translateX(-50%);
   background: radial-gradient(ellipse 46% 70% at 50% 12%, rgba(201, 162, 39, 0.5), rgba(201, 162, 39, 0.12) 52%, transparent 74%);
   -webkit-clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
@@ -539,8 +539,8 @@
   position: absolute;
   left: 50%;
   bottom: -2px;
-  width: 154px;
-  height: 34px;
+  width: 84px;
+  height: 20px;
   transform: translateX(-50%);
   border-radius: 50%;
   background: radial-gradient(ellipse at 50% 40%, rgba(201, 162, 39, 0.28), rgba(26, 20, 13, 0.9) 62%, transparent 78%);
@@ -551,22 +551,22 @@
 .spb__chips {
   display: none;
   position: absolute;
-  right: 8px;
-  bottom: 18px;
-  gap: 4px;
+  right: 5px;
+  bottom: 14px;
+  gap: 3px;
   align-items: flex-end;
 }
 .spb--schwarzmarkt .spb__chips { display: flex; }
 .spb__chips i {
   display: block;
-  width: 16px;
-  height: 16px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #f2efe9 0 8%, #c9a227 42%, #7a5f16 100%);
   border: 2px solid #5e4a12;
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
 }
-.spb__chips i:nth-child(2) { transform: translateY(-6px); width: 18px; height: 18px; }
+.spb__chips i:nth-child(2) { transform: translateY(-4px); width: 13px; height: 13px; }
 .spb__chips i:nth-child(3) { transform: translateY(-2px); }
 
 /* Rollende Zahlenwalze bei echter Buchung (Bild, kein DOM-Text) */
@@ -574,9 +574,9 @@
   display: none;
   position: absolute;
   right: 2px;
-  bottom: 46px;
-  width: 52px;
-  height: 28px;
+  bottom: 32px;
+  width: 34px;
+  height: 20px;
   overflow: hidden;
   border-radius: 6px;
   border: 2px solid rgba(201, 162, 39, 0.7);
@@ -596,10 +596,10 @@
 .spb__tick {
   display: none;
   position: absolute;
-  right: 14px;
-  top: 10px;
-  width: 22px;
-  height: 22px;
+  right: 8px;
+  top: 6px;
+  width: 15px;
+  height: 15px;
   border-radius: 50%;
   border: 2px solid rgba(154, 163, 173, 0.55);
   border-top-color: rgba(201, 162, 39, 0.85);
@@ -617,23 +617,134 @@
   filter: drop-shadow(0 0 12px rgba(154, 163, 173, 0.35));
 }
 
-/* Handy: kleinere Begleitfigur in der Ecke, noch ruhiger */
+/* Handy: kleinere Begleitfigur in der eigenen unteren Ecke, noch ruhiger */
 .spb--handy {
-  right: 8px;
-  bottom: 8px;
-  width: 68px;
-  height: 88px;
+  right: 6px;
+  bottom: 20px;
+  width: 46px;
+  height: 56px;
   z-index: 6;
   opacity: 0.94;
 }
-.spb--handy .spb__bild { opacity: 0.32; inset: -12px -10px -8px -10px; border-radius: 12px; }
-.spb--handy .spb__kegel { width: 86px; height: 104px; }
-.spb--handy .spb__tisch { width: 88px; height: 20px; }
-.spb--handy .spb__chips { right: 0; bottom: 8px; }
-.spb--handy .spb__chips i { width: 10px; height: 10px; border-width: 1px; }
-.spb--handy .spb__chips i:nth-child(2) { width: 11px; height: 11px; transform: translateY(-3px); }
-.spb--handy .spb__walze { right: -2px; bottom: 28px; width: 34px; height: 20px; }
-.spb--handy .spb__tick { right: 4px; top: 4px; width: 14px; height: 14px; }
+.spb--handy .spb__bild { opacity: 0.28; inset: -2px -2px -1px -2px; border-radius: 7px; }
+.spb--handy .spb__kegel { width: 40px; height: 46px; bottom: 0; }
+.spb--handy .spb__tisch { width: 42px; height: 10px; }
+.spb--handy .spb__chips { right: 1px; bottom: 4px; gap: 1px; }
+.spb--handy .spb__chips i { width: 6px; height: 6px; border-width: 1px; }
+.spb--handy .spb__chips i:nth-child(2) { width: 7px; height: 7px; transform: translateY(-2px); }
+.spb--handy .spb__walze { right: 0; bottom: 17px; width: 20px; height: 12px; border-width: 1px; border-radius: 3px; }
+.spb--handy .spb__tick { right: 2px; top: 2px; width: 9px; height: 9px; border-width: 1.5px; }
+.spb--handy .spb__siegel { right: -2px; top: -3px; transform: scale(0.55); transform-origin: 100% 0; }
+.spb--handy .spb__figur { bottom: 3px; }
+
+/* ---------- Feste Reserve für die Begleitfigur --------------------------- */
+/* TV: eigene schmale Randspalte rechts. Die Spielseite endet vor der Spalte,
+   die Figur sitzt fest in der Spalte unten. Titel, Karten, Hinweise, Fokus-
+   rahmen und Knöpfe können sie nicht mehr berühren. */
+html[data-spb="tv"] .kftv,
+html[data-spb="tv"] .nstv,
+html[data-spb="tv"] .smtv,
+html[data-spb="tv"] .game-tv {
+  right: 88px;
+}
+
+/* Die Lobbys bekommen die 88 px Spalte zurück, indem sie ihren Rand und
+   Spaltenabstand etwas enger halten; so bleibt der Inhalt bei 1280×720
+   vollständig und die Figur hat trotzdem ihre eigene Spalte. */
+html[data-spb="tv"] .kftv__lobby {
+  gap: 24px;
+  padding-left: 32px;
+  padding-right: 20px;
+}
+
+html[data-spb="tv"] .nstv__lobby {
+  grid-template-columns: minmax(0, 44%) minmax(0, 56%);
+  gap: 16px;
+  padding-left: 24px;
+  padding-right: 20px;
+}
+
+html[data-spb="tv"] .smtv__lobby {
+  gap: 20px;
+  padding-left: 22px;
+  padding-right: 14px;
+}
+
+html[data-spb="tv"] .spb {
+  right: 6px;
+  bottom: 6px;
+}
+
+/* Bei 1280 px bleibt die Codekarte der Kopfgeld-Lobby durch die Figurspalte
+   etwas schmaler; Code und QR werden deshalb eine Stufe kompakter, damit
+   die Karte sauber in ihrer linken Spalte bleibt. */
+@media (max-width: 1400px) {
+  html[data-spb="tv"] .kftv__codepanel {
+    gap: 16px;
+    padding: 14px 18px;
+  }
+
+  html[data-spb="tv"] .kftv__code {
+    font-size: 118px;
+    letter-spacing: 0.06em;
+  }
+
+  html[data-spb="tv"] .kftv__qr {
+    width: 150px;
+    height: 150px;
+  }
+
+  /* Schwarzmarkt: Codekarte bleibt in der linken Spalte, statt in die
+     rechte Spalte zu ragen. */
+  html[data-spb="tv"] .smtv__codepanel {
+    gap: 14px;
+    margin-top: 14px;
+    padding: 12px 16px;
+  }
+
+  html[data-spb="tv"] .smtv__code {
+    font-size: 84px;
+    letter-spacing: 0.08em;
+  }
+
+  html[data-spb="tv"] .smtv__qr {
+    width: 132px;
+    height: 132px;
+  }
+}
+
+/* /tv/familieparty (Startseite): die Bühne reserviert die Ecke rechts unten,
+   die Figur sitzt dort absolut in der Bühne. */
+html[data-spb="tv"] .tvka[data-tvka-page="familieparty"] .tvka__stage {
+  padding-right: 88px;
+}
+
+html[data-spb="tv"] .tvka[data-tvka-page="familieparty"] .spb {
+  position: absolute !important;
+  right: 6px;
+  bottom: 4px;
+}
+
+/* Handy: Die Figur bekommt ihren festen Platz rechts neben der unteren
+   Verbunden-Leiste. Die Leiste endet dafür vor der Figur; Text und Knöpfe
+   bleiben unberührt, die Figur liegt in ihrer eigenen Ecke. */
+html[data-spb="handy"] .connectbar {
+  left: 12px;
+  right: 64px;
+}
+
+/* FamilieParty-Handy (Pad) läuft in der scrollenden Seite: Die Figur steht
+   hier im Fluss am Kartenrand und bekommt so ihre eigene Zeile statt über
+   Inhalt zu schweben. */
+html[data-spb="handy"] .fp-pad > .spb {
+  position: relative !important;
+  right: auto;
+  bottom: auto;
+  justify-self: end;
+  margin-top: 2px;
+  width: 50px;
+  height: 58px;
+}
 
 .spb__funken {
   position: absolute;

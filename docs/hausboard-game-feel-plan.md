@@ -411,7 +411,7 @@ Aufgabe 0 ms; weitere Läufe erreichten 108 ms bzw. 155 ms auf 1280×720).
 | 8 | Prozedurale 3D-Materialien (später) | `lib/haus3d` / `components/haus3d` | Three.js | Holz, Messing, Stein, Samt; Punktlicht warm; 2D-Rückfall vorhanden |
 | 9 | Keyart-Prompts je Bühne (später, Generator) | `public/art/keyart/start/spiele/*` | JPG 1392×752 | „dunkles Holz, Messing, warmes Punktlicht, keine Personen, kein Text, kein Neon, kein Blau“ |
 | 10 | Sieg-Moment | `components/game/juice/SiegMoment.tsx` (in SalonSieg) | CSS/DOM | Figur `SIEG_FREUDE`, Goldstaub, ≤ 1,5 s, abbrechbar, reduziert 200 ms |
-| 11 | Begleitfigur je Spiel | `components/game/juice/SpielBuehne.tsx` + `juice.css` | SVG/CSS | fest, ohne Text/Knöpfe, `pointer-events: none`, 5 Zustände, reduziert aus |
+| 11 | Begleitfigur je Spiel | `components/game/juice/SpielBuehne.tsx` + `juice.css` | WebP-Figur, feste Reserve | eigene Ecke: TV 88-px-Randspalte rechts, Handy neben der Verbunden-Leiste bzw. eigene Zeile im Pad; ohne Text/Knöpfe, `pointer-events: none`, 5 Zustände, reduziert aus |
 | 12 | Bühnenbilder der fünf Spiele + Salon | `public/art/spiele-buehnen/*.svg` (6 + `zahlwalze.svg`) | SVG | 1600×900, nur Palette, keine Personen, kein Text, kein Neon, eigenes Werk (CC0 1.0) |
 | 13 | Podiums-Figuren FamilieParty | `FamiliePartyTv.tsx` + `app/familieparty.css` | SVG/CSS | drei Salon-Figuren betreten die Bühne (560 ms, Versatz 120 ms), reduziert Standbild |
 
