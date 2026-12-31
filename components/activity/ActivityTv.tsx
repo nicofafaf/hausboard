@@ -411,7 +411,14 @@ export default function ActivityTv({
       ) : null}
 
       {room && room.phase === "zug_ende" ? (
-        <div className="act-tv act-tv--ende act-tv--party" data-act-tv-phase="zug_ende">
+        <div
+          className={
+            room.aufloesung
+              ? "act-tv act-tv--ende act-tv--party act-tv--ende--aufloesung"
+              : "act-tv act-tv--ende act-tv--party"
+          }
+          data-act-tv-phase="zug_ende"
+        >
           <div className="act-tv__endebox">
             <p className="act-tv__turnsatz" data-act-tv-lastturn>
               {room.lastTurn

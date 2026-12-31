@@ -60,9 +60,23 @@ function setFeld(room: ActivityRoom, playerId: string, feld: number): ActivityRo
 }
 
 describe("Activity: Zielvorschau vor der Runde (A1)", () => {
-  it("Brett: Ziel, Sieg und letzter Zug in einem Satz, ohne Begriff", () => {
+  it("Lobby: die Team-Partie ist das Ziel, ohne Begriff", () => {
     const tv = publicActivity(brettLobby(), "tv", T0);
     expect(tv.phase).toBe("lobby");
+    expect(tv.vorschau).toEqual({
+      ziel: "15 Punkte",
+      siegpunkte: "Wer zuerst die Zielpunkte holt",
+      letzterZug: "Team B",
+      text: "Ziel: 15 Punkte · Sieg: Wer zuerst die Zielpunkte holt · Letzter Zug: Team B",
+    });
+    expect(tv.term).toBeNull();
+    expect(tv.schlusszug).toBeNull();
+  });
+
+  it("Brett: Ziel, Sieg und letzter Zug in einem Satz, ohne Begriff", () => {
+    const room = startBoardActivity(brettLobby(), TV.id, T0 + 1000);
+    const tv = publicActivity(room, "tv", T0 + 1100);
+    expect(tv.phase).toBe("spiel");
     expect(tv.vorschau).toEqual({
       ziel: "Feld 32",
       siegpunkte: "Wer zuerst im Ziel steht",
@@ -74,8 +88,8 @@ describe("Activity: Zielvorschau vor der Runde (A1)", () => {
   });
 
   it("Brett im Blitz: das Ziel ist Feld 16", () => {
-    const room = setActivityModus(brettLobby(), TV.id, "blitz", T0);
-    const tv = publicActivity(room, "tv", T0);
+    const lobby = setActivityModus(brettLobby(), TV.id, "blitz", T0);
+    const tv = publicActivity(startBoardActivity(lobby, TV.id, T0 + 1000), "tv", T0 + 1100);
     expect(tv.vorschau.ziel).toBe("Feld 16");
     expect(tv.vorschau.text).toContain("Ziel: Feld 16");
   });

@@ -2236,7 +2236,9 @@ function alsPunktzahl(punkte: number): string {
  * Handy gleich, ohne Begriff und ohne Countdown.
  */
 export function activityVorschau(room: ActivityRoom): ActivityVorschau {
-  if (room.party === true) {
+  // In der Lobby wird die Team-Partie vorbereitet (Zielpunkte); das Brett
+  // zeigt seine Zielvorschau, sobald die Partie läuft.
+  if (room.party === true || room.phase === "lobby") {
     const ziel = room.zielPunkte ?? ACTIVITY_PARTY_ZIEL;
     const zielText = `${ziel} Punkte`;
     const siegpunkte = "Wer zuerst die Zielpunkte holt";

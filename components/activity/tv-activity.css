@@ -681,7 +681,7 @@
 
 /* ---------- Pause: Begriff auflösen (A5) ----------------------------------- */
 
-.act-tv--ende:has(.act-tv__aufloesung) {
+.act-tv--ende.act-tv--ende--aufloesung {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 0.75fr);
 }
 
