@@ -83,7 +83,7 @@ body.has-tvbar .smtv {
     #0b0d10;
 }
 
-.smtv > *:not(.smtv__bg) {
+.smtv > *:not(.smtv__bg):not(.smtv__abend) {
   position: relative;
   z-index: 1;
 }
