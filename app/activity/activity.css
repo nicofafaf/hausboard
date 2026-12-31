@@ -1948,3 +1948,10 @@
     display: none;
   }
 }
+
+/* Fix 23:30: Leitungs-Block nur für die Leitung, klarer Abstand zur Farb-Reihe. */
+.act-hand--lobby .act-hand__admin {
+  flex: none;
+  margin-top: 8px;
+  position: static;
+}

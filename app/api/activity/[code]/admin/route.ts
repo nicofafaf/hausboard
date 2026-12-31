@@ -25,8 +25,8 @@ interface AdminBody {
 
 /**
  * Kompakte Admin-Steuerleiste am Handy: Team-Anzahl, Zufällig mischen, Gast
- * ohne Handy hinzufügen, Spieler entfernen, Partie starten. Erlaubt ist die
- * bestehende Admin-Rolle oder das erste verbundene Handy (Fallback). Der
+ * ohne Handy hinzufügen, Spieler entfernen, Partie starten. Erlaubt ist nur
+ * die Admin-Rolle (Leitung); Gäste sehen und bedienen die Leiste nicht. Der
  * Server bleibt maßgeblich; das TV-Handy und alle anderen sehen denselben Stand.
  */
 export async function POST(request: Request, { params }: { params: Promise<{ code: string }> }) {
@@ -48,15 +48,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
   if (!room || room.closed) {
     return Response.json({ error: "Den Raum gibt es nicht mehr." }, { status: 404 });
   }
-  const adminPlayer =
-    [...room.players]
-      .filter((player) => !player.id.startsWith("test:") && player.ohneHandy !== true)
-      .sort((a, b) => a.joinedAt - b.joinedAt)[0] ?? null;
-  const isAdmin =
-    (viewer.kind === "family" && viewer.role === "ADMIN") ||
-    (adminPlayer !== null && adminPlayer.id === meId);
+  const isAdmin = viewer.kind === "family" && viewer.role === "ADMIN";
   if (!isAdmin) {
-    return Response.json({ error: "Nur das Admin-Handy bedient die Steuerleiste." }, { status: 403 });
+    return Response.json({ error: "Nur die Leitung bedient die Steuerleiste." }, { status: 403 });
   }
   touchActivityPlayer(code, meId);
 

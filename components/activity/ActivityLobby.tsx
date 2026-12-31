@@ -130,6 +130,9 @@ export default function ActivityLobby({
   const host = origin ? new URL(origin).host : "hausnsu.de";
   const qrText = origin ? `${origin}/verbinden?code=${lobby.code}` : "";
   const readyCount = players.filter((player) => player.bereit).length;
+  const besetzteTeams = activity.teams.filter((team) =>
+    players.some((player) => player.teamId === team.id),
+  ).length;
   const brettSpieler = players.map((player) => ({
     id: player.id,
     name: player.name,
@@ -138,12 +141,14 @@ export default function ActivityLobby({
     bereit: player.bereit,
   }));
   const status = activity.canStart
-    ? "Alles bereit"
+    ? `Alles bereit${readyCount > 0 && readyCount < players.length ? ` · ${readyCount} von ${players.length} bereit` : ""}`
     : players.length === 0
-      ? "Noch niemand da"
-      : readyCount === 0
-        ? "Warte auf zwei fertige Personen"
-        : `Warte auf zwei fertige Personen · ${readyCount} bereit`;
+      ? "Noch niemand da · Handy per QR verbinden"
+      : players.length < 2
+        ? "Noch ein Spieler fehlt"
+        : besetzteTeams < 2
+          ? "Noch ein zweites Team besetzen"
+          : "Warte auf zwei Spieler in zwei Teams";
 
   if (!brettModus) {
     return <ActivityPartyLobby lobby={lobby} control={control} busy={busy} error={error} />;

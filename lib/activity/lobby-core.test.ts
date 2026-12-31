@@ -43,10 +43,10 @@ describe("Lobby-Kern: TV leitet, Handys füllen die Teams", () => {
     expect(activityCanStart(room)).toBe(false);
     room = joinActivity(room, SELINA, T0 + 100);
     expect(room.players.find((p) => p.id === SELINA.id)?.teamId).toBe("t2");
-    // Figur und Farbe fehlen noch: der Countdown wartet auf „Fertig“.
-    expect(room.nextAt).toBeNull();
+    // Zwei Spieler in zwei Teams: der Countdown startet sofort, auch ohne „Fertig“.
+    expect(room.nextAt).toBe(T0 + 100 + ACTIVITY_AUTOSTART_MS);
     room = setActivityFigur(room, NICO.id, "funke", "messing", T0 + 100);
-    expect(room.nextAt).toBeNull();
+    expect(room.nextAt).toBe(T0 + 100 + ACTIVITY_AUTOSTART_MS);
     room = setActivityFigur(room, SELINA.id, "feder", "licht", T0 + 100);
     expect(room.nextAt).toBe(T0 + 100 + ACTIVITY_AUTOSTART_MS);
     const started = advanceActivity(room, T0 + 100 + ACTIVITY_AUTOSTART_MS);
@@ -83,7 +83,7 @@ describe("Lobby-Kern: TV leitet, Handys füllen die Teams", () => {
     // Ein neues Handy füllt das leere Team und der Countdown beginnt neu.
     room = joinActivity(room, SELINA, T0 + 300);
     expect(room.players.find((p) => p.id === SELINA.id)?.teamId).toBe("t2");
-    expect(room.nextAt).toBeNull();
+    expect(room.nextAt).toBe(T0 + 300 + ACTIVITY_AUTOSTART_MS);
     room = setActivityFigur(room, SELINA.id, "feder", "licht", T0 + 300);
     expect(room.nextAt).toBe(T0 + 300 + ACTIVITY_AUTOSTART_MS);
   });

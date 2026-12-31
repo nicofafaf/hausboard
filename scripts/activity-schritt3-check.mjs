@@ -4,9 +4,9 @@
  * Privatsphäre, 1,8-s-Auftakt und TV-Bühne.
  *
  * Geprüft auf TV 1280×450, 1280×720, 1920×1080 und Handy 390×844, 360×640.
- * Test-Seam: HAUSBOARD_TEST_START_FELD="Anna=5" setzt Team 1 auf das Doppel-Feld.
+ * Test-Seam: HAUSBOARD_TEST_START_FELD="Nico=5" setzt Team 1 auf das Doppel-Feld.
  *
- * Aufruf: HAUSBOARD_TEST_START_FELD="Anna=5" node scripts/activity-schritt3-check.mjs
+ * Aufruf: HAUSBOARD_TEST_START_FELD="Nico=5" node scripts/activity-schritt3-check.mjs
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -14,7 +14,7 @@ import { chromium } from "playwright";
 import { startTvCheck } from "./lib/tv-check-env.mjs";
 
 if (!process.env.BASE && !process.env.HAUSBOARD_TEST_START_FELD) {
-  process.env.HAUSBOARD_TEST_START_FELD = "Anna=5";
+  process.env.HAUSBOARD_TEST_START_FELD = "Nico=5";
 }
 
 const OUT = path.join("screenshots", "activity-schritt3");
@@ -175,7 +175,7 @@ async function tvInfo(page) {
 }
 
 try {
-  kit = await startTvCheck({ stateSpecs: { TV_STATE: "tv", AUTH_STATE: "selina" } });
+  kit = await startTvCheck({ stateSpecs: { TV_STATE: "tv", AUTH_STATE: "admin" } });
   const BASE = kit.base;
   const launchEnv = { ...process.env };
   if (fs.existsSync("/tmp/chromedeps/usr/lib/x86_64-linux-gnu")) {
@@ -222,14 +222,14 @@ try {
     check("TV-Lobby: Klassik ist gewählt (Risiko 3/4/5, Offenes Feld auf Rot).", modusInfo.modus === "klassik", modusInfo);
     await schlaf(400);
 
-    // Anna (Team 1) tritt per QR bei, öffnet 3 Teams und wählt Figur.
-    const ctxAnna = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "de-DE", isMobile: true, hasTouch: true, reducedMotion: "reduce" });
-    ctxs.push(ctxAnna);
-    await ctxAnna.addInitScript(() => {
-      try { localStorage.setItem("hausboard_guest_name", "Anna"); } catch {}
+    // Nico (Team 1) tritt per QR bei, öffnet 3 Teams und wählt Figur.
+    const ctxNico = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "de-DE", isMobile: true, hasTouch: true, reducedMotion: "reduce", storageState: kit.states.AUTH_STATE });
+    ctxs.push(ctxNico);
+    await ctxNico.addInitScript(() => {
+      try { localStorage.setItem("hausboard_guest_name", "Nico"); } catch {}
     });
-    const anna = await ctxAnna.newPage();
-    watch(anna, "Handy Anna");
+    const anna = await ctxNico.newPage();
+    watch(anna, "Handy Nico");
     await anna.goto(qrText, { waitUntil: "domcontentloaded", timeout: 30000 });
     await anna.waitForFunction(() => location.pathname.startsWith("/activity/"), null, { timeout: 25000 });
     await anna.locator("[data-act-pick]").waitFor({ state: "visible", timeout: 15000 });
@@ -274,7 +274,7 @@ try {
     const twB = await teamWahl(ben);
     const twC = await teamWahl(clara);
     check(
-      "Lobby: 3 Teams sind eingerichtet, Anna/Ben/Clara sind in drei verschiedenen Teams.",
+      "Lobby: 3 Teams sind eingerichtet, Nico/Ben/Clara sind in drei verschiedenen Teams.",
       twA.anzahl === 3 && twA.meinTeam && twB.meinTeam && twC.meinTeam && new Set([twA.meinTeam, twB.meinTeam, twC.meinTeam]).size === 3,
       { twA, twB, twC },
     );
@@ -284,7 +284,7 @@ try {
       return btn && !btn.disabled;
     }, null, { timeout: 12000 }).catch(() => {});
 
-    // Partie starten: Team 1 (Anna) steht auf Doppel-Feld 5 → step "offen".
+    // Partie starten: Team 1 (Nico) steht auf Doppel-Feld 5 → step "offen".
     await tv.locator("[data-act-lobby-start]").focus();
     await tv.keyboard.press("Enter");
     await tv.waitForSelector("[data-act-tv-offen-banner]", { timeout: 4000 }).catch(() => {});
@@ -318,10 +318,10 @@ try {
       tvKarte,
     );
 
-    // Anna: 3 Zonen, Begriff erst nach Tipp, max 2 Zeilen, Verbergen per Tipp/Blur/Tabwechsel.
+    // Nico: 3 Zonen, Begriff erst nach Tipp, max 2 Zeilen, Verbergen per Tipp/Blur/Tabwechsel.
     const annaVor = await handyKarte(anna);
     check(
-      "Handy Anna (390×844): 3 Zonen, Kartenrücken, 6-Punkte-Chip, kein Begriff im DOM, kein Scrollen, Ziele ≥ 64/56 px.",
+      "Handy Nico (390×844): 3 Zonen, Kartenrücken, 6-Punkte-Chip, kein Begriff im DOM, kein Scrollen, Ziele ≥ 64/56 px.",
       annaVor.karte && annaVor.top && annaVor.mitte && annaVor.unten &&
         annaVor.punkte.includes("6 Punkte") && !annaVor.termImDom && annaVor.kartenruecken &&
         annaVor.zeigen && annaVor.zeigen.h >= 64 && annaVor.erraten === null &&
@@ -333,7 +333,7 @@ try {
     const annaOffen = await handyKarte(anna);
     const term = annaOffen.termText;
     check(
-      "Handy Anna: „Begriff zeigen“ bringt den Begriff ins DOM; 2-Zeilen-Fit, „Begriff verbergen“ ≥ 64 px, kein Scrollen.",
+      "Handy Nico: „Begriff zeigen“ bringt den Begriff ins DOM; 2-Zeilen-Fit, „Begriff verbergen“ ≥ 64 px, kein Scrollen.",
       !!term && annaOffen.punkte.includes("6 Punkte") && annaOffen.verbergen && annaOffen.verbergen.h >= 64 &&
         annaOffen.scrollW <= annaOffen.vw && annaOffen.scrollH <= annaOffen.vh,
       { term, ...annaOffen },
@@ -343,7 +343,7 @@ try {
     await schlaf(400);
     const annaKlein = await handyKarte(anna);
     check(
-      "Handy Anna (360×640): Karte ohne Scrollen, Ziele ≥ 64/56 px, Begriff sichtbar.",
+      "Handy Nico (360×640): Karte ohne Scrollen, Ziele ≥ 64/56 px, Begriff sichtbar.",
       annaKlein.scrollW <= annaKlein.vw && annaKlein.scrollH <= annaKlein.vh && annaKlein.verbergen && annaKlein.verbergen.h >= 64 && annaKlein.termImDom,
       annaKlein,
     );
@@ -355,13 +355,13 @@ try {
     await anna.locator("[data-act-term-verbergen]").click();
     await schlaf(250);
     const nachTipp = await handyKarte(anna);
-    check("Handy Anna: erneuter Tipp verbirgt den Begriff sofort.", !nachTipp.termImDom && nachTipp.kartenruecken, { termImDom: nachTipp.termImDom });
+    check("Handy Nico: erneuter Tipp verbirgt den Begriff sofort.", !nachTipp.termImDom && nachTipp.kartenruecken, { termImDom: nachTipp.termImDom });
     await anna.locator("[data-act-term-zeigen]").click();
     await anna.waitForSelector("[data-act-term]", { timeout: 3000 });
     await anna.evaluate(() => window.dispatchEvent(new Event("blur")));
     await schlaf(250);
     const nachBlur = await handyKarte(anna);
-    check("Handy Anna: Fokusverlust (blur) verbirgt den Begriff sofort.", !nachBlur.termImDom && nachBlur.kartenruecken, { termImDom: nachBlur.termImDom });
+    check("Handy Nico: Fokusverlust (blur) verbirgt den Begriff sofort.", !nachBlur.termImDom && nachBlur.kartenruecken, { termImDom: nachBlur.termImDom });
     await anna.locator("[data-act-term-zeigen]").click();
     await anna.waitForSelector("[data-act-term]", { timeout: 3000 });
     await anna.evaluate(() => {
@@ -370,7 +370,7 @@ try {
     });
     await schlaf(250);
     const nachTab = await handyKarte(anna);
-    check("Handy Anna: Tab-Wechsel (visibilitychange hidden) verbirgt den Begriff sofort.", !nachTab.termImDom && nachTab.kartenruecken, { termImDom: nachTab.termImDom });
+    check("Handy Nico: Tab-Wechsel (visibilitychange hidden) verbirgt den Begriff sofort.", !nachTab.termImDom && nachTab.kartenruecken, { termImDom: nachTab.termImDom });
     await anna.evaluate(() => {
       try { Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "visible" }); } catch {}
     });

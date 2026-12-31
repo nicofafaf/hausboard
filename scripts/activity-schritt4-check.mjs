@@ -4,9 +4,9 @@
  * Figuren-Choreografie, 2D/3D-Overlay und Handy-Haptik.
  *
  * Prüft 1280×450, 1280×720, 1920×1080, 390×844 und 360×640.
- * Test-Seam: HAUSBOARD_TEST_START_FELD="Anna=5,Ben=26".
+ * Test-Seam: HAUSBOARD_TEST_START_FELD="Nico=5,Ben=26".
  *
- * Aufruf: HAUSBOARD_TEST_START_FELD="Anna=5,Ben=26" node scripts/activity-schritt4-check.mjs
+ * Aufruf: HAUSBOARD_TEST_START_FELD="Nico=5,Ben=26" node scripts/activity-schritt4-check.mjs
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -14,7 +14,7 @@ import { chromium } from "playwright";
 import { startTvCheck } from "./lib/tv-check-env.mjs";
 
 if (!process.env.BASE && !process.env.HAUSBOARD_TEST_START_FELD) {
-  process.env.HAUSBOARD_TEST_START_FELD = "Anna=5,Ben=26";
+  process.env.HAUSBOARD_TEST_START_FELD = "Nico=5,Ben=26";
 }
 const OUT = path.join("screenshots", "activity-schritt4");
 fs.mkdirSync(OUT, { recursive: true });
@@ -127,7 +127,7 @@ async function tvInfo(page) {
 }
 
 try {
-  kit = await startTvCheck({ stateSpecs: { TV_STATE: "tv", AUTH_STATE: "selina" } });
+  kit = await startTvCheck({ stateSpecs: { TV_STATE: "tv", AUTH_STATE: "admin" } });
   const BASE = kit.base;
   const launchEnv = { ...process.env };
   if (fs.existsSync("/tmp/chromedeps/usr/lib/x86_64-linux-gnu")) {
@@ -169,7 +169,7 @@ try {
     await schlaf(300);
 
     async function beitreten(name, teamId) {
-      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "de-DE", isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "de-DE", isMobile: true, hasTouch: true, reducedMotion: "reduce", ...(name === "Nico" ? { storageState: kit.states.AUTH_STATE } : {}) });
       ctxs.push(ctx);
       await ctx.addInitScript((n) => {
         try { localStorage.setItem("hausboard_guest_name", n); } catch {}
@@ -179,7 +179,7 @@ try {
       await page.goto(qrText, { waitUntil: "domcontentloaded", timeout: 30000 });
       await page.waitForFunction(() => location.pathname.startsWith("/activity/"), null, { timeout: 25000 });
       await page.locator("[data-act-pick]").waitFor({ state: "visible", timeout: 15000 });
-      if (name === "Anna") {
+      if (name === "Nico") {
         const team3Btn = page.locator("[data-act-admin-team-count='3']");
         if (await team3Btn.count()) {
           await team3Btn.click();
@@ -198,7 +198,7 @@ try {
       await schlaf(300);
       return page;
     }
-    const anna = await beitreten("Anna", "t1");
+    const anna = await beitreten("Nico", "t1");
     const ben = await beitreten("Ben", "t2");
     const clara = await beitreten("Clara", "t3");
     await schlaf(600);
@@ -243,12 +243,12 @@ try {
     );
     await anna.screenshot({ path: path.join(OUT, "handy-anna-offen-390x844.png") });
     check(
-      "Handy Anna 390×844: Karte ohne Scrollen, Erraten ≥ 56 px, Begriff zeigen ≥ 56 px.",
+      "Handy Nico 390×844: Karte ohne Scrollen, Erraten ≥ 56 px, Begriff zeigen ≥ 56 px.",
       aInf.scrollW <= 390 && aInf.scrollH <= 844 && (aInf.juryBtnOk === null),
       { scroll: [aInf.scrollW, aInf.scrollH], step: aInf.step },
     );
 
-    // Offene Runde: Clara buzzert, Anna (Darstellerin) entscheidet Richtig.
+    // Offene Runde: Clara buzzert, Nico (Darstellerin) entscheidet Richtig.
     // Vor dem echten Zugende bleibt der Begriff am TV und an fremden Handys verdeckt.
     await clara.locator("[data-act-buzzer]").click();
     await anna.waitForSelector("[data-act-buzzer-richtig]", { timeout: 5000 });
@@ -348,7 +348,7 @@ try {
       }), termB);
       return { verdeckt, sichtbar, danach };
     };
-    const gegnerAnna = await gegnerProbe(anna, "anna-390x844");
+    const gegnerNico = await gegnerProbe(anna, "anna-390x844");
     const gegnerClara = await gegnerProbe(clara, "clara-360x640");
     const tvNochVerdeckt = await tvInfo(tv);
     const gegnerOk = (g) =>
@@ -360,8 +360,8 @@ try {
       !g.danach.hatWort && !g.danach.enthaeltWort;
     check(
       "Klassik-Gegner: Begriff erst verdeckt, per Schalter einblendbar, ruhig ohne Ton/Animation, wieder ausblendbar; TV bleibt verdeckt.",
-      gegnerOk(gegnerAnna) && gegnerOk(gegnerClara) && !tvNochVerdeckt.bodyText.includes(termB),
-      { anna: gegnerAnna, clara: gegnerClara },
+      gegnerOk(gegnerNico) && gegnerOk(gegnerClara) && !tvNochVerdeckt.bodyText.includes(termB),
+      { anna: gegnerNico, clara: gegnerClara },
     );
     await ben.locator("[data-act-erraten]").click();
     await tv.waitForSelector("[data-act-tv-jury]", { timeout: 5000 });
@@ -396,7 +396,7 @@ try {
     await clara.setViewportSize({ width: 390, height: 844 });
     await schlaf(250);
     check(
-      "Jury-Handys: Begriff sichtbar, Knöpfe ≥ 56 px, Anna 390×844 und Clara 360×640 ohne Scrollen; Darsteller sieht Wartestatus.",
+      "Jury-Handys: Begriff sichtbar, Knöpfe ≥ 56 px, Nico 390×844 und Clara 360×640 ohne Scrollen; Darsteller sieht Wartestatus.",
       aJury.juryTerm === termB && cJury.juryTerm === termB &&
         (aJury.juryBtnOk?.h ?? 0) >= 56 && (aJury.juryBtnVerstoss?.h ?? 0) >= 56 &&
         aJury.scrollW <= 390 && aJury.scrollH <= 844 &&
@@ -405,7 +405,7 @@ try {
       { aTerm: aJury.juryTerm, aOk: aJury.juryBtnOk, aScroll: [aJury.scrollW, aJury.scrollH], cOk: cJuryKlein.juryBtnOk, cScroll: [cJuryKlein.scrollW, cJuryKlein.scrollH], bStep: bJury.step },
     );
 
-    // Anna stimmt zu: TV bleibt ruhig (keine Tendenz), dann löst der TV-Override mit OK auf.
+    // Nico stimmt zu: TV bleibt ruhig (keine Tendenz), dann löst der TV-Override mit OK auf.
     await anna.locator("[data-act-jury-ok]").click();
     await anna.waitForSelector("[data-act-jury-wait]", { timeout: 4000 });
     await schlaf(250);

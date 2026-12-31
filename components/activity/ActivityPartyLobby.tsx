@@ -168,6 +168,19 @@ export default function ActivityPartyLobby({
   const teams = activity.teams;
   const teamById = new Map(teams.map((team) => [team.id, team]));
   const gesperrt = busy || mixing;
+  const besetzteTeams = teams.filter((team) =>
+    activity.players.some((player) => player.teamId === team.id),
+  ).length;
+  const bereitCount = activity.players.filter((player) => player.bereit).length;
+  const startStatus = activity.canStart
+    ? `Alles bereit${bereitCount > 0 && bereitCount < activity.players.length ? ` · ${bereitCount} von ${activity.players.length} bereit` : ""}`
+    : activity.players.length === 0
+      ? "Noch niemand da · Handy per QR verbinden"
+      : activity.players.length < 2
+        ? "Noch ein Spieler fehlt"
+        : besetzteTeams < 2
+          ? "Noch ein zweites Team besetzen"
+          : "Warte auf zwei Spieler in zwei Teams";
   const startAktion = () => void control("start", { party: false });
   const spielzeit = activity.spielzeitMin;
   const felder = activity.brettLaenge;
@@ -188,6 +201,14 @@ export default function ActivityPartyLobby({
         <p className="act-salon__marke">
           <span className="act-salon__raute" aria-hidden="true" />
           HAUSBOARD
+        </p>
+        <p
+          className={activity.canStart ? "act-salon__status is-bereit" : "act-salon__status"}
+          role="status"
+          data-act-lobby-status
+          data-act-start-bereit={activity.canStart ? "true" : "false"}
+        >
+          {startStatus}
         </p>
         <TvClock />
       </header>

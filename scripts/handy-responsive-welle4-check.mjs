@@ -16,7 +16,7 @@ const OUT = path.join("screenshots", "handy-responsive-welle4");
 fs.mkdirSync(OUT, { recursive: true });
 fs.mkdirSync("tmp", { recursive: true });
 if (!process.env.BASE && !process.env.HAUSBOARD_TEST_START_FELD) {
-  process.env.HAUSBOARD_TEST_START_FELD = "Anna=5,Ben=26";
+  process.env.HAUSBOARD_TEST_START_FELD = "Nico=5,Ben=26";
 }
 const GROESSEN = [
   [360, 640],
@@ -252,7 +252,7 @@ try {
       await schlaf(300);
 
       const beitreten = async (name, teamId) => {
-        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "de-DE", isMobile: true, hasTouch: true, deviceScaleFactor: 1, reducedMotion: "reduce" });
+        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "de-DE", isMobile: true, hasTouch: true, deviceScaleFactor: 1, reducedMotion: "reduce", ...(name === "Nico" ? { storageState: kit.states.AUTH_STATE } : {}) });
         ctxs.push(ctx);
         await ctx.addInitScript((n) => {
           try {
@@ -264,7 +264,7 @@ try {
         await page.goto(qrText, { waitUntil: "domcontentloaded", timeout: 30000 });
         await page.waitForFunction(() => location.pathname.startsWith("/activity/"), null, { timeout: 25000 });
         await page.locator("[data-act-pick]").waitFor({ state: "visible", timeout: 15000 });
-        if (name === "Anna") {
+        if (name === "Nico") {
           const team3Btn = page.locator("[data-act-admin-team-count='3']");
           if (await team3Btn.count()) {
             await team3Btn.click();
@@ -279,7 +279,7 @@ try {
         }
         return page;
       };
-      const anna = await beitreten("Anna", "t1");
+      const anna = await beitreten("Nico", "t1");
       const ben = await beitreten("Ben", "t2");
       const clara = await beitreten("Clara", "t3");
 
@@ -344,7 +344,7 @@ try {
       await tv.waitForSelector("[data-act-tv-phase='spiel']", { timeout: 15000 });
       await schlaf(500);
       const startStep = await tv.locator("[data-act-tv-step]").first().getAttribute("data-act-tv-step").catch(() => "");
-      // Falls der erste Zug mit einer Risiko-Wahl beginnt, wählt Anna 5 Punkte.
+      // Falls der erste Zug mit einer Risiko-Wahl beginnt, wählt Nico 5 Punkte.
       if (startStep === "risiko" && (await anna.locator("[data-act-risiko='5']").count())) {
         await anna.locator("[data-act-risiko='5']").click();
       }
@@ -358,7 +358,7 @@ try {
       await anna.waitForSelector("[data-act-term]", { timeout: 5000 });
       await messeHandy("spiel-begriff", anna, "anna");
 
-      // Offene Runde: Clara buzzert, Anna entscheidet Richtig → Auflösung am Handy.
+      // Offene Runde: Clara buzzert, Nico entscheidet Richtig → Auflösung am Handy.
       await clara.locator("[data-act-buzzer]").click();
       await anna.waitForSelector("[data-act-buzzer-richtig]", { timeout: 6000 });
       await anna.locator("[data-act-buzzer-richtig]").click();

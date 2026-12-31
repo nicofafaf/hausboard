@@ -527,12 +527,10 @@ export function activityCanStart(room: ActivityRoom): boolean {
   if (!room.players.every((player) => player.teamId && room.teams.some((t) => t.id === player.teamId))) {
     return false;
   }
-  // Fertig gewählt heißt: Figur und Farbe stehen. Erst zwei fertige Personen
-  // in zwei besetzten Teams schalten den Start frei.
-  const ready = room.players.filter((player) => player.bereit === true);
-  if (ready.length < ACTIVITY_MIN_PLAYERS) return false;
+  // Zwei Spieler in zwei besetzten Teams genügen für den Start. Figur und
+  // Farbe sind auch ohne „Fertig“ schon gesetzt; niemand muss darauf warten.
   const occupied = room.teams.filter((team) =>
-    ready.some((player) => player.teamId === team.id),
+    room.players.some((player) => player.teamId === team.id),
   );
   return occupied.length >= 2;
 }

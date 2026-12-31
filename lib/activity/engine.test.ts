@@ -77,11 +77,11 @@ describe("Activity: Lobby und Teams", () => {
     // Das zweite Handy landet automatisch im anderen Team.
     room = joinActivity(room, SELINA, T0);
     expect(room.players.find((player) => player.id === SELINA.id)?.teamId).toBe("t2");
-    // Erst Figur und Farbe wählen macht fertig – vorher startet nichts.
-    expect(activityCanStart(room)).toBe(false);
-    expect(room.nextAt).toBeNull();
+    // Zwei Spieler in zwei Teams genügen: der Countdown startet auch ohne „Fertig“.
+    expect(activityCanStart(room)).toBe(true);
+    expect(room.nextAt).toBe(T0 + ACTIVITY_AUTOSTART_MS);
     room = setActivityFigur(room, HOST.id, "funke", "messing", T0);
-    expect(activityCanStart(room)).toBe(false);
+    expect(activityCanStart(room)).toBe(true);
     room = setActivityFigur(room, SELINA.id, "feder", "licht", T0);
     expect(activityCanStart(room)).toBe(true);
     expect(room.nextAt).toBe(T0 + ACTIVITY_AUTOSTART_MS);

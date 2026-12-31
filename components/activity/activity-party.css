@@ -715,3 +715,127 @@ body.has-tvbar .act-salon {
   .act-salon__bild { width: 52px; height: 52px; }
   .act-salon__spieler { min-height: 40px; padding: 2px 6px; }
 }
+
+/* ---------- Fix 23:30: festes Grid, „32 Felder“ im Kasten, Status oben --- */
+.act-salon__kopf {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+}
+
+.act-salon__status {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  color: #9aa3ad;
+  font-size: 28px;
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.act-salon__status.is-bereit {
+  color: #c9a227;
+}
+
+.act-salon__raster {
+  grid-template-columns: minmax(0, 1.17fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+  column-gap: clamp(12px, 1.8vw, 24px);
+}
+
+.act-salon__beitritt {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+}
+
+.act-salon__qrrahmen {
+  position: static;
+  align-self: center;
+}
+
+.act-salon__steuerung {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: visible;
+}
+
+.act-salon__code {
+  min-width: 0;
+}
+
+.act-salon__anzahl,
+.act-salon__zeit,
+.act-salon__aktionen {
+  flex: none;
+  min-width: 0;
+}
+
+.act-salon__felder {
+  position: static;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 2px solid rgba(201, 162, 39, 0.55);
+  border-radius: 999px;
+  background: rgba(11, 13, 16, 0.82);
+}
+
+.act-salon__teams {
+  min-width: 0;
+  min-height: 0;
+}
+
+.act-salon__team {
+  position: static;
+  min-width: 0;
+}
+
+@media (max-height: 520px) {
+  .act-salon__kopf {
+    gap: 12px;
+  }
+  .act-salon__raster {
+    grid-template-columns: minmax(0, 1.17fr) minmax(0, 1fr);
+    column-gap: 12px;
+    margin-top: 0;
+    align-items: stretch;
+  }
+  .act-salon__beitritt {
+    align-items: stretch;
+    gap: 12px;
+  }
+  .act-salon__qrrahmen {
+    height: 150px;
+    align-self: start;
+  }
+  .act-salon__steuerung {
+    justify-content: flex-start;
+    gap: 4px;
+  }
+  .act-salon__zeit {
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  .act-salon__felder {
+    flex-basis: auto;
+    padding: 0 7px;
+    font-size: 28px;
+  }
+  .act-salon__aktionen {
+    margin-top: auto;
+    gap: 8px;
+  }
+}

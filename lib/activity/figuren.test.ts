@@ -75,10 +75,11 @@ describe("Activity: Figur, Farbe und Bereit", () => {
     room = joinActivity(room, NICO, T0);
     room = joinActivity(room, SELINA, T0);
     expect(room.players.every((player) => player.bereit === false)).toBe(true);
-    expect(activityCanStart(room)).toBe(false);
+    // Zwei Spieler in zwei Teams sind auch ohne „Fertig“ schon startbar.
+    expect(activityCanStart(room)).toBe(true);
 
     room = setActivityFigur(room, NICO.id, "kompass", "rost", T0 + 10);
-    expect(activityCanStart(room)).toBe(false);
+    expect(activityCanStart(room)).toBe(true);
     room = setActivityFigur(room, SELINA.id, "laterne", "moos", T0 + 20);
     expect(activityCanStart(room)).toBe(true);
 

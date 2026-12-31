@@ -1214,7 +1214,7 @@ export default function ActivityHand({
         </p>
       ) : null}
 
-      {current.phase === "lobby" && (me?.isAdmin === true || adminRolle) ? (
+      {current.phase === "lobby" && adminRolle ? (
         <section className="act-hand__admin" data-act-admin-bar aria-label="Lobby leiten">
           <p className="act-hand__adminkopf">Leitung · Admin</p>
           <div className="act-hand__adminrow" role="group" aria-label="Spielzeit">
