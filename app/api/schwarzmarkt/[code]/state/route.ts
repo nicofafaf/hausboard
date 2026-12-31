@@ -1,6 +1,7 @@
 import { getViewer } from "@/lib/auth";
 import { getSchwarzmarktSicht } from "@/lib/schwarzmarkt/runtime";
 import { schwarzmarktPlayerIdForViewer } from "@/lib/schwarzmarkt/server";
+import { settleSchwarzmarktRoom } from "@/lib/spiele/settle";
 
 export const dynamic = "force-dynamic";
 
@@ -34,5 +35,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
       { status: 403, headers: NO_STORE },
     );
   }
+  // Beendete Partie einmalig in die Spiel-Chronik übernehmen.
+  await settleSchwarzmarktRoom(cleanCode);
   return Response.json(sicht, { headers: NO_STORE });
 }

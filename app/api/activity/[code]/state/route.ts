@@ -1,6 +1,7 @@
 import { getViewer } from "@/lib/auth";
 import { activityPlayerIdForViewer } from "@/lib/activity/server";
 import { viewActivity } from "@/lib/activity/runtime";
+import { settleActivityRoom } from "@/lib/spiele/settle";
 
 export const dynamic = "force-dynamic";
 
@@ -26,5 +27,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
   if (!room) {
     return Response.json({ error: "Der Raum fehlt. Eröffne eine neue Runde." }, { status: 404 });
   }
+  // Beendete Partie einmalig in die Spiel-Chronik übernehmen.
+  await settleActivityRoom(code);
   return Response.json(room, { headers: { "Cache-Control": "no-store" } });
 }

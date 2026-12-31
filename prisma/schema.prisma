@@ -1060,3 +1060,25 @@ model WasteCycle {
   startOn   String
   updatedAt DateTime @updatedAt
 }
+
+/// Spiel-Chronik: eine Zeile je beendeter Partie aller fünf Spiele.
+/// Gespeichert werden nur Haushaltspersonen; Gäste nie. `ref` ist die
+/// Spielkennung mit Raum und Startzeit und macht das Schreiben idempotent.
+model GameChronicle {
+  id           String   @id @default(cuid())
+  ref          String   @unique
+  /// familieparty | activity | kopfgeld | nullstunde | schwarzmarkt
+  game         String
+  playedAt     DateTime
+  durationSec  Int      @default(0)
+  winnerName   String?
+  result       String?
+  /// Haushaltspersonen: [{ personId, name, score, rolle }].
+  participants Json
+  /// Spielspezifische Zusatzangaben (Runden, Auszeichnungen, Aufträge …).
+  summary      Json?
+  createdAt    DateTime @default(now())
+
+  @@index([playedAt])
+  @@index([game, playedAt])
+}

@@ -93,3 +93,11 @@
   font-size: 14px;
   color: #9aa3ad;
 }
+
+/* Spiel-Chronik: Handy-Text bleibt ab 16 px lesbar. */
+.rueckblick__spiel-wert {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  color: #9aa3ad;
+}

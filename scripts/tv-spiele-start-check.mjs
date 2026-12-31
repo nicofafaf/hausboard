@@ -293,7 +293,7 @@ try {
       eigeneBilder: new Set(m.arts).size === 7 && m.imagesLoaded,
       titelSpiele: m.title === "Spiele",
       messingstrich: m.rule?.h === 3 && m.rule?.bg === "rgb(201, 162, 39)",
-      statusSatz: /^(FamilieParty läuft · Runde \d+ von \d+\.|Activity läuft · bis eine Figur im Ziel ist\.|FamilieParty, Activity, Kistenstaffel, Rückblick und Kopfgeld\.)$/.test(m.status ?? ""),
+      statusSatz: /^(FamilieParty läuft · Runde \d+ von \d+\.|Activity läuft · bis eine Figur im Ziel ist\.|Letzte Partie: (FamilieParty|Activity|Kopfgeld|Nullstunde|Schwarzmarkt) · .+ · \d{2}\.\d{2}\.|FamilieParty, Activity, Kistenstaffel, Rückblick und Kopfgeld\.)$/.test(m.status ?? ""),
       ruhigesFeld: m.field === "7 Spiele",
       wortzeichen: m.wordmark === "HAUSBOARD",
       uhr: /^\d{2}:\d{2}$/.test(m.clock ?? ""),

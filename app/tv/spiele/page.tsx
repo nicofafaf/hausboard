@@ -14,6 +14,7 @@ import { buildTaskViews } from "@/lib/haushalt/board";
 import { buildWeekSummary } from "@/lib/haushalt/weekSummary";
 import { loadKistenOverview } from "@/lib/kisten/store";
 import { listJokersBetween, loadSnapshot } from "@/lib/repo";
+import { SPIEL_NAMEN, chronikTagKurz, loadLetzteChronik, type ChronikEintrag } from "@/lib/spiele/chronik";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Spiele · TV · HausBoard" };
@@ -61,11 +62,21 @@ export default async function TvSpielePage() {
     // Ohne Rückblickdaten bleibt die Karte ruhig.
   }
 
+  // Letzte beendete Partie aus der Spiel-Chronik (nur Haushaltspersonen).
+  let letztePartie: ChronikEintrag | null = null;
+  try {
+    letztePartie = await loadLetzteChronik();
+  } catch {
+    // Ohne Chronik bleibt der ruhige Standardsatz.
+  }
+
   const status = running
     ? `FamilieParty läuft · Runde ${running.round} von ${running.totalRounds}.`
     : activity
       ? "Activity läuft · bis eine Figur im Ziel ist."
-      : "FamilieParty, Activity, Kistenstaffel, Rückblick und Kopfgeld.";
+      : letztePartie
+        ? `Letzte Partie: ${SPIEL_NAMEN[letztePartie.game]} · ${letztePartie.winnerName ?? letztePartie.result ?? "Beendet"} · ${chronikTagKurz(letztePartie.playedAt)}.`
+        : "FamilieParty, Activity, Kistenstaffel, Rückblick und Kopfgeld.";
 
   const karten: SpieleKarte[] = [
     {

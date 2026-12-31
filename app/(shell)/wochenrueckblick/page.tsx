@@ -2,6 +2,12 @@ import type { Metadata } from "next";
 import { requireHouseholdPage } from "@/lib/auth";
 import { isDayKey, todayKey } from "@/lib/date";
 import { ladeRueckblick } from "@/lib/haushalt/wochenStatistik";
+import {
+  SPIEL_NAMEN,
+  chronikTagKurz,
+  loadChronikZwischen,
+  type ChronikEintrag,
+} from "@/lib/spiele/chronik";
 import "./wochenrueckblick.css";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +29,13 @@ export default async function WochenrueckblickPage({
   const ansicht = await ladeRueckblick(tag);
   const stats = ansicht.stats;
   const kw = stats.weekKey.split("-W")[1] ?? stats.weekKey;
+  // Spiel-Chronik der Woche: nur Haushaltspersonen, Gäste nie.
+  let spiele: ChronikEintrag[] = [];
+  try {
+    spiele = await loadChronikZwischen(stats.from, stats.to);
+  } catch {
+    // Ohne Chronik bleibt der Block ruhig leer.
+  }
 
   return (
     <main
@@ -66,6 +79,38 @@ export default async function WochenrueckblickPage({
               </li>
             ))}
           </ul>
+        </section>
+
+        <section className="rueckblick__block" data-rueckblick-spiele>
+          <h2 className="rueckblick__untertitel">Gespielt</h2>
+          {spiele.length === 0 ? (
+            <p className="rueckblick__spiel-wert" data-rueckblick-spiele-leer>
+              Diese Woche wurde nicht gespielt.
+            </p>
+          ) : (
+            <ul
+              className="rueckblick__liste"
+              data-rueckblick-spiele-liste
+              data-rueckblick-spiele-anzahl={spiele.length}
+            >
+              {spiele.map((eintrag) => (
+                <li
+                  key={eintrag.ref}
+                  className="rueckblick__zeile"
+                  data-rueckblick-spiel={eintrag.game}
+                  data-rueckblick-spiel-ref={eintrag.ref}
+                >
+                  <span className="rueckblick__name">{SPIEL_NAMEN[eintrag.game]}</span>
+                  <span className="rueckblick__spiel-wert">
+                    {chronikTagKurz(eintrag.playedAt)} · {eintrag.winnerName ?? eintrag.result ?? "Beendet"}
+                    {eintrag.participants.length > 0
+                      ? ` · ${eintrag.participants.map((person) => person.name).join(", ")}`
+                      : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
 
         <section className="rueckblick__block">

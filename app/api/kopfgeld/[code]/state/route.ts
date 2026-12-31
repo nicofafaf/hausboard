@@ -1,6 +1,7 @@
 import { getViewer } from "@/lib/auth";
 import { getKopfgeldSicht } from "@/lib/kopfgeld/runtime";
 import { kopfgeldPlayerIdForViewer } from "@/lib/kopfgeld/server";
+import { settleKopfgeldRoom } from "@/lib/spiele/settle";
 
 export const dynamic = "force-dynamic";
 
@@ -32,5 +33,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
       { status: 403 },
     );
   }
+  // Beendete Partie einmalig in die Spiel-Chronik übernehmen.
+  await settleKopfgeldRoom(code);
   return Response.json(sicht, { headers: { "Cache-Control": "no-store" } });
 }

@@ -1,6 +1,7 @@
 import { getViewer } from "@/lib/auth";
 import { getNullstundeSicht } from "@/lib/nullstunde/runtime";
 import { nullstundePlayerIdForViewer } from "@/lib/nullstunde/server";
+import { settleNullstundeRoom } from "@/lib/spiele/settle";
 
 export const dynamic = "force-dynamic";
 
@@ -34,5 +35,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
       { status: 403, headers: NO_STORE },
     );
   }
+  // Beendete Runde einmalig in die Spiel-Chronik übernehmen.
+  await settleNullstundeRoom(cleanCode);
   return Response.json(sicht, { headers: NO_STORE });
 }
