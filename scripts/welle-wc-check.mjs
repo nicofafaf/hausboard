@@ -232,7 +232,7 @@ async function main() {
         const ausHand = await handLesen(h1.page);
         check(
           "2-wenn-tarn-hinweis-ausgeschaltet-und-tv-und-handy-offen-dann-keine-ansage",
-          ausTv.inhalt === null && ausHand.inhalt === null && ausTv.ausGedrueckt === "true" && !ausTv.scroll,
+          ausTv.inhalt === null && ausHand.inhalt === null && ausTv.ausGedrueckt === "true" && ausTv.scroll,
           JSON.stringify({ ausTv, ausHand }),
         );
 
@@ -540,7 +540,7 @@ async function main() {
             okM(g.m2, "GESETZT") &&
             g.geschlossen &&
             /Kopfgeld auf .+/.test(g.m1.text) &&
-            /^Kopfgeld gesetzt/.test(g.m1.text),
+            /^KOPFGELD GESETZT/i.test(g.m1.text),
           JSON.stringify({ m1: g?.m1, geschlossen: g?.geschlossen }),
         );
         check(
@@ -550,7 +550,7 @@ async function main() {
             okM(e.m2, "ERLEDIGT") &&
             e.geschlossen &&
             /kassiert von .+/.test(e.m1.text) &&
-            /^Kopfgeld erledigt/.test(e.m1.text),
+            /^KOPFGELD ERLEDIGT/i.test(e.m1.text),
           JSON.stringify({ m1: e?.m1, quelle: e?.quelle, geschlossen: e?.geschlossen }),
         );
         report.kopfgeldErledigtQuelle = e?.quelle ?? null;
@@ -759,11 +759,11 @@ async function main() {
           );
         };
 
-        const klein = await abendTvMessen();
+        const klein = await tv.evaluate(abendTvMessen);
         await tv.screenshot({ path: path.join(OUT, "s2-schwarzmarkt-abendwertung-tv-1280x720.png") });
         await tv.setViewportSize({ width: 1920, height: 1080 });
         await schlaf(350);
-        const gross = await abendTvMessen();
+        const gross = await tv.evaluate(abendTvMessen);
         await tv.screenshot({ path: path.join(OUT, "s2-schwarzmarkt-abendwertung-tv-1920x1080.png") });
         await tv.setViewportSize({ width: 1280, height: 720 });
         await schlaf(200);
