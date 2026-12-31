@@ -228,6 +228,12 @@ const CHECKS = [
     note: "Welle W-A: Wenn eine beendete Partie in der Chronik steht, und ich den TV-Spiele-Hub öffne, dann nennt er „Letzte Partie“ mit Sieger und Datum (1920×1080, 1280×720; 28 px, kein Scrollen); Sonntagsrückblick zeigt „Gespielt“ mit Datum, Sieger und Teilnehmern ohne Gäste; Ruhmesregal und Rekordbuch am Handy zeigen Auszeichnungen, Missionen, Titel (Zähler, letztes Datum, kein Countdown) in den sechs Figuren-Fächern und Bestwerte je Person mit Datum (Text ≥ 16 px, kein waagerechtes Scrollen); leer ruhig „Noch leer.“",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
+  {
+    name: "welle-wb-check",
+    script: "scripts/welle-wb-check.mjs",
+    note: "Welle W-B: Wenn eine Team-Partie in der Lobby steht, und ich den TV und das Handy öffne, dann zeigen beide Ziel, Siegpunkte und letzten Zug (TV 28 px, kein Scrollen, kein Emoji); in der Pause lösen TV und Handy den gesuchten Begriff mit einer Zeile auf, der Schalter ist Standard an und lässt sich in der Lobby aus- und einschalten; am Ende nennt die Schlussbühne Sieger und letzten Zug. Wenn Karten im Album liegen, und ich den TV-Start FamilieParty und das Ruhmesregal öffne, dann steht am TV „X von 30“ je Person ohne Scrollen und am Handy das Raster mit 30 Karten je Person, gefüllt und offen, mit Weg zur Chronik (Text ≥ 16 px, Ziele ≥ 44 px).",
+    states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
 ];
 
 function parseArgs(argv) {
@@ -316,6 +322,11 @@ async function main() {
     // nach drei Treffern statt nach 15; der Server muss mit demselben Wert laufen.
     if (selected.some((c) => c.name === "activity-party-durchlauf-check") && !process.env.HAUSBOARD_TEST_ZIEL) {
       process.env.HAUSBOARD_TEST_ZIEL = "3";
+    }
+    // Welle W-B: Team-Partie mit Ziel 2, damit die Schlussbühne im Prüflauf
+    // nach zwei Treffern kommt; der Server muss mit demselben Wert laufen.
+    if (selected.some((c) => c.name === "welle-wb-check") && !process.env.HAUSBOARD_TEST_ZIEL) {
+      process.env.HAUSBOARD_TEST_ZIEL = "2";
     }
     // Festes Startfeld nur für Gäste der Activity-Prüfungen: Clara auf Index 24
     // (Handy: nach drei Runden Doppel/Buzzer und Sieg) und Lukas auf Index 28

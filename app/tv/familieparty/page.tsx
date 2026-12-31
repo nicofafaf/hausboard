@@ -76,12 +76,13 @@ export default async function TvFamiliePartyPage({
     symbol: tile.id,
   }));
 
-  // Album-Überblick ohne Scrollen: je Haushaltsperson „X von 30 Karten“.
+  // Album-Überblick ohne Scrollen: je Person mit Karten „X von 30 Karten“.
   let albumZeile = "";
   try {
     const stand = await ladeAlbum();
-    if (stand.personen.some((person) => person.anzahl > 0)) {
-      albumZeile = `Album: ${stand.personen
+    const mitKarten = stand.personen.filter((person) => person.anzahl > 0);
+    if (mitKarten.length > 0) {
+      albumZeile = `Album: ${mitKarten
         .map((person) => `${person.personName} ${person.anzahl} von ${stand.gesamt}`)
         .join(" · ")}.`;
     }

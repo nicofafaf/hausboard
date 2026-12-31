@@ -113,6 +113,9 @@
 /* ---------- Album-Sammlung (F2) -------------------------------------------- */
 
 .ehren__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: #c9a227;
   text-decoration: underline;
   text-underline-offset: 2px;
