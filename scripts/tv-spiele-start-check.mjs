@@ -171,6 +171,8 @@ const measure = () => {
     activeRect: activeR,
     inactiveRect: other ? rect(other) : null,
     frameRatio: frameR ? Number((frameR.w / frameR.h).toFixed(3)) : null,
+    frameH: frameR?.h ?? null,
+    framePasst: Boolean(frameR && activeR && frameR.h >= 70 && frameR.b <= activeR.b + 1),
     activeFrameBorder: activeFc ? activeFc.borderTopColor : null,
     activeFrameBorderW: activeFc ? activeFc.borderTopWidth : null,
     activeLabelColor: activeLabel ? getComputedStyle(activeLabel).color : null,
@@ -306,9 +308,11 @@ try {
         m.bgRect?.w === m.innerW &&
         m.bgRect?.b === m.innerH,
       einFokus: m.activeCount === 1 && m.focused === m.activeSlug,
-      aktiveGroesser: m.activeWidth >= m.inactiveWidth * 1.07 && m.activeWidth <= m.inactiveWidth * 1.09,
+      aktiveGroesser: m.activeWidth >= m.inactiveWidth * 1.02 && m.activeWidth <= m.inactiveWidth * 1.04,
       aktiveHoeher: m.activeRect.y < m.inactiveRect.y,
-      karten16zu9: Math.abs((m.frameRatio ?? 0) - 16 / 9) < 0.01,
+      // Fire-TV-Fix: der Rahmen schrumpft mit der Höhe statt fester 16:9-Maße
+      // und bleibt innerhalb der Karte.
+      rahmenPasst: m.framePasst === true && m.frameH >= 70,
       messingrand2: m.activeFrameBorder === "rgb(201, 162, 39)" && m.activeFrameBorderW === "2px",
       messingname: m.activeLabelColor === "rgb(201, 162, 39)" && m.inactiveLabelColor === "rgb(154, 163, 173)",
       bildHell: m.activeImgFilter !== m.inactiveImgFilter && /brightness\(1\)/.test(m.activeImgFilter ?? ""),

@@ -389,3 +389,16 @@ Waage, Hammer, Tribunal) sind eigene, im Quelltext gezeichnete Formen in
 Alle Klänge in `lib/schwarzmarkt/audio.ts` sind Web-Audio-Synthese zur Laufzeit
 (Sinus, Dreieck, gefiltertes Rauschen); es gibt keine Sounddateien. Die
 Vibration nutzt `navigator.vibrate` des Geräts.
+
+
+## Salon-Figuren (2026-12-31)
+
+Die sechs Salon-Figuren in `public/art/salon/figur-<id>.webp` sind fertige
+Sammelfiguren-Bilder (3:4, 880 × 1184 px, dunkler Grund, Holzpodest, Palette
+`#0b0d10` / `#c9a227` / `#f2efe9`) von Nico. Quelle: `https://vorschau.hausnsu.de/salon/<file>.jpg`
+mit `wettmeister.jpg`, `flamme.jpg`, `talerhueter.jpg`, `mondwaechter.jpg`,
+`schluesselwart.jpg`, `chronistin.jpg`. Umwandlung mit `sharp` (WebP, Qualität 85,
+Effort 6) auf `figur-wettmeister.webp`, `figur-kleine-flamme.webp`,
+`figur-talerhueter.webp`, `figur-mondwaechter.webp`, `figur-schluesselwart.webp`
+und `figur-chronistin.webp` (56–77 KB je Datei). Die JPG-Quellen selbst sind
+nicht im Repo. Die Zuordnung steht in `lib/game/figuren.ts` im Feld `bild`.

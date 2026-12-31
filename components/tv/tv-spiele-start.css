@@ -57,12 +57,24 @@
 /* ---------- Die Salonkarte ------------------------------------------------- */
 
 .tvka[data-tvka-page="spiele"] .tvka__stage {
-  padding-top: clamp(16px, 4.6vh, 52px);
+  padding-top: clamp(12px, 3vh, 36px);
+}
+
+/* Fire-TV-Fix: die Bühne gibt dem Salon die volle Resthöhe und schneidet ab,
+   damit bei Viewport-Höhen unter 720 px nichts nach oben in den Titelblock
+   wächst. Der Rahmen schrumpft mit der Höhe statt über feste 16:9-Maße. */
+.tvka[data-tvka-klassisch="true"][data-tvka-page="spiele"] .tvka__stage {
+  align-items: stretch;
+  overflow: hidden;
 }
 
 .tvs {
   position: relative;
+  display: flex;
+  flex-direction: column;
   width: 100%;
+  height: 100%;
+  min-height: 0;
 }
 
 /* Salon-Bühne: weich hinter den Plätzen, rein dekorativ. */
@@ -125,10 +137,13 @@
   position: relative;
   z-index: 2;
   display: grid;
+  flex: 1 1 0;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: end;
+  grid-auto-rows: minmax(0, 1fr);
+  align-items: stretch;
   gap: clamp(12px, 1.1vw, 18px);
   width: 100%;
+  min-height: 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -141,17 +156,18 @@
 .tvs__item {
   display: flex;
   min-width: 0;
+  min-height: 0;
   margin: 0;
   padding: 0;
 }
 
 .tvs__card {
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   flex-direction: column;
   width: 100%;
   min-width: 0;
-  min-height: 56px;
+  min-height: 0;
   border-radius: 14px;
   color: var(--ka-muted);
   text-decoration: none;
@@ -164,8 +180,10 @@
 .tvs__frame {
   position: relative;
   display: block;
+  flex: 1 1 0;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  min-height: 0;
+  aspect-ratio: auto;
   overflow: hidden;
   border: 2px solid rgba(201, 162, 39, 0.34);
   border-radius: 12px;
@@ -206,6 +224,8 @@
 }
 
 .tvs__img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
@@ -231,17 +251,19 @@
 .tvs__figur {
   position: absolute;
   left: 8px;
-  bottom: 4px;
+  bottom: 6px;
   z-index: 2;
   display: block;
-  width: clamp(42px, 24%, 78px);
+  width: auto;
+  height: clamp(78px, 10.5vh, 112px);
+  aspect-ratio: 3 / 4;
   pointer-events: none;
 }
 
 .tvs__figur .jfig {
   width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 4;
+  height: 100%;
+  aspect-ratio: auto;
 }
 
 /* Siegel oben rechts, wie ein geprägter Messingknopf. */
@@ -272,22 +294,27 @@
   font-weight: 500;
   line-height: 1.1;
   letter-spacing: 0.01em;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
   transition: color 220ms var(--ka-ease);
 }
 
 .tvs__note {
-  display: block;
+  display: -webkit-box;
   padding-top: 2px;
+  overflow: hidden;
   color: var(--ka-muted);
   font-size: clamp(28px, 1.45vw, 30px);
   font-weight: 400;
   line-height: 1.2;
-  white-space: nowrap;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .tvs__card.is-active {
-  transform: translateY(-10px) scale(1.08);
+  transform: translateY(-4px) scale(1.03);
 }
 
 .tvs__card.is-active .tvs__frame {
@@ -319,15 +346,11 @@
    vollständig sichtbar bleiben. */
 @media (max-height: 820px) {
   .tvka[data-tvka-page="spiele"] .tvka__stage {
-    padding-top: clamp(16px, 2.6vh, 24px);
+    padding-top: clamp(10px, 2.2vh, 20px);
   }
 
   .tvka[data-tvka-page="spiele"] .tvs__row {
-    gap: clamp(12px, 1.1vw, 20px);
-  }
-
-  .tvka[data-tvka-page="spiele"] .tvs__frame {
-    aspect-ratio: 2.4 / 1;
+    gap: clamp(10px, 1vw, 18px);
   }
 
   .tvka[data-tvka-page="spiele"] .tvs__label {
@@ -342,7 +365,51 @@
   }
 
   .tvs__figur {
-    width: clamp(38px, 22%, 64px);
+    width: auto;
+    height: clamp(78px, 10.5vh, 104px);
+  }
+}
+
+/* Sehr niedrige Fenster (Fire TV mit Browserleiste, unter 700 px):
+   Titel kompakt, Trennstrich aus, Pill 44 px, damit die zwei Kartenreihen
+   samt Beschriftung in die Resthöhe passen und nichts überlappt. */
+@media (max-height: 700px) {
+  .tvka[data-tvka-klassisch="true"][data-tvka-page="spiele"] {
+    padding-bottom: 12px;
+  }
+
+  .tvka[data-tvka-page="spiele"] .tvka__title {
+    font-size: 48px;
+  }
+
+  .tvka[data-tvka-page="spiele"] .tvka__rule {
+    display: none;
+  }
+
+  .tvka[data-tvka-page="spiele"] .tvka__pill {
+    min-height: 44px;
+    margin: 0;
+    padding: 0 18px;
+  }
+
+  .tvka[data-tvka-page="spiele"] .tvka__stage {
+    padding-top: 8px;
+  }
+
+  .tvka[data-tvka-page="spiele"] .tvs__row {
+    gap: 8px 10px;
+  }
+
+  .tvka[data-tvka-page="spiele"] .tvs__label {
+    padding-top: 2px;
+    font-size: 28px;
+    line-height: 1.05;
+  }
+
+  .tvka[data-tvka-page="spiele"] .tvs__note {
+    padding-top: 0;
+    font-size: 28px;
+    line-height: 1.05;
   }
 }
 
@@ -350,7 +417,8 @@
    Beschriftung erbt die Keyart-Regeln. */
 @media (max-width: 899px) {
   .tvs__figur {
-    width: 30px;
+    width: auto;
+    height: 40px;
     left: 4px;
     bottom: 2px;
   }

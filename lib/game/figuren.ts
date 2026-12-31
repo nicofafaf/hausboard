@@ -31,6 +31,8 @@ export interface SalonFigur {
   sage: string;
   /** Zwei Töne (Hz) für den kurzen Ruf am Handy. */
   klang: readonly [number, number];
+  /** Fertige Figurenkunst (WebP, 3:4, 880×1184) unter /public. */
+  bild: string;
   /** Atemdauer in ms, versetzt, damit die Figuren nicht im Gleichtakt atmen. */
   atemMs: number;
   versatzMs: number;
@@ -54,6 +56,7 @@ export const SALON_FIGUREN: readonly SalonFigur[] = [
     siegel: "rad",
     sage: "Er ruft die Runde aus und dreht das Rad. Wer bei ihm sitzt, spielt um den Abend.",
     klang: [392, 523],
+    bild: "/art/salon/figur-wettmeister.webp",
     atemMs: 4600,
     versatzMs: 0,
   },
@@ -66,6 +69,7 @@ export const SALON_FIGUREN: readonly SalonFigur[] = [
     siegel: "flamme",
     sage: "Sie zündet den ersten Begriff an und hält das Atelier warm. Wer sie ansieht, weiß: Jetzt zählt jede Sekunde.",
     klang: [659, 880],
+    bild: "/art/salon/figur-kleine-flamme.webp",
     atemMs: 3200,
     versatzMs: 420,
   },
@@ -78,6 +82,7 @@ export const SALON_FIGUREN: readonly SalonFigur[] = [
     siegel: "waage",
     sage: "Er wiegt Einsatz und Gewinn an der Waage. Bei ihm bleibt kein Taler ungezählt.",
     klang: [440, 554],
+    bild: "/art/salon/figur-talerhueter.webp",
     atemMs: 5200,
     versatzMs: 840,
   },
@@ -90,6 +95,7 @@ export const SALON_FIGUREN: readonly SalonFigur[] = [
     siegel: "mond",
     sage: "Er trägt die Mondsichel und zählt die letzten Sekunden. Sein Licht wird leiser, wenn die Zeit knapp wird.",
     klang: [294, 440],
+    bild: "/art/salon/figur-mondwaechter.webp",
     atemMs: 6000,
     versatzMs: 1260,
   },
@@ -102,6 +108,7 @@ export const SALON_FIGUREN: readonly SalonFigur[] = [
     siegel: "schluessel",
     sage: "Er öffnet die Türen und hält die Laterne über die Aufgabenkarten. Sein Ring öffnet jedes Feld.",
     klang: [262, 349],
+    bild: "/art/salon/figur-schluesselwart.webp",
     atemMs: 5000,
     versatzMs: 1680,
   },
@@ -114,6 +121,7 @@ export const SALON_FIGUREN: readonly SalonFigur[] = [
     siegel: "feder",
     sage: "Sie schreibt jede Partie in ihr Buch. Was am Tisch geschah, bleibt bei ihr geschrieben.",
     klang: [349, 466],
+    bild: "/art/salon/figur-chronistin.webp",
     atemMs: 5600,
     versatzMs: 2100,
   },

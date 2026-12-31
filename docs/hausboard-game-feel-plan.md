@@ -288,7 +288,7 @@ Bewegung bleibt der Ton (Schalter gilt), Haptik bleibt kurz.
 - `lib/game/juice.ts`: Timings, Easing, `reduziertBewegung()`,
   `spieleMoment(art, ziel)` verbindet Bild/Ton/Haptik.
 - `lib/game/klang.ts`, `lib/game/haptik.ts`: Engine, Stumm-Schalter, Vibrationsmuster.
-- `components/game/juice/Figur.tsx`: sechs eigene SVG-Figuren, fünf Zustände,
+- `components/game/juice/Figur.tsx`: sechs fertige Figurenbilder (`public/art/salon/figur-*.webp`) mit fünf Zuständen,
   permanente ruhige Idle-Animation, reduziert statisch.
 - `components/game/juice/Funken.tsx`: Partikel (Funken, Goldstaub, Staub).
 - `components/game/juice/JuiceKamera.tsx`, `JuiceSchild.tsx`: Kamera-Hülle und
@@ -401,7 +401,7 @@ Aufgabe 0 ms; weitere Läufe erreichten 108 ms bzw. 155 ms auf 1280×720).
 
 | Nr. | Asset | Datei / Ort | Format | Qualitätskriterium |
 | --- | --- | --- | --- | --- |
-| 1 | Sechs Figuren-Zeichnungen | `components/game/juice/Figur.tsx` (SVG inline) | SVG | klare Silhouette, zwei Augen, Messingakzent, gleiche Strichstärke, bei 96 px und 720 px scharf |
+| 1 | Sechs Figuren als fertige Kunst | `public/art/salon/figur-<id>.webp`, gerendert in `components/game/juice/Figur.tsx` | WebP 3:4 (880×1184), Qualität 85, 56–77 KB | Sammelfigur auf Holzpodest, dunkler Grund, Messing/Warm-Palette, bei 64 px (Handy) und 78–120 px (TV) scharf |
 | 2 | Sechs Siegel | `components/game/juice/Siegel.tsx` (SVG inline) | SVG | Rad, Flamme, Waage, Mond, Schlüssel, Feder; einfarbig, 24–96 px lesbar |
 | 3 | Messing-Schild / Plakette | `components/game/juice/juice.css` (`JuiceSchild`) | CSS | Kante 2 px, Fase, Niete, Fokusring 3 px/2 px, Kontrast ≥ 4,5:1 |
 | 4 | Partikel (Funken, Goldstaub, Staub) | `components/game/juice/Funken.tsx` | CSS/DOM | ≤ 24 Teilchen, einmalig, 60 fps, reduziert aus |

@@ -74,12 +74,16 @@ const messeTv = () => {
   const plaetze = [...root.querySelectorAll("[data-salon-platz]")].map((li) => {
     const card = li.querySelector("[data-tvs-card]");
     const figur = li.querySelector("[data-figur]");
+    const bild = figur?.querySelector("img.jfig__bild") ?? null;
     const siegel = li.querySelector("[data-siegel]");
     return {
       slug: li.getAttribute("data-salon-platz"),
       figur: li.getAttribute("data-salon-figur"),
       zustand: figur ? figur.getAttribute("data-figur-zustand") : null,
       figurDa: Boolean(figur),
+      bild: bild ? bild.getAttribute("src") : "",
+      bildGeladen: Boolean(bild && bild.complete && bild.naturalWidth > 0),
+      hoehe: figur ? Math.round(figur.getBoundingClientRect().height) : 0,
       siegel: siegel ? siegel.getAttribute("data-siegel") : null,
       aktiv: card ? card.classList.contains("is-active") : false,
       fokussiert: card ? document.activeElement === card : false,
@@ -151,6 +155,7 @@ const messeHandy = () => {
   };
   const karten = [...root.querySelectorAll("[data-bp-card]")].map((card) => {
     const figur = card.querySelector("[data-figur]");
+    const bild = figur?.querySelector("img.jfig__bild") ?? null;
     const siegel = card.querySelector("[data-siegel]");
     const hint = card.querySelector(".bp__hint");
     return {
@@ -158,6 +163,9 @@ const messeHandy = () => {
       figur: card.getAttribute("data-bp-figur"),
       zustand: figur ? figur.getAttribute("data-figur-zustand") : null,
       figurDa: Boolean(figur),
+      bild: bild ? bild.getAttribute("src") : "",
+      bildGeladen: Boolean(bild && bild.complete && bild.naturalWidth > 0),
+      hoehe: figur ? figur.offsetHeight : 0,
       siegel: siegel ? siegel.getAttribute("data-siegel") : null,
       aktiv: card.classList.contains("is-active"),
       hint: (hint?.textContent ?? "").trim(),
@@ -238,6 +246,10 @@ try {
     const { ctx, page, errors } = await mitKontext(browser, { width: w, height: h, state: TV_STATE });
     const res = await page.goto(`${BASE}/tv/spiele`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector("[data-salon-root] [data-tvs-card]", { timeout: 30000 });
+    await page.waitForFunction(() => {
+      const bilder = [...document.querySelectorAll("[data-figur] img.jfig__bild")];
+      return bilder.length >= 6 && bilder.every((i) => i.complete && i.naturalWidth > 0);
+    }, null, { timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(500);
     const m = await page.evaluate(messeTv);
     await page.screenshot({ path: path.join(OUT, `tv-salon-${w}x${h}.png`) });
@@ -250,7 +262,15 @@ try {
       m.anzahl === 7 &&
       slugs.join(",") === "familieparty,activity,kopfgeld,nullstunde,schwarzmarkt,kistenstaffel,rueckblick" &&
       figuren.size === 6 &&
-      m.plaetze.every((p) => p.figurDa && Boolean(p.siegel)) &&
+      m.plaetze.every(
+        (p) =>
+          p.figurDa &&
+          Boolean(p.siegel) &&
+          String(p.bild).includes("/art/salon/figur-") &&
+          p.bildGeladen === true &&
+          p.hoehe >= 76 &&
+          p.hoehe <= 122,
+      ) &&
       aktiv?.slug === "familieparty" &&
       aktiv?.fokussiert === true &&
       aktiv?.zustand === "AKTIV_BEREIT" &&
@@ -271,6 +291,7 @@ try {
         anzahl: m.anzahl,
         slugs,
         figuren: [...figuren],
+        bilder: m.plaetze?.map((p) => ({ slug: p.slug, bild: p.bild, geladen: p.bildGeladen, hoehe: p.hoehe })),
         aktiv,
         aktivZustand: m.aktivZustand,
         idleZustand: m.idleZustand,
@@ -329,6 +350,62 @@ try {
     await zweiter.ctx.close();
   }
 
+  // ---------- 2b: Fire-TV-Fix – niedrige Viewports ohne Überlappung ----------
+  const messeEnge = () => {
+    const stage = document.querySelector(".tvka__stage");
+    const hero = document.querySelector(".tvka__hero");
+    const karten = [...document.querySelectorAll("[data-tvs-card]")];
+    const labels = [...document.querySelectorAll(".tvs__label")];
+    const noten = [...document.querySelectorAll(".tvs__note")];
+    const figuren = [...document.querySelectorAll(".tvs__figur")];
+    const rahmen = [...document.querySelectorAll(".tvs__frame")];
+    const sr = stage?.getBoundingClientRect();
+    const hr = hero?.getBoundingClientRect();
+    return {
+      scrollW: document.documentElement.scrollWidth,
+      scrollH: document.documentElement.scrollHeight,
+      innerW: innerWidth,
+      innerH: innerHeight,
+      stageTop: sr ? Math.round(sr.top) : -1,
+      heroUnten: hr ? Math.round(hr.bottom) : -1,
+      stageUeberHero: Boolean(sr && hr && sr.top < hr.bottom - 1),
+      karten: karten.map((k) => {
+        const r = k.getBoundingClientRect();
+        return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), w: Math.round(r.width), h: Math.round(r.height) };
+      }),
+      labels: labels.map((l) => Math.round(l.getBoundingClientRect().height)),
+      noten: noten.map((n) => Math.round(n.getBoundingClientRect().height)),
+      figuren: figuren.map((f) => Math.round(f.getBoundingClientRect().height)),
+      rahmen: rahmen.map((r) => Math.round(r.getBoundingClientRect().height)),
+    };
+  };
+  for (const [w, h] of [[1280, 600], [1366, 650], [1920, 900]]) {
+    const { ctx, page, errors } = await mitKontext(browser, { width: w, height: h, state: TV_STATE });
+    await page.goto(`${BASE}/tv/spiele`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector("[data-salon-root] [data-tvs-card]", { timeout: 30000 });
+    await page.waitForFunction(() => {
+      const bilder = [...document.querySelectorAll("[data-figur] img.jfig__bild")];
+      return bilder.length >= 6 && bilder.every((i) => i.complete && i.naturalWidth > 0);
+    }, null, { timeout: 8000 }).catch(() => {});
+    await page.waitForTimeout(900);
+    const e = await page.evaluate(messeEnge);
+    await page.screenshot({ path: path.join(OUT, `tv-salon-${w}x${h}.png`) });
+    const alleDrin = e.karten.length === 7 && e.karten.every((k) => k.top >= 0 && k.bottom <= h && k.left >= 0 && k.right <= w && k.w > 40 && k.h > 60);
+    const keineUeberlappung = e.stageUeberHero === false && e.karten.every((k) => k.top >= e.stageTop - 1);
+    const textDa = e.labels.length === 7 && e.labels.every((x) => x >= 28) && e.noten.length === 7 && e.noten.every((x) => x >= 28);
+    const figurenPassen =
+      e.figuren.length === 7 &&
+      e.rahmen.length === 7 &&
+      e.figuren.every((x, i) => x >= 76 && x <= 122 && x <= e.rahmen[i] - 4) &&
+      e.rahmen.every((x) => x >= 40);
+    check(
+      `Wenn ich /tv/spiele am Fire TV mit niedriger Höhe (${w}×${h}) öffne, und ich Bühne, Rahmen, Figuren und Beschriftung messe, dann überlappt nichts den Titelblock, alle sieben Karten samt Text passen ins Bild, kein Scrollen, und die Figuren sind 78 bis 120 px hoch.`,
+      alleDrin && keineUeberlappung && textDa && figurenPassen && e.scrollW <= w && e.scrollH <= h && errors.length === 0,
+      { ...e, errors: errors.slice(0, 3) },
+    );
+    await ctx.close();
+  }
+
   // ---------- 3: Sieg-Moment ----------
   {
     const { ctx, page, errors } = await mitKontext(browser, { width: 1920, height: 1080, state: TV_STATE });
@@ -373,7 +450,8 @@ try {
     });
     await page.goto(`${BASE}/tv/spiele?sieg=kleine-flamme`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector("[data-salon-root] [data-tvs-card]", { timeout: 30000 });
-    await page.waitForTimeout(400);
+    await page.waitForSelector('[data-salon-platz="activity"] [data-figur-zustand="SIEG_FREUDE"]', { timeout: 3000 }).catch(() => {});
+    await page.waitForTimeout(100);
     const m = await page.evaluate(messeTv);
     await page.screenshot({ path: path.join(OUT, `tv-ruhig-${w}x${h}.png`) });
     check(
@@ -395,6 +473,10 @@ try {
     });
     const res = await page.goto(`${BASE}/bereich/spiele`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector("[data-bp-root] [data-bp-card]", { timeout: 30000 });
+    await page.waitForFunction(() => {
+      const bilder = [...document.querySelectorAll("[data-bp-card] [data-figur] img.jfig__bild")];
+      return bilder.length >= 5 && bilder.every((i) => i.complete && i.naturalWidth > 0);
+    }, null, { timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(500);
     const m = await page.evaluate(messeHandy);
     await page.screenshot({ path: path.join(OUT, "handy-salon-390x844.png"), fullPage: true });
@@ -402,7 +484,15 @@ try {
     const figuren = new Set((m.karten ?? []).map((k) => k.figur).filter(Boolean));
     const positionsOk =
       m.karten?.length === 5 &&
-      m.karten.every((k) => k.figurDa && Boolean(k.siegel)) &&
+      m.karten.every(
+        (k) =>
+          k.figurDa &&
+          Boolean(k.siegel) &&
+          String(k.bild).includes("/art/salon/figur-") &&
+          k.bildGeladen === true &&
+          k.hoehe >= 60 &&
+          k.hoehe <= 68,
+      ) &&
       figuren.size === 5 &&
       m.karten.every((k) => k.hint.includes("·")) &&
       aktiv?.zustand === "AKTIV_BEREIT" &&
@@ -429,7 +519,7 @@ try {
       {
         status: res?.status(),
         salon: m.salon,
-        karten: m.karten?.map((k) => ({ slug: k.slug, figur: k.figur, zustand: k.zustand, siegel: k.siegel, hint: k.hint })),
+        karten: m.karten?.map((k) => ({ slug: k.slug, figur: k.figur, zustand: k.zustand, bild: k.bild, geladen: k.bildGeladen, hoehe: k.hoehe, siegel: k.siegel, hint: k.hint })),
         minFont: m.minFont,
         small: m.smallTargets?.slice(0, 3),
         blue: m.blue,

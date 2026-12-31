@@ -66,232 +66,167 @@
   color: var(--jf-light);
 }
 
-/* ---------- Figur (SVG, fünf Zustände) ----------------------------------- */
+/* ---------- Figur (fertige Kunst, fünf Zustände) ------------------------- */
 
 .jfig {
+  position: relative;
   display: block;
-  overflow: visible;
   flex: 0 0 auto;
+  width: 100%;
+  aspect-ratio: 3 / 4;
   color: var(--jf-light);
 }
 
-.jfig__schatten {
-  fill: rgba(11, 13, 16, 0.55);
+/* Das Bild selbst: Sammelfigur auf dunklem Grund, weich an der Unterkante. */
+.jfig__bild {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  border-radius: 10px;
+  transform-origin: 50% 88%;
+  filter: brightness(0.96) saturate(0.98);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 88%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 88%, rgba(0, 0, 0, 0) 100%);
+  transition: filter 220ms var(--jf-ease-auslauf);
+  -webkit-user-select: none;
+  user-select: none;
 }
 
-.jfig__glanz {
-  fill: var(--jf-brass);
+/* Warmer Messingschein hinter der Figur (Farb- und Fokussignal). */
+.jfig__schein {
+  position: absolute;
+  inset: -12% -10% -4% -10%;
+  z-index: 0;
+  display: block;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 52%, rgba(201, 162, 39, 0.5) 0%, rgba(201, 162, 39, 0.2) 42%, rgba(201, 162, 39, 0) 70%);
   opacity: 0;
-  transform-origin: 60px 86px;
+  pointer-events: none;
+  transition: opacity 220ms var(--jf-ease-auslauf);
 }
 
-.jfig__dunkel,
-.jfig__dunkel * {
-  fill: #231d15;
+/* Goldstaub-Funken, nur bei SIEG_FREUDE und nur ohne reduzierte Bewegung. */
+.jfig__funken {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: none;
+  pointer-events: none;
 }
 
-.jfig__stoff {
-  fill: #3a2f20;
-  stroke: rgba(201, 162, 39, 0.45);
-  stroke-width: 1.5;
+.jfig__funken i {
+  position: absolute;
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--jf-brass);
+  box-shadow: 0 0 8px rgba(201, 162, 39, 0.8);
+  opacity: 0;
 }
 
-.jfig__stoff-dunkel {
-  fill: #1d1811;
-  stroke: rgba(201, 162, 39, 0.5);
-  stroke-width: 1.5;
+.jfig__funken i:nth-child(1) { left: 20%; top: 38%; }
+.jfig__funken i:nth-child(2) { left: 74%; top: 30%; width: 5px; height: 5px; }
+.jfig__funken i:nth-child(3) { left: 34%; top: 16%; width: 4px; height: 4px; }
+.jfig__funken i:nth-child(4) { left: 66%; top: 52%; width: 7px; height: 7px; }
+.jfig__funken i:nth-child(5) { left: 48%; top: 10%; width: 5px; height: 5px; background: var(--jf-light); }
+
+/* Zustände: Farb- und Fokussignal (auch bei reduzierter Bewegung sichtbar). */
+.jfig[data-figur-zustand="IDLE"] .jfig__bild {
+  filter: brightness(0.96) saturate(0.98);
 }
 
-.jfig__stoff-hell {
-  fill: rgba(242, 239, 233, 0.24);
-  stroke: rgba(242, 239, 233, 0.55);
-  stroke-width: 1.5;
+.jfig[data-figur-zustand="AKTIV_BEREIT"] .jfig__bild {
+  filter: brightness(1.05) saturate(1.03);
 }
 
-.jfig__haut {
-  fill: #d9cfba;
-  stroke: rgba(11, 13, 16, 0.5);
-  stroke-width: 1.2;
+.jfig[data-figur-zustand="AKTIV_BEREIT"] .jfig__schein {
+  opacity: 0.6;
 }
 
-.jfig__kante {
-  fill: none;
-  stroke: rgba(242, 239, 233, 0.42);
-  stroke-width: 1.6;
-  stroke-linecap: round;
+.jfig[data-figur-zustand="AKTION"] .jfig__bild {
+  filter: brightness(1.08) saturate(1.05);
 }
 
-.jfig__messing {
-  fill: var(--jf-brass);
+.jfig[data-figur-zustand="AKTION"] .jfig__schein {
+  opacity: 0.8;
 }
 
-.jfig__messing-linie {
-  fill: var(--jf-brass);
+.jfig[data-figur-zustand="SIEG_FREUDE"] .jfig__bild {
+  filter: brightness(1.1) saturate(1.08);
+  box-shadow: 0 0 0 2px rgba(201, 162, 39, 0.65), 0 0 26px rgba(201, 162, 39, 0.45);
 }
 
-.jfig__ring {
-  fill: rgba(11, 13, 16, 0.65);
-  stroke: var(--jf-brass);
-  stroke-width: 3;
+.jfig[data-figur-zustand="SIEG_FREUDE"] .jfig__schein {
+  opacity: 1;
 }
 
-.jfig__ring-innen,
-.jfig__speichen {
-  fill: none;
-  stroke: var(--jf-brass);
-  stroke-width: 2.2;
-  stroke-linecap: round;
+.jfig[data-figur-zustand="TREFFER_PECH"] .jfig__bild {
+  filter: brightness(0.78) saturate(0.5);
 }
 
-.jfig__speichen {
-  stroke-width: 1.6;
+.jfig[data-figur-zustand="TREFFER_PECH"] .jfig__schein {
+  opacity: 0.35;
+  background: radial-gradient(ellipse at 50% 52%, rgba(154, 163, 173, 0.42) 0%, rgba(154, 163, 173, 0.14) 44%, rgba(154, 163, 173, 0) 70%);
 }
 
-.jfig__flamme {
-  fill: var(--jf-brass);
-  stroke: rgba(242, 239, 233, 0.55);
-  stroke-width: 1.4;
-}
-
-.jfig__flamme-kern {
-  fill: var(--jf-light);
-  opacity: 0.86;
-}
-
-.jfig__waagschale {
-  fill: none;
-  stroke: rgba(242, 239, 233, 0.65);
-  stroke-width: 1.6;
-}
-
-.jfig__kissen {
-  fill: #4a2f22;
-  stroke: rgba(201, 162, 39, 0.5);
-  stroke-width: 1.4;
-}
-
-.jfig__mond {
-  fill: var(--jf-light);
-  opacity: 0.9;
-}
-
-.jfig__glanzpunkt {
-  fill: var(--jf-brass);
-  opacity: 0.2;
-}
-
-.jfig__laterne {
-  fill: rgba(11, 13, 16, 0.8);
-  stroke: var(--jf-brass);
-  stroke-width: 2.4;
-}
-
-.jfig__laternenlicht {
-  fill: var(--jf-light);
-  opacity: 0.9;
-}
-
-.jfig__feder {
-  fill: rgba(242, 239, 233, 0.85);
-  stroke: rgba(11, 13, 16, 0.45);
-  stroke-width: 1;
-}
-
-.jfig__buch {
-  fill: rgba(242, 239, 233, 0.82);
-  stroke: rgba(201, 162, 39, 0.7);
-  stroke-width: 1.4;
-}
-
-.jfig__brille {
-  fill: none;
-  stroke: var(--jf-brass);
-  stroke-width: 1.8;
-}
-
-.jfig__auge {
-  fill: var(--jf-bg);
-}
-
-.jfig__auge-hell {
-  fill: var(--jf-light);
-}
-
-.jfig__mund {
-  fill: none;
-  stroke: rgba(11, 13, 16, 0.6);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-}
-
-.jfig__koerper {
-  transform-origin: 60px 150px;
-}
-
-.jfig__kopf {
-  transform-origin: 60px 56px;
-}
-
-.jfig__augen {
-  transform-origin: 60px 40px;
-}
-
-/* Ruhige Dauer-Idle-Bewegung nur ohne reduzierte Bewegung. */
+/* Bewegung: nur ohne reduzierte Bewegung. */
 @media (prefers-reduced-motion: no-preference) {
-  .jfig__koerper {
+  .jfig[data-figur-zustand="IDLE"] .jfig__bild {
     animation: jfig-atmen var(--jfig-atem, 4800ms) ease-in-out var(--jfig-verzug, 0ms) infinite;
   }
 
-  .jfig__kopf {
-    animation: jfig-wippen 5400ms ease-in-out var(--jfig-verzug, 0ms) infinite;
-  }
-
-  .jfig__augen {
-    animation: jfig-blinzeln 6400ms linear var(--jfig-verzug, 0ms) infinite;
-  }
-
-  .jfig--kleine-flamme .jfig__koerper {
-    animation-name: jfig-schweben;
-  }
-
-  .jfig--kleine-flamme .jfig__kopf {
+  .jfig--kleine-flamme[data-figur-zustand="IDLE"] .jfig__bild {
     animation-name: jfig-flackern;
-    animation-duration: 2600ms;
+    animation-duration: 3200ms;
   }
 
-  .jfig--mondwaechter .jfig__koerper {
-    animation-name: jfig-schweben;
-    animation-duration: 7000ms;
+  .jfig--mondwaechter[data-figur-zustand="IDLE"] .jfig__bild {
+    animation-duration: 6800ms;
   }
 
-  .jfig[data-figur-zustand="AKTIV_BEREIT"] .jfig__koerper {
+  .jfig[data-figur-zustand="AKTIV_BEREIT"] .jfig__bild {
     animation: jfig-aktiv 2200ms ease-in-out var(--jfig-verzug, 0ms) infinite;
   }
 
-  .jfig[data-figur-zustand="AKTION"] .jfig__koerper {
+  .jfig[data-figur-zustand="AKTIV_BEREIT"] .jfig__schein {
+    animation: jfig-schein-puls 2200ms ease-in-out var(--jfig-verzug, 0ms) infinite;
+  }
+
+  .jfig[data-figur-zustand="AKTION"] .jfig__bild {
     animation: jfig-aktion 320ms var(--jf-ease-antritt) 1 both;
   }
 
-  .jfig[data-figur-zustand="SIEG_FREUDE"] .jfig__koerper {
+  .jfig[data-figur-zustand="SIEG_FREUDE"] .jfig__bild {
     animation: jfig-sieg 900ms var(--jf-ease-auslauf) 1 both;
   }
 
-  .jfig[data-figur-zustand="SIEG_FREUDE"] .jfig__glanz {
-    animation: jfig-glanz 900ms var(--jf-ease-auslauf) 1 both;
+  .jfig[data-figur-zustand="SIEG_FREUDE"] .jfig__schein {
+    animation: jfig-schein-sieg 900ms var(--jf-ease-auslauf) 1 both;
   }
 
-  .jfig[data-figur-zustand="TREFFER_PECH"] .jfig__koerper {
+  .jfig[data-figur-zustand="SIEG_FREUDE"] .jfig__funken {
+    display: block;
+  }
+
+  .jfig[data-figur-zustand="SIEG_FREUDE"] .jfig__funken i {
+    animation: jfig-funke 900ms ease-out 1 both;
+  }
+
+  .jfig[data-figur-zustand="SIEG_FREUDE"] .jfig__funken i:nth-child(2) { animation-delay: 90ms; --fx: 8px; --fy: -30px; }
+  .jfig[data-figur-zustand="SIEG_FREUDE"] .jfig__funken i:nth-child(3) { animation-delay: 160ms; --fx: -6px; --fy: -22px; }
+  .jfig[data-figur-zustand="SIEG_FREUDE"] .jfig__funken i:nth-child(4) { animation-delay: 60ms; --fx: 10px; --fy: -18px; }
+  .jfig[data-figur-zustand="SIEG_FREUDE"] .jfig__funken i:nth-child(5) { animation-delay: 200ms; --fx: 2px; --fy: -34px; }
+  .jfig[data-figur-zustand="SIEG_FREUDE"] .jfig__funken i:nth-child(1) { --fx: -10px; --fy: -28px; }
+
+  .jfig[data-figur-zustand="TREFFER_PECH"] .jfig__bild {
     animation: jfig-pech 360ms var(--jf-ease-antritt) 1 both;
   }
-}
-
-/* Endzustände für AKTIV_BEREIT und reduziert (ohne Animation sichtbar). */
-.jfig[data-figur-zustand="AKTIV_BEREIT"] .jfig__koerper {
-  transform: translateY(-4px);
-}
-
-.jfig[data-figur-zustand="AKTIV_BEREIT"] .jfig__kopf {
-  transform: rotate(2deg);
 }
 
 @keyframes jfig-atmen {
@@ -300,61 +235,40 @@
     transform: translateY(0) scale(1, 1);
   }
   50% {
-    transform: translateY(-1px) scale(1.016, 0.99);
-  }
-}
-
-@keyframes jfig-schweben {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-5px);
-  }
-}
-
-@keyframes jfig-wippen {
-  0%,
-  100% {
-    transform: rotate(-1.6deg);
-  }
-  50% {
-    transform: rotate(2deg);
+    transform: translateY(-2px) scale(1.012, 0.992);
   }
 }
 
 @keyframes jfig-flackern {
   0%,
   100% {
-    transform: translateX(-1px) rotate(-1.5deg);
+    transform: translateY(0) rotate(-0.6deg);
   }
   33% {
-    transform: translateX(1.5px) rotate(1.5deg);
+    transform: translateY(-2px) rotate(0.8deg);
   }
   66% {
-    transform: translateX(-0.5px) rotate(0.5deg);
-  }
-}
-
-@keyframes jfig-blinzeln {
-  0%,
-  93%,
-  100% {
-    transform: scaleY(1);
-  }
-  96% {
-    transform: scaleY(0.1);
+    transform: translateY(-1px) rotate(-0.3deg);
   }
 }
 
 @keyframes jfig-aktiv {
   0%,
   100% {
-    transform: translateY(-4px) scale(1, 1);
+    transform: translateY(-3px) scale(1, 1);
   }
   50% {
-    transform: translateY(-5px) scale(1.015, 0.995);
+    transform: translateY(-5px) scale(1.014, 0.994);
+  }
+}
+
+@keyframes jfig-schein-puls {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.72;
   }
 }
 
@@ -363,10 +277,10 @@
     transform: translateY(0) scale(1, 1);
   }
   19% {
-    transform: translateY(2px) scale(1.07, 0.93);
+    transform: translateY(2px) scale(1.06, 0.94);
   }
   58% {
-    transform: translateY(-8px) scale(0.96, 1.05);
+    transform: translateY(-10px) scale(0.97, 1.04);
   }
   100% {
     transform: translateY(0) scale(1, 1);
@@ -378,37 +292,51 @@
     transform: translateY(0) scale(1, 1);
   }
   10% {
-    transform: translateY(2px) scale(1.06, 0.94);
+    transform: translateY(2px) scale(1.05, 0.95);
   }
   30% {
-    transform: translateY(-13px) scale(0.97, 1.04);
+    transform: translateY(-14px) scale(0.97, 1.04);
   }
   48% {
-    transform: translateY(0) scale(1.05, 0.95);
+    transform: translateY(0) scale(1.04, 0.96);
   }
   66% {
-    transform: translateY(-10px) scale(0.98, 1.03);
+    transform: translateY(-11px) scale(0.98, 1.03);
   }
   84% {
-    transform: translateY(0) scale(1.03, 0.98);
+    transform: translateY(0) scale(1.025, 0.98);
   }
   100% {
     transform: translateY(0) scale(1, 1);
   }
 }
 
-@keyframes jfig-glanz {
+@keyframes jfig-schein-sieg {
   0% {
-    opacity: 0;
-    transform: scale(0.7);
+    opacity: 0.2;
+    transform: scale(0.78);
   }
   35% {
-    opacity: 0.3;
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 0.86;
     transform: scale(1);
+  }
+}
+
+@keyframes jfig-funke {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  22% {
+    opacity: 1;
   }
   100% {
     opacity: 0;
-    transform: scale(1.08);
+    transform: translate(var(--fx, 0), var(--fy, -24px)) scale(1);
   }
 }
 
@@ -417,7 +345,7 @@
     transform: translateX(0) rotate(0);
   }
   20% {
-    transform: translateX(-10px) rotate(-3deg);
+    transform: translateX(-9px) rotate(-3deg);
   }
   45% {
     transform: translateX(5px) rotate(2deg);
@@ -813,8 +741,28 @@ html[data-juice-hitstop="an"] .fp-tv * {
     transition: none !important;
   }
 
-  .jfig__glanz {
-    opacity: 0 !important;
+  .jfig__funken {
+    display: none !important;
+  }
+
+  .jfig__bild {
+    filter: saturate(1) brightness(1);
+  }
+
+  .jfig[data-figur-zustand="AKTIV_BEREIT"] .jfig__bild {
+    filter: brightness(1.05) saturate(1.03);
+  }
+
+  .jfig[data-figur-zustand="SIEG_FREUDE"] .jfig__bild {
+    filter: brightness(1.1) saturate(1.08);
+  }
+
+  .jfig[data-figur-zustand="TREFFER_PECH"] .jfig__bild {
+    filter: brightness(0.78) saturate(0.5);
+  }
+
+  .jfig__schein {
+    transform: none !important;
   }
 
   .jkam[data-kamera="zoom"],

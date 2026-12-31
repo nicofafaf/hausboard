@@ -308,7 +308,9 @@
   bottom: 4px;
   z-index: 2;
   display: block;
-  width: clamp(72px, 34%, 132px);
+  width: auto;
+  height: 64px;
+  aspect-ratio: 3 / 4;
   filter: drop-shadow(0 3px 4px rgba(11, 13, 16, 0.7));
   transform-origin: 50% 100%;
   transition: transform 220ms var(--bp-ease);
@@ -320,8 +322,8 @@
 
 .bp__figur .jfig {
   width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 4;
+  height: 100%;
+  aspect-ratio: auto;
 }
 
 .bp__siegel {
