@@ -1129,3 +1129,30 @@
   font-size: 18px;
   line-height: 1.35;
 }
+
+/* Testrunde am Handy: klare Kennzeichnung, 16 px, Messing auf Dunkel. */
+.act-hand__test {
+  margin: 4px 0 0;
+  color: #c9a227;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Testrunde am Handy: Weiter im Zugende und zurück zur Lobby (volle Breite, 44 px). */
+.act-hand__testnext {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  margin: 14px 0 0;
+}
+
+/* Testrunde am Handy: Kennzeichnung auch auf Karte und Jury (16 px, Messing). */
+.act-hand__cardtest {
+  margin: 0 0 8px;
+  color: #c9a227;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}

@@ -12,6 +12,8 @@ import {
   rollBoardActivityRoom,
   setActivityFigurInRoom,
   setActivityTeamInRoom,
+  testWeiterActivityRoom,
+  testZurLobbyActivityRoom,
   touchActivityPlayer,
   waehleRisikoInRoom,
 } from "@/lib/activity/runtime";
@@ -111,6 +113,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
         answerActivityRoom(code, meId, outcome, typeof body.termId === "string" ? body.termId : undefined),
       );
     }
+    case "testWeiter":
+      return respond(testWeiterActivityRoom(code, meId));
+    case "testLobby":
+      return respond(testZurLobbyActivityRoom(code, meId));
     default:
       return Response.json({ error: "Unbekannte Aktion." }, { status: 400 });
   }

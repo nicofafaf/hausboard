@@ -118,13 +118,19 @@ export default function VerbindenPhone({
         return;
       }
       if (askName && !readGuestName()) {
+        // QR am TV gescannt: sofort verbunden, ohne Namensformular. Der Name
+        // lässt sich am TV in der Lobby ändern.
+        if (auto && normalizeConnectCode(initialCode).length === CONNECT_CODE_LENGTH) {
+          await redeem(value, "Gast");
+          return;
+        }
         setError(null);
         setNameStep(value);
         return;
       }
       await redeem(value, askName ? readGuestName() : null);
     },
-    [askName, busy, redeem],
+    [askName, auto, busy, initialCode, redeem],
   );
 
   const confirmName = useCallback(async () => {
@@ -135,9 +141,11 @@ export default function VerbindenPhone({
   }, [busy, nameInput, nameStep, redeem]);
 
   // Schon einmal verbunden? Dann direkt zurück in die laufende Lobby, ohne Code.
+  // Nach „Lobby schließen“ bleibt das Token still gemerkt: Öffnet der TV eine
+  // neue Partie, folgt das Handy von selbst dorthin.
   useEffect(() => {
     if (!ready || !canResume || resumeDone.current || busy) return;
-    if (auto || calm) {
+    if (auto) {
       resumeDone.current = true;
       return;
     }
@@ -146,10 +154,12 @@ export default function VerbindenPhone({
     const tokens = listTokens();
     if (tokens.length === 0) return;
     let alive = true;
-    (async () => {
+    let retry: number | null = null;
+    const versuche = async () => {
+      if (!alive) return;
       setResuming(true);
       let endedReason: string | null = null;
-      for (const token of tokens) {
+      for (const token of listTokens()) {
         if (!alive) return;
         try {
           const res = await fetch("/api/connect/resume", {
@@ -170,6 +180,12 @@ export default function VerbindenPhone({
             return;
           }
           if (data?.state === "ended") {
+            // Auf der Beendet-Seite (Hinweis vom TV) Token behalten und leise
+            // weiterfragen, bis der TV eine neue Lobby öffnet.
+            if (notice) {
+              endedReason = data.reason ?? "ended";
+              continue;
+            }
             forgetToken(token);
             endedReason = data.reason ?? "ended";
             continue;
@@ -183,13 +199,21 @@ export default function VerbindenPhone({
       if (!alive) return;
       setResuming(false);
       if (endedReason) {
-        setCalm(endedReason === "released" ? "Die Verbindung wurde gelöst." : "Die Lobby ist beendet.");
+        setCalm(
+          notice ??
+            (endedReason === "released" ? "Die Verbindung wurde gelöst." : "Die Lobby ist beendet."),
+        );
       }
-    })();
+      if (notice && listTokens().length > 0) {
+        retry = window.setTimeout(() => void versuche(), 2000);
+      }
+    };
+    void versuche();
     return () => {
       alive = false;
+      if (retry !== null) window.clearTimeout(retry);
     };
-  }, [auto, busy, canResume, calm, initialCode, ready]);
+  }, [auto, busy, canResume, initialCode, notice, ready]);
 
   // QR-Code am TV: Code ist schon in der Adresse und verbindet sofort.
   useEffect(() => {

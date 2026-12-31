@@ -43,6 +43,9 @@ function ActivityStage({
   const rootRef = useRef<HTMLDivElement | null>(null);
   useTvFocus(rootRef);
   const phase = lobby.activity?.phase ?? "lobby";
+  const testmodus = lobby.activity?.testmodus === true;
+  const testJury = Boolean(lobby.activity?.jury);
+  const testTerm = lobby.activity?.term ?? null;
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -76,8 +79,67 @@ function ActivityStage({
         busy={busy}
         error={error}
       />
-      <div className="act-stage__bar" role="group" aria-label="Partie leiten">
-        {phase !== "ergebnis" ? (
+      <div
+        className={testmodus ? "act-stage__bar act-stage__bar--test" : "act-stage__bar"}
+        role="group"
+        aria-label="Partie leiten"
+      >
+        {testmodus && phase === "spiel" && testJury ? (
+          <>
+            <button
+              type="button"
+              className="act-stage__btn act-stage__btn--primary"
+              data-act-test-jury-ok
+              disabled={busy}
+              onClick={() => void control("testAktion", { testAction: "juryOk" })}
+            >
+              Stimmt (OK)
+            </button>
+            <button
+              type="button"
+              className="act-stage__btn"
+              data-act-test-jury-verstoss
+              disabled={busy}
+              onClick={() => void control("testAktion", { testAction: "juryVerstoss" })}
+            >
+              Verstoß / Falsch
+            </button>
+          </>
+        ) : null}
+        {testmodus && phase === "spiel" && !testJury ? (
+          <>
+            <button
+              type="button"
+              className="act-stage__btn act-stage__btn--primary"
+              data-act-test-erraten
+              disabled={busy || !testTerm}
+              onClick={() => void control("testAktion", { testAction: "erraten" })}
+            >
+              Erraten
+            </button>
+            <button
+              type="button"
+              className="act-stage__btn"
+              data-act-test-weiter
+              disabled={busy || !testTerm}
+              onClick={() => void control("testAktion", { testAction: "weiter" })}
+            >
+              Nächste Karte
+            </button>
+          </>
+        ) : null}
+        {testmodus && phase === "zug_ende" ? (
+          <button
+            type="button"
+            className="act-stage__btn act-stage__btn--primary"
+            data-act-test-next
+            disabled={busy}
+            onClick={() => void control("testAktion", { testAction: "weiter" })}
+          >
+            Weiter
+          </button>
+        ) : null}
+        {!testmodus && phase !== "ergebnis" ? (
           <button
             type="button"
             className="act-stage__btn"
@@ -88,15 +150,17 @@ function ActivityStage({
             Ende
           </button>
         ) : null}
-        <button
-          type="button"
-          className="act-stage__btn"
-          data-act-stage-action="close"
-          disabled={busy}
-          onClick={() => void control("close")}
-        >
-          Lobby schließen
-        </button>
+        {!(testmodus && (phase === "ergebnis" || testJury)) ? (
+          <button
+            type="button"
+            className="act-stage__btn"
+            data-act-stage-action="close"
+            disabled={busy}
+            onClick={() => void control("close")}
+          >
+            Lobby schließen
+          </button>
+        ) : null}
       </div>
       {error ? (
         <p className="act-stage__error" role="alert">

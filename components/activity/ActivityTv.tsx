@@ -283,6 +283,7 @@ export default function ActivityTv({
         <ActivityTeamSieg
           room={room}
           onNochmal={() => onNochmal?.()}
+          onZurLobby={() => onZurLobby?.()}
           onClose={() => onClose?.()}
           busy={busy}
           error={error}
@@ -366,6 +367,16 @@ export default function ActivityTv({
             <p className="act-tv__category" data-act-tv-category>
               {room.category ? ACTIVITY_CATEGORY_LABEL[room.category] : ""}
             </p>
+            {room.testmodus ? (
+              <p className="act-tv__testbadge" data-act-test-badge>
+                Testrunde
+              </p>
+            ) : null}
+            {room.testmodus && room.term ? (
+              <p className="act-tv__testterm" data-act-tv-testterm>
+                „{room.term.term}“
+              </p>
+            ) : null}
           </div>
 
           <div className="act-tv__scorebox">
@@ -423,6 +434,11 @@ export default function ActivityTv({
               data-act-tv-jury-art={room.jury.art}
             >
               <p className="act-tv__jurykicker">Jury · Begriff prüfen</p>
+              {room.testmodus ? (
+                <p className="act-tv__testbadge" data-act-test-badge>
+                  Testrunde
+                </p>
+              ) : null}
               <p className="act-tv__juryterm" data-act-tv-jury-term>
                 {room.jury.term}
               </p>
@@ -459,6 +475,11 @@ export default function ActivityTv({
           data-act-tv-phase="zug_ende"
         >
           <div className="act-tv__endebox">
+            {room.testmodus ? (
+              <p className="act-tv__testbadge" data-act-test-badge>
+                Testrunde
+              </p>
+            ) : null}
             <p className="act-tv__turnsatz" data-act-tv-lastturn>
               {room.lastTurn
                 ? `${room.lastTurn.teamName} +${room.lastTurn.points}`

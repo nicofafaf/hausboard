@@ -859,3 +859,40 @@
 .act-tv__juryvoter.is-voted .act-tv__jurydot {
   background: #c9a227;
 }
+
+/* ---------- Testrunde (eine Person): klare Kennzeichnung ------------------ */
+
+.act-tv__testbadge {
+  margin: 0;
+  color: #c9a227;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.act-tv--party .act-tv__testbadge {
+  font-size: 28px;
+}
+
+.act-tv__testterm {
+  margin: 4px 0 0;
+  max-width: 11em;
+  color: #f2efe9;
+  font-family: var(--ka-serif, Georgia, "Times New Roman", serif);
+  font-size: clamp(36px, 4.6vh, 60px);
+  font-weight: 500;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.act-sieg__test {
+  margin: 0;
+  color: #c9a227;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}

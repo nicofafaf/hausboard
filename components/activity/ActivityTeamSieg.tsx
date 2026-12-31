@@ -15,16 +15,19 @@ import { activityFigurSeed } from "@/lib/activity/figuren";
 export default function ActivityTeamSieg({
   room,
   onNochmal,
+  onZurLobby,
   onClose,
   busy,
   error,
 }: {
   room: PublicActivityState;
   onNochmal: () => void;
+  onZurLobby?: () => void;
   onClose: () => void;
   busy: boolean;
   error: string | null;
 }) {
+  const testmodus = room.testmodus === true;
   const rootRef = useRef<HTMLElement | null>(null);
   const nochmalRef = useRef<HTMLButtonElement | null>(null);
   useTvFocus(rootRef);
@@ -76,6 +79,11 @@ export default function ActivityTeamSieg({
       </header>
 
       <section className="act-sieg__mitte">
+        {testmodus ? (
+          <p className="act-sieg__test" data-act-test-badge>
+            Testrunde
+          </p>
+        ) : null}
         <p className="act-sieg__sieger" data-act-team-winner>
           {winnerNames}
         </p>
@@ -124,25 +132,40 @@ export default function ActivityTeamSieg({
       </section>
 
       <footer className="act-sieg__fuss">
-        <button
-          ref={nochmalRef}
-          type="button"
-          className="act-sieg__btn act-sieg__btn--start"
-          data-act-sieg-nochmal
-          disabled={busy}
-          onClick={onNochmal}
-        >
-          Nochmal
-        </button>
-        <button
-          type="button"
-          className="act-sieg__btn"
-          data-act-sieg-close
-          disabled={busy}
-          onClick={onClose}
-        >
-          Lobby schließen
-        </button>
+        {testmodus ? (
+          <button
+            ref={nochmalRef}
+            type="button"
+            className="act-sieg__btn act-sieg__btn--start"
+            data-act-sieg-zurlobby
+            disabled={busy}
+            onClick={() => onZurLobby?.()}
+          >
+            Zurück zur Lobby
+          </button>
+        ) : (
+          <button
+            ref={nochmalRef}
+            type="button"
+            className="act-sieg__btn act-sieg__btn--start"
+            data-act-sieg-nochmal
+            disabled={busy}
+            onClick={onNochmal}
+          >
+            Nochmal
+          </button>
+        )}
+        {!testmodus ? (
+          <button
+            type="button"
+            className="act-sieg__btn"
+            data-act-sieg-close
+            disabled={busy}
+            onClick={onClose}
+          >
+            Lobby schließen
+          </button>
+        ) : null}
       </footer>
 
       {error ? (

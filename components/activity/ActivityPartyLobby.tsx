@@ -608,7 +608,10 @@ export default function ActivityPartyLobby({
               </div>
             ))}
           </div>
-          <ul className="act-party__liste" data-act-lobby-players>
+          <ul
+            className={`act-party__liste${activity.players.length <= 2 ? " act-party__liste--zwei" : ""}`}
+            data-act-lobby-players
+          >
             {activity.players.map((player) => {
               const team = player.teamId ? teamById.get(player.teamId) : undefined;
               const farbe = activityFarbeInfo(player.farbe);
@@ -688,6 +691,16 @@ export default function ActivityPartyLobby({
           onClick={() => void control("teamZufall")}
         >
           Zufall
+        </button>
+        <button
+          type="button"
+          className="act-party__btn act-party__btn--test"
+          data-act-lobby-test
+          aria-label="Testrunde starten (Testmodus, nur eine Person)"
+          disabled={busy || drawId !== null || activity.players.length > 1}
+          onClick={() => void control("testrunde")}
+        >
+          Testrunde
         </button>
         <button
           ref={startRef}

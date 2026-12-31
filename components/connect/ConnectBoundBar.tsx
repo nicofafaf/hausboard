@@ -45,13 +45,22 @@ export default function ConnectBoundBar() {
         if (!alive || leaving.current) return;
         if (data.ended) {
           leaving.current = true;
-          forgetToken(token);
+          // Nur beim eigenen Trennen das Token vergessen. Nach „Lobby schließen“
+          // bleibt es, damit das Handy der neuen Partie am selben TV folgen kann.
+          if (data.reason === "released") forgetToken(token);
           window.location.assign(
             data.reason === "released" ? "/verbinden?getrennt=1" : "/verbinden?beendet=1",
           );
           return;
         }
         if (data.bound && data.title && data.href) {
+          // Der TV hat eine neue Lobby geöffnet: Das Handy folgt ohne Umweg
+          // über die Verbinden-Seite.
+          if (data.href !== `${window.location.pathname}${window.location.search}`) {
+            leaving.current = true;
+            window.location.assign(data.href);
+            return;
+          }
           setBinding({ title: data.title, href: data.href });
         } else {
           setBinding(null);

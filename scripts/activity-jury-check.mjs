@@ -112,17 +112,17 @@ try {
         hasTouch: true,
       });
       ctxs.push(c);
+      if (gastName) {
+        // QR-Scan verbindet Gäste sofort; der Name kommt aus dem gemerkten Gastnamen.
+        await c.addInitScript((n) => {
+          try {
+            window.localStorage.setItem("hausboard_guest_name", n);
+          } catch {}
+        }, gastName);
+      }
       const page = await c.newPage();
       watch(page, `Handy ${gastName ?? "Selina"}`);
       await page.goto(`${BASE}/verbinden?code=${code}`, { waitUntil: "domcontentloaded", timeout: 30000 });
-      if (gastName) {
-        const feld = page.locator("[data-verbinden-name-input]");
-        const da = await feld.waitFor({ state: "visible", timeout: 6000 }).then(() => true).catch(() => false);
-        if (da) {
-          await feld.fill(gastName);
-          await page.locator("[data-verbinden-name-submit]").click({ timeout: 4000 }).catch(() => {});
-        }
-      }
       await page.waitForFunction(() => location.pathname.startsWith("/activity/"), null, { timeout: 25000 });
       await page.locator("[data-act-pick]").waitFor({ state: "visible", timeout: 15000 });
       return page;

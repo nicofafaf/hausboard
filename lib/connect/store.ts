@@ -425,6 +425,64 @@ export function listSessionBindings(sessionId: string): ConnectBinding[] {
   return out;
 }
 
+/** So lange darf ein Handy nach „Lobby schließen“ einer neuen Partie folgen. */
+export const CONNECT_CARRY_ENDED_MS = 10 * 60_000;
+
+export interface CarryBinding {
+  token: string;
+  identityKey: string;
+  viewerRole: string;
+  name: string;
+  role: ConnectRole;
+  deviceId: string | null;
+}
+
+/**
+ * Handys, die an einer Activity-Lobby dieses Fernsehers hingen (auch eine
+ * gerade per „Lobby schließen“ beendete), damit sie bei „Neue Partie“ sofort
+ * verbunden bleiben. Vom Nutzer selbst getrennte Bindungen bleiben draußen.
+ */
+export function activityCarryBindings(tvId: string, now: number = Date.now()): CarryBinding[] {
+  ensureHydrated();
+  const out: CarryBinding[] = [];
+  for (const binding of bindings.values()) {
+    const session = sessions.get(binding.sessionId);
+    if (!session || session.kind !== "activity" || session.tvId !== tvId) continue;
+    const aktiv = binding.releasedAt === null && session.endedAt === null && session.expiresAt > now;
+    const beendet =
+      binding.releasedAt !== null &&
+      session.endedAt !== null &&
+      binding.releasedAt === session.endedAt &&
+      session.endedReason === "ended" &&
+      now - session.endedAt <= CONNECT_CARRY_ENDED_MS;
+    if (!aktiv && !beendet) continue;
+    out.push({
+      token: binding.token,
+      identityKey: binding.identityKey,
+      viewerRole: binding.viewerRole,
+      name: binding.name,
+      role: binding.role,
+      deviceId: binding.deviceId ?? null,
+    });
+  }
+  return out;
+}
+
+/** Ein gemerktes Handy an eine neue Runde hängen – sein Token bleibt gültig. */
+export function attachBindingToSession(token: string, sessionId: string, now: number = Date.now()): boolean {
+  ensureHydrated();
+  const binding = bindings.get(token);
+  const session = sessions.get(sessionId);
+  if (!binding || !session || session.endedAt !== null) return false;
+  binding.sessionId = sessionId;
+  binding.releasedAt = null;
+  binding.createdAt = now;
+  session.bindings.set(token, binding);
+  bindings.set(token, binding);
+  persistConnect(true);
+  return true;
+}
+
 /** Ein frischer Vier-Ziffern-Code, der nirgends gleichzeitig gilt. */
 export function allocateConnectCode(): string {
   ensureHydrated();

@@ -14,6 +14,7 @@ import {
   jokerActivity,
   deleteActivityTeam,
   endActivityGame,
+  endTestRound,
   errateActivity,
   finishBoardCard,
   isActivityExpired,
@@ -41,6 +42,8 @@ import {
   spinActivityTeams,
   startActivity,
   startBoardActivity,
+  startTestRound,
+  testActivityAction,
   touchActivity,
   verstossActivity,
   voteActivityJury,
@@ -147,6 +150,8 @@ function ensureHydrated(): void {
       pauseAufloesung: room.pauseAufloesung !== false,
       pauseTerm: room.pauseTerm ?? null,
       jury: room.jury ?? null,
+      testmodus: room.testmodus === true,
+      testBotId: typeof room.testBotId === "string" ? room.testBotId : null,
       risiko: room.risiko === 3 || room.risiko === 4 || room.risiko === 5 ? room.risiko : null,
       offeneRunde: room.offeneRunde === true,
       buzzer: room.buzzer ?? null,
@@ -643,6 +648,47 @@ export function startActivityRoom(
     const override = testKartenMs();
     return override !== null ? { ...started, turnMs: override } : started;
   });
+}
+
+/** Testrunde starten: Gegenrolle und ggf. eine Test-Person ergänzen. */
+export function startTestRoundInRoom(
+  code: string,
+  actorId: string,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => startTestRound(room, actorId, now));
+}
+
+/** TV-Bedienung der Testrunde (Erraten, Weiter, Jury-Stimme, zurück zur Lobby). */
+export function testActivityActionInRoom(
+  code: string,
+  actorId: string,
+  action: string,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => testActivityAction(room, actorId, action, now));
+}
+
+/** Die eine Person führt die Testrunde am Handy weiter (Zugende). */
+export function testWeiterActivityRoom(
+  code: string,
+  actorId: string,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => testActivityAction(room, actorId, "weiter", now));
+}
+
+/** Die eine Person beendet die Testrunde am Handy und kehrt in die Lobby zurück. */
+export function testZurLobbyActivityRoom(
+  code: string,
+  actorId: string,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => testActivityAction(room, actorId, "zurLobby", now));
+}
+
+/** Testrunde beenden und aufgeräumt in die Lobby zurückkehren. */
+export function endTestRoundInRoom(
+  code: string,
+  actorId: string,
+): { room: ActivityRoom | null; error: string | null } {
+  return apply(code, (room, now) => endTestRound(room, actorId, now));
 }
 
 /** Zufallsrad in der Lobby: verteilt die Personen gleichmäßig auf die Teams. */

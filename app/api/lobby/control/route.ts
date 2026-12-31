@@ -30,6 +30,7 @@ export async function POST(request: Request) {
     offenRunden?: unknown;
     pauseAufloesung?: unknown;
     party?: unknown;
+    testAction?: unknown;
   } | null;
   const code = typeof body?.code === "string" ? body.code.replace(/\D/g, "").slice(0, 4) : "";
   const action = typeof body?.action === "string" ? body.action : "";
@@ -53,6 +54,7 @@ export async function POST(request: Request) {
     offenRunden: body?.offenRunden,
     pauseAufloesung: body?.pauseAufloesung,
     party: body?.party,
+    testAction: body?.testAction,
   });
   return Response.json(result, { status: result.ok ? 200 : 409, headers: NO_STORE });
 }

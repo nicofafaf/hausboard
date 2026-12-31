@@ -3,8 +3,9 @@
  * Activity Team-Partie komplett (Runde 18): TV plus zwei Handys (Bewohner und
  * Gast). Lobby minimal, Beitritt mit Figur und Farbe, manuelle Teamwahl am
  * Handy live am TV, Zufallsrad (4–6 s Drehung, 1,5 s Ergebnisruhe, nie zweimal
- * dieselbe Verteilung), Start, erste Karte am Handy, Treffer, Nächste Karte,
- * Punkte am TV, Rundenwechsel bis zur Zielpunktzahl, Sieg, Nochmal ohne Lobby.
+ * dieselbe Verteilung), Start, erste Karte am Handy, Erraten mit Jury (das
+ * gegnerische Handy stimmt zu), Nächste Karte, Punkte am TV, Rundenwechsel
+ * bis zur Zielpunktzahl, Sieg, Nochmal ohne Lobby.
  *
  * Aufruf: node scripts/activity-party-durchlauf-check.mjs
  */
@@ -293,8 +294,8 @@ try {
     await p.screenshot({ path: path.join(OUT, "04-handy-karte.png") }).catch(() => {});
     await tv.screenshot({ path: path.join(OUT, "05-tv-runde.png") }).catch(() => {});
     check(
-      "Erste Karte am Handy: Begriff, Kategorie, Restzeit, genau „Treffer“ und „Nächste Karte“, keine Hinweise.",
-      k1.term.length >= 2 && k1.kategorie.length >= 3 && /^\d{1,2}$/.test(k1.zeit) && Number(k1.zeit) > 0 && k1.buttons.length === 2 && k1.buttons.some((t) => t.trim() === "Treffer") && k1.buttons.some((t) => t.trim() === "Nächste Karte") && !/Weiter bringt|Der TV|Nur du|Schau auf|zeige/.test(k1.text),
+      "Erste Karte am Handy: Begriff, Kategorie, Restzeit, genau „Erraten“ und „Nächste Karte“, keine Hinweise.",
+      k1.term.length >= 2 && k1.kategorie.length >= 3 && /^\d{1,2}$/.test(k1.zeit) && Number(k1.zeit) > 0 && k1.buttons.length === 2 && k1.buttons.some((t) => t.trim() === "Erraten") && k1.buttons.some((t) => t.trim() === "Nächste Karte") && !/Weiter bringt|Der TV|Nur du|Schau auf|zeige/.test(k1.text),
       k1,
     );
     check(
@@ -303,10 +304,17 @@ try {
       { ...tvSpiel, term: k1.term },
     );
 
-    // 6. Treffer zählt, Nächste Karte wechselt ohne Punkt
+    // 6. Erraten + Jury: Gegner stimmt zu, Punkt zählt, Nächste Karte wechselt ohne Punkt
     const stand = async () => (await hole(code)).teams.map((t) => ({ name: t.name, score: t.score }));
     const vorTreffer = await stand();
-    await p.locator("[data-act-answer-richtig]").click();
+    const gegnerHandy = p === a ? b : a;
+    const juryOk = async () => {
+      await tv.waitForSelector("[data-act-tv-jury]", { timeout: 6000 });
+      await gegnerHandy.locator("[data-act-jury-ok]").waitFor({ state: "visible", timeout: 6000 });
+      await gegnerHandy.locator("[data-act-jury-ok]").click();
+    };
+    await p.locator("[data-act-erraten]").click();
+    await juryOk();
     await tv.waitForFunction(
       async ({ c, vor }) => {
         const s = await (await fetch(`/api/activity/${c}/state?view=tv`, { cache: "no-store" })).json();
@@ -324,7 +332,7 @@ try {
     const k2 = await karte(p);
     const tvScoreNach = await tv.locator(".act-tv__score-value").allInnerTexts();
     check(
-      "Treffer: Punkt steigt, der TV zeigt ihn groß, nächste Karte kommt.",
+      "Erraten mit Jury: Der Gegner stimmt zu, der Punkt steigt, der TV zeigt ihn groß, nächste Karte kommt.",
       nachTreffer.some((t, i) => t.score === (vorTreffer[i]?.score ?? 0) + 1) && tvScoreNach.some((s) => s.trim() !== "0") && k2.term !== k1.term,
       { vorTreffer, nachTreffer, tvScoreNach, k1: k1.term, k2: k2.term },
     );
@@ -344,7 +352,8 @@ try {
       let ziel = false;
       for (const team of s.teams) if (team.score >= 3) ziel = true;
       if (ziel) break;
-      await p.locator("[data-act-answer-richtig]").click();
+      await p.locator("[data-act-erraten]").click();
+      await juryOk();
       await tv.waitForFunction(
         async ({ c, vor }) => {
           const st = await (await fetch(`/api/activity/${c}/state?view=tv`, { cache: "no-store" })).json();

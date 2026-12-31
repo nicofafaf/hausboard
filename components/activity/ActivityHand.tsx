@@ -324,6 +324,12 @@ export default function ActivityHand({
         </div>
       </header>
 
+      {current.testmodus ? (
+        <p className="act-hand__test" data-act-test-badge>
+          Testrunde · Gegenrolle automatisch
+        </p>
+      ) : null}
+
       <h1 className="act-hand__title">{title}</h1>
 
       {current.phase === "lobby" ? (
@@ -741,6 +747,11 @@ export default function ActivityHand({
               aria-live="polite"
               data-act-card
             >
+              {current.testmodus ? (
+                <p className="act-hand__cardtest" data-act-test-badge>
+                  Testrunde · Gegenrolle automatisch
+                </p>
+              ) : null}
               <p className="act-hand__cardkategorie" data-act-term-category>
                 {ACTIVITY_CATEGORY_LABEL[current.term.category]}
               </p>
@@ -862,6 +873,17 @@ export default function ActivityHand({
               {breakSeconds !== null ? ` · in ${breakSeconds} s` : ""}
             </p>
           ) : null}
+          {current.testmodus ? (
+            <button
+              type="button"
+              className="act-hand__primary act-hand__answer act-hand__answer--gross act-hand__testnext"
+              data-act-test-weiter-phone
+              disabled={pending}
+              onClick={() => void call({ action: "testWeiter" })}
+            >
+              Weiter
+            </button>
+          ) : null}
         </section>
       ) : null}
 
@@ -913,6 +935,17 @@ export default function ActivityHand({
                 ))}
             </ul>
           )}
+          {current.testmodus ? (
+            <button
+              type="button"
+              className="act-hand__primary act-hand__answer act-hand__answer--gross act-hand__testnext"
+              data-act-test-lobby-phone
+              disabled={pending}
+              onClick={() => void call({ action: "testLobby" })}
+            >
+              Zurück zur Lobby
+            </button>
+          ) : null}
         </section>
       ) : null}
 
@@ -964,6 +997,7 @@ export default function ActivityHand({
 
       {current.jury ? (
         <section className="act-hand__jury" data-act-jury aria-live="polite">
+          {current.testmodus ? <p className="act-hand__cardtest">Testrunde</p> : null}
           <p className="act-hand__jurykicker">Jury · Begriff prüfen</p>
           <p className="act-hand__juryterm" data-act-jury-term>
             {current.jury.term}

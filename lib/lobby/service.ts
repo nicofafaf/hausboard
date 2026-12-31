@@ -17,6 +17,7 @@ import {
   closeActivityRoom,
   deleteActivityTeamInRoom,
   endActivityGameInRoom,
+  endTestRoundInRoom,
   getActivityRoom,
   judgeBoardActivityRoom,
   latestActivityRoom,
@@ -36,6 +37,8 @@ import {
   setActivityZaehlungInRoom,
   spinActivityTeamsInRoom,
   startActivityRoom,
+  startTestRoundInRoom,
+  testActivityActionInRoom,
   verstossActivityRoom,
 } from "@/lib/activity/runtime";
 import {
@@ -46,7 +49,9 @@ import {
   type ConnectRole,
 } from "@/lib/connect/code";
 import {
+  activityCarryBindings,
   allocateConnectCode,
+  attachBindingToSession,
   bindingDeviceId,
   cleanupSessions,
   endSession,
@@ -343,6 +348,9 @@ export function currentLobby(tvId: string): LobbyView | null {
 
 /** Öffnet die Lobby für ein Ziel. Eine alte Lobby endet dabei samt Code. */
 export function openLobby(tvId: string, kind: LobbyKind, game?: string | null): LobbyView {
+  // „Neue Partie“: Handys, die am TV hingen, bleiben verbunden und folgen in
+  // die neue Lobby (auch wenn die alte Lobby eben geschlossen wurde).
+  const carry = kind === "activity" ? activityCarryBindings(tvId) : [];
   closeLobby(tvId);
   const actor = activityActorId(tvId);
 
@@ -363,7 +371,20 @@ export function openLobby(tvId: string, kind: LobbyKind, game?: string | null): 
       ttlMs: CONNECT_CODE_TTL_MS,
     });
     const view = viewSession(session, tvId);
-    if (view) return view;
+    if (view) {
+      for (const entry of carry) attachBindingToSession(entry.token, session.id);
+      const seen = new Set<string>();
+      for (const entry of carry) {
+        if (seen.has(entry.identityKey)) continue;
+        seen.add(entry.identityKey);
+        addActivityPlayer(room.code, {
+          id: entry.identityKey,
+          name: entry.name,
+          guest: entry.viewerRole === "GUEST",
+        });
+      }
+      return viewSession(session, tvId) ?? view;
+    }
   }
 
   if (kind === "kopfgeld") {
@@ -554,6 +575,7 @@ export interface LobbyControlInput {
   offenRunden?: unknown;
   pauseAufloesung?: unknown;
   party?: unknown;
+  testAction?: unknown;
 }
 
 export function controlLobby(input: LobbyControlInput): { ok: boolean; error: string | null; lobby?: LobbyView | null } {
@@ -717,6 +739,14 @@ export function controlLobby(input: LobbyControlInput): { ok: boolean; error: st
       case "start":
         result = startActivityRoom(roomCode, actor, input.party === true);
         break;
+      case "testrunde":
+        result = startTestRoundInRoom(roomCode, actor);
+        break;
+      case "testAktion": {
+        if (typeof input.testAction !== "string") return { ok: false, error: "Unbekannte Test-Aktion." };
+        result = testActivityActionInRoom(roomCode, actor, input.testAction);
+        break;
+      }
       case "teamZufall":
         result = spinActivityTeamsInRoom(roomCode, actor);
         break;
@@ -736,9 +766,11 @@ export function controlLobby(input: LobbyControlInput): { ok: boolean; error: st
           : restartBoardActivityRoom(roomCode, actor);
         break;
       case "zurLobby":
-        result = getActivityRoom(roomCode)?.party
-          ? resetActivityRoom(roomCode, actor)
-          : returnBoardActivityToLobbyRoom(roomCode, actor);
+        result = getActivityRoom(roomCode)?.testmodus
+          ? endTestRoundInRoom(roomCode, actor)
+          : getActivityRoom(roomCode)?.party
+            ? resetActivityRoom(roomCode, actor)
+            : returnBoardActivityToLobbyRoom(roomCode, actor);
         break;
       default:
         return { ok: false, error: "Diese Aktion kennt der TV nicht." };

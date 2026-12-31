@@ -201,8 +201,20 @@ const CHECKS = [
   {
     name: "activity-party-durchlauf-check",
     script: "scripts/activity-party-durchlauf-check.mjs",
-    note: "Team-Partie: Lobby minimal, Handy-Teamwahl live, Zufallsrad 4–6 s + 1,5 s Ruhe, Karte, Treffer, Runde, Sieg, Nochmal",
+    note: "Team-Partie: Lobby minimal, Handy-Teamwahl live, Zufallsrad 4–6 s + 1,5 s Ruhe, Karte, Erraten mit Jury (Gegner stimmt zu), Nächste Karte, Runde, Sieg, Nochmal",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
+  },
+  {
+    name: "activity-scan-check",
+    script: "scripts/activity-scan-check.mjs",
+    note: "Activity Scan-Kopplung: QR-Inhalt = /verbinden?code=CODE, Testhandy mit TV-Cookie und frischer Kamera-Scan landen sofort in /activity/CODE (ohne /tv, ohne Name, ohne „TV verbinden“), nach „Lobby schließen“ + „Neue Partie“ folgen beide Handys automatisch in die neue Lobby",
+    states: { TV_STATE: "tv", AUTH_STATE: "selina" },
+  },
+  {
+    name: "activity-solo-check",
+    script: "scripts/activity-solo-check.mjs",
+    note: "Activity Testrunde für eine Person: am TV per Pfeiltasten/OK und am Handy durch Lobby, Begriff, Erraten, Timer, Jury, Enthüllung, Punkte, Rundenende, Sieg, zurück zur Lobby ohne Reste; TV 1280×720/960×540/1920×1080 ohne Scrollen, Text ≥ 28 px, Ziele ≥ 56 px; Handy 390×844 ≥ 16 px/44 px; prefers-reduced-motion",
+    states: { TV_STATE: "tv", AUTH_STATE: "selina" },
   },
   {
     name: "activity-karte-lesbar-check",

@@ -433,6 +433,29 @@ Feld-Fortschritt wie bisher, Verstoß nicht. Am TV während der Wahl nur
 verdeckte, neutrale Abstimmungspunkte (wer hat abgegeben), keine Tendenz, keine
 Farbe pro Stimme.
 
+**Scan-Kopplung (Handy ↔ TV).** Der QR-Code am TV enthält genau
+`/verbinden?code=CODE`. Ein Handy, das den QR scannt (Kamera-App oder Link),
+gilt ab dem Moment als verbunden: Der Code hat Vorrang vor einem alten
+TV-Geräte-Cookie, und ein Scan verbindet ohne Namensschritt sofort als „Gast“
+(bzw. mit gemerktem Namen). „TV verbinden“ erscheint nur ohne Kopplung. Bei
+„Neue Partie“ werden die Bindungen der vorigen Activity-Lobby desselben TVs
+(aktiv oder vor ≤ 10 min durch „Lobby schließen“ beendet) auf die neue Lobby
+übertragen; das Handy folgt über `/api/connect/resume` automatisch in
+`/activity/NEUER-CODE`, statt im Verbinden-Fenster zu landen.
+
+**Testrunde (eine Person).** In der Lobby startet der TV die „Testrunde“
+(`data-act-lobby-test`, nur bei ≤ 1 Person). Die Gegenrolle übernimmt die
+„Test-Person“ (`test:gegner`) automatisch; ohne Handy kommt „Test“
+(`test:spieler`) als einzige Person dazu. Ziel 3 Punkte, 10 s Zugzeit, 2 Runden.
+Ablauf wie in der normalen Partie: Begriff, Erraten, Timer, Jury (die
+Test-Person stimmt nach 1,5 s mit OK; bei ihrer eigenen Darstellung stimmt die
+eine Person am Handy oder TV mit „Stimmt (OK)“/„Verstoß / Falsch“ ab),
+Enthüllung, Punkte, Rundenende, Sieg. Bedienbar per Fernbedienung (Pfeile +
+OK/Enter) und am Handy; „Ende“ ist ausgeblendet, nach dem Sieg führt „Zurück
+zur Lobby“ in eine aufgeräumte Lobby (Test-Personen entfernt, Punkte 0,
+Testmodus aus, Ziel 15, Zugzeit 60 s). Normale Partien bleiben unberührt
+(`testmodus` bleibt `false`, kein Test-Feld in der Lobby).
+
 **Figuren-Choreografie (Brett-TV).** OK: Hitstop 280 ms, Messing-Lichtkegel,
 warmer Akkord, Antizipation 200 ms in die Knie, dann Feld für Feld 360 ms mit
 leichtem Sprungbogen, Messing-Staubring und dumpfem Landeklick, weiches

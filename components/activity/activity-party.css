@@ -624,3 +624,19 @@
 .act-party__fuss {
   flex-wrap: wrap;
 }
+
+/* Testrunde: klar als Test gekennzeichnet, nur mit einer Person. */
+.act-party__btn--test {
+  border-style: dashed;
+  color: #c9a227;
+}
+
+/* Ein oder zwei Personen: eine volle Zeile pro Person, damit Name, Farbe und
+   Team-Plakette nicht in die Nachbarspalte laufen (z. B. nach QR-Scan). */
+.act-party__liste--zwei {
+  grid-template-columns: 1fr;
+}
+
+.act-party__spieler {
+  min-width: 0;
+}

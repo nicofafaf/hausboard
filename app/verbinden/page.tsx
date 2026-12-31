@@ -14,11 +14,19 @@ export default async function VerbindenPage({
 }) {
   const params = await searchParams;
   const viewer = await getViewer();
-  if (viewer?.kind === "family" && viewer.role === "TV") redirect("/tv");
-  // Ein Fernseher mit Geräte-Cookie (hausboard_tv) ist Gerät, nicht Bewohner.
-  if (await getTvViewer()) redirect("/tv");
-
   const initialCode = normalizeConnectCode(params.code ?? "");
+  const hasCode = initialCode.length === 4;
+  const hasNotice = params.beendet === "1" || params.getrennt === "1";
+  // Ein QR-Code führt auch von einem Gerät mit TV-Cookie (z. B. dem Test-Handy)
+  // direkt ins Spiel. Und die klare Meldung „Lobby beendet“ / „Verbindung
+  // gelöst“ muss das Handy auch mit TV-Cookie sehen. Nur ohne Code und ohne
+  // Meldung ist /verbinden die Fernseher-Seite.
+  if (!hasCode && !hasNotice) {
+    if (viewer?.kind === "family" && viewer.role === "TV") redirect("/tv");
+    // Ein Fernseher mit Geräte-Cookie (hausboard_tv) ist Gerät, nicht Bewohner.
+    if (await getTvViewer()) redirect("/tv");
+  }
+
   const notice =
     params.beendet === "1"
       ? "Die Lobby ist beendet."

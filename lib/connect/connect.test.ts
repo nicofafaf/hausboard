@@ -9,6 +9,8 @@ import {
 } from "./code";
 import {
   activeBindingCount,
+  activityCarryBindings,
+  attachBindingToSession,
   bindSession,
   endSession,
   endedCodeInfo,
@@ -163,5 +165,22 @@ describe("Runden-Code: eine Runde, ein Code", () => {
   it("ein unbekannter Code hat keine Runde und keinen End-Zustand", () => {
     expect(getSessionByCode("9999")).toBeNull();
     expect(endedCodeInfo("9999")).toBeNull();
+  });
+
+  it("ein gescanntes Handy bleibt an derselben TV-Partie, auch über „Neue Partie“", () => {
+    const alt = issue();
+    const handy = bindSession(alt, { identityKey: "g:gast", viewerRole: "GUEST", name: "Gast" }, { now: T });
+    const getrennt = bindSession(alt, { identityKey: "p:2", viewerRole: "ADMIN", name: "Selina" }, { now: T });
+    releaseBinding(getrennt.token, T + 1);
+    endSession(alt, "ended", T + 2);
+    const carry = activityCarryBindings("tv:1", T + 3);
+    expect(carry.map((entry) => entry.token)).toEqual([handy.token]);
+    expect(activityCarryBindings("tv:2", T + 3)).toEqual([]);
+    const neu = issue({ key: "activity:5678", code: "5678", roomCode: "5678", target: "/activity/5678" });
+    expect(attachBindingToSession(handy.token, neu.id, T + 4)).toBe(true);
+    expect(getBinding(handy.token)?.sessionId).toBe(neu.id);
+    expect(getBinding(handy.token)?.releasedAt).toBeNull();
+    expect(getBindingRecord(getrennt.token)?.releasedAt).toBe(T + 1);
+    expect(activeBindingCount(neu)).toBe(1);
   });
 });

@@ -52,6 +52,7 @@ export default async function ActivityRoomPage({
             Neuen Code eingeben
           </Link>
         </main>
+        <ConnectBoundBar />
       </div>
     );
   }
@@ -72,6 +73,7 @@ export default async function ActivityRoomPage({
               Neuen Code eingeben
             </Link>
           </main>
+          <ConnectBoundBar />
         </div>
       );
     }

@@ -146,6 +146,15 @@ export const ACTIVITY_DEFAULT_TEAMS = ["Team A", "Team B"] as const;
 /** Punktzahl, bei der ein Team die Partie gewinnt. */
 export const ACTIVITY_PARTY_ZIEL = 15;
 export const ACTIVITY_EXTRA_TEAMS = ["Team Feder", "Team Tinte"] as const;
+/** Testrunde (eine Person): kurze Zeit, kleines Ziel, Gegenrolle als Test-Person. */
+export const ACTIVITY_TEST_TURN_MS = 10_000;
+export const ACTIVITY_TEST_ZIEL = 3;
+export const ACTIVITY_TEST_ROUNDS = 2;
+export const ACTIVITY_TEST_BOT_ID = "test:gegner";
+export const ACTIVITY_TEST_SPIELER_ID = "test:spieler";
+export const ACTIVITY_TEST_BOT_DELAY_MS = 1_600;
+export const ACTIVITY_TEST_BOT_VOTE_MS = 1_500;
+export const ACTIVITY_TEST_NAMES = [ACTIVITY_TEST_BOT_ID, ACTIVITY_TEST_SPIELER_ID] as const;
 
 export interface ActivityTeam {
   id: string;
@@ -308,6 +317,9 @@ export interface ActivityRoom {
   zielPunkte?: number;
   /** Letzte Rad-Zuteilung: damit zwei Drehungen nie gleich ausgehen. */
   teamDraw?: ActivityTeamDraw | null;
+  /** Testrunde für eine Person: Gegenrolle wird automatisch gespielt. */
+  testmodus?: boolean;
+  testBotId?: string | null;
   createdAt: number;
   updatedAt: number;
 }
@@ -487,6 +499,8 @@ export function createActivityRoom(
     party: false,
     zielPunkte: ACTIVITY_PARTY_ZIEL,
     teamDraw: null,
+    testmodus: false,
+    testBotId: null,
     createdAt: now,
     updatedAt: now,
   };
@@ -512,6 +526,7 @@ export function joinActivity(
     return touchActivity(room, player.id, now);
   }
   if (room.closed) throw new Error("Die Lobby ist geschlossen.");
+  if (room.testmodus) throw new Error("Die Testrunde läuft nur mit einer Person.");
   if (room.phase === "ergebnis" || room.finished) throw new Error("Die Partie ist beendet.");
   if (room.players.length >= ACTIVITY_MAX_PLAYERS) throw new Error("Die Runde ist voll.");
   const joined: ActivityRoom = {
@@ -1137,6 +1152,261 @@ export function restartPartyActivity(
     players: room.players.map((player) => ({ ...player, feld: 0, punkte: 0 })),
   };
   return { ...beginActivity(cleared, now, random, terms), party: true };
+}
+
+function istTestName(id: string): boolean {
+  return id === ACTIVITY_TEST_BOT_ID || id === ACTIVITY_TEST_SPIELER_ID;
+}
+
+/**
+ * Testrunde für eine Person: Die Gegenrolle (zweite Person, gegnerisches Team)
+ * wird automatisch als „Test-Person“ ergänzt. Ohne Handy wird zusätzlich eine
+ * Test-Person für die eine Person angelegt, damit der TV allein genügt.
+ * Normale Partien bleiben unberührt (testmodus bleibt false).
+ */
+export function startTestRound(
+  room: ActivityRoom,
+  actorId: string,
+  now: number = Date.now(),
+  random: () => number = Math.random,
+  terms: readonly ActivityTerm[] = ACTIVITY_TERMS,
+): ActivityRoom {
+  if (actorId !== room.hostId) throw new Error("Nur der Fernseher startet die Testrunde.");
+  if (room.phase !== "lobby") throw new Error("Die Partie läuft schon.");
+  if (room.players.some((player) => istTestName(player.id))) {
+    throw new Error("Die Testrunde läuft schon.");
+  }
+  if (room.players.length > 1) throw new Error("Die Testrunde geht nur mit einer Person.");
+  const teams = room.teams.length >= 2 ? room.teams : ACTIVITY_DEFAULT_TEAMS.map((name, index) => makeTeam(index, name));
+  let players = room.players.map((player, index) => ({
+    ...player,
+    teamId: player.teamId && teams.some((team) => team.id === player.teamId) ? player.teamId : teams[0]!.id,
+    figur: player.figur ?? activityFigurForIndex(index),
+    farbe: player.farbe ?? activityFarbeForIndex(index),
+    bereit: true,
+  }));
+  if (players.length === 0) {
+    players = [
+      {
+        id: ACTIVITY_TEST_SPIELER_ID,
+        name: "Test",
+        guest: false,
+        teamId: teams[0]!.id,
+        figur: activityFigurForIndex(0),
+        farbe: activityFarbeForIndex(0),
+        feld: 0,
+        punkte: 0,
+        bereit: true,
+        joinedAt: now,
+        lastSeenAt: now,
+      },
+    ];
+  }
+  const mensch = players[0]!;
+  const gegnerTeam = teams.find((team) => team.id !== mensch.teamId) ?? teams[1]!;
+  const bot: ActivityPlayer = {
+    id: ACTIVITY_TEST_BOT_ID,
+    name: "Test-Person",
+    guest: false,
+    teamId: gegnerTeam.id,
+    figur: activityFigurForIndex(1),
+    farbe: activityFarbeForIndex(1),
+    feld: 0,
+    punkte: 0,
+    bereit: true,
+    joinedAt: now,
+    lastSeenAt: now,
+  };
+  const prepared: ActivityRoom = {
+    ...room,
+    teams,
+    players: [...players, bot],
+    totalRounds: ACTIVITY_TEST_ROUNDS,
+    totalTurns: teams.length * ACTIVITY_TEST_ROUNDS,
+    hold: false,
+    testmodus: true,
+    testBotId: ACTIVITY_TEST_BOT_ID,
+    turnMs: ACTIVITY_TEST_TURN_MS,
+  };
+  const started = startActivity(prepared, actorId, now, random, terms);
+  const erster = started.players.find((player) => player.teamId === started.teamId);
+  return {
+    ...started,
+    party: true,
+    zielPunkte: ACTIVITY_TEST_ZIEL,
+    turnMs: ACTIVITY_TEST_TURN_MS,
+    turnEndsAt: started.turnStartedAt !== null ? started.turnStartedAt + ACTIVITY_TEST_TURN_MS : started.turnEndsAt,
+    presenterId: erster?.id ?? started.presenterId,
+    testmodus: true,
+    testBotId: ACTIVITY_TEST_BOT_ID,
+  };
+}
+
+/**
+ * TV-Bedienung der Testrunde (Pfeiltasten/OK): Erraten, Nächste Karte, Jury-
+ * Stimme der Gegenrolle und Weiter im Zwischenstand. Nur im Testmodus.
+ */
+export function testActivityAction(
+  room: ActivityRoom,
+  actorId: string,
+  action: string,
+  now: number = Date.now(),
+): ActivityRoom {
+  if (room.testmodus !== true) throw new Error("Das ist keine Testrunde.");
+  const istHost = actorId === room.hostId;
+  const istMensch = !istHost && room.players.some((player) => player.id === actorId && !istTestName(player.id));
+  // Die eine echte Person darf die Testrunde auch am Handy weiterführen und
+  // beenden; alles andere (Erraten, Jury am TV) bleibt beim Fernseher.
+  if (!istHost && !(istMensch && (action === "weiter" || action === "zurLobby"))) {
+    throw new Error("Nur der Fernseher leitet die Testrunde.");
+  }
+  if (action === "erraten") {
+    if (room.phase !== "spiel" || !room.term) throw new Error("Gerade läuft kein Begriff.");
+    if (room.jury) throw new Error("Die Jury entscheidet schon.");
+    if (!room.presenterId) throw new Error("Gerade zeigt niemand.");
+    return errateActivity(room, room.presenterId, now, room.term.id);
+  }
+  if (action === "weiter") {
+    if (room.phase === "zug_ende") return nextActivityTurn(room, room.hostId, now);
+    if (room.phase === "spiel" && room.term && room.presenterId) {
+      return answerActivity(room, room.presenterId, "weiter", now, room.term.id);
+    }
+    throw new Error("Gerade geht es nicht weiter.");
+  }
+  if (action === "juryOk" || action === "juryVerstoss") {
+    const jury = room.jury;
+    if (!jury) throw new Error("Gerade entscheidet keine Jury.");
+    const voter = jury.eligible.find((id) => !jury.votes.some((entry) => entry.playerId === id));
+    if (!voter) throw new Error("Keine Stimme mehr offen.");
+    return voteActivityJury(room, voter, action === "juryOk" ? "ok" : "verstoss", now, jury.term.id);
+  }
+  if (action === "zurLobby") return endTestRound(room, room.hostId, now);
+  throw new Error("Diese Test-Aktion gibt es nicht.");
+}
+
+/** Testrunde beenden: zurück in die Lobby, Test-Personen und Punkte entfernen. */
+export function endTestRound(
+  room: ActivityRoom,
+  actorId: string,
+  now: number = Date.now(),
+): ActivityRoom {
+  if (actorId !== room.hostId) throw new Error("Nur der Fernseher beendet die Testrunde.");
+  if (room.testmodus !== true) throw new Error("Das ist keine Testrunde.");
+  if (room.phase !== "ergebnis") throw new Error("Die Testrunde läuft noch.");
+  const teams = room.teams.map((team) => ({ ...team, score: 0 }));
+  const menschen = room.players
+    .filter((player) => !istTestName(player.id))
+    .map((player, index) => ({
+      ...player,
+      teamId: teams[index]?.id ?? teams[0]?.id ?? null,
+      figur: player.figur ?? activityFigurForIndex(index),
+      farbe: player.farbe ?? activityFarbeForIndex(index),
+      feld: 0,
+      punkte: 0,
+      bereit: true,
+    }));
+  return {
+    ...room,
+    teams,
+    players: menschen,
+    phase: "lobby",
+    round: 0,
+    turnIndex: 0,
+    totalRounds: ACTIVITY_DEFAULT_ROUNDS,
+    totalTurns: teams.length * ACTIVITY_DEFAULT_ROUNDS,
+    teamId: null,
+    term: null,
+    presenterId: null,
+    deck: [],
+    deckIndex: 0,
+    turnStartedAt: null,
+    turnEndsAt: null,
+    termShownAt: null,
+    currentTurn: null,
+    lastTurn: null,
+    schlusszug: null,
+    results: [],
+    winnerIds: [],
+    winnerPlayerId: null,
+    nextAt: null,
+    finished: false,
+    closed: false,
+    hold: true,
+    step: null,
+    die: null,
+    move: null,
+    turnPlayerId: null,
+    termPunkte: 0,
+    event: null,
+    jury: null,
+    pauseTerm: null,
+    risiko: null,
+    offeneRunde: false,
+    buzzer: null,
+    buzzerSperreBis: null,
+    verstoesse: [],
+    party: false,
+    turnMs: ACTIVITY_TURN_MS,
+    zielPunkte: ACTIVITY_PARTY_ZIEL,
+    testmodus: false,
+    testBotId: null,
+    stats: emptyStats(),
+    phaseAt: now,
+    updatedAt: now,
+  };
+}
+
+/** Zeitgesteuerte Züge der Testrunde: Gegenrolle zeigt und stimmt von selbst. */
+export function activityTestAdvance(room: ActivityRoom, now: number = Date.now()): ActivityRoom {
+  if (room.testmodus !== true || room.phase !== "spiel" || room.closed) return room;
+  const bot = room.players.find((player) => player.id === room.testBotId);
+  if (room.jury) {
+    if (!bot || !room.jury.eligible.includes(bot.id)) return room;
+    if (room.jury.votes.some((entry) => entry.playerId === bot.id)) return room;
+    if (now < room.jury.startedAt + ACTIVITY_TEST_BOT_VOTE_MS) return room;
+    try {
+      return voteActivityJury(room, bot.id, "ok", now, room.jury.term.id);
+    } catch {
+      return room;
+    }
+  }
+  if (!room.term) return room;
+  if (!room.presenterId) {
+    const kandidaten = room.players.filter((player) => player.teamId === room.teamId);
+    const presenter = kandidaten.find((player) => player.id === room.testBotId) ?? kandidaten[0];
+    if (!presenter) return room;
+    return { ...room, presenterId: presenter.id, updatedAt: now };
+  }
+  if (bot && room.presenterId === bot.id) {
+    const seit = room.termShownAt ?? room.turnStartedAt ?? now;
+    if (now < seit + ACTIVITY_TEST_BOT_DELAY_MS) return room;
+    if (room.turnEndsAt !== null && now >= room.turnEndsAt) return room;
+    try {
+      if ((room.currentTurn?.terms ?? 0) === 0) {
+        return errateActivity(room, bot.id, now, room.term.id);
+      }
+      return answerActivity(room, bot.id, "weiter", now, room.term.id);
+    } catch {
+      return room;
+    }
+  }
+  return room;
+}
+
+function activityTestDueAt(room: ActivityRoom): number | null {
+  if (room.testmodus !== true || room.phase !== "spiel" || room.closed) return null;
+  if (room.jury) {
+    const bot = room.players.find((player) => player.id === room.testBotId);
+    if (!bot || !room.jury.eligible.includes(bot.id)) return null;
+    if (room.jury.votes.some((entry) => entry.playerId === bot.id)) return null;
+    return room.jury.startedAt + ACTIVITY_TEST_BOT_VOTE_MS;
+  }
+  if (!room.term) return null;
+  if (!room.presenterId) return room.updatedAt;
+  if (room.presenterId === room.testBotId) {
+    return (room.termShownAt ?? room.turnStartedAt ?? room.updatedAt) + ACTIVITY_TEST_BOT_DELAY_MS;
+  }
+  return null;
 }
 
 export function setActivityModus(
@@ -1902,6 +2172,8 @@ export function judgeBoardActivity(
 
 /** Zeitgesteuerte Übergänge: Countdown in der Lobby, Brettlauf, Zuguhr, Zwischenstand. */
 export function advanceActivity(room: ActivityRoom, now: number = Date.now()): ActivityRoom {
+  const testNext = activityTestAdvance(room, now);
+  if (testNext !== room) return testNext;
   if (room.jury) {
     if (now >= room.jury.endsAt) return loeseJury(room, now);
     return room;
@@ -2440,17 +2712,23 @@ export function isActivityExpired(room: ActivityRoom, now: number = Date.now()):
 /** Nächster Zeitpunkt, zu dem der Server von selbst weiterschalten muss. */
 export function activityDueAt(room: ActivityRoom): number | null {
   if (room.closed || room.finished) return null;
-  if (room.jury) return room.jury.endsAt;
-  if (room.phase === "spiel" && room.step !== null) {
-    if (room.step === "laufen") return room.move?.endsAt ?? null;
-    if (room.step === "feld" || room.step === "ereignis") return room.nextAt;
-    if (room.step === "karte") return room.turnEndsAt;
+  const test = activityTestDueAt(room);
+  const normal = (() => {
+    if (room.jury) return room.jury.endsAt;
+    if (room.phase === "spiel" && room.step !== null) {
+      if (room.step === "laufen") return room.move?.endsAt ?? null;
+      if (room.step === "feld" || room.step === "ereignis") return room.nextAt;
+      if (room.step === "karte") return room.turnEndsAt;
+      return null;
+    }
+    if (room.phase === "lobby") return activityCanStart(room) ? room.nextAt : null;
+    if (room.phase === "spiel") return room.turnEndsAt;
+    if (room.phase === "zug_ende") return room.nextAt;
     return null;
-  }
-  if (room.phase === "lobby") return activityCanStart(room) ? room.nextAt : null;
-  if (room.phase === "spiel") return room.turnEndsAt;
-  if (room.phase === "zug_ende") return room.nextAt;
-  return null;
+  })();
+  if (test === null) return normal;
+  if (normal === null) return test;
+  return Math.min(normal, test);
 }
 
 export interface PublicActivityTeam {
@@ -2472,6 +2750,8 @@ export interface PublicActivityPlayer {
   /** 0-basierter Stand auf dem Rundweg (0 = Start). */
   feld: number;
   punkte: number;
+  /** Von der Testrunde automatisch gespielte Rolle (nie ein echtes Handy). */
+  test: boolean;
 }
 
 function alsPunktzahl(punkte: number): string {
@@ -2564,6 +2844,8 @@ export interface PublicActivityState {
   presenter: { id: string; name: string } | null;
   /** Team-Partie mit Zielpunktzahl und Rad-Zuteilung. */
   party: boolean;
+  /** Testrunde für eine Person: Gegenrolle wird automatisch gespielt. */
+  testmodus: boolean;
   zielPunkte: number;
   teamDraw: ActivityTeamDraw | null;
   /** Nur für das Handy der darstellenden Person; am TV und für alle anderen null. */
@@ -2654,11 +2936,15 @@ export function publicActivity(
   const presenterPlayer = room.presenterId ? activityPlayer(room, room.presenterId) : undefined;
   const istBrett = room.phase === "spiel" && room.step !== null;
   const boardCard = istBrett && room.step === "karte";
+  // Testrunde: Der TV zeigt den Begriff, damit eine Person allein alles am
+  // Fernseher und am Handy durchspielen kann. Normale Partien nie.
+  const tvTestTerm = audience === "tv" && room.testmodus === true && room.phase === "spiel";
   const revealTerm =
-    audience === "play" &&
-    me !== undefined &&
-    room.phase === "spiel" &&
-    (room.presenterId === me.id || (boardCard && room.turnPlayerId === me.id));
+    tvTestTerm ||
+    (audience === "play" &&
+      me !== undefined &&
+      room.phase === "spiel" &&
+      (room.presenterId === me.id || (boardCard && room.turnPlayerId === me.id)));
   const nextTeamId =
     room.phase === "zug_ende" && room.results.length < room.totalTurns
       ? (room.teams[(room.turnIndex + 1) % room.teams.length]?.id ?? null)
@@ -2770,6 +3056,7 @@ export function publicActivity(
       bereit: player.bereit === true,
       feld: Math.max(0, Math.min(activityZielIndex(room), Math.trunc(player.feld ?? 0))),
       punkte: player.punkte ?? 0,
+      test: istTestName(player.id),
     })),
     category,
     thema,
@@ -2778,6 +3065,7 @@ export function publicActivity(
     event,
     presenter: presenterPlayer ? { id: presenterPlayer.id, name: presenterPlayer.name } : null,
     party: room.party === true,
+    testmodus: room.testmodus === true,
     zielPunkte: room.zielPunkte ?? ACTIVITY_PARTY_ZIEL,
     teamDraw: room.teamDraw
       ? { id: room.teamDraw.id, assignment: { ...room.teamDraw.assignment }, at: room.teamDraw.at }

@@ -587,7 +587,10 @@
   left: 50%;
   z-index: 130;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 12px;
+  max-width: calc(100vw - 32px);
   transform: translateX(-50%);
 }
 
@@ -751,4 +754,22 @@
   color: #f2efe9;
   font-size: 28px;
   line-height: 1.2;
+}
+
+/* Testrunde: Leiste oben rechts in einer Reihe, damit die TV-Überschrift frei bleibt. */
+.act-stage__bar--test {
+  left: auto;
+  right: 16px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  flex-wrap: nowrap;
+  transform: none;
+}
+
+.act-stage__bar--test .act-stage__btn {
+  padding: 0 12px;
+}
+
+.act-stage__bar--test {
+  gap: 8px;
 }
