@@ -43,19 +43,23 @@ export default function BrettLive({
   players,
   code,
   bewegung = true,
+  testModus = false,
 }: {
   fp: PublicFamiliePartyState;
   players: readonly { id: string; name: string }[];
   code: string;
   bewegung?: boolean;
+  /** W13 P3: Schalter ?brett=2d/3d gilt nur im Prüfserver (HAUSBOARD_TEST_DIALOGE=1). */
+  testModus?: boolean;
 }) {
   const lauf = useZugLauf(fp, code);
   const [profile, setProfile] = useState<BrettProfile>("tv");
   const [qualityStep, setQualityStep] = useState(0);
   const [webgl, setWebgl] = useState<boolean | null>(null);
   const [fehler, setFehler] = useState(false);
-  // W12: ?brett=2d (oder ?ansicht=2d) erzwingt die sichtbare 2D-Ansicht,
-  // ?brett=3d erzwingt 3D. Ohne Parameter bleibt alles wie bisher.
+  // W12/W13: ?brett=2d (oder ?ansicht=2d) erzwingt die sichtbare 2D-Ansicht,
+  // ?brett=3d erzwingt 3D – nur im Testmodus (Server setzt HAUSBOARD_TEST_DIALOGE=1
+  // und reicht das als Prop durch). Im Betrieb ist der Parameter wirkungslos.
   const [erzwinge, setErzwinge] = useState<"2d" | "3d" | null>(null);
   const [bereit, setBereit] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -78,6 +82,10 @@ export default function BrettLive({
   }, []);
 
   useEffect(() => {
+    if (!testModus) {
+      setErzwinge(null);
+      return;
+    }
     try {
       const params = new URLSearchParams(window.location.search);
       const wert = params.get("brett") ?? params.get("ansicht");
@@ -86,7 +94,7 @@ export default function BrettLive({
     } catch {
       // Ohne URL bleibt die normale Wahl.
     }
-  }, []);
+  }, [testModus]);
 
   // WebGL einmal prüfen. Ohne Kontext bleibt die 2D-Silhouette.
   useEffect(() => {

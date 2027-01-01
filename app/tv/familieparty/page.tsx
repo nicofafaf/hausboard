@@ -59,7 +59,9 @@ export default async function TvFamiliePartyPage({
   if (testZustand) {
     const zustand = testZustand.replace(/^familieparty-/, "") as FamiliePartyTestZustand;
     const sicht = familiepartyTestSicht(zustand, "tv");
-    return <FamiliePartyTv code={sicht.code} initial={sicht.room} />;
+    // W13 P3: ?brett=2d/3d gilt nur im Prüfserver (HAUSBOARD_TEST_DIALOGE=1).
+    const testModus = process.env.HAUSBOARD_TEST_DIALOGE === "1";
+    return <FamiliePartyTv code={sicht.code} initial={sicht.room} testModus={testModus} />;
   }
   const requested = (params.code ?? "").replace(/\D/g, "").slice(0, 6);
   const requestedRoom = requested ? getRoom(requested) : null;

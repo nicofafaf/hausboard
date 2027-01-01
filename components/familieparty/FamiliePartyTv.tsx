@@ -1309,10 +1309,13 @@ export default function FamiliePartyTv({
   code,
   initial,
   debug = false,
+  testModus = false,
 }: {
   code: string;
   initial: PublicRoom;
   debug?: boolean;
+  /** W13 P3: nur der Prüfserver setzt das (HAUSBOARD_TEST_DIALOGE=1). */
+  testModus?: boolean;
 }) {
   const s = sFuer(useSprache());
   const room = useRoom(code, "tv", initial);
@@ -1682,6 +1685,7 @@ export default function FamiliePartyTv({
               players={room.players}
               code={room.code}
               bewegung={prefs.bewegung}
+              testModus={testModus}
             />
             {fp.lastField &&
             room.phase === "feld" &&
