@@ -1,0 +1,212 @@
+/*
+ * W6 P4: Wochenziel-Rückblick und Sonntagsmoment. Palette #0b0d10, #c9a227,
+ * #f2efe9, #9aa3ad; kein Gelb, kein Neon, kein Blau, keine Animation nötig.
+ */
+
+.wzrueck {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid rgba(154, 163, 173, 0.25);
+  border-radius: 10px;
+  background: #11151a;
+}
+
+.wzrueck__titel {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #c9a227;
+}
+
+.wzrueck__zeile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wzrueck__kopf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.wzrueck__name {
+  font-size: 16px;
+  color: #f2efe9;
+}
+
+.wzrueck__wert {
+  font-size: 16px;
+  color: #f2efe9;
+}
+
+.wzrueck__zustand {
+  color: #9aa3ad;
+}
+
+.wzrueck__balken {
+  position: relative;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgba(154, 163, 173, 0.18);
+}
+
+.wzrueck__fuell {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: #9aa3ad;
+}
+
+.wzrueck__fuell.is-erreicht {
+  background: #c9a227;
+}
+
+.wzrueck__satz {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  color: #9aa3ad;
+}
+
+/* Leiser Sonntagsmoment: feste Fläche, ein Knopf, kein Leuchten. */
+.wzmom {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+  background: rgba(11, 13, 16, 0.92);
+}
+
+.wzmom__panel {
+  width: min(100%, 420px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 20px;
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  border-radius: 14px;
+  background: #11151a;
+  color: #f2efe9;
+}
+
+.wzmom__kicker {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #c9a227;
+}
+
+.wzmom__titel {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+  color: #f2efe9;
+}
+
+.wzmom__liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wzmom__zeile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wzmom__kopf {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 16px;
+}
+
+.wzmom__name {
+  color: #f2efe9;
+}
+
+.wzmom__wert {
+  color: #9aa3ad;
+}
+
+.wzmom__wert.is-erreicht {
+  color: #c9a227;
+}
+
+.wzmom__balken {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: rgba(154, 163, 173, 0.18);
+}
+
+.wzmom__fuell {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: #9aa3ad;
+}
+
+.wzmom__fuell.is-erreicht {
+  background: #c9a227;
+}
+
+.wzmom__satz {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  color: #f2efe9;
+}
+
+.wzmom__knopf {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid #c9a227;
+  border-radius: 12px;
+  background: #c9a227;
+  color: #0b0d10;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wzmom__knopf:focus-visible {
+  outline: 3px solid #c9a227;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wzmom__panel {
+    animation: wzmom-in 220ms ease-out both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wzmom__panel {
+    animation: none;
+  }
+}
+
+@keyframes wzmom-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import FigurSvg from "@/components/figur/FigurSvg";
+import WochenzielRueckblick from "@/components/haushalt/WochenzielRueckblick";
+import SonntagWochenzielMoment from "@/components/haushalt/SonntagWochenzielMoment";
+import {
+  ladeWochenzielRueckblick,
+  momentSchluessel,
+  sonntagMomentFaellig,
+} from "@/lib/haushalt/wochenzielRueckblick";
 import { requireHouseholdPage } from "@/lib/auth";
 import { isDayKey, todayKey } from "@/lib/date";
 import { ladeRueckblick } from "@/lib/haushalt/wochenStatistik";
@@ -56,6 +63,20 @@ export default async function WochenrueckblickPage({
   }
   const figurFuer = (personId: string): FigurWerte => figuren.get(personId) ?? figurAusPerson(null);
 
+  // W6 P4: Wochenziele je Person im Rückblick und leiser Sonntagsmoment.
+  let wochenziel = { zeilen: [] as Awaited<ReturnType<typeof ladeWochenzielRueckblick>>["zeilen"], satz: "", erreicht: 0 };
+  try {
+    wochenziel = await ladeWochenzielRueckblick(
+      stats.people.map((person) => ({ id: person.personId, name: person.name, done: person.done })),
+    );
+  } catch {
+    // Ohne Ziele bleibt der Block ruhig leer.
+  }
+  const stunde = Number(
+    new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", hour12: false }).format(new Date()),
+  );
+  const momentFaellig = tag === todayKey() && sonntagMomentFaellig(tag, stunde);
+
   const besteSerie = stats.people.reduce((max, person) => Math.max(max, person.streak), 0);
   const ruhigerAbschluss =
     stats.totalDone === 0
@@ -110,6 +131,8 @@ export default async function WochenrueckblickPage({
             <span className="rueckblick__zahllabel">Taler gesamt</span>
           </div>
         </section>
+
+        <WochenzielRueckblick zeilen={wochenziel.zeilen} satz={wochenziel.satz} erreicht={wochenziel.erreicht} />
 
         <section className="rueckblick__block">
           <h2 className="rueckblick__untertitel">Wer was geschafft hat</h2>
@@ -195,6 +218,16 @@ export default async function WochenrueckblickPage({
             </ul>
           )}
         </section>
+
+        {momentFaellig ? (
+          <SonntagWochenzielMoment
+            weekKey={stats.weekKey}
+            faellig={momentFaellig}
+            zeilen={wochenziel.zeilen}
+            satz={wochenziel.satz}
+            schluessel={momentSchluessel(stats.weekKey)}
+          />
+        ) : null}
 
         <footer className="rueckblick__abschluss" data-rueckblick-abschluss>
           <span className="rueckblick__abschluss-strich" aria-hidden="true" />
