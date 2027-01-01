@@ -104,16 +104,19 @@ async function nachtSimulieren() {
       reducedMotion: "reduce",
       locale: "de-DE",
     });
-    if (ziel.name === "App") {
-      await c.addInitScript(() => {
-        try {
+    // W16: Nacht-Test schaltet den im Testmodus gepinnten Tag-Look explizit
+    // auf Uhrzeit-Simulation ("auto") um.
+    await c.addInitScript(() => {
+      try {
+        window.localStorage.setItem("hausboard.test.nacht", "auto");
+        if (location.pathname === "/" || location.pathname === "") {
           window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
           window.localStorage.setItem("hausboard.auftritt.tag.v1", "2027-01-15");
-        } catch {
-          // egal
         }
-      });
-    }
+      } catch {
+        // egal
+      }
+    });
     const p = await c.newPage();
     const fehler = [];
     let attr = null;

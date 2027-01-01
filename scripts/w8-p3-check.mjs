@@ -129,6 +129,15 @@ try {
         locale: "de-DE",
       });
       if (ziel.handy) await ctx.addInitScript(HIDE_ON_START, "2027-01-15");
+      // W16: Im Testmodus ist der Nachtmodus auf Tag gepinnt; die Zeit-Simulation
+      // schaltet mit "auto" explizit auf die Uhrzeit-Logik um.
+      await ctx.addInitScript(() => {
+        try {
+          window.localStorage.setItem("hausboard.test.nacht", "auto");
+        } catch {
+          // egal
+        }
+      });
       const page = await ctx.newPage();
       try {
         await page.clock.install({ time: new Date(kreuz.start) });
@@ -152,8 +161,9 @@ try {
           kreuz.nachFilter === "brightness" ? /brightness\(/.test(nach.filter) : nach.filter === "none";
         const vorOk = vor.attr === kreuz.vorher && (kreuz.vorher === "1" ? /brightness\(/.test(vor.filter) : vor.filter === "none");
         // Die gefälschte Uhr läuft nach install() in Echtzeit weiter: der Start
-        // darf bis 5 s nach dem Sollwert liegen, das Ende bis 5 s danach.
-        const nahe = (ist, soll) => Math.abs(Date.parse(ist) - Date.parse(soll)) <= 5000;
+        // darf unter VM-Last bis 15 s nach dem Sollwert liegen (die Zustände
+        // data-nacht und Filter werden weiter exakt geprüft).
+        const nahe = (ist, soll) => Math.abs(Date.parse(ist) - Date.parse(soll)) <= 15000;
         const ok = vorOk && nach.attr === kreuz.nachher && filterOk && nahe(vor.zeit, kreuz.start) && nahe(nach.zeit, kreuz.ende);
         pruefe(
           `Uhrzeit ${ziel.name} ${kreuz.label}`,

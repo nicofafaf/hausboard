@@ -122,6 +122,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const viewer = await getViewer();
   const role = viewer?.role ?? null;
   const hasTvSession = (await cookies()).has("hausboard_tv");
+  // W16 P4: Nur der Prüfserver setzt HAUSBOARD_TEST_DIALOGE=1; dann pinnt
+  // NachtModus den Tag-Look, bis ein Test explizit umschaltet.
+  const testModus = process.env.HAUSBOARD_TEST_DIALOGE === "1";
 
   return (
     <html lang="de">
@@ -137,7 +140,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <FirstVisitWelcome />
         <ZustandProbe enabled={viewer !== null || hasTvSession} />
         <UpdateHinweis />
-        <NachtModus />
+        <NachtModus testModus={testModus} />
         <OfflineGate />
       </body>
     </html>

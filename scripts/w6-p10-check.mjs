@@ -32,7 +32,7 @@ check("Stille Dimmung mit Faktoren unter 1", /NACHT_BRIGHTNESS = 0\.84/.test(lib
 check("Client setzt html[data-nacht] und aktualisiert jede Minute", /document\.documentElement/.test(comp) && /setAttribute\("data-nacht"/.test(comp) && /60_000/.test(comp) && /visibilitychange/.test(comp));
 check("Dimmung nur als CSS an html[data-nacht=\"1\"]", /html\[data-nacht="1"\] body\s*\{[^}]*filter:\s*brightness\(0\.84\) saturate\(0\.88\)/.test(css) && /html\[data-nacht="0"\] body/.test(css));
 check("Reduzierte Bewegung: kein Übergang", /@media \(prefers-reduced-motion: reduce\)/.test(css) && /transition:\s*none/.test(css) && /transition:\s*filter 600ms ease/.test(css));
-check("Layout bindet NachtModus ein und behält UpdateHinweis", /<NachtModus \/>/.test(layout) && /<UpdateHinweis \/>/.test(layout) && /import NachtModus/.test(layout));
+check("Layout bindet NachtModus ein und behält UpdateHinweis", /<NachtModus\s+testModus=\{testModus\}\s*\/>/.test(layout) && /<UpdateHinweis \/>/.test(layout) && /import NachtModus/.test(layout) && /HAUSBOARD_TEST_DIALOGE === "1"/.test(layout));
 check("Palette und Designregeln", /#0b0d10/.test(cssRoh) && !/#e8c34a/.test(css) && !/:has\(/.test(css + comp) && !/color-mix\(/.test(css + comp) && !/subgrid/.test(css + comp) && !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(comp));
 check("Kein Neon und kein Blau in den CSS-Regeln", !/#[0-9a-f]{0,4}[0-9a-f]{2}[c-f]{2}[fF]{2}\b/.test(css) && !/rgba?\(\s*\d+\s*,\s*\d+\s*,\s*2[0-5]\d/.test(css));
 
