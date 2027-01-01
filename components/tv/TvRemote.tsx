@@ -54,6 +54,39 @@ function artOf(card: StartCard): string {
   return startArt(card.slug).art;
 }
 
+/** Kurzes, ruhiges Wort zur Aktion – erscheint nach dem Senden als Rückmeldung. */
+function commandLabel(command: TvRemoteCommand): string {
+  switch (command.kind) {
+    case "dpad":
+      return command.dir === "up"
+        ? "Hoch"
+        : command.dir === "down"
+          ? "Runter"
+          : command.dir === "left"
+            ? "Links"
+            : "Rechts";
+    case "ok":
+      return "OK";
+    case "back":
+      return "Zurück";
+    case "home":
+    case "start":
+      return "Start";
+    case "pause":
+      return "Pause";
+    case "volume":
+      return command.delta === 1 ? "Lauter" : "Leiser";
+    case "power":
+      return "Aus";
+    case "open":
+      return "Öffnen";
+    case "goto":
+      return "Öffnen";
+    default:
+      return "Gesendet";
+  }
+}
+
 export interface TvRemoteInitial {
   name: string;
   isAdmin: boolean;
@@ -96,6 +129,10 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
   const [connection, setConnection] = useState<"ok" | "lost">("ok");
   const [reconnectBusy, setReconnectBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ text: string; state: "ok" | "error" }>({
+    text: "Bereit",
+    state: "ok",
+  });
   const [datum, setDatum] = useState("");
   const [letzteWahl, setLetzteWahl] = useState<string | null>(null);
   const [tasksOpen, setTasksOpen] = useState(false);
@@ -297,8 +334,13 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
 
   const send = useCallback(
     async (command: TvRemoteCommand) => {
-      if (!canControl) return;
+      const label = commandLabel(command);
+      if (!canControl) {
+        setFeedback({ text: "Gesperrt", state: "error" });
+        return;
+      }
       setNotice(null);
+      setFeedback({ text: `${label} gesendet`, state: "ok" });
       setState((prev) => (prev ? applyRemoteCommand(prev, command).state : prev));
       pending.current += 1;
       try {
@@ -313,6 +355,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
           | null;
         setConnection("ok");
         if (!res.ok || !data?.state) {
+          setFeedback({ text: `${label} nicht angekommen`, state: "error" });
           setNotice(data?.error ?? "Das hat nicht geklappt. Versuche es erneut.");
           void refresh();
           return;
@@ -322,6 +365,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
         );
       } catch {
         setConnection("lost");
+        setFeedback({ text: `${label} nicht angekommen`, state: "error" });
         setNotice("Keine Verbindung.");
       } finally {
         pending.current = Math.max(0, pending.current - 1);
@@ -845,6 +889,91 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
           </p>
         ) : null}
       </section>
+
+      {canControl && !showLost ? (
+        <section className="tvrc__pad" data-tvrc-pad aria-label="Steuerung TV">
+          <div className="tvrc__padhead">
+            <h2 className="tvrc__padtitle">Steuerung</h2>
+            <p
+              className="tvrc__padfeedback"
+              data-tvrc-feedback
+              data-state={feedback.state}
+              role="status"
+              aria-live="polite"
+            >
+              {feedback.text}
+            </p>
+          </div>
+          <div className="tvrc__padgrid">
+            <button
+              type="button"
+              className="tvrc__padbtn tvrc__padbtn--up"
+              data-tvrc-pad-btn="up"
+              onClick={() => void send({ kind: "dpad", dir: "up" })}
+            >
+              Hoch
+            </button>
+            <button
+              type="button"
+              className="tvrc__padbtn tvrc__padbtn--left"
+              data-tvrc-pad-btn="left"
+              onClick={() => void send({ kind: "dpad", dir: "left" })}
+            >
+              Links
+            </button>
+            <button
+              type="button"
+              className="tvrc__padbtn tvrc__padbtn--ok"
+              data-tvrc-pad-btn="ok"
+              onClick={() => void send({ kind: "ok" })}
+            >
+              OK
+            </button>
+            <button
+              type="button"
+              className="tvrc__padbtn tvrc__padbtn--right"
+              data-tvrc-pad-btn="right"
+              onClick={() => void send({ kind: "dpad", dir: "right" })}
+            >
+              Rechts
+            </button>
+            <button
+              type="button"
+              className="tvrc__padbtn tvrc__padbtn--down"
+              data-tvrc-pad-btn="down"
+              onClick={() => void send({ kind: "dpad", dir: "down" })}
+            >
+              Runter
+            </button>
+          </div>
+          <div className="tvrc__padrow" role="group" aria-label="Ton und Pause">
+            <button
+              type="button"
+              className="tvrc__padbtn"
+              data-tvrc-pad-btn="leiser"
+              onClick={() => void send({ kind: "volume", delta: -1 })}
+            >
+              Leiser
+            </button>
+            <button
+              type="button"
+              className="tvrc__padbtn"
+              data-tvrc-pad-btn="pause"
+              onClick={() => void send({ kind: "pause" })}
+            >
+              Pause
+            </button>
+            <button
+              type="button"
+              className="tvrc__padbtn"
+              data-tvrc-pad-btn="lauter"
+              onClick={() => void send({ kind: "volume", delta: 1 })}
+            >
+              Lauter
+            </button>
+          </div>
+        </section>
+      ) : null}
 
       {notice && !showLost ? (
         <p className="tvrc__notice" role="status">

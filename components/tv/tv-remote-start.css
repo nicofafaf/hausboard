@@ -660,6 +660,133 @@
   text-align: center;
 }
 
+/* Steuerfläche: Pfeile, OK, Ton und Pause mit sichtbarer Rückmeldung.
+   Zurück, Aufgaben und Start stehen weiter nur unten in der Leiste.
+   Alle Ziele ≥ 44 px hoch, Schrift 16 px, drei Spalten, kein Querscrollen. */
+.tvrc__pad {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 10px 24px 8px;
+  border-top: 1px solid rgba(242, 239, 233, 0.14);
+}
+
+.tvrc__padhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 22px;
+}
+
+.tvrc__padtitle {
+  margin: 0;
+  color: #9aa3ad;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.tvrc__padfeedback {
+  margin: 0;
+  min-width: 0;
+  color: #f2efe9;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tvrc__padfeedback[data-state="error"] {
+  color: #c9a227;
+}
+
+.tvrc__padgrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas:
+    "leer hoch leer2"
+    "links ok rechts"
+    "leer3 runter leer4";
+  gap: 8px;
+  width: 100%;
+}
+
+.tvrc__padbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 44px;
+  min-height: 48px;
+  padding: 6px 8px;
+  border: 1px solid rgba(201, 162, 39, 0.65);
+  border-radius: 14px;
+  background: #0b0d10;
+  color: #f2efe9;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+}
+
+.tvrc__padbtn--up {
+  grid-area: hoch;
+}
+
+.tvrc__padbtn--left {
+  grid-area: links;
+}
+
+.tvrc__padbtn--ok {
+  grid-area: ok;
+  border-color: #c9a227;
+  background: #c9a227;
+  color: #0b0d10;
+  font-weight: 700;
+}
+
+.tvrc__padbtn--right {
+  grid-area: rechts;
+}
+
+.tvrc__padbtn--down {
+  grid-area: runter;
+}
+
+.tvrc__padrow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.tvrc__padbtn:active {
+  background: rgba(201, 162, 39, 0.16);
+}
+
+.tvrc__padbtn--ok:active {
+  background: #b89422;
+}
+
+.tvrc__padbtn:focus-visible {
+  outline: 3px solid #c9a227;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tvrc__padbtn {
+    transition: none;
+  }
+}
+
 /* ---------- Unten in Daumenreichweite: Zurück und Start ------------------- */
 
 .tvrc__bar {
