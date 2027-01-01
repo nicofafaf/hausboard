@@ -5,6 +5,8 @@ import Welcome from "@/components/ui/Welcome";
 import HandyStart from "@/components/start/HandyStart";
 import DesktopStart from "@/components/start/DesktopStart";
 import { getViewer } from "@/lib/auth";
+import { getTvViewer } from "@/lib/tv/device";
+import { remoteConnected } from "@/lib/tv/remoteServer";
 import { loginMessageForError } from "@/lib/login/messages";
 import { prisma } from "@/lib/db";
 import { keyToUtc, todayKey, weekKeyOf } from "@/lib/date";
@@ -28,11 +30,22 @@ export default async function TodayStartPage({
 }: {
   searchParams: Promise<{ fehler?: string }>;
 }) {
+  // Der Fernseher zeigt als Einstieg nur die Verbindungsseite mit Code und QR.
+  if (await getTvViewer()) redirect("/empfang");
   const viewer = await getViewer();
   if (!viewer) {
     const params = await searchParams;
     return <Welcome message={loginMessageForError(params.fehler)} />;
   }
+  if (viewer.kind === "family" && viewer.role === "TV") redirect("/empfang");
+
+  // Ein bereits verbundenes Handy öffnet direkt die Steuerung, ohne Code.
+  const remoteIdentity =
+    viewer.kind === "family"
+      ? { personId: viewer.personId, name: viewer.name, role: viewer.role }
+      : { personId: null, name: "Gast", role: "GUEST" };
+  if (await remoteConnected(remoteIdentity)) redirect("/fernbedienung/steuern");
+
   // Kurzlebige Lobby-Gäste (ohne Familiencode) sehen nur ihre Rolle: zurück
   // zur Lobby bzw. zum Codefeld. Gäste mit Familien-Gastcode behalten ihren Start.
   if (viewer.kind === "guest") {

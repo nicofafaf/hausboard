@@ -37,6 +37,7 @@ function cleanName(raw: string): string {
 export default function VerbindenPhone({
   initialCode,
   auto,
+  qrGast = false,
   notice,
   askName,
   canResume,
@@ -44,6 +45,7 @@ export default function VerbindenPhone({
 }: {
   initialCode: string;
   auto: boolean;
+  qrGast?: boolean;
   notice: string | null;
   askName: boolean;
   canResume: boolean;
@@ -78,6 +80,7 @@ export default function VerbindenPhone({
           name: name ?? undefined,
           deviceId: getDeviceId(),
           replaceToken: oldToken ?? undefined,
+          qrGast: qrGast || undefined,
         }),
         cache: "no-store",
       });
@@ -103,7 +106,7 @@ export default function VerbindenPhone({
       setError(CONNECT_ERROR_TEXT.offline);
       setBusy(false);
     }
-  }, []);
+  }, [qrGast]);
 
   const submit = useCallback(
     async (raw: string) => {

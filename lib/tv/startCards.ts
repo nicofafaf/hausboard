@@ -73,6 +73,7 @@ export const TV_MIRROR_PATHS = [
   "/tv/activity",
   "/tv/zug",
   "/tv/pack",
+  "/tv/einstellungen",
 ] as const;
 
 export function isTvMirrorPath(value: unknown): value is string {

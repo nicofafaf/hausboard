@@ -150,7 +150,7 @@ type RemoteRowLike = { id: string };
  */
 export async function createRemoteDevice(
   identity: RemoteIdentity,
-  options: { deviceName?: string; now?: number } = {},
+  options: { deviceName?: string; now?: number; qrGast?: boolean } = {},
 ): Promise<{ token: string; id: string }> {
   const now = options.now ?? Date.now();
   const token = randomBytes(32).toString("base64url");
@@ -160,7 +160,7 @@ export async function createRemoteDevice(
       tokenHash: tokenHash(token),
       personId: identity.personId,
       name: identity.name.slice(0, 60),
-      role: String(identity.role),
+      role: options.qrGast === true && identity.role === "GUEST" ? "GUEST_QR" : String(identity.role),
       deviceName: options.deviceName?.slice(0, 80) ?? null,
       expiresAt,
     },
@@ -229,10 +229,11 @@ export async function executeRemoteCommand(
 ): Promise<CommandOutcome> {
   const guestControl = await readGuestControl();
   const access = remoteAccess(identity.role, guestControl);
-  if (access !== "resident" && access !== "guest-allowed") {
+  const remote = await currentRemote(now);
+  const qrGast = remote?.role === "GUEST_QR" && identity.role === "GUEST";
+  if (!qrGast && access !== "resident" && access !== "guest-allowed") {
     return { ok: false, status: 403, reason: "locked" };
   }
-  const remote = await currentRemote(now);
   if (!remoteUsable(remote, identity, guestControl, now)) {
     return { ok: false, status: 403, reason: "unpaired" };
   }
@@ -402,7 +403,9 @@ export async function readRemotePoll(
 ): Promise<RemotePoll> {
   const guestControl = knownGuestControl ?? (await readGuestControl());
   const access = remoteAccess(identity.role, guestControl);
-  const allowed = access === "resident" || access === "guest-allowed";
+  const remoteNow = await currentRemote(now);
+  const qrGast = remoteNow?.role === "GUEST_QR" && identity.role === "GUEST";
+  const allowed = access === "resident" || access === "guest-allowed" || qrGast;
   if (!allowed) {
     return {
       allowed: false,
@@ -415,7 +418,7 @@ export async function readRemotePoll(
     };
   }
 
-  const paired = await remotePaired(identity, guestControl, now);
+  const paired = remoteUsable(remoteNow, identity, guestControl, now);
   if (!paired) {
     return {
       allowed: true,
@@ -454,6 +457,16 @@ export async function readRemotePoll(
 }
 
 export { canToggleGuestControl, parseTvScreenReport };
+
+/** Ist dieses Handy gerade mit dem TV verbunden? Auch der reine QR-Gast. */
+export async function remoteConnected(
+  identity: RemoteIdentity,
+  now: number = Date.now(),
+): Promise<boolean> {
+  const guestControl = await readGuestControl();
+  const remote = await currentRemote(now);
+  return remoteUsable(remote, identity, guestControl, now);
+}
 
 // --- Aufgabenliste für die Fernbedienung ------------------------------------
 

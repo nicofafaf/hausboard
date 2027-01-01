@@ -1,0 +1,73 @@
+/*
+ * TV-Einstellungen (/tv/einstellungen): ruhige Anzeige, keine Knöpfe.
+ * Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad (Tönungen nur als Alpha).
+ * Text ab 28 px, kein Scrollen, kein Überlauf.
+ */
+
+.tvka[data-tvka-page="einstellungen"] .tvka__stage {
+  display: flex;
+  align-items: stretch;
+  min-height: 0;
+  padding-top: clamp(8px, 1.6vh, 22px);
+  overflow: hidden;
+}
+
+.tve__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: clamp(12px, 1.5vw, 24px);
+  width: 100%;
+  min-width: 0;
+  max-width: 1640px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tve__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(14px, 1.5vw, 28px);
+  min-width: 0;
+  min-height: clamp(64px, 10vh, 104px);
+  padding: clamp(14px, 1.8vh, 24px) clamp(18px, 1.8vw, 34px);
+  border: 2px solid rgba(154, 163, 173, 0.22);
+  border-radius: 18px;
+  background: rgba(11, 13, 16, 0.82);
+}
+
+.tve__label {
+  color: #9aa3ad;
+  font-size: clamp(28px, 1.8vw, 36px);
+  font-weight: 400;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.tve__wert {
+  color: #f2efe9;
+  font-size: clamp(28px, 1.8vw, 36px);
+  font-weight: 500;
+  line-height: 1.15;
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-height: 560px) {
+  .tve__list {
+    gap: 10px;
+  }
+
+  .tve__row {
+    min-height: 56px;
+    padding: 10px 18px;
+  }
+}
+
+@media (max-width: 760px) {
+  .tve__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

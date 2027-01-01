@@ -29,6 +29,16 @@ import { heroBild } from "@/lib/bild/hero";
 const SWIPE_MIN_PX = 30;
 const EDGE_PX = 28;
 const EDGE_SWIPE_PX = 64;
+const LETZTE_WAHL_KEY = "hausboard_steuerung_letzte_wahl";
+
+/** Die direkten Ziele am Handy: ein Tipp, und der Fernseher folgt. */
+const SCHNELLWAHL: Array<{ id: string; label: string; href: string; card: StartCardId }> = [
+  { id: "spiele", label: "Spiele", href: "/tv/spiele", card: "spiele" },
+  { id: "activity", label: "Activity", href: "/tv/activity", card: "spiele" },
+  { id: "haus", label: "Haus", href: "/tv/haus", card: "haus" },
+  { id: "essen", label: "Essen", href: "/tv/essen", card: "kueche" },
+  { id: "einstellungen", label: "Einstellungen", href: "/tv/einstellungen", card: "haus" },
+];
 
 function tagesdatum(): string {
   return new Intl.DateTimeFormat("de-DE", {
@@ -87,6 +97,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
   const [reconnectBusy, setReconnectBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [datum, setDatum] = useState("");
+  const [letzteWahl, setLetzteWahl] = useState<string | null>(null);
   const [tasksOpen, setTasksOpen] = useState(false);
   const [taskQuery, setTaskQuery] = useState("");
   const [taskPerson, setTaskPerson] = useState("");
@@ -274,6 +285,12 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
 
   useEffect(() => {
     setDatum(tagesdatum());
+    try {
+      const gemerkt = window.localStorage.getItem(LETZTE_WAHL_KEY);
+      if (gemerkt && SCHNELLWAHL.some((ziel) => ziel.href === gemerkt)) setLetzteWahl(gemerkt);
+    } catch {
+      // Ohne Speicher bleibt die Auswahl nur für diese Sitzung.
+    }
   }, []);
 
   const canControl = poll.allowed && poll.paired && poll.canControl !== false;
@@ -600,11 +617,27 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
   const activeArt = startArt(activeCard.slug);
   const detailCard = activeCard;
   const detailTitle = onStart ? activeCard.titel : preview?.title || pageCard.titel;
+  const detailSatz = detailTitle === "Einstellungen" ? "Nur Anzeige am Fernseher." : detailCard.satz;
   const openActive = () => {
     if (canControl) void send({ kind: "open", card: activeCard.slug });
   };
+  const merken = (href: string) => {
+    setLetzteWahl(href);
+    try {
+      window.localStorage.setItem(LETZTE_WAHL_KEY, href);
+    } catch {
+      // Ohne Speicher bleibt die Auswahl nur für diese Sitzung.
+    }
+  };
   const runAction = (href: string) => {
-    if (canControl) void send({ kind: "goto", href, card: pageCard.slug });
+    if (!canControl) return;
+    if (SCHNELLWAHL.some((ziel) => ziel.href === href)) merken(href);
+    void send({ kind: "goto", href, card: pageCard.slug });
+  };
+  const runQuick = (ziel: (typeof SCHNELLWAHL)[number]) => {
+    if (!canControl) return;
+    merken(ziel.href);
+    void send({ kind: "goto", href: ziel.href, card: ziel.card });
   };
 
   return (
@@ -613,6 +646,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
       data-tvrc
       data-locked={canControl ? "false" : "true"}
       data-tvrc-connection={connection}
+      data-tvrc-last-choice={letzteWahl ?? ""}
       onPointerDownCapture={tippFeedback}
     >
       {!canControl ? (
@@ -706,15 +740,37 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
         </div>
       </section>
 
+      {canControl && !showLost ? (
+        <section className="tvrc__quick" data-tvrc-quick aria-label="Schnellwahl">
+          <h2 className="tvrc__quicktitle">Schnellwahl</h2>
+          <div className="tvrc__quickgrid">
+            {SCHNELLWAHL.map((ziel) => {
+              const aktiv = letzteWahl === ziel.href;
+              return (
+                <button
+                  key={ziel.id}
+                  type="button"
+                  className="tvrc__quickbtn"
+                  data-tvrc-quick-btn={ziel.id}
+                  data-tvrc-quick-href={ziel.href}
+                  data-active={aktiv ? "true" : "false"}
+                  aria-pressed={aktiv}
+                  onClick={() => runQuick(ziel)}
+                >
+                  {ziel.label}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
+
       <section className="tvrc__detail" data-tvrc-detail aria-label={`Karte ${detailCard.titel}`}>
-        <div className="tvrc__detailimg" aria-hidden="true">
-          <img src={heroBild(artOf(detailCard)).src} srcSet={heroBild(artOf(detailCard)).srcSet} sizes="60vw" width={heroBild(artOf(detailCard)).width} height={heroBild(artOf(detailCard)).height} alt="" draggable={false} />
-        </div>
         <div className="tvrc__detailhead">
           <h1 className="tvrc__detailtitle" data-tvrc-pagetitle>
             {detailTitle}
           </h1>
-          <p className="tvrc__detailsatz">{detailCard.satz}</p>
+          <p className="tvrc__detailsatz">{detailSatz}</p>
         </div>
         {canControl && !showLost ? (
           <div className="tvrc__actions">
@@ -745,15 +801,17 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
                 ))}
               </div>
             ) : null}
-            <button
-              type="button"
-              className="tvrc__offen"
-              data-tvrc-open-offen
-              aria-disabled={!canControl}
-              onClick={() => runAction("/tv/offen")}
-            >
-              Offene Aufgaben am TV
-            </button>
+            {initial.isAdmin ? (
+              <button
+                type="button"
+                className="tvrc__offen"
+                data-tvrc-open-offen
+                aria-disabled={!canControl}
+                onClick={() => runAction("/tv/offen")}
+              >
+                Offene Aufgaben am TV
+              </button>
+            ) : null}
           </div>
         ) : null}
         {initial.isAdmin ? (
@@ -999,7 +1057,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
         </section>
       ) : null}
 
-      <footer className="tvrc__bar">
+      <footer className={initial.isAdmin ? "tvrc__bar" : "tvrc__bar tvrc__bar--zwei"}>
         <button
           type="button"
           className="tvrc__top"
@@ -1009,16 +1067,18 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
         >
           Zurück
         </button>
-        <button
-          type="button"
-          className="tvrc__top"
-          data-tvrc-tasks-open
-          aria-haspopup="dialog"
-          aria-expanded={tasksOpen}
-          onClick={openTasks}
-        >
-          Aufgaben
-        </button>
+        {initial.isAdmin ? (
+          <button
+            type="button"
+            className="tvrc__top"
+            data-tvrc-tasks-open
+            aria-haspopup="dialog"
+            aria-expanded={tasksOpen}
+            onClick={openTasks}
+          >
+            Aufgaben
+          </button>
+        ) : null}
         <button
           type="button"
           className="tvrc__top"

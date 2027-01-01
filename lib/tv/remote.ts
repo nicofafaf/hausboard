@@ -133,8 +133,11 @@ export function remoteUsable(
   now: number = Date.now(),
 ): boolean {
   if (!remote || !identity) return false;
-  if (!canControlTv(identity.role, guestControl)) return false;
   if (isExpired(remote.expiresAt, now)) return false;
+  // Gäste, die den QR-Code am TV gescannt haben, sind sofort dabei – ohne
+  // Konto und ohne dass ein Bewohner die Gaststeuerung erst freischaltet.
+  const qrGast = remote.role === "GUEST_QR" && identity.role === "GUEST";
+  if (!qrGast && !canControlTv(identity.role, guestControl)) return false;
   return (remote.personId ?? null) === (identity.personId ?? null);
 }
 

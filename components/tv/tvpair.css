@@ -6,6 +6,21 @@
  * Ziele >= 56 px, kein Scrollen, reduzierte Bewegung beachten.
  */
 
+.tvpair[data-passiv="true"] .tvpair__stage {
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+}
+
+.tvpair[data-passiv="true"] .tvpair__title {
+  font-size: clamp(44px, 3.6vw, 72px);
+  line-height: 1.02;
+  white-space: normal;
+}
+
+.tvpair[data-passiv="true"] .tvpair__hint {
+  max-width: 20ch;
+  font-size: clamp(28px, 2.1vw, 36px);
+}
+
 .tvpair {
   --tp-bg: #0b0d10;
   --tp-brass: #c9a227;

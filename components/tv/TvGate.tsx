@@ -13,7 +13,20 @@ type GateState = "loading" | "code" | "offline" | "no-code" | "forbidden";
  * (/verbinden?code=…). Sobald ein Handy bestätigt, ist der TV angemeldet
  * und die Startseite erscheint.
  */
-export default function TvGate({ allowPaired = false }: { allowPaired?: boolean }) {
+export default function TvGate({
+  allowPaired = false,
+  stay = false,
+  passiv = false,
+  guestQr = false,
+}: {
+  allowPaired?: boolean;
+  /** Immer auf der Verbindungsseite bleiben, auch mit gekoppeltem Handy. */
+  stay?: boolean;
+  /** Nur Code und QR zeigen, ohne Gast-Schalter. */
+  passiv?: boolean;
+  /** QR-Code öffnet Gäste sofort als Steuerung, ohne Freigabe. */
+  guestQr?: boolean;
+}) {
   const [gate, setGate] = useState<GateState>("loading");
   const [code, setCode] = useState<string | null>(null);
   const [origin, setOrigin] = useState("");
@@ -62,12 +75,12 @@ export default function TvGate({ allowPaired = false }: { allowPaired?: boolean 
         };
         if (!alive) return;
         const count = typeof data.boundCount === "number" ? data.boundCount : 0;
-        if (!allowPaired && count > 0) {
+        if (!stay && !allowPaired && count > 0) {
           window.location.replace("/tv");
           return;
         }
         if (baselineRef.current === null) baselineRef.current = count;
-        if (allowPaired && count !== (baselineRef.current ?? 0)) {
+        if (!stay && allowPaired && count !== (baselineRef.current ?? 0)) {
           window.location.replace("/tv");
           return;
         }
@@ -109,11 +122,11 @@ export default function TvGate({ allowPaired = false }: { allowPaired?: boolean 
         };
         if (!alive) return;
         const count = typeof data.boundCount === "number" ? data.boundCount : 0;
-        if (!allowPaired && count > 0) {
+        if (!stay && !allowPaired && count > 0) {
           window.location.replace("/tv");
           return;
         }
-        if (allowPaired && count !== (baselineRef.current ?? 0)) {
+        if (!stay && allowPaired && count !== (baselineRef.current ?? 0)) {
           window.location.replace("/tv");
           return;
         }
@@ -134,12 +147,17 @@ export default function TvGate({ allowPaired = false }: { allowPaired?: boolean 
       window.removeEventListener("online", onOnline);
       if (retryTimer !== null) window.clearTimeout(retryTimer);
     };
-  }, [allowPaired, attempt]);
+  }, [allowPaired, stay, attempt]);
 
-  const qrText = code && origin ? `${origin}/verbinden?code=${code}` : "";
+  const qrText = code && origin ? `${origin}/verbinden?code=${code}${guestQr ? "&gast=1" : ""}` : "";
 
   return (
-    <main className="tvpair" data-pair-state={gate} aria-label="Mit dem Handy verbinden">
+    <main
+      className="tvpair"
+      data-pair-state={gate}
+      data-passiv={passiv ? "true" : "false"}
+      aria-label="Mit dem Handy verbinden"
+    >
       <div className="tvpair__bg" aria-hidden="true">
         <img
           className="tvpair__bgimg"
@@ -160,7 +178,15 @@ export default function TvGate({ allowPaired = false }: { allowPaired?: boolean 
 
       <section className="tvpair__stage">
         <div className="tvpair__hero">
-          {gate === "code" ? (
+          {passiv ? (
+            <>
+              <p className="tvpair__kicker">HausBoard</p>
+              <h1 className="tvpair__title">Mit dem Handy verbinden</h1>
+              <span className="tvpair__rule" aria-hidden="true" />
+              <p className="tvpair__hint">Scanne den QR-Code. Oder gib den Code am Handy ein.</p>
+            </>
+          ) : null}
+          {!passiv && gate === "code" ? (
             <div
               className="tvpair__guest"
               data-tv-guest
@@ -184,7 +210,7 @@ export default function TvGate({ allowPaired = false }: { allowPaired?: boolean 
               </button>
             </div>
           ) : null}
-          {gate === "code" && guest.fehler ? (
+          {!passiv && gate === "code" && guest.fehler ? (
             <p className="tvpair__guestfehler" role="alert" data-tv-guest-error>
               {guest.fehler}
             </p>

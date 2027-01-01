@@ -45,6 +45,7 @@ export async function POST(request: Request) {
     name?: unknown;
     deviceId?: unknown;
     replaceToken?: unknown;
+    qrGast?: unknown;
   } | null;
   const code = typeof body?.code === "string" ? body.code : "";
   const userAgent = (await headers()).get("user-agent") ?? undefined;
@@ -53,6 +54,7 @@ export async function POST(request: Request) {
     rawCode: code,
     deviceName: userAgent,
     guestName: typeof body?.name === "string" ? body.name : null,
+    qrGast: body?.qrGast === true,
     deviceId: shortToken(body?.deviceId),
     replaceToken: shortToken(body?.replaceToken),
   });

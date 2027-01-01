@@ -308,6 +308,7 @@ export async function redeemConnectCode(options: {
   deviceId?: string | null;
   replaceToken?: string | null;
   guestName?: string | null;
+  qrGast?: boolean;
   now?: number;
 }): Promise<RedeemConnectResult> {
   const now = options.now ?? Date.now();
@@ -339,10 +340,11 @@ export async function redeemConnectCode(options: {
   }
 
   const identity = identityForViewer(viewer, options.guestName ?? undefined);
+  const qrGast = options.qrGast === true && identity.viewerRole === "GUEST";
   if (session.kind === "remote") {
     const guestControl = await readGuestControl();
     const access = connectAccess("remote", identity.viewerRole, guestControl);
-    if (access === "locked") return { ok: false, status: 403, reason: "locked" };
+    if (access === "locked" && !qrGast) return { ok: false, status: 403, reason: "locked" };
   }
 
   let role: ConnectRole = session.role;
@@ -359,6 +361,7 @@ export async function redeemConnectCode(options: {
     const device = await createRemoteDevice(identity.remote, {
       deviceName: options.deviceName,
       now,
+      qrGast,
     });
     remoteId = device.id;
   }

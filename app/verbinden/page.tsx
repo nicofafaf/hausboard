@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function VerbindenPage({
   searchParams,
 }: {
-  searchParams: Promise<{ code?: string; getrennt?: string; beendet?: string }>;
+  searchParams: Promise<{ code?: string; getrennt?: string; beendet?: string; gast?: string }>;
 }) {
   const params = await searchParams;
   const viewer = await getViewer();
@@ -39,6 +39,7 @@ export default async function VerbindenPage({
     <VerbindenPhone
       initialCode={initialCode}
       auto={initialCode.length === 4 && notice === null}
+      qrGast={params.gast === "1"}
       notice={notice}
       askName={!viewer || viewer.kind === "guest" || viewer.role === "TV"}
       canResume={viewer !== null}

@@ -131,6 +131,15 @@ describe("Rechte: Bewohner und Gäste", () => {
     expect(remoteUsable(device, guest, false, NOW)).toBe(false);
   });
 
+  it("lässt einen QR-Gast auch ohne Gastfreigabe steuern", () => {
+    const guest = { personId: null, name: "Gast", role: "GUEST" };
+    const device = { personId: null, role: "GUEST_QR", expiresAt: new Date(NOW + 1000) };
+    expect(remoteUsable(device, guest, false, NOW)).toBe(true);
+    expect(remoteUsable(device, guest, true, NOW)).toBe(true);
+    expect(remoteUsable(device, { personId: "nico", name: "Nico", role: "ADMIN" }, false, NOW)).toBe(false);
+    expect(remoteUsable({ ...device, expiresAt: new Date(NOW - 1) }, guest, false, NOW)).toBe(false);
+  });
+
   it("bindet ein gekoppeltes Gerät an genau die Person, die es gekoppelt hat", () => {
     const remote = { personId: "nico", role: "ADMIN", expiresAt: new Date(NOW + 1000) };
     expect(remoteUsable(remote, { personId: "nico", name: "Nico", role: "ADMIN" }, false, NOW)).toBe(true);
