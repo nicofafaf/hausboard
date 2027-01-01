@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T19:36:53.756Z",
+  "generatedAt": "2027-01-01T20:39:58.092Z",
   "viewport": "1280x720",
   "checker": "scripts/w6-p5-check.mjs",
   "limits": {
@@ -506,9 +506,9 @@
           "h": 56
         },
         "focusStart": {
-          "tag": "button",
+          "tag": "a",
           "visible": true,
-          "label": "Zurück"
+          "label": "heute"
         },
         "scrollW": 1280,
         "scrollH": 720,
@@ -519,7 +519,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item",
-        "label": "heute",
+        "label": "alltag",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -635,9 +635,9 @@
           "h": 56
         },
         "focusStart": {
-          "tag": "a",
+          "tag": "button",
           "visible": true,
-          "label": "heute"
+          "label": "Stehen"
         },
         "scrollW": 1280,
         "scrollH": 720,
@@ -646,11 +646,11 @@
       },
       "ring": {
         "ok": true,
-        "tag": "a",
-        "cls": "tvbar__item",
-        "label": "alltag",
+        "tag": "button",
+        "cls": "tvf__pose",
+        "label": "Winken",
         "outline": "solid 3px rgb(201, 162, 39)",
-        "shadow": "none"
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
       }
     },
     {
@@ -1280,9 +1280,9 @@
           "h": 56
         },
         "focusStart": {
-          "tag": "button",
+          "tag": "a",
           "visible": true,
-          "label": "Aufgabe"
+          "label": "heute"
         },
         "scrollW": 1280,
         "scrollH": 720,
@@ -1291,11 +1291,11 @@
       },
       "ring": {
         "ok": true,
-        "tag": "button",
-        "cls": "tvt__wahlbtn",
-        "label": "Spiel",
+        "tag": "a",
+        "cls": "tvbar__item",
+        "label": "alltag",
         "outline": "solid 3px rgb(201, 162, 39)",
-        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+        "shadow": "none"
       }
     },
     {
