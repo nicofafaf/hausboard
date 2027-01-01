@@ -23,10 +23,10 @@ describe("FamilieParty – TV-Lesbarkeit", () => {
     }
   });
 
-  it("zeigt die Spielerleiste ohne Umbruch mit Name, Taler, Schlüssel und Zugzeichen", () => {
+  it("zeigt die Spielerleiste ohne Umbruch mit Name, Ruhm, Schlüssel und Zugzeichen", () => {
     expect(tv).toContain("function PlayerBar");
     expect(tv).toContain("fp-hud__name");
-    expect(tv).toContain("Taler");
+    expect(tv).toContain("Ruhm");
     expect(tv).toContain("Schlüssel");
     expect(tv).toContain("is-turn");
     expect(block(".fp-hud ol")).toMatch(/grid-auto-flow:\s*column/);
