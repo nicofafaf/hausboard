@@ -1,6 +1,8 @@
 {
-  "generatedAt": "2027-01-01T16:27:46.394Z",
-  "green": 22,
+  "generatedAt": "2027-01-01T18:41:48.240Z",
+  "dauerMs": 93659,
+  "dauerSekunden": 93.7,
+  "green": 25,
   "skip": 0,
   "red": 0,
   "results": [
@@ -97,12 +99,27 @@
     {
       "name": "Fehlerzustaende-Handy-DE",
       "status": "OK",
-      "text": "Startfokus button.hb-btn „Erneut versuchen“ 190×48, Ring, 3/3 Tab-Ziele (min 113×48), kein Überlauf, Texte DE"
+      "text": "Startfokus button.hb-btn „Erneut versuchen“ 190×48, Ring, 8/8 Tab-Ziele (min 112×48), kein Überlauf, Texte DE"
     },
     {
       "name": "Fehlerzustaende-TV-EN",
       "status": "OK",
-      "text": "Startfokus button.hb-btn „Try again“ 134×56, Ring, 3/3 Tab-Ziele (min 128×56), kein Überlauf, Texte EN"
+      "text": "Startfokus button.hb-btn „Try again“ 134×56, Ring, 8/8 Tab-Ziele (min 72×56), kein Überlauf, Texte EN"
+    },
+    {
+      "name": "Fehlerzustaende-offline-DE",
+      "status": "OK",
+      "text": "offline (onLine=false, Streifen „Offline – letzter Stand. Erneut versuchen“), Startfokus button.hb-btn „Erneut versuchen“ 190×48, Ring, 8/8 Tab-Ziele (min 112×48), kein Überlauf, Texte DE"
+    },
+    {
+      "name": "Update-Banner",
+      "status": "OK",
+      "text": "„Neue Fassung bereit. Neu laden Später“, Startfokus button.upd__btn „Später“ 161×48, Ring, 2 Tab-Ziele (min 161×48) im Banner, „Später“ schließt ohne Neuladen, sw.js wiederhergestellt"
+    },
+    {
+      "name": "Offline-Streifen",
+      "status": "OK",
+      "text": "„Offline – letzter Stand. Erneut versuchen“ sichtbar (onLine=false), Knopf button.offstreif__btn „Erneut versuchen“ 167×48 nach 20 Tab-Schritten erreichbar, Ring, kein Überlauf"
     },
     {
       "name": "Negativprobe",
