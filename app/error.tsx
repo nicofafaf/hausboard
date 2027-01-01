@@ -3,15 +3,19 @@
 import { Fehler, PrimaerKnopf } from "@/components/ui/hb";
 import { useSprache } from "@/components/i18n/useSprache";
 import { sFuer } from "@/lib/i18n/ui";
+import type { Sprache } from "@/lib/i18n/texte";
 
 /** Fehlergrenze für die Konsole: Ursache ruhig nennen, „Nochmal“ lädt neu. */
 export default function ErrorPage({
   reset,
+  sprache,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
+  /** W10 P2: optionale Sprache für die gated Testfläche; sonst zählt der Cookie. */
+  sprache?: Sprache;
 }) {
-  const s = sFuer(useSprache());
+  const s = sFuer(useSprache(sprache));
   const detail = s("Die Seite konnte nicht geladen werden. Prüfe die Verbindung und versuche es erneut.");
   return (
     <main

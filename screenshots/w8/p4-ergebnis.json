@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2027-01-01T14:42:31.410Z",
-  "green": 20,
+  "generatedAt": "2027-01-01T16:27:46.394Z",
+  "green": 22,
   "skip": 0,
   "red": 0,
   "results": [
@@ -93,6 +93,16 @@
       "name": "SchwarzmarktHand",
       "status": "OK",
       "text": "Startfokus button.smh__tresorzu „Schließen“ 306×48, Ring, 8 Tab-Ziele (min 306×48), Fokusfalle, Escape"
+    },
+    {
+      "name": "Fehlerzustaende-Handy-DE",
+      "status": "OK",
+      "text": "Startfokus button.hb-btn „Erneut versuchen“ 190×48, Ring, 3/3 Tab-Ziele (min 113×48), kein Überlauf, Texte DE"
+    },
+    {
+      "name": "Fehlerzustaende-TV-EN",
+      "status": "OK",
+      "text": "Startfokus button.hb-btn „Try again“ 134×56, Ring, 3/3 Tab-Ziele (min 128×56), kein Überlauf, Texte EN"
     },
     {
       "name": "Negativprobe",

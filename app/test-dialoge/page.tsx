@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import TestDialoge from "@/components/test/TestDialoge";
 import { requireHouseholdPage } from "@/lib/auth";
@@ -6,6 +7,7 @@ import { prisma } from "@/lib/db";
 import { taskMoment } from "@/lib/moments/moments";
 import { getVapidConfig } from "@/lib/push/config";
 import { testDialogAus } from "@/lib/test/dialoge";
+import { leseSprache, SPRACHE_COOKIE } from "@/lib/i18n/sprache";
 import {
   applyKopfgeldAction,
   closeKopfgeldRoom,
@@ -39,7 +41,10 @@ export const metadata: Metadata = { title: "Testdialoge · HausBoard", robots: {
 export default async function TestDialogePage({
   searchParams,
 }: {
-  searchParams?: Promise<{ test_dialog?: string | string[] | string[][] }>;
+  searchParams?: Promise<{
+    test_dialog?: string | string[] | string[][];
+    sprache?: string | string[] | string[][];
+  }>;
 }) {
   if (process.env.HAUSBOARD_TEST_DIALOGE !== "1") notFound();
   const viewer = await requireHouseholdPage();
@@ -52,7 +57,15 @@ export default async function TestDialogePage({
     "kopfgeld",
     "nullstunde",
     "schwarzmarkt",
+    "fehler",
   ]);
+  // W10 P2: Sprache aus Cookie; ?sprache=en|de überschreibt nur diese Testseite.
+  const rohSprache = Array.isArray(params?.sprache) ? params?.sprache[0] : params?.sprache;
+  const spracheParam = Array.isArray(rohSprache) ? rohSprache[0] : rohSprache;
+  const sprache =
+    spracheParam === "en" || spracheParam === "de"
+      ? spracheParam
+      : leseSprache((await cookies()).get(SPRACHE_COOKIE)?.value);
 
   // W9 P3: Echte laufende Partie im Speicher anlegen und zur echten Hand-Seite
   // mit Testauslöser weiterleiten. Nur für Prüfläufe (Flag oben).
@@ -143,5 +156,7 @@ export default async function TestDialogePage({
     publicKey = (await getVapidConfig())?.publicKey ?? "";
   }
 
-  return <TestDialoge dialog={dialog} task={task} people={people} moment={moment} publicKey={publicKey} />;
+  return (
+    <TestDialoge dialog={dialog} task={task} people={people} moment={moment} publicKey={publicKey} sprache={sprache} />
+  );
 }

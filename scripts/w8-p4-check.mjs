@@ -12,6 +12,10 @@
  * Verbund auf /fernbedienung. Dazu Negativproben: unbekannte Parameter und
  * fehlende Parameter öffnen nichts.
  *
+ * W10 P2: zusätzlich die gated Testseite /test-dialoge?test_dialog=fehler
+ * (Fehlergrenze, leere Zustände, Fehlermeldungen) in DE am Handy und EN am TV:
+ * Startfokus, Ring, Tab-Ring über alle Ziele, Zielgrößen, kein Überlauf.
+ *
  * Aufruf: node scripts/w8-p4-check.mjs
  */
 import fs from "node:fs";
@@ -30,8 +34,10 @@ const { startTvCheck } = await import("./lib/tv-check-env.mjs");
 
 const OUT = path.join(ROOT, "screenshots", "w8");
 const OUT_W9 = path.join(ROOT, "screenshots", "w9");
+const OUT_W10 = path.join(ROOT, "screenshots", "w10");
 fs.mkdirSync(OUT, { recursive: true });
 fs.mkdirSync(OUT_W9, { recursive: true });
+fs.mkdirSync(OUT_W10, { recursive: true });
 
 const heuteBerlin = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
 const results = [];
@@ -192,6 +198,171 @@ async function handyCtx(extra = {}, br = browser) {
     }
   }, heuteBerlin);
   return ctx;
+}
+
+/**
+ * W10 P2: Gated Testseite für Fehler- und Leerzustände (/test-dialoge?test_dialog=fehler).
+ * Prüft Startfokus, sichtbaren Ring, Tab-Ring über alle fokussierbaren Ziele,
+ * Zielgrößen, Überlauf und die Texte in der erwarteten Sprache.
+ */
+async function pruefeTestseite(name, url, sprache, viewport, minSize) {
+  let tctx = null;
+  try {
+    const handy = viewport.width < 600;
+    tctx = await browser.newContext({
+      viewport,
+      isMobile: handy,
+      hasTouch: handy,
+      storageState: states.W8_ADMIN,
+    });
+    await tctx.addInitScript((tag) => {
+      try {
+        window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
+        window.localStorage.setItem("hausboard.auftritt.tag.v1", tag);
+        window.sessionStorage.setItem("hausboard.auftritt.v1", "1");
+      } catch {
+        // egal
+      }
+    }, heuteBerlin);
+    const tp = await tctx.newPage();
+    await tp.goto(`${base}${url}`, { waitUntil: "domcontentloaded" });
+    await tp.waitForSelector('[data-test-dialoge][data-test-dialog="fehler"]', { timeout: 8000 });
+    await tp.waitForTimeout(600);
+
+    const erwartet =
+      sprache === "en"
+        ? [
+            "Errors and empty states",
+            "That did not work.",
+            "Try again",
+            "No costs yet.",
+            "The shopping list is empty.",
+            "Security word not accepted.",
+            "The code does not match. Check the code on the TV.",
+          ]
+        : [
+            "Fehler und leere Zustände",
+            "Das hat nicht geklappt.",
+            "Erneut versuchen",
+            "Noch keine Ausgaben.",
+            "Die Einkaufsliste ist leer.",
+            "Sicherheitswort nicht angenommen.",
+            "Der Code passt nicht. Prüfe den Code am TV.",
+          ];
+    const text = await tp.evaluate(() => document.body.innerText || "");
+    const fehlend = erwartet.filter((t) => !text.includes(t));
+    if (fehlend.length > 0) {
+      fail(name, `Texte fehlen (${sprache}): ${fehlend.join(" | ")}`);
+      return;
+    }
+
+    const lese = () =>
+      tp.evaluate(
+        ({ sel, min }) => {
+          const root = document.querySelector(sel);
+          const el = document.activeElement;
+          const overflow = document.documentElement.scrollWidth > window.innerWidth + 1;
+          if (!el || el === document.body || el === document.documentElement) {
+            return { tag: "body", inside: false, ring: false, w: 0, h: 0, key: "body", overflow };
+          }
+          const st = getComputedStyle(el);
+          const ring =
+            (st.outlineStyle !== "none" && parseFloat(st.outlineWidth) >= 2) ||
+            (Boolean(st.boxShadow) && st.boxShadow !== "none");
+          const r = el.getBoundingClientRect();
+          const label = (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 30);
+          return {
+            tag: el.tagName.toLowerCase(),
+            cls: String(el.className || "").split(" ")[0],
+            label,
+            key: `${el.tagName.toLowerCase()}|${label}|${Math.round(r.top)}`,
+            inside: Boolean(root && root.contains(el)),
+            ring: Boolean(ring),
+            w: Math.round(r.width),
+            h: Math.round(r.height),
+            klein: Math.round(r.width) < min || Math.round(r.height) < min,
+            overflow,
+          };
+        },
+        { sel: "[data-test-dialoge]", min: minSize },
+      );
+
+    const ziele = await tp.evaluate(() => {
+      const root = document.querySelector("[data-test-dialoge]");
+      if (!root) return [];
+      return Array.from(
+        root.querySelectorAll('button, a[href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])'),
+      ).map((el) => {
+        const r = el.getBoundingClientRect();
+        const label = (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 30);
+        return `${el.tagName.toLowerCase()}|${label}|${Math.round(r.top)}`;
+      });
+    });
+
+    const start = await lese();
+    if (!start.inside) {
+      fail(name, `kein sichtbarer Startfokus auf der Testseite (Fokus auf ${start.tag}.${start.cls ?? ""})`);
+      return;
+    }
+    if (!start.ring) {
+      fail(name, `Startfokus ${start.tag}.${start.cls} „${start.label}“ ohne Ring (${start.w}×${start.h})`);
+      return;
+    }
+    if (start.klein) {
+      fail(name, `Startfokus ${start.tag} „${start.label}“ zu klein ${start.w}×${start.h} (mindestens ${minSize} px)`);
+      return;
+    }
+    if (start.overflow) {
+      fail(name, "waagerechter Überlauf bei " + `${viewport.width}×${viewport.height}`);
+      return;
+    }
+
+    const gesehen = new Map([[start.key, start]]);
+    let klein = null;
+    let ohneRing = null;
+    let ausserhalb = null;
+    let ueberlauf = false;
+    const maxTabs = Math.max(8, ziele.length * 4);
+    for (let i = 0; i < maxTabs; i += 1) {
+      await tp.keyboard.press("Tab");
+      const info = await lese();
+      if (!info.inside) continue; // Fokus kurz in der Browserleiste: nächster Tab kommt zurück.
+      if (!info.ring) ohneRing = ohneRing ?? `${info.tag}.${info.cls} „${info.label}“`;
+      if (info.klein) klein = klein ?? `${info.tag}.${info.cls} „${info.label}“ ${info.w}×${info.h}`;
+      if (info.overflow) ueberlauf = true;
+      gesehen.set(info.key, info);
+      if (gesehen.size >= ziele.length) break;
+    }
+    void ausserhalb;
+    const werte = [...gesehen.values()];
+    const minW = Math.min(...werte.map((s) => s.w));
+    const minH = Math.min(...werte.map((s) => s.h));
+    if (ohneRing) {
+      fail(name, `Tab-Ziel ohne Ring: ${ohneRing}`);
+      return;
+    }
+    if (klein) {
+      fail(name, `Tab-Ziel zu klein: ${klein} (mindestens ${minSize} px)`);
+      return;
+    }
+    if (ueberlauf) {
+      fail(name, "waagerechter Überlauf im Tab-Rundlauf");
+      return;
+    }
+    if (gesehen.size < ziele.length) {
+      fail(name, `Tab-Ring erreicht ${gesehen.size} von ${ziele.length} fokussierbaren Zielen`);
+      return;
+    }
+    await tp.screenshot({ path: path.join(OUT_W10, `w10-p2-${slug(name)}.png`) });
+    ok(
+      name,
+      `Startfokus ${start.tag}.${start.cls} „${start.label}“ ${start.w}×${start.h}, Ring, ${gesehen.size}/${ziele.length} Tab-Ziele (min ${minW}×${minH}), kein Überlauf, Texte ${sprache.toUpperCase()}`,
+    );
+  } catch (error) {
+    fail(name, `Fehler: ${String(error?.message ?? error).split("\n")[0].slice(0, 140)}`);
+  } finally {
+    await tctx?.close().catch(() => undefined);
+  }
 }
 
 /** Eine Seite in frischem Handy-Kontext öffnen und einen Dialog prüfen. */
@@ -492,6 +663,16 @@ try {
     escape: true,
   });
 
+  // ---------- (8b) W10 P2: Fehler- und Leerzustände auf der gated Testseite ----------
+  await pruefeTestseite("Fehlerzustaende-Handy-DE", "/test-dialoge?test_dialog=fehler", "de", { width: 390, height: 844 }, 44);
+  await pruefeTestseite(
+    "Fehlerzustaende-TV-EN",
+    "/test-dialoge?test_dialog=fehler&sprache=en",
+    "en",
+    { width: 1280, height: 720 },
+    56,
+  );
+
   // ---------- (9) Negativproben: ohne Parameter / mit unbekanntem Parameter öffnet nichts ----------
   {
     let nctx = null;
@@ -557,5 +738,5 @@ fs.writeFileSync(
   path.join(OUT, "p4-ergebnis.json"),
   JSON.stringify({ generatedAt: new Date().toISOString(), green, skip, red, results }, null, 2),
 );
-console.log(`\nW9 P3: ${green} grün, ${skip} SKIP, ${red} rot`);
+console.log(`\nW10 P2: ${green} grün, ${skip} SKIP, ${red} rot`);
 process.exit(red === 0 ? 0 : 1);
