@@ -1,0 +1,275 @@
+{
+  "report": [
+    {
+      "name": "handy-start-inhalte",
+      "wochenziel": 1,
+      "spieleabend": true
+    },
+    {
+      "name": "handy-start-390x844",
+      "view": "390x844",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": []
+    },
+    {
+      "name": "handy-route-woche",
+      "status": 200
+    },
+    {
+      "name": "handy-woche-390x844",
+      "view": "390x844",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": []
+    },
+    {
+      "name": "handy-route-vorlagen",
+      "status": 200
+    },
+    {
+      "name": "handy-vorlagen-390x844",
+      "view": "390x844",
+      "scrollWidth": 390,
+      "scrollHeight": 4518,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "ueberlaufX": false,
+      "ueberlaufY": true,
+      "breite": []
+    },
+    {
+      "name": "handy-route-einkauf",
+      "status": 200
+    },
+    {
+      "name": "handy-einkauf-390x844",
+      "view": "390x844",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": []
+    },
+    {
+      "name": "handy-route-essen",
+      "status": 200
+    },
+    {
+      "name": "handy-essen-390x844",
+      "view": "390x844",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": []
+    },
+    {
+      "name": "handy-route-bon",
+      "status": 200
+    },
+    {
+      "name": "handy-bon-390x844",
+      "view": "390x844",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": []
+    },
+    {
+      "name": "handy-route-personen",
+      "status": 200
+    },
+    {
+      "name": "handy-personen-390x844",
+      "view": "390x844",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": []
+    },
+    {
+      "name": "handy-route-einstellungen",
+      "status": 200
+    },
+    {
+      "name": "handy-einstellungen-390x844",
+      "view": "390x844",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": []
+    },
+    {
+      "name": "handy-route-meine",
+      "status": 200
+    },
+    {
+      "name": "handy-meine-390x844",
+      "view": "390x844",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": []
+    },
+    {
+      "name": "handy-route-activity-begriffe",
+      "status": 200
+    },
+    {
+      "name": "handy-activity-begriffe-390x844",
+      "view": "390x844",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": []
+    },
+    {
+      "name": "vorlagen-vorschau",
+      "offen": 1
+    },
+    {
+      "name": "handy-vorlagen-vorschau-390x844",
+      "view": "390x844",
+      "scrollWidth": 390,
+      "scrollHeight": 4699,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "ueberlaufX": false,
+      "ueberlaufY": true,
+      "breite": []
+    },
+    {
+      "name": "tv-timer",
+      "ziffernPx": 144,
+      "rest": "10:00",
+      "state": "idle",
+      "overflowY": false,
+      "running": "running",
+      "laeuftRest": "09:59",
+      "paused": "paused",
+      "plus": "15"
+    },
+    {
+      "name": "tv-timer-1280x720",
+      "view": "1280x720",
+      "scrollWidth": 1280,
+      "scrollHeight": 720,
+      "innerWidth": 1280,
+      "innerHeight": 720,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": []
+    },
+    {
+      "name": "tv-kochrad",
+      "ergebnis": "",
+      "dreht": "false",
+      "reduced": "false",
+      "overflowY": false
+    },
+    {
+      "name": "tv-kochrad-1280x720",
+      "view": "1280x720",
+      "scrollWidth": 1280,
+      "scrollHeight": 720,
+      "innerWidth": 1280,
+      "innerHeight": 720,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": []
+    },
+    {
+      "name": "tv-ziele",
+      "personen": 3,
+      "leer": 0,
+      "overflowY": false
+    },
+    {
+      "name": "tv-ziele-1280x720",
+      "view": "1280x720",
+      "scrollWidth": 1280,
+      "scrollHeight": 720,
+      "innerWidth": 1280,
+      "innerHeight": 720,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": []
+    },
+    {
+      "name": "tv-einkauf-1280x720",
+      "view": "1280x720",
+      "scrollWidth": 1280,
+      "scrollHeight": 720,
+      "innerWidth": 1280,
+      "innerHeight": 720,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": []
+    },
+    {
+      "name": "Milch",
+      "ms": 78
+    },
+    {
+      "name": "tv-einkauf-nach-abhaken-1280x720",
+      "view": "1280x720",
+      "scrollWidth": 1280,
+      "scrollHeight": 720,
+      "innerWidth": 1280,
+      "innerHeight": 720,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": []
+    },
+    {
+      "name": "einkauf-vorher",
+      "anzahl": 4
+    },
+    {
+      "name": "tv-start",
+      "ansage": "Spielabend heute",
+      "urlaub": null,
+      "spielabend": false
+    },
+    {
+      "name": "tv-start-1280x720",
+      "view": "1280x720",
+      "scrollWidth": 1280,
+      "scrollHeight": 720,
+      "innerWidth": 1280,
+      "innerHeight": 720,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": []
+    }
+  ],
+  "problems": []
+}
