@@ -71,6 +71,15 @@ try {
     storageState: TV_STATE,
     locale: "de-DE",
   });
+  // W13: Begrüßung/Auftritt als gesehen markieren, damit nur die Dia-Show gemessen wird.
+  await ctx.addInitScript(() => {
+    try {
+      const tag = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
+      window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
+      window.localStorage.setItem("hausboard.auftritt.tv.v1", tag);
+      window.sessionStorage.setItem("hausboard.auftritt.v1", "1");
+    } catch {}
+  });
   const page = await ctx.newPage();
   const pageErrors = [];
   page.on("pageerror", (e) => pageErrors.push(String(e).slice(0, 160)));
@@ -209,9 +218,9 @@ try {
     f1.cols,
   );
   check(
-    "Szenario 3: Aufgabenzeile 30 px, Raum/Fälligkeit 24 px, überfällig in Gelb #e8c34a.",
+    "Szenario 3: Aufgabenzeile 30 px, Raum/Fälligkeit 28 px, überfällig in Gelb #e8c34a.",
     f1.titelFont === 30 &&
-      f1.metaFont === 24 &&
+      f1.metaFont === 28 &&
       f1.overdueAnzahl >= 1 && f1.overdueFarbe === "rgb(232, 195, 74)",
     { titelFont: f1.titelFont, metaFont: f1.metaFont, overdueFarbe: f1.overdueFarbe, overdueAnzahl: f1.overdueAnzahl },
   );
@@ -229,11 +238,11 @@ try {
     };
   });
   check(
-    "Szenario 3: „Was kommt“ zeigt höchstens 4 Termine (Datum 28 px, Titel 34 px / frühester groß, Zusatz 24 px), leer „diese Woche nichts“.",
+    "Szenario 3: „Was kommt“ zeigt höchstens 4 Termine (Datum 28 px, Titel 34 px / frühester 48 px, Zusatz 28 px), leer „diese Woche nichts“.",
     f2.anzahl <= 4 &&
       (f2.anzahl === 0
         ? f2.leer === "diese Woche nichts"
-        : f2.termine.every((t, i) => t.datumFont === 28 && t.zusatzFont === 24 && (i === 0 ? t.titelFont >= 34 : t.titelFont === 34))),
+        : f2.termine.every((t, i) => t.datumFont === 28 && t.zusatzFont === 28 && (i === 0 ? t.titelFont >= 34 : t.titelFont === 34))),
     { anzahl: f2.anzahl, erste: f2.termine[0], leer: f2.leer },
   );
 
@@ -254,12 +263,12 @@ try {
     };
   });
   check(
-    "Szenario 3: „Heute im Haus“: Figur 96 px und Name 16 px (höchstens 6), Tagesessen 34 px, Zahl 72 px und Label 16 px.",
+    "Szenario 3: „Heute im Haus“: Figur 96 px und Name 28 px (höchstens 6), Tagesessen 34 px, Zahl 72 px und Label 28 px.",
     f3.zahlFont === 72 &&
-      f3.labelFont === 16 &&
+      f3.labelFont === 28 &&
       f3.homeAnzahl <= 6 &&
       (f3.figur === null || (f3.figur.w === 96 && f3.figur.h === 96)) &&
-      (f3.nameFont === 0 || f3.nameFont === 16) &&
+      (f3.nameFont === 0 || f3.nameFont === 28) &&
       (f3.essenFont === 0 || f3.essenFont === 34),
     f3,
   );
@@ -298,10 +307,10 @@ try {
     };
   });
   check(
-    "Szenario 3: Ruhiges Bild vollflächig, dunkel (0,55), Datum 24 px unten links, Uhr 28 px unten rechts.",
+    "Szenario 3: Ruhiges Bild vollflächig, dunkel (0,55), Datum 28 px unten links, Uhr 28 px unten rechts.",
     f5.bildDeckt &&
       f5.deckkraft === "rgba(0, 0, 0, 0.55)" &&
-      f5.datumFont === 24 &&
+      f5.datumFont === 28 &&
       f5.uhrFont === 28,
     f5,
   );
@@ -319,8 +328,8 @@ try {
     };
   });
   check(
-    "Szenario 3: Die Uhrfolie zeigt Uhr 96 px, Wochentag/Datum 28 px, nächster Termin 24 px.",
-    f6.uhrFont === 96 && f6.datumFont === 28 && f6.terminFont === 24,
+    "Szenario 3: Die Uhrfolie zeigt Uhr 96 px, Wochentag/Datum 28 px, nächster Termin 28 px.",
+    f6.uhrFont === 96 && f6.datumFont === 28 && f6.terminFont === 28,
     f6,
   );
 
@@ -346,15 +355,15 @@ try {
     };
   });
   check(
-    "Szenario 4: Eine Leiste unten, 88 px hoch, drei Ziele (Haus, Heute, Spiele) je ≥ 200 px breit und ≥ 56 px hoch, Symbole 40 px, Label 20 px.",
-    bar.leisteHoehe === 88 &&
+    "Szenario 4: Eine Leiste unten, 64 px hoch, drei Ziele (Haus, Heute, Spiele) je ≥ 184 px breit und ≥ 56 px hoch, Symbole 28 px, Label 28 px.",
+    bar.leisteHoehe === 64 &&
       bar.anzahl === 3 &&
       JSON.stringify(bar.namen) === JSON.stringify(["haus", "heute", "spiele"]) &&
       JSON.stringify(bar.label) === JSON.stringify(["Haus", "Heute", "Spiele"]) &&
-      bar.breiten.every((w) => w >= 200) &&
+      bar.breiten.every((w) => w >= 184) &&
       bar.hoehen.every((h) => h >= 56) &&
-      bar.symbole.every((s) => s && s.w === 40 && s.h === 40) &&
-      bar.labelFont.every((f) => f === 20) &&
+      bar.symbole.every((s) => s && s.w === 28 && s.h === 28) &&
+      bar.labelFont.every((f) => f === 28) &&
       bar.knoepfe === 0,
     bar,
   );
@@ -425,6 +434,14 @@ try {
       storageState: TV_STATE,
       locale: "de-DE",
     });
+    await c.addInitScript(() => {
+      try {
+        const tag = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
+        window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
+        window.localStorage.setItem("hausboard.auftritt.tv.v1", tag);
+        window.sessionStorage.setItem("hausboard.auftritt.v1", "1");
+      } catch {}
+    });
     const p = await c.newPage();
     await p.goto(`${BASE}/tv`, { waitUntil: "domcontentloaded", timeout: 30000 });
     await p.waitForSelector("[data-tvh-root]", { timeout: 30000 });
@@ -453,11 +470,11 @@ try {
       };
     });
     check(
-      `Szenario 6: Bei ${groesse.w}×${groesse.h} kein Scrollen, Leiste 88 px am unteren Rand, Ziele überlappen nicht und liegen nicht über der Bühne.`,
+      `Szenario 6: Bei ${groesse.w}×${groesse.h} kein Scrollen, Leiste 64 px am unteren Rand, Ziele überlappen nicht und liegen nicht über der Bühne.`,
       m.scrollX <= 0 &&
         m.scrollY <= 0 &&
         m.leiste &&
-        Math.round(m.leiste.height) === 88 &&
+        Math.round(m.leiste.height) === 64 &&
         Math.round(m.leiste.bottom) === groesse.h &&
         Math.round(m.leiste.width) === groesse.w &&
         m.buehneUnten <= m.leiste.top + 1 &&
@@ -474,6 +491,14 @@ try {
     storageState: TV_STATE,
     locale: "de-DE",
     reducedMotion: "reduce",
+  });
+  await ctxR.addInitScript(() => {
+    try {
+      const tag = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
+      window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
+      window.localStorage.setItem("hausboard.auftritt.tv.v1", tag);
+      window.sessionStorage.setItem("hausboard.auftritt.v1", "1");
+    } catch {}
   });
   const pr = await ctxR.newPage();
   await pr.clock.install({ time: new Date("2026-12-30T10:00:00Z") });

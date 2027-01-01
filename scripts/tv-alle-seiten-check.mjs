@@ -138,7 +138,11 @@ async function main() {
     });
     await ctx.addInitScript(() => {
       try {
+        // W13: Begrüßung/Auftritt als gesehen markieren wie in den aktuellen TV-Prüfungen.
+        const tag = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
         window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
+        window.localStorage.setItem("hausboard.auftritt.tv.v1", tag);
+        window.sessionStorage.setItem("hausboard.auftritt.v1", "1");
       } catch {}
     });
     const page = await ctx.newPage();
@@ -278,13 +282,10 @@ async function main() {
       if (wantsShot) await shot(page, `${slug}-${w}x${h}.png`);
       const finalPath = await page.evaluate(() => location.pathname);
       const small = data.targets.filter((t) => t.w < 56 || t.h < 56);
-      // W2: Die Dia-Show am TV hat laut Pflichtenheft kleine Beschriftungen (16/20/24 px);
-      // überall sonst gilt weiter Schrift ab 28 px.
-      const minSchrift = route === "/tv" ? 16 : 28;
+      // W13: Auch die Dia-Show am TV nutzt jetzt überall Schrift ab 28 px (tv-diashow.css).
+      const minSchrift = 28;
       check(
-        route === "/tv"
-          ? `Wenn ${label} (${route}) bei ${w}×${h} öffnet, dann steht die W2-Dia-Show ohne Scrollen, mit Schrift ab 16 px (kleine Beschriftungen laut W2), Zielen ab 56 px, Kontrast, ohne Blau und ohne Emojis da.`
-          : `Wenn ${label} (${route}) bei ${w}×${h} öffnet, dann steht die Seite ohne Scrollen, mit Schrift ab 28 px, Zielen ab 56 px, Kontrast, ohne Blau und ohne Emojis da.`,
+        `Wenn ${label} (${route}) bei ${w}×${h} öffnet, dann steht die Seite ohne Scrollen, mit Schrift ab 28 px, Zielen ab 56 px, Kontrast, ohne Blau und ohne Emojis da.`,
         res?.status() === 200 &&
           !crashed &&
           pageerrors.length === 0 &&
@@ -582,7 +583,10 @@ async function main() {
     });
     await ctx.addInitScript(() => {
       try {
+        const tag = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
         window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
+        window.localStorage.setItem("hausboard.auftritt.tv.v1", tag);
+        window.sessionStorage.setItem("hausboard.auftritt.v1", "1");
       } catch {}
     });
     const page = await ctx.newPage();

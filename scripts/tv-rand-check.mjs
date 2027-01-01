@@ -160,7 +160,11 @@ try {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, storageState: TV_STATE, reducedMotion: "reduce", deviceScaleFactor: 1, locale: "de-DE" });
       await ctx.addInitScript(() => {
         try {
+          // W13: Begrüßung/Auftritt als gesehen markieren, sonst liegt das Overlay über der Seite.
+          const tag = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
           window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
+          window.localStorage.setItem("hausboard.auftritt.tv.v1", tag);
+          window.sessionStorage.setItem("hausboard.auftritt.v1", "1");
         } catch {}
       });
       const page = await ctx.newPage();

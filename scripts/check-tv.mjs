@@ -243,7 +243,7 @@ const CHECKS = [
   {
     name: "tv-diashow-check",
     script: "scripts/tv-diashow-check.mjs",
-    note: "W2-Dia-Show am TV: 6 Folien (12 s, 600 ms Überblendung), Pause 10 min bei OK, Leiste mit 3 Zielen (88 px), Fokus/Pfeile/Zurück, Gelb #e8c34a für überfällig, 1280×720 und 1920×1080, prefers-reduced-motion hart, offline ruhig",
+    note: "W2-Dia-Show am TV: 6 Folien (12 s, 600 ms Überblendung), Pause 10 min bei OK, Leiste 64 px mit 3 Zielen (≥ 184×56, Symbole 28 px, Label 28 px), Fokus/Pfeile/Zurück, Schrift 28–96 px, Gelb #e8c34a für überfällig, 1280×720 und 1920×1080, prefers-reduced-motion hart, offline ruhig",
     states: { TV_STATE: "tv", AUTH_STATE: "admin" },
   },
   {
