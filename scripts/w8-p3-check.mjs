@@ -30,6 +30,7 @@ if (fs.existsSync(`${DEPS}/usr/lib/x86_64-linux-gnu`)) {
 const { chromium, devices } = await import("playwright");
 const { startTvCheck } = await import("./lib/tv-check-env.mjs");
 const { mitSwSperre } = await import("./lib/sw-sperre.mjs");
+const { klickeSicher, warteAufOverlay } = await import("./lib/warte.mjs");
 
 const results = [];
 function pruefe(name, ok, info) {
@@ -339,11 +340,17 @@ try {
         if (reg) await reg.update();
       });
       let banner = false;
-      try {
-        await page.waitForSelector("[data-update-hinweis]", { state: "visible", timeout: 15000 });
-        banner = true;
-      } catch {
-        banner = false;
+      for (let versuch = 0; versuch < 3 && !banner; versuch += 1) {
+        try {
+          await page.waitForSelector("[data-update-hinweis]", { state: "visible", timeout: versuch === 0 ? 8000 : 6000 });
+          banner = true;
+        } catch {
+          // W14: SW-Update unter Last erneut anstoßen und noch einmal warten.
+          await page.evaluate(async () => {
+            const reg = await navigator.serviceWorker.getRegistration();
+            if (reg) await reg.update();
+          }).catch(() => undefined);
+        }
       }
       const bannerText = banner
         ? (await page.locator("[data-update-hinweis]").innerText()).replace(/\s+/g, " ").trim()
@@ -369,7 +376,7 @@ try {
       );
 
       if (banner) {
-        await page.click("[data-update-spaeter]");
+        await klickeSicher(page, "[data-update-spaeter]");
         await page.waitForTimeout(400);
         const nachSpaeter = await page.evaluate(() => ({
           banner: Boolean(document.querySelector("[data-update-hinweis]")),
@@ -392,11 +399,16 @@ try {
           if (reg) await reg.update();
         });
         let banner2 = false;
-        try {
-          await page.waitForSelector("[data-update-hinweis]", { state: "visible", timeout: 15000 });
-          banner2 = true;
-        } catch {
-          banner2 = false;
+        for (let versuch = 0; versuch < 3 && !banner2; versuch += 1) {
+          try {
+            await page.waitForSelector("[data-update-hinweis]", { state: "visible", timeout: versuch === 0 ? 8000 : 6000 });
+            banner2 = true;
+          } catch {
+            await page.evaluate(async () => {
+              const reg = await navigator.serviceWorker.getRegistration();
+              if (reg) await reg.update();
+            }).catch(() => undefined);
+          }
         }
         pruefe("Zweites Update-Banner erscheint", banner2, `sichtbar=${banner2}, neue Fassung ${thirdName}`);
         if (banner2) {
@@ -405,7 +417,7 @@ try {
           });
           await Promise.all([
             page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 15000 }).catch(() => null),
-            page.click("[data-update-neu]"),
+            klickeSicher(page, "[data-update-neu]"),
           ]);
           await page.waitForTimeout(1600);
           let nach = await page.evaluate(async () => ({

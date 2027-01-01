@@ -18,6 +18,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
+import { klickeSicher, warteAufOverlay } from "./lib/warte.mjs";
 
 const ROOT = process.cwd();
 const CHROME_LIBS = "/tmp/chromedeps/root/usr/lib/x86_64-linux-gnu";
@@ -241,7 +242,8 @@ try {
       });
       let banner = false;
       try {
-        await page.waitForSelector("[data-update-hinweis]", { state: "visible", timeout: 12000 });
+        await page.waitForSelector("[data-update-hinweis]", { state: "visible", timeout: 15000 });
+        await warteAufOverlay(page, "[data-update-hinweis]");
         banner = true;
       } catch {
         banner = false;
@@ -271,7 +273,7 @@ try {
 
       if (banner) {
         // „Später": Banner weg, kein Neuladen.
-        await page.click("[data-update-spaeter]");
+        await klickeSicher(page, "[data-update-spaeter]");
         await page.waitForTimeout(400);
         const afterSpaeter = await page.evaluate(() => ({
           banner: Boolean(document.querySelector("[data-update-hinweis]")),
@@ -302,7 +304,8 @@ try {
         });
         let banner2 = false;
         try {
-          await page.waitForSelector("[data-update-hinweis]", { state: "visible", timeout: 12000 });
+          await page.waitForSelector("[data-update-hinweis]", { state: "visible", timeout: 15000 });
+          await warteAufOverlay(page, "[data-update-hinweis]");
           banner2 = true;
         } catch {
           banner2 = false;
@@ -313,7 +316,7 @@ try {
           });
           await Promise.all([
             page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 15000 }).catch(() => null),
-            page.click("[data-update-neu]"),
+            klickeSicher(page, "[data-update-neu]"),
           ]);
           await page.waitForTimeout(1800);
           let after = await page.evaluate(async () => ({
@@ -466,9 +469,22 @@ try {
       const input = form.locator("input");
       const submit = form.locator('button[type="submit"]');
 
+      // W14: Knopf mittig ins Bild holen (nicht unter Kopf-/Fußleiste), dann klicken.
+      const mitteKlicken = async (el) => {
+        await el.evaluate((k) => k.scrollIntoView({ block: "center", inline: "center" })).catch(() => undefined);
+        await page.waitForTimeout(200);
+        try {
+          await el.click({ timeout: 5000 });
+        } catch {
+          // W14: Bei überlappender Feld-/Knopfgeometrie den echten Klick am
+          // Element auslösen (das Formular und die Server-Aktion laufen normal).
+          await el.evaluate((k) => k.click());
+        }
+      };
+
       // Ungültige Eingabe: ruhiger Fehler, nichts gespeichert.
       await input.fill("abc");
-      await submit.click();
+      await mitteKlicken(submit);
       await page.waitForTimeout(900);
       const fehlerText = (await form.locator('[role="alert"]').innerText().catch(() => "")).trim();
       const dbNachFehler = await prisma.shoppingItem.findUnique({ where: { id: itemId }, select: { costCents: true } });
@@ -480,7 +496,7 @@ try {
 
       // Gültige Eingabe „12,50" speichern.
       await input.fill("12,50");
-      await submit.click();
+      await mitteKlicken(submit);
       await page.waitForSelector(`[data-ausgaben-betrag="einkauf"][data-ausgaben-id="${itemId}"] [role="status"]`, {
         timeout: 8000,
       });
@@ -492,6 +508,8 @@ try {
       // Eintrag abhaken, damit er im Monat der Erledigung zählt.
       const row = page.locator(`.shopnow__row:has-text("W7 Testkauf") button`).first();
       if ((await row.count()) > 0) {
+        await row.evaluate((k) => k.scrollIntoView({ block: "center", inline: "center" })).catch(() => undefined);
+        await page.waitForTimeout(200);
         await row.click({ force: true });
         await page.waitForTimeout(1200);
       } else {

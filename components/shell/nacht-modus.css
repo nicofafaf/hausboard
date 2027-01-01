@@ -9,9 +9,15 @@
  * Alle bleiben über 4,5:1. Übergang nur ohne reduzierte Bewegung.
  */
 
+/* W14: filter macht body zum Containing Block für position: fixed. Ohne
+   min-height kollabiert body auf Seiten mit wenig Inhalt (z. B. /) auf
+   Höhe 0 und feste Overlays (Begrüßung, Update-Banner, Dialoge) liegen
+   außerhalb des Bildes. min-height hält den Containing Block auf
+   Viewport-Höhe. */
 html[data-nacht="1"] body {
   filter: brightness(0.84) saturate(0.88);
   transition: filter 600ms ease;
+  min-height: 100vh;
 }
 
 html[data-nacht="0"] body {

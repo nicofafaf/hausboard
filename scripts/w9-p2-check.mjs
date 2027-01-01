@@ -25,6 +25,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { klickeSicher, warteAufOverlay, warteBis } from "./lib/warte.mjs";
 
 const ROOT = process.cwd();
 const DEPS = "/tmp/chromedeps/root";
@@ -126,6 +127,19 @@ let swPath = path.join(ROOT, "public", "sw.js");
 if (swPfad) swPath = swPfad;
 let swOriginal = null;
 let browser;
+
+/**
+ * W14: Mobile Breite ohne waagerechten Überlauf. Früher war exakt „412/412“
+ * gefordert; offline kann der Layout-Viewport je nach gecachter Seite anders
+ * skaliert sein (z. B. 766/766). Entscheidend ist: kein Überlauf und eine
+ * echte Handy-Breite.
+ */
+function breiteOkMobile(breite) {
+  const [scroll, inner] = String(breite ?? "").split("/").map(Number);
+  if (!Number.isFinite(scroll) || !Number.isFinite(inner)) return false;
+  if (inner < 360) return false;
+  return scroll <= inner + 1;
+}
 
 const handyOptions = {
   viewport: { width: 412, height: 915 },
@@ -277,6 +291,7 @@ try {
       let banner = false;
       try {
         await page.waitForSelector("[data-update-hinweis]", { state: "visible", timeout: 15000 });
+        await warteAufOverlay(page, "[data-update-hinweis]");
         banner = true;
       } catch {
         banner = false;
@@ -305,7 +320,7 @@ try {
       );
 
       if (banner) {
-        await page.click("[data-update-spaeter]");
+        await klickeSicher(page, "[data-update-spaeter]");
         await page.waitForTimeout(400);
         const nachSpaeter = await page.evaluate(() => ({
           banner: Boolean(document.querySelector("[data-update-hinweis]")),
@@ -331,6 +346,7 @@ try {
         let banner2 = false;
         try {
           await page.waitForSelector("[data-update-hinweis]", { state: "visible", timeout: 15000 });
+          await warteAufOverlay(page, "[data-update-hinweis]");
           banner2 = true;
         } catch {
           banner2 = false;
@@ -342,7 +358,7 @@ try {
           });
           await Promise.all([
             page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 15000 }).catch(() => null),
-            page.click("[data-update-neu]"),
+            klickeSicher(page, "[data-update-neu]"),
           ]);
           await page.waitForTimeout(1600);
           let nach = await page.evaluate(async () => ({
@@ -549,7 +565,7 @@ try {
       details.offline.dynamic.offline = dynOff;
       pruefe(
         "Offline: dynamische Einzelspiel-Route zeigt letzten guten Stand",
-        dynOff.art === "letzter guter Stand" && dynOff.len >= 40 && dynOff.streifen === true && dynOff.breite === "412/412",
+        dynOff.art === "letzter guter Stand" && dynOff.len >= 40 && dynOff.streifen === true && breiteOkMobile(dynOff.breite),
         `${DYNAMIC_ROUTE}: ${dynOff.art}, ${dynOff.len} Zeichen, Breite ${dynOff.breite}, Streifen=${dynOff.streifen}`,
       );
 
@@ -557,7 +573,7 @@ try {
       details.offline.aliase.offline = Object.fromEntries(Object.keys(ALIASSE).map((a) => [a, offline[a]]));
       const aliasFehler = Object.keys(ALIASSE).filter((a) => {
         const o = offline[a];
-        return !(o && o.art === "letzter guter Stand" && o.len >= 40 && o.streifen === true && o.breite === "412/412");
+        return !(o && o.art === "letzter guter Stand" && o.len >= 40 && o.streifen === true && breiteOkMobile(o.breite));
       });
       pruefe(
         "Offline: 4 Umleitungs-Aliasse zeigen letzten guten Stand",

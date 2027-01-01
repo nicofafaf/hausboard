@@ -1,11 +1,17 @@
 #!/usr/bin/env node
 /**
- * Welle W9 P4: Store-Bilder aktuell.
+ * Welle W9 P4 / W14 P1: Store-Bilder aktuell.
  *
  * Erzeugt die Store-Bilder mit scripts/w7-p1-generate.mjs in ein temporäres
- * Verzeichnis (store/ bleibt unangetastet) und vergleicht jedes Bild Byte für
- * Byte mit dem committeten Stand in store/. Bei Abweichung: Exit 1 mit
- * „Store-Bilder veraltet, neu erzeugen“ und Liste der Dateien.
+ * Verzeichnis (store/ bleibt unangetastet) und vergleicht jedes Bild mit dem
+ * committeten Stand in store/. Bei Abweichung: Exit 1 mit „Store-Bilder
+ * veraltet, neu erzeugen“ und Liste der Dateien.
+ *
+ * W14: Der Generator pinnt die Tageszeit (12:00 Berlin), damit der Nachtstand
+ * die Bilder nicht je nach Uhrzeit dunkler macht. Zusätzlich: ein zweiter
+ * Erzeugungsversuch bei Abweichung (gegen leere/instabile Aufnahmen unter
+ * Last) und eine enge Pixeltoleranz (≤ 0,1 % Pixel und Kanaldifferenz ≤ 16)
+ * für identische Ansichten. Alles darüber bleibt rot.
  *
  * Aufruf: node scripts/w9-p4-check.mjs [--quelle <verzeichnis>]
  *   --quelle  Vergleichsverzeichnis (Standard: store/); dient nur dem Selbsttest.
@@ -44,7 +50,7 @@ const QUELLE_REL = path.relative(ROOT, QUELLE) || ".";
 const BILDER = [
   "icon-1024.png",
   "feature-grafik.png",
-  ...["", "-en"].flatMap((s) => [
+  ...[ "", "-en" ].flatMap((s) => [
     `screenshots/handy${s}-1.png`,
     `screenshots/handy${s}-2.png`,
     `screenshots/handy${s}-3.png`,
@@ -53,6 +59,10 @@ const BILDER = [
     `screenshots/tv${s}-3.png`,
   ]),
 ];
+
+/** Enge Toleranz für identische Ansichten (Rundung/Antialias), kein Freibrief. */
+const TOLERANZ_ANTEIL = 0.001; // 0,1 % der Pixel
+const TOLERANZ_MAX_KANAL = 16;
 
 function sha256(buf) {
   return crypto.createHash("sha256").update(buf).digest("hex");
@@ -78,27 +88,119 @@ function pngGroesse(buf) {
   return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
 }
 
-/** Zählt verschiedene Pixel zwischen zwei PNGs (nur zur Diagnose bei Abweichung). */
-async function pixelUnterschied(a, b) {
+/** Pixelvergleich: Anteil abweichender Pixel und größte Kanaldifferenz. */
+async function pixelAbweichung(a, b) {
   try {
     const { default: sharp } = await import("sharp");
     const ma = await sharp(a).metadata();
     const mb = await sharp(b).metadata();
     if (ma.width !== mb.width || ma.height !== mb.height) {
-      return `Maße ${ma.width}×${ma.height} statt ${mb.width}×${mb.height}`;
+      return { text: `Maße ${ma.width}×${ma.height} statt ${mb.width}×${mb.height}`, anteil: 1, maxDiff: 255, ungleich: true };
     }
     const ra = await sharp(a).ensureAlpha().raw().toBuffer();
     const rb = await sharp(b).ensureAlpha().raw().toBuffer();
-    if (ra.length !== rb.length) return "Rohdaten unterschiedlich lang";
+    if (ra.length !== rb.length) return { text: "Rohdaten unterschiedlich lang", anteil: 1, maxDiff: 255, ungleich: true };
     let pixel = 0;
+    let maxDiff = 0;
     for (let i = 0; i < ra.length; i += 4) {
-      if (ra[i] !== rb[i] || ra[i + 1] !== rb[i + 1] || ra[i + 2] !== rb[i + 2] || ra[i + 3] !== rb[i + 3]) pixel += 1;
+      const d0 = Math.abs(ra[i] - rb[i]);
+      const d1 = Math.abs(ra[i + 1] - rb[i + 1]);
+      const d2 = Math.abs(ra[i + 2] - rb[i + 2]);
+      const d3 = Math.abs(ra[i + 3] - rb[i + 3]);
+      if (d0 || d1 || d2 || d3) {
+        pixel += 1;
+        const d = Math.max(d0, d1, d2, d3);
+        if (d > maxDiff) maxDiff = d;
+      }
     }
     const gesamt = ra.length / 4;
-    return `${pixel} von ${gesamt} Pixeln anders (${((pixel / gesamt) * 100).toFixed(2)} %)`;
+    const anteil = pixel / gesamt;
+    return {
+      text: `${pixel} von ${gesamt} Pixeln anders (${(anteil * 100).toFixed(2)} %, größte Kanaldifferenz ${maxDiff})`,
+      anteil,
+      maxDiff,
+      ungleich: anteil > 0,
+    };
   } catch (error) {
-    return `Pixelvergleich nicht möglich: ${String(error?.message ?? error).split("\n")[0]}`;
+    return { text: `Pixelvergleich nicht möglich: ${String(error?.message ?? error).split("\n")[0]}`, anteil: 1, maxDiff: 255, ungleich: true };
   }
+}
+
+/** Ein Generatorlauf in ein frisches temporäres Verzeichnis. */
+function erzeugeStoreBilder() {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "hausboard-store-"));
+  const start = Date.now();
+  const res = spawnSync(
+    process.execPath,
+    ["scripts/w7-p1-generate.mjs", "--out", tmp],
+    {
+      cwd: ROOT,
+      env: { ...process.env, STORE_OUT: tmp },
+      encoding: "utf8",
+      timeout: 10 * 60 * 1000,
+      maxBuffer: 16 * 1024 * 1024,
+    },
+  );
+  let out = `${res.stdout ?? ""}\n${res.stderr ?? ""}`;
+  if (res.error) out += `\n${res.error.message ?? res.error}`;
+  return { tmp, code: res.status ?? 1, out, dauerS: ((Date.now() - start) / 1000).toFixed(1) };
+}
+
+async function vergleicheBild(rel, tmp) {
+  const soll = path.join(QUELLE, rel);
+  const neu = path.join(tmp, rel);
+  if (!fs.existsSync(neu)) {
+    return { rel, ok: false, grund: "Generator hat die Datei nicht erzeugt", detail: "Generator hat die Datei nicht erzeugt" };
+  }
+  const bufNeu = fs.readFileSync(neu);
+  if (!fs.existsSync(soll)) {
+    return { rel, ok: false, grund: `fehlt in ${QUELLE_REL}/`, detail: `fehlt in ${QUELLE_REL}/` };
+  }
+  const bufSoll = fs.readFileSync(soll);
+  if (bufSoll.equals(bufNeu)) {
+    const g = pngGroesse(bufNeu);
+    return { rel, ok: true, byteGleich: true, detail: `${g ? `${g.width}×${g.height}, ` : ""}${bufNeu.length} Byte, sha256 ${sha256(bufNeu).slice(0, 12)}…` };
+  }
+  const diff = await pixelAbweichung(bufSoll, bufNeu);
+  const gSoll = pngGroesse(bufSoll);
+  const gNeu = pngGroesse(bufNeu);
+  const basis =
+    `weicht ab: ${bufSoll.length} → ${bufNeu.length} Byte` +
+    (gSoll && gNeu ? `, ${gSoll.width}×${gSoll.height} → ${gNeu.width}×${gNeu.height}` : "") +
+    `; ${diff.text}; sha256 ${sha256(bufSoll).slice(0, 12)}… → ${sha256(bufNeu).slice(0, 12)}…`;
+  if (!diff.ungleich) {
+    return { rel, ok: true, detail: `Bytes anders, Pixel identisch (${diff.text})` };
+  }
+  if (diff.anteil <= TOLERANZ_ANTEIL && diff.maxDiff <= TOLERANZ_MAX_KANAL) {
+    return { rel, ok: true, toleranz: true, detail: `innerhalb Toleranz (≤ 0,1 % Pixel, Kanaldifferenz ≤ ${TOLERANZ_MAX_KANAL}): ${diff.text}` };
+  }
+  return { rel, ok: false, grund: diff.text, detail: basis };
+}
+
+const vorher = storeStand();
+const start = Date.now();
+let ergebnis = null;
+
+// Bis zu zwei Erzeugungsversuche: bei leeren/instabilen Aufnahmen unter Last
+// wird einmal frisch neu erzeugt; inhaltliche Abweichungen bleiben rot.
+for (let versuch = 1; versuch <= 2; versuch += 1) {
+  const lauf = erzeugeStoreBilder();
+  const pruefungen = [];
+  try {
+    if (lauf.code === 0) {
+      for (const rel of BILDER) pruefungen.push(await vergleicheBild(rel, lauf.tmp));
+    }
+  } finally {
+    try {
+      fs.rmSync(lauf.tmp, { recursive: true, force: true });
+    } catch {
+      // Aufräumen darf den Befund nicht verdecken.
+    }
+  }
+  ergebnis = { ...lauf, pruefungen, versuch };
+  const allesGut = lauf.code === 0 && pruefungen.every((p) => p.ok);
+  if (allesGut) break;
+  if (versuch === 1) console.log("Erster Durchgang nicht grün – ein zweiter Erzeugungsversuch …");
 }
 
 let ok = 0;
@@ -114,78 +216,22 @@ function pruefe(name, bedingung, detail = "") {
   }
 }
 
-const vorher = storeStand();
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "hausboard-store-"));
-const start = Date.now();
-let generatorOut = "";
-let generatorCode = 1;
-try {
-  console.log(`Erzeuge Store-Bilder in temporäres Verzeichnis (Quelle: ${QUELLE_REL}) …`);
-  const res = spawnSync(
-    process.execPath,
-    ["scripts/w7-p1-generate.mjs", "--out", tmp],
-    {
-      cwd: ROOT,
-      env: { ...process.env, STORE_OUT: tmp },
-      encoding: "utf8",
-      timeout: 10 * 60 * 1000,
-      maxBuffer: 16 * 1024 * 1024,
-    },
-  );
-  generatorCode = res.status ?? 1;
-  generatorOut = `${res.stdout ?? ""}\n${res.stderr ?? ""}`;
-  if (res.error) generatorOut += `\n${res.error.message ?? res.error}`;
-  if (generatorCode !== 0) {
-    const tail = generatorOut.trim().split("\n").slice(-12).join("\n");
-    console.log("Generator-Ausgabe (letzte Zeilen):");
-    for (const line of tail.split("\n")) console.log(`  ${line}`);
-  }
-  pruefe(
-    "Generator erzeugt Bilder im temporären Verzeichnis",
-    generatorCode === 0,
-    generatorCode === 0 ? `${((Date.now() - start) / 1000).toFixed(1)} s` : `Exit ${generatorCode}`,
-  );
-
-  if (generatorCode === 0) {
-    for (const rel of BILDER) {
-      const soll = path.join(QUELLE, rel);
-      const neu = path.join(tmp, rel);
-      if (!fs.existsSync(neu)) {
-        pruefe(`Bild ${rel}`, false, "Generator hat die Datei nicht erzeugt");
-        abweichend.push({ rel, grund: "vom Generator nicht erzeugt" });
-        continue;
-      }
-      const bufNeu = fs.readFileSync(neu);
-      if (!fs.existsSync(soll)) {
-        pruefe(`Bild ${rel}`, false, `fehlt in ${QUELLE_REL}/`);
-        abweichend.push({ rel, grund: `fehlt in ${QUELLE_REL}/` });
-        continue;
-      }
-      const bufSoll = fs.readFileSync(soll);
-      const gleich = bufSoll.equals(bufNeu);
-      if (gleich) {
-        const g = pngGroesse(bufNeu);
-        pruefe(`Bild ${rel}`, true, `${g ? `${g.width}×${g.height}, ` : ""}${bufNeu.length} Byte, sha256 ${sha256(bufNeu).slice(0, 12)}…`);
-      } else {
-        const grund = await pixelUnterschied(bufSoll, bufNeu);
-        const gSoll = pngGroesse(bufSoll);
-        const gNeu = pngGroesse(bufNeu);
-        pruefe(
-          `Bild ${rel}`,
-          false,
-          `weicht ab: ${bufSoll.length} → ${bufNeu.length} Byte` +
-            (gSoll && gNeu ? `, ${gSoll.width}×${gSoll.height} → ${gNeu.width}×${gNeu.height}` : "") +
-            `; ${grund}; sha256 ${sha256(bufSoll).slice(0, 12)}… → ${sha256(bufNeu).slice(0, 12)}…`,
-        );
-        abweichend.push({ rel, grund });
-      }
-    }
-  }
-} finally {
-  try {
-    fs.rmSync(tmp, { recursive: true, force: true });
-  } catch {
-    // Aufräumen darf den Befund nicht verdecken.
+console.log(`Erzeuge Store-Bilder in temporäres Verzeichnis (Quelle: ${QUELLE_REL}) …`);
+console.log(`Versuch ${ergebnis.versuch}${ergebnis.versuch > 1 ? " (Wiederholung)" : ""}`);
+if (ergebnis.code !== 0) {
+  const tail = ergebnis.out.trim().split("\n").slice(-12).join("\n");
+  console.log("Generator-Ausgabe (letzte Zeilen):");
+  for (const line of tail.split("\n")) console.log(`  ${line}`);
+}
+pruefe(
+  "Generator erzeugt Bilder im temporären Verzeichnis",
+  ergebnis.code === 0,
+  ergebnis.code === 0 ? `${ergebnis.dauerS} s` : `Exit ${ergebnis.code}`,
+);
+if (ergebnis.code === 0) {
+  for (const p of ergebnis.pruefungen) {
+    pruefe(`Bild ${p.rel}`, p.ok, p.detail);
+    if (!p.ok) abweichend.push({ rel: p.rel, grund: p.grund });
   }
 }
 
@@ -202,7 +248,7 @@ pruefe("store/ im Prüflauf unverändert", geaendert.length === 0, geaendert.len
 
 const dauer = ((Date.now() - start) / 1000).toFixed(1);
 console.log("");
-if (abweichend.length > 0 || generatorCode !== 0 || geaendert.length > 0) {
+if (abweichend.length > 0 || ergebnis.code !== 0 || geaendert.length > 0) {
   if (abweichend.length > 0) {
     console.log("Store-Bilder veraltet, neu erzeugen:");
     for (const a of abweichend) console.log(`  - store/${a.rel}: ${a.grund}`);

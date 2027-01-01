@@ -41,6 +41,7 @@ if (fs.existsSync(`${DEPS}/usr/lib/x86_64-linux-gnu`)) {
 const { chromium } = await import("playwright");
 const { startTvCheck } = await import("./lib/tv-check-env.mjs");
 const { mitSwSperre } = await import("./lib/sw-sperre.mjs");
+const { klickeSicher, warteAufBoxImBild, warteAufGeladen, warteAufOverlay } = await import("./lib/warte.mjs");
 
 const OUT = path.join(ROOT, "screenshots", "w8");
 const OUT_W9 = path.join(ROOT, "screenshots", "w9");
@@ -153,9 +154,11 @@ async function pruefeDialog(
   { escape = true, closeSel = null, shot = true, tabRingTest = true, minSize = 44 } = {},
 ) {
   try {
-    await page.waitForSelector(dialogSel, { timeout: 15000 });
-    await warteAufFokus(page, dialogSel);
-    await page.waitForTimeout(200);
+    await page.waitForSelector(dialogSel, { state: "attached", timeout: 20000 });
+    // W14: erst wenn das Overlay wirklich layoutet ist (CSS geladen, im Bild).
+    await warteAufOverlay(page, dialogSel, { timeout: 20000 });
+    await warteAufFokus(page, dialogSel, 10000);
+    await page.waitForTimeout(150);
     const f = await fokusInfo(page, dialogSel, minSize);
     if (!f.inside) {
       fail(name, `kein Startfokus im Dialog (Fokus auf ${f.tag}.${f.cls ?? ""})`);
@@ -191,6 +194,7 @@ async function pruefeDialog(
       closed = (await page.locator(dialogSel).count()) === 0;
     }
     if (!closed && closeSel) {
+      await warteAufBoxImBild(page, closeSel, { timeout: 8000 }).catch(() => undefined);
       await page.locator(closeSel).first().click({ force: true });
       await page.waitForTimeout(550);
       closed = (await page.locator(dialogSel).count()) === 0;
@@ -552,6 +556,8 @@ async function pruefeUpdateBanner(name = "Update-Banner", route = "/", optionen 
       let sichtbar = false;
       try {
         await up.waitForSelector("[data-update-hinweis]", { state: "visible", timeout: 15000 });
+        await warteAufOverlay(up, "[data-update-hinweis]", { timeout: 15000 });
+        await warteAufGeladen(up);
         sichtbar = true;
       } catch {
         sichtbar = false;
@@ -655,8 +661,10 @@ async function pruefeUpdateBanner(name = "Update-Banner", route = "/", optionen 
       const minHoehe = Math.min(...werte.map((x) => x.h));
       await up.screenshot({ path: shot });
       // „Später" schließt das Banner ohne Neuladen.
-      await up.locator("[data-update-spaeter]").click({ force: true });
-      await up.waitForTimeout(400);
+      await klickeSicher(up, "[data-update-spaeter]");
+      await up
+        .waitForFunction(() => !document.querySelector("[data-update-hinweis]"), null, { timeout: 10000 })
+        .catch(() => undefined);
       const weg = (await up.locator("[data-update-hinweis]").count()) === 0;
       if (!weg) {
         fail(name, `Banner: ${bannerText}, Startfokus ${start.tag}.${start.cls} „${start.label}“ ${start.w}×${start.h}, ${gesehen.size} Tab-Ziele (min ${minBreite}×${minHoehe}), aber „${erwarteteKnoepfe[1]}“ schließt nicht`);
@@ -895,6 +903,7 @@ async function dialogAufSeite(name, url, dialogSel, optionen = {}) {
     ctx = await handyCtx(optionen.ctxExtra ?? {});
     const page = await ctx.newPage();
     await page.goto(`${base}${url}`, { waitUntil: "domcontentloaded" });
+    await warteAufGeladen(page);
     if (optionen.vorher) await optionen.vorher(page);
     await pruefeDialog(page, name, dialogSel, optionen);
   } catch (error) {
@@ -1144,6 +1153,20 @@ try {
         "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
     },
     vorher: async (seite) => {
+      const bereit = await seite
+        .waitForFunction(
+          () => {
+            const b = Array.from(document.querySelectorAll("button")).find((x) => /So geht/.test(x.textContent || ""));
+            if (!b) return false;
+            const r = b.getBoundingClientRect();
+            return r.width > 1 && r.height > 1 && r.top >= 0 && r.bottom <= window.innerHeight && r.left >= 0 && r.right <= window.innerWidth;
+          },
+          null,
+          { timeout: 20000 },
+        )
+        .then(() => true)
+        .catch(() => false);
+      if (!bereit) throw new Error("Knopf „So geht“ nicht sichtbar im Bild");
       await seite.locator("button", { hasText: /So geht/ }).first().click({ force: true });
     },
   });

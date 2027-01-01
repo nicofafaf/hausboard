@@ -359,7 +359,24 @@ try {
     };
     try {
       const res = await page.goto(`${BASE}${route}`, { waitUntil: "domcontentloaded", timeout: PAGE_TIMEOUT });
-      await page.waitForTimeout(900);
+      await page
+        .evaluate(async () => {
+          if (document.fonts && document.fonts.ready) await document.fonts.ready.catch(() => undefined);
+        })
+        .catch(() => undefined);
+      // W14: Auf den echten Fokusstart warten (TV setzt ihn nach der Hydration),
+      // statt fester 900 ms. Bleibt er aus, meldet die Prüfung unten wie bisher.
+      await page
+        .waitForFunction(
+          () => {
+            const el = document.activeElement;
+            return Boolean(el && el !== document.body && el !== document.documentElement);
+          },
+          null,
+          { timeout: 8000 },
+        )
+        .catch(() => undefined);
+      await page.waitForTimeout(150);
       entry.status = res?.status() ?? null;
       entry.finalPath = await page.evaluate(() => location.pathname);
       if (res && res.status() >= 400) {

@@ -239,8 +239,29 @@ try {
     const ruhigFehler = [];
     ruhig.on("pageerror", (e) => ruhigFehler.push(String(e?.message ?? e).slice(0, 120)));
     await ruhig.goto(`${base}/`, { waitUntil: "domcontentloaded" });
-    await ruhig.waitForSelector('[data-begr-geraet="handy"]', { state: "visible", timeout: 4000 }).catch(() => {});
-    await ruhig.waitForTimeout(400);
+    // W14: Auf das echte Layout warten (CSS geladen: Overlay fixed und sichtbar),
+    // nicht auf eine feste Zeit. Vorher stand das Overlay unter Last mit Höhe 0 da.
+    await ruhig
+      .waitForFunction(
+        () => {
+          const el = document.querySelector('[data-begr-geraet="handy"]');
+          if (!el) return false;
+          const cs = getComputedStyle(el);
+          const r = el.getBoundingClientRect();
+          return (
+            (cs.position === "fixed" || cs.position === "absolute") &&
+            cs.display !== "none" &&
+            cs.visibility !== "hidden" &&
+            Number(cs.opacity) > 0.05 &&
+            r.width > 1 &&
+            r.height > 1
+          );
+        },
+        null,
+        { timeout: 20000 },
+      )
+      .catch(() => undefined);
+    await ruhig.waitForTimeout(200);
     const auftrittRuhig = await ruhig.locator("[data-w6-auftritt]").count();
     const begrRuhig = await ruhig.evaluate(sichtbareBegr);
     const diag = await ruhig.evaluate(() => ({

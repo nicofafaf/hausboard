@@ -159,6 +159,31 @@ async function rahmen(page, innerBuffer, sprache) {
   return page.screenshot({ type: "png", animations: "disabled" });
 }
 
+// W14 P1: Feste Tageszeit (12:00 Berlin) für reproduzierbare Store-Bilder.
+// Ohne feste Uhr schaltet die App ab 21:00 Berlin in den Nachtstand
+// (data-nacht=1, Filter brightness(0.84) saturate(0.88)) und jedes Bild
+// weicht je nach Tageszeit vom committeten Stand ab.
+const FESTE_ZEIT = "2027-01-15T11:00:00Z";
+async function pinneTageszeit(ctx) {
+  await ctx.addInitScript((iso) => {
+    try {
+      const fest = new Date(iso).getTime();
+      const OrigDate = Date;
+      function FakeDate(...args) {
+        if (!(this instanceof FakeDate)) return new OrigDate(fest).toString();
+        return args.length === 0 ? new OrigDate(fest) : new OrigDate(...args);
+      }
+      FakeDate.prototype = OrigDate.prototype;
+      FakeDate.now = () => fest;
+      FakeDate.parse = OrigDate.parse;
+      FakeDate.UTC = OrigDate.UTC;
+      window.Date = FakeDate;
+    } catch {
+      // ohne Kunstgriff gilt die echte Uhr
+    }
+  }, FESTE_ZEIT);
+}
+
 try {
   // --- Handy: 414×896 mit Faktor 3 = 1242×2688 ---
   for (const sprache of SPRACHEN) {
@@ -171,6 +196,7 @@ try {
     await ctx.addCookies([
       { name: "hausboard.sprache", value: sprache.code, domain: "127.0.0.1", path: "/", expires: Math.floor(Date.now() / 1000) + 3600 },
     ]);
+    await pinneTageszeit(ctx);
     const page = await ctx.newPage();
     await page.goto(`${base}/demo`, { waitUntil: "load" });
     await page.waitForSelector("[data-demo]", { timeout: 20000 });
@@ -195,6 +221,7 @@ try {
     await ctx.addCookies([
       { name: "hausboard.sprache", value: sprache.code, domain: "127.0.0.1", path: "/", expires: Math.floor(Date.now() / 1000) + 3600 },
     ]);
+    await pinneTageszeit(ctx);
     const page = await ctx.newPage();
     await page.goto(`${base}/demo`, { waitUntil: "load" });
     await page.waitForSelector("[data-demo]", { timeout: 20000 });
