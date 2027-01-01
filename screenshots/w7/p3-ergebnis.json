@@ -1,0 +1,95 @@
+{
+  "results": [
+    {
+      "ok": true,
+      "name": "Harness setzt Seed-Prüfdaten",
+      "detail": "runDbPrepare"
+    },
+    {
+      "ok": true,
+      "name": "Testfoto in der Palette",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "Feste Tausch-ID",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "Vitest Prüfdaten",
+      "detail": "grün"
+    },
+    {
+      "ok": true,
+      "name": "Seed: Tausch, Urlaub, Einkauf, Foto",
+      "detail": "Tausch da, Urlaub VACATION, Einkauf 4, Foto da"
+    },
+    {
+      "ok": true,
+      "name": "Einkauf am Handy zeigt Prüf-Artikel",
+      "detail": "Milch, Brot, Tomaten, Spülmittel"
+    },
+    {
+      "ok": true,
+      "name": "Tausch-Anfrage am Handy sichtbar",
+      "detail": "Nico → Selina: Arbeitsflächen abwischen, Spüle sauber hinterlassen, Müll rausbringenBeide bestätigen nochTausch bestätigenAblehnen"
+    },
+    {
+      "ok": true,
+      "name": "Tausch zeigt Nico → Selina",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "Nico bestätigt → wartet auf Selina",
+      "detail": "Wartet auf Selina"
+    },
+    {
+      "ok": true,
+      "name": "Selina sieht die Anfrage",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "Selina-Knopf heißt Annehmen",
+      "detail": "Annehmen"
+    },
+    {
+      "ok": true,
+      "name": "Tausch abgeschlossen: ACCEPTED",
+      "detail": "status=ACCEPTED, bestätigt von/an"
+    },
+    {
+      "ok": true,
+      "name": "Zuständigkeit gewandert zu Selina",
+      "detail": "Arbeitsflächen abwischen, Spüle sauber hinterlassen, Müll rausbringen → selina"
+    },
+    {
+      "ok": true,
+      "name": "Chronik-Eintrag Tausch",
+      "detail": "Tausch: „Arbeitsflächen abwischen, Spüle sauber hinterlassen, Müll rausbringen“ von Nico an Selina."
+    },
+    {
+      "ok": true,
+      "name": "Anfrage verschwindet aus /meine",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "TV zeigt Lukas im Urlaub",
+      "detail": "Lukas · im Urlaub"
+    },
+    {
+      "ok": true,
+      "name": "TV-Foto-Reihe zeigt Selinas Testbild",
+      "detail": "1 Foto, src=data:image/png;base64,iVBORw0K…"
+    },
+    {
+      "ok": true,
+      "name": "Einkauf live: Handy → TV unter 2 s",
+      "detail": "„Milch\" in 67 ms"
+    }
+  ],
+  "failed": 0
+}

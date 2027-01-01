@@ -26,6 +26,13 @@ export const PRUEF_SHOPPING_IDS = [
   "seed-einkauf-spuelmittel",
 ] as const;
 
+/** W7 P3: kleine Test-Person für das Foto in der TV-Diashow. */
+export const PRUEF_FOTO_PERSON_ID = "selina";
+
+/** Kleines Testbild in der Palette (64×64, Messing auf Dunkel) als Daten-URL. */
+export const PRUEF_FOTO_DATA_URL =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAACXBIWXMAAAsTAAALEwEAmpwYAAACUUlEQVR42u3aOU8CURAHcHoD7q4hLtfCiouNsVFsPUpjtDBW0glYeiUeeLSGqIlQqJUmVmrp0XhUauGnGhmSTcxGJcK+Nw+d4p+YQID3c9k384ZAR1CD/5wAAzAAAzAAAzAAAzAAAzAAAwhLsFOD4YEwFGdjcLCShOtyLzyfOvB2nqkH/74qp+uP4XOytecGQ38AwLYMWMrF4b7qwPtF369yV3FgMZeAVO012g4gFjFgp5iA17PMrxfuDb7GVsGCaMRoD4CpMROeTp2WF+7N44kDk2Pd6gJ0ajrsLli+L9yb7dqVhe+lFECXoUN1wxa+eDfVdbv+nkoA4H9D5uLdHJds0HSdHkDGZf9d8OZICjA9bpIt3s3kqEkDEDENeDh2yAFwx2lli2waAPd56sW7KeUtuQBYnflR5PgV/Cw9Vpc8ACxvVVm8GyybpQBgk4J1umoA2G9g0yUcALs61RbvZqg/LB4A21VVAQozUfEAB6spZQH2l5PiAfDgQlWAy720eAARra5fwcJMOIBK+783L7XPxgD8FSC+CYo+xSW/CTbaBikBpGyDjQohSoD8TEw8QLZBKUwJMCijFMZm6PaHZogK4KbS29Q0qal2GFtP1QAW5+JqHIhQAOD+n0wYco/E8ERWFYDN+YT8M0Gz++tDUdkAODIjORTF4KyOGmBixKQdjGx7TodlApTmLfrJEJ7DHX6qDmUBVNZsCGm6QsPRdVsawNFaSp3h6OchqR+zukbByz6k2nicfyTFAAzAAAzAAAzAAAzAAAzAAAzAAAzQVvkAN5UpDkb586oAAAAASUVORK5CYII=";
+
 export type Umgebung = Record<string, string | undefined>;
 
 /** Sollen Prüfdaten in den Seed? */
@@ -123,6 +130,8 @@ export interface PruefdatenErgebnis {
   tausch: boolean;
   urlaub: boolean;
   einkauf: number;
+  /** W7 P3: Testbild für die TV-Diashow neu gesetzt. */
+  foto: boolean;
 }
 
 /**
@@ -135,7 +144,7 @@ export async function seedPruefdaten(
   now: Date = new Date(),
 ): Promise<PruefdatenErgebnis> {
   const plan = bauePruefdatenPlan(tasks, now);
-  const ergebnis: PruefdatenErgebnis = { tausch: false, urlaub: false, einkauf: 0 };
+  const ergebnis: PruefdatenErgebnis = { tausch: false, urlaub: false, einkauf: 0, foto: false };
 
   const nico = await prisma.person.findFirst({ where: { id: "nico" }, select: { id: true } });
   const selina = await prisma.person.findFirst({ where: { id: "selina" }, select: { id: true } });
@@ -181,6 +190,19 @@ export async function seedPruefdaten(
       });
       ergebnis.urlaub = true;
     }
+  }
+
+  // W7 P3: Testbild für die TV-Diashow, nur wenn die Person noch keins hat.
+  const fotoPerson = await prisma.person.findFirst({
+    where: { id: PRUEF_FOTO_PERSON_ID },
+    select: { id: true, photo: true },
+  });
+  if (fotoPerson && !fotoPerson.photo) {
+    await prisma.person.update({
+      where: { id: fotoPerson.id },
+      data: { photo: PRUEF_FOTO_DATA_URL },
+    });
+    ergebnis.foto = true;
   }
 
   for (const artikel of plan.einkauf) {

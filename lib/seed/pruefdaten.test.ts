@@ -5,6 +5,8 @@ import {
   berlinTodayKey,
   pruefdatenAktiv,
   PRUEF_EINKAUF,
+  PRUEF_FOTO_DATA_URL,
+  PRUEF_FOTO_PERSON_ID,
   PRUEF_PAUSE_ID,
   PRUEF_TASK_HANDOVER_ID,
   waehleTauschTask,
@@ -46,5 +48,11 @@ describe("W6 Prüfdaten", () => {
     expect(plan.endsOn).toBe("2027-01-04");
     expect(plan.einkauf).toHaveLength(4);
     expect(PRUEF_EINKAUF.map((a) => a.name)).toEqual(["Milch", "Brot", "Tomaten", "Spülmittel"]);
+  });
+
+  it("hält ein kleines Testfoto für die TV-Diashow bereit", () => {
+    expect(PRUEF_FOTO_PERSON_ID).toBe("selina");
+    expect(PRUEF_FOTO_DATA_URL.startsWith("data:image/png;base64,")).toBe(true);
+    expect(PRUEF_FOTO_DATA_URL.length).toBeLessThan(4_000);
   });
 });

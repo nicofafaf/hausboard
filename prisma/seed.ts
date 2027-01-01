@@ -129,9 +129,9 @@ async function main() {
   // Feste IDs, nur anlegen wenn sie fehlen. Schalter siehe lib/seed/pruefdaten.ts.
   if (pruefdatenAktiv()) {
     const ergebnis = await seedPruefdaten(prisma, catalog.tasks);
-    if (ergebnis.tausch || ergebnis.urlaub || ergebnis.einkauf > 0) {
+    if (ergebnis.tausch || ergebnis.urlaub || ergebnis.einkauf > 0 || ergebnis.foto) {
       console.log(
-        `Prüfdaten angelegt: Tausch ${ergebnis.tausch ? "ja" : "nein"}, Urlaub ${ergebnis.urlaub ? "ja" : "nein"}, Einkauf ${ergebnis.einkauf} Artikel.`,
+        `Prüfdaten angelegt: Tausch ${ergebnis.tausch ? "ja" : "nein"}, Urlaub ${ergebnis.urlaub ? "ja" : "nein"}, Einkauf ${ergebnis.einkauf} Artikel, Foto ${ergebnis.foto ? "ja" : "nein"}.`,
       );
     }
   }

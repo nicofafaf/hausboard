@@ -143,7 +143,14 @@ function runDbPrepare(url) {
   const started = Date.now();
   const res = spawnSync("npm", ["run", "db:prepare"], {
     cwd: ROOT,
-    env: { ...process.env, DATABASE_URL: url, SESSION_SECRET: secret() },
+    // W7 P3: Prüfdaten (Tausch, Urlaub, Einkauf, Testfoto) sind im Prüflauf immer aktiv.
+    env: {
+      ...process.env,
+      DATABASE_URL: url,
+      SESSION_SECRET: secret(),
+      HAUSBOARD_SEED_PRUEFDATEN: "1",
+      HAUSBOARD_TV_CHECK: "1",
+    },
     encoding: "utf8",
     timeout: 240000,
   });
