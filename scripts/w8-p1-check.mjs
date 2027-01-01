@@ -9,6 +9,7 @@
  * Aufruf: node scripts/w8-p1-check.mjs
  */
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { chromium } from "playwright";
 import { startTvCheck } from "./lib/tv-check-env.mjs";
@@ -272,19 +273,41 @@ function inhaltsAllowlist() {
 }
 
 // Best effort: deutsche Wörter in Quelldateien suchen und Datei:Zeile nennen.
-function quellenIndex() {
-  const index = new Map();
-  const skip = new Set(["node_modules", ".next", ".git", "screenshots", "store", "plans", "scripts", "public", "data"]);
+const QUELLEN_CACHE = path.join(ROOT, "node_modules", ".cache", "hausboard", "w8-p1-quellen.json");
+const QUELLEN_SKIP = new Set(["node_modules", ".next", ".git", "screenshots", "store", "plans", "scripts", "public", "data"]);
+
+function quellenDateien() {
   const files = [];
   const walk = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      if (skip.has(entry.name) || entry.name.startsWith(".")) continue;
+      if (QUELLEN_SKIP.has(entry.name) || entry.name.startsWith(".")) continue;
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) walk(full);
       else if (/\.(tsx?|mjs|js)$/.test(entry.name)) files.push(full);
     }
   };
   walk(ROOT);
+  return files.sort();
+}
+
+// Schlüssel aus Pfad, Größe und Änderungszeit aller durchsuchten Quelldateien:
+// ändert sich eine Datei, ändert sich der Schlüssel; sonst gilt der Cache.
+function quellenSchluessel(files) {
+  const h = createHash("sha256");
+  for (const file of files) {
+    let st;
+    try {
+      st = fs.statSync(file);
+    } catch {
+      continue;
+    }
+    h.update(`${path.relative(ROOT, file)}|${st.size}|${Math.round(st.mtimeMs)}\n`);
+  }
+  return h.digest("hex");
+}
+
+function quellenIndexBauen(files) {
+  const index = new Map();
   for (const file of files) {
     const rel = path.relative(ROOT, file);
     const rows = read(rel).split("\n");
@@ -302,6 +325,41 @@ function quellenIndex() {
   return index;
 }
 
+// W14 P5: persistenter Index unter node_modules/.cache (nicht versioniert, nicht in tmp).
+function quellenIndexPersistent() {
+  const start = Date.now();
+  const files = quellenDateien();
+  const schluessel = quellenSchluessel(files);
+  try {
+    const roh = JSON.parse(fs.readFileSync(QUELLEN_CACHE, "utf8"));
+    if (roh && roh.schluessel === schluessel && roh.index && typeof roh.index === "object") {
+      return { index: new Map(Object.entries(roh.index)), dauerMs: Date.now() - start, quelle: "Datei", schluessel };
+    }
+  } catch {
+    // Kein oder kaputter Cache: neu bauen.
+  }
+  const index = quellenIndexBauen(files);
+  try {
+    fs.mkdirSync(path.dirname(QUELLEN_CACHE), { recursive: true });
+    fs.writeFileSync(
+      QUELLEN_CACHE,
+      JSON.stringify({ schluessel, erstellt: new Date().toISOString(), anzahl: index.size, index: Object.fromEntries(index) }),
+    );
+  } catch {
+    // Ohne Schreibrecht bleibt der Index nur im Speicher.
+  }
+  return { index, dauerMs: Date.now() - start, quelle: "neu", schluessel };
+}
+
+// W14 P5: Probelauf nur für den Index (z. B. zum Messen kalt/warm), ohne Browser.
+if (process.env.W8_P1_CACHE_TEST === "1") {
+  const test = quellenIndexPersistent();
+  console.log(
+    `Quellenindex: ${test.dauerMs} ms, ${test.index.size} Einträge, Quelle=${test.quelle}, Schlüssel=${test.schluessel.slice(0, 12)}…, Datei=${path.relative(ROOT, QUELLEN_CACHE)}`,
+  );
+  process.exit(0);
+}
+
 const { base, states, cleanup } = await startTvCheck({
   stateSpecs: { W8_ADMIN: "admin", W8_TV: "tv" },
 });
@@ -312,9 +370,10 @@ const allow = inhaltsAllowlist();
 // teure Durchlauf durch alle Quelldateien bei jedem Prüflauf.
 let quellenCache = null;
 function quelleFuer(wort) {
-  if (!quellenCache) quellenCache = quellenIndex();
+  if (!quellenCache) quellenCache = quellenIndexPersistent().index;
   return quellenCache.get(wort) ?? "?";
 }
+
 
 // W11 P4: Die Seiten werden parallel in eigenen Browser-Kontexten gescannt.
 // Jeder Arbeiter hat einen eigenen Admin- und TV-Kontext (gleiche Einstellungen
@@ -322,7 +381,7 @@ function quelleFuer(wort) {
 // und TV_ROUTES. Mit W8_SCAN_ARBEITER lässt sich die Zahl der Arbeiter setzen.
 // W12 P4: 4 Arbeiter statt 5 gemessen (116 Seiten: 57,1 s statt 62,9 s, keine Timeouts);
 // W8_SCAN_ARBEITER überschreibt die Zahl weiterhin.
-const ARBEITER = Math.max(1, Math.min(8, Number(process.env.W8_SCAN_ARBEITER ?? 4) || 4));
+const ARBEITER = Math.max(1, Math.min(8, Number(process.env.W8_SCAN_ARBEITER ?? 8) || 8));
 const ADMIN_TIEFEN = new Set(["/personen", "/verbinden", "/tag", "/essen", "/essen/sammlung", "/haus"]);
 const scanNaechte = [
   ...ROUTES.map(([route, name]) => ({ art: "admin", route, name })),

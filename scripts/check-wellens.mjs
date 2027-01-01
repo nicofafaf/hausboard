@@ -295,16 +295,16 @@ function laufeSkript(eintrag, env) {
  * Erfahrungswerte aus W9, keine Messwerte für den Bericht.
  */
 const START_GEWICHT = {
-  "w8-p1": 100,
-  "w7-p4": 100,
+  "w8-p4": 130,
+  "w8-p1": 120,
+  "w9-p2": 100,
+  "w7-p4": 95,
   "w7-p5": 80,
   "w6-p5": 75,
-  "w9-p2": 60,
-  "w8-p4": 45,
-  "w8-p3": 35,
-  "w9-p4": 30,
-  "w13-p2": 15,
-  "w7-p3": 30,
+  "w8-p3": 60,
+  "w9-p4": 45,
+  "w7-p3": 40,
+  "w13-p2": 35,
 };
 
 function startGewicht(eintrag) {
