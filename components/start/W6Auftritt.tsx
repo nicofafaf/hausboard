@@ -15,9 +15,11 @@ import {
   AUFTRITT_DESKTOP_BREITE,
   AUFTRITT_GRENZE_MS,
   AUFTRITT_SCHLUESSEL,
+  AUFTRITT_TAG_SCHLUESSEL,
   auftrittErlaubt,
   auftrittPhase,
   auftrittSatz,
+  auftrittTagKey,
   type AuftrittPhase,
 } from "@/lib/start/auftritt";
 import "./w6-auftritt.css";
@@ -53,6 +55,8 @@ export default function W6Auftritt({
     if (!auftrittErlaubt(reduced, gesehen, desktop)) return;
     try {
       window.sessionStorage.setItem(AUFTRITT_SCHLUESSEL, "1");
+      // W7 P4: Heute am Handy schon begrüßt – die tägliche Begrüßung fällt aus.
+      window.localStorage.setItem(AUFTRITT_TAG_SCHLUESSEL, auftrittTagKey());
     } catch {
       // Nicht schlimm: der Auftritt läuft dann eben beim nächsten Laden.
     }

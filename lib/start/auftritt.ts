@@ -14,6 +14,30 @@ export const AUFTRITT_GRENZE_MS = AUFTRITT_MAX_MS + AUFTRITT_AUSBLEND_MS;
 export const AUFTRITT_SCHLUESSEL = "hausboard.auftritt.v1";
 /** Breite ab dem der Rechner-Aufbau greift; dort kein Auftritt. */
 export const AUFTRITT_DESKTOP_BREITE = 1024;
+/** Merkzettel: TagKey, an dem der Auftritt am Handy lief (W7 P4). */
+export const AUFTRITT_TAG_SCHLUESSEL = "hausboard.auftritt.tag.v1";
+
+/** Heutiger Tag in Berlin als YYYY-MM-DD (für den Merkzettel). */
+export function auftrittTagKey(now: Date = new Date()): string {
+  try {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(now);
+  } catch {
+    return now.toISOString().slice(0, 10);
+  }
+}
+
+/**
+ * W7 P4: Lief der Startauftritt heute schon am Handy, wird die tägliche
+ * Begrüßung fürs Handy an diesem Tag übersprungen (nicht doppelt). Die
+ * Begrüßung am TV und am Rechner bleibt unberührt.
+ */
+export function begruessungVomAuftrittUeberholt(
+  geraet: "handy" | "rechner" | "tv",
+  auftrittTag: string | null | undefined,
+  tagKey: string,
+): boolean {
+  return geraet === "handy" && Boolean(auftrittTag) && auftrittTag === tagKey;
+}
 
 export type AuftrittPhase = "aus" | "sichtbar" | "blendet";
 

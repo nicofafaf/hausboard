@@ -76,9 +76,70 @@ function discoverRoutes() {
 
 const { routes, skippedDynamic } = discoverRoutes();
 const { base: BASE, states, cleanup } = await startTvCheck({
-  stateSpecs: { W6_TV: "tv" },
+  stateSpecs: { W6_TV: "tv", W6_ADMIN: "admin" },
 });
 const TV_STATE = states.W6_TV;
+const ADMIN_STATE = states.W6_ADMIN;
+
+/** W7 P4: Nachtmodus mit echter Uhrzeit-Simulation im Browser (Berlin, Winterzeit). */
+const NACHT_FAELLE = [
+  { label: "20:59", time: "2027-01-15T19:59:00Z", erwartet: "0" },
+  { label: "21:00", time: "2027-01-15T20:00:00Z", erwartet: "1" },
+  { label: "06:59", time: "2027-01-16T05:59:00Z", erwartet: "1" },
+  { label: "07:00", time: "2027-01-16T06:00:00Z", erwartet: "0" },
+];
+
+async function nachtSimulieren() {
+  const ergebnisse = [];
+  const ziele = [
+    { name: "App", pfad: "/", state: ADMIN_STATE },
+    { name: "TV", pfad: "/tv", state: TV_STATE },
+  ];
+  for (const ziel of ziele) {
+    for (const fall of NACHT_FAELLE) {
+      const c = await browser.newContext({
+        viewport: { width: 1280, height: 720 },
+        storageState: ziel.state,
+        reducedMotion: "reduce",
+        locale: "de-DE",
+      });
+      if (ziel.name === "App") {
+        await c.addInitScript(() => {
+          try {
+            window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
+            window.localStorage.setItem("hausboard.auftritt.tag.v1", "2027-01-15");
+          } catch {
+            // egal
+          }
+        });
+      }
+      const p = await c.newPage();
+      const fehler = [];
+      let attr = null;
+      let filter = "";
+      try {
+        await p.clock.install({ time: new Date(fall.time) });
+        await p.goto(`${BASE}${ziel.pfad}`, { waitUntil: "domcontentloaded", timeout: PAGE_TIMEOUT });
+        await p.waitForFunction(() => document.documentElement.hasAttribute("data-nacht"), null, { timeout: 8000 });
+        await p.waitForTimeout(150);
+        attr = await p.evaluate(() => document.documentElement.getAttribute("data-nacht"));
+        filter = await p.evaluate(() => getComputedStyle(document.body).filter);
+        if (attr !== fall.erwartet) fehler.push(`data-nacht=${attr}, erwartet ${fall.erwartet}`);
+        if (fall.erwartet === "1" && !/brightness\(/.test(filter)) fehler.push(`Filter fehlt (${filter})`);
+        if (fall.erwartet === "0" && filter !== "none") fehler.push(`Filter an am Tag (${filter})`);
+      } catch (error) {
+        fehler.push(`Fehler: ${String(error?.message ?? error).slice(0, 120)}`);
+      }
+      await c.close().catch(() => undefined);
+      const eintrag = { ziel: ziel.name, zeit: fall.label, dataNacht: attr, filter, erwartet: fall.erwartet, ok: fehler.length === 0, fehler };
+      ergebnisse.push(eintrag);
+      console.log(
+        `${eintrag.ok ? "OK  " : "FAIL"} Nacht ${ziel.name.padEnd(3)} ${fall.label} -> data-nacht=${attr ?? "?"} filter=${filter || "?"}${fehler.length ? ` · ${fehler.join("; ")}` : ""}`,
+      );
+    }
+  }
+  return ergebnisse;
+}
 
 const PAGE_TIMEOUT = 30000;
 
@@ -374,6 +435,7 @@ try {
     console.log(`${mark} ${route.padEnd(26)} ${info}${entry.reasons.length ? ` · ${entry.reasons.join("; ")}` : ""}`);
   }
   await ctx.close();
+  report.nacht = await nachtSimulieren();
 } finally {
   await browser.close().catch(() => undefined);
   await cleanup();
@@ -386,12 +448,20 @@ report.summary.skipped = report.routes.filter((r) => r.result === "SKIP").length
 report.summary.deviations = report.routes.reduce((sum, r) => sum + (r.data?.smallFontCount ?? 0) + (r.data?.smallTargetCount ?? 0) + (r.data?.lowContrastCount ?? 0) + (r.ring?.ok === false || r.reasons?.includes("kein Fokusring") ? 1 : 0) + (r.reasons?.includes("kein sichtbarer Fokusstart") ? 1 : 0), 0);
 
 fs.writeFileSync(path.join(OUT, "tv-audit.json"), JSON.stringify(report, null, 2));
+const nachtFehler = (report.nacht ?? []).filter((n) => !n.ok);
 console.log(`\nW6 P5 TV-Audit: ${report.summary.passed} grün, ${report.summary.failed} rot, ${report.summary.skipped} übersprungen (${report.summary.routes} Routen).`);
+console.log(`Nachtmodus (Uhrzeit-Simulation): ${(report.nacht ?? []).length - nachtFehler.length}/${(report.nacht ?? []).length} grün.`);
 console.log(`Bericht: screenshots/w6/tv-audit.json`);
-if (report.summary.failed > 0) {
-  console.error(`\n${report.summary.failed} Seite(n) mit Abweichung:`);
-  for (const r of report.routes.filter((x) => x.result === "FAIL")) {
-    console.error(`  - ${r.route}: ${r.reasons.join("; ")}`);
+if (report.summary.failed > 0 || nachtFehler.length > 0) {
+  if (report.summary.failed > 0) {
+    console.error(`\n${report.summary.failed} Seite(n) mit Abweichung:`);
+    for (const r of report.routes.filter((x) => x.result === "FAIL")) {
+      console.error(`  - ${r.route}: ${r.reasons.join("; ")}`);
+    }
+  }
+  if (nachtFehler.length > 0) {
+    console.error(`\n${nachtFehler.length} Nachtmodus-Fall/Fälle rot:`);
+    for (const n of nachtFehler) console.error(`  - ${n.ziel} ${n.zeit}: ${n.fehler.join("; ")}`);
   }
   process.exit(1);
 }

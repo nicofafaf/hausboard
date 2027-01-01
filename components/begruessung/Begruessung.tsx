@@ -21,6 +21,7 @@ import {
   type BegruessungGeraet,
   type Tageszeit,
 } from "@/lib/moments/begruessung";
+import { AUFTRITT_TAG_SCHLUESSEL, begruessungVomAuftrittUeberholt } from "@/lib/start/auftritt";
 import "./begruessung.css";
 
 export interface BegruessungPerson {
@@ -58,6 +59,12 @@ export default function Begruessung({
     let key: string;
     try {
       key = begruessungSchluessel(geraet, schluessel);
+      // W7 P4: Lief heute schon der Startauftritt am Handy, nicht noch einmal grüßen.
+      const auftrittTag = window.localStorage.getItem(AUFTRITT_TAG_SCHLUESSEL);
+      if (begruessungVomAuftrittUeberholt(geraet, auftrittTag, tagKey)) {
+        window.localStorage.setItem(key, tagKey);
+        return;
+      }
       const gespeichert = window.localStorage.getItem(key);
       if (!begruessungFaellig(gespeichert, tagKey)) return;
       window.localStorage.setItem(key, tagKey);

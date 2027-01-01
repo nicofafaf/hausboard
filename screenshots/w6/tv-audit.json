@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T07:44:53.778Z",
+  "generatedAt": "2027-01-01T08:32:23.955Z",
   "viewport": "1280x720",
   "checker": "scripts/w6-p5-check.mjs",
   "limits": {
@@ -1280,9 +1280,9 @@
           "h": 56
         },
         "focusStart": {
-          "tag": "a",
+          "tag": "button",
           "visible": true,
-          "label": "Heute"
+          "label": "Aufgabe"
         },
         "scrollW": 1280,
         "scrollH": 720,
@@ -1291,11 +1291,11 @@
       },
       "ring": {
         "ok": true,
-        "tag": "a",
-        "cls": "tvbar__item",
-        "label": "Alltag",
+        "tag": "button",
+        "cls": "tvt__wahlbtn",
+        "label": "Spiel",
         "outline": "solid 3px rgb(201, 162, 39)",
-        "shadow": "none"
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
       }
     },
     {
@@ -1480,5 +1480,79 @@
     "failed": 0,
     "skipped": 0,
     "deviations": 0
-  }
+  },
+  "nacht": [
+    {
+      "ziel": "App",
+      "zeit": "20:59",
+      "dataNacht": "0",
+      "filter": "none",
+      "erwartet": "0",
+      "ok": true,
+      "fehler": []
+    },
+    {
+      "ziel": "App",
+      "zeit": "21:00",
+      "dataNacht": "1",
+      "filter": "brightness(0.84) saturate(0.88)",
+      "erwartet": "1",
+      "ok": true,
+      "fehler": []
+    },
+    {
+      "ziel": "App",
+      "zeit": "06:59",
+      "dataNacht": "1",
+      "filter": "brightness(0.84) saturate(0.88)",
+      "erwartet": "1",
+      "ok": true,
+      "fehler": []
+    },
+    {
+      "ziel": "App",
+      "zeit": "07:00",
+      "dataNacht": "0",
+      "filter": "none",
+      "erwartet": "0",
+      "ok": true,
+      "fehler": []
+    },
+    {
+      "ziel": "TV",
+      "zeit": "20:59",
+      "dataNacht": "0",
+      "filter": "none",
+      "erwartet": "0",
+      "ok": true,
+      "fehler": []
+    },
+    {
+      "ziel": "TV",
+      "zeit": "21:00",
+      "dataNacht": "1",
+      "filter": "brightness(0.84) saturate(0.88)",
+      "erwartet": "1",
+      "ok": true,
+      "fehler": []
+    },
+    {
+      "ziel": "TV",
+      "zeit": "06:59",
+      "dataNacht": "1",
+      "filter": "brightness(0.84) saturate(0.88)",
+      "erwartet": "1",
+      "ok": true,
+      "fehler": []
+    },
+    {
+      "ziel": "TV",
+      "zeit": "07:00",
+      "dataNacht": "0",
+      "filter": "none",
+      "erwartet": "0",
+      "ok": true,
+      "fehler": []
+    }
+  ]
 }

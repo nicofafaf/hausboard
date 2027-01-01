@@ -6,6 +6,8 @@ import {
   auftrittErlaubt,
   auftrittPhase,
   auftrittSatz,
+  auftrittTagKey,
+  begruessungVomAuftrittUeberholt,
 } from "./auftritt";
 
 describe("W6 P7 Auftritt", () => {
@@ -34,5 +36,18 @@ describe("W6 P7 Auftritt", () => {
     expect(auftrittSatz()).toBe("Alles bereit.");
     expect(auftrittSatz("  ")).toBe("Alles bereit.");
     expect(auftrittSatz("Nico")).toBe("Alles bereit, Nico.");
+  });
+
+  it("nimmt den heutigen Tag in Berlin als Merkzettel", () => {
+    expect(auftrittTagKey(new Date("2027-01-15T22:30:00Z"))).toBe("2027-01-15");
+    expect(auftrittTagKey(new Date("2027-01-15T23:30:00Z"))).toBe("2027-01-16");
+  });
+
+  it("überspringt die Handy-Begrüßung nur am Tag des Auftritts und nur am Handy", () => {
+    expect(begruessungVomAuftrittUeberholt("handy", "2027-01-15", "2027-01-15")).toBe(true);
+    expect(begruessungVomAuftrittUeberholt("handy", "2027-01-14", "2027-01-15")).toBe(false);
+    expect(begruessungVomAuftrittUeberholt("handy", null, "2027-01-15")).toBe(false);
+    expect(begruessungVomAuftrittUeberholt("tv", "2027-01-15", "2027-01-15")).toBe(false);
+    expect(begruessungVomAuftrittUeberholt("rechner", "2027-01-15", "2027-01-15")).toBe(false);
   });
 });
