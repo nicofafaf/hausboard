@@ -1,0 +1,146 @@
+/*
+ * W5 P13: Aufgaben-Pakete. Palette #0b0d10, #c9a227, #f2efe9, #9aa3ad.
+ * Handy: Schrift ≥ 16 px, Ziele ≥ 44 px. Kein :has(), kein color-mix(),
+ * kein subgrid, kein Neon, kein Blau.
+ */
+
+.vpakete {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vpakete__kopf {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.vpakete__titel {
+  margin: 0;
+  font-size: 20px;
+  color: #c9a227;
+  font-weight: 600;
+}
+
+.vpakete__status {
+  margin: 0;
+  min-height: 22px;
+  font-size: 16px;
+  color: #c9a227;
+}
+
+.vpakete__status.is-fehler {
+  color: #f2efe9;
+  border-left: 3px solid #e8c34a;
+  padding-left: 10px;
+}
+
+.vpakete__liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vpakete__kachel {
+  border: 1px solid rgba(154, 163, 173, 0.25);
+  border-radius: 8px;
+  background: #11151a;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vpakete__zeile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.vpakete__text {
+  min-width: 0;
+  flex: 1 1 140px;
+}
+
+.vpakete__name {
+  margin: 0;
+  font-size: 17px;
+  color: #f2efe9;
+  font-weight: 600;
+}
+
+.vpakete__meta {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: #9aa3ad;
+}
+
+.vpakete__knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vpakete__knopf {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid #c9a227;
+  background: #c9a227;
+  color: #0b0d10;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vpakete__knopf--leise {
+  background: transparent;
+  color: #f2efe9;
+  border-color: rgba(201, 162, 39, 0.6);
+}
+
+.vpakete__knopf:focus-visible {
+  outline: 3px solid #f2efe9;
+  outline-offset: 2px;
+}
+
+.vpakete__knopf:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.vpakete__vorschau {
+  margin: 0;
+  padding: 8px 0 0;
+  list-style: none;
+  border-top: 1px solid rgba(154, 163, 173, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vpakete__aufgabe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+  min-height: 32px;
+}
+
+.vpakete__aufgabe-titel {
+  font-size: 16px;
+  color: #f2efe9;
+}
+
+.vpakete__aufgabe-meta {
+  font-size: 14px;
+  color: #9aa3ad;
+}
