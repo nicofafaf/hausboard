@@ -24,6 +24,7 @@ import type { PersonRecord } from "@/lib/types";
 import { figurAusPerson, type FigurWerte } from "@/lib/figur";
 import { buildTagesansage, istSpielabend, type Tagesansage } from "@/lib/tv/tagesansage";
 import { ladeZuhause } from "@/lib/tv/zuhause";
+import { ladeTagesessen, type Tagesessen } from "@/lib/tv/tagesessen";
 
 export type DiaSlideId =
   | "wer-was"
@@ -103,6 +104,8 @@ export interface DiaData {
   rueckblick: DiaRueckblick | null;
   /** W4 P2: kurze, große Ansage-Zeile für den Tag. */
   ansage: Tagesansage;
+  /** W4 P5: heutiges Gericht aus dem Wochenpack als große Karte. */
+  tagesessen: Tagesessen | null;
 }
 
 const FIXED_COLUMNS = ["Nico", "Selina", "Lukas"];
@@ -236,6 +239,8 @@ export async function loadTvDiashow(dayKey: DayKey = todayKey(), options: LoadDi
   } catch {
     home = [];
   }
+  // W4 P5: Tagesessen aus dem Wochenpack.
+  const tagesessen = await ladeTagesessen(dayKey);
 
   const heuteRows = guestId
     ? open.filter((task) => task.assigneeId === guestId || task.ownerIds.includes(guestId))
@@ -347,6 +352,7 @@ export async function loadTvDiashow(dayKey: DayKey = todayKey(), options: LoadDi
     nextTermin: termine[0] ? `${termine[0].dateLabel} · ${termine[0].title}` : null,
     rueckblick,
     ansage,
+    tagesessen,
   };
 }
 

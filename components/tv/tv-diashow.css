@@ -289,6 +289,34 @@
   -webkit-box-orient: vertical;
 }
 
+/* W4 P5: Tagesessen als große Karte mit Bild und kurzem Tipp. */
+.tvd__tagesessen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.tvd__essen-bild {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  border-radius: 6px;
+}
+
+.tvd__essen-tipp {
+  margin: 0;
+  color: #c9a227;
+  font-size: 28px;
+  line-height: 1.15;
+  text-align: center;
+}
+
 .tvd__zahlen {
   display: flex;
   flex-direction: column;

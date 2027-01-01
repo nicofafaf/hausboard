@@ -394,7 +394,17 @@ export default function TvDiashow({ data }: { data: DiaData }) {
                     )}
                   </div>
                   <div className="tvd__essen" data-tvh-essen>
-                    {data.foodLines.length === 0 ? (
+                    {data.tagesessen ? (
+                      <article className="tvd__tagesessen" data-tvh-tagesessen>
+                        <img className="tvd__essen-bild" src={data.tagesessen.bild} alt="" decoding="async" />
+                        <p className="tvd__essen-text" data-tvh-tagesessen-name>
+                          {data.tagesessen.name}
+                        </p>
+                        <p className="tvd__essen-tipp" data-tvh-tagesessen-tipp>
+                          {data.tagesessen.zutatenHinweis}
+                        </p>
+                      </article>
+                    ) : data.foodLines.length === 0 ? (
                       <p className="tvd__essen-text">Kein Essen geplant</p>
                     ) : (
                       data.foodLines.slice(0, 2).map((line, lineIndex) => (
