@@ -27,6 +27,7 @@ if (fs.existsSync(CHROME_LIBS)) {
   process.env.FONTCONFIG_PATH = process.env.FONTCONFIG_PATH || "/tmp/chromedeps/etc/fonts";
 }
 const { startTvCheck } = await import("./lib/tv-check-env.mjs");
+const { mitSwSperre } = await import("./lib/sw-sperre.mjs");
 
 const results = [];
 const failures = [];
@@ -109,8 +110,28 @@ try {
       controlled = await waitController(page);
     }
     // Seiten mit steuerndem Service Worker laden, damit der Cache sie hält.
-    await page.goto(`${base}/`, { waitUntil: "networkidle" });
-    await page.goto(`${base}/einkauf`, { waitUntil: "networkidle" });
+    // Nicht auf "networkidle" warten: SSE (/api/events) hält eine Verbindung
+    // offen. Stattdessen warten, bis der Service Worker die Seite im Cache hat.
+    const warteAufCache = async (route) => {
+      await page
+        .waitForFunction(
+          async (r) => {
+            const names = (await caches.keys()).filter((n) => n.startsWith("hausboard-shell"));
+            for (const name of names) {
+              const cache = await caches.open(name);
+              if (await cache.match(r)) return true;
+            }
+            return false;
+          },
+          route,
+          { timeout: 10000 },
+        )
+        .catch(() => {});
+    };
+    await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+    await warteAufCache("/");
+    await page.goto(`${base}/einkauf`, { waitUntil: "domcontentloaded" });
+    await warteAufCache("/einkauf");
     const cacheKeys = await page.evaluate(async () => {
       const names = await caches.keys();
       const out = {};
@@ -185,6 +206,7 @@ try {
   // b) Update-Hinweis
   // -------------------------------------------------------------------------
   {
+    await mitSwSperre(async () => {
     swOriginal = fs.readFileSync(swPath, "utf8");
     const originalName = (swOriginal.match(/const CACHE_NAME = "([^"]+)"/) ?? [])[1];
     if (!originalName) throw new Error("CACHE_NAME in public/sw.js nicht gefunden.");
@@ -321,6 +343,7 @@ try {
       fs.writeFileSync(swPath, swOriginal);
     }
     await ctx.close();
+    });
   }
 
   // -------------------------------------------------------------------------
@@ -340,11 +363,12 @@ try {
       await page.goto(`${base}${route}`, { waitUntil: "domcontentloaded" });
       await page.waitForTimeout(900);
       // Ein eventuelles Overlay (Begrüßung) schließen, damit die Seite bedienbar ist.
-      await page
-        .locator('[data-begr-geraet="handy"] [data-begr-schliessen]')
-        .first()
-        .click({ force: true })
-        .catch(() => {});
+      // Nur klicken, wenn es da ist: ein Klick auf ein fehlendes Element würde
+      // sonst 30 s auf das Standard-Zeitlimit warten.
+      const overlayZu = page.locator('[data-begr-geraet="handy"] [data-begr-schliessen]').first();
+      if ((await overlayZu.count()) > 0) {
+        await overlayZu.click({ force: true, timeout: 1500 }).catch(() => {});
+      }
       await page.waitForTimeout(200);
       await page.evaluate(() => {
         if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -496,7 +520,9 @@ try {
 } finally {
   if (swOriginal) {
     try {
-      fs.writeFileSync(swPath, swOriginal);
+      await mitSwSperre(async () => {
+        fs.writeFileSync(swPath, swOriginal);
+      });
     } catch {
       // egal
     }

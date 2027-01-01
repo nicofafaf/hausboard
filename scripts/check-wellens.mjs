@@ -6,10 +6,12 @@
  * W8 und W9: vorhandene p1..pN) und gibt eine gemeinsame Übersicht aus.
  *
  * Seit W9 laufen unabhängige Skripte parallel (begrenzte Nebenläufigkeit).
- * Skripte, die `public/sw.js` vorübergehend umschreiben (w7-p5, w8-p3, w9-p2),
- * bilden eine eigene serielle Gruppe und laufen nie gleichzeitig mit anderen
- * Skripten dieses Kreises. Ist der Build veraltet oder eine feste DATABASE_URL
- * gesetzt (dann teilen sich die Skripte eine Datenbank), läuft alles seriell.
+ * Seit W10 laufen auch die Skripte, die `public/sw.js` vorübergehend
+ * umschreiben (w7-p5, w8-p3, w9-p2), parallel mit den anderen: sie halten um
+ * ihr Schreibfenster die gemeinsame Sperre aus `scripts/lib/sw-sperre.mjs`.
+ * Lange Skripte starten zuerst, damit die Wanduhr die längste Stufe ist.
+ * Ist der Build veraltet oder eine feste DATABASE_URL gesetzt (dann teilen
+ * sich die Skripte eine Datenbank), läuft alles seriell.
  *
  * Aufruf: npm run check:wellen
  *           node scripts/check-wellens.mjs [--nur w5,w7] [--ab w6]
@@ -137,8 +139,9 @@ function filter(eintraege, args) {
 }
 
 /**
- * Skripte, die `public/sw.js` vorübergehend umschreiben, dürfen nicht
- * gleichzeitig laufen: sonst sieht eines die Datei des anderen.
+ * Skripte, die `public/sw.js` vorübergehend umschreiben. Sie dürfen seit W10
+ * parallel laufen, weil sie ihr Schreibfenster mit `mitSwSperre` schützen;
+ * die Erkennung dient der Kennzeichnung im Bericht und der Startreihenfolge.
  */
 function schreibtServiceWorker(scriptPath) {
   try {
@@ -274,6 +277,27 @@ function laufeSkript(eintrag, env) {
   });
 }
 
+/**
+ * Grobe Startreihenfolge: lange Stufen zuerst, damit wenige Arbeiter die
+ * Wanduhr nicht durch einen späten langen Lauf strecken. Die Zahlen sind
+ * Erfahrungswerte aus W9, keine Messwerte für den Bericht.
+ */
+const START_GEWICHT = {
+  "w8-p1": 100,
+  "w7-p4": 100,
+  "w7-p5": 80,
+  "w6-p5": 75,
+  "w9-p2": 60,
+  "w8-p4": 45,
+  "w8-p3": 35,
+  "w9-p4": 30,
+  "w7-p3": 30,
+};
+
+function startGewicht(eintrag) {
+  return START_GEWICHT[eintrag.name] ?? 10;
+}
+
 function fehlenderEintrag(eintrag) {
   return {
     name: eintrag.name,
@@ -322,7 +346,7 @@ if (sequenziell) {
       : "sequenziell, weil der Build veraltet ist (einmal neu bauen, kein paralleles Bauen)";
   modusText = `nacheinander (${grund})`;
 } else {
-  modusText = `parallel, bis ${nebenlaeufigkeit} gleichzeitig, SW-Gruppe seriell`;
+  modusText = `parallel, bis ${nebenlaeufigkeit} übrige Skripte, SW-Skripte zusammen mit sw-Sperre`;
 }
 console.log(`Wellen-Prüfung: ${liste.length} Skripte (${wellenNamen.join(", ")}) ${modusText}.`);
 console.log("");
@@ -366,17 +390,23 @@ async function main() {
     return;
   }
 
-  // Zwei Warteschlangen: SW-Schreiber laufen strikt nacheinander in einem
-  // eigenen Strang, alle anderen mit begrenzter Nebenläufigkeit.
+  // Zwei Stränge, die gleichzeitig starten:
+  //  - SW-Strang: alle Skripte, die public/sw.js umschreiben, starten sofort
+  //    zusammen. Ihre Schreibfenster schützt `mitSwSperre` (scripts/lib/sw-sperre.mjs);
+  //    so überlappen ihre Laufzeiten und die Schreibfenster sind schnell vorbei.
+  //  - Parallel-Strang: alle übrigen Skripte mit begrenzter Nebenläufigkeit,
+  //    lange Stufen zuerst.
   const swListe = offen.filter((p) => p.gruppe === "sw");
-  const parallelListe = offen.filter((p) => p.gruppe === "parallel");
+  const parallelListe = offen
+    .filter((p) => p.gruppe !== "sw")
+    .sort((a, b) => startGewicht(b.eintrag) - startGewicht(a.eintrag) || a.index - b.index);
 
-  const swStrang = (async () => {
-    for (const p of swListe) {
+  const swStrang = Promise.all(
+    swListe.map(async (p) => {
       const res = await laufeSkript(p.eintrag, env);
       berichteErgebnis(p.eintrag, p.index, "sw", res);
-    }
-  })();
+    }),
+  );
 
   const parallelStrang = (async () => {
     let naechster = 0;

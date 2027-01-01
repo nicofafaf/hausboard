@@ -21,10 +21,10 @@ node scripts/check-wellens.mjs --sequenziell  alles nacheinander
 
 Auch `CHECK_WELLEN_PARALLEL=3 npm run check:wellen` setzt die Nebenläufigkeit.
 
-## Parallele Ausführung (seit W9)
+## Parallele Ausführung (seit W9, SW-Skripte seit W10 parallel)
 
 - Unabhängige Skripte laufen gleichzeitig, bis zur eingestellten Nebenläufigkeit (Standard 4).
-- **SW-Gruppe seriell:** Skripte, die `public/sw.js` vorübergehend umschreiben (erkannt am Code: `swPath` mit `writeFileSync(swPath`), laufen in einem eigenen Strang strikt nacheinander. Heute sind das `w7-p5`, `w8-p3`, `w9-p2`. So sieht nie ein Skript die umgeschriebene Datei eines anderen.
+- **SW-Skripte zusammen mit sw-Sperre (seit W10):** Skripte, die `public/sw.js` vorübergehend umschreiben (erkannt am Code: `swPath` mit `writeFileSync(swPath`), sind `w7-p5`, `w8-p3`, `w9-p2`. Sie starten alle zusammen in einem eigenen Strang und halten um ihr Schreibfenster (schreiben → Browser prüfen → zurückschreiben) die prozessübergreifende Sperre aus `scripts/lib/sw-sperre.mjs` (`/tmp/hausboard-sw-sperre.lock`, mit PID-Prüfung; eine Sperre eines beendeten Prozesses wird entfernt). So überlappen ihre Laufzeiten, ohne dass ein Skript die umgeschriebene Datei eines anderen sieht. Der frühere serielle Strang entfällt.
 - **Getrennte Datenbanken:** Jedes Browser-Skript startet über den Harness (`scripts/lib/tv-check-env.mjs`) seine eigene eingebettete Postgres-Instanz in einem eigenen temporären Ordner und seinen eigenen Server auf einem freien Port. Deshalb dürfen Browser-Skripte parallel laufen.
 - **Feste Datenbank:** Ist `DATABASE_URL` oder `TV_CHECK_DATABASE_URL` gesetzt, teilen sich die Skripte diese Datenbank. Dann läuft der ganze Lauf automatisch seriell.
 - **Veralteter Build:** Ist `.next` älter als eine App-Datei (gleiche Prüfung wie `needsBuild()` im Harness), läuft der Lauf automatisch seriell. Sonst würden mehrere Skripte gleichzeitig `npm run build` starten. Vorher einmal `npm run build` ausführen, dann läuft der Lauf parallel.
@@ -39,11 +39,15 @@ Auch `CHECK_WELLEN_PARALLEL=3 npm run check:wellen` setzt die Nebenläufigkeit.
 
 Exit-Code 0 heißt: alles grün. Sonst 1.
 
-## Gemessen (W9, 1. Januar 2027)
+## Gemessen (W10, 1. Januar 2027)
 
-Voller Lauf mit 36 Skripten (W5 bis W9): **36/36 grün in 4 min 9 s** (249 s Wanduhr; vorher in W8 nacheinander 7 min 36 s bei 34 Skripten).
-Summe der Stufen 4 min 9 s; der Lauf wurde von der seriellen SW-Gruppe bestimmt:
-`w7-p5` 2 min 41 s, `w8-p3` 30,3 s, `w9-p2` 58,1 s. Der parallele Rest (u. a. `w6-p5` 1 min 7 s, `w7-p4` 1 min 20 s, `w8-p1` 54,1 s, `w8-p4` 41,6 s, `w9-p4` 25,5 s) lief gleichzeitig mit bis zu 4 Skripten.
+Voller Lauf mit 36 Skripten (W5 bis W9): **Wanduhr 2 min 14 s** (134 s) im Modus „parallel, bis 4 übrige Skripte, SW-Skripte zusammen mit sw-Sperre“; 35/36 grün. Der eine rote Punkt war `w8-p1`: Im English-Modus erschien während des gleichzeitigen sw.js-Wechsels der Update-Hinweis mit deutschem Text („Neue Fassung bereit.“, „Neu laden“, „Später“) – ein echter Textfund, kein Zeitproblem (Einzelheiten im W10-Bericht).
+
+Einzelmessungen (1. Januar 2027):
+- `w7-p5` allein: **33 s** (vorher 2 min 42 s), 15/15 grün. Ursachen der alten Dauer: zwei `waitUntil: "networkidle"`-Aufrufe (scheitern an der offenen SSE-Verbindung `/api/events`, je 30 s Zeitlimit) und ein Klick auf ein fehlendes Begrüßungs-Overlay mit 30-s-Standardzeitlimit je Route.
+- `w8-p3` allein: **29 s**, 18/18 grün; `networkidle` ebenfalls durch Warten auf den SW-Cache ersetzt.
+- `w7-p5` + `w8-p3` + `w9-p2` gleichzeitig gestartet: **66 s Wanduhr**, alle drei grün (15/15, 18/18, 17/17), `public/sw.js` danach byte-identisch zurückgeschrieben.
+- Vergleich W9: 4 min 9 s (249 s) mit serieller SW-Gruppe (`w7-p5` 2 min 41 s, `w8-p3` 30,3 s, `w9-p2` 58,1 s).
 
 ## Hinweise
 

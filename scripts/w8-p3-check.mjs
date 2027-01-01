@@ -29,6 +29,7 @@ if (fs.existsSync(`${DEPS}/usr/lib/x86_64-linux-gnu`)) {
 
 const { chromium, devices } = await import("playwright");
 const { startTvCheck } = await import("./lib/tv-check-env.mjs");
+const { mitSwSperre } = await import("./lib/sw-sperre.mjs");
 
 const results = [];
 function pruefe(name, ok, info) {
@@ -186,8 +187,28 @@ try {
         controlled = await waitController(page);
       }
       // Mit steuerndem Service Worker beide Seiten laden, damit der Cache sie hält.
-      await page.goto(`${base}/`, { waitUntil: "networkidle" });
-      await page.goto(`${base}/einkauf`, { waitUntil: "networkidle" });
+      // Nicht auf "networkidle" warten: SSE (/api/events) hält eine Verbindung
+      // offen. Stattdessen warten, bis der Service Worker die Seite im Cache hat.
+      const warteAufCache = async (route) => {
+        await page
+          .waitForFunction(
+            async (r) => {
+              const names = (await caches.keys()).filter((n) => n.startsWith("hausboard-shell"));
+              for (const name of names) {
+                const cache = await caches.open(name);
+                if (await cache.match(r)) return true;
+              }
+              return false;
+            },
+            route,
+            { timeout: 10000 },
+          )
+          .catch(() => {});
+      };
+      await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+      await warteAufCache("/");
+      await page.goto(`${base}/einkauf`, { waitUntil: "domcontentloaded" });
+      await warteAufCache("/einkauf");
 
       await ctx.setOffline(true);
 
@@ -255,6 +276,7 @@ try {
   // (c) Update-Hinweis in emulierter installierter PWA (standalone)
   // -------------------------------------------------------------------------
   {
+    await mitSwSperre(async () => {
     swOriginal = fs.readFileSync(swPath, "utf8");
     const originalName = (swOriginal.match(/const CACHE_NAME = "([^"]+)"/) ?? [])[1];
     if (!originalName) throw new Error("CACHE_NAME in public/sw.js nicht gefunden.");
@@ -411,11 +433,14 @@ try {
       if (swOriginal) fs.writeFileSync(swPath, swOriginal);
     }
     await ctx.close().catch(() => undefined);
+    });
   }
 } finally {
   if (swOriginal) {
     try {
-      fs.writeFileSync(swPath, swOriginal);
+      await mitSwSperre(async () => {
+        fs.writeFileSync(swPath, swOriginal);
+      });
     } catch {
       // egal
     }
