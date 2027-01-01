@@ -443,6 +443,10 @@ try {
   // d) Kosten-Eingabe per Formular
   // -------------------------------------------------------------------------
   const laufD = (async () => {
+    // W16 P3: Der Update-Zweig schreibt kurz sw.js; der Kosten-Zweig wartet,
+    // bis die Originaldatei wiederhergestellt ist, damit kein Seiten-Reload
+    // mitten im Formular passiert.
+    await laufB.catch(() => undefined);
     const { PrismaClient } = await import("@prisma/client");
     const prisma = new PrismaClient({ datasourceUrl: env.DATABASE_URL });
     const itemId = "w7p5-kosten-test";

@@ -16,6 +16,7 @@
  * verwendet: das Skript startet dann einen eigenen Server mit der Variablen.
  */
 import fs from "node:fs";
+import http from "node:http";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -535,6 +536,109 @@ async function startServer(testfehler, swKopie = false) {
   throw new Error(`Prüf-Server war nach 120 s nicht erreichbar.\n${tail.join("").slice(-800)}`);
 }
 
+/**
+ * W16 P3: Kleiner gemeinsamer SW-Proxy vor dem geteilten Prüfserver.
+ * Jeder SW-Lauf registriert seine eigene temporäre sw.js-Kopie unter einer
+ * Lauf-ID; der Browser schickt die ID als Cookie `hb_check_sw`. Der Proxy
+ * beantwortet /sw.js aus der passenden Datei und reicht alles andere an den
+ * gemeinsamen Next-Server weiter (inkl. Streaming/SSE).
+ */
+function startSwProxy(backendBase) {
+  const backend = new URL(backendBase);
+  const karten = new Map();
+  let laufNr = 0;
+  const server = http.createServer((req, res) => {
+    const url = req.url || "/";
+    const pfad = url.split("?")[0];
+    if (pfad === "/__sw/register" && req.method === "POST") {
+      let body = "";
+      req.on("data", (c) => (body += c));
+      req.on("end", () => {
+        try {
+          const { id, datei } = JSON.parse(body);
+          karten.set(String(id), String(datei));
+          res.writeHead(200, { "content-type": "application/json" });
+          res.end("{}");
+        } catch {
+          res.writeHead(400);
+          res.end();
+        }
+      });
+      return;
+    }
+    if (pfad === "/__sw/unregister" && req.method === "POST") {
+      let body = "";
+      req.on("data", (c) => (body += c));
+      req.on("end", () => {
+        try {
+          const { id } = JSON.parse(body);
+          karten.delete(String(id));
+        } catch {
+          // egal
+        }
+        res.writeHead(200);
+        res.end("{}");
+      });
+      return;
+    }
+    if (pfad === "/sw.js") {
+      const m = /(?:^|;\s*)hb_check_sw=([^;]+)/.exec(req.headers.cookie || "");
+      const datei = m ? karten.get(decodeURIComponent(m[1])) : null;
+      if (datei) {
+        try {
+          const inhalt = fs.readFileSync(datei);
+          res.writeHead(200, {
+            "content-type": "application/javascript; charset=utf-8",
+            "cache-control": "no-store",
+            "content-length": inhalt.length,
+          });
+          res.end(inhalt);
+          return;
+        } catch {
+          // Datei fehlt: unten weiterreichen
+        }
+      }
+    }
+    const opts = {
+      hostname: backend.hostname,
+      port: backend.port,
+      method: req.method,
+      path: url,
+      // Host des Proxys behalten: Next baut Weiterleitungen/Server-Action-URLs
+      // dann auf den Proxy, nicht auf den dahinterliegenden Server-Port.
+      headers: { ...req.headers },
+    };
+    const up = http.request(opts, (ur) => {
+      res.writeHead(ur.statusCode || 502, ur.headers);
+      ur.pipe(res);
+    });
+    up.on("error", () => {
+      if (!res.headersSent) res.writeHead(502);
+      res.end();
+    });
+    req.pipe(up);
+  });
+  return new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const addr = server.address();
+      const port = typeof addr === "object" && addr ? addr.port : 0;
+      resolve({
+        base: `http://127.0.0.1:${port}`,
+        cleanup: () =>
+          new Promise((fertig) => {
+            try {
+              server.close(() => fertig());
+              server.closeAllConnections?.();
+            } catch {
+              fertig();
+            }
+          }),
+      });
+    });
+  });
+}
+
 const STATE_KINDS = {
   admin: { personId: "nico", role: "ADMIN", cookie: "hausboard_session", days: 30, label: "Admin Nico" },
   selina: { personId: "selina", role: "FAMILY", cookie: "hausboard_session", days: 30, label: "Familie Selina" },
@@ -558,7 +662,7 @@ function deleteSessionsSync(hashes, url) {
   });
 }
 
-async function createState(kind) {
+async function createState(kind, extraCookies = []) {
   const def = STATE_KINDS[kind];
   if (!def) throw new Error(`Unbekannter Anmeldezustand: ${kind}`);
   const db = await ensureDatabase();
@@ -595,6 +699,7 @@ async function createState(kind) {
         secure: false,
         sameSite: "Lax",
       },
+      ...extraCookies,
     ],
     origins: [],
   };
@@ -621,13 +726,17 @@ export async function startSharedCheck() {
   const db = await ensureDatabase();
   const t1 = Date.now();
   const srv = await startServer(false, false);
+  const proxy = await startSwProxy(srv.base);
   const t2 = Date.now();
+  registerCleanup({ async: () => proxy.cleanup() });
   return {
     base: srv.base,
+    swBase: proxy.base,
     databaseUrl: db.url,
     timings: { dbMs: t1 - t0, serverMs: t2 - t1 },
     env: {
       BASE: srv.base,
+      SW_BASE: proxy.base,
       TV_CHECK_SERVER_TESTFEHLER: "0",
       TV_CHECK_DB_READY: "1",
       DATABASE_URL: db.url,
@@ -666,8 +775,13 @@ export async function startTvCheck({ testfehler = false, chromium: needChromium 
   // keinen BASE-Wert und starten weiterhin einen eigenen Server, aber auf
   // derselben geteilten Datenbank (TV_CHECK_DB_READY=1 überspringt Seed).
   const sharedCheck = process.env.HAUSBOARD_SHARED_CHECK === "1" && !swKopie;
-  if (sharedCheck && process.env.TV_CHECK_DB_READY !== "1") process.env.TV_CHECK_DB_READY = "1";
+  if (process.env.HAUSBOARD_SHARED_CHECK === "1" && process.env.TV_CHECK_DB_READY !== "1") process.env.TV_CHECK_DB_READY = "1";
+  // W16 P3: SW-Läufe nutzen den gemeinsamen SW-Proxy mit eigener sw.js-Datei.
+  const sharedSw = swKopie && process.env.HAUSBOARD_SHARED_CHECK === "1" && Boolean(process.env.SW_BASE);
+  let swId = null;
+  let swTmpPfad = null;
   let base = !swKopie && process.env.BASE ? process.env.BASE.replace(/\/$/, "") : null;
+  if (sharedSw) base = process.env.SW_BASE;
   let ownServer = null;
 
   if (base) {
@@ -685,6 +799,34 @@ export async function startTvCheck({ testfehler = false, chromium: needChromium 
     }
   }
 
+  if (sharedSw) {
+    // Eigene sw.js-Kopie je Lauf, beim Proxy registriert; kein eigener Server.
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "hausboard-sw-datei-"));
+    swTmpPfad = path.join(tmp, "sw.js");
+    fs.copyFileSync(path.join(ROOT, "public", "sw.js"), swTmpPfad);
+    swId = `${process.pid}-${randomBytes(6).toString("hex")}`;
+    try {
+      const reg = await fetch(`${process.env.SW_BASE}/__sw/register`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: swId, datei: swTmpPfad }),
+      });
+      if (!reg.ok) throw new Error(`HTTP ${reg.status}`);
+    } catch (error) {
+      fs.rmSync(tmp, { recursive: true, force: true });
+      throw new Error(`SW-Proxy-Registrierung fehlgeschlagen: ${String(error?.message ?? error)}`);
+    }
+    registerCleanup({
+      sync: () => {
+        try {
+          fs.rmSync(tmp, { recursive: true, force: true });
+        } catch {
+          // egal
+        }
+        // Deregistrieren ist Best Effort (synchron per Kindprozess nicht möglich).
+      },
+    });
+  }
   if (!base) {
     ownServer = await startServer(testfehler, swKopie);
     base = ownServer.base;
@@ -693,18 +835,32 @@ export async function startTvCheck({ testfehler = false, chromium: needChromium 
   if (needChromium) await ensureChromium();
 
   const states = {};
+  const swCookies = swId
+    ? [
+        {
+          name: "hb_check_sw",
+          value: swId,
+          domain: "127.0.0.1",
+          path: "/",
+          expires: Math.floor(Date.now() / 1000) + 3600,
+          httpOnly: false,
+          secure: false,
+          sameSite: "Lax",
+        },
+      ]
+    : [];
   for (const [name, kind] of Object.entries(stateSpecs)) {
     const fromEnv = process.env[name];
     if (fromEnv && fs.existsSync(fromEnv)) {
       states[name] = fromEnv;
     } else {
-      states[name] = await createState(kind);
+      states[name] = await createState(kind, swCookies);
     }
   }
 
   return {
     base,
-    swPfad: ownServer?.swPfad ?? path.join(ROOT, "public", "sw.js"),
+    swPfad: ownServer?.swPfad ?? swTmpPfad ?? path.join(ROOT, "public", "sw.js"),
     states,
     env: {
       DATABASE_URL: dbInfo?.url ?? process.env.DATABASE_URL ?? "",

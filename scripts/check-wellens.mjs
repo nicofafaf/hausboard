@@ -414,8 +414,8 @@ async function main() {
   }
   const kindEnv = (p) => {
     const e = { ...skriptEnv };
-    // SW-Skripte brauchen einen eigenen Server mit eigener sw.js-Kopie:
-    // kein BASE, aber dieselbe geteilte Datenbank.
+    // W16 P3: SW-Skripte nutzen den gemeinsamen SW-Proxy (SW_BASE) mit eigener
+    // sw.js-Kopie je Lauf; kein eigener Next-Server mehr.
     if (p.gruppe === "sw") delete e.BASE;
     return e;
   };
