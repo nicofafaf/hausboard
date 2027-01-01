@@ -40,6 +40,18 @@ function normalisierePfad(pathname) {
   return pathname || "/";
 }
 
+/* W10 P4: Umleitungs-Aliasse. Next antwortet auf diese Pfade mit einer
+   Umleitung (im Service Worker als opake Antwort, daher nicht cachebar).
+   Online landet der letzte gute Stand unter dem Zielpfad; offline liefert
+   der Alias genau diesen Stand aus, statt auf die ruhige Offline-Seite zu
+   fallen. Die Ziele entsprechen den Weiterleitungen in app/(shell)/. */
+const ALIAS_ZIELE = {
+  "/heute": "/",
+  "/rueckblick": "/verlauf",
+  "/verwaltung": "/verwalten",
+  "/zuruecksetzen": "/einstellungen",
+};
+
 function istImmerFrisch(pathname) {
   const p = normalisierePfad(pathname);
   return (
@@ -48,6 +60,8 @@ function istImmerFrisch(pathname) {
     p.startsWith("/activity/") ||
     p.startsWith("/tv") ||
     p.startsWith("/spiele/") ||
+    p === "/dev" ||
+    p.startsWith("/dev/") ||
     p.startsWith("/api/")
   );
 }
@@ -93,8 +107,13 @@ async function shellAntwort(request) {
   } catch {
     try {
       const cache = await caches.open(CACHE_NAME);
-      const altar = await cache.match(key, { ignoreVary: true });
-      if (altar) return altar;
+      const alt = await cache.match(key, { ignoreVary: true });
+      if (alt) return alt;
+      const ziel = ALIAS_ZIELE[key];
+      if (ziel) {
+        const zielStand = await cache.match(ziel, { ignoreVary: true });
+        if (zielStand) return zielStand;
+      }
     } catch {
       // Kein Cache verfügbar.
     }

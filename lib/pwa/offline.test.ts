@@ -5,6 +5,8 @@ import {
   PWA_SHELL_CACHE,
   UPDATE_RELOAD,
   UPDATE_TEXT,
+  ALIAS_ZIELE,
+  aliasZiel,
   istImmerFrisch,
   istOfflineHuelle,
   normalisierePfad,
@@ -30,6 +32,24 @@ describe("PWA-Hülle", () => {
     expect(istOfflineHuelle("/activity-begriffe")).toBe(true);
     expect(istOfflineHuelle("/spiele/abc")).toBe(false);
     expect(istOfflineHuelle("/api/events")).toBe(false);
+    expect(istOfflineHuelle("/dev/heute")).toBe(false);
+    expect(istOfflineHuelle("/dev/styleguide")).toBe(false);
+    // W10 P4: Umleitungs-Aliasse und die dynamische Einzelspiel-Route sind Shell-Pfade.
+    expect(istOfflineHuelle("/heute")).toBe(true);
+    expect(istOfflineHuelle("/rueckblick")).toBe(true);
+    expect(istOfflineHuelle("/verwaltung")).toBe(true);
+    expect(istOfflineHuelle("/zuruecksetzen")).toBe(true);
+    expect(istOfflineHuelle("/bereich/spiele/einzelspiel/karte-01-hafen-blitz")).toBe(true);
+  });
+
+  it("löst Umleitungs-Aliasse auf ihr Ziel auf", () => {
+    expect(aliasZiel("/heute")).toBe("/");
+    expect(aliasZiel("/heute/")).toBe("/");
+    expect(aliasZiel("/rueckblick")).toBe("/verlauf");
+    expect(aliasZiel("/verwaltung")).toBe("/verwalten");
+    expect(aliasZiel("/zuruecksetzen")).toBe("/einstellungen");
+    expect(aliasZiel("/einkauf")).toBeNull();
+    expect(Object.keys(ALIAS_ZIELE)).toHaveLength(4);
   });
 
   it("hält sensible Pfade immer frisch", () => {
@@ -40,6 +60,9 @@ describe("PWA-Hülle", () => {
     expect(istImmerFrisch("/verbinden")).toBe(true);
     expect(istImmerFrisch("/tv/einkauf")).toBe(true);
     expect(istImmerFrisch("/spiele/abc")).toBe(true);
+    expect(istImmerFrisch("/dev/heute")).toBe(true);
+    expect(istImmerFrisch("/dev/styleguide")).toBe(true);
+    expect(istImmerFrisch("/dev")).toBe(true);
     expect(istImmerFrisch("/einkauf")).toBe(false);
     expect(istImmerFrisch("/")).toBe(false);
   });

@@ -12,6 +12,10 @@
  *      letzter guter Stand oder ruhige Offline-Seite, keine Browser-
  *      Fehlerseite, kein Überlauf; ruhiger Offline-Streifen sichtbar; eine nie
  *      besuchte Shell-Route zeigt die ruhige Offline-Seite; /api bleibt im Netz.
+ *      W10 P4: dazu die dynamische Einzelspiel-Route (offlinefähig, letzter
+ *      guter Stand), die 4 Umleitungs-Aliasse (offline letzter guter Stand des
+ *      Ziels statt ruhiger Offline-Seite) und /dev/* (bewusst ausgenommen,
+ *      nie im Cache, immer Netz).
  *  (c) Nach Reconnect (ctx.setOffline(false)): navigator.onLine true, Streifen
  *      verschwindet ohne Neuladen, /api/events antwortet wieder 200, Seite neu
  *      geladen zeigt den aktuellen Stand.
@@ -33,6 +37,7 @@ if (fs.existsSync(`${DEPS}/usr/lib/x86_64-linux-gnu`)) {
 
 const { chromium } = await import("playwright");
 const { startTvCheck } = await import("./lib/tv-check-env.mjs");
+const { mitSwSperre } = await import("./lib/sw-sperre.mjs");
 
 const startedAt = Date.now();
 const results = [];
@@ -83,6 +88,19 @@ const SHELL_ROUTES = [
 ];
 // Nur offline getestet, nie vorher online besucht: muss die ruhige Offline-Seite zeigen.
 const UNBESUCHT = "/papierkorb";
+// W10 P4: dynamische Route (Einzelspiel) – offlinefähig als letzter guter Stand.
+const DYNAMIC_ROUTE = "/bereich/spiele/einzelspiel/karte-01-hafen-blitz";
+const ALLE_ROUTEN = [...SHELL_ROUTES, DYNAMIC_ROUTE];
+// W10 P4: Umleitungs-Aliasse → Zielpfad (wie ALIAS_ZIELE in public/sw.js).
+const ALIASSE = {
+  "/heute": "/",
+  "/rueckblick": "/verlauf",
+  "/verwaltung": "/verwalten",
+  "/zuruecksetzen": "/einstellungen",
+};
+// W10 P4: /dev/* ist bewusst ausgenommen: nie im Cache, immer Netz. Im
+// Produktions-Build liefern die Dev-Seiten 404 (Styleguide ist nur Admin).
+const DEV_ROUTEN = ["/dev/heute", "/dev/styleguide"];
 
 const { base, states, cleanup } = await startTvCheck({
   stateSpecs: { W9_ADMIN: "admin" },
@@ -233,6 +251,7 @@ try {
       }
     });
     const page = await ctx.newPage();
+    await mitSwSperre(async () => {
     try {
       const controlled = await ensureController(page);
       const standalone = await page.evaluate(() => window.matchMedia("(display-mode: standalone)").matches);
@@ -354,6 +373,7 @@ try {
     } finally {
       if (swOriginal) fs.writeFileSync(swPath, swOriginal);
     }
+    });
     await ctx.close().catch(() => undefined);
   }
 
@@ -373,7 +393,7 @@ try {
 
       // Online: jede Shell-Route einmal laden, damit der letzte gute Stand im Cache liegt.
       const online = {};
-      for (const route of SHELL_ROUTES) {
+      for (const route of ALLE_ROUTEN) {
         let status = 0;
         let info = null;
         let err = null;
@@ -397,7 +417,7 @@ try {
           err,
         };
       }
-      const onlineFehler = SHELL_ROUTES.filter((r) => online[r].err || online[r].status >= 400 || online[r].len < 20);
+      const onlineFehler = ALLE_ROUTEN.filter((r) => online[r].err || online[r].status >= 400 || online[r].len < 20);
       const shellsImCache = await page.evaluate(async () => {
         const names = (await caches.keys()).filter((n) => n.startsWith("hausboard-shell"));
         const pfade = new Set();
@@ -418,10 +438,35 @@ try {
       pruefe(
         "Online: alle Shell-Routen laden",
         controlled && onlineFehler.length === 0,
-        `${SHELL_ROUTES.length - onlineFehler.length}/${SHELL_ROUTES.length} Routen mit Inhalt${
+        `${ALLE_ROUTEN.length - onlineFehler.length}/${ALLE_ROUTEN.length} Routen mit Inhalt${
           onlineFehler.length ? ` (Fehler: ${onlineFehler.join(", ")})` : ""
         }; Cache hält ${shellsImCache.length} Pfade`,
       );
+      const dynOnline = online[DYNAMIC_ROUTE];
+      details.offline.dynamic = { route: DYNAMIC_ROUTE, online: dynOnline, imCache: shellsImCache.includes(DYNAMIC_ROUTE) };
+      pruefe(
+        "Online: dynamische Einzelspiel-Route lädt und liegt im Cache",
+        dynOnline.status === 200 && !dynOnline.err && dynOnline.len >= 20 && shellsImCache.includes(DYNAMIC_ROUTE),
+        `${DYNAMIC_ROUTE}: Status ${dynOnline.status}, ${dynOnline.len} Zeichen, im Cache=${shellsImCache.includes(DYNAMIC_ROUTE)}`,
+      );
+      details.offline.aliase = { imCache: Object.fromEntries(Object.keys(ALIASSE).map((a) => [a, shellsImCache.includes(a)])), zieleImCache: Object.fromEntries(Object.values(ALIASSE).map((z) => [z, shellsImCache.includes(z)])) };
+
+      // W10 P4: /dev/* online prüfen (im Produktions-Build 404, nicht im Cache).
+      const devOnline = {};
+      for (const route of DEV_ROUTEN) {
+        let status = 0;
+        let err = null;
+        let info = null;
+        try {
+          const res = await page.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 15000 });
+          status = res?.status() ?? 0;
+          await page.waitForTimeout(300);
+          info = await leseTextSicher(page);
+        } catch (e) {
+          err = String(e?.message ?? e).slice(0, 100);
+        }
+        devOnline[route] = { status, err, url: info?.url ?? "", titel: info?.titel ?? "", len: info?.len ?? 0, text: info?.text?.slice(0, 60) ?? "" };
+      }
 
       // Offline: Flugmodus-Simulation.
       await ctx.setOffline(true);
@@ -430,20 +475,25 @@ try {
       let letzterStand = 0;
       let offlineSeite = 0;
       const offlineFehler = [];
-      for (const route of SHELL_ROUTES) {
+      for (const route of ALLE_ROUTEN) {
         let info = null;
         let err = null;
         try {
           await page.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 15000 });
           await page.waitForTimeout(300);
           info = await leseTextSicher(page);
+          // W10: ruhiges Nachfassen, falls die Seite noch einblendet (z. B. Shell-Übergang).
+          for (let versuch = 0; versuch < 12 && info && info.len < 40 && !istRuhigeOfflineSeite(info.text); versuch += 1) {
+            await page.waitForTimeout(200);
+            info = await leseTextSicher(page);
+          }
         } catch (e) {
           err = String(e?.message ?? e).slice(0, 140);
         }
         const art = !info || err ? "Fehler" : istRuhigeOfflineSeite(info.text) ? "ruhige Offline-Seite" : "letzter guter Stand";
         // Letzter guter Stand: mindestens 40 Zeichen Seite (nicht leer, keine
-        // Browser-Fehlerseite). Bei Umleitungs-Aliassen kann der Stand die
-        // Ladefläche der Zielseite sein; das zählt als brauchbarer Stand.
+        // Browser-Fehlerseite). Umleitungs-Aliasse liefern seit W10 P4 den
+        // letzten guten Stand ihres Ziels aus dem Cache.
         const textOk = Boolean(info) && info.len >= 40 && !istBrowserFehler(info.text);
         const breiteOk = Boolean(info) && info.scrollWidth <= info.innerWidth + 1;
         // Die ruhige Offline-Seite bringt ihre eigene Meldung mit; der ruhige
@@ -472,10 +522,33 @@ try {
       details.offline.offlineSeite = offlineSeite;
       pruefe(
         "Offline: alle Shell-Routen liefern letzten Stand oder ruhige Offline-Seite",
-        okCount === SHELL_ROUTES.length,
-        `${okCount}/${SHELL_ROUTES.length} grün (${letzterStand} letzter guter Stand, ${offlineSeite} ruhige Offline-Seite, Streifen überall)${
+        okCount === ALLE_ROUTEN.length,
+        `${okCount}/${ALLE_ROUTEN.length} grün (${letzterStand} letzter guter Stand, ${offlineSeite} ruhige Offline-Seite, Streifen überall)${
           offlineFehler.length ? `; rot: ${offlineFehler.slice(0, 4).join(" | ")}` : ""
         }`,
+      );
+
+      // W10 P4: dynamische Einzelspiel-Route offline → letzter guter Stand.
+      const dynOff = offline[DYNAMIC_ROUTE];
+      details.offline.dynamic.offline = dynOff;
+      pruefe(
+        "Offline: dynamische Einzelspiel-Route zeigt letzten guten Stand",
+        dynOff.art === "letzter guter Stand" && dynOff.len >= 40 && dynOff.streifen === true && dynOff.breite === "412/412",
+        `${DYNAMIC_ROUTE}: ${dynOff.art}, ${dynOff.len} Zeichen, Breite ${dynOff.breite}, Streifen=${dynOff.streifen}`,
+      );
+
+      // W10 P4: 4 Umleitungs-Aliasse offline → letzter guter Stand statt ruhiger Offline-Seite.
+      details.offline.aliase.offline = Object.fromEntries(Object.keys(ALIASSE).map((a) => [a, offline[a]]));
+      const aliasFehler = Object.keys(ALIASSE).filter((a) => {
+        const o = offline[a];
+        return !(o && o.art === "letzter guter Stand" && o.len >= 40 && o.streifen === true && o.breite === "412/412");
+      });
+      pruefe(
+        "Offline: 4 Umleitungs-Aliasse zeigen letzten guten Stand",
+        aliasFehler.length === 0,
+        Object.keys(ALIASSE)
+          .map((a) => `${a}→${ALIASSE[a]}: ${offline[a]?.art ?? "?"}, ${offline[a]?.len ?? 0} Zeichen, Streifen=${offline[a]?.streifen ?? "?"}`)
+          .join("; ") + (aliasFehler.length ? `; rot: ${aliasFehler.join(", ")}` : ""),
       );
 
       // Eine nie besuchte Shell-Route offline → ruhige Offline-Seite.
@@ -509,18 +582,71 @@ try {
       }
       await unbesuchtCtx.close().catch(() => undefined);
 
-      // API bleibt im Netz (kein Cache): offline muss fetch('/api/events') scheitern.
-      await page.goto(`${base}/`, { waitUntil: "domcontentloaded", timeout: 15000 }).catch(() => undefined);
-      const apiOffline = await page
-        .evaluate(async () => {
-          try {
-            const res = await fetch("/api/events", { cache: "no-store" });
-            return `antwort:${res.status}`;
-          } catch {
-            return "offline";
+      // W10 P4: /dev/* ist bewusst ausgenommen (nie im Cache, immer Netz).
+      {
+        await ctx.setOffline(true);
+        await page.waitForTimeout(150);
+        const devImCache = await page.evaluate(async (dev) => {
+          const names = (await caches.keys()).filter((n) => n.startsWith("hausboard-shell"));
+          const treffer = [];
+          for (const name of names) {
+            const cache = await caches.open(name);
+            for (const req of await cache.keys()) {
+              const pfad = new URL(req.url).pathname;
+              if (dev.some((d) => pfad === d || pfad.startsWith(`${d}/`))) treffer.push(pfad);
+            }
           }
-        })
-        .catch(() => "seite-ohne-js");
+          return treffer;
+        }, DEV_ROUTEN);
+        const holeDevOffline = () =>
+          page.evaluate(async (dev) => {
+            const out = {};
+            for (const route of dev) {
+              try {
+                const res = await fetch(route, { cache: "no-store" });
+                out[route] = `antwort:${res.status}`;
+              } catch {
+                out[route] = "offline";
+              }
+            }
+            return out;
+          }, DEV_ROUTEN);
+        let devOfflineFetch = await holeDevOffline();
+        for (let versuch = 0; versuch < 5 && !Object.values(devOfflineFetch).every((v) => v === "offline"); versuch += 1) {
+          await page.waitForTimeout(200);
+          devOfflineFetch = await holeDevOffline();
+        }
+        details.offline.dev = { online: devOnline, imCache: devImCache, offlineFetch: devOfflineFetch };
+        const devHeute = devOnline["/dev/heute"] ?? {};
+        // Next liefert die 404-Seite im Produktions-Build mit Status 200 und dem Text
+        // „404 This page could not be found.“ (Streaming); geprüft wird der sichtbare Inhalt.
+        const devHeute404 = /404/.test(devHeute.text ?? "") && /could not be found/i.test(devHeute.text ?? "");
+        pruefe(
+          "Offline ausgenommen: /dev/* nie im Cache, immer Netz (online /dev/heute zeigt 404-Seite)",
+          devHeute404 && devImCache.length === 0 && Object.values(devOfflineFetch).every((v) => v === "offline"),
+          `/dev/heute online: „${devHeute.text ?? "?"}“ (Status ${devHeute.status ?? 0}), /dev/styleguide online Status ${devOnline["/dev/styleguide"]?.status ?? 0} (nur Admin), im Cache: ${devImCache.join(",") || "keine"}, offline fetch: ${Object.entries(devOfflineFetch).map(([k, v]) => `${k}=${v}`).join(", ")}`,
+        );
+      }
+
+      // API bleibt im Netz (kein Cache): offline muss fetch('/api/events') scheitern.
+      await ctx.setOffline(true);
+      await page.goto(`${base}/`, { waitUntil: "domcontentloaded", timeout: 15000 }).catch(() => undefined);
+      const holeApiOffline = () =>
+        page
+          .evaluate(async () => {
+            try {
+              const res = await fetch("/api/events", { cache: "no-store" });
+              return `antwort:${res.status}`;
+            } catch {
+              return "offline";
+            }
+          })
+          .catch(() => "seite-ohne-js");
+      let apiOffline = await holeApiOffline();
+      for (let versuch = 0; versuch < 5 && apiOffline !== "offline"; versuch += 1) {
+        await page.waitForTimeout(200);
+        apiOffline = await holeApiOffline();
+      }
       details.offline.apiOffline = apiOffline;
       pruefe("Offline: /api bleibt im Netz", apiOffline === "offline", `fetch('/api/events') → ${apiOffline}`);
 
@@ -584,7 +710,9 @@ try {
 } finally {
   if (swOriginal) {
     try {
-      fs.writeFileSync(swPath, swOriginal);
+      await mitSwSperre(async () => {
+        fs.writeFileSync(swPath, swOriginal);
+      });
     } catch {
       // egal
     }

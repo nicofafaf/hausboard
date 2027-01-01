@@ -37,6 +37,25 @@ export function istImmerFrisch(pathname: string): boolean {
     pfad.startsWith("/api/") ||
     (pfad === "/activity" || pfad.startsWith("/activity/")) ||
     pfad.startsWith("/tv") ||
-    pfad.startsWith("/spiele/")
+    pfad.startsWith("/spiele/") ||
+    pfad === "/dev" ||
+    pfad.startsWith("/dev/")
   );
+}
+
+/**
+ * W10 P4: Umleitungs-Aliasse und ihr Zielpfad. Online wird der letzte gute
+ * Stand unter dem Ziel gespeichert; offline liefert der Alias diesen Stand.
+ * Muss zu ALIAS_ZIELE in public/sw.js passen.
+ */
+export const ALIAS_ZIELE: Readonly<Record<string, string>> = {
+  "/heute": "/",
+  "/rueckblick": "/verlauf",
+  "/verwaltung": "/verwalten",
+  "/zuruecksetzen": "/einstellungen",
+};
+
+/** Zielpfad eines Umleitungs-Aliassen oder null. */
+export function aliasZiel(pathname: string): string | null {
+  return ALIAS_ZIELE[normalisierePfad(pathname)] ?? null;
 }
