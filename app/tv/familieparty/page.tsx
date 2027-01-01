@@ -3,6 +3,8 @@ import { forbidden, redirect } from "next/navigation";
 import TvPagePresence from "@/components/tv/TvPagePresence";
 import TvFamiliePartyStart, { type FamiliePartyKarte } from "@/components/tv/TvFamiliePartyStart";
 import TvFamiliePartyStage from "@/components/tv/TvFamiliePartyStage";
+import FamiliePartyTv from "@/components/familieparty/FamiliePartyTv";
+import { FAMILIEPARTY_TEST_ZUSTAENDE, familiepartyTestSicht, type FamiliePartyTestZustand } from "@/lib/test/familieparty";
 import { getRoom } from "@/lib/games/runtime";
 import { publicRoom } from "@/lib/games/engine";
 import { creditPartyTaler } from "@/lib/familieparty/taler";
@@ -47,6 +49,17 @@ export default async function TvFamiliePartyPage({
         initialRoom={null}
       />
     );
+  }
+  // W11 P1: Nur mit Prüfflag zeigt der TV echte laufende und tiefe Spielzustände
+  // (Wurf, Gabelung, Zoll, Duell, Finale, Ergebnis, Minispiel) für den Sprachscan.
+  const testZustand = testDialogAus(
+    params.test_dialog,
+    FAMILIEPARTY_TEST_ZUSTAENDE.map((z) => `familieparty-${z}`),
+  );
+  if (testZustand) {
+    const zustand = testZustand.replace(/^familieparty-/, "") as FamiliePartyTestZustand;
+    const sicht = familiepartyTestSicht(zustand, "tv");
+    return <FamiliePartyTv code={sicht.code} initial={sicht.room} />;
   }
   const requested = (params.code ?? "").replace(/\D/g, "").slice(0, 6);
   const requestedRoom = requested ? getRoom(requested) : null;

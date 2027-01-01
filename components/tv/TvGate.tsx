@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import TvClock from "@/components/tv/TvClock";
 import { useGuestControl } from "@/components/tv/useGuestControl";
 import "./tvpair.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 type GateState = "loading" | "code" | "offline" | "no-code" | "forbidden";
 
@@ -18,6 +20,7 @@ export default function TvGate({
   stay = false,
   passiv = false,
   guestQr = false,
+  testCode = false,
 }: {
   allowPaired?: boolean;
   /** Immer auf der Verbindungsseite bleiben, auch mit gekoppeltem Handy. */
@@ -26,7 +29,10 @@ export default function TvGate({
   passiv?: boolean;
   /** QR-Code öffnet Gäste sofort als Steuerung, ohne Freigabe. */
   guestQr?: boolean;
+  /** W11 P1: Prüfmarke für den Code-Zustand im Sprachscan. */
+  testCode?: boolean;
 }) {
+  const s = sFuer(useSprache());
   const [gate, setGate] = useState<GateState>("loading");
   const [code, setCode] = useState<string | null>(null);
   const [origin, setOrigin] = useState("");
@@ -156,7 +162,8 @@ export default function TvGate({
       className="tvpair"
       data-pair-state={gate}
       data-passiv={passiv ? "true" : "false"}
-      aria-label="Mit dem Handy verbinden"
+      data-test-code={testCode ? "1" : undefined}
+      aria-label={s("Mit dem Handy verbinden")}
     >
       <div className="tvpair__bg" aria-hidden="true">
         <img
@@ -181,9 +188,9 @@ export default function TvGate({
           {passiv ? (
             <>
               <p className="tvpair__kicker">HausBoard</p>
-              <h1 className="tvpair__title">Mit dem Handy verbinden</h1>
+              <h1 className="tvpair__title">{s("Mit dem Handy verbinden")}</h1>
               <span className="tvpair__rule" aria-hidden="true" />
-              <p className="tvpair__hint">Scanne den QR-Code. Oder gib den Code am Handy ein.</p>
+              <p className="tvpair__hint">{s("Scanne den QR-Code. Oder gib den Code am Handy ein.")}</p>
             </>
           ) : null}
           {!passiv && gate === "code" ? (
@@ -194,10 +201,10 @@ export default function TvGate({
             >
               <p className="tvpair__gueststate" data-tv-guest-state role="status">
                 {guest.erlaubt === null
-                  ? "Wird geladen"
+                  ? s("Wird geladen")
                   : guest.erlaubt
-                    ? "Gäste dürfen steuern"
-                    : "Gäste sind gesperrt"}
+                    ? s("Gäste dürfen steuern")
+                    : s("Gäste sind gesperrt")}
               </p>
               <button
                 type="button"
@@ -206,13 +213,13 @@ export default function TvGate({
                 disabled={guest.busy || guest.erlaubt === null}
                 onClick={() => void guest.umschalten(!guest.erlaubt)}
               >
-                {guest.busy ? "Speichert" : guest.erlaubt ? "Gäste sperren" : "Gast freigeben"}
+                {guest.busy ? s("Speichert") : guest.erlaubt ? s("Gäste sperren") : s("Gast freigeben")}
               </button>
             </div>
           ) : null}
           {!passiv && gate === "code" && guest.fehler ? (
             <p className="tvpair__guestfehler" role="alert" data-tv-guest-error>
-              {guest.fehler}
+              {s(guest.fehler ?? "")}
             </p>
           ) : null}
         </div>
@@ -226,7 +233,7 @@ export default function TvGate({
                   src={`/api/qr?text=${encodeURIComponent(qrText)}`}
                   width={440}
                   height={440}
-                  alt="QR-Code zum Verbinden"
+                  alt={s("QR-Code zum Verbinden")}
                   data-tv-pair-qr
                 />
               ) : null}
@@ -234,7 +241,7 @@ export default function TvGate({
                 className="tvpair__code"
                 data-tv-pair-code
                 data-tv-connect-code={code}
-                aria-label={`Verbindungscode ${code}`}
+                aria-label={s("Verbindungscode {code}", { code })}
               >
                 {code}
               </p>
@@ -243,18 +250,18 @@ export default function TvGate({
 
           {gate === "offline" ? (
             <div className="tvpair__state" role="alert">
-              <p>Keine Verbindung.</p>
+              <p>{s("Keine Verbindung.")}</p>
               <button type="button" onClick={() => setAttempt((n) => n + 1)}>
-                Erneut versuchen
+                {s("Erneut versuchen")}
               </button>
             </div>
           ) : null}
 
           {gate === "no-code" || gate === "forbidden" ? (
             <div className="tvpair__state" role="alert">
-              <p>Kein Code verfügbar.</p>
+              <p>{s("Kein Code verfügbar.")}</p>
               <button type="button" onClick={() => setAttempt((n) => n + 1)}>
-                Erneut versuchen
+                {s("Erneut versuchen")}
               </button>
             </div>
           ) : null}

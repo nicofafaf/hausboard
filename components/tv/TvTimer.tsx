@@ -75,10 +75,13 @@ function ruhigeBewegung(): boolean {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export default function TvTimer() {
+export default function TvTimer({ startLaeuft = false }: { startLaeuft?: boolean } = {}) {
   const s = sFuer(useSprache());
   const router = useRouter();
-  const [zustand, setZustand] = useState<TimerState>(() => timerStart("aufgabe", 10));
+  const [zustand, setZustand] = useState<TimerState>(() => {
+    const start = timerStart("aufgabe", 10);
+    return startLaeuft ? { ...start, phase: "running", restMs: 10 * 60_000, endsAt: Date.now() + 10 * 60_000 } : start;
+  });
   const [jetzt, setJetzt] = useState(() => Date.now());
   const [ruhig, setRuhig] = useState(false);
   const zustandRef = useRef(zustand);
@@ -169,8 +172,9 @@ export default function TvTimer() {
   const anzeige = formatiereZeit(rest);
   const anteil = timerAnteil(zustand, jetzt);
   const laeuft = zustand.phase === "running";
-  const startLabel =
-    zustand.phase === "running" ? "Pause" : zustand.phase === "paused" ? "Weiter" : zustand.phase === "done" ? "Nochmal" : "Start";
+  const startLabel = s(
+    zustand.phase === "running" ? "Pause" : zustand.phase === "paused" ? "Weiter" : zustand.phase === "done" ? "Nochmal" : "Start",
+  );
   const balkenStyle = useMemo<React.CSSProperties>(
     () => ({ width: `${Math.round(anteil * 100)}%` }),
     [anteil],
@@ -236,7 +240,7 @@ export default function TvTimer() {
 
       <footer className="tvt__leiste">
         <button type="button" className="tvt__knopf tvt__knopf--haupt" data-tv-timer-toggle onClick={startPause}>
-          {s(startLabel)}
+          {startLabel}
         </button>
         <button type="button" className="tvt__knopf" data-tv-timer-reset onClick={neu}>
           {s("Neu")}

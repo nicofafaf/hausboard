@@ -18,6 +18,8 @@ import type { FamiliePartyKeys } from "@/lib/games/types";
 import { FP_PALETTE } from "@/lib/familieparty/design";
 import { fpCurrencyAsset } from "@/lib/familieparty/design";
 import styles from "./familiepartyCards.module.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 const themeVars = {
   "--fpc-ink": FP_PALETTE.ink,
@@ -45,7 +47,7 @@ export function FamiliePartyCurrencyBar({
   extra?: string | null;
 }) {
   const entries: { id: string; label: string; value: number }[] = [
-    { id: "taler", label: "Ruhm", value: coins },
+    { id: "taler", label: "Ruhm", value: coins }, // s() unten
   ];
   if (keys) {
     entries.push(
@@ -55,14 +57,15 @@ export function FamiliePartyCurrencyBar({
     );
   }
 
+  const s = sFuer(useSprache());
   return (
-    <ul className={styles.currency} style={themeVars} aria-label="Ruhm und Schlüssel">
+    <ul className={styles.currency} style={themeVars} aria-label={s("Ruhm und Schlüssel")}>
       {entries.map((entry) => (
         <li key={entry.id} className={styles.currencyItem}>
           <img className={styles.currencyIcon} src={fpCurrencyAsset(entry.id)} alt="" width={256} height={256} />
           <span aria-hidden="true">{entry.value}</span>
           <span className={styles.screenReader}>
-            {entry.value} {entry.label}
+            {entry.value} {s(entry.label)}
           </span>
         </li>
       ))}
@@ -86,10 +89,11 @@ interface ShopProps {
   label?: string;
 }
 
-export function FamiliePartyShop({ items, coins, keys, buy = null, label = "Shop" }: ShopProps) {
+export function FamiliePartyShop({ items, coins, keys, buy = null, label }: ShopProps) {
+  const s = sFuer(useSprache());
   return (
-    <section className={styles.shop} style={themeVars} aria-label={label}>
-      <FamiliePartyCurrencyBar coins={coins} keys={keys} extra={buy?.lockReason ?? null} />
+    <section className={styles.shop} style={themeVars} aria-label={label ? s(label) : s("Shop")}>
+      <FamiliePartyCurrencyBar coins={coins} keys={keys} extra={buy?.lockReason ? s(buy.lockReason) : null} />
       <ul className={styles.shopList}>
         {items.map((item) => {
           const tooExpensive = coins < item.price;
@@ -104,8 +108,8 @@ export function FamiliePartyShop({ items, coins, keys, buy = null, label = "Shop
                 height={256}
               />
               <span className={styles.shopText}>
-                <strong className={styles.shopName}>{item.name}</strong>
-                <span className={styles.shopEffect}>{item.effect}</span>
+                <strong className={styles.shopName}>{s(item.name)}</strong>
+                <span className={styles.shopEffect}>{s(item.effect)}</span>
               </span>
               <span className={styles.price}>
                 <img
@@ -126,7 +130,7 @@ export function FamiliePartyShop({ items, coins, keys, buy = null, label = "Shop
                     className="btn btn--quiet"
                     disabled={buy.disabled || Boolean(buy.lockReason) || tooExpensive || full}
                   >
-                    Kaufen
+                    {s("Kaufen")}
                   </button>
                 </form>
               ) : null}
@@ -143,7 +147,7 @@ export function FamiliePartyShop({ items, coins, keys, buy = null, label = "Shop
               className="btn btn--quiet"
               disabled={buy.disabled || Boolean(buy.lockReason) || coins < 20}
             >
-              Stern · 20 Ruhm
+              {s("Stern · 20 Ruhm")}
             </button>
           </form>
           <form action={familiepartyKeyAction}>
@@ -153,7 +157,7 @@ export function FamiliePartyShop({ items, coins, keys, buy = null, label = "Shop
               className="btn btn--quiet"
               disabled={buy.disabled || Boolean(buy.lockReason) || coins < 5}
             >
-              Schlüssel · 5 Ruhm
+              {s("Schlüssel · 5 Ruhm")}
             </button>
           </form>
         </div>

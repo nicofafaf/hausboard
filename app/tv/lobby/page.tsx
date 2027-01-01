@@ -4,6 +4,8 @@ import { getTvPageViewer } from "@/lib/auth";
 import { currentLobby, isLobbyKind, type LobbyKind } from "@/lib/lobby/service";
 import { ANONYMOUS_TV_ID } from "@/lib/tv/deviceToken";
 import { APP_VERSION_LABEL } from "@/lib/version";
+import { testDialogAus } from "@/lib/test/dialoge";
+import { lobbyTestSicht } from "@/lib/test/familieparty";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -17,10 +19,21 @@ export const metadata: Metadata = { title: "Lobby · TV · HausBoard" };
 export default async function TvLobbyPage({
   searchParams,
 }: {
-  searchParams: Promise<{ kind?: string }>;
+  searchParams: Promise<{ kind?: string; test_dialog?: string | string[] | string[][] }>;
 }) {
   const viewer = await getTvPageViewer();
   const params = await searchParams;
+  // W11 P1: Nur mit Prüfflag zeigt der TV eine echte Lobby mit Spielern für den Sprachscan.
+  if (testDialogAus(params.test_dialog, ["lobby-spieler"])) {
+    return (
+      <LobbyTv
+        initialLobby={lobbyTestSicht()}
+        initialVersion={APP_VERSION_LABEL}
+        autoKind={null}
+        testFest
+      />
+    );
+  }
   const lobby = currentLobby(viewer.personId);
   const requestedKind: LobbyKind | null = isLobbyKind(params.kind) ? params.kind : null;
   // Ein normaler Browser ohne TV-Gerät öffnet wie ein Fernseher im Wohnzimmer

@@ -17,6 +17,8 @@ import {
 } from "@/lib/familieparty/cards";
 import { FP_PALETTE, FP_PHOTOS } from "@/lib/familieparty/design";
 import styles from "./familiepartyCards.module.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 const themeVars = {
   "--fpc-ink": FP_PALETTE.ink,
@@ -38,6 +40,7 @@ interface CardProps {
 }
 
 export default function FamiliePartyCard({ cardId, faceDown = false, size = "tv", className }: CardProps) {
+  const s = sFuer(useSprache());
   const card: FamiliePartyCard | null = cardId ? cardById(cardId) : null;
   if (!faceDown && !card) return null;
 
@@ -52,7 +55,7 @@ export default function FamiliePartyCard({ cardId, faceDown = false, size = "tv"
         style={themeVars}
         data-card-id={card?.id ?? "rueckseite"}
       >
-        <span className={styles.screenReader}>Verdeckte Karte aus dem FamilieParty-Satz</span>
+        <span className={styles.screenReader}>{s("Verdeckte Karte aus dem FamilieParty-Satz")}</span>
         <span className={styles.back} aria-hidden="true">
           <img className={styles.backPhoto} src={FP_PHOTOS.cardBack} alt="" width={880} height={1184} />
           <img className={styles.backFrame} src="/assets/familieparty/card-back-frame.svg" alt="" width={750} height={1000} />

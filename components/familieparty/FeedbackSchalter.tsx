@@ -2,6 +2,8 @@
 
 import { memo } from "react";
 import { Icon } from "@/components/ui/hb";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 /**
  * Zwei Schalter für alle: „Ton" und „Bewegung".
@@ -26,13 +28,14 @@ export default memo(function FeedbackSchalter({
   className?: string;
   kompakt?: boolean;
 }) {
+  const s = sFuer(useSprache());
   return (
     <div
       className={["fp-schalter", kompakt ? "fp-schalter--kompakt" : "", className ?? ""]
         .filter(Boolean)
         .join(" ")}
       role="group"
-      aria-label="Ton und Bewegung"
+      aria-label={s("Ton und Bewegung")}
     >
       <button
         type="button"
@@ -43,7 +46,7 @@ export default memo(function FeedbackSchalter({
         <span className="fp-schalter__zeichen" aria-hidden>
           <Icon name={ton ? "check" : "close"} size={18} />
         </span>
-        <span className="fp-schalter__text">Ton {ton ? "an" : "aus"}</span>
+        <span className="fp-schalter__text">{s(ton ? "Ton an" : "Ton aus")}</span>
       </button>
       <button
         type="button"
@@ -54,7 +57,7 @@ export default memo(function FeedbackSchalter({
         <span className="fp-schalter__zeichen" aria-hidden>
           <Icon name={bewegung ? "play" : "pause"} size={18} />
         </span>
-        <span className="fp-schalter__text">Bewegung {bewegung ? "an" : "aus"}</span>
+        <span className="fp-schalter__text">{s(bewegung ? "Bewegung an" : "Bewegung aus")}</span>
       </button>
     </div>
   );

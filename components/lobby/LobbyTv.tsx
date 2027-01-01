@@ -59,10 +59,13 @@ export default function LobbyTv({
   initialLobby,
   initialVersion,
   autoKind,
+  testFest = false,
 }: {
   initialLobby: LobbyView | null;
   initialVersion: string;
   autoKind: LobbyKind | null;
+  /** W11 P1: Nur für den Sprachscan: Lobby bleibt fest, kein Nachfragen beim Server. */
+  testFest?: boolean;
 }) {
   const s = sFuer(useSprache());
   const [lobby, setLobby] = useState<LobbyView | null>(initialLobby);
@@ -104,9 +107,10 @@ export default function LobbyTv({
   }, []);
 
   useEffect(() => {
+    if (testFest) return;
     const id = window.setInterval(() => void load(), POLL_MS);
     return () => window.clearInterval(id);
-  }, [load]);
+  }, [load, testFest]);
 
   const open = useCallback(async (kind: LobbyKind) => {
     if (openingRef.current) return;
@@ -124,10 +128,10 @@ export default function LobbyTv({
       if (res.ok && data?.lobby) {
         setLobby(data.lobby);
       } else {
-        setError(data?.error ?? "Die Lobby ließ sich nicht öffnen.");
+        setError(data?.error ?? s("Die Lobby ließ sich nicht öffnen."));
       }
     } catch {
-      setError("Keine Verbindung.");
+      setError(s("Keine Verbindung."));
     } finally {
       openingRef.current = false;
       setBusy(false);
@@ -136,7 +140,7 @@ export default function LobbyTv({
 
   // /tv/activity & Co.: fehlt die passende Lobby, öffnet der TV sie selbst.
   useEffect(() => {
-    if (!autoKind || autoDone.current) return;
+    if (testFest || !autoKind || autoDone.current) return;
     if (lobby && lobby.kind === autoKind) {
       autoDone.current = true;
       return;
@@ -163,7 +167,7 @@ export default function LobbyTv({
           lobby?: LobbyView | null;
         } | null;
         if (!res.ok || !data?.ok) {
-          setError(data?.error ?? "Das hat nicht geklappt.");
+          setError(data?.error ?? s("Das hat nicht geklappt."));
           return false;
         }
         if (data.lobby !== undefined) {
@@ -173,7 +177,7 @@ export default function LobbyTv({
         }
         return true;
       } catch {
-        setError("Keine Verbindung.");
+        setError(s("Keine Verbindung."));
         return false;
       } finally {
         setBusy(false);
@@ -352,7 +356,7 @@ export default function LobbyTv({
     if (!editingTeamId) return;
     const name = editName.trim();
     if (!name) {
-      setError("Der Teamname fehlt.");
+      setError(s("Der Teamname fehlt."));
       return;
     }
     const ok = await control("renameTeam", { teamId: editingTeamId, name });
@@ -387,7 +391,7 @@ export default function LobbyTv({
     if (!editingDeviceId) return;
     const name = editDeviceName.replace(/\s+/g, " ").trim();
     if (!name) {
-      setError("Der Name fehlt.");
+      setError(s("Der Name fehlt."));
       return;
     }
     const ok = await control("rename", { device: editingDeviceId, name });
@@ -422,9 +426,9 @@ export default function LobbyTv({
         </header>
 
         <div className="lobbytv__choosebody">
-          <h1 className="lobbytv__title">Lobby öffnen</h1>
+          <h1 className="lobbytv__title">{s("Lobby öffnen")}</h1>
           <span className="lobbytv__rule" aria-hidden="true" />
-          <div className="lobbytv__kinds" role="group" aria-label="Lobby öffnen">
+          <div className="lobbytv__kinds" role="group" aria-label={s("Lobby öffnen")}>
             {LOBBY_KINDS.map((entry, index) => (
               <button
                 key={entry}
@@ -436,7 +440,7 @@ export default function LobbyTv({
                 disabled={busy}
                 onClick={() => void open(entry)}
               >
-                {LOBBY_KIND_LABEL[entry]}
+                {s(LOBBY_KIND_LABEL[entry])}
               </button>
             ))}
           </div>
@@ -476,7 +480,7 @@ export default function LobbyTv({
           busy={busy}
           error={error}
         />
-        <div className="lobbytv__stagebar" role="group" aria-label="Partie leiten">
+        <div className="lobbytv__stagebar" role="group" aria-label={s("Partie leiten")}>
           {activity.phase !== "ergebnis" ? (
             <button
               type="button"
@@ -486,7 +490,7 @@ export default function LobbyTv({
               disabled={busy}
               onClick={() => void control("end")}
             >
-              Ende
+              {s("Ende")}
             </button>
           ) : null}
           <button
@@ -497,7 +501,7 @@ export default function LobbyTv({
             disabled={busy}
             onClick={() => void control("close")}
           >
-            Lobby schließen
+            {s("Lobby schließen")}
           </button>
         </div>
         {error ? (
@@ -530,7 +534,7 @@ export default function LobbyTv({
       </header>
 
       <div className="lobbytv__grid">
-        <section className="lobbytv__join" aria-label="Code zum Verbinden">
+        <section className="lobbytv__join" aria-label={s("Code zum Verbinden")}>
           <h1 className="lobbytv__title">{lobby.title}</h1>
           <span className="lobbytv__rule" aria-hidden="true" />
           <div className="lobbytv__codewrap">
@@ -540,7 +544,7 @@ export default function LobbyTv({
                 src={`/api/qr?text=${encodeURIComponent(qrText)}`}
                 width={280}
                 height={280}
-                alt="QR-Code zum Verbinden"
+                alt={s("QR-Code zum Verbinden")}
                 data-lobby-qr
                 data-tv-connect-qr
               />
@@ -551,16 +555,16 @@ export default function LobbyTv({
               className="lobbytv__code"
               data-lobby-code-value
               data-tv-connect-code={lobby.code}
-              aria-label={`Code ${lobby.code}`}
+              aria-label={s("Code {code}", { code: lobby.code })}
             >
               {lobby.code}
             </p>
           </div>
-          <p className="lobbytv__path">verbinden</p>
+          <p className="lobbytv__path">{s("verbinden")}</p>
 
           <div className="lobbytv__devices-block">
             <div className="lobbytv__sidehead">
-              <h2 className="lobbytv__h2">Verbunden</h2>
+              <h2 className="lobbytv__h2">{s("Verbunden")}</h2>
               <div className="lobbytv__devnav">
                 {devicePageCount > 1 ? (
                   <>
@@ -570,10 +574,10 @@ export default function LobbyTv({
                       data-device-page="prev"
                       data-lobby-focus
                       disabled={busy || safeDevicePage === 0}
-                      aria-label="Vorige Geräte"
+                      aria-label={s("Vorige Geräte")}
                       onClick={() => setDevicePage(safeDevicePage - 1)}
                     >
-                      Zurück
+                      {s("Zurück")}
                     </button>
                     <span className="lobbytv__pageno" data-device-page-no>
                       {safeDevicePage + 1} / {devicePageCount}
@@ -584,10 +588,10 @@ export default function LobbyTv({
                       data-device-page="next"
                       data-lobby-focus
                       disabled={busy || safeDevicePage >= devicePageCount - 1}
-                      aria-label="Weitere Geräte"
+                      aria-label={s("Weitere Geräte")}
                       onClick={() => setDevicePage(safeDevicePage + 1)}
                     >
-                      Weiter
+                      {s("Weiter")}
                     </button>
                   </>
                 ) : null}
@@ -630,7 +634,7 @@ export default function LobbyTv({
                             value={editDeviceName}
                             maxLength={20}
                             autoComplete="off"
-                            aria-label={`Neuer Name für ${device.name}`}
+                            aria-label={s("Neuer Name für {name}", { name: device.name })}
                             onChange={(event) => setEditDeviceName(event.target.value)}
                             onKeyDown={(event) => {
                               if (event.key === "Escape") {
@@ -662,7 +666,7 @@ export default function LobbyTv({
                                 setEditDeviceName("");
                               }}
                             >
-                              Abbrechen
+                              {s("Abbrechen")}
                             </button>
                           </div>
                         </form>
@@ -676,7 +680,7 @@ export default function LobbyTv({
                             />
                             <span className="lobbytv__devname">{device.name}</span>
                             <span className="lobbytv__devmeta">
-                              {device.teamName ?? device.roleLabel}
+                              {device.teamName ?? s(device.roleLabel)}
                             </span>
                           </div>
                           <div className="lobbytv__devactions">
@@ -686,10 +690,10 @@ export default function LobbyTv({
                               data-device-rename={device.id}
                               data-lobby-focus
                               disabled={busy}
-                              aria-label={`${device.name} umbenennen`}
+                              aria-label={s("{name} umbenennen", { name: device.name })}
                               onClick={() => startDeviceRename(device.id, device.name)}
                             >
-                              Name
+                              {s("Name")}
                             </button>
                             {switchRole ? (
                               <button
@@ -699,10 +703,10 @@ export default function LobbyTv({
                                 data-device-role-current={device.role}
                                 data-lobby-focus
                                 disabled={busy}
-                                aria-label={`Recht von ${device.name}: ${ROLE_TITLE[device.role]}. Wechseln zu ${ROLE_TITLE[switchRole]}.`}
+                                aria-label={s("Recht von {name}: {alt}. Wechseln zu {neu}.", { name: device.name, alt: s(ROLE_TITLE[device.role]), neu: s(ROLE_TITLE[switchRole]) })}
                                 onClick={() => void control("role", { device: device.id, role: switchRole })}
                               >
-                                {ROLE_TITLE[device.role]}
+                                {s(ROLE_TITLE[device.role])}
                               </button>
                             ) : null}
                             <button
@@ -711,10 +715,10 @@ export default function LobbyTv({
                               data-lobby-kick={device.id}
                               data-lobby-focus
                               disabled={busy}
-                              aria-label={`${device.name} trennen`}
+                              aria-label={s("{name} trennen", { name: device.name })}
                               onClick={() => void control("kick", { device: device.id })}
                             >
-                              Trennen
+                              {s("Trennen")}
                             </button>
                           </div>
                         </>
@@ -727,11 +731,11 @@ export default function LobbyTv({
           </div>
         </section>
 
-        <section className="lobbytv__side" aria-label="Teams und Leitung">
+        <section className="lobbytv__side" aria-label={s("Teams und Leitung")}>
           {lobby.kind === "activity" && activity ? (
             <>
               <div className="lobbytv__sidehead lobbytv__teamhead">
-                <h2 className="lobbytv__h2">Teams</h2>
+                <h2 className="lobbytv__h2">{s("Teams")}</h2>
                 <div className="lobbytv__teamnav">
                   {pageCount > 1 ? (
                     <>
@@ -741,7 +745,7 @@ export default function LobbyTv({
                         data-team-page="prev"
                         data-lobby-focus
                         disabled={busy || safePage === 0}
-                        aria-label="Vorige Teams"
+                        aria-label={s("Vorige Teams")}
                         onClick={() => setTeamPage(safePage - 1)}
                       >
                         Zurück
@@ -755,7 +759,7 @@ export default function LobbyTv({
                         data-team-page="next"
                         data-lobby-focus
                         disabled={busy || safePage >= pageCount - 1}
-                        aria-label="Weitere Teams"
+                        aria-label={s("Weitere Teams")}
                         onClick={() => setTeamPage(safePage + 1)}
                       >
                         Weiter
@@ -845,15 +849,15 @@ export default function LobbyTv({
                           </div>
                         </form>
                       ) : confirming ? (
-                        <div className="lobbytv__teamconfirm" role="group" aria-label="Team löschen">
+                        <div className="lobbytv__teamconfirm" role="group" aria-label={s("Team löschen")}>
                           <p className="lobbytv__teamconfirmtext">
-                            {team.name} löschen?
+                            {s("{name} löschen?", { name: team.name })}
                             <span className="lobbytv__teamconfirmmeta">
                               {members.length === 0
-                                ? "Keine Person betroffen."
+                                ? s("Keine Person betroffen.")
                                 : members.length === 1
-                                  ? `${members[0]!.name} kommt in ein freies Team.`
-                                  : `${members.length} Personen kommen in freie Teams.`}
+                                  ? s("{name} kommt in ein freies Team.", { name: members[0]!.name })
+                                  : s("{n} Personen kommen in freie Teams.", { n: members.length })}
                             </span>
                           </p>
                           <div className="lobbytv__teamactions">
@@ -865,7 +869,7 @@ export default function LobbyTv({
                               disabled={busy}
                               onClick={() => void deleteTeam(team.id)}
                             >
-                              Ja, löschen
+                              {s("Ja, löschen")}
                             </button>
                             <button
                               type="button"
@@ -876,7 +880,7 @@ export default function LobbyTv({
                               autoFocus
                               onClick={() => setConfirmTeamId(null)}
                             >
-                              Abbrechen
+                              {s("Abbrechen")}
                             </button>
                           </div>
                         </div>
@@ -887,7 +891,7 @@ export default function LobbyTv({
                               {team.name}
                             </p>
                             <p className="lobbytv__teamcount" data-team-count-label>
-                              {members.length === 1 ? "1 Platz" : `${members.length} Plätze`}
+                              {s("{n} Platz", { n: members.length })}
                             </p>
                             <p className="lobbytv__teammembers" data-team-members>
                               {members.length === 0
@@ -902,10 +906,10 @@ export default function LobbyTv({
                               data-team-rename={team.id}
                               data-lobby-focus
                               disabled={busy}
-                              aria-label={`Team ${team.name} umbenennen`}
+                              aria-label={s("Team {name} umbenennen", { name: team.name })}
                               onClick={() => startRename(team.id, team.name)}
                             >
-                              Name
+                              {s("Name")}
                             </button>
                             <button
                               type="button"
@@ -913,11 +917,11 @@ export default function LobbyTv({
                               data-team-delete={team.id}
                               data-lobby-focus
                               disabled={busy || !canDelete}
-                              aria-label={`Team ${team.name} löschen`}
-                              title={canDelete ? undefined : "Mindestens zwei Teams bleiben."}
+                              aria-label={s("Team {name} löschen", { name: team.name })}
+                              title={canDelete ? undefined : s("Mindestens zwei Teams bleiben.")}
                               onClick={() => setConfirmTeamId(team.id)}
                             >
-                              Team löschen
+                              {s("Team löschen")}
                             </button>
                           </div>
                         </>
@@ -927,10 +931,10 @@ export default function LobbyTv({
                 })}
               </ul>
 
-              <div className="lobbytv__controls" role="group" aria-label="Partie leiten">
+              <div className="lobbytv__controls" role="group" aria-label={s("Partie leiten")}>
                 <div className="lobbytv__controlrow">
                   <div className="lobbytv__setting">
-                    <span className="lobbytv__label">Zugzeit</span>
+                    <span className="lobbytv__label">{s("Zugzeit")}</span>
                     <div className="lobbytv__choices">
                       {lobby.turnOptions.map((seconds) => (
                         <button
@@ -952,10 +956,10 @@ export default function LobbyTv({
                 <div className="lobbytv__controlrow lobbytv__controlrow--end">
                   <p className="lobbytv__status" data-lobby-countdown>
                     {countdown !== null
-                      ? `Start in ${countdown} s`
+                      ? s("Start in {n} s", { n: countdown })
                       : activity.hold && activity.canStart
-                        ? "Teams bereit · Start am TV"
-                        : "Warte auf zwei Teams"}
+                        ? s("Teams bereit · Start am TV")
+                        : s("Warte auf zwei Teams")}
                   </p>
                   <div className="lobbytv__actions">
                     <button
@@ -976,7 +980,7 @@ export default function LobbyTv({
                       disabled={busy}
                       onClick={() => void control("close")}
                     >
-                      Lobby schließen
+                      {s("Lobby schließen")}
                     </button>
                   </div>
                 </div>
@@ -986,12 +990,12 @@ export default function LobbyTv({
 
           {lobby.kind === "spiel" && lobby.game ? (
             <div className="lobbytv__game">
-              <h2 className="lobbytv__h2">Spiel</h2>
+              <h2 className="lobbytv__h2">{s("Spiel")}</h2>
               <p className="lobbytv__gametitle">{lobby.title}</p>
               <p className="lobbytv__gamestate" data-lobby-game-state>
-                {lobby.game.phase === "lobby" ? "Wartet auf Mitspieler" : "Läuft"}
+                {s(lobby.game.phase === "lobby" ? "Wartet auf Mitspieler" : "Läuft")}
               </p>
-              <p className="lobbytv__gamenote">Startet von selbst, sobald zwei Personen da sind.</p>
+              <p className="lobbytv__gamenote">{s("Startet von selbst, sobald zwei Personen da sind.")}</p>
               <div className="lobbytv__controls">
                 <div className="lobbytv__actions">
                   <button
@@ -1005,7 +1009,7 @@ export default function LobbyTv({
                     Start
                   </button>
                   <Link className="lobbytv__btn" href={lobby.game.tvHref} data-lobby-focus>
-                    Bühne
+                    {s("Bühne")}
                   </Link>
                   <button
                     type="button"
@@ -1015,7 +1019,7 @@ export default function LobbyTv({
                     disabled={busy}
                     onClick={() => void control("close")}
                   >
-                    Lobby schließen
+                    {s("Lobby schließen")}
                   </button>
                 </div>
               </div>
@@ -1024,8 +1028,8 @@ export default function LobbyTv({
 
           {lobby.kind !== "activity" && lobby.kind !== "spiel" ? (
             <div className="lobbytv__game">
-              <h2 className="lobbytv__h2">{LOBBY_KIND_LABEL[lobby.kind]}</h2>
-              <p className="lobbytv__gamenote">Verbunden, sobald jemand den Code eingibt.</p>
+              <h2 className="lobbytv__h2">{s(LOBBY_KIND_LABEL[lobby.kind])}</h2>
+              <p className="lobbytv__gamenote">{s("Verbunden, sobald jemand den Code eingibt.")}</p>
               <div className="lobbytv__controls">
                 <div className="lobbytv__actions">
                   <button
@@ -1036,7 +1040,7 @@ export default function LobbyTv({
                     disabled={busy}
                     onClick={() => void control("close")}
                   >
-                    Lobby schließen
+                    {s("Lobby schließen")}
                   </button>
                 </div>
               </div>

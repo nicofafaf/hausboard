@@ -56,12 +56,15 @@ import { figurAusPerson } from "@/lib/figur";
 import { spieleSiegFanfare } from "./siegFanfare";
 
 import { Icon, Karte, Laden, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 function totalKeys(keys: PublicFamiliePartyState["keys"][string] | undefined): number {
   return (keys?.haus ?? 0) + (keys?.golden ?? 0) + (keys?.rostig ?? 0);
 }
 
 function CityBoard({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState }) {
+  const s = sFuer(useSprache());
   const board = fp.board;
   const boardRef = useRef<HTMLDivElement | null>(null);
   const fieldsRef = useRef(new Map<string, HTMLLIElement>());
@@ -139,7 +142,7 @@ function CityBoard({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState
     step?.playerId === playerId ? step.position : (fp.positions[playerId] ?? 0);
 
   return (
-    <div className="fp-board" aria-label="Stadtkarte" ref={boardRef}>
+    <div className="fp-board" aria-label={s("Stadtkarte")} ref={boardRef}>
       <BrandCorner className="fp-brandcorner" />
       <div className="fp-board__legend">
         {board.quarters.map((quarter) => (
@@ -190,12 +193,12 @@ function CityBoard({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState
                 ]
                   .filter(Boolean)
                   .join(" ")}
-                aria-label={`Feld ${field.index + 1}: ${field.name}, ${field.kind}`}
+                aria-label={s("Feld {n}: {name}, {kind}", { n: field.index + 1, name: s(field.name), kind: fieldKindLabel(field.kind) })}
               >
                 <span className="fp-field__number">{field.index + 1}</span>
                 <span className="fp-field__name">{field.name}</span>
                 <span className="fp-field__kind">
-                  {field.effect === "gabelung" ? "Gabelung" : fieldKindLabel(field.kind)}
+                  {s(field.effect === "gabelung" ? "Gabelung" : fieldKindLabel(field.kind))}
                 </span>
                 {outgoing.length > 1 ? (
                   <span className="fp-field__fork">
@@ -204,10 +207,10 @@ function CityBoard({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState
                       .join(" / ")}
                   </span>
                 ) : shortcut && destination ? (
-                  <span className="fp-field__shortcut">Abkürzung <Icon name="chevron-right" size={14} /> {destination}</span>
+                  <span className="fp-field__shortcut">{s("Abkürzung")} <Icon name="chevron-right" size={14} /> {destination}</span>
                 ) : null}
                 {people.length > 0 ? (
-                  <span className="fp-field__people" aria-label={`Hier: ${people.map((player) => player.name).join(", ")}`}>
+                  <span className="fp-field__people" aria-label={s("Hier: {x}", { x: people.map((player) => player.name).join(", ") })}>
                     {people.map((player) => {
                       const leader = fp.leaderIds.includes(player.id);
                       return (
@@ -224,7 +227,7 @@ function CityBoard({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState
                         >
                           <FpFigur name={player.name} seed={player.id} size={24} />
                           {leader ? (
-                            <span className="fp-token__lantern" aria-label="Laterne">
+                            <span className="fp-token__lantern" aria-label={s("Laterne")}>
                               <Icon name="sun" size={12} variant="filled" />
                             </span>
                           ) : null}
@@ -251,6 +254,7 @@ function TvJunction({
   code: string;
   hostId: string;
 }) {
+  const s = sFuer(useSprache());
   const junction = fp.junction;
   const [selected, setSelected] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
@@ -287,12 +291,12 @@ function TvJunction({
 
   if (!junction) return null;
   return (
-    <section ref={sectionRef} className="fp-junction fp-junction--tv" aria-live="assertive" aria-label="Wegwahl am TV">
+    <section ref={sectionRef} className="fp-junction fp-junction--tv" aria-live="assertive" aria-label={s("Wegwahl am TV")}>
       <div className="fp-junction__head">
-        <p className="fp-tv__kicker">Gabelung</p>
+        <p className="fp-tv__kicker">{s("Gabelung")}</p>
         <h2>{boardJunctionName(junction.nodeId)}</h2>
         <p>
-          {canChoose ? "Weg wählen, Enter bestätigt." : "Die aktive Person wählt am Handy."}
+          {canChoose ? s("Weg wählen, Enter bestätigt.") : s("Die aktive Person wählt am Handy.")}
         </p>
       </div>
       <div className="fp-junction__targets">
@@ -310,11 +314,11 @@ function TvJunction({
                 onClick={() => setSelected(index)}
                 disabled={!canChoose}
               >
-                <span className="fp-junction__label">{option.label}</span>
+                <span className="fp-junction__label">{option.label.split(", ").map((teil) => s(teil)).join(", ")}</span>
                 <span className="fp-junction__meta">
-                  {route} · {option.cost > 0 ? `${option.cost} Ruhm` : "kostenlos"}
+                  {s(route)} · {option.cost > 0 ? s("{n} Ruhm", { n: option.cost }) : s("kostenlos")}
                 </span>
-                {folge ? <span className="fp-junction__meta">{folge}</span> : null}
+                {folge ? <span className="fp-junction__meta">{s(folge)}</span> : null}
               </SekundaerKnopf>
             </form>
           );
@@ -347,6 +351,7 @@ function useTvClock(active: boolean): number {
 }
 
 function DuelStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
+  const s = sFuer(useSprache());
   const duel = fp.duel;
   const result = fp.lastDuel;
   const clock = useTvClock(Boolean(duel));
@@ -355,13 +360,13 @@ function DuelStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
     if (!result) return null;
     return (
       <section className="fp-duel fp-duel--tv-done" aria-live="polite">
-        <p className="fp-duel__kicker">Duell beendet</p>
+        <p className="fp-duel__kicker">{s("Duell beendet")}</p>
         <div className="fp-duel__names">
           <strong>{result.challengerName}</strong>
-          <span aria-hidden>gegen</span>
+          <span aria-hidden>{s("gegen")}</span>
           <strong>{result.targetName}</strong>
         </div>
-        <p className="fp-duel__message">{result.message}</p>
+        <p className="fp-duel__message">{s(result.message ?? "")}</p>
       </section>
     );
   }
@@ -373,20 +378,20 @@ function DuelStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
     <section
       className={`fp-duel fp-duel--live${duel.phase === "ergebnis" && !duel.roundDraw ? " is-treffer" : ""}`}
       aria-live="assertive"
-      aria-label="Duell am Feld"
+      aria-label={s("Duell am Feld")}
     >
       <header className="fp-duel__head">
         <p className="fp-duel__kicker">
-          Duell · Best of 3 · Einsatz {duel.stake} Ruhm
+          {s("Duell · Best of 3 · Einsatz {n} Ruhm", { n: duel.stake })}
         </p>
         <p className="fp-duel__round">
-          Runde {duel.round}
-          {duel.round > duel.roundsTotal ? " · Entscheidungsrunde" : ` von ${duel.roundsTotal}`}
+          {s("Runde {n}", { n: duel.round })}
+          {duel.round > duel.roundsTotal ? s(" · Entscheidungsrunde") : s(" von {n}", { n: duel.roundsTotal })}
         </p>
       </header>
       <div className="fp-duel__names">
         <strong>{duel.challengerName}</strong>
-        <span className="fp-duel__score" aria-label={`Stand ${winsChallenger} zu ${winsTarget}`}>
+        <span className="fp-duel__score" aria-label={s("Stand {a} zu {b}", { a: winsChallenger, b: winsTarget })}>
           {winsChallenger} : {winsTarget}
         </span>
         <strong>{duel.targetName}</strong>
@@ -394,7 +399,7 @@ function DuelStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
 
       {duel.phase === "bereit" ? (
         <div className="fp-duel__phase">
-          <p className="fp-duel__phase-title">Bereit?</p>
+          <p className="fp-duel__phase-title">{s("Bereit?")}</p>
           <div className="fp-duel__ready">
             <span className={duel.ready[duel.challengerId] ? "is-ready" : ""}>
               {duel.ready[duel.challengerId] ? (
@@ -413,14 +418,14 @@ function DuelStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
               {duel.targetName}
             </span>
           </div>
-          <p className="fp-duel__clock">Noch {secondsLeft(duel.readyEndsAt, jetzt)} s</p>
+          <p className="fp-duel__clock">{s("Noch {n} s", { n: secondsLeft(duel.readyEndsAt, jetzt) })}</p>
         </div>
       ) : null}
 
       {duel.phase === "countdown" ? (
         <div className="fp-duel__phase">
-          <p className="fp-duel__phase-title">Gleich geht es los</p>
-          <p className="fp-duel__count" aria-label="Countdown">
+          <p className="fp-duel__phase-title">{s("Gleich geht es los")}</p>
+          <p className="fp-duel__count" aria-label={s("Countdown")}>
             {Math.max(1, Math.ceil((duel.countdownEndsAt - jetzt) / 1000))}
           </p>
         </div>
@@ -428,15 +433,15 @@ function DuelStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
 
       {duel.phase === "spiel" ? (
         <div className="fp-duel__phase">
-          <p className="fp-duel__game">{duel.currentGameName}</p>
-          <p className="fp-duel__instruction">{duel.instruction}</p>
+          <p className="fp-duel__game">{s(duel.currentGameName ?? "")}</p>
+          <p className="fp-duel__instruction">{s(duel.instruction ?? "")}</p>
           {duel.currentGameId === "reaktion" ? (
             <div className={`fp-duel__signal${signal ? " is-on" : ""}`}>
-              {signal ? "JETZT" : "Warte auf das Signal"}
+              {signal ? s("JETZT") : s("Warte auf das Signal")}
             </div>
           ) : null}
           {duel.currentGameId === "folge" ? (
-            <div className="fp-duel__sequence" aria-label="Tippfolge">
+            <div className="fp-duel__sequence" aria-label={s("Tippfolge")}>
               {duel.sequence.map((symbol, index) => (
                 <span key={index}>
                   <DuelSymbol symbol={symbol} />
@@ -447,10 +452,10 @@ function DuelStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
           {duel.currentGameId === "takt" ? (
             <div className="fp-duel__takt">
               <span>2,0 s</span>
-              <p>Am Handy halten und im richtigen Moment loslassen.</p>
+              <p>{s("Am Handy halten und im richtigen Moment loslassen.")}</p>
             </div>
           ) : null}
-          <p className="fp-duel__clock">Noch {secondsLeft(duel.endsAt ?? jetzt, jetzt)} s</p>
+          <p className="fp-duel__clock">{s("Noch {n} s", { n: secondsLeft(duel.endsAt ?? jetzt, jetzt) })}</p>
         </div>
       ) : null}
 
@@ -458,10 +463,10 @@ function DuelStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
         <div className="fp-duel__phase">
           <p className="fp-duel__phase-title">
             {duel.roundDraw
-              ? "Gleichstand"
-              : `${duel.roundWinnerName ?? "Jemand"} gewinnt Runde ${duel.round}`}
+              ? s("Gleichstand")
+              : s("{name} gewinnt Runde {n}", { name: duel.roundWinnerName ?? s("Jemand"), n: duel.round })}
           </p>
-          <p className="fp-duel__clock">Weiter …</p>
+          <p className="fp-duel__clock">{s("Weiter …")}</p>
         </div>
       ) : null}
 
@@ -471,12 +476,12 @@ function DuelStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/assets/familieparty/cards/sonder-duell.svg" alt="" className="fp-duel__icon" />
             <div className="fp-duel__cardtext">
-              <p className="fp-duel__cardtitle">Duellkarte</p>
-              <p>Best of 3 · Einsatz {duel.stake} Ruhm. Der Sieger nimmt den Einsatz.</p>
+              <p className="fp-duel__cardtitle">{s("Duellkarte")}</p>
+              <p>{s("Best of 3 · Einsatz {n} Ruhm. Der Sieger nimmt den Einsatz.", { n: duel.stake })}</p>
             </div>
           </Karte>
-          <p className="fp-duel__winner">{duel.winnerName ?? "Jemand"}</p>
-          <p className="fp-duel__message">{duel.message}</p>
+          <p className="fp-duel__winner">{duel.winnerName ?? s("Jemand")}</p>
+          <p className="fp-duel__message">{s(duel.message ?? "")}</p>
         </div>
       ) : null}
     </section>
@@ -488,24 +493,25 @@ function secondsLeft(until: number, now: number): number {
 }
 
 function FinaleStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
+  const s = sFuer(useSprache());
   const finale = fp.finale;
   if (!finale) return null;
   const open = finale.window ? now >= finale.window.start && now <= finale.window.end : false;
   return (
-    <section className="fp-finale" aria-live="polite" aria-label="Finale an der Schleuse Horkheim">
+    <section className="fp-finale" aria-live="polite" aria-label={s("Finale an der Schleuse Horkheim")}>
       <header className="fp-finale__head">
         <div>
-          <p className="fp-finale__kicker">Finale · Schleuse Horkheim</p>
-          <h2>Schleusentor</h2>
+          <p className="fp-finale__kicker">{s("Finale · Schleuse Horkheim")}</p>
+          <h2>{s("Schleusentor")}</h2>
         </div>
         <p className="fp-finale__clock">
-          {finale.turnEndsAt ? `Noch ${secondsLeft(finale.turnEndsAt, now)} s` : "Ergebnis"}
+          {finale.turnEndsAt ? s("Noch {n} s", { n: secondsLeft(finale.turnEndsAt, now) }) : s("Ergebnis")}
         </p>
       </header>
       <p className="fp-finale__lead">
-        {finale.currentName ?? "Niemand"} ist am Tor · Durchgang {Math.min(finale.gate + 1, finale.gates)} von {finale.gates}
+        {s("{name} ist am Tor · Durchgang {a} von {b}", { name: finale.currentName ?? s("Niemand"), a: Math.min(finale.gate + 1, finale.gates), b: finale.gates })}
       </p>
-      <div className={`fp-finale__gate ${open ? "is-open" : ""}`} aria-label="Timing-Fenster">
+      <div className={`fp-finale__gate ${open ? "is-open" : ""}`} aria-label={s("Timing-Fenster")}>
         <div className="fp-finale__gatebar">
           <span className="fp-finale__gatefill" />
           {finale.window ? (
@@ -518,12 +524,12 @@ function FinaleStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) 
             />
           ) : null}
         </div>
-        <strong>{open ? "JETZT" : "Warten"}</strong>
-        <small>Das Fenster wird mit jedem Durchgang enger.</small>
+        <strong>{open ? s("JETZT") : s("Warten")}</strong>
+        <small>{s("Das Fenster wird mit jedem Durchgang enger.")}</small>
       </div>
       {finale.retryPending ? (
         <p className="fp-finale__retry">
-          Verpasst. {finale.currentHasMarker ? "Die Schleusen-Marke öffnet einen zweiten Versuch." : "Keine Marke im Gepäck."}
+          {s("Verpasst.")} {finale.currentHasMarker ? s("Die Schleusen-Marke öffnet einen zweiten Versuch.") : s("Keine Marke im Gepäck.")}
         </p>
       ) : null}
       <ol className="fp-finale__order">
@@ -531,15 +537,15 @@ function FinaleStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) 
           <li key={row.playerId} className={row.isCurrent ? "is-current" : ""}>
             <span>{index + 1}.</span>
             <strong>{row.name}</strong>
-            <span>{row.keys} Schlüssel</span>
-            <span>{row.hits} Treffer</span>
-            {row.hasMarker ? <span className="fp-finale__marker">Marke</span> : null}
+            <span>{s("{n} Schlüssel", { n: row.keys })}</span>
+            <span>{s("{n} Treffer", { n: row.hits })}</span>
+            {row.hasMarker ? <span className="fp-finale__marker">{s("Marke")}</span> : null}
           </li>
         ))}
       </ol>
       {finale.lastAttempt ? (
         <p className="fp-finale__last">
-          {finale.lastAttempt.name}: {finale.lastAttempt.auto ? "automatisch verpasst" : finale.lastAttempt.hit ? "Treffer" : "verpasst"}
+          {finale.lastAttempt.name}: {finale.lastAttempt.auto ? s("automatisch verpasst") : finale.lastAttempt.hit ? s("Treffer") : s("verpasst")}
         </p>
       ) : null}
     </section>
@@ -573,6 +579,7 @@ function ResultStage({
   feier: boolean;
   onSkip: () => void;
 }) {
+  const s = sFuer(useSprache());
   const result = fp.result;
   if (!result) return null;
   const podium = [2, 1, 3]
@@ -585,7 +592,7 @@ function ResultStage({
     <section
       className={`fp-result fp-result--podium fp-result--sieg${feier ? " is-feier" : " is-rangliste"}`}
       aria-live="polite"
-      aria-label="Siegerehrung"
+      aria-label={s("Siegerehrung")}
       data-fp-siegerehrung
       data-fp-sieg-modus={feier ? "feier" : "rangliste"}
       onPointerDown={() => {
@@ -612,15 +619,15 @@ function ResultStage({
         </div>
       ) : null}
       <header className="fp-result__head">
-        <p className="fp-result__kicker">Siegerehrung · Schleuse Horkheim</p>
-        <h2>{result.winnerNames.join(" & ") || "Kein Sieger"}</h2>
+        <p className="fp-result__kicker">{s("Siegerehrung · Schleuse Horkheim")}</p>
+        <h2>{result.winnerNames.join(" & ") || s("Kein Sieger")}</h2>
         <p>{result.solution}</p>
       </header>
       {feier ? (
       <div className="fp-podium">
         <FigurBuehne
           className="fp-podium__stage"
-          label={`Podium mit ${podium.length} Figuren`}
+          label={s("Podium mit {n} Figuren", { n: podium.length })}
           figuren={podium.map((row) => ({
             id: row.playerId,
             figur: figurOf(row.playerId),
@@ -628,24 +635,24 @@ function ResultStage({
             place: row.place - 1,
           }))}
         />
-        <ol className="fp-podium__places" aria-label="Podium">
+        <ol className="fp-podium__places" aria-label={s("Podium")}>
           {podium.map((row) => (
             <li key={row.playerId} className={`fp-podium__place is-${row.place}`}>
               <span className="fp-podium__rank">{row.place}.</span>
               <strong className="fp-podium__name">{row.name}</strong>
               <span className="fp-podium__points">
-                {row.finalPoints} {row.finalPoints === 1 ? "Punkt" : "Punkte"}
+                {row.finalPoints === 1 ? s("{n} Punkt", { n: row.finalPoints }) : s("{n} Punkte", { n: row.finalPoints })}
               </span>
-              <span className="fp-podium__coins">{row.coins} Ruhm</span>
+              <span className="fp-podium__coins">{s("{n} Ruhm", { n: row.coins })}</span>
               <span className="fp-podium__stars">
-                {row.stars} {row.stars === 1 ? "Stern" : "Sterne"}
+                {row.stars === 1 ? s("{n} Stern", { n: row.stars }) : s("{n} Sterne", { n: row.stars })}
               </span>
             </li>
           ))}
         </ol>
       </div>
       ) : (
-        <ol className="fp-result__list fp-sieg__rangliste" data-fp-rangliste aria-label="Endrangliste">
+        <ol className="fp-result__list fp-sieg__rangliste" data-fp-rangliste aria-label={s("Endrangliste")}>
           {rangliste.map((row) => (
             <li
               key={row.playerId}
@@ -659,7 +666,7 @@ function ResultStage({
               </span>
               <span className="fp-result__name">{row.name}</span>
               <span className="fp-result__stats">
-                {row.finalPoints} Punkte · {row.coins} Ruhm · {row.stars} Sterne
+                {s("{p} Punkte · {c} Ruhm · {s} Sterne", { p: row.finalPoints, c: row.coins, s: row.stars })}
               </span>
             </li>
           ))}
@@ -674,10 +681,10 @@ function ResultStage({
       </div>
       {feier ? (
         <p className="fp-result__hint fp-sieg__skip" data-fp-skip-hinweis>
-          Tippen zum Überspringen
+          {s("Tippen zum Überspringen")}
         </p>
       ) : (
-        <p className="fp-result__hint">Zurück zum Menü am Handy.</p>
+        <p className="fp-result__hint">{s("Zurück zum Menü am Handy.")}</p>
       )}
     </section>
   );
@@ -686,6 +693,7 @@ function ResultStage({
 const END_BONUS_MS = 2_500;
 
 function EndBonusStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
+  const s = sFuer(useSprache());
   const bonuses = fp.endBonuses ?? [];
   const clock = useTvClock(bonuses.length > 0);
   const [basis] = useState(() => ({ server: now, client: Date.now() }));
@@ -696,17 +704,17 @@ function EndBonusStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }
   if (index >= bonuses.length) return null;
   const bonus = bonuses[index];
   return (
-    <section className="fp-awards fp-endbonus" aria-live="polite" aria-label={`Endbonus: ${bonus.title}`}>
+    <section className="fp-awards fp-endbonus" aria-live="polite" aria-label={s("Endbonus: {x}", { x: s(bonus.title) })}>
       <p className="fp-awards__kicker">
-        Endbonus {index + 1} von {bonuses.length}
+        {s("Endbonus {a} von {b}", { a: index + 1, b: bonuses.length })}
       </p>
-      <p className="fp-endbonus__stars">+{bonus.stars} Stern</p>
-      <h2>{bonus.title}</h2>
+      <p className="fp-endbonus__stars">{s("+{n} Stern", { n: bonus.stars })}</p>
+      <h2>{s(bonus.title)}</h2>
       <p className="fp-awards__names">{bonus.winnerNames.join(" & ")}</p>
       <p className="fp-awards__value">
-        {bonus.value} {bonus.unit}
+        {bonus.value} {s(bonus.unit)}
       </p>
-      <p className="fp-awards__sub">{bonus.subtitle}</p>
+      <p className="fp-awards__sub">{s(bonus.subtitle)}</p>
       <div className="fp-awards__dots" aria-hidden>
         {bonuses.map((entry, dot) => (
           <span key={entry.id} className={dot === index ? "is-active" : ""} />
@@ -717,6 +725,7 @@ function EndBonusStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }
 }
 
 function ChoiceStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: number; code: string }) {
+  const s = sFuer(useSprache());
   const game = fp.minigame;
   const [selected, setSelected] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
@@ -752,24 +761,24 @@ function ChoiceStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: numb
   if (!game || choiceCount === 0) return null;
 
   return (
-    <section className="fp-game fp-choice" aria-live="polite" aria-label="Kartenwahl">
+    <section className="fp-game fp-choice" aria-live="polite" aria-label={s("Kartenwahl")}>
       <header className="fp-game__head">
         <div>
-          <p className="fp-game__kicker">Minispiel · Kartenwahl</p>
-          <h2>Wähle eine Karte</h2>
+          <p className="fp-game__kicker">{s("Minispiel · Kartenwahl")}</p>
+          <h2>{s("Wähle eine Karte")}</h2>
         </div>
-        <p className="fp-game__clock">Noch {secondsLeft(game.choiceEndsAt ?? now, now)} s</p>
+        <p className="fp-game__clock">{s("Noch {n} s", { n: secondsLeft(game.choiceEndsAt ?? now, now) })}</p>
       </header>
       <p className="fp-game__instruction">
-        <strong>{game.chooserName ?? "Die aktive Person"}</strong> wählt. Pfeiltasten und Enter;
-        nach 8 Sekunden liegt Karte 1.
+        <strong>{game.chooserName ?? s("Die aktive Person")}</strong>{" "}
+        {s("wählt. Pfeiltasten und Enter; nach 8 Sekunden liegt Karte 1.")}
       </p>
       <FamiliePartyHand
         cardIds={game.choices.map((choice) => `verdeckt-${choice.index}`)}
-        label="Drei verdeckte Karten"
+        label={s("Drei verdeckte Karten")}
         faceDown
         captions={game.choices.map((choice) =>
-          choice.reward === "duell" ? "Duell" : "Punkte",
+          s(choice.reward === "duell" ? "Duell" : "Punkte"),
         )}
       />
       <form ref={formRef} action={familiepartyChoiceAction} className="fp-choice__cards">
@@ -783,10 +792,10 @@ function ChoiceStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: numb
             className={`fp-choice__card${selected === index ? " is-selected" : ""}`}
             onClick={() => setSelected(index)}
           >
-            <span className="fp-choice__form">{choice.form === "time" ? "Zeit" : choice.form === "race" ? "Rennen" : choice.form === "survival" ? "Überleben" : "Schätzen"}</span>
-            <strong>{choice.durationSec} Sekunden</strong>
+            <span className="fp-choice__form">{s(choice.form === "time" ? "Zeit" : choice.form === "race" ? "Rennen" : choice.form === "survival" ? "Überleben" : "Schätzen")}</span>
+            <strong>{s("{n} Sekunden", { n: choice.durationSec })}</strong>
             <span className="fp-choice__reward">
-              {choice.reward === "duell" ? "Duell" : "Punkte"}
+              {s(choice.reward === "duell" ? "Duell" : "Punkte")}
             </span>
           </SekundaerKnopf>
         ))}
@@ -810,6 +819,7 @@ const FLAGSHIP_TV_IDS: ReadonlySet<string> = new Set([
 ]);
 
 function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: number; code: string }) {
+  const s = sFuer(useSprache());
   const game = fp.minigame;
   if (!game) return null;
   const tv = game.tv;
@@ -831,14 +841,14 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
     <section
       className={`fp-game${tv && !tv.scene && !tv.race && !tv.sluice && tv.cells.length > 0 ? " fp-game--grid" : ""}`}
       aria-live="polite"
-      aria-label={`Minispiel ${game.title}`}
+      aria-label={s("Minispiel {x}", { x: s(game.title) })}
     >
       {game.tv?.sluice ? null : (
       <header className="fp-game__head">
         <div>
           <p className="fp-game__kicker">
-            Minispiel · {game.mode === "team" ? "Team" : game.mode === "duel" ? "Duell" : "Jeder gegen jeden"} ·{" "}
-            {game.status === "angebot"
+            {s("Minispiel")} · {s(game.mode === "team" ? "Team" : game.mode === "duel" ? "Duell" : "Jeder gegen jeden")} ·{" "}
+            {s(game.status === "angebot"
               ? "Übungsangebot"
               : game.status === "uebung"
                 ? "Übung"
@@ -846,46 +856,46 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
                   ? "Wetten"
                   : game.status === "lauf"
                     ? (countdown ? "Countdown" : "Aufgabe")
-                    : "Auswertung"}
+                    : "Auswertung")}
           </p>
-          <h2>{game.title}</h2>
+          <h2>{s(game.title)}</h2>
           {/* Runde BE: ruhiger Kopf wie auf den Bühnen: wer dran ist und der Stand. */}
           <p className="fp-game__meta">
-            {fp.turnName ? `Am Zug: ${fp.turnName}` : "Alle spielen"} · Runde {fp.round} von {fp.totalRounds} ·{" "}
+            {fp.turnName ? s("Am Zug: {x}", { x: fp.turnName }) : s("Alle spielen")} · {s("Runde {a} von {b}", { a: fp.round, b: fp.totalRounds })} ·{" "}
             {(tv?.players ?? []).map((row) => `${row.name} ${fp.coins[row.playerId] ?? 0}`).join(" · ")}
           </p>
         </div>
         <p className="fp-game__clock">
           {game.status === "angebot"
-            ? `Noch ${secondsLeft(game.offerEndsAt ?? now, now)} s`
+            ? s("Noch {n} s", { n: secondsLeft(game.offerEndsAt ?? now, now) })
             : game.status === "uebung"
               ? game.practice?.result
-                ? "Übung vorbei"
+                ? s("Übung vorbei")
                 : countdown
-                  ? `Start in ${secondsLeft(game.countdownEndsAt, now)}`
-                  : `Noch ${secondsLeft(game.endsAt, now)} s`
+                  ? s("Start in {n}", { n: secondsLeft(game.countdownEndsAt, now) })
+                  : s("Noch {n} s", { n: secondsLeft(game.endsAt, now) })
               : game.status === "wetten"
-                ? `Noch ${secondsLeft(game.bettingEndsAt, now)} s`
+                ? s("Noch {n} s", { n: secondsLeft(game.bettingEndsAt, now) })
                 : game.status === "lauf"
                   ? countdown
-                    ? `Start in ${secondsLeft(game.countdownEndsAt, now)}`
-                    : `Noch ${secondsLeft(game.endsAt, now)} s`
-                  : "Ergebnis"}
+                    ? s("Start in {n}", { n: secondsLeft(game.countdownEndsAt, now) })
+                    : s("Noch {n} s", { n: secondsLeft(game.endsAt, now) })
+                  : s("Ergebnis")}
         </p>
       </header>
       )}
 
       {fp.lastCard && fp.lastField?.card ? (
         <div className="fp-event-banner" aria-live="polite">
-          <span>Ereigniskarte</span>
+          <span>{s("Ereigniskarte")}</span>
           <strong>{fp.lastCard.title}</strong>
-          <small>{fp.lastCard.text}</small>
+          <small>{s(fp.lastCard.text)}</small>
         </div>
       ) : null}
 
       {inPractice && !game.tv?.sluice ? (
         <p className="fp-practice-band" role="status">
-          Übung · zählt nicht
+          {s("Übung · zählt nicht")}
         </p>
       ) : null}
 
@@ -893,7 +903,7 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
         <div
           className="fp-game__timebar"
           role="progressbar"
-          aria-label="Zeit"
+          aria-label={s("Zeit")}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(timePercent)}
@@ -909,14 +919,14 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
       {game.status === "wetten" ? (
         <>
           <p className="fp-game__instruction">
-            {game.form === "time" ? "Zeitspiel" : game.form === "race" ? "Rennen" : game.form === "survival" ? "Überleben" : "Schätzen"} · Am Handy auf eine Person wetten · Einsatz 1 bis 10 Ruhm.
+            {s("{form} · Am Handy auf eine Person wetten · Einsatz 1 bis 10 Ruhm.", { form: s(game.form === "time" ? "Zeitspiel" : game.form === "race" ? "Rennen" : game.form === "survival" ? "Überleben" : "Schätzen") })}
           </p>
           <ul className="fp-game__entrants">
             {game.entrants.map((entry, index) => (
               <li key={entry.id}>
                 <span>{index + 1}.</span>
                 <strong>{entry.name}</strong>
-                <small>Quote {entry.odds.toFixed(1).replace(".", ",")}</small>
+                <small>{s("Quote {x}", { x: entry.odds.toFixed(1).replace(".", ",") })}</small>
               </li>
             ))}
           </ul>
@@ -924,13 +934,13 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
             <ul className="fp-game__bets">
               {game.bets.map((bet) => (
                 <li key={bet.playerId}>
-                  {bet.playerName}: {bet.stake} auf {bet.pickName} · Quote {bet.odds.toFixed(1).replace(".", ",")}
-                  {bet.payout !== null ? ` · ${bet.payout} Ruhm` : ""}
+                  {s("{name}: {stake} auf {pick} · Quote {odds}", { name: bet.playerName, stake: bet.stake, pick: bet.pickName, odds: bet.odds.toFixed(1).replace(".", ",") })}
+                  {bet.payout !== null ? s(" · {n} Ruhm", { n: bet.payout }) : ""}
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="fp-game__hint">Noch keine Wette. Das Handy bleibt bei dir.</p>
+            <p className="fp-game__hint">{s("Noch keine Wette. Das Handy bleibt bei dir.")}</p>
           )}
         </>
       ) : tv && !(inPractice && game.practice?.result) ? (
@@ -944,7 +954,7 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
                 {secondsLeft(game.countdownEndsAt, now)}
               </p>
             ) : null}
-            {!countdown && tv.solution ? <p className="fp-game__solution">Auflösung: {tv.solution}</p> : null}
+            {!countdown && tv.solution ? <p className="fp-game__solution">{s("Auflösung: {x}", { x: s(tv.solution) })}</p> : null}
           </>
         ) : tv.sluice ? (
           <SchleuseStage
@@ -963,10 +973,10 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
         ) : (
         <>
           {!tv.race && game.status !== "ergebnis" ? (
-            <p className="fp-game__instruction">{tv.instruction}</p>
+            <p className="fp-game__instruction">{s(tv.instruction)}</p>
           ) : null}
           {!tv.race && game.status !== "ergebnis" && tv.detail ? (
-            <p className="fp-game__detail">{tv.detail}</p>
+            <p className="fp-game__detail">{s(tv.detail)}</p>
           ) : null}
           {tv.race ? (
             <RaceStage
@@ -1003,7 +1013,7 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
                   // Karten mit mehr als vier Feldern (Band, Takte, Griffe) brauchen
                   // ihre Spaltenzahl auch dann, wenn es keine eigene CSS-Klasse gibt.
                   style={{ gridTemplateColumns: `repeat(${Math.min(12, Math.max(1, tv.columns))}, minmax(0, 1fr))` }}
-                  aria-label={`${game.title} Bühne`}
+                  aria-label={s("{x} Bühne", { x: s(game.title) })}
                 >
                   {tv.cells.map((cell, index) => (
                     <li
@@ -1019,11 +1029,11 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
                 </ol>
               ) : null}
               {game.status !== "ergebnis" ? (
-                <ul className="fp-game__players" aria-label="Spielerstatus">
+                <ul className="fp-game__players" aria-label={s("Spielerstatus")}>
                   {tv.players.map((row) => (
                     <li key={row.playerId} className={`is-${row.tone ?? "idle"}`}>
                       <strong>{row.name}</strong>
-                      <span>{row.status}</span>
+                      <span>{s(row.status)}</span>
                       {row.value ? <b>{row.value}</b> : null}
                     </li>
                   ))}
@@ -1031,17 +1041,17 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
               ) : null}
             </>
           )}
-          {!tv.race && tv.solution ? <p className="fp-game__solution">Auflösung: {tv.solution}</p> : null}
+          {!tv.race && tv.solution ? <p className="fp-game__solution">{s("Auflösung: {x}", { x: s(tv.solution) })}</p> : null}
         </>
         )
       ) : game.status === "uebung" && game.practice?.result ? null : (
-        <p className="fp-game__instruction">Das Minispiel wird geladen …</p>
+        <p className="fp-game__instruction">{s("Das Minispiel wird geladen …")}</p>
       )}
 
       {game.status === "uebung" && game.practice?.result ? (
         <div className="fp-practice-result">
-          <p className="fp-game__instruction">Übung vorbei. Nur euer Kernwert, keine Rangliste.</p>
-          <ul className="fp-game__players" aria-label="Übungsergebnis">
+          <p className="fp-game__instruction">{s("Übung vorbei. Nur euer Kernwert, keine Rangliste.")}</p>
+          <ul className="fp-game__players" aria-label={s("Übungsergebnis")}>
             {game.practice.result.rows.map((row) => (
               <li key={row.playerId}>
                 <strong>{row.name}</strong>
@@ -1050,36 +1060,36 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
             ))}
           </ul>
           {game.practice.result.hitRate ? (
-            <p className="fp-game__hint">Trefferquote: {game.practice.result.hitRate}</p>
+            <p className="fp-game__hint">{s("Trefferquote: {x}", { x: game.practice.result.hitRate })}</p>
           ) : null}
           <p className="fp-game__detail">{game.practice.result.goal}</p>
-          <p className="fp-game__hint">Weiter bestätigt die Gastgeber-Person am Handy.</p>
+          <p className="fp-game__hint">{s("Weiter bestätigt die Gastgeber-Person am Handy.")}</p>
         </div>
       ) : null}
 
       {game.status === "ergebnis" && game.result && !game.tv?.race && !game.tv?.sluice ? (
         <p className="fp-game__winner">
-          {game.result.winnerName ? `${game.result.winnerName} gewinnt` : "Kein Sieger"}
+          {game.result.winnerName ? s("{name} gewinnt", { name: game.result.winnerName }) : s("Kein Sieger")}
         </p>
       ) : null}
       {game.status === "ergebnis" && game.result && !game.tv?.race && !game.tv?.sluice ? (
-        <ol className="fp-game__result" aria-label="Ergebnis">
+        <ol className="fp-game__result" aria-label={s("Ergebnis")}>
           {game.result.ranking.map((row) => (
             <li key={row.playerId}>
               <span>{row.name}</span>
-              <strong>+{row.award} Ruhm</strong>
+              <strong>{s("+{n} Ruhm", { n: row.award })}</strong>
             </li>
           ))}
         </ol>
       ) : null}
       {game.status === "ergebnis" && game.result?.tiedTop ? (
-        <p className="fp-game__hint">Gleichstand: Die betroffenen Plätze teilen die Rangsumme.</p>
+        <p className="fp-game__hint">{s("Gleichstand: Die betroffenen Plätze teilen die Rangsumme.")}</p>
       ) : null}
       {game.status === "ergebnis" && game.result?.recordLine ? (
         <p className="fp-game__record">
           <RecordTone active={game.result.newRecordIds.length > 0} />
-          {game.result.newRecordIds.length > 0 ? <strong>Neuer Rekord! </strong> : null}
-          {game.result.recordLine}
+          {game.result.newRecordIds.length > 0 ? <strong>{s("Neuer Rekord!")} </strong> : null}
+          {s(game.result.recordLine)}
         </p>
       ) : null}
     </section>
@@ -1087,13 +1097,14 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
 }
 
 function ShopOffer({ fp }: { fp: PublicFamiliePartyState }) {
+  const s = sFuer(useSprache());
   const activeId = fp.turnId;
   const coins = activeId ? (fp.coins[activeId] ?? 0) : 0;
   const keys = activeId ? (fp.keys[activeId] ?? null) : null;
   return (
-    <section className="fp-shop" aria-label="Shop-Angebot">
-      <p className="fp-shop__kicker">Shop-Angebot · Ruhm</p>
-      <FamiliePartyShop items={fp.shop} coins={coins} keys={keys} label="Shop-Angebot am TV" />
+    <section className="fp-shop" aria-label={s("Shop-Angebot")}>
+      <p className="fp-shop__kicker">{s("Shop-Angebot · Ruhm")}</p>
+      <FamiliePartyShop items={fp.shop} coins={coins} keys={keys} label={s("Shop-Angebot am TV")} />
     </section>
   );
 }
@@ -1118,6 +1129,7 @@ const RollingNumber = memo(function RollingNumber({ value }: { value: number }) 
 });
 
 function PlayerBar({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState }) {
+  const s = sFuer(useSprache());
   // Die HUD-Zahl folgt dem Zählwerk der Zug-Sequenz, nicht schon dem Endstand.
   const lauf = useZugLauf(fp, room.code);
   const anteil = lauf.seq ? zahlungsAnteil(lauf.seq, lauf.ms) : 1;
@@ -1143,7 +1155,7 @@ function PlayerBar({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState
     stars: fp.sterne[row.playerId] ?? 0,
   }));
   return (
-    <section className="fp-hud" aria-label="Spielerleiste">
+    <section className="fp-hud" aria-label={s("Spielerleiste")}>
       <ol
         style={{
           gridTemplateColumns: `repeat(${Math.max(1, rows.length)}, minmax(0, 1fr))`,
@@ -1164,15 +1176,15 @@ function PlayerBar({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState
               <span className="fp-hud__stats">
                 <span className="fp-hud__stat">
                   <RollingNumber value={row.coins} />
-                  <small>Ruhm</small>
+                  <small>{s("Ruhm")}</small>
                 </span>
                 <span className="fp-hud__stat">
                   <RollingNumber value={row.keys} />
-                  <small>Schlüssel</small>
+                  <small>{s(row.keys === 1 ? "Key" : "Keys")}</small>
                 </span>
                 <span className="fp-hud__stat">
                   <RollingNumber value={row.stars} />
-                  <small>Sterne</small>
+                  <small>{s(row.stars === 1 ? "Stern" : "Sterne")}</small>
                 </span>
               </span>
             </li>
@@ -1193,51 +1205,53 @@ const PHASE_LABEL: Record<string, string> = {
 };
 
 function DebugPanel({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState }) {
+  const s = sFuer(useSprache());
   return (
-    <aside className="fp-debug" aria-label="Debug-Anzeige">
+    <aside className="fp-debug" aria-label={s("Debug-Anzeige")}>
       <p className="fp-debug__title">Debug</p>
       <dl>
         <div>
-          <dt>Phase</dt>
-          <dd>{PHASE_LABEL[room.phase] ?? "Unbekannt"}</dd>
+          <dt>{s("Phase")}</dt>
+          <dd>{s(PHASE_LABEL[room.phase] ?? "Unbekannt")}</dd>
         </div>
         <div>
-          <dt>Runde</dt>
-          <dd>{Math.min(fp.round, fp.totalRounds)} von {fp.totalRounds}</dd>
+          <dt>{s("Runde")}</dt>
+          <dd>{s("{a} von {b}", { a: Math.min(fp.round, fp.totalRounds), b: fp.totalRounds })}</dd>
         </div>
         <div>
-          <dt>Am Zug</dt>
-          <dd>{fp.turnName ?? "Niemand"}</dd>
+          <dt>{s("Am Zug")}</dt>
+          <dd>{fp.turnName ?? s("Niemand")}</dd>
         </div>
         <div>
-          <dt>Personen</dt>
+          <dt>{s("Personen")}</dt>
           <dd>{room.players.length}</dd>
         </div>
         <div>
-          <dt>Letztes Ereignis</dt>
-          <dd>{fp.lastEvent}</dd>
+          <dt>{s("Letztes Ereignis")}</dt>
+          <dd>{s(fp.lastEvent)}</dd>
         </div>
       </dl>
-      <a href="?debug=0">Debug aus</a>
+      <a href="?debug=0">{s("Debug aus")}</a>
     </aside>
   );
 }
 
 function InventoryBoard({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState }) {
+  const s = sFuer(useSprache());
   return (
-    <section className="fp-bags" aria-label="Gepäck">
-      <p className="fp-bags__kicker">Gepäck · höchstens 3</p>
+    <section className="fp-bags" aria-label={s("Gepäck")}>
+      <p className="fp-bags__kicker">{s("Gepäck · höchstens 3")}</p>
       <ul>
         {room.players.map((player) => {
           const items = fp.inventory[player.id] ?? [];
           return (
             <li key={player.id}>
               <span className="fp-bags__person">{player.name}</span>
-              <span className="fp-bags__coins">{fp.coins[player.id] ?? 0} Ruhm</span>
+              <span className="fp-bags__coins">{s("{n} Ruhm", { n: fp.coins[player.id] ?? 0 })}</span>
               <span className="fp-bags__items">
                 {items.length === 0
-                  ? "leer"
-                  : items.map((id) => fp.shop.find((item) => item.id === id)?.name ?? id).join(" · ")}
+                  ? s("leer")
+                  : items.map((id) => s(fp.shop.find((item) => item.id === id)?.name ?? id)).join(" · ")}
               </span>
             </li>
           );
@@ -1248,41 +1262,42 @@ function InventoryBoard({ room, fp }: { room: PublicRoom; fp: PublicFamilieParty
 }
 
 function Rail({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState }) {
+  const s = sFuer(useSprache());
   const maxKeys = Math.max(0, ...room.ranking.map((row) => row.value));
   return (
-    <aside className="fp-rail" aria-label="Live-Rangliste">
+    <aside className="fp-rail" aria-label={s("Live-Rangliste")}>
       <div className="fp-rail__turn">
         <p className="fp-rail__kicker">
-          {room.phase === "finale" ? "Finale" : room.phase === "feld" ? "Feldaktion" : "Am Zug"}
+          {s(room.phase === "finale" ? "Finale" : room.phase === "feld" ? "Feldaktion" : "Am Zug")}
         </p>
-        <h2>{room.phase === "finale" ? "Schleuse Horkheim" : (fp.turnName ?? "Niemand")}</h2>
+        <h2>{room.phase === "finale" ? s("Schleuse Horkheim") : (fp.turnName ?? s("Niemand"))}</h2>
         <p>
-          Runde {Math.min(fp.round, fp.totalRounds)} von {fp.totalRounds}
-          {fp.lastRoundDouble && fp.round >= fp.totalRounds ? " · zählt doppelt" : ""}
+          {s("Runde {a} von {b}", { a: Math.min(fp.round, fp.totalRounds), b: fp.totalRounds })}
+          {fp.lastRoundDouble && fp.round >= fp.totalRounds ? s(" · zählt doppelt") : ""}
         </p>
       </div>
 
       <p className="fp-rail__event" aria-live="polite">
-        {fp.lastEvent}
+        {s(fp.lastEvent)}
       </p>
       {fp.lastField ? (
         <div className="fp-rail__field">
-          <span>{fp.lastField.name}</span>
-          <strong>{fp.lastField.reward ?? "Feld ausgelöst"}</strong>
-          {fp.lastField.shortcut ? <small>{fp.lastField.shortcut}</small> : null}
+          <span>{s(fp.lastField.name)}</span>
+          <strong>{fp.lastField.reward ? s(fp.lastField.reward) : s("Feld ausgelöst")}</strong>
+          {fp.lastField.shortcut ? <small>{s(fp.lastField.shortcut)}</small> : null}
         </div>
       ) : null}
       {fp.lastCard ? (
         <div className="fp-rail__card">
-          <span>Ereigniskarte</span>
-          <strong>{fp.lastCard.title}</strong>
-          <small>{fp.lastCard.text}</small>
+          <span>{s("Ereigniskarte")}</span>
+          <strong>{s(fp.lastCard.title)}</strong>
+          <small>{s(fp.lastCard.text)}</small>
         </div>
       ) : null}
       <p className="fp-rail__hint">
         {maxKeys > 0
-          ? "Laterne = Führung. Verfolger: bei 1 oder 2 ein Feld Aufwind."
-          : "Noch kein Schlüssel: Die Laterne teilt sich bei Gleichstand."}
+          ? s("Laterne = Führung. Verfolger: bei 1 oder 2 ein Feld Aufwind.")
+          : s("Noch kein Schlüssel: Die Laterne teilt sich bei Gleichstand.")}
       </p>
     </aside>
   );
@@ -1298,6 +1313,7 @@ export default function FamiliePartyTv({
   initial: PublicRoom;
   debug?: boolean;
 }) {
+  const s = sFuer(useSprache());
   const room = useRoom(code, "tv", initial);
   const fp = room.familieparty;
   const fpImpuls = useSpielImpuls("familieparty", fp ? [`Runde ${fp.round}`] : []);
@@ -1419,7 +1435,7 @@ export default function FamiliePartyTv({
   if (!fp) {
     return (
       <main className="game-tv fp-tv" ref={stageRef}>
-        <Laden label="FamilieParty wird geladen …" />
+        <Laden label={s("FamilieParty wird geladen …")} />
       </main>
     );
   }
@@ -1428,8 +1444,8 @@ export default function FamiliePartyTv({
     return (
       <main className="game-tv fp-tv fp-tv--lobby" ref={stageRef}>
         <header className="fp-tv__head">
-          <p className="fp-tv__kicker">FamilieParty · Lobby</p>
-          <p className="game-tv__room">Lobby</p>
+          <p className="fp-tv__kicker">{s("FamilieParty · Lobby")}</p>
+          <p className="game-tv__room">{s("Lobby")}</p>
         </header>
         <FeedbackSchalter
           ton={prefs.ton}
@@ -1443,24 +1459,23 @@ export default function FamiliePartyTv({
         <section className="fp-lobby">
           <div className="fp-lobby__intro">
             <p className="fp-lobby__kicker">Neckarsulm · Heilbronn · Schleuse Horkheim</p>
-            <h1>Mitspielen</h1>
+            <h1>{s("Mitspielen")}</h1>
             <p className="fp-lobby__meta">
-              {fp.modeLabel} · {fp.durationMin} Minuten · {fp.totalRounds} Runden · bis{" "}
-              {fp.maxPlayers} Spieler
+              {s("{mode} · {min} Minuten · {runden} Runden · bis {max} Spieler", { mode: s(fp.modeLabel), min: fp.durationMin, runden: fp.totalRounds, max: fp.maxPlayers })}
             </p>
-            <ul className="fp-lobby__players" aria-label="Spieler in der Lobby">
+            <ul className="fp-lobby__players" aria-label={s("Spieler in der Lobby")}>
               {room.players.map((player) => (
                 <li key={player.id}>
                   <span className="fp-lobby__dot" aria-hidden />
                   {player.name}
-                  {player.id === room.hostId ? " · Gastgeber" : ""}
+                  {player.id === room.hostId ? s(" · Gastgeber") : ""}
                 </li>
               ))}
             </ul>
             <form action={familiepartyTvSeatAction} className="fp-lobby__tvseat">
               <input type="hidden" name="code" value={room.code} />
               <label>
-                <span>Am TV steuern</span>
+                <span>{s("Am TV steuern")}</span>
                 <select name="playerId" defaultValue={fp.tvPlayerId ?? room.hostId}>
                   {room.players.map((player) => (
                     <option key={player.id} value={player.id}>
@@ -1470,7 +1485,7 @@ export default function FamiliePartyTv({
                 </select>
               </label>
               <SekundaerKnopf type="submit">
-                Tastatur übernehmen
+                {s("Tastatur übernehmen")}
               </SekundaerKnopf>
             </form>
           </div>
@@ -1488,7 +1503,7 @@ export default function FamiliePartyTv({
       : offenerAussetzer
         ? {
             name:
-              room.players.find((player) => player.id === offenerAussetzer[0])?.name ?? "Jemand",
+              room.players.find((player) => player.id === offenerAussetzer[0])?.name ?? s("Jemand"),
             reason: fp.lastCard?.title ?? "Ereigniskarte",
           }
         : null;
@@ -1497,7 +1512,7 @@ export default function FamiliePartyTv({
   // Phase stehen. Sie ersetzen Kicker und Titel, damit das Bild nicht wächst.
   const turnIndex = Math.max(0, room.players.findIndex((player) => player.id === fp.turnId));
   const naechstePerson =
-    room.players[(turnIndex + 1) % Math.max(1, room.players.length)]?.name ?? "Jemand";
+    room.players[(turnIndex + 1) % Math.max(1, room.players.length)]?.name ?? s("Jemand");
   const [tafelPhase, setTafelPhase] = useState<"tafel" | "wechsel" | null>(null);
   const [ansageNach, setAnsageNach] = useState(false);
   const tafelPhaseCb = useCallback((phase: "tafel" | "wechsel" | null) => {
@@ -1510,30 +1525,30 @@ export default function FamiliePartyTv({
   const mg = fp.minigame;
   const jetzt = (() => {
     if (mg) {
-      if (mg.status === "auswahl") return `${mg.chooserName ?? "Jemand"} wählt ein Minispiel`;
-      if (mg.status === "wetten") return "Wetten am Handy";
-      if (mg.status === "ergebnis") return "Ergebnis am TV";
-      if (mg.status === "lauf") return `${mg.title} läuft`;
-      return `Gleich: ${mg.title}`;
+      if (mg.status === "auswahl") return s("{name} wählt ein Minispiel", { name: mg.chooserName ?? s("Jemand") });
+      if (mg.status === "wetten") return s("Wetten am Handy");
+      if (mg.status === "ergebnis") return s("Ergebnis am TV");
+      if (mg.status === "lauf") return s("{x} läuft", { x: s(mg.title) });
+      return s("Gleich: {x}", { x: s(mg.title) });
     }
-    if (room.phase === "wurf") return `${fp.turnName ?? "Jemand"} würfelt am Handy`;
-    if (room.phase === "gabelung") return `${fp.turnName ?? "Jemand"} wählt den Weg`;
-    if (room.phase === "feld") return "Feld wird ausgelöst";
-    if (room.phase === "finale") return "Schleuse Horkheim";
-    return "Die Stadtkarte";
+    if (room.phase === "wurf") return s("{name} würfelt am Handy", { name: fp.turnName ?? s("Jemand") });
+    if (room.phase === "gabelung") return s("{name} wählt den Weg", { name: fp.turnName ?? s("Jemand") });
+    if (room.phase === "feld") return s("Feld wird ausgelöst");
+    if (room.phase === "finale") return s("Schleuse Horkheim");
+    return s("Die Stadtkarte");
   })();
   const danach = (() => {
     if (mg) {
       if (mg.status === "ergebnis")
-        return `Danach: Runde ${Math.min(fp.round + 1, fp.totalRounds)} · ${naechstePerson}`;
-      return "Danach: Ergebnis am TV";
+        return s("Danach: Runde {r} · {name}", { r: Math.min(fp.round + 1, fp.totalRounds), name: naechstePerson });
+      return s("Danach: Ergebnis am TV");
     }
-    if (room.phase === "wurf") return "Danach: Figur zieht";
-    if (room.phase === "gabelung") return "Danach: Feld wird ausgelöst";
+    if (room.phase === "wurf") return s("Danach: Figur zieht");
+    if (room.phase === "gabelung") return s("Danach: Feld wird ausgelöst");
     if (room.phase === "feld")
-      return `Danach: Runde ${Math.min(fp.round + 1, fp.totalRounds)} · ${naechstePerson}`;
-    if (room.phase === "finale") return "Danach: Siegerehrung";
-    return `Danach: Runde ${fp.round + 1} · ${naechstePerson}`;
+      return s("Danach: Runde {r} · {name}", { r: Math.min(fp.round + 1, fp.totalRounds), name: naechstePerson });
+    if (room.phase === "finale") return s("Danach: Siegerehrung");
+    return s("Danach: Runde {r} · {name}", { r: fp.round + 1, name: naechstePerson });
   })();
 
   return (
@@ -1544,7 +1559,7 @@ export default function FamiliePartyTv({
       data-letzte-runde={fp.round >= fp.totalRounds ? "1" : "0"}
       data-ton={prefs.ton ? "an" : "aus"}
       tabIndex={0}
-      aria-label="FamilieParty TV-Bühne, mit Pfeiltasten bedienen"
+      aria-label={s("FamilieParty TV-Bühne, mit Pfeiltasten bedienen")}
     >
       <HandkartenReveal reveal={fp.handReveal} />
       {room.phase !== "ergebnis" ? <Zwischenstand room={room} fp={fp} /> : null}
@@ -1561,7 +1576,7 @@ export default function FamiliePartyTv({
 
       <header className="fp-tv__head">
         <div>
-          <p className="fp-tv__kicker"><Icon name="trophy" size={26} variant="filled" /> {room.phase === "ergebnis" ? fp.modeLabel : danach}</p>
+          <p className="fp-tv__kicker"><Icon name="trophy" size={26} variant="filled" /> {room.phase === "ergebnis" ? s(fp.modeLabel) : danach}</p>
           {room.phase !== "ergebnis" ? (
             <h1 className="fp-tv__title" aria-live="polite">
               {jetzt}
@@ -1571,13 +1586,13 @@ export default function FamiliePartyTv({
         {room.phase !== "ergebnis" ? (
           <div className="fp-tv__status">
             <p>
-              Runde <strong>{Math.min(fp.round, fp.totalRounds)}</strong> von {fp.totalRounds}
+              {s("Runde {a} von {b}", { a: Math.min(fp.round, fp.totalRounds), b: fp.totalRounds })}
             </p>
             {fp.round >= fp.totalRounds ? (
-              <span className="fp-badge fp-badge--letzte">Letzte Runde</span>
+              <span className="fp-badge fp-badge--letzte">{s("Letzte Runde")}</span>
             ) : null}
             {fp.lastRoundDouble && fp.round >= fp.totalRounds ? (
-              <span className="fp-badge">Letzte Runde zählt doppelt</span>
+              <span className="fp-badge">{s("Letzte Runde zählt doppelt")}</span>
             ) : null}
           </div>
         ) : null}
@@ -1591,7 +1606,7 @@ export default function FamiliePartyTv({
           fp={fp}
           code={room.code}
           name={
-            room.players.find((player) => player.id === fp.lastMove?.playerId)?.name ?? "Jemand"
+            room.players.find((player) => player.id === fp.lastMove?.playerId)?.name ?? s("Jemand")
           }
           ton={prefs.ton}
           bewegung={prefs.bewegung}
@@ -1630,25 +1645,24 @@ export default function FamiliePartyTv({
             <TvJunction fp={fp} code={code} hostId={room.hostId} />
           ) : null}
           {fp.zoll && fp.zoll.offen === null ? (
-            <Karte as="section" className="fp-zoll" aria-label="Zoll am Neckarsteg">
-              <p className="fp-zoll__kicker">Wendepunkt · Neckarsteg-Zoll</p>
+            <Karte as="section" className="fp-zoll" aria-label={s("Zoll am Neckarsteg")}>
+              <p className="fp-zoll__kicker">{s("Wendepunkt · Neckarsteg-Zoll")}</p>
               <p className="fp-zoll__text">
-                <strong>{fp.zoll.name}</strong> entscheidet: Brücke für alle offen oder Zoll
-                kassieren.
+                {s("{name} entscheidet: Brücke für alle offen oder Zoll kassieren.", { name: fp.zoll.name })}
               </p>
               <div className="fp-zoll__choices">
                 <form action={familiepartyTvZollAction}>
                   <input type="hidden" name="code" value={room.code} />
                   <input type="hidden" name="offen" value="1" />
                   <PrimaerKnopf type="submit" className="fp-zoll__btn">
-                    Brücke öffnen · alle +1 Ruhm
+                    {s("Brücke öffnen · alle +1 Ruhm")}
                   </PrimaerKnopf>
                 </form>
                 <form action={familiepartyTvZollAction}>
                   <input type="hidden" name="code" value={room.code} />
                   <input type="hidden" name="offen" value="0" />
                   <SekundaerKnopf type="submit" className="fp-zoll__btn">
-                    Zoll kassieren · {fp.zoll.name} +4, andere −1
+                    {s("Zoll kassieren · {name} +4, andere −1", { name: fp.zoll.name })}
                   </SekundaerKnopf>
                 </form>
               </div>
@@ -1657,8 +1671,8 @@ export default function FamiliePartyTv({
 
           {skipHinweis ? (
             <p className="fp-skip" role="status">
-              <strong>{skipHinweis.name} setzt aus</strong>
-              <span>Grund: {skipHinweis.reason}</span>
+              <strong>{s("{name} setzt aus", { name: skipHinweis.name })}</strong>
+              <span>{s("Grund: {x}", { x: s(skipHinweis.reason) })}</span>
             </p>
           ) : null}
           <div className="fp-stage fp-stage--live">
@@ -1675,8 +1689,8 @@ export default function FamiliePartyTv({
             !fp.duel &&
             !(fp.zoll && fp.zoll.offen === null) ? (
               <p className="fp-feld-banner" aria-live="polite">
-                <span>{fp.lastField.name}</span>
-                <strong>{fp.lastField.reward}</strong>
+                <span>{s(fp.lastField.name)}</span>
+                <strong>{s(fp.lastField.reward ?? "")}</strong>
               </p>
             ) : null}
             <div className="fp-tv__side">
@@ -1690,19 +1704,19 @@ export default function FamiliePartyTv({
                 kompakt
               />
               <Rail room={room} fp={fp} />
-              <ul className="fp-legend" aria-label="Feldarten am Brett">
+              <ul className="fp-legend" aria-label={s("Feldarten am Brett")}>
                 {(Object.keys(CITY_EFFECT_MARKS) as Array<keyof typeof CITY_EFFECT_MARKS>).map(
                   (kind) => (
                     <li key={kind}>
                       <span aria-hidden style={{ color: CITY_EFFECT_MARKS[kind].color }}>
                         {CITY_EFFECT_MARKS[kind].symbol}
                       </span>
-                      {CITY_EFFECT_MARKS[kind].word}
+                      {s(CITY_EFFECT_MARKS[kind].word)}
                     </li>
                   ),
                 )}
               </ul>
-              <section className="fp-economy" aria-label="Wirtschaft">
+              <section className="fp-economy" aria-label={s("Wirtschaft")}>
                 <ShopOffer fp={fp} />
                 <InventoryBoard room={room} fp={fp} />
               </section>
@@ -1712,21 +1726,21 @@ export default function FamiliePartyTv({
       ) : null}
 
       <footer className="fp-tv__foot">
-        <span>{fp.modeLabel}</span>
+        <span>{s(fp.modeLabel)}</span>
         <span>
           {room.phase === "ergebnis"
-            ? "Nochmal am Handy der Gastgeber-Person"
+            ? s("Nochmal am Handy der Gastgeber-Person")
             : room.phase === "finale"
-              ? `${fp.finale?.currentName ?? "Jemand"} am Schleusentor`
+              ? s("{name} am Schleusentor", { name: fp.finale?.currentName ?? s("Jemand") })
               : fp.minigame
-                ? `${fp.minigame.title} · ${fp.minigame.status === "wetten" ? "Wetten am Handy" : fp.minigame.status === "lauf" ? "Jetzt spielen" : "Auswertung"}`
+                ? s("{title} · {status}", { title: s(fp.minigame.title), status: s(fp.minigame.status === "wetten" ? "Wetten am Handy" : fp.minigame.status === "lauf" ? "Jetzt spielen" : "Auswertung") })
                 : room.phase === "gabelung"
-                  ? `${fp.turnName ?? "Jemand"} wählt den Weg`
+                  ? s("{name} wählt den Weg", { name: fp.turnName ?? s("Jemand") })
                   : room.phase === "feld"
-                    ? `${fp.turnName ?? "Jemand"} löst das Feld aus`
-                    : `${fp.turnName ?? "Jemand"} würfelt`}
+                    ? s("{name} löst das Feld aus", { name: fp.turnName ?? s("Jemand") })
+                    : s("{name} würfelt", { name: fp.turnName ?? s("Jemand") })}
         </span>
-        <Link href="/bereich/spiele">Zurück zur Konsole</Link>
+        <Link href="/bereich/spiele">{s("Zurück zur Konsole")}</Link>
       </footer>
       <SpielBuehne
         spiel="familieparty"

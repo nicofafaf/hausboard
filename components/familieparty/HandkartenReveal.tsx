@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import type { FamiliePartyHandReveal } from "@/lib/games/types";
 import { handkarte, handkartenBild } from "@/lib/familieparty/handkarten";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 /**
  * TV-Reveal einer gespielten Karte: 2,6 Sekunden sichtbar, dann zurück ins
@@ -13,6 +15,7 @@ export default function HandkartenReveal({
 }: {
   reveal: FamiliePartyHandReveal | null;
 }) {
+  const s = sFuer(useSprache());
   const [sichtbar, setSichtbar] = useState(false);
 
   useEffect(() => {
@@ -45,7 +48,7 @@ export default function HandkartenReveal({
       className="fp-hand-reveal"
       role="status"
       aria-live="polite"
-      aria-label={`${reveal.name} spielt ${reveal.cardName}`}
+      aria-label={s("{name} spielt {card}", { name: reveal.name, card: s(reveal.cardName) })}
     >
       <div className="fp-hand-reveal__karte">
         <img
@@ -56,10 +59,10 @@ export default function HandkartenReveal({
           height={200}
         />
         <div className="fp-hand-reveal__inhalt">
-          <p className="fp-hand-reveal__kicker">{reveal.name} spielt</p>
-          <h2>{reveal.cardName}</h2>
-          {karte ? <p className="fp-hand-reveal__wirkung">{karte.effect}</p> : null}
-          <p className="fp-hand-reveal__folge">{folge}</p>
+          <p className="fp-hand-reveal__kicker">{s("{name} spielt", { name: reveal.name })}</p>
+          <h2>{s(reveal.cardName)}</h2>
+          {karte ? <p className="fp-hand-reveal__wirkung">{s(karte.effect)}</p> : null}
+          <p className="fp-hand-reveal__folge">{s(folge)}</p>
         </div>
       </div>
     </section>

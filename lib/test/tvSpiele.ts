@@ -15,6 +15,7 @@ import {
 } from "@/lib/kopfgeld/engine";
 import type { KopfgeldRaum, KopfgeldTvSicht } from "@/lib/kopfgeld/types";
 import { setKopfgeldRoomForTests } from "@/lib/kopfgeld/runtime";
+import { advanceDuel, createDuel } from "@/lib/kopfgeld/duelle";
 import {
   addPlayer as nsAddPlayer,
   advance as nsAdvance,
@@ -41,19 +42,94 @@ const rngMit = (...werte: number[]): (() => number) => {
 };
 const rngFix = (wert = 0.5): (() => number) => () => wert;
 
-export type TvSpielZustand = "kopfgeld-lauf" | "kopfgeld-finale" | "nullstunde-lauf" | "nullstunde-protokoll" | "schwarzmarkt-lauf" | "schwarzmarkt-wertung";
+export type TvSpielZustand =
+  | "kopfgeld-lauf"
+  | "kopfgeld-finale"
+  | "kopfgeld-trink"
+  | "kopfgeld-duell"
+  | "kopfgeld-duell-ergebnis"
+  | "nullstunde-lauf"
+  | "nullstunde-protokoll"
+  | "schwarzmarkt-lauf"
+  | "schwarzmarkt-wertung";
 
 /** Baut einen echten Raum im gewünschten Zustand und liefert Lobby + Sicht für die TV-App. */
 export function tvSpielLobby(zustand: TvSpielZustand, now: number = Date.now()): LobbyView {
-  if (zustand === "kopfgeld-lauf" || zustand === "kopfgeld-finale") {
-    const code = zustand === "kopfgeld-lauf" ? "9101" : "9111";
+  if (zustand === "kopfgeld-lauf" || zustand === "kopfgeld-finale" || zustand === "kopfgeld-trink" || zustand === "kopfgeld-duell" || zustand === "kopfgeld-duell-ergebnis") {
+    const code =
+      zustand === "kopfgeld-lauf"
+        ? "9101"
+        : zustand === "kopfgeld-finale"
+          ? "9111"
+          : zustand === "kopfgeld-trink"
+            ? "9121"
+            : zustand === "kopfgeld-duell"
+              ? "9131"
+              : "9141";
     const raum: KopfgeldRaum = kfCreateRoom(code, "tv:test", now);
     kfAddPlayer(raum, { id: "p:test-nico", name: "Nico", istGast: false }, now);
     kfAddPlayer(raum, { id: "p:test-selina", name: "Selina", istGast: false }, now);
-    kfSetSettings(raum, { length: "standard", edition: "standard" }, now);
+    kfAddPlayer(raum, { id: "p:test-lukas", name: "Lukas", istGast: false }, now);
+    kfSetSettings(raum, { length: "standard", edition: zustand === "kopfgeld-trink" ? "trink" : "standard" }, now);
     const start = kfStartGame(raum, now, rngMit(0.9, 0.8, 0.7, 0.6, 0.5, 0.4));
     if (!start.ok) throw new Error(start.fehler ?? "Start fehlgeschlagen");
     let fertig = kfAdvance(raum, now + 250, rngMit(0.5));
+    if (zustand === "kopfgeld-trink") {
+      // W11 P1: Trink-Edition in Runde 3 mit Schlucken und echten Engine-Ereignissen.
+      const [p0, p1, p2] = fertig.spieler;
+      fertig.runde = 3;
+      if (p0) {
+        p0.schlucke = 2;
+        p0.chips = 4;
+        p0.feld = 12;
+      }
+      if (p1) {
+        p1.schlucke = 1;
+        p1.chips = 6;
+        p1.feld = 9;
+      }
+      if (p2) {
+        p2.schlucke = 0;
+        p2.chips = 2;
+        p2.feld = 5;
+      }
+      const basisFolge = Math.max(0, ...fertig.letzteEreignisse.map((e) => e.folge)) + 1;
+      fertig.letzteEreignisse = [
+        ...fertig.letzteEreignisse.slice(-3),
+        { folge: basisFolge, art: "BANK_VERLUST", bei: now, spielerId: p0?.id, text: "Nico verliert 2 Schlucke bei der Bank." },
+        { folge: basisFolge + 1, art: "BANK_VERLUST", bei: now, spielerId: p1?.id, text: "Selina verliert 1 Schlucke bei der Bank." },
+        { folge: basisFolge + 2, art: "BANK_GEWINN", bei: now, spielerId: p1?.id, text: "Selina gewinnt 5 Chips bei der Bank." },
+        { folge: basisFolge + 3, art: "ZIEL", bei: now, spielerId: p0?.id, text: "Nico erreicht den Tresor." },
+        { folge: basisFolge + 4, art: "DUELL_START", bei: now, spielerId: p0?.id, zielId: p1?.id, text: "Nico fordert Selina: LICHTSCHLAG." },
+      ];
+      setKopfgeldRoomForTests(fertig);
+      const sichtTrink = kfSicht(fertig, null, now) as KopfgeldTvSicht;
+      return { code, kopfgeld: sichtTrink } as unknown as LobbyView;
+    }
+    if (zustand === "kopfgeld-duell" || zustand === "kopfgeld-duell-ergebnis") {
+      // W11 P1: laufendes Duell (LICHTSCHLAG, Licht an) und Duell-Ergebnis.
+      const [p0, p1] = fertig.spieler;
+      const rng = rngFix(0.5);
+      let stand = createDuel("LICHTSCHLAG", p0!.id, p1!.id, now, rng);
+      const zielZeit = zustand === "kopfgeld-duell-ergebnis" ? stand.eingabeEndetAt + 1 : (stand.goAt ?? now + 8000) + 200;
+      stand = advanceDuel(stand, zielZeit, rng);
+      fertig.runde = 4;
+      fertig.phase = "MINIGAME_ACTIVE";
+      fertig.phaseEndetAt = zielZeit + 5_000;
+      fertig.duell = stand;
+      fertig.aktiverIndex = 0;
+      const basisFolge = Math.max(0, ...fertig.letzteEreignisse.map((e) => e.folge)) + 1;
+      fertig.letzteEreignisse = [
+        ...fertig.letzteEreignisse.slice(-3),
+        { folge: basisFolge, art: "DUELL_START", bei: now, spielerId: p0?.id, zielId: p1?.id, text: "Nico fordert Selina: LICHTSCHLAG." },
+        ...(zustand === "kopfgeld-duell-ergebnis"
+          ? [{ folge: basisFolge + 1, art: "DUELL_ENDE", bei: now, wert: stand.id, text: `${stand.id}: Gleichstand.` }]
+          : []),
+      ];
+      setKopfgeldRoomForTests(fertig);
+      const sichtDuell = kfSicht(fertig, null, zielZeit) as KopfgeldTvSicht;
+      return { code, kopfgeld: sichtDuell } as unknown as LobbyView;
+    }
     if (zustand === "kopfgeld-finale") {
       const p1 = fertig.spieler[0]!;
       const p2 = fertig.spieler[1]!;

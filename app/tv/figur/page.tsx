@@ -6,12 +6,17 @@ import { canSeeTv } from "@/lib/access";
 import { getTvPageViewer } from "@/lib/auth";
 import { figurAusPerson } from "@/lib/figur";
 import { prisma } from "@/lib/db";
+import { testDialogAus } from "@/lib/test/dialoge";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Figuren · TV · HausBoard" };
 
 /** Welle W3: große TV-Präsentation aller Haushaltsfiguren mit warmem Licht. */
-export default async function TvFigurPage() {
+export default async function TvFigurPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ test_dialog?: string | string[] | string[][] }>;
+}) {
   const viewer = await getTvPageViewer();
   if (!viewer) redirect("/tv");
   if (!canSeeTv(viewer)) forbidden();
@@ -39,7 +44,10 @@ export default async function TvFigurPage() {
   return (
     <>
       <TvPagePresence stage="heute" title="Figuren" hint="Figuren" />
-      <TvFigurBuehne figuren={figuren} />
+      <TvFigurBuehne
+        figuren={figuren}
+        startPose={testDialogAus((searchParams ? await searchParams : undefined)?.test_dialog, ["figur-pose"]) ? "jubeln" : "stehen"}
+      />
     </>
   );
 }

@@ -41,6 +41,8 @@ import FeedbackSchalter from "./FeedbackSchalter";
 import { useFeedback, useVibration } from "./useFeedback";
 import { boardJunctionName, boardOutgoingEdges } from "@/lib/familieparty/board-graph";
 import { Icon, Karte, Laden, Leer, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 interface Props {
   room: PublicRoom;
@@ -111,6 +113,7 @@ function DuelPanel({
   now: number;
   ping?: boolean;
 }) {
+  const s = sFuer(useSprache());
   const router = useRouter();
   const duel = fp.duel;
   const result = fp.lastDuel;
@@ -152,13 +155,13 @@ function DuelPanel({
   const done = !duel;
 
   return (
-    <Karte as="section" className={`fp-pad__duel${done ? " is-done" : ""}`} aria-live="assertive" aria-label="Duell">
+    <Karte as="section" className={`fp-pad__duel${done ? " is-done" : ""}`} aria-live="assertive" aria-label={s("Duell")}>
       <p className="fp-pad__kicker">
-        Duell · Best of 3 · Einsatz {shown.stake} Ruhm
+        {s("Duell · Best of 3 · Einsatz {n} Ruhm", { n: shown.stake })}
       </p>
       <h3 className="fp-pad__duel-title">
         <span>{shown.challengerName}</span>
-        <strong aria-label={`Stand ${winsChallenger} zu ${winsTarget}`}>
+        <strong aria-label={s("Stand {a} zu {b}", { a: winsChallenger, b: winsTarget })}>
           {winsChallenger}:{winsTarget}
         </strong>
         <span>{shown.targetName}</span>
@@ -168,64 +171,64 @@ function DuelPanel({
         <>
           <p className="fp-pad__status" role="status">
             {shown.winnerName
-              ? `${shown.winnerName} gewinnt das Duell.`
-              : "Das Duell ist vorbei."}
+              ? s("{name} gewinnt das Duell.", { name: shown.winnerName })
+              : s("Das Duell ist vorbei.")}
           </p>
-          <p className="gamepad__hint">{shown.message || "Kein Einsatz fällig."}</p>
+          <p className="gamepad__hint">{shown.message ? s(shown.message) : s("Kein Einsatz fällig.")}</p>
         </>
       ) : duel.phase === "bereit" ? (
         <>
           <p className="fp-pad__duel-time">
-            Noch {secondsLeft(duel.readyEndsAt, jetzt)} s · ohne Bereit startet das Duell trotzdem.
+            {s("Noch {n} s · ohne Bereit startet das Duell trotzdem.", { n: secondsLeft(duel.readyEndsAt, jetzt) })}
           </p>
           {participant ? (
             duel.ready[myRole === "target" ? duel.targetId : duel.challengerId] ? (
-              <p className="fp-pad__status">Du bist bereit. Warte auf {otherName} …</p>
+              <p className="fp-pad__status">{s("Du bist bereit. Warte auf {name} …", { name: otherName })}</p>
             ) : (
               <form action={familiepartyDuelReadyAction}>
                 <input type="hidden" name="code" value={code} />
                 <PrimaerKnopf type="submit" className="fp-pad__duel-main">
-                  Bereit
+                  {s("Bereit")}
                 </PrimaerKnopf>
               </form>
             )
           ) : (
-            <p className="fp-pad__status">Du siehst zu. Nur die beiden Duellpersonen drücken.</p>
+            <p className="fp-pad__status">{s("Du siehst zu. Nur die beiden Duellpersonen drücken.")}</p>
           )}
         </>
       ) : duel.phase === "countdown" ? (
-        <p className="fp-pad__duel-count" aria-label="Countdown">
+        <p className="fp-pad__duel-count" aria-label={s("Countdown")}>
           {Math.max(1, Math.ceil((duel.countdownEndsAt - jetzt) / 1000))}
         </p>
       ) : duel.phase === "ergebnis" ? (
         <>
           <p className="fp-pad__status" role="status">
             {duel.roundDraw
-              ? `Runde ${duel.round}: Gleichstand.`
-              : `${duel.roundWinnerId === duel.challengerId ? duel.challengerName : duel.targetName} gewinnt Runde ${duel.round}.`}
+              ? s("Runde {n}: Gleichstand.", { n: duel.round })
+              : s("{name} gewinnt Runde {n}.", { name: duel.roundWinnerId === duel.challengerId ? duel.challengerName : duel.targetName, n: duel.round })}
           </p>
           <p className="fp-pad__duel-score">
-            Du {myScoreOf(duel, myRole)} · {otherName} {myScoreOf(duel, myRole, true)}
+            {s("Du {a} · {name} {b}", { a: myScoreOf(duel, myRole), name: otherName, b: myScoreOf(duel, myRole, true) })}
           </p>
-          <p className="gamepad__hint">Gleich geht es weiter …</p>
+          <p className="gamepad__hint">{s("Gleich geht es weiter …")}</p>
         </>
       ) : participant ? (
         <>
           <p className="fp-pad__duel-game">
-            Runde {duel.round} · {duel.currentGameName}
+            {s("Runde {n}", { n: duel.round })} · {s(duel.currentGameName ?? "")}
           </p>
-          <p className="gamepad__hint">{duel.instruction}</p>
+          <p className="gamepad__hint">{s(duel.instruction ?? "")}</p>
           <p className="fp-pad__duel-score">
-            Du {myWins}:{otherWins} {otherName}
+            {s("Du {a}:{b} {name}", { a: myWins, b: otherWins, name: otherName })}
           </p>
           <DuelInput duel={duel} code={code} myRole={myRole} now={jetzt} />
         </>
       ) : (
         <>
           <p className="fp-pad__duel-game">
-            Runde {duel.round} · {duel.currentGameName}
+            {s("Runde {n}", { n: duel.round })} · {s(duel.currentGameName ?? "")}
           </p>
-          <p className="fp-pad__status">Du siehst zu. Der Stand läuft am TV.</p>
+          <p className="fp-pad__status">{s("Du siehst zu. Der Stand läuft am TV.")}</p>
           <p className="fp-pad__duel-score">
             {duel.challengerName} {winsChallenger}:{winsTarget} {duel.targetName}
           </p>
@@ -254,13 +257,14 @@ function DuelInput({
   myRole: "challenger" | "target" | "spectator" | null;
   now: number;
 }) {
+  const s = sFuer(useSprache());
   const input = duel.myInput;
   const progress = duel.myProgress;
   const game = duel.currentGameId;
   if (!game) return null;
 
   if (game === "reaktion") {
-    if (input) return <p className="fp-pad__status">Getippt. Warte auf die andere Person …</p>;
+    if (input) return <p className="fp-pad__status">{s("Getippt. Warte auf die andere Person …")}</p>;
     const wartet = duel.signalAt !== null && now < duel.signalAt;
     return (
       <form action={familiepartyDuelInputAction}>
@@ -271,16 +275,16 @@ function DuelInput({
           className={`fp-pad__duel-main${wartet ? " is-waiting" : " is-signal"}`}
           disabled={wartet}
         >
-          {wartet ? "Warte auf das Signal …" : "JETZT"}
+          {wartet ? s("Warte auf das Signal …") : s("JETZT")}
         </PrimaerKnopf>
       </form>
     );
   }
   if (game === "folge") {
-    if (input?.completedAt) return <p className="fp-pad__status">Folge geschafft. Warte auf die andere Person …</p>;
+    if (input?.completedAt) return <p className="fp-pad__status">{s("Folge geschafft. Warte auf die andere Person …")}</p>;
     return (
       <>
-        <div className="fp-pad__duel-sequence" aria-label="Deine Folge">
+        <div className="fp-pad__duel-sequence" aria-label={s("Deine Folge")}>
           {duel.sequence.map((symbol, index) => (
             <span key={index} className={index < progress ? "is-done" : ""}>
               <DuelSymbol symbol={symbol} />
@@ -296,7 +300,7 @@ function DuelInput({
                 <DuelSymbol symbol={symbol} />
               </span>
               <span className="fp-pad__duel-symbol-name">
-                {symbol === "kreis" ? "Kreis" : symbol === "dreieck" ? "Dreieck" : "Stern"}
+                {s(symbol === "kreis" ? "Kreis" : symbol === "dreieck" ? "Dreieck" : "Stern")}
               </span>
             </PrimaerKnopf>
           ))}
@@ -310,9 +314,9 @@ function DuelInput({
       <input type="hidden" name="code" value={code} />
       <input type="hidden" name="kind" value={haelt ? "release" : "hold"} />
       <PrimaerKnopf type="submit" className="fp-pad__duel-main">
-        {haelt ? "Loslassen" : "Halten"}
+        {haelt ? s("Loslassen") : s("Halten")}
       </PrimaerKnopf>
-      <p className="gamepad__hint">Ziel: genau 2,0 Sekunden.</p>
+      <p className="gamepad__hint">{s("Ziel: genau 2,0 Sekunden.")}</p>
     </form>
   );
 }
@@ -377,6 +381,7 @@ function useMounted(): boolean {
 }
 
 function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: string }) {
+  const s = sFuer(useSprache());
   const [, startTransition] = useTransition();
   const sendInput = (input: FamilyMinigameInput) => {
     const data = new FormData();
@@ -424,7 +429,7 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
                 onPointerCancel={() => sendInput({ kind: "release" })}
                 onPointerLeave={() => sendInput({ kind: "release" })}
               >
-                HALTEN
+                {s("HALTEN")}
               </PrimaerKnopf>
             ) : null}
             {task.controls.includes("release") ? (
@@ -432,7 +437,7 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
                 <input type="hidden" name="code" value={code} />
                 <input type="hidden" name="kind" value="release" />
                 <PrimaerKnopf type="submit" disabled={task.disabled}>
-                  LOSLASSEN
+                  {s("LOSLASSEN")}
                 </PrimaerKnopf>
               </form>
             ) : null}
@@ -441,7 +446,7 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
                 <input type="hidden" name="code" value={code} />
                 <input type="hidden" name="kind" value="open" />
                 <PrimaerKnopf type="submit" className="fp-pad__bigtap" disabled={task.disabled}>
-                  TOR ÖFFNEN
+                  {s("TOR ÖFFNEN")}
                 </PrimaerKnopf>
               </form>
             ) : null}
@@ -451,7 +456,7 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
             <input type="hidden" name="code" value={code} />
             <input type="hidden" name="kind" value="tap" />
             <PrimaerKnopf type="submit" className="fp-pad__bigtap" disabled={task.disabled}>
-              {task.tapLabel ?? (task.phase === "task" ? "JETZT TIPPEN" : "Bereit")}
+              {task.tapLabel ? s(task.tapLabel) : s(task.phase === "task" ? "JETZT TIPPEN" : "Bereit")}
             </PrimaerKnopf>
           </form>
         )}
@@ -475,11 +480,11 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
             value={number}
             onChange={(event) => setNumber(event.target.value)}
             disabled={task.disabled}
-            aria-label="Deine Zahl"
+            aria-label={s("Deine Zahl")}
             required
           />
           <PrimaerKnopf type="submit" disabled={task.disabled}>
-            Tippen
+            {s("Tippen")}
           </PrimaerKnopf>
         </form>
         <p className="gamepad__hint">{task.status}</p>
@@ -493,18 +498,18 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
       : Array.from({ length: 9 }, (_, index) => ({ id: String(index), label: String(index + 1) }));
     return (
       <MinispielRahmen task={task}>
-        <p className="gamepad__hint">Fortschritt {task.progress ?? 0} von {task.sequenceLength ?? 0}</p>
+        <p className="gamepad__hint">{s("Fortschritt {a} von {b}", { a: task.progress ?? 0, b: task.sequenceLength ?? 0 })}</p>
         <div
           className="fp-pad__cellgrid"
           style={{ gridTemplateColumns: `repeat(${Math.max(1, Math.min(5, task.columns ?? 3))}, minmax(0, 1fr))` }}
-          aria-label="Merkfolge"
+          aria-label={s("Merkfolge")}
         >
           {felder.map((feld) => (
             <form action={familiepartyMinigameInputAction} key={feld.id}>
               <input type="hidden" name="code" value={code} />
               <input type="hidden" name="kind" value="cell" />
               <input type="hidden" name="value" value={feld.id} />
-              <SekundaerKnopf type="submit" className="fp-pad__cell" disabled={task.disabled} aria-label={`Feld ${feld.label}`}>
+              <SekundaerKnopf type="submit" className="fp-pad__cell" disabled={task.disabled} aria-label={s("Feld {x}", { x: feld.label })}>
                 {feld.label}
               </SekundaerKnopf>
             </form>
@@ -522,7 +527,7 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
         <div
           className="fp-pad__grid"
           style={{ gridTemplateColumns: `repeat(${Math.max(1, Math.min(6, task.columns ?? 4))}, minmax(0, 1fr))` }}
-          aria-label="Felderraster"
+          aria-label={s("Felderraster")}
         >
           {(task.options ?? []).map((option) => (
             <form action={familiepartyMinigameInputAction} key={option.id}>
@@ -530,7 +535,7 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
               <input type="hidden" name="kind" value="cell" />
               <input type="hidden" name="index" value={option.id} />
               <input type="hidden" name="value" value={option.id} />
-              <SekundaerKnopf type="submit" className="fp-pad__gridcell" disabled={task.disabled} aria-label={`Feld ${option.label}`}>
+              <SekundaerKnopf type="submit" className="fp-pad__gridcell" disabled={task.disabled} aria-label={s("Feld {x}", { x: option.label })}>
                 {option.label}
               </SekundaerKnopf>
             </form>
@@ -559,7 +564,7 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
             value={range}
             onChange={(event) => setRange(Number(event.target.value))}
             disabled={task.disabled}
-            aria-label={`Wert in ${unit}`}
+            aria-label={s("Wert in {x}", { x: unit })}
           />
           <span className="fp-pad__range-ends" aria-hidden>
             <span>{min} {unit}</span>
@@ -571,17 +576,17 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
           <input type="hidden" name="kind" value="estimate" />
           <input type="hidden" name="value" value={range} />
           <PrimaerKnopf type="submit" className="fp-pad__bigtap" disabled={task.disabled}>
-            {task.confirmLabel ?? "Bestätigen"}
+            {task.confirmLabel ? s(task.confirmLabel) : s("Bestätigen")}
           </PrimaerKnopf>
         </form>
         {task.disabled ? (
           <p className="gamepad__hint fp-pad__locked" role="status">
             {guessLocked
-              ? `Deine Schätzung steht: ${range} ${unit}. Warte auf die Auswertung.`
-              : "Noch gesperrt: die Schätzung startet erst, wenn der Countdown vorbei ist."}
+              ? s("Deine Schätzung steht: {range} {unit}. Warte auf die Auswertung.", { range, unit })
+              : s("Noch gesperrt: die Schätzung startet erst, wenn der Countdown vorbei ist.")}
           </p>
         ) : (
-          <p className="gamepad__hint">Schieber stellen, dann „{task.confirmLabel ?? "Bestätigen"}“ drücken.</p>
+          <p className="gamepad__hint">{s("Schieber stellen, dann „{x}“ drücken.", { x: task.confirmLabel ? s(task.confirmLabel) : s("Bestätigen") })}</p>
         )}
         <p className="gamepad__hint">{task.status}</p>
       </MinispielRahmen>
@@ -597,7 +602,7 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
             className="fp-pad__slider-btn"
             disabled={task.disabled || slider <= (task.min ?? 0)}
             onClick={() => setSlider((value) => Math.max(task.min ?? 0, value - 1))}
-            aria-label="Kleiner"
+            aria-label={s("Kleiner")}
           >
             <Icon name="chevron-left" size={22} />
           </SekundaerKnopf>
@@ -607,7 +612,7 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
             className="fp-pad__slider-btn"
             disabled={task.disabled || slider >= (task.max ?? 10)}
             onClick={() => setSlider((value) => Math.min(task.max ?? 10, value + 1))}
-            aria-label="Größer"
+            aria-label={s("Größer")}
           >
             <Icon name="chevron-right" size={22} />
           </SekundaerKnopf>
@@ -616,7 +621,7 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
           <input type="hidden" name="code" value={code} />
           <input type="hidden" name="kind" value="slider" />
           <input type="hidden" name="value" value={slider} />
-          <PrimaerKnopf type="submit" disabled={task.disabled}>Hälfte setzen</PrimaerKnopf>
+          <PrimaerKnopf type="submit" disabled={task.disabled}>{s("Hälfte setzen")}</PrimaerKnopf>
         </form>
         <p className="gamepad__hint">{task.status}</p>
       </MinispielRahmen>
@@ -637,10 +642,10 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
             value={estimate}
             onChange={(event) => setEstimate(event.target.value)}
             disabled={task.disabled}
-            aria-label="Deine Schätzung"
+            aria-label={s("Deine Schätzung")}
             required
           />
-          <PrimaerKnopf type="submit" disabled={task.disabled}>Schätzen</PrimaerKnopf>
+          <PrimaerKnopf type="submit" disabled={task.disabled}>{s("Schätzen")}</PrimaerKnopf>
         </form>
         <p className="gamepad__hint">{task.status}</p>
       </MinispielRahmen>
@@ -665,7 +670,7 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
                       type="submit"
                       className="fp-pad__sortbtn"
                       disabled={task.disabled}
-                      aria-label={`${card.label} nach ${direction === "up" ? "oben" : "unten"}`}
+                      aria-label={s("{x} nach {dir}", { x: card.label, dir: s(direction === "up" ? "oben" : "unten") })}
                     >
                       <Icon
                         name="chevron-left"
@@ -682,7 +687,7 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
         <form action={familiepartyMinigameInputAction}>
           <input type="hidden" name="code" value={code} />
           <input type="hidden" name="kind" value="submit" />
-          <PrimaerKnopf type="submit" disabled={task.disabled}>Abgeben</PrimaerKnopf>
+          <PrimaerKnopf type="submit" disabled={task.disabled}>{s("Abgeben")}</PrimaerKnopf>
         </form>
         <p className="gamepad__hint">{task.status}</p>
       </MinispielRahmen>
@@ -743,7 +748,7 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
               <input type="hidden" name="code" value={code} />
               <input type="hidden" name="kind" value="pick" />
               <input type="hidden" name="value" value={option.id} />
-              <SekundaerKnopf type="submit" className="fp-pad__cell" disabled={task.disabled} aria-label={`Symbol ${option.label}`}>{option.label}</SekundaerKnopf>
+              <SekundaerKnopf type="submit" className="fp-pad__cell" disabled={task.disabled} aria-label={s("Symbol {x}", { x: option.label })}>{option.label}</SekundaerKnopf>
             </form>
           ))}
         </div>
@@ -766,6 +771,7 @@ function MinigamePanel({
   now: number;
   isHost: boolean;
 }) {
+  const s = sFuer(useSprache());
   const mounted = useMounted();
   const game = fp.minigame;
   const clock = useClock(game?.status === "lauf" || game?.status === "uebung");
@@ -790,28 +796,28 @@ function MinigamePanel({
     <Karte as="section"
       className={`fp-pad__minigame${task ? " fp-pad__minigame--rahmen" : ""}`}
       aria-live="polite"
-      aria-label="Minispiel"
+      aria-label={s("Minispiel")}
     >
       {/* Runde BD: während der Aufgabe zeigt der gemeinsame Rahmen Kicker und
           Titel. Die alte Kopfzeile bleibt für Wetten, Auswahl und Übungsangebot. */}
       {task ? null : (
         <>
           <p className="fp-pad__kicker">
-            Minispiel ·{" "}
-            {game.status === "uebung"
+            {s("Minispiel")} ·{" "}
+            {s(game.status === "uebung"
               ? "Übung"
               : game.mode === "team"
                 ? "Team"
                 : game.mode === "duel"
                   ? "Duell"
-                  : "Jeder gegen jeden"}
+                  : "Jeder gegen jeden")}
           </p>
-          <h3>{game.title}</h3>
+          <h3>{s(game.title)}</h3>
         </>
       )}
       {game.status === "uebung" ? (
         <p className="fp-practice-band" role="status">
-          Übung · zählt nicht
+          {s("Übung · zählt nicht")}
         </p>
       ) : null}
       {game.status === "angebot" ? (
@@ -829,7 +835,7 @@ function MinigamePanel({
       ) : null}
       {game.status === "uebung" && game.practice?.result ? (
         <div className="fp-practice-result">
-          <p className="gamepad__hint">Übung vorbei. Kein Ruhm, kein Rekord – nur euer Kernwert.</p>
+          <p className="gamepad__hint">{s("Übung vorbei. Kein Ruhm, kein Rekord – nur euer Kernwert.")}</p>
           <ul className="fp-pad__odds">
             {game.practice.result.rows.map((row) => (
               <li key={row.playerId}>
@@ -839,30 +845,30 @@ function MinigamePanel({
             ))}
           </ul>
           {game.practice.result.hitRate ? (
-            <p className="gamepad__hint">Trefferquote: {game.practice.result.hitRate}</p>
+            <p className="gamepad__hint">{s("Trefferquote: {x}", { x: game.practice.result.hitRate })}</p>
           ) : null}
           <p className="gamepad__hint">{game.practice.result.goal}</p>
           {isHost ? (
             <form action={familiepartyPracticeAction} className="fp-practice-offer__buttons">
               <input type="hidden" name="code" value={code} />
               <SekundaerKnopf type="submit" name="action" value="nochmal" >
-                Nochmal üben
+                {s("Nochmal üben")}
               </SekundaerKnopf>
               {game.practice.canContinue ? (
                 <PrimaerKnopf type="submit" name="action" value="weiter" >
-                  Jetzt echt spielen
+                  {s("Jetzt echt spielen")}
                 </PrimaerKnopf>
               ) : null}
             </form>
           ) : (
-            <p className="gamepad__hint">Weiter bestätigt die Gastgeber-Person am Handy.</p>
+            <p className="gamepad__hint">{s("Weiter bestätigt die Gastgeber-Person am Handy.")}</p>
           )}
         </div>
       ) : game.status === "auswahl" ? (
         game.chooserId === meId ? (
           <>
             <p className="fp-pad__duel-time">
-              Du wählst · noch {secondsLeft(game.choiceEndsAt ?? effectiveNow, effectiveNow)} Sekunden
+              {s("Du wählst · noch {n} Sekunden", { n: secondsLeft(game.choiceEndsAt ?? effectiveNow, effectiveNow) })}
             </p>
             <FamiliePartyCard faceDown size="phone" />
             <form action={familiepartyChoiceAction} className="fp-choice__cards fp-choice__cards--pad">
@@ -876,11 +882,11 @@ function MinigamePanel({
                   className="fp-choice__card"
                 >
                   <span className="fp-choice__form">
-                    {choice.form === "time" ? "Zeit" : choice.form === "race" ? "Rennen" : choice.form === "survival" ? "Überleben" : "Schätzen"}
+                    {s(choice.form === "time" ? "Zeit" : choice.form === "race" ? "Rennen" : choice.form === "survival" ? "Überleben" : "Schätzen")}
                   </span>
-                  <strong>{choice.durationSec} Sekunden</strong>
+                  <strong>{s("{n} Sekunden", { n: choice.durationSec })}</strong>
                   <span className="fp-choice__reward">
-                    {choice.reward === "duell" ? "Duell mit Einsatz" : "Normale Punkte"}
+                    {s(choice.reward === "duell" ? "Duell mit Einsatz" : "Normale Punkte")}
                   </span>
                 </SekundaerKnopf>
               ))}
@@ -888,32 +894,31 @@ function MinigamePanel({
           </>
         ) : (
           <p className="fp-pad__status" role="status">
-            {game.chooserName ?? "Die aktive Person"} wählt …
+            {s("{name} wählt …", { name: game.chooserName ?? s("Die aktive Person") })}
           </p>
         )
       ) : game.status === "wetten" ? (
         <>
           <p className="fp-pad__duel-time">
-            {game.form === "time" ? "Zeitspiel" : game.form === "race" ? "Rennen" : game.form === "survival" ? "Überleben" : "Schätzen"} · Wettfenster: noch {secondsLeft(game.bettingEndsAt, effectiveNow)} Sekunden
+            {s("{form} · Wettfenster: noch {n} Sekunden", { form: s(game.form === "time" ? "Zeitspiel" : game.form === "race" ? "Rennen" : game.form === "survival" ? "Überleben" : "Schätzen"), n: secondsLeft(game.bettingEndsAt, effectiveNow) })}
           </p>
           <ul className="fp-pad__odds">
             {game.entrants.map((entry) => (
               <li key={entry.id}>
                 <span>{entry.name}</span>
-                <strong>Quote {entry.odds.toFixed(1).replace(".", ",")}</strong>
+                <strong>{s("Quote {x}", { x: entry.odds.toFixed(1).replace(".", ",") })}</strong>
               </li>
             ))}
           </ul>
           {game.myBet ? (
             <p className="fp-pad__status">
-              Dein Einsatz: {game.myBet.stake} Ruhm auf {game.myBet.pickName} · Quote{" "}
-              {game.myBet.odds.toFixed(1).replace(".", ",")}
+              {s("Dein Einsatz: {stake} Ruhm auf {pick} · Quote {odds}", { stake: game.myBet.stake, pick: game.myBet.pickName, odds: game.myBet.odds.toFixed(1).replace(".", ",") })}
             </p>
           ) : (
             <form action={familiepartyBetAction} className="fp-pad__bet">
               <input type="hidden" name="code" value={code} />
               <label>
-                <span>Wette auf</span>
+                <span>{s("Wette auf")}</span>
                 <select name="pick" defaultValue={meId}>
                   {game.entrants.map((entry) => (
                     <option key={entry.id} value={entry.id}>
@@ -923,7 +928,7 @@ function MinigamePanel({
                 </select>
               </label>
               <label>
-                <span>Einsatz</span>
+                <span>{s("Einsatz")}</span>
                 <select name="stake" defaultValue="2">
                   {Array.from({ length: 10 }, (_, index) => index + 1).map((value) => (
                     <option key={value} value={value}>
@@ -933,7 +938,7 @@ function MinigamePanel({
                 </select>
               </label>
               <PrimaerKnopf type="submit" >
-                Wette setzen
+                {s("Wette setzen")}
               </PrimaerKnopf>
             </form>
           )}
@@ -942,36 +947,36 @@ function MinigamePanel({
         effectiveNow < game.countdownEndsAt ? (
           <p className="fp-pad__status" role="status" aria-live="assertive">
             {mounted
-              ? `Das Spiel startet in ${secondsLeft(game.countdownEndsAt, effectiveNow)} Sekunden.`
-              : "Das Spiel startet gleich."}{" "}
-            Nichts tippen: Halte das Handy bereit, die Aufgabe kommt von selbst.
+              ? s("Das Spiel startet in {n} Sekunden.", { n: secondsLeft(game.countdownEndsAt, effectiveNow) })
+              : s("Das Spiel startet gleich.")}{" "}
+            {s("Nichts tippen: Halte das Handy bereit, die Aufgabe kommt von selbst.")}
           </p>
         ) : fp.tvPlayerId === meId ? (
           <p className="fp-pad__status" role="status">
-            Du steuerst dieses Rennen am TV: Pfeiltasten links/rechts, Leertaste zum Tippen oder Halten.
+            {s("Du steuerst dieses Rennen am TV: Pfeiltasten links/rechts, Leertaste zum Tippen oder Halten.")}
           </p>
         ) : task ? (
           <MinigamePad task={task} code={code} />
         ) : (
-          <p className="fp-pad__status">Du schaust zu. Die anderen spielen gerade.</p>
+          <p className="fp-pad__status">{s("Du schaust zu. Die anderen spielen gerade.")}</p>
         )
       ) : result ? (
         <>
           <p className="fp-pad__status" role="status">
             {result.ranking.length > 0
-              ? result.ranking.map((row) => `${row.name}: +${row.award} Ruhm`).join(" · ")
-              : "Diesmal ohne gültige Wertung."}
+              ? result.ranking.map((row) => s("{name}: +{n} Ruhm", { name: row.name, n: row.award })).join(" · ")
+              : s("Diesmal ohne gültige Wertung.")}
           </p>
           {result.recordLine ? (
             <p className="gamepad__hint">
               <RecordTone active={result.newRecordIds.includes(meId)} />
-              {result.newRecordIds.includes(meId) ? "Neuer Rekord! " : ""}
-              {result.recordLine}
+              {result.newRecordIds.includes(meId) ? s("Neuer Rekord!") + " " : ""}
+              {s(result.recordLine)}
             </p>
           ) : null}
-          {result.solution ? <p className="gamepad__hint">Auflösung: {result.solution}</p> : null}
+          {result.solution ? <p className="gamepad__hint">{s("Auflösung: {x}", { x: s(result.solution) })}</p> : null}
           {result.consolationIds.includes(meId) ? (
-            <p className="gamepad__hint">Trost-Ruhm: +1 Ruhm, weil du unter 5 Ruhmn lagst.</p>
+            <p className="gamepad__hint">{s("Trost-Ruhm: +1 Ruhm, weil du unter 5 Ruhm lagst.")}</p>
           ) : null}
         </>
       ) : null}
@@ -992,29 +997,30 @@ function InventoryPanel({
   code: string;
   disabled: boolean;
 }) {
+  const s = sFuer(useSprache());
   const items = fp.inventory[meId] ?? [];
   const targets = room.players.filter((player) => player.id !== meId);
   return (
     <details className="fp-pad__drawer" open={items.length > 0}>
       <summary>
-        Gepäck <span>{items.length}/3</span>
+        {s("Gepäck")} <span>{items.length}/3</span>
       </summary>
       {items.length === 0 ? (
-        <p className="gamepad__hint">Noch leer. Im Shop gibt es Fahrkarte, Würfel und mehr.</p>
+        <p className="gamepad__hint">{s("Noch leer. Im Shop gibt es Fahrkarte, Würfel und mehr.")}</p>
       ) : (
         <ul className="fp-pad__items">
           {items.map((id) => (
             <li key={id}>
               <div>
-                <strong>{itemName(id)}</strong>
-                <small>{fp.shop.find((item) => item.id === id)?.effect ?? ""}</small>
+                <strong>{s(itemName(id))}</strong>
+                <small>{s(fp.shop.find((item) => item.id === id)?.effect ?? "")}</small>
               </div>
               {id === "glueckswuerfel" ? (
                 <form action={familiepartyUseItemAction} className="fp-pad__itemform">
                   <input type="hidden" name="code" value={code} />
                   <input type="hidden" name="item" value={id} />
                   <label>
-                    <span>Wurf</span>
+                    <span>{s("Wurf")}</span>
                     <select name="value" defaultValue="6" disabled={disabled}>
                       {Array.from({ length: 10 }, (_, index) => index + 1).map((value) => (
                         <option key={value} value={value}>
@@ -1024,7 +1030,7 @@ function InventoryPanel({
                     </select>
                   </label>
                   <SekundaerKnopf type="submit" disabled={disabled}>
-                    Würfeln
+                    {s("Würfeln")}
                   </SekundaerKnopf>
                 </form>
               ) : id === "funkgeraet" ? (
@@ -1032,7 +1038,7 @@ function InventoryPanel({
                   <input type="hidden" name="code" value={code} />
                   <input type="hidden" name="item" value={id} />
                   <label>
-                    <span>An</span>
+                    <span>{s("An")}</span>
                     <select name="target" disabled={disabled}>
                       {targets.map((player) => (
                         <option key={player.id} value={player.id}>
@@ -1042,11 +1048,11 @@ function InventoryPanel({
                     </select>
                   </label>
                   <label>
-                    <span>Nachricht</span>
-                    <input name="text" maxLength={140} placeholder="Kurze Nachricht" disabled={disabled} />
+                    <span>{s("Nachricht")}</span>
+                    <input name="text" maxLength={140} placeholder={s("Kurze Nachricht")} disabled={disabled} />
                   </label>
                   <SekundaerKnopf type="submit" disabled={disabled}>
-                    Funken
+                    {s("Funken")}
                   </SekundaerKnopf>
                 </form>
               ) : id === "stadtplan" ? (
@@ -1054,14 +1060,14 @@ function InventoryPanel({
                   <input type="hidden" name="code" value={code} />
                   <input type="hidden" name="item" value={id} />
                   <label>
-                    <span>Weg</span>
+                    <span>{s("Weg")}</span>
                     <select name="route" disabled={disabled}>
-                      <option value="shortcut">Abkürzung</option>
-                      <option value="main">Hauptweg</option>
+                      <option value="shortcut">{s("Abkürzung")}</option>
+                      <option value="main">{s("Hauptweg")}</option>
                     </select>
                   </label>
                   <SekundaerKnopf type="submit" disabled={disabled}>
-                    Wählen
+                    {s("Wählen")}
                   </SekundaerKnopf>
                 </form>
               ) : (
@@ -1069,7 +1075,7 @@ function InventoryPanel({
                   <input type="hidden" name="code" value={code} />
                   <input type="hidden" name="item" value={id} />
                   <SekundaerKnopf type="submit" disabled={disabled}>
-                    Einsetzen
+                    {s("Einsetzen")}
                   </SekundaerKnopf>
                 </form>
               )}
@@ -1092,21 +1098,22 @@ function ShopPanel({
   meId: string;
   disabled: boolean;
 }) {
+  const s = sFuer(useSprache());
   const coins = fp.coins[meId] ?? 0;
   const count = (fp.inventory[meId] ?? []).length;
   return (
     <details className="fp-pad__drawer">
       <summary>
-        Shop <span>{fp.shopLockReason ?? `${coins} Ruhm`}</span>
+        {s("Shop")} <span>{fp.shopLockReason ? s(fp.shopLockReason) : s("{n} Ruhm", { n: coins })}</span>
       </summary>
       <p className="gamepad__hint">
-        Höchstens 3 Gegenstände und ein Kauf pro Runde. Kaufen nur, wenn du dran bist.
+        {s("Höchstens 3 Gegenstände und ein Kauf pro Runde. Kaufen nur, wenn du dran bist.")}
       </p>
       <FamiliePartyShop
         items={fp.shop}
         coins={coins}
         keys={fp.keys[meId] ?? null}
-        label="Shop am Handy"
+        label={s("Shop am Handy")}
         buy={{
           code,
           carried: count,
@@ -1128,6 +1135,7 @@ function JunctionPanel({
   code: string;
   meId: string;
 }) {
+  const s = sFuer(useSprache());
   const junction = fp.junction;
   const [selected, setSelected] = useState(0);
   const panel = useRef<HTMLElement | null>(null);
@@ -1164,13 +1172,13 @@ function JunctionPanel({
   if (!junction) return null;
 
   return (
-    <section ref={panel} className="fp-junction fp-pad__junction" aria-live="assertive" aria-label="Wegwahl">
-      <p className="fp-pad__kicker">Gabelung · {boardJunctionName(junction.nodeId)}</p>
-      <h3>{mine ? "Welchen Weg nimmst du?" : "Wegwahl läuft"}</h3>
+    <section ref={panel} className="fp-junction fp-pad__junction" aria-live="assertive" aria-label={s("Wegwahl")}>
+      <p className="fp-pad__kicker">{s("Gabelung")} · {boardJunctionName(junction.nodeId)}</p>
+      <h3>{mine ? s("Welchen Weg nimmst du?") : s("Wegwahl läuft")}</h3>
       <p className="fp-junction__hint">
         {mine
-          ? `Noch ${junction.remainingSteps} ${junction.remainingSteps === 1 ? "Schritt" : "Schritte"}. Pfeiltasten wählen, Enter bestätigt.`
-          : `${fp.turnName ?? "Die aktive Person"} wählt am Handy oder am TV.`}
+          ? s("Noch {n} {schritt}. Pfeiltasten wählen, Enter bestätigt.", { n: junction.remainingSteps, schritt: s(junction.remainingSteps === 1 ? "Schritt" : "Schritte") })
+          : s("{name} wählt am Handy oder am TV.", { name: fp.turnName ?? s("Die aktive Person") })}
       </p>
       <div className="fp-junction__targets">
         {options.map((option, index) => {
@@ -1187,11 +1195,11 @@ function JunctionPanel({
                 onClick={() => setSelected(index)}
                 disabled={!mine}
               >
-                <span className="fp-junction__label">{option.label}</span>
+                <span className="fp-junction__label">{option.label.split(", ").map((teil) => s(teil)).join(", ")}</span>
                 <span className="fp-junction__meta">
-                  {route} · {option.cost > 0 ? `${option.cost} Ruhm` : "kostenlos"}
+                  {s(route)} · {option.cost > 0 ? s("{n} Ruhm", { n: option.cost }) : s("kostenlos")}
                 </span>
-                {folge ? <span className="fp-junction__meta">{folge}</span> : null}
+                {folge ? <span className="fp-junction__meta">{s(folge)}</span> : null}
               </SekundaerKnopf>
             </form>
           );
@@ -1211,6 +1219,7 @@ export default function FamiliePartyPad({
   handAction,
   duellPing = true,
 }: Props) {
+  const s = sFuer(useSprache());
   const fp = room.familieparty;
   const fpImpuls = useSpielImpuls("familieparty", fp ? [`Runde ${fp.round}`] : []);
   useEffect(() => {
@@ -1225,14 +1234,14 @@ export default function FamiliePartyPad({
   const { prefs, bereit, setTon, setBewegung } = useFeedback("pad");
   // Vibration nur, wo der Browser sie erlaubt; sonst bleibt es still.
   const vibration = useVibration(fp, meId, prefs.bewegung);
-  if (!fp) return <Laden label="Die Stadtkarte wird geladen …" />;
+  if (!fp) return <Laden label={s("Die Stadtkarte wird geladen …")} />;
 
   const me = room.players.find((player) => player.id === meId) ?? null;
   if (!me) {
     return (
       <Leer
-        title="Du bist nicht in dieser Runde."
-        text="Öffne den Code am TV neu oder tritt am Handy bei."
+        title={s("Du bist nicht in dieser Runde.")}
+        text={s("Öffne den Code am TV neu oder tritt am Handy bei.")}
         symbol="user"
       />
     );
@@ -1259,7 +1268,7 @@ export default function FamiliePartyPad({
     return (
       <div className="gamepad__body fp-pad fp-pad--finale">
         {finale?.status === "lauf" ? (
-          <p className="gamepad__meta">Finale · Schleuse Horkheim</p>
+          <p className="gamepad__meta">{s("Finale · Schleuse Horkheim")}</p>
         ) : null}
         {finale?.status === "lauf" ? (
           <FeedbackSchalter
@@ -1274,64 +1283,63 @@ export default function FamiliePartyPad({
 
         <h2 className="fp-pad__title">
           {finale?.status === "ergebnis" || room.phase === "ergebnis"
-            ? `Du bist ${myResult?.place ?? "?"}. von ${resultTotal}`
+            ? s("Du bist {n}. von {m}", { n: myResult?.place ?? "?", m: resultTotal })
             : isAtGate
-              ? "Du bist am Schleusentor"
-              : `${finale?.currentName ?? "Jemand"} ist am Tor`}
+              ? s("Du bist am Schleusentor")
+              : s("{name} ist am Tor", { name: finale?.currentName ?? s("Jemand") })}
         </h2>
         {finale?.status === "lauf" ? (
           <p className="fp-pad__status" role="status" aria-live="assertive">
             {isAtGate
               ? finale.retryPending
-                ? "Verpasst. Nutze die Schleusen-Marke für einen zweiten Versuch."
-                : "Tippe, wenn das Tor am TV offen ist."
-              : "Du siehst die Bühne am TV. Warte auf deinen Versuch."}
+                ? s("Verpasst. Nutze die Schleusen-Marke für einen zweiten Versuch.")
+                : s("Tippe, wenn das Tor am TV offen ist.")
+              : s("Du siehst die Bühne am TV. Warte auf deinen Versuch.")}
           </p>
         ) : null}
 
         {finale?.status === "lauf" ? (
           <>
-            <Karte as="div" className="fp-pad__own" aria-label="Dein Stand">
-              <span>{myFinale?.keys ?? total(myKeys)} Schlüssel</span>
-              <span>{myFinale?.hits ?? 0} Finaltreffer</span>
-              <span>Durchgang {Math.min(finale.gate + 1, finale.gates)} von {finale.gates}</span>
+            <Karte as="div" className="fp-pad__own" aria-label={s("Dein Stand")}>
+              <span>{s("{n} Schlüssel", { n: myFinale?.keys ?? total(myKeys) })}</span>
+              <span>{s("{n} Finaltreffer", { n: myFinale?.hits ?? 0 })}</span>
+              <span>{s("Durchgang {a} von {b}", { a: Math.min(finale.gate + 1, finale.gates), b: finale.gates })}</span>
             </Karte>
             {isAtGate ? (
               <>
                 <p className="fp-pad__finale-time">
-                  Noch {secondsLeft(finale.turnEndsAt, now)}{" "}
-                  {secondsLeft(finale.turnEndsAt, now) === 1 ? "Sekunde" : "Sekunden"}
+                  {s("Noch {n} {einheit}", { n: secondsLeft(finale.turnEndsAt, now), einheit: s(secondsLeft(finale.turnEndsAt, now) === 1 ? "Sekunde" : "Sekunden") })}
                 </p>
                 {finale.retryPending ? (
                   myFinale?.hasMarker && !finale.retryUsed ? (
                     <form action={familiepartyFinaleRetryAction}>
                       <input type="hidden" name="code" value={code} />
                       <PrimaerKnopf type="submit" className="fp-pad__bigtap">
-                        Schleusen-Marke einsetzen
+                        {s("Schleusen-Marke einsetzen")}
                       </PrimaerKnopf>
                     </form>
                   ) : (
-                    <p className="gamepad__hint">Keine Marke im Gepäck. Der Zug geht weiter.</p>
+                    <p className="gamepad__hint">{s("Keine Marke im Gepäck. Der Zug geht weiter.")}</p>
                   )
                 ) : (
                   <form action={familiepartyFinaleTapAction}>
                     <input type="hidden" name="code" value={code} />
                     <PrimaerKnopf type="submit" className="fp-pad__bigtap">
-                      JETZT TIPPEN
+                      {s("JETZT TIPPEN")}
                     </PrimaerKnopf>
                   </form>
                 )}
               </>
             ) : (
-              <p className="gamepad__hint">Die Reihenfolge folgt den Schlüsseln. Wer vorn liegt, steht zuerst am Tor.</p>
+              <p className="gamepad__hint">{s("Die Reihenfolge folgt den Schlüsseln. Wer vorn liegt, steht zuerst am Tor.")}</p>
             )}
             <ol className="fp-pad__finale-order">
               {finale.order.map((row, index) => (
                 <li key={row.playerId} className={row.isCurrent ? "is-current" : ""}>
                   <span>{index + 1}.</span>
                   <strong>{row.name}</strong>
-                  <span>{row.keys} Schlüssel</span>
-                  <span>{row.hits} Treffer</span>
+                  <span>{s("{n} Schlüssel", { n: row.keys })}</span>
+                  <span>{s("{n} Treffer", { n: row.hits })}</span>
                 </li>
               ))}
             </ol>
@@ -1340,7 +1348,7 @@ export default function FamiliePartyPad({
 
         {room.phase === "ergebnis" || finale?.status === "ergebnis" ? (
           <PrimaerKnopf href="/bereich/spiele">
-            Zum Menü
+            {s("Zum Menü")}
           </PrimaerKnopf>
         ) : null}
       </div>
@@ -1351,11 +1359,11 @@ export default function FamiliePartyPad({
     return (
       <div className="gamepad__body fp-pad fp-pad--sperre">
         <p className="gamepad__meta">
-          Runde {fp.round} von {fp.totalRounds}
+          {s("Runde {a} von {b}", { a: fp.round, b: fp.totalRounds })}
         </p>
-        <h2 className="fp-pad__title">{me.name} zieht</h2>
+        <h2 className="fp-pad__title">{s("{name} zieht", { name: me.name })}</h2>
         <p className="fp-pad__status" role="status" aria-live="polite">
-          Der Zug läuft am TV. Danach bestätigst du dein Feld.
+          {s("Der Zug läuft am TV. Danach bestätigst du dein Feld.")}
         </p>
       <FeedbackSchalter
         ton={prefs.ton}
@@ -1369,7 +1377,7 @@ export default function FamiliePartyPad({
         <form action={familiepartySkipAction} className="fp-pad__roll">
           <input type="hidden" name="code" value={code} />
           <PrimaerKnopf type="submit" className="fp-pad__roll-button">
-            Beat überspringen
+            {s("Beat überspringen")}
           </PrimaerKnopf>
         </form>
       </div>
@@ -1379,28 +1387,28 @@ export default function FamiliePartyPad({
   const fieldPanel = fp.lastField ? (
     <Karte as="div" className="fp-pad__field" key={`${fp.lastField.fieldId}-${room.round}-${fp.turnId}`}>
       <p className="gamepad__hint">
-        {fp.lastField.kind === "key" ? "Schlüsselfeld" : "Feld"} · {fp.lastField.name}
+        {s(fp.lastField.kind === "key" ? "Schlüsselfeld" : "Feld")} · {s(fp.lastField.name)}
       </p>
-      <p className="fp-pad__field-text">{fp.lastField.text}</p>
+      <p className="fp-pad__field-text">{s(fp.lastField.text)}</p>
       {fp.lastField.reward ? (
         <p className="fp-pad__reward" role="status" aria-live="polite">
-          {fp.lastField.reward}
-          {fp.lastField.doubled ? " · letzte Runde zählt doppelt" : ""}
+          {s(fp.lastField.reward)}
+          {fp.lastField.doubled ? s(" · letzte Runde zählt doppelt") : ""}
         </p>
       ) : null}
       {fp.lastField.shortcut ? (
-        <p className="gamepad__hint">Abkürzung: {fp.lastField.shortcut}</p>
+        <p className="gamepad__hint">{s("Abkürzung: {x}", { x: s(fp.lastField.shortcut) })}</p>
       ) : null}
     </Karte>
   ) : null;
 
   const handBlocked =
     fp.zoll && fp.zoll.offen === null
-      ? "Erst den Zoll entscheiden."
+      ? s("Erst den Zoll entscheiden.")
       : fp.encounter
-        ? "Erst die Begegnung abschließen."
+        ? s("Erst die Begegnung abschließen.")
         : room.phase === "gabelung"
-          ? "Erst die Gabelung wählen."
+          ? s("Erst die Gabelung wählen.")
           : null;
 
   return (
@@ -1411,9 +1419,9 @@ export default function FamiliePartyPad({
     >
       <div className="fp-pad__top">
         <p className="gamepad__meta">
-          Runde {fp.round} von {fp.totalRounds} · {fp.modeLabel}
+          {s("Runde {a} von {b}", { a: fp.round, b: fp.totalRounds })} · {s(fp.modeLabel)}
         </p>
-        <p className="fp-pad__coins">{myCoins} Ruhm</p>
+        <p className="fp-pad__coins">{s("{n} Ruhm", { n: myCoins })}</p>
       </div>
 
       {fp.duel || fp.lastDuel ? (
@@ -1442,20 +1450,20 @@ export default function FamiliePartyPad({
         kompakt
       />
 
-      <Karte as="div" className="fp-pad__own" aria-label="Dein Stand">
-        <span>{total(myKeys)} Schlüssel</span>
-        <span>Feld {myFieldNumber} von 20</span>
-        <span>{myCoins} Ruhm</span>
-        <span>{fp.sterne[meId] ?? 0} Sterne</span>
+      <Karte as="div" className="fp-pad__own" aria-label={s("Dein Stand")}>
+        <span>{s("{n} Schlüssel", { n: total(myKeys) })}</span>
+        <span>{s("Feld {a} von {b}", { a: myFieldNumber, b: 20 })}</span>
+        <span>{s("{n} Ruhm", { n: myCoins })}</span>
+        <span>{s((fp.sterne[meId] ?? 0) === 1 ? "{n} Stern" : "{n} Sterne", { n: fp.sterne[meId] ?? 0 })}</span>
       </Karte>
-      {total(myKeys) > 0 ? <p className="fp-pad__keys">{keyText(myKeys)}</p> : null}
+      {total(myKeys) > 0 ? <p className="fp-pad__keys">{s(keyText(myKeys))}</p> : null}
 
       {fp.zoll && fp.zoll.offen === null ? (
-        <Karte as="section" className="fp-pad__zoll" aria-label="Zoll am Neckarsteg">
-          <p className="fp-pad__zoll-kicker">Wendepunkt · Neckarsteg-Zoll</p>
+        <Karte as="section" className="fp-pad__zoll" aria-label={s("Zoll am Neckarsteg")}>
+          <p className="fp-pad__zoll-kicker">{s("Wendepunkt · Neckarsteg-Zoll")}</p>
           {fp.zoll.playerId === meId ? (
             <>
-              <p className="fp-pad__zoll-text">Du entscheidest für alle.</p>
+              <p className="fp-pad__zoll-text">{s("Du entscheidest für alle.")}</p>
               <form
                 action={zollAction}
                 onSubmit={() => window.setTimeout(() => router.refresh(), 400)}
@@ -1463,7 +1471,7 @@ export default function FamiliePartyPad({
                 <input type="hidden" name="code" value={code} />
                 <input type="hidden" name="offen" value="1" />
                 <PrimaerKnopf type="submit" className="fp-pad__zoll-btn">
-                  Brücke öffnen · alle +1 Ruhm
+                  {s("Brücke öffnen · alle +1 Ruhm")}
                 </PrimaerKnopf>
               </form>
               <form
@@ -1473,13 +1481,13 @@ export default function FamiliePartyPad({
                 <input type="hidden" name="code" value={code} />
                 <input type="hidden" name="offen" value="0" />
                 <SekundaerKnopf type="submit" className="fp-pad__zoll-btn">
-                  Zoll kassieren · du +4, andere −1
+                  {s("Zoll kassieren · du +4, andere −1")}
                 </SekundaerKnopf>
               </form>
             </>
           ) : (
             <p className="fp-pad__zoll-text">
-              {fp.zoll.name} entscheidet am TV. Du siehst das Ergebnis dort.
+              {s("{name} entscheidet am TV. Du siehst das Ergebnis dort.", { name: fp.zoll.name })}
             </p>
           )}
         </Karte>
@@ -1487,15 +1495,15 @@ export default function FamiliePartyPad({
 
       {setztAus ? (
         <p className="fp-pad__skip" role="status" aria-live="assertive">
-          <strong>Du setzt diese Runde aus.</strong>
+          <strong>{s("Du setzt diese Runde aus.")}</strong>
           <span>
-            Grund: {fp.lastSkip?.playerId === meId ? fp.lastSkip.reason : "Ereigniskarte"}
+            {s("Grund: {x}", { x: s(fp.lastSkip?.playerId === meId ? fp.lastSkip.reason : "Ereigniskarte") })}
           </span>
         </p>
       ) : null}
 
       <p className="fp-pad__status fp-pad__announce" role="status" aria-live="polite">
-        {fp.lastEvent}
+        {s(fp.lastEvent)}
       </p>
 
       {fp.minigame ? <MinigamePanel fp={fp} code={code} meId={meId} now={room.now} isHost={isHost} /> : null}
@@ -1505,8 +1513,8 @@ export default function FamiliePartyPad({
         <>
           <p className="fp-pad__status" role="status" aria-live="polite">
             {myTurn
-              ? `Du bist dran. ${myField?.name ?? "Stadtkarte"} wartet.`
-              : `Warte auf ${fp.turnName ?? "die nächste Person"}.`}
+              ? s("Du bist dran. {x} wartet.", { x: myField ? s(myField.name) : s("Stadtkarte") })
+              : s("Warte auf {name}.", { name: fp.turnName ?? s("die nächste Person") })}
           </p>
           {myTurn ? (
             <>
@@ -1518,14 +1526,14 @@ export default function FamiliePartyPad({
                   onClick={() => vibration.wurf()}
                 >
                   <Icon name="refresh" size={22} />
-                  Würfeln
+                  {s("Würfeln")}
                 </PrimaerKnopf>
               </form>
               {fp.freeRollAvailable ? (
                 <form action={familiepartyFreeRollAction} className="fp-pad__free">
                   <input type="hidden" name="code" value={code} />
                   <SekundaerKnopf type="submit" className="fp-pad__free-button">
-                    Gratiswurf · einmal pro Partie
+                    {s("Gratiswurf · einmal pro Partie")}
                   </SekundaerKnopf>
                 </form>
               ) : null}
@@ -1533,7 +1541,7 @@ export default function FamiliePartyPad({
                 <form action={familiepartyMinigameAction} className="fp-pad__free">
                   <input type="hidden" name="code" value={code} />
                   <SekundaerKnopf type="submit" >
-                    Glücksrunde starten · 5 Sekunden Wetten
+                    {s("Glücksrunde starten · 5 Sekunden Wetten")}
                   </SekundaerKnopf>
                 </form>
               ) : null}
@@ -1541,7 +1549,7 @@ export default function FamiliePartyPad({
                 <form action={familiepartyDuelAction} className="fp-pad__duelform">
                   <input type="hidden" name="code" value={code} />
                   <label>
-                    <span>Duell gegen</span>
+                    <span>{s("Duell gegen")}</span>
                     <select name="target">
                       {fp.duelTargets.map((target) => (
                         <option key={target.id} value={target.id}>
@@ -1561,7 +1569,7 @@ export default function FamiliePartyPad({
                     </select>
                   </label>
                   <SekundaerKnopf type="submit" >
-                    Duell fordern
+                    {s("Duell fordern")}
                   </SekundaerKnopf>
                 </form>
               ) : null}
@@ -1574,22 +1582,21 @@ export default function FamiliePartyPad({
         <>
           <p className="fp-pad__status" role="status" aria-live="polite">
             {myTurn
-              ? "Dein Feld ist ausgelöst. Bestätige und gib den Zug weiter."
-              : `Warte auf ${fp.turnName ?? "die andere Person"} am Feld.`}
+              ? s("Dein Feld ist ausgelöst. Bestätige und gib den Zug weiter.")
+              : s("Warte auf {name} am Feld.", { name: fp.turnName ?? s("die andere Person") })}
           </p>
           {myTurn ? fieldPanel : null}
           {myTurn && fp.encounter ? (
             <Karte as="div" className="fp-pad__encounter">
               <p>
-                Begegnung: {fp.encounter.amount} Ruhm oder Bukowski-Armband. Ohne Armband zahlst du
-                beim Weitergehen.
+                {s("Begegnung: {n} Ruhm oder Bukowski-Armband. Ohne Armband zahlst du beim Weitergehen.", { n: fp.encounter.amount })}
               </p>
               {(fp.inventory[meId] ?? []).includes("bukowski") ? (
                 <form action={familiepartyUseItemAction}>
                   <input type="hidden" name="code" value={code} />
                   <input type="hidden" name="item" value="bukowski" />
                   <SekundaerKnopf type="submit" >
-                    Armband nutzen
+                    {s("Armband nutzen")}
                   </SekundaerKnopf>
                 </form>
               ) : null}
@@ -1601,14 +1608,14 @@ export default function FamiliePartyPad({
                 <form action={familiepartyMinigameAction} className="fp-pad__free">
                   <input type="hidden" name="code" value={code} />
                   <SekundaerKnopf type="submit" >
-                    Glücksrunde starten · 5 Sekunden Wetten
+                    {s("Glücksrunde starten · 5 Sekunden Wetten")}
                   </SekundaerKnopf>
                 </form>
               ) : null}
               <form action={familiepartyFieldAction} className="fp-pad__next">
                 <input type="hidden" name="code" value={code} />
                 <PrimaerKnopf type="submit" >
-                  Weiter
+                  {s("Weiter")}
                 </PrimaerKnopf>
               </form>
             </>
@@ -1617,7 +1624,7 @@ export default function FamiliePartyPad({
       ) : null}
 
       {!myTurn && !busy ? (
-        <p className="gamepad__hint">Du kannst Gepäck und Shop nur am eigenen Zug bedienen.</p>
+        <p className="gamepad__hint">{s("Du kannst Gepäck und Shop nur am eigenen Zug bedienen.")}</p>
       ) : null}
 
       <InventoryPanel fp={fp} room={room} meId={meId} code={code} disabled={!canAct} />
@@ -1625,13 +1632,13 @@ export default function FamiliePartyPad({
 
       <p className="gamepad__hint">
         {fp.lastRoundDouble && fp.round >= fp.totalRounds
-          ? "Letzte fünf Runden: Ruhm auf Feldern zählen doppelt."
+          ? s("Letzte fünf Runden: Ruhm auf Feldern zählen doppelt.")
           : fp.lastRoundDouble
-            ? "Die letzten fünf Runden verdoppeln Ruhm auf Feldern."
-            : "Wer führt, trägt die Laterne. Verfolger bekommen bei 1 oder 2 Aufwind."}
+            ? s("Die letzten fünf Runden verdoppeln Ruhm auf Feldern.")
+            : s("Wer führt, trägt die Laterne. Verfolger bekommen bei 1 oder 2 Aufwind.")}
       </p>
       {fp.drinks ? (
-        <p className="gamepad__hint">Trinkspiel ist freiwillig. Wasser zählt immer, niemand fällt raus.</p>
+        <p className="gamepad__hint">{s("Trinkspiel ist freiwillig. Wasser zählt immer, niemand fällt raus.")}</p>
       ) : null}
       <SpielBuehne
         spiel="familieparty"

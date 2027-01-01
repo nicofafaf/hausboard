@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { familiepartyHandCardAction } from "@/lib/gameActions";
 import FpFigur from "@/components/familieparty/FpFigur";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 import {
   handkarte,
   handkartenBild,
@@ -48,6 +50,7 @@ export default function HandkartenLeiste({
   blockedReason,
   handAction = familiepartyHandCardAction,
 }: Props) {
+  const s = sFuer(useSprache());
   const router = useRouter();
   const [gewaehlt, setGewaehlt] = useState<string | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
@@ -66,7 +69,7 @@ export default function HandkartenLeiste({
         targetId,
       });
       if (!result.ok) {
-        setFehler(result.error ?? "Die Karte geht gerade nicht.");
+        setFehler(s(result.error ?? "Die Karte geht gerade nicht."));
         setGewaehlt(null);
         return;
       }
@@ -79,14 +82,14 @@ export default function HandkartenLeiste({
   return (
     <section
       className="fp-hand"
-      aria-label="Deine Kartenhand"
+      aria-label={s("Deine Kartenhand")}
       aria-busy={pending}
       data-handkarten={karten.length}
     >
       <div className="fp-hand__kopf">
-        <p className="fp-pad__kicker">Deine Kartenhand</p>
+        <p className="fp-pad__kicker">{s("Deine Kartenhand")}</p>
         <span className="fp-hand__zaehler">
-          {karten.length} von 3
+          {s("{n} von 3", { n: karten.length })}
         </span>
       </div>
 
@@ -97,7 +100,7 @@ export default function HandkartenLeiste({
       ) : null}
 
       {karten.length === 0 ? (
-        <p className="fp-hand__leer">Keine Karte auf der Hand. Am Rundenende ziehst du nach.</p>
+        <p className="fp-hand__leer">{s("Keine Karte auf der Hand. Am Rundenende ziehst du nach.")}</p>
       ) : (
         <ul className="fp-hand__liste">
           {karten.map((karte) => {
@@ -126,9 +129,12 @@ export default function HandkartenLeiste({
                     setGewaehlt(karte.id);
                   }}
                   aria-disabled={Boolean(grund) || pending}
-                  aria-label={`${karte.name}: ${karte.effect}${karte.kosten ? ` Kosten ${karte.kosten} Ruhm.` : ""}${
-                    grund ? ` Gesperrt: ${grund}` : ""
-                  }`}
+                  aria-label={s("{name}: {effect}{kosten}{grund}", {
+                    name: s(karte.name),
+                    effect: s(karte.effect),
+                    kosten: karte.kosten ? s(" Kosten {n} Ruhm.", { n: karte.kosten }) : "",
+                    grund: grund ? s(" Gesperrt: {x}", { x: s(grund) }) : "",
+                  })}
                 >
                   <img
                     className="fp-hand__bild"
@@ -137,15 +143,15 @@ export default function HandkartenLeiste({
                     width={64}
                     height={85}
                   />
-                  <span className="fp-hand__name">{karte.name}</span>
+                  <span className="fp-hand__name">{s(karte.name)}</span>
                   {karte.kosten > 0 ? (
-                    <span className="fp-hand__kosten">{karte.kosten} Ruhm</span>
+                    <span className="fp-hand__kosten">{s("{n} Ruhm", { n: karte.kosten })}</span>
                   ) : null}
-                  <span className="fp-hand__wirkung">{karte.effect}</span>
+                  <span className="fp-hand__wirkung">{s(karte.effect)}</span>
                   <span className="fp-hand__zeit">
-                    {karte.zeit === "vorwurf" ? "vor dem Wurf" : "nach dem Wurf"}
+                    {s(karte.zeit === "vorwurf" ? "vor dem Wurf" : "nach dem Wurf")}
                   </span>
-                  {grund ? <span className="fp-hand__grund">{grund}</span> : null}
+                  {grund ? <span className="fp-hand__grund">{s(grund)}</span> : null}
                 </button>
               </li>
             );
@@ -155,7 +161,7 @@ export default function HandkartenLeiste({
 
       {zielKarte ? (
         <div className="fp-hand__ziele" aria-live="polite">
-          <p className="fp-hand__ziel-kicker">Ziel für {zielKarte.name}</p>
+          <p className="fp-hand__ziel-kicker">{s("Ziel für {x}", { x: s(zielKarte.name) })}</p>
           <div className="fp-hand__ziel-liste">
             {zielKarte.ziel === "person" ? (
               andere.map((player) => (
@@ -177,7 +183,7 @@ export default function HandkartenLeiste({
                 onClick={() => spielen(zielKarte, zielKarte.ziel === "selbst" ? meId : null)}
                 disabled={pending}
               >
-                {zielKarte.ziel === "selbst" ? "Du selbst" : "Alle anderen"}
+                {s(zielKarte.ziel === "selbst" ? "Du selbst" : "Alle anderen")}
               </button>
             )}
             <button
@@ -186,11 +192,11 @@ export default function HandkartenLeiste({
               onClick={() => setGewaehlt(null)}
               disabled={pending}
             >
-              Abbrechen
+              {s("Abbrechen")}
             </button>
           </div>
           <p className="fp-hand__ziel-hint">
-            {pending ? "Wird geprüft …" : "Der Server prüft die Karte."}
+            {s(pending ? "Wird geprüft …" : "Der Server prüft die Karte.")}
           </p>
         </div>
       ) : null}

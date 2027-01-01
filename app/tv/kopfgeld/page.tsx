@@ -19,7 +19,13 @@ export default async function TvKopfgeldPage({ searchParams }: { searchParams?: 
   const viewer = await getTvPageViewer();
   // W10 P1: Nur mit Prüfflag (HAUSBOARD_TEST_DIALOGE=1) zeigt der TV echte laufende Spiele für den Sprachscan.
   const params = searchParams ? await searchParams : undefined;
-  const testZustand = testDialogAus(params?.test_dialog, ["kopfgeld-lauf", "kopfgeld-finale"] as const);
+  const testZustand = testDialogAus(params?.test_dialog, [
+    "kopfgeld-lauf",
+    "kopfgeld-finale",
+    "kopfgeld-trink",
+    "kopfgeld-duell",
+    "kopfgeld-duell-ergebnis",
+  ] as const);
   if (testZustand) {
     const lobby = tvSpielLobby(testZustand);
     return <KopfgeldTvApp initialLobby={lobby} />;
