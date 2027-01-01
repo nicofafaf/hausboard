@@ -54,6 +54,10 @@ export default function BrettLive({
   const [qualityStep, setQualityStep] = useState(0);
   const [webgl, setWebgl] = useState<boolean | null>(null);
   const [fehler, setFehler] = useState(false);
+  // W12: ?brett=2d (oder ?ansicht=2d) erzwingt die sichtbare 2D-Ansicht,
+  // ?brett=3d erzwingt 3D. Ohne Parameter bleibt alles wie bisher.
+  const [erzwinge, setErzwinge] = useState<"2d" | "3d" | null>(null);
+  const [bereit, setBereit] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const framesRef = useRef(0);
   const [renderScale, setRenderScale] = useState(0.35);
@@ -71,6 +75,17 @@ export default function BrettLive({
         deviceMemory: nav.deviceMemory,
       }),
     );
+  }, []);
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const wert = params.get("brett") ?? params.get("ansicht");
+      if (wert === "2d") setErzwinge("2d");
+      else if (wert === "3d") setErzwinge("3d");
+    } catch {
+      // Ohne URL bleibt die normale Wahl.
+    }
   }, []);
 
   // WebGL einmal prüfen. Ohne Kontext bleibt die 2D-Silhouette.
@@ -191,10 +206,23 @@ export default function BrettLive({
   }, []);
 
   const onReady = useCallback(() => {
+    setBereit(true);
     if (stageRef.current) stageRef.current.dataset.ready = "1";
   }, []);
 
-  const darstellung = fehler ? "2d" : brettDarstellung(webgl);
+  const darstellung =
+    fehler || erzwinge === "2d" ? "2d" : erzwinge === "3d" ? "3d" : brettDarstellung(webgl);
+
+  // W12: Watchdog. Meldet die 3D-Szene nicht innerhalb von 4 s Bereitschaft
+  // (z. B. kein nutzbarer WebGL-Kontext im Headless-Betrieb), erscheint die
+  // 2D-Ansicht mit denselben Feldern und Figuren.
+  useEffect(() => {
+    if (darstellung !== "3d" || bereit) return;
+    const timer = window.setTimeout(() => {
+      if (stageRef.current?.dataset.ready !== "1") setFehler(true);
+    }, 4000);
+    return () => window.clearTimeout(timer);
+  }, [darstellung, bereit]);
 
   if (darstellung !== "3d") {
     return (
@@ -207,6 +235,7 @@ export default function BrettLive({
         data-triangles={plan.triangles}
         data-draw-calls={plan.drawCalls}
         data-fallback="2d"
+        data-brett="sichtbar"
       >
         <Brett2D layout={layout} />
       </div>
@@ -226,6 +255,7 @@ export default function BrettLive({
       data-draw-calls={plan.drawCalls}
       data-frames="0"
       data-fallback="3d"
+      data-brett={bereit ? "sichtbar" : "laedt"}
     >
       <div
         className="fp-live__stage"
