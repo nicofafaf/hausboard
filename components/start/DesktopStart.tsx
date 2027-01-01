@@ -41,6 +41,7 @@ export default function DesktopStart({
   tagKey,
   personId,
   name,
+  zuhause,
 }: {
   dateLabel: string;
   status: string;
@@ -51,6 +52,8 @@ export default function DesktopStart({
   tagKey?: string;
   personId?: string | null;
   name?: string | null;
+  /** W4 P4: wer gerade da ist (aus der bestehenden Anwesenheit). */
+  zuhause?: Array<{ id: string; name: string; figur: FigurWerte }>;
 }) {
   const [aktiv, setAktiv] = useState(0);
   const refs = useRef<Array<HTMLAnchorElement | null>>([]);
@@ -148,6 +151,21 @@ export default function DesktopStart({
           ) : null}
         </div>
       </div>
+
+      {zuhause && zuhause.length > 0 ? (
+        <div className="dstart__zuhause" data-dstart-zuhause aria-label="Zuhause">
+          <ul className="dstart__zuhause-liste">
+            {zuhause.map((person) => (
+              <li key={person.id} className="dstart__zuhause-person">
+                <span className="dstart__zuhause-figur" aria-hidden="true">
+                  <FigurSvg figur={person.figur} pose="stehen" />
+                </span>
+                <span className="dstart__zuhause-name">{person.name}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       <nav className="dstart__stage" aria-label="Bereiche">
         <ul className="dstart__row" role="list">

@@ -39,6 +39,7 @@ export default function HandyStart({
   tagKey,
   personId,
   name,
+  zuhause,
 }: {
   dateLabel: string;
   status: string;
@@ -51,6 +52,8 @@ export default function HandyStart({
   tagKey?: string;
   personId?: string | null;
   name?: string | null;
+  /** W4 P4: wer gerade da ist (aus der bestehenden Anwesenheit). */
+  zuhause?: Array<{ id: string; name: string; figur: FigurWerte }>;
 }) {
   return (
     <main className="hstart" data-hstart aria-label="HausBoard Start">
@@ -106,6 +109,21 @@ export default function HandyStart({
           </Link>
         ) : null}
       </section>
+
+      {zuhause && zuhause.length > 0 ? (
+        <div className="hstart__zuhause" data-hstart-zuhause aria-label="Zuhause">
+          <ul className="hstart__zuhause-liste">
+            {zuhause.map((person) => (
+              <li key={person.id} className="hstart__zuhause-person">
+                <span className="hstart__zuhause-figur" aria-hidden="true">
+                  <FigurSvg figur={person.figur} pose="stehen" />
+                </span>
+                <span className="hstart__zuhause-name">{person.name}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       <nav className="hstart__stage" aria-label="Bereiche">
         <ul className="hstart__row" role="list">

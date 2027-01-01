@@ -16,6 +16,7 @@ import { loadMuellKarte } from "@/lib/muell/store";
 import { muellKindsText } from "@/lib/muell/karte";
 import { drawAssigneeMap } from "@/lib/zug/view";
 import { figurAusPerson } from "@/lib/figur";
+import { ladeZuhause } from "@/lib/tv/zuhause";
 import { readWeekDrawState } from "@/lib/zug/server";
 
 export const dynamic = "force-dynamic";
@@ -115,6 +116,8 @@ export default async function TodayStartPage({
   // Dieselbe Figur wie in der Figuren-Werkstatt: W3-JSON, sonst alter Seed.
   const eigenePerson = snapshot.people.find((person) => person.id === viewer.personId) ?? null;
   const eigeneFigur = figurAusPerson(eigenePerson);
+  // W4 P4: ruhige Zeile mit Figuren, wer gerade da ist.
+  const zuhause = await ladeZuhause(dayKey);
 
   // Schmale Fenster zeigen den Handy-Aufbau, breite Fenster (ab 1024 px)
   // den Rechner-Aufbau. Die Umschaltung macht das CSS.
@@ -129,6 +132,7 @@ export default async function TodayStartPage({
         tagKey={dayKey}
         personId={viewer.personId}
         name={viewer.name}
+        zuhause={zuhause}
       />
       <HandyStart
         dateLabel={dateLabel}
@@ -139,6 +143,7 @@ export default async function TodayStartPage({
         tagKey={dayKey}
         personId={viewer.personId}
         name={viewer.name}
+        zuhause={zuhause}
       />
     </>
   );

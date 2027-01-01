@@ -20,9 +20,10 @@ import { loadTvOverview } from "@/lib/tv/overviewServer";
 import type { TvOverviewData } from "@/lib/tv/overview";
 import { startOfIsoWeek, endOfIsoWeek } from "@/lib/date";
 import { buildWeekSummary } from "@/lib/haushalt/weekSummary";
-import type { PauseRecord, PersonRecord } from "@/lib/types";
+import type { PersonRecord } from "@/lib/types";
 import { figurAusPerson, type FigurWerte } from "@/lib/figur";
 import { buildTagesansage, istSpielabend, type Tagesansage } from "@/lib/tv/tagesansage";
+import { ladeZuhause } from "@/lib/tv/zuhause";
 
 export type DiaSlideId =
   | "wer-was"
@@ -105,12 +106,6 @@ export interface DiaData {
 }
 
 const FIXED_COLUMNS = ["Nico", "Selina", "Lukas"];
-
-function isPausedOn(pauses: PauseRecord[], personId: string, dayKey: DayKey): boolean {
-  return pauses.some(
-    (pause) => pause.personId === personId && pause.startsOn <= dayKey && (!pause.endsOn || pause.endsOn >= dayKey),
-  );
-}
 
 function dueLabel(task: TaskView): string {
   if (task.overdue) return "überfällig";
@@ -234,10 +229,13 @@ export async function loadTvDiashow(dayKey: DayKey = todayKey(), options: LoadDi
   const overdueCount = open.filter((task) => task.overdue).length;
 
   const columns = buildColumns(visibleTasks, people, guestId);
-  const home = (guestId ? people.filter((person) => person.id === guestId) : residents(people))
-    .filter((person) => !isPausedOn(pauses, person.id, dayKey))
-    .slice(0, 6)
-    .map((person) => ({ id: person.id, name: person.name, figur: figurAusPerson(person) }));
+  // W4 P4: Wer ist zuhause – die bestehende Anwesenheit (frische Sitzungen).
+  let home: DiaHomePerson[] = [];
+  try {
+    home = await ladeZuhause(dayKey, Date.now(), guestId);
+  } catch {
+    home = [];
+  }
 
   const heuteRows = guestId
     ? open.filter((task) => task.assigneeId === guestId || task.ownerIds.includes(guestId))
