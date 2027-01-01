@@ -1,0 +1,13 @@
+{
+  "generatedAt": "2027-01-01T23:17:15.423Z",
+  "scanDauerS": 124,
+  "arbeiter": 8,
+  "seiten": 118,
+  "reste": 0,
+  "quellenindex": {
+    "quelle": "warm aus Datei",
+    "dauerMs": 72,
+    "anzahl": 196,
+    "schluessel": "364641b62f03368be659f785eb5596a8bb7e633adedfe95d737e56adc75672f5"
+  }
+}

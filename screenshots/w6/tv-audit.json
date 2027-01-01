@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T22:03:11.874Z",
+  "generatedAt": "2027-01-01T23:15:11.664Z",
   "viewport": "1280x720",
   "checker": "scripts/w6-p5-check.mjs",
   "limits": {
@@ -44,9 +44,9 @@
       },
       "ring": {
         "ok": true,
-        "tag": "a",
-        "cls": "tvd__ziel is-focus",
-        "label": "Haus",
+        "tag": "button",
+        "cls": "begr__flaeche",
+        "label": "Hallo.",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
       }
@@ -61,7 +61,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 20,
+        "textCount": 10,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -89,7 +89,7 @@
         "ok": true,
         "tag": "button",
         "cls": "act-menu__item",
-        "label": "02So geht's",
+        "label": "01Neue Partie",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
       }
@@ -104,7 +104,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 34,
+        "textCount": 33,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -147,7 +147,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 26,
+        "textCount": 25,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -190,7 +190,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 20,
+        "textCount": 19,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -218,7 +218,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item",
-        "label": "alltag",
+        "label": "heute",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -233,7 +233,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 17,
+        "textCount": 16,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -259,9 +259,9 @@
       },
       "ring": {
         "ok": true,
-        "tag": "a",
-        "cls": "tveinkauf__zurueck",
-        "label": "Zurück",
+        "tag": "button",
+        "cls": "tveinkauf__zeile",
+        "label": "Milch2 l",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
       }
@@ -276,7 +276,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 26,
+        "textCount": 25,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -304,7 +304,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item",
-        "label": "alltag",
+        "label": "heute",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -346,8 +346,8 @@
       "ring": {
         "ok": true,
         "tag": "a",
-        "cls": "tvbar__item is-active",
-        "label": "alltag",
+        "cls": "tvbar__item",
+        "label": "heute",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -388,9 +388,9 @@
       },
       "ring": {
         "ok": true,
-        "tag": "a",
-        "cls": "tvbar__item",
-        "label": "heute",
+        "tag": "button",
+        "cls": "tvka-card tvab__card is-active",
+        "label": "FeierabendGemeinsam5 Aufgaben",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -405,7 +405,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 28,
+        "textCount": 27,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -448,7 +448,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 21,
+        "textCount": 20,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -463,9 +463,9 @@
           "h": 56
         },
         "focusStart": {
-          "tag": "section",
+          "tag": "a",
           "visible": true,
-          "label": "Koch-DuellNoch kein Duell.Zwei"
+          "label": "heute"
         },
         "scrollW": 1280,
         "scrollH": 720,
@@ -506,9 +506,9 @@
           "h": 56
         },
         "focusStart": {
-          "tag": "a",
+          "tag": "button",
           "visible": true,
-          "label": "heute"
+          "label": "Zurück"
         },
         "scrollW": 1280,
         "scrollH": 720,
@@ -517,11 +517,11 @@
       },
       "ring": {
         "ok": true,
-        "tag": "a",
-        "cls": "tvbar__item",
-        "label": "alltag",
+        "tag": "button",
+        "cls": "tkr__btn",
+        "label": "Zurück",
         "outline": "solid 3px rgb(201, 162, 39)",
-        "shadow": "none"
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
       }
     },
     {
@@ -562,7 +562,7 @@
         "ok": true,
         "tag": "article",
         "cls": "tvka-card tvsam__card is-unseen is-activ",
-        "label": "Affogato al CaffèAlltag35 Min.",
+        "label": "Adas Polo – Linsenreis mit Ros",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -577,7 +577,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 26,
+        "textCount": 25,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -635,9 +635,9 @@
           "h": 56
         },
         "focusStart": {
-          "tag": "a",
+          "tag": "button",
           "visible": true,
-          "label": "heute"
+          "label": "Stehen"
         },
         "scrollW": 1280,
         "scrollH": 720,
@@ -646,11 +646,11 @@
       },
       "ring": {
         "ok": true,
-        "tag": "a",
-        "cls": "tvbar__item",
-        "label": "alltag",
+        "tag": "button",
+        "cls": "tvf__pose is-selected",
+        "label": "Stehen",
         "outline": "solid 3px rgb(201, 162, 39)",
-        "shadow": "none"
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
       }
     },
     {
@@ -760,7 +760,7 @@
         "smallTargets": [],
         "smallTargetCount": 0,
         "minTarget": {
-          "w": 166,
+          "w": 179,
           "h": 56
         },
         "focusStart": {
@@ -776,8 +776,8 @@
       "ring": {
         "ok": true,
         "tag": "button",
-        "cls": "kftv__segment",
-        "label": "Blitz 20",
+        "cls": "kftv__segment is-aktiv",
+        "label": "Standard 36",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
       }
@@ -861,11 +861,11 @@
       },
       "ring": {
         "ok": true,
-        "tag": "a",
-        "cls": "tvbar__item",
-        "label": "heute",
+        "tag": "button",
+        "cls": "lobbytv__btn",
+        "label": "Lobby schließen",
         "outline": "solid 3px rgb(201, 162, 39)",
-        "shadow": "none"
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
       }
     },
     {
@@ -878,7 +878,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 26,
+        "textCount": 25,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -948,8 +948,8 @@
       "ring": {
         "ok": true,
         "tag": "button",
-        "cls": "nstv__segment",
-        "label": "Aus",
+        "cls": "nstv__segment is-aktiv",
+        "label": "An",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
       }
@@ -964,7 +964,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 41,
+        "textCount": 40,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -991,10 +991,10 @@
       "ring": {
         "ok": true,
         "tag": "a",
-        "cls": "tvbar__item",
-        "label": "heute",
+        "cls": "tvof__brand",
+        "label": "HAUSBOARD",
         "outline": "solid 3px rgb(201, 162, 39)",
-        "shadow": "none"
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
       }
     },
     {
@@ -1007,14 +1007,14 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 19,
+        "textCount": 31,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
         "minFont": 28,
         "lowContrast": [],
         "lowContrastCount": 0,
-        "targetCount": 5,
+        "targetCount": 12,
         "smallTargets": [],
         "smallTargetCount": 0,
         "minTarget": {
@@ -1024,7 +1024,7 @@
         "focusStart": {
           "tag": "a",
           "visible": true,
-          "label": "heute"
+          "label": "MontagNoch verdeckt"
         },
         "scrollW": 1280,
         "scrollH": 720,
@@ -1035,7 +1035,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item",
-        "label": "alltag",
+        "label": "heute",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -1050,7 +1050,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 24,
+        "textCount": 23,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -1120,8 +1120,8 @@
       "ring": {
         "ok": true,
         "tag": "button",
-        "cls": "smtv__segment",
-        "label": "Blitz",
+        "cls": "smtv__segment is-aktiv",
+        "label": "Standard",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
       }
@@ -1136,7 +1136,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 26,
+        "textCount": 25,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -1207,7 +1207,7 @@
         "ok": true,
         "tag": "button",
         "cls": "tvka-card stv-card is-active",
-        "label": "Rückblick",
+        "label": "Abschluss",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -1249,10 +1249,10 @@
       "ring": {
         "ok": true,
         "tag": "a",
-        "cls": "tvbar__item",
-        "label": "heute",
-        "outline": "solid 3px rgb(201, 162, 39)",
-        "shadow": "none"
+        "cls": "tvs__card is-active",
+        "label": "PARTYSPIELFamiliePartyStartet ",
+        "outline": "solid 3px rgb(242, 239, 233)",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
       }
     },
     {
@@ -1280,9 +1280,9 @@
           "h": 56
         },
         "focusStart": {
-          "tag": "a",
+          "tag": "button",
           "visible": true,
-          "label": "heute"
+          "label": "Aufgabe"
         },
         "scrollW": 1280,
         "scrollH": 720,
@@ -1291,11 +1291,11 @@
       },
       "ring": {
         "ok": true,
-        "tag": "a",
-        "cls": "tvbar__item",
-        "label": "alltag",
+        "tag": "button",
+        "cls": "tvt__wahlbtn is-selected",
+        "label": "Aufgabe",
         "outline": "solid 3px rgb(201, 162, 39)",
-        "shadow": "none"
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
       }
     },
     {
@@ -1378,10 +1378,10 @@
       "ring": {
         "ok": true,
         "tag": "a",
-        "cls": "tvbar__item",
-        "label": "heute",
+        "cls": "tvwz__zurueck",
+        "label": "Zurück",
         "outline": "solid 3px rgb(201, 162, 39)",
-        "shadow": "none"
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
       }
     },
     {
