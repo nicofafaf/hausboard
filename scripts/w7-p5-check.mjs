@@ -208,7 +208,7 @@ try {
   // -------------------------------------------------------------------------
   // b) Update-Hinweis
   // -------------------------------------------------------------------------
-  {
+  const laufB = (async () => {
     await mitSwSperre(async () => {
     swOriginal = fs.readFileSync(swPath, "utf8");
     const originalName = (swOriginal.match(/const CACHE_NAME = "([^"]+)"/) ?? [])[1];
@@ -349,12 +349,12 @@ try {
     }
     await ctx.close();
     });
-  }
+  })();
 
   // -------------------------------------------------------------------------
   // c) Tastaturfokus am Handy
   // -------------------------------------------------------------------------
-  {
+  const laufC = (async () => {
     const ctx = await browser.newContext({
       viewport: { width: 390, height: 844 },
       isMobile: true,
@@ -437,12 +437,12 @@ try {
       info.push({ schritt: `fokus-${route}`, stops: stops.map((s) => `${s.label} ${s.w}×${s.h} ${s.ringArt}`) });
     }
     await ctx.close();
-  }
+  })();
 
   // -------------------------------------------------------------------------
   // d) Kosten-Eingabe per Formular
   // -------------------------------------------------------------------------
-  {
+  const laufD = (async () => {
     const { PrismaClient } = await import("@prisma/client");
     const prisma = new PrismaClient({ datasourceUrl: env.DATABASE_URL });
     const itemId = "w7p5-kosten-test";
@@ -536,7 +536,10 @@ try {
       await prisma.shoppingItem.deleteMany({ where: { id: itemId } }).catch(() => undefined);
       await prisma.$disconnect().catch(() => undefined);
     }
-  }
+  })();
+  // W15 P2: Update-Hinweis, Tastaturfokus und Kostenformular laufen unabhängig
+  // (eigene Kontexte, eigene DB-ID) und teilen sich nur die Ergebnislisten.
+  await Promise.all([laufB, laufC, laufD]);
 } finally {
   if (swOriginal) {
     try {

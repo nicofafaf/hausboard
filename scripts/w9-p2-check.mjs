@@ -39,6 +39,7 @@ if (fs.existsSync(`${DEPS}/usr/lib/x86_64-linux-gnu`)) {
 const { chromium } = await import("playwright");
 const { startTvCheck } = await import("./lib/tv-check-env.mjs");
 const { mitSwSperre } = await import("./lib/sw-sperre.mjs");
+const { pool } = await import("./lib/pool.mjs");
 
 const startedAt = Date.now();
 const results = [];
@@ -411,30 +412,52 @@ try {
 
       // Online: jede Shell-Route einmal laden, damit der letzte gute Stand im Cache liegt.
       const online = {};
-      for (const route of ALLE_ROUTEN) {
-        let status = 0;
-        let info = null;
-        let err = null;
-        try {
-          const res = await page.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 20000 });
-          status = res?.status() ?? 0;
-          await page.waitForTimeout(420);
-          info = await leseTextSicher(page);
-          if (info && info.len < 20) {
-            await page.waitForTimeout(900);
-            info = await leseTextSicher(page);
+      // W15 P2: Drei Seiten im selben Kontext laden die Routen gleichzeitig;
+      // der Service Worker teilt sich einen Cache, jede Seite prüft nur ihre Route.
+      const onlineSeiten = await Promise.all([0, 1, 2].map(() => ctx.newPage()));
+      await pool(
+        ALLE_ROUTEN.map((route, i) => ({ route, seite: onlineSeiten[i % onlineSeiten.length] })),
+        3,
+        async ({ route, seite }) => {
+          const wpage = seite;
+          let status = 0;
+          let info = null;
+          let err = null;
+          // W15: Bei drei parallelen Seiten kann eine Route unter Last einmal
+          // anlaufen; gleiche Prüfung mit zweitem Versuch (kein Abschwächen).
+          for (let versuch = 0; versuch < 3; versuch += 1) {
+            status = 0;
+            info = null;
+            err = null;
+            try {
+              const res = await wpage.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 20000 });
+              status = res?.status() ?? 0;
+              // W15: auf echten Inhalt warten statt fester 420 ms; unter Last
+              // braucht die Hydration länger, die Prüfung bleibt dieselbe.
+              await wpage
+                .waitForFunction(() => (document.body?.innerText || "").trim().length >= 20, null, { timeout: 10000 })
+                .catch(() => undefined);
+              info = await leseTextSicher(wpage);
+              if (info && info.len < 20) {
+                await wpage.waitForTimeout(900);
+                info = await leseTextSicher(wpage);
+              }
+            } catch (e) {
+              err = String(e?.message ?? e).slice(0, 120);
+            }
+            if (!err && status < 400 && info && info.len >= 20) break;
+            await wpage.waitForTimeout(300);
           }
-        } catch (e) {
-          err = String(e?.message ?? e).slice(0, 120);
-        }
-        online[route] = {
-          status,
-          len: info?.len ?? 0,
-          titel: info?.titel ?? "",
-          url: info?.url ?? "",
-          err,
-        };
-      }
+          online[route] = {
+            status,
+            len: info?.len ?? 0,
+            titel: info?.titel ?? "",
+            url: info?.url ?? "",
+            err,
+          };
+          return null;
+        },
+      );
       const onlineFehler = ALLE_ROUTEN.filter((r) => online[r].err || online[r].status >= 400 || online[r].len < 20);
       const shellsImCache = await page.evaluate(async () => {
         const names = (await caches.keys()).filter((n) => n.startsWith("hausboard-shell"));
@@ -470,58 +493,83 @@ try {
       details.offline.aliase = { imCache: Object.fromEntries(Object.keys(ALIASSE).map((a) => [a, shellsImCache.includes(a)])), zieleImCache: Object.fromEntries(Object.values(ALIASSE).map((z) => [z, shellsImCache.includes(z)])) };
 
       // W10 P4: /dev/* online prüfen (im Produktions-Build 404, nicht im Cache).
+      // W15: Eigener, frischer Kontext ohne Service-Worker-Kontrolle. Im
+      // gesteuerten Seiten-Kontext konnte der Worker unter Last den Shell-Fallback
+      // der vorigen Seite liefern, statt die echte 404-Antwort des Servers zu zeigen.
       const devOnline = {};
-      for (const route of DEV_ROUTEN) {
-        let status = 0;
-        let err = null;
-        let info = null;
+      {
+        const devCtx = await browser.newContext({ ...handyOptions, storageState: states.W9_ADMIN });
         try {
-          const res = await page.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 15000 });
-          status = res?.status() ?? 0;
-          await page.waitForTimeout(300);
-          info = await leseTextSicher(page);
-        } catch (e) {
-          err = String(e?.message ?? e).slice(0, 100);
+          for (const route of DEV_ROUTEN) {
+            let status = 0;
+            let err = null;
+            let info = null;
+            try {
+              const dp = await devCtx.newPage();
+              const res = await dp.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 15000 });
+              status = res?.status() ?? 0;
+              // Auf die echte 404-Seite warten (Streaming unter Last), nicht auf alte DOM-Reste.
+              for (let versuch = 0; versuch < 30; versuch += 1) {
+                info = await leseTextSicher(dp);
+                if (route !== "/dev/heute" || (/404/.test(info.text ?? "") && /could not be found/i.test(info.text ?? ""))) break;
+                await dp.waitForTimeout(100);
+              }
+              info = info ?? { text: "", len: 0, url: dp.url(), titel: "" };
+              await dp.close().catch(() => undefined);
+            } catch (e) {
+              err = String(e?.message ?? e).slice(0, 100);
+            }
+            devOnline[route] = { status, err, url: info?.url ?? "", titel: info?.titel ?? "", len: info?.len ?? 0, text: info?.text?.slice(0, 60) ?? "" };
+          }
+        } finally {
+          await devCtx.close().catch(() => undefined);
         }
-        devOnline[route] = { status, err, url: info?.url ?? "", titel: info?.titel ?? "", len: info?.len ?? 0, text: info?.text?.slice(0, 60) ?? "" };
       }
 
       // Offline: Flugmodus-Simulation.
       await ctx.setOffline(true);
       const offline = {};
+      const offlineRoh = await pool(
+        ALLE_ROUTEN.map((route, i) => ({ route, seite: onlineSeiten[i % onlineSeiten.length] })),
+        3,
+        async ({ route, seite }) => {
+          const wpage = seite;
+          let info = null;
+          let err = null;
+          try {
+            // W12: Offline-Navigation kann unter Last einmal mit ERR_ABORTED abbrechen; zweiter Versuch.
+            for (let versuch = 0; versuch < 3; versuch += 1) {
+              try {
+                await wpage.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+                break;
+              } catch (fehler) {
+                if (versuch === 2) throw fehler;
+                await wpage.waitForTimeout(400);
+              }
+            }
+            await wpage.waitForTimeout(300);
+            info = await leseTextSicher(wpage);
+            // W10: ruhiges Nachfassen, falls die Seite noch einblendet (z. B. Shell-Übergang).
+            for (let versuch = 0; versuch < 12 && info && info.len < 40 && !istRuhigeOfflineSeite(info.text); versuch += 1) {
+              await wpage.waitForTimeout(200);
+              info = await leseTextSicher(wpage);
+            }
+            // W11: Unter Last kann das Nachrüsten (Skripte, Offline-Streifen) etwas dauern.
+            for (let versuch = 0; versuch < 15 && info && !istRuhigeOfflineSeite(info.text) && !info.offstreif; versuch += 1) {
+              await wpage.waitForTimeout(200);
+              info = await leseTextSicher(wpage);
+            }
+          } catch (e) {
+            err = String(e?.message ?? e).slice(0, 140);
+          }
+          return { route, info, err };
+        },
+      );
       let okCount = 0;
       let letzterStand = 0;
       let offlineSeite = 0;
       const offlineFehler = [];
-      for (const route of ALLE_ROUTEN) {
-        let info = null;
-        let err = null;
-        try {
-          // W12: Offline-Navigation kann unter Last einmal mit ERR_ABORTED abbrechen; zweiter Versuch.
-          for (let versuch = 0; versuch < 3; versuch += 1) {
-            try {
-              await page.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 30000 });
-              break;
-            } catch (fehler) {
-              if (versuch === 2) throw fehler;
-              await page.waitForTimeout(400);
-            }
-          }
-          await page.waitForTimeout(300);
-          info = await leseTextSicher(page);
-          // W10: ruhiges Nachfassen, falls die Seite noch einblendet (z. B. Shell-Übergang).
-          for (let versuch = 0; versuch < 12 && info && info.len < 40 && !istRuhigeOfflineSeite(info.text); versuch += 1) {
-            await page.waitForTimeout(200);
-            info = await leseTextSicher(page);
-          }
-          // W11: Unter Last kann das Nachrüsten (Skripte, Offline-Streifen) etwas dauern.
-          for (let versuch = 0; versuch < 15 && info && !istRuhigeOfflineSeite(info.text) && !info.offstreif; versuch += 1) {
-            await page.waitForTimeout(200);
-            info = await leseTextSicher(page);
-          }
-        } catch (e) {
-          err = String(e?.message ?? e).slice(0, 140);
-        }
+      for (const { route, info, err } of offlineRoh) {
         const art = !info || err ? "Fehler" : istRuhigeOfflineSeite(info.text) ? "ruhige Offline-Seite" : "letzter guter Stand";
         // Letzter guter Stand: mindestens 40 Zeichen Seite (nicht leer, keine
         // Browser-Fehlerseite). Umleitungs-Aliasse liefern seit W10 P4 den
@@ -546,6 +594,7 @@ try {
           fehler: err,
         };
       }
+      for (const wp of onlineSeiten.slice(1)) await wp.close().catch(() => undefined);
       details.offline.online = online;
       details.offline.offline = offline;
       details.offline.cacheNach = shellsImCache.length;

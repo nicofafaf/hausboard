@@ -28,6 +28,7 @@ if (fs.existsSync(`${DEPS}/usr/lib/x86_64-linux-gnu`)) {
 const { chromium } = await import("playwright");
 const { startTvCheck } = await import("./lib/tv-check-env.mjs");
 const sharp = (await import("sharp")).default;
+const { pool } = await import("./lib/pool.mjs");
 
 const LAUNCH_ENV = { ...process.env };
 if (fs.existsSync(`${DEPS}/usr/lib/x86_64-linux-gnu`)) {
@@ -113,45 +114,47 @@ try {
     { name: "App", pfad: "/", state: ADMIN, handy: true },
     { name: "TV", pfad: "/tv", state: TV, handy: false },
   ];
-  for (const ziel of nachtZiele) {
-    for (const fall of FAELLE) {
-      const ctx = await browser.newContext({
-        viewport: ziel.handy ? { width: 390, height: 844 } : { width: 1280, height: 720 },
-        storageState: ziel.state,
-        reducedMotion: "reduce",
-        locale: "de-DE",
+  const nachtFaelle = [];
+  for (const ziel of nachtZiele) for (const fall of FAELLE) nachtFaelle.push({ ziel, fall });
+  const nachtErgebnis = await pool(nachtFaelle, 3, async ({ ziel, fall }) => {
+    const ctx = await browser.newContext({
+      viewport: ziel.handy ? { width: 390, height: 844 } : { width: 1280, height: 720 },
+      storageState: ziel.state,
+      reducedMotion: "reduce",
+      locale: "de-DE",
+    });
+    if (ziel.handy) {
+      await ctx.addInitScript(() => {
+        try {
+          window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
+          window.localStorage.setItem("hausboard.auftritt.tag.v1", "2027-01-15");
+        } catch {
+          // egal
+        }
       });
-      if (ziel.handy) {
-        await ctx.addInitScript(() => {
-          try {
-            window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
-            window.localStorage.setItem("hausboard.auftritt.tag.v1", "2027-01-15");
-          } catch {
-            // egal
-          }
-        });
-      }
-      const page = await ctx.newPage();
-      let attr = null;
-      let filter = "?";
-      try {
-        await page.clock.install({ time: new Date(fall.time) });
-        await page.goto(`${base}${ziel.pfad}`, { waitUntil: "domcontentloaded" });
-        await page.waitForFunction(() => document.documentElement.hasAttribute("data-nacht"), null, { timeout: 8000 });
-        await page.waitForTimeout(150);
-        attr = await page.evaluate(() => document.documentElement.getAttribute("data-nacht"));
-        filter = await page.evaluate(() => getComputedStyle(document.body).filter);
-        const dimmt = fall.erwartet === "1";
-        const ok =
-          attr === fall.erwartet &&
-          (dimmt ? /brightness\(/.test(filter) : filter === "none");
-        pruefe(`Nacht ${ziel.name} ${fall.label}`, ok, `data-nacht=${attr}, filter=${filter}`);
-      } catch (error) {
-        pruefe(`Nacht ${ziel.name} ${fall.label}`, false, String(error?.message ?? error).slice(0, 120));
-      }
-      await ctx.close().catch(() => undefined);
     }
-  }
+    const page = await ctx.newPage();
+    let attr = null;
+    let filter = "?";
+    let ok = false;
+    let info = "";
+    try {
+      await page.clock.install({ time: new Date(fall.time) });
+      await page.goto(`${base}${ziel.pfad}`, { waitUntil: "domcontentloaded" });
+      await page.waitForFunction(() => document.documentElement.hasAttribute("data-nacht"), null, { timeout: 8000 });
+      await page.waitForTimeout(150);
+      attr = await page.evaluate(() => document.documentElement.getAttribute("data-nacht"));
+      filter = await page.evaluate(() => getComputedStyle(document.body).filter);
+      const dimmt = fall.erwartet === "1";
+      ok = attr === fall.erwartet && (dimmt ? /brightness\(/.test(filter) : filter === "none");
+      info = `data-nacht=${attr}, filter=${filter}`;
+    } catch (error) {
+      info = String(error?.message ?? error).slice(0, 120);
+    }
+    await ctx.close().catch(() => undefined);
+    return { name: `Nacht ${ziel.name} ${fall.label}`, ok, info };
+  });
+  for (const e of nachtErgebnis) pruefe(e.name, e.ok, e.info);
 
   // ---------- (b) Startauftritt und Begrüßung nicht doppelt ----------
   {
@@ -314,7 +317,7 @@ try {
     return info;
   }
 
-  const foto = await tvFotos(false);
+  const [foto, fotoRuhig] = await Promise.all([tvFotos(false), tvFotos(true)]);
   const einmal = foto.personen.length === new Set(foto.personen).size;
   pruefe(
     "TV-Foto Selina sichtbar",
@@ -324,7 +327,6 @@ try {
   pruefe("Höchstens ein Foto je Person", einmal, `${foto.anzahl} Foto(s): ${foto.personen.join(",")}`);
   pruefe("TV-Fotos normal mit Überblendung", foto.reducedAttr === "false" && /0\.6s|600ms/.test(String(foto.transition)), `transition=${foto.transition}`);
 
-  const fotoRuhig = await tvFotos(true);
   // 0s oder ein minimaler Rest (0,01 ms aus dem globalen Reduced-Motion-Reset) zählen als ohne Überblendung.
   const dauerS = String(fotoRuhig.transition ?? "")
     .split(",")[0]

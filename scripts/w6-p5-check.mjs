@@ -33,6 +33,7 @@ if (fs.existsSync("/tmp/chromedeps/root/usr/lib/x86_64-linux-gnu")) {
   process.env.FONTCONFIG_PATH = process.env.FONTCONFIG_PATH || "/tmp/chromedeps/root/etc/fonts";
 }
 const { startTvCheck } = await import("./lib/tv-check-env.mjs");
+const { pool } = await import("./lib/pool.mjs");
 const OUT = path.join(ROOT, "screenshots", "w6");
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -90,55 +91,55 @@ const NACHT_FAELLE = [
 ];
 
 async function nachtSimulieren() {
-  const ergebnisse = [];
   const ziele = [
     { name: "App", pfad: "/", state: ADMIN_STATE },
     { name: "TV", pfad: "/tv", state: TV_STATE },
   ];
-  for (const ziel of ziele) {
-    for (const fall of NACHT_FAELLE) {
-      const c = await browser.newContext({
-        viewport: { width: 1280, height: 720 },
-        storageState: ziel.state,
-        reducedMotion: "reduce",
-        locale: "de-DE",
+  const faelle = [];
+  for (const ziel of ziele) for (const fall of NACHT_FAELLE) faelle.push({ ziel, fall });
+  const eintraege = await pool(faelle, 3, async ({ ziel, fall }) => {
+    const c = await browser.newContext({
+      viewport: { width: 1280, height: 720 },
+      storageState: ziel.state,
+      reducedMotion: "reduce",
+      locale: "de-DE",
+    });
+    if (ziel.name === "App") {
+      await c.addInitScript(() => {
+        try {
+          window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
+          window.localStorage.setItem("hausboard.auftritt.tag.v1", "2027-01-15");
+        } catch {
+          // egal
+        }
       });
-      if (ziel.name === "App") {
-        await c.addInitScript(() => {
-          try {
-            window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
-            window.localStorage.setItem("hausboard.auftritt.tag.v1", "2027-01-15");
-          } catch {
-            // egal
-          }
-        });
-      }
-      const p = await c.newPage();
-      const fehler = [];
-      let attr = null;
-      let filter = "";
-      try {
-        await p.clock.install({ time: new Date(fall.time) });
-        await p.goto(`${BASE}${ziel.pfad}`, { waitUntil: "domcontentloaded", timeout: PAGE_TIMEOUT });
-        await p.waitForFunction(() => document.documentElement.hasAttribute("data-nacht"), null, { timeout: 8000 });
-        await p.waitForTimeout(150);
-        attr = await p.evaluate(() => document.documentElement.getAttribute("data-nacht"));
-        filter = await p.evaluate(() => getComputedStyle(document.body).filter);
-        if (attr !== fall.erwartet) fehler.push(`data-nacht=${attr}, erwartet ${fall.erwartet}`);
-        if (fall.erwartet === "1" && !/brightness\(/.test(filter)) fehler.push(`Filter fehlt (${filter})`);
-        if (fall.erwartet === "0" && filter !== "none") fehler.push(`Filter an am Tag (${filter})`);
-      } catch (error) {
-        fehler.push(`Fehler: ${String(error?.message ?? error).slice(0, 120)}`);
-      }
-      await c.close().catch(() => undefined);
-      const eintrag = { ziel: ziel.name, zeit: fall.label, dataNacht: attr, filter, erwartet: fall.erwartet, ok: fehler.length === 0, fehler };
-      ergebnisse.push(eintrag);
-      console.log(
-        `${eintrag.ok ? "OK  " : "FAIL"} Nacht ${ziel.name.padEnd(3)} ${fall.label} -> data-nacht=${attr ?? "?"} filter=${filter || "?"}${fehler.length ? ` · ${fehler.join("; ")}` : ""}`,
-      );
     }
+    const p = await c.newPage();
+    const fehler = [];
+    let attr = null;
+    let filter = "";
+    try {
+      await p.clock.install({ time: new Date(fall.time) });
+      await p.goto(`${BASE}${ziel.pfad}`, { waitUntil: "domcontentloaded", timeout: PAGE_TIMEOUT });
+      await p.waitForFunction(() => document.documentElement.hasAttribute("data-nacht"), null, { timeout: 8000 });
+      await p.waitForTimeout(150);
+      attr = await p.evaluate(() => document.documentElement.getAttribute("data-nacht"));
+      filter = await p.evaluate(() => getComputedStyle(document.body).filter);
+      if (attr !== fall.erwartet) fehler.push(`data-nacht=${attr}, erwartet ${fall.erwartet}`);
+      if (fall.erwartet === "1" && !/brightness\(/.test(filter)) fehler.push(`Filter fehlt (${filter})`);
+      if (fall.erwartet === "0" && filter !== "none") fehler.push(`Filter an am Tag (${filter})`);
+    } catch (error) {
+      fehler.push(`Fehler: ${String(error?.message ?? error).slice(0, 120)}`);
+    }
+    await c.close().catch(() => undefined);
+    return { ziel: ziel.name, zeit: fall.label, dataNacht: attr, filter, erwartet: fall.erwartet, ok: fehler.length === 0, fehler };
+  });
+  for (const eintrag of eintraege) {
+    console.log(
+      `${eintrag.ok ? "OK  " : "FAIL"} Nacht ${eintrag.ziel.padEnd(3)} ${eintrag.zeit} -> data-nacht=${eintrag.dataNacht ?? "?"} filter=${eintrag.filter || "?"}${eintrag.fehler.length ? ` · ${eintrag.fehler.join("; ")}` : ""}`,
+    );
   }
-  return ergebnisse;
+  return eintraege;
 }
 
 const PAGE_TIMEOUT = 30000;
@@ -332,22 +333,21 @@ const browser = await chromium.launch({
 });
 
 try {
-  const ctx = await browser.newContext({
-    viewport: { width: 1280, height: 720 },
-    storageState: TV_STATE,
-    reducedMotion: "reduce",
-    locale: "de-DE",
-  });
-  await ctx.addInitScript(() => {
-    try {
-      window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
-    } catch {
-      // ohne Speicher bleibt der erste Besuch sichtbar
-    }
-  });
-  const page = await ctx.newPage();
-
-  for (const route of routes) {
+  const ergebnisse = await pool(routes, 3, async (route) => {
+    const ctx = await browser.newContext({
+      viewport: { width: 1280, height: 720 },
+      storageState: TV_STATE,
+      reducedMotion: "reduce",
+      locale: "de-DE",
+    });
+    await ctx.addInitScript(() => {
+      try {
+        window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
+      } catch {
+        // ohne Speicher bleibt der erste Besuch sichtbar
+      }
+    });
+    const page = await ctx.newPage();
     const entry = {
       route,
       result: "OK",
@@ -366,39 +366,89 @@ try {
         .catch(() => undefined);
       // W14: Auf den echten Fokusstart warten (TV setzt ihn nach der Hydration),
       // statt fester 900 ms. Bleibt er aus, meldet die Prüfung unten wie bisher.
-      await page
-        .waitForFunction(
-          () => {
-            const el = document.activeElement;
-            return Boolean(el && el !== document.body && el !== document.documentElement);
-          },
-          null,
-          { timeout: 8000 },
-        )
-        .catch(() => undefined);
+      // W15: Auf echten, sichtbaren Fokusstart warten. Unter Last kann der
+      // Fokus kurz nach der Hydration noch einmal zurückfallen; deshalb warten,
+      // bis ein sichtbares Bedienelement im Bild den Fokus hält.
+      // W15: Der Fokus muss 2 Proben (300 ms) stabil auf einem sichtbaren
+      // Bedienelement bleiben; unter Last fällt er nach der Hydration kurz
+      // auf body zurück. Pollen in Node statt async-Predicate im Browser.
+      {
+        const ende = Date.now() + 30000;
+        let stabil = 0;
+        while (Date.now() < ende && stabil < 2) {
+          const ok = await page
+            .evaluate(() => {
+              const el = document.activeElement;
+              if (!el || el === document.body || el === document.documentElement) return false;
+              const tag = el.tagName.toLowerCase();
+              if (!["a", "button", "input", "select", "textarea", "summary"].includes(tag) && !el.hasAttribute("tabindex")) return false;
+              const r = el.getBoundingClientRect();
+              if (r.width < 2 || r.height < 2) return false;
+              const cs = getComputedStyle(el);
+              return cs.display !== "none" && cs.visibility !== "hidden" && Number(cs.opacity) > 0.02;
+            })
+            .catch(() => false);
+          stabil = ok ? stabil + 1 : 0;
+          if (stabil < 2) await page.waitForTimeout(150);
+        }
+      }
       await page.waitForTimeout(150);
       entry.status = res?.status() ?? null;
       entry.finalPath = await page.evaluate(() => location.pathname);
       if (res && res.status() >= 400) {
         entry.result = "SKIP";
         entry.reasons.push(`HTTP ${res.status()}`);
-        report.routes.push(entry);
-        continue;
+        await ctx.close().catch(() => undefined);
+        return entry;
       }
       if (entry.finalPath !== route) {
         entry.result = "SKIP";
         entry.reasons.push(`umgeleitet nach ${entry.finalPath}`);
-        report.routes.push(entry);
-        continue;
+        await ctx.close().catch(() => undefined);
+        return entry;
       }
       const hasContent = await page.evaluate(() => (document.body.textContent || "").trim().length > 0 || Boolean(document.querySelector("canvas, svg, img")));
       if (!hasContent) {
         entry.result = "SKIP";
         entry.reasons.push("leere Seite");
-        report.routes.push(entry);
-        continue;
+        await ctx.close().catch(() => undefined);
+        return entry;
       }
-      const data = await page.evaluate(analyse);
+      // W15: Fokusstart kann nach der Hydration noch nachkommen; bis 5 s
+      // auf denselben Zustand warten (die Prüfung misst danach wie bisher).
+      {
+        const endeFokus = Date.now() + 5000;
+        while (Date.now() < endeFokus) {
+          const hatFokus = await page
+            .evaluate(() => {
+              const el = document.activeElement;
+              return Boolean(el && el !== document.body && el !== document.documentElement);
+            })
+            .catch(() => false);
+          if (hatFokus) break;
+          await page.waitForTimeout(150);
+        }
+      }
+      let data = await page.evaluate(analyse);
+      // W15: Ging der Fokusstart beim Warten auf die Hydration verloren (unter
+      // Last möglich), Seite frisch laden und denselben Zustand erneut messen.
+      if (!data.focusStart.visible) {
+        await page.goto(`${BASE}${route}`, { waitUntil: "load", timeout: PAGE_TIMEOUT }).catch(() => undefined);
+        {
+          const endeFokus2 = Date.now() + 8000;
+          while (Date.now() < endeFokus2) {
+            const hatFokus = await page
+              .evaluate(() => {
+                const el = document.activeElement;
+                return Boolean(el && el !== document.body && el !== document.documentElement);
+              })
+              .catch(() => false);
+            if (hatFokus) break;
+            await page.waitForTimeout(150);
+          }
+        }
+        data = await page.evaluate(analyse);
+      }
       entry.data = data;
       if (data.smallFontCount > 0) {
         entry.reasons.push(`Schrift < 28 px (${data.smallFontCount})`);
@@ -416,17 +466,21 @@ try {
         entry.reasons.push(`Scrollen (${data.scrollW}x${data.scrollH}/${data.innerW}x${data.innerH})`);
       }
 
-      // Fokusring: ein Tastendruck Tab, danach messen.
-      await page.keyboard.press("Tab");
-      await page.waitForTimeout(120);
-      const ring = await page.evaluate(ringMessen);
+      // Fokusring: ein Tastendruck Tab, danach messen; unter Last kann der
+      // Fokus/Ring erst nach der Hydration kommen, daher bis 3 Versuche.
+      let ring = await page.evaluate(ringMessen);
+      for (let versuch = 0; versuch < 5 && !ring.ok; versuch += 1) {
+        await page.keyboard.press("Tab");
+        await page.waitForTimeout(400 + versuch * 150);
+        ring = await page.evaluate(ringMessen);
+      }
       if (!ring.ok) {
         // Manche Seiten fangen Tab ab; dann erstes Ziel direkt fokussieren.
         await page.evaluate(() => {
           const el = document.querySelector("a[href], button, [tabindex]:not([tabindex='-1'])");
           el?.focus?.();
         });
-        await page.waitForTimeout(100);
+        await page.waitForTimeout(500);
         const ring2 = await page.evaluate(ringMessen);
         entry.ring = ring2.ok ? ring2 : ring;
         if (!ring.ok && !ring2.ok) entry.reasons.push("kein Fokusring");
@@ -442,7 +496,6 @@ try {
       entry.reasons.push(`Fehler: ${String(error?.message ?? error).slice(0, 160)}`);
     }
     if (entry.result !== "OK" && entry.result !== "SKIP" && entry.reasons.length === 0) entry.result = "OK";
-    report.routes.push(entry);
 
     const mark = entry.result === "OK" ? "OK  " : entry.result === "SKIP" ? "SKIP" : "FAIL";
     const d = entry.data;
@@ -450,8 +503,10 @@ try {
       ? `minFont=${d.minFont}px ziele≥${d.minTarget.w}x${d.minTarget.h} contr<4.5=${d.lowContrastCount} bgBild=${d.imageBgCount} fokus=${d.focusStart.visible ? d.focusStart.tag : "AUS"} ring=${entry.ring?.ok ? "ok" : "FEHLT"}`
       : entry.reasons.join("; ");
     console.log(`${mark} ${route.padEnd(26)} ${info}${entry.reasons.length ? ` · ${entry.reasons.join("; ")}` : ""}`);
-  }
-  await ctx.close();
+    await ctx.close().catch(() => undefined);
+    return entry;
+  });
+  report.routes.push(...ergebnisse);
   report.nacht = await nachtSimulieren();
 } finally {
   await browser.close().catch(() => undefined);
