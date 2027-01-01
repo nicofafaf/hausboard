@@ -24,6 +24,7 @@ import ZustandProbe from "@/components/ui/ZustandProbe";
 import OfflineGate from "@/components/ui/OfflineGate";
 import FirstVisitWelcome from "@/components/brand/FirstVisitWelcome";
 import UpdateHinweis from "@/components/shell/UpdateHinweis";
+import NachtModus from "@/components/shell/NachtModus";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -136,6 +137,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <FirstVisitWelcome />
         <ZustandProbe enabled={viewer !== null || hasTvSession} />
         <UpdateHinweis />
+        <NachtModus />
         <OfflineGate />
       </body>
     </html>

@@ -1,0 +1,40 @@
+/*
+ * W6 P10: Abends dunkler. Ab 21:00 (html[data-nacht="1"]) werden App und TV
+ * still dunkler und etwas kontrastärmer. Kein Neon, kein Blau, kein Gelb.
+ * Gerechnete Kontraste im Nachtstand (Faktor 0,84, Kanäle × 0,84):
+ *   #f2efe9 auf #0b0d10  11,91:1   (Tag: 16,95:1)
+ *   #9aa3ad auf #0b0d10   5,56:1   (Tag: 7,61:1)
+ *   #c9a227 auf #0b0d10   5,85:1   (Tag: 8,04:1)
+ *   #e8c34a auf #0b0d10   8,17:1   (Tag: 11,43:1)
+ * Alle bleiben über 4,5:1. Übergang nur ohne reduzierte Bewegung.
+ */
+
+html[data-nacht="1"] body {
+  filter: brightness(0.84) saturate(0.88);
+  transition: filter 600ms ease;
+}
+
+html[data-nacht="0"] body {
+  filter: none;
+  transition: filter 600ms ease;
+}
+
+html[data-nacht="1"] img,
+html[data-nacht="1"] video,
+html[data-nacht="1"] canvas {
+  filter: brightness(0.8) saturate(0.85);
+}
+
+/* Der TV bekommt denselben ruhigen Nachtstand; die Dia-Show und alle
+   TV-Seiten liegen im selben body und werden mitgedimmt. */
+html[data-nacht="1"] .tvd__bild-img,
+html[data-nacht="1"] .tvs__img {
+  filter: brightness(0.76) saturate(0.82);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-nacht="1"] body,
+  html[data-nacht="0"] body {
+    transition: none;
+  }
+}
