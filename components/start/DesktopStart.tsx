@@ -16,6 +16,7 @@ import TvClock from "@/components/tv/TvClock";
 import { AREAS } from "@/lib/shell/areas";
 import { heroBild } from "@/lib/bild/hero";
 import FigurSvg from "@/components/figur/FigurSvg";
+import Begruessung from "@/components/begruessung/Begruessung";
 import type { FigurWerte } from "@/lib/figur";
 import "./desktop-start.css";
 
@@ -37,12 +38,19 @@ export default function DesktopStart({
   status,
   field,
   figur,
+  tagKey,
+  personId,
+  name,
 }: {
   dateLabel: string;
   status: string;
   field: string;
   /** Eigene Figur aus der Figuren-Werkstatt (W3). */
   figur?: FigurWerte;
+  /** TagKey für die Begrüßung (einmal pro Gerät und Tag). */
+  tagKey?: string;
+  personId?: string | null;
+  name?: string | null;
 }) {
   const [aktiv, setAktiv] = useState(0);
   const refs = useRef<Array<HTMLAnchorElement | null>>([]);
@@ -183,6 +191,15 @@ export default function DesktopStart({
           })}
         </ul>
       </nav>
+
+      {tagKey && figur ? (
+        <Begruessung
+          geraet="rechner"
+          tagKey={tagKey}
+          schluessel={`${personId ?? "gast"}-rechner`}
+          personen={[{ id: personId ?? "ich", name: name ?? null, figur }]}
+        />
+      ) : null}
     </main>
   );
 }

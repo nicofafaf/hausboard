@@ -121,8 +121,25 @@ export default async function TodayStartPage({
   return (
     <>
       <LobbyResumeGate />
-      <DesktopStart dateLabel={dateLabel} status={status} field={field} figur={eigeneFigur} />
-      <HandyStart dateLabel={dateLabel} status={status} field={field} feldHref="/tag" figur={eigeneFigur} />
+      <DesktopStart
+        dateLabel={dateLabel}
+        status={status}
+        field={field}
+        figur={eigeneFigur}
+        tagKey={dayKey}
+        personId={viewer.personId}
+        name={viewer.name}
+      />
+      <HandyStart
+        dateLabel={dateLabel}
+        status={status}
+        field={field}
+        feldHref="/tag"
+        figur={eigeneFigur}
+        tagKey={dayKey}
+        personId={viewer.personId}
+        name={viewer.name}
+      />
     </>
   );
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import FigurSvg from "@/components/figur/FigurSvg";
+import Begruessung from "@/components/begruessung/Begruessung";
 import type { DiaData, DiaSlideId } from "@/lib/tv/diashow";
 
 /** Gleiche Werte wie in lib/tv/diashow.ts; hier lokal, damit der Client kein Servermodul lädt. */
@@ -532,6 +533,13 @@ export default function TvDiashow({ data }: { data: DiaData }) {
           </Link>
         ))}
       </nav>
+
+      <Begruessung
+        geraet="tv"
+        tagKey={data.dayKey}
+        personen={data.home.map((person) => ({ id: person.id, name: person.name, figur: person.figur }))}
+        autoSchliessenMs={12000}
+      />
     </main>
   );
 }

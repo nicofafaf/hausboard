@@ -5,6 +5,7 @@ import { AREAS, TV_ACTION } from "@/lib/shell/areas";
 import { Icon } from "@/components/ui/hb/Icon";
 import { heroBild } from "@/lib/bild/hero";
 import FigurSvg from "@/components/figur/FigurSvg";
+import Begruessung from "@/components/begruessung/Begruessung";
 import type { FigurWerte } from "@/lib/figur";
 import "./handy-start.css";
 
@@ -35,6 +36,9 @@ export default function HandyStart({
   field,
   feldHref,
   figur,
+  tagKey,
+  personId,
+  name,
 }: {
   dateLabel: string;
   status: string;
@@ -43,6 +47,10 @@ export default function HandyStart({
   feldHref?: string;
   /** Eigene Figur aus der Figuren-Werkstatt (W3). */
   figur?: FigurWerte;
+  /** TagKey für die Begrüßung (einmal pro Gerät und Tag). */
+  tagKey?: string;
+  personId?: string | null;
+  name?: string | null;
 }) {
   return (
     <main className="hstart" data-hstart aria-label="HausBoard Start">
@@ -131,6 +139,16 @@ export default function HandyStart({
       </nav>
 
       <HandyStartNav />
+
+      {tagKey && figur ? (
+        <Begruessung
+          geraet="handy"
+          tagKey={tagKey}
+          schluessel={personId ?? null}
+          personen={[{ id: personId ?? "ich", name: name ?? null, figur }]}
+          className="begr--start"
+        />
+      ) : null}
     </main>
   );
 }
