@@ -102,8 +102,9 @@ const ALIASSE = {
 // Produktions-Build liefern die Dev-Seiten 404 (Styleguide ist nur Admin).
 const DEV_ROUTEN = ["/dev/heute", "/dev/styleguide"];
 
-const { base, states, cleanup } = await startTvCheck({
+const { base, swPfad, states, cleanup } = await startTvCheck({
   stateSpecs: { W9_ADMIN: "admin" },
+  swKopie: true,
 });
 
 const HEUTE = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
@@ -121,7 +122,8 @@ const HIDE_ON_START = (dayKey) => {
   }
 };
 
-const swPath = path.join(ROOT, "public", "sw.js");
+let swPath = path.join(ROOT, "public", "sw.js");
+if (swPfad) swPath = swPfad;
 let swOriginal = null;
 let browser;
 
@@ -487,6 +489,11 @@ try {
             await page.waitForTimeout(200);
             info = await leseTextSicher(page);
           }
+          // W11: Unter Last kann das Nachrüsten (Skripte, Offline-Streifen) etwas dauern.
+          for (let versuch = 0; versuch < 15 && info && !istRuhigeOfflineSeite(info.text) && !info.offstreif; versuch += 1) {
+            await page.waitForTimeout(200);
+            info = await leseTextSicher(page);
+          }
         } catch (e) {
           err = String(e?.message ?? e).slice(0, 140);
         }
@@ -720,6 +727,76 @@ try {
   await browser?.close().catch(() => undefined);
   await cleanup();
 }
+
+// ---------------------------------------------------------------------------
+// W11 P5: Abweichungs-Prüfpunkte zu den Geräte-Checks G1–G10.
+// Vorbereitet und leer, solange docs/pwa-geraetemessungen.json keine Einträge
+// enthält. Dann heißt es klar: nicht am Gerät getestet. Einträge nur nach
+// echtem Test am iPhone/Android (siehe docs/pwa-geraeteprotokoll.md).
+// ---------------------------------------------------------------------------
+const GERAETE_SOLL = {
+  G1: "App öffnet im eigenen Fenster ohne Adressleiste, angemeldet",
+  G2: "Start zeigt Aufgaben und Navigation, nichts bleibt leer",
+  G3: "Einkaufsliste ist sichtbar",
+  G4: "Flugmodus an, Start offline: letzter Stand oder ruhige Offline-Seite, kein Browserfehler",
+  G5: "Einkauf offline: letzter Stand mit Streifen, kein leerer Bildschirm",
+  G6: "Offline abhaken ohne Fehlermeldung, Stand wird nicht gespeichert",
+  G7: "Flugmodus aus, neu laden: aktueller Stand, Streifen weg",
+  G8: "Update-Banner erscheint, „Später“ schließt ohne Neuladen",
+  G9: "Zweite Fassung, „Neu laden“ aktiviert die neue Fassung",
+  G10: "TV zeigt keinen Update-Hinweis",
+};
+const GERAETE_DATEI = path.join(ROOT, "docs", "pwa-geraetemessungen.json");
+let geraeteMessungen = {};
+let geraeteFehler = null;
+try {
+  if (fs.existsSync(GERAETE_DATEI)) {
+    const roh = JSON.parse(fs.readFileSync(GERAETE_DATEI, "utf8"));
+    geraeteMessungen = roh && typeof roh === "object" && roh.messungen && typeof roh.messungen === "object" ? roh.messungen : {};
+  }
+} catch (error) {
+  geraeteFehler = String(error?.message ?? error).slice(0, 140);
+}
+const geraeteDetails = {};
+for (const [zeile, soll] of Object.entries(GERAETE_SOLL)) {
+  if (geraeteFehler) {
+    pruefe(`Abweichung ${zeile}: ${soll}`, false, `docs/pwa-geraetemessungen.json nicht lesbar: ${geraeteFehler}`);
+    continue;
+  }
+  const roh = geraeteMessungen[zeile];
+  const eintraege = Array.isArray(roh) ? roh : roh ? [roh] : [];
+  if (eintraege.length === 0) {
+    geraeteDetails[zeile] = { eintraege: 0 };
+    pruefe(`Abweichung ${zeile}: ${soll}`, true, "keine Abweichung eingetragen (nicht am Gerät getestet)");
+    continue;
+  }
+  const befunde = [];
+  const gueltig = [];
+  for (const e of eintraege) {
+    const datum = String(e?.datum ?? "").trim();
+    const geraet = String(e?.geraet ?? "").trim();
+    const version = String(e?.version ?? "").trim();
+    const ergebnis = String(e?.ergebnis ?? "").trim().toUpperCase();
+    const abweichung = String(e?.abweichung ?? "").trim();
+    const hatAbweichung = Boolean(abweichung && abweichung !== "—" && abweichung !== "-");
+    if (!datum || !geraet || !version || !["B", "NB", "NZ"].includes(ergebnis)) {
+      befunde.push(`unvollständig: ${geraet || "?"} ${version || "?"} (${datum || "kein Datum"}, Ergebnis „${ergebnis || "?"}“)`);
+    } else if (ergebnis === "NB" || hatAbweichung) {
+      befunde.push(`${geraet} ${version} (${datum}, ${ergebnis}): ${abweichung || "nicht bestanden"}`);
+    } else {
+      gueltig.push(`${geraet} ${version} (${datum}, ${ergebnis})`);
+    }
+  }
+  geraeteDetails[zeile] = { eintraege: eintraege.length, gueltig, befunde };
+  pruefe(
+    `Abweichung ${zeile}: ${soll}`,
+    befunde.length === 0,
+    befunde.length > 0
+      ? `Abweichung laut Geräteprotokoll: ${befunde.join("; ")}`
+      : `bestanden laut Geräteprotokoll: ${gueltig.join("; ")}`,
+  );
+}
+details.geraeteAbweichungen = geraeteDetails;
 
 const dauer = ((Date.now() - startedAt) / 1000).toFixed(1);
 details.dauerSekunden = Number(dauer);

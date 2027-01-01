@@ -2,7 +2,7 @@
 
 Prüfskript: `scripts/w9-p2-check.mjs` · Aufruf: `node scripts/w9-p2-check.mjs`
 Modus: **Chromium-Emulation im Harness** (Produktions-Build, eigene Datenbank, Pixel-7-Größe 412×915, `isMobile`, `hasTouch`, `locale de-DE`). **Kein echtes Gerät.**
-Dauer des Laufs (W10 P4): **59,5 s** (inklusive Datenbank vorbereiten und Serverstart), Endstand **17/17 grün, 0 rot**.
+Dauer des Laufs (W11 P5): **53,5 s** (inklusive Datenbank vorbereiten und Serverstart), Endstand **27/27 grün, 0 rot** (17 Browser-Prüfungen + 10 vorbereitete Abweichungs-Prüfpunkte G1–G10, leer = nicht am Gerät getestet).
 
 > **Am echten Gerät:** Siehe „Geräte-Checkliste in 5 Minuten“ unten und das
 > Protokollformular `docs/pwa-geraeteprotokoll.md`. Hier steht nur, was das
@@ -119,6 +119,17 @@ Die Offline-Zeichenzahl liegt beim letzten guten Stand um 42 Zeichen über der O
 | Nach `context.setOffline(false)`, 900 ms, ohne Neuladen | `navigator.onLine=true`, Streifen weg (`false`) |
 | `/api/events` | `fetch` → `antwort:200` |
 | `/einkauf` neu geladen | 314 Zeichen (online vorher 314), Titel „Einkauf · HausBoard“, kein Streifen, Liste da |
+
+## 4. Geräte-Abweichungen (vorbereitet, leer = nicht am Gerät getestet)
+
+Die Geräte-Checks G1–G10 aus der 5-Minuten-Checkliste haben je einen eigenen
+Prüfpunkt in `scripts/w9-p2-check.mjs` („Abweichung G1: …“ bis „Abweichung G10: …“).
+Gelesen wird `docs/pwa-geraetemessungen.json` (Aufbau: `messungen.G4 = [{ datum, geraet, version, ergebnis, abweichung }]`).
+
+- Solange die Datei leer ist (Stand jetzt), meldet jeder Punkt grün: „keine Abweichung eingetragen (nicht am Gerät getestet)“.
+- Nach einem echten Gerätetest trägst du die Zeile zusätzlich zur Tabelle in `docs/pwa-geraeteprotokoll.md` dort ein.
+- Ergebnis `B` ohne Abweichung ergibt „bestanden laut Geräteprotokoll: …“; `NB`, ein Abweichungstext oder ein unvollständiger Eintrag macht den Punkt rot und der Lauf endet mit Exit 1.
+- Die Prüfung ist vorbereitet und lauffähig; als „am Gerät getestet“ gilt weiterhin nichts, bis echte Einträge vorliegen.
 
 ## Was nur am echten Gerät geht (nicht gemessen)
 

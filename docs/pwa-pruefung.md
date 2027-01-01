@@ -6,8 +6,11 @@ getestet – die Listen unten sind für den Handtest am echten Gerät.
 
 **Am Gerät in 5 Minuten (W10):** Die kurze Checkliste G1–G10 steht in
 `docs/pwa-pruefung-ergebnis.md`, das Formular zum Eintragen in
-`docs/pwa-geraeteprotokoll.md`. Die Abschnitte unten sind die ausführliche
-Fassung desselben Ablaufs.
+`docs/pwa-geraeteprotokoll.md` (Tabellen für iPhone und Android mit Datum,
+Gerät, Version, Ergebnis, Abweichung). Abweichungen trägst du zusätzlich in
+`docs/pwa-geraetemessungen.json` ein; `scripts/w9-p2-check.mjs` prüft sie als
+vorbereitete Prüfpunkte G1–G10 (leer = nicht am Gerät getestet). Die
+Abschnitte unten sind die ausführliche Fassung desselben Ablaufs.
 
 ## Was das Prüfskript misst
 
