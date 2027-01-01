@@ -610,6 +610,45 @@ async function createState(kind) {
 }
 
 /**
+ * W15 P3: Gemeinsame Ressourcen für einen Wellenlauf.
+ * Eine Datenbank (Migration/Seed einmal) und ein Next-Prüfserver für alle
+ * Skripte ohne eigene sw.js-Kopie. Jedes Skript legt seine Sitzungen und
+ * Räume weiter selbst an und räumt sie wieder ab.
+ */
+export async function startSharedCheck() {
+  loadDotEnv();
+  const t0 = Date.now();
+  const db = await ensureDatabase();
+  const t1 = Date.now();
+  const srv = await startServer(false, false);
+  const t2 = Date.now();
+  return {
+    base: srv.base,
+    databaseUrl: db.url,
+    timings: { dbMs: t1 - t0, serverMs: t2 - t1 },
+    env: {
+      BASE: srv.base,
+      TV_CHECK_SERVER_TESTFEHLER: "0",
+      TV_CHECK_DB_READY: "1",
+      DATABASE_URL: db.url,
+      SESSION_SECRET: secret(),
+      HAUSBOARD_SHARED_CHECK: "1",
+    },
+    async cleanup() {
+      for (const entry of [...cleanups].reverse()) {
+        try {
+          if (entry.async) await entry.async();
+          else entry.sync?.();
+        } catch {
+          // Aufräumen darf den Bericht nicht verhindern.
+        }
+      }
+      cleanups.length = 0;
+    },
+  };
+}
+
+/**
  * Einstieg für jedes TV-Prüfskript.
  *
  * @param {object} options
@@ -622,7 +661,13 @@ async function createState(kind) {
  */
 export async function startTvCheck({ testfehler = false, chromium: needChromium = true, stateSpecs = {}, swKopie = false } = {}) {
   loadDotEnv();
-  let base = process.env.BASE ? process.env.BASE.replace(/\/$/, "") : null;
+  // W15 P3: Im Wellenlauf (HAUSBOARD_SHARED_CHECK=1) wird der gemeinsame
+  // Prüfserver genutzt. Skripte mit eigener sw.js-Kopie (swKopie) bekommen
+  // keinen BASE-Wert und starten weiterhin einen eigenen Server, aber auf
+  // derselben geteilten Datenbank (TV_CHECK_DB_READY=1 überspringt Seed).
+  const sharedCheck = process.env.HAUSBOARD_SHARED_CHECK === "1" && !swKopie;
+  if (sharedCheck && process.env.TV_CHECK_DB_READY !== "1") process.env.TV_CHECK_DB_READY = "1";
+  let base = !swKopie && process.env.BASE ? process.env.BASE.replace(/\/$/, "") : null;
   let ownServer = null;
 
   if (base) {

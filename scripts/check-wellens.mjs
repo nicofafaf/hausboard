@@ -22,6 +22,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
 
+import { startSharedCheck } from "./lib/tv-check-env.mjs";
+
 const ROOT = process.cwd();
 const SCRIPTS_DIR = path.join(ROOT, "scripts");
 const REPORT_DIR = path.join(ROOT, "screenshots", "wellen");
@@ -346,7 +348,10 @@ const plan = liste.map((eintrag, index) => {
 
 const geteilteDb = Boolean(process.env.DATABASE_URL || process.env.TV_CHECK_DATABASE_URL);
 const buildAktuell = buildIstAktuell();
-const sequenziell = args.sequenziell || geteilteDb || !buildAktuell;
+// W15 P3: Der eigene gemeinsame Prüfserver/Datenbank zwingt nicht mehr zur
+// Reihenfolge; nur eine vom Nutzer gesetzte Datenbank oder ein alter Build tun das.
+const buildSequenziell = args.sequenziell || (!process.env.HAUSBOARD_SHARED_CHECK && geteilteDb) || !buildAktuell;
+const sequenziell = buildSequenziell;
 const nebenlaeufigkeit = sequenziell ? 1 : args.parallel;
 
 const wellenNamen = [...new Set(liste.map((e) => e.wave))];
@@ -386,6 +391,34 @@ function berichteErgebnis(eintrag, index, gruppe, res) {
 }
 
 async function main() {
+  let shared = null;
+  const skriptEnv = { ...env };
+  if (!sequenziell) {
+    try {
+      shared = await startSharedCheck();
+      Object.assign(skriptEnv, shared.env);
+      env.BASE = shared.base;
+      process.env.HAUSBOARD_SHARED_CHECK = "1";
+      console.log(
+        `Gemeinsame Ressourcen: DB in ${(shared.timings.dbMs / 1000).toFixed(1)} s, Server in ${(shared.timings.serverMs / 1000).toFixed(1)} s, ${shared.base}`,
+      );
+      console.log("");
+      process.once("SIGINT", async () => {
+        await shared?.cleanup();
+        process.exit(130);
+      });
+    } catch (error) {
+      console.log(`Gemeinsame Ressourcen nicht verfügbar (${String(error?.message ?? error).split("\n")[0]}); jedes Skript startet selbst.`);
+      shared = null;
+    }
+  }
+  const kindEnv = (p) => {
+    const e = { ...skriptEnv };
+    // SW-Skripte brauchen einen eigenen Server mit eigener sw.js-Kopie:
+    // kein BASE, aber dieselbe geteilte Datenbank.
+    if (p.gruppe === "sw") delete e.BASE;
+    return e;
+  };
   // Fehlende Skripte sofort als rot vormerken.
   const offen = [];
   for (const p of plan) {
@@ -398,7 +431,7 @@ async function main() {
 
   if (sequenziell) {
     for (const p of offen) {
-      const res = await laufeSkript(p.eintrag, env);
+      const res = await laufeSkript(p.eintrag, kindEnv(p));
       berichteErgebnis(p.eintrag, p.index, "sequenziell", res);
     }
     return;
@@ -419,7 +452,7 @@ async function main() {
   // public/sw.js im temporären Serverwurzelverzeichnis (startTvCheck swKopie).
   const swStrang = Promise.all(
     swListe.map(async (p) => {
-      const res = await laufeSkript(p.eintrag, env);
+      const res = await laufeSkript(p.eintrag, kindEnv(p));
       berichteErgebnis(p.eintrag, p.index, "sw", res);
     }),
   );
@@ -432,7 +465,7 @@ async function main() {
         naechster += 1;
         if (i >= parallelListe.length) return;
         const p = parallelListe[i];
-        const res = await laufeSkript(p.eintrag, env);
+        const res = await laufeSkript(p.eintrag, kindEnv(p));
         berichteErgebnis(p.eintrag, p.index, "parallel", res);
       }
     });
@@ -440,9 +473,15 @@ async function main() {
   })();
 
   await Promise.all([swStrang, parallelStrang]);
+  if (shared) await shared.cleanup();
 }
 
-await main();
+try {
+  await main();
+} catch (error) {
+  console.error(String(error?.stack ?? error));
+  process.exitCode = 1;
+}
 
 const gesamtMs = Date.now() - startGesamt;
 const rot = ergebnisse.filter((e) => !e.ok);
