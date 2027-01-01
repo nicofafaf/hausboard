@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 import type { FamilyMinigameId } from "@/lib/familieparty/minigames/types";
 import {
   markPracticeSeen,
@@ -29,6 +31,7 @@ export default function FamiliePartyPracticeOffer({
   const [seen, setSeen] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const knownRef = useRef<HTMLButtonElement>(null);
+  const s = sFuer(useSprache());
 
   useEffect(() => {
     const known = readPracticeSeen(window.localStorage, gameId, playerId);
@@ -48,29 +51,28 @@ export default function FamiliePartyPracticeOffer({
   // „Kein Zugang“ und die Übung fällt aus.
   if (view === "tv") {
     return (
-      <div className="fp-practice-offer" aria-label="Angebot: erst üben">
+      <div className="fp-practice-offer" aria-label={s("Angebot: erst üben")}>
         <div>
-          <strong>{game.title} zuerst üben?</strong>
-          <p>Entscheidung am Handy: Üben oder Kenne ich. Ohne Wetten, Ruhm oder Rekord.</p>
+          <strong>{s("{name} zuerst üben?", { name: s(game.title) })}</strong>
+          <p>{s("Entscheidung am Handy: Üben oder Kenne ich. Ohne Wetten, Ruhm oder Rekord.")}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="fp-practice-offer" aria-label="Angebot: erst üben">
+    <div className="fp-practice-offer" aria-label={s("Angebot: erst üben")}>
       <div>
-        <strong>{game.title} zuerst üben?</strong>
+        <strong>{s("{name} zuerst üben?", { name: s(game.title) })}</strong>
         <p>
-          Gleiche Bühne, gleiche Zeit: eine echte Übungsrunde ohne Wetten, Ruhm
-          oder Rekord. Sechs Sekunden Entscheidung.
+          {s("Gleiche Bühne, gleiche Zeit: eine echte Übungsrunde ohne Wetten, Ruhm oder Rekord. Sechs Sekunden Entscheidung.")}
         </p>
       </div>
       <form ref={formRef} action={familiepartyPracticeAction} className="fp-practice-offer__buttons">
         <input type="hidden" name="code" value={code} />
         <button ref={knownRef} type="submit" name="decision" value="kenne" hidden />
         <PrimaerKnopf type="submit" name="decision" value="ueben">
-          Üben
+          {s("Üben")}
         </PrimaerKnopf>
         <SekundaerKnopf
           type="submit"
@@ -79,7 +81,7 @@ export default function FamiliePartyPracticeOffer({
             setVisible(false);
           }}
         >
-          Kenne ich
+          {s("Kenne ich")}
         </SekundaerKnopf>
       </form>
     </div>

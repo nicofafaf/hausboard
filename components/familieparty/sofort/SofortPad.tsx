@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 import type { FamilyMinigameInput } from "@/lib/familieparty/minigames/types";
 import type { SofortPublic } from "@/lib/familieparty/sofort-types";
 import { PhoneTask } from "../SoloMinigame";
@@ -20,6 +22,7 @@ export default function SofortPad({
 }) {
   const [room, setRoom] = useState<SofortPublic>(initial);
   const [error, setError] = useState<string | null>(null);
+  const s = sFuer(useSprache());
 
   const load = useCallback(async () => {
     const response = await fetch(`/api/familieparty/sofort/${code}?view=play`, { cache: "no-store" });
@@ -42,7 +45,7 @@ export default function SofortPad({
       .then((data: { ok: boolean; error?: string }) => {
         if (!data.ok && data.error) setError(data.error);
       })
-      .catch(() => setError("Die Eingabe kam nicht an."));
+      .catch(() => setError(s("Die Eingabe kam nicht an.")));
   };
 
   const countdown =
@@ -54,23 +57,23 @@ export default function SofortPad({
   return (
     <main className={styles.pad}>
       <header className={styles.padHead}>
-        <p className={styles.kicker}>Sofortspiel</p>
+        <p className={styles.kicker}>{s("Sofortspiel")}</p>
         <h1>{room.title}</h1>
         <p>{playerName}</p>
       </header>
 
       {error ? (
         <Fehler
-          title="Das hat nicht geklappt."
+          title={s("Das hat nicht geklappt.")}
           text={error}
-          action={<PrimaerKnopf onClick={() => window.location.reload()}>Nochmal</PrimaerKnopf>}
+          action={<PrimaerKnopf onClick={() => window.location.reload()}>{s("Nochmal")}</PrimaerKnopf>}
         />
       ) : null}
 
       {room.status === "lobby" ? (
         <Karte as="section" className={styles.padPanel}>
-          <h2>Du bist dabei.</h2>
-          <p>Warte am TV auf den Start. Code {room.code}.</p>
+          <h2>{s("Du bist dabei.")}</h2>
+          <p>{s("Warte am TV auf den Start. Code {code}.", { code: room.code })}</p>
           <ul className={styles.players}>
             {room.players.map((player) => (
               <li key={player.id}>{player.name}</li>
@@ -82,16 +85,16 @@ export default function SofortPad({
       {countdown ? <p className={styles.padCount}>{countdown}</p> : null}
 
       {(room.status === "task" || room.status === "countdown") && !countdown ? (
-        <Karte as="section" className={styles.padPanel} aria-label="Deine Aufgabe">
+        <Karte as="section" className={styles.padPanel} aria-label={s("Deine Aufgabe")}>
           <PhoneTask task={room.phone} onInput={send} />
         </Karte>
       ) : null}
 
       {room.status === "result" ? (
         <Karte as="section" className={styles.padPanel}>
-          <h2>{room.result?.winnerNames.join(" & ") || "Kein Sieger"}</h2>
-          {own ? <p>Du: {own.label}</p> : null}
-          <p>Zurück am TV wählen. Nichts wird gespeichert.</p>
+          <h2>{room.result?.winnerNames.join(" & ") || s("Kein Sieger")}</h2>
+          {own ? <p>{s("Du: {label}", { label: own.label })}</p> : null}
+          <p>{s("Zurück am TV wählen. Nichts wird gespeichert.")}</p>
         </Karte>
       ) : null}
     </main>

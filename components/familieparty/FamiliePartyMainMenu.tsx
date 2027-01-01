@@ -14,6 +14,8 @@
  * eigenen Hex-Wert.
  */
 import Link from "next/link";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 import { Icon } from "@/components/ui/hb";
 import { useCallback, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { FP_PALETTE, FP_PHOTOS, FP_STROKE } from "@/lib/familieparty/design";
@@ -73,6 +75,7 @@ export default function FamiliePartyMainMenu() {
   const [active, setActive] = useState(0);
   const [heroFailed, setHeroFailed] = useState(false);
   const links = useRef<(HTMLAnchorElement | null)[]>([]);
+  const s = sFuer(useSprache());
 
   const focusEntry = useCallback((index: number) => {
     const count = ENTRIES.length;
@@ -114,7 +117,7 @@ export default function FamiliePartyMainMenu() {
           <img
             className={styles.heroImage}
             src={FP_PHOTOS.hero}
-            alt="Abendliche Stadtansicht mit Weinbergen, Fluss und Figuren auf dem Weg – Keyart zu FamilieParty"
+            alt={s("Abendliche Stadtansicht mit Weinbergen, Fluss und Figuren auf dem Weg – Keyart zu FamilieParty")}
             width={1392}
             height={752}
             decoding="async"
@@ -123,15 +126,15 @@ export default function FamiliePartyMainMenu() {
         )}
         <div className={styles.heroScrim} aria-hidden="true" />
         <div className={styles.heroText}>
-          <p className={styles.kicker}>HausBoard · Partyspiel</p>
+          <p className={styles.kicker}>{s("HausBoard · Partyspiel")}</p>
           <h1 className={styles.title} id="fp-mainmenu-title">
             FamilieParty
           </h1>
-          <p className={styles.lead}>Eine Stadt, 20 Felder, ein Abend.</p>
+          <p className={styles.lead}>{s("Eine Stadt, 20 Felder, ein Abend.")}</p>
         </div>
       </div>
 
-      <nav className={styles.nav} aria-label="FamilieParty Hauptmenü">
+      <nav className={styles.nav} aria-label={s("FamilieParty Hauptmenü")}>
         <ul className={styles.list} onKeyDown={onKeyDown}>
           {ENTRIES.map((entry, index) => (
             <li key={entry.href} className={styles.item}>
@@ -141,7 +144,7 @@ export default function FamiliePartyMainMenu() {
                 }}
                 className={styles.link}
                 href={entry.href}
-                aria-label={entry.ariaLabel}
+                aria-label={s(entry.ariaLabel)}
                 tabIndex={index === active ? 0 : -1}
                 onFocus={() => setActive(index)}
               >
@@ -149,7 +152,7 @@ export default function FamiliePartyMainMenu() {
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <span className={styles.body}>
-                  <strong className={styles.label}>{entry.label}</strong>
+                  <strong className={styles.label}>{s(entry.label)}</strong>
                 </span>
                 <span className={styles.arrow} aria-hidden="true">
                   <Icon name="chevron-right" size={28} />

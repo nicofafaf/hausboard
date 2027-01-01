@@ -1,10 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 import { FAMILY_MINIGAME_ACTIVE_IDS, familyMinigameDescription, familyMinigameTitle } from "@/lib/familieparty/minigames/framework";
 import type { FamilyMinigameId } from "@/lib/familieparty/minigames/types";
 import type { SofortPublic } from "@/lib/familieparty/sofort-types";
 import HeilbronnStage from "../HeilbronnStage";
+import { uebersetzeTvView } from "@/lib/familieparty/minigames/i18n";
 import { Fehler, Icon, Karte, Laden, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import styles from "./Sofort.module.css";
 import { BrandCorner } from "@/components/brand";
@@ -22,6 +25,7 @@ export default function SofortTv() {
   const [choice, setChoice] = useState<Choice | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const s = sFuer(useSprache());
 
   const load = useCallback(async (code: string) => {
     const response = await fetch(`/api/familieparty/sofort/${code}?view=tv`, { cache: "no-store" });
@@ -48,12 +52,12 @@ export default function SofortTv() {
       });
       const data = (await response.json()) as { ok: boolean; code?: string; token?: string; error?: string };
       if (!data.ok || !data.code || !data.token) {
-        setError(data.error ?? "Der Raum lässt sich nicht öffnen.");
+        setError(data.error ?? s("Der Raum lässt sich nicht öffnen."));
         return;
       }
       setChoice({ code: data.code, token: data.token });
     } catch {
-      setError("Der Raum lässt sich nicht öffnen.");
+      setError(s("Der Raum lässt sich nicht öffnen."));
     } finally {
       setBusy(false);
     }
@@ -70,10 +74,10 @@ export default function SofortTv() {
         body: JSON.stringify({ action: "start", code: choice.code, token: choice.token }),
       });
       const data = (await response.json()) as { ok: boolean; error?: string };
-      if (!data.ok) setError(data.error ?? "Der Start geht noch nicht.");
+      if (!data.ok) setError(data.error ?? s("Der Start geht noch nicht."));
       await load(choice.code);
     } catch {
-      setError("Der Start geht noch nicht.");
+      setError(s("Der Start geht noch nicht."));
     } finally {
       setBusy(false);
     }
@@ -89,7 +93,7 @@ export default function SofortTv() {
     return (
       <main className={styles.tv}>
         <div className={styles.tvInner}>
-          <Laden label="Raum öffnet …" />
+          <Laden label={s("Raum öffnet …")} />
         </div>
       </main>
     );
@@ -102,19 +106,19 @@ export default function SofortTv() {
         <div className={styles.tvInner}>
           <header className={styles.tvHead}>
             <div>
-              <p className={styles.kicker}>FamilieParty · ohne Partie</p>
-              <h1>Sofortspiel</h1>
-              <p className={styles.lead}>Ein Spiel, ein Durchgang, ein Sieger. Kein Brett, keine Ruhm.</p>
+              <p className={styles.kicker}>{s("FamilieParty · ohne Partie")}</p>
+              <h1>{s("Sofortspiel")}</h1>
+              <p className={styles.lead}>{s("Ein Spiel, ein Durchgang, ein Sieger. Kein Brett, keine Ruhm.")}</p>
             </div>
           </header>
           {error ? (
             <Fehler
-              title="Das hat nicht geklappt."
+              title={s("Das hat nicht geklappt.")}
               text={error}
-              action={<PrimaerKnopf onClick={() => window.location.reload()}>Nochmal</PrimaerKnopf>}
+              action={<PrimaerKnopf onClick={() => window.location.reload()}>{s("Nochmal")}</PrimaerKnopf>}
             />
           ) : null}
-          <div className={styles.gameGrid} aria-label="Spiel wählen">
+          <div className={styles.gameGrid} aria-label={s("Spiel wählen")}>
             {SOFORT_GAMES.map((id) => (
               <SekundaerKnopf
                 key={id}
@@ -123,13 +127,13 @@ export default function SofortTv() {
                 onClick={() => void open(id)}
                 disabled={busy}
               >
-                <strong>{familyMinigameTitle(id)}</strong>
-                <span>{familyMinigameDescription(id)}</span>
+                <strong>{s(familyMinigameTitle(id))}</strong>
+                <span>{s(familyMinigameDescription(id))}</span>
               </SekundaerKnopf>
             ))}
           </div>
           <p className={styles.footnote}>
-            Am Handy <strong>{`${"Code am TV"}`}</strong> eingeben. Zurück geht es jederzeit.
+            {s("Am Handy {code} eingeben. Zurück geht es jederzeit.", { code: `"${s("Code am TV")}"` })}
           </p>
         </div>
       </main>
@@ -141,45 +145,45 @@ export default function SofortTv() {
       <div className={styles.tvInner}>
         <header className={styles.tvHead}>
           <div>
-            <p className={styles.kicker}>Sofortspiel · ein Durchgang</p>
+            <p className={styles.kicker}>{s("Sofortspiel · ein Durchgang")}</p>
             <h1>{room.title}</h1>
           </div>
           <SekundaerKnopf type="button" className={styles.quiet} onClick={back}>
-            <Icon name="chevron-left" size={20} /> Zurück
+            <Icon name="chevron-left" size={20} /> {s("Zurück")}
           </SekundaerKnopf>
         </header>
 
         {error ? (
           <Fehler
-            title="Das hat nicht geklappt."
+            title={s("Das hat nicht geklappt.")}
             text={error}
-            action={<PrimaerKnopf onClick={() => window.location.reload()}>Nochmal</PrimaerKnopf>}
+            action={<PrimaerKnopf onClick={() => window.location.reload()}>{s("Nochmal")}</PrimaerKnopf>}
           />
         ) : null}
 
         {room.status === "lobby" ? (
-          <Karte as="section" className={styles.lobby} aria-label="Beitritt">
+          <Karte as="section" className={styles.lobby} aria-label={s("Beitritt")}>
             <Karte as="div" className={styles.codeBox}>
-              <p>Mitspielen</p>
+              <p>{s("Mitspielen")}</p>
               <strong>{room.code}</strong>
               <small>/familieparty/spiel/sofort/{room.code}</small>
             </Karte>
             <Karte as="div" className={styles.lobbySide}>
-              <h2>Wer ist dabei?</h2>
+              <h2>{s("Wer ist dabei?")}</h2>
               <ul className={styles.players}>
                 {room.players.map((player) => (
                   <li key={player.id}>{player.name}</li>
                 ))}
-                {room.players.length === 0 ? <li className={styles.muted}>Noch niemand.</li> : null}
+                {room.players.length === 0 ? <li className={styles.muted}>{s("Noch niemand.")}</li> : null}
               </ul>
-              <p className={styles.hint}>Mindestens zwei Handys. Kein Konto nötig, wenn du eingeloggt bist.</p>
+              <p className={styles.hint}>{s("Mindestens zwei Handys. Kein Konto nötig, wenn du eingeloggt bist.")}</p>
               <PrimaerKnopf
                 type="button"
                 className={styles.primary}
                 onClick={() => void start()}
                 disabled={busy || room.players.length < 2}
               >
-                {room.players.length < 2 ? "Warte auf die zweite Person" : "Durchgang starten"}
+                {room.players.length < 2 ? s("Warte auf die zweite Person") : s("Durchgang starten")}
               </PrimaerKnopf>
             </Karte>
           </Karte>
@@ -192,7 +196,7 @@ export default function SofortTv() {
         {room.status === "result" ? (
           <div className={styles.actions}>
             <PrimaerKnopf type="button" className={styles.primary} onClick={back}>
-              Zurück zur Auswahl
+              {s("Zurück zur Auswahl")}
             </PrimaerKnopf>
           </div>
         ) : null}
@@ -202,7 +206,8 @@ export default function SofortTv() {
 }
 
 function SofortTvStage({ room }: { room: SofortPublic }) {
-  const tv = room.tv;
+  const s = sFuer(useSprache());
+  const tv = uebersetzeTvView(room.tv, s);
   const countdown =
     room.status === "countdown" && room.countdownEndsAt
       ? Math.max(1, Math.ceil((room.countdownEndsAt - Date.now()) / 1000))
@@ -210,14 +215,14 @@ function SofortTvStage({ room }: { room: SofortPublic }) {
   return (
     <section className={styles.stage} aria-live="polite">
       <div className={styles.stageHead}>
-        <p>{room.status === "result" ? "Ergebnis" : countdown ? "Gleich geht es los" : "Aufgabe"}</p>
+        <p>{room.status === "result" ? s("Ergebnis") : countdown ? s("Gleich geht es los") : s("Aufgabe")}</p>
         <span>
           {room.status === "result"
-            ? "Sieger"
+            ? s("Sieger")
             : countdown
-              ? `Start in ${countdown}`
+              ? s("Start in {n}", { n: countdown })
               : room.endsAt
-                ? `Noch ${Math.max(0, Math.ceil((room.endsAt - Date.now()) / 1000))} s`
+                ? s("Noch {n} s", { n: Math.max(0, Math.ceil((room.endsAt - Date.now()) / 1000)) })
                 : ""}
         </span>
       </div>
@@ -263,7 +268,7 @@ function SofortTvStage({ room }: { room: SofortPublic }) {
 
       {room.status === "result" && room.result ? (
         <Karte as="div" className={styles.result}>
-          <h2>{room.result.winnerNames.join(" & ") || "Kein Sieger"}</h2>
+          <h2>{room.result.winnerNames.join(" & ") || s("Kein Sieger")}</h2>
           {room.result.solution ? <p>{room.result.solution}</p> : null}
           <ol>
             {room.result.rows.map((row, index) => (

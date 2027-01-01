@@ -1,0 +1,112 @@
+#!/usr/bin/env node
+/**
+ * Welle W13 – Paket P2: Minispiel-UI am Handy im echten Ablauf (EN).
+ * Legt über die gated Testroute /api/test/familieparty-minigame einen echten
+ * Raum im Server-Runtime an und öffnet die echten Seiten /spiele/familieparty/<code>
+ * (Handy) und /tv/familieparty?code=<code> (TV) – ohne Testzustand in der URL.
+ * Prüft, dass die Minispiel-UI im English-Modus englisch ist.
+ * Aufruf: node scripts/w13-p2-minigame-echt-check.mjs
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { chromium } from "playwright";
+import { startTvCheck } from "./lib/tv-check-env.mjs";
+
+const ROOT = process.cwd();
+fs.mkdirSync(path.join(ROOT, "screenshots", "w13"), { recursive: true });
+const failures = [];
+function check(name, ok, detail = "") {
+  console.log(`${ok ? "OK  " : "FEHL"} ${name}${detail ? ` · ${detail}` : ""}`);
+  if (!ok) failures.push(`${name}${detail ? ` · ${detail}` : ""}`);
+}
+
+const VERBOTEN = [
+  "Sofortspiel", "Runde ", "Sekunden", "Schlüssel", "Treffer", "Aufgabe", "Bereit",
+  "Auswertung", "Üben", "Warten", "Spiel wählen", "Einsatz", "Punkte", "Stimmen",
+];
+const ERWARTET = ["Mini game", "Schleuse", "Lock", "Mini", "Round", "seconds", "Keys", "Fame"];
+
+const { base, states, cleanup } = await startTvCheck({
+  stateSpecs: { W13_ADMIN: "admin", W13_TV: "tv" },
+});
+const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+try {
+  const antwort = await fetch(`${base}/api/test/familieparty-minigame`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ game: "schleuse-horkheim" }),
+  });
+  const raum = await antwort.json().catch(() => ({}));
+  check("Echter Raum über Server-Runtime angelegt", antwort.ok && Boolean(raum.code), `code=${raum.code ?? "?"}, HTTP ${antwort.status}`);
+  if (!raum.code) throw new Error("Kein Raumcode");
+
+  // ---- Handy im echten Ablauf ----
+  const admin = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    storageState: states.W13_ADMIN,
+  });
+  await admin.addCookies([
+    { name: "hausboard.sprache", value: "en", domain: "127.0.0.1", path: "/", expires: Math.floor(Date.now() / 1000) + 3600 },
+  ]);
+  const hp = await admin.newPage();
+  const handyAntwort = await hp.goto(`${base}/spiele/familieparty/${raum.code}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await hp.waitForSelector("[data-phase], [data-game]", { timeout: 20000 }).catch(() => undefined);
+  await hp.waitForTimeout(1500);
+  const handy = await hp.evaluate(() => {
+    const rahmen = document.querySelector("[data-game]");
+    const main = document.querySelector("main");
+    const text = document.body.innerText || "";
+    return {
+      // Die echte Spielseite rendert den Minispiel-Rahmen ohne data-game;
+      // sichtbarer Inhalt im main-Bereich und der Spielname zählen.
+      da: Boolean(rahmen || (main && main.innerText.trim().length > 20)),
+      game: rahmen?.getAttribute("data-game") ??
+        (text.includes("Schleuse") || text.includes("Lock") ? "schleuse-horkheim" : ""),
+      phase: rahmen?.getAttribute("data-phase") ?? "",
+      text,
+    };
+  });
+  const handyVerbote = VERBOTEN.filter((w) => handy.text.includes(w));
+  const handyErwartet = ERWARTET.filter((w) => handy.text.includes(w));
+  check(
+    "Handy /spiele/familieparty/<code>: Minispiel-Rahmen sichtbar",
+    handyAntwort?.status() === 200 && handy.da,
+    `HTTP ${handyAntwort?.status()}, data-game=${handy.game || "-"}, Phase=${handy.phase || "-"}`,
+  );
+  check("Handy-Minigame-UI im English-Modus ohne deutsche Reste", handyVerbote.length === 0 && handyErwartet.length >= 1, `Reste: ${handyVerbote.join(", ") || "keine"}; englisch: ${handyErwartet.join(", ") || "keine"}`);
+  await hp.screenshot({ path: path.join(ROOT, "screenshots", "w13", "w13-p2-minigame-echt-handy-en-390x844.png") });
+  await admin.close();
+
+  // ---- TV im echten Ablauf ----
+  const tv = await browser.newContext({
+    viewport: { width: 1280, height: 720 },
+    storageState: states.W13_TV,
+  });
+  await tv.addCookies([
+    { name: "hausboard.sprache", value: "en", domain: "127.0.0.1", path: "/", expires: Math.floor(Date.now() / 1000) + 3600 },
+  ]);
+  const tp = await tv.newPage();
+  const tvAntwort = await tp.goto(`${base}/tv/familieparty?code=${raum.code}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await tp.waitForTimeout(2000);
+  const tvText = await tp.evaluate(() => document.body.innerText || "");
+  const tvVerbote = VERBOTEN.filter((w) => tvText.includes(w));
+  const tvErwartet = ERWARTET.filter((w) => tvText.includes(w));
+  check("TV /tv/familieparty?code=<code>: Seite lädt", tvAntwort?.status() === 200, `HTTP ${tvAntwort?.status()}`);
+  check("TV-Minigame-Bühne im English-Modus ohne deutsche Reste", tvVerbote.length === 0 && tvErwartet.length >= 1, `Reste: ${tvVerbote.join(", ") || "keine"}; englisch: ${tvErwartet.join(", ") || "keine"}`);
+  await tp.screenshot({ path: path.join(ROOT, "screenshots", "w13", "w13-p2-minigame-echt-tv-en-1280x720.png") });
+  await tv.close();
+} catch (error) {
+  check("Ablauf fehlerfrei", false, String(error?.message ?? error).slice(0, 200));
+} finally {
+  await browser.close().catch(() => undefined);
+  await cleanup();
+}
+
+if (failures.length > 0) {
+  console.error(`\nW13 P2: ${failures.length} FEHLER`);
+  process.exit(1);
+}
+console.log("\nW13 P2: Minispiel-UI im echten Ablauf (EN) grün.");

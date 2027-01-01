@@ -8,6 +8,8 @@
  */
 
 import type { ReactNode } from "react";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 import type { FamilyMinigamePhoneTask } from "@/lib/familieparty/minigames/types";
 import styles from "./MinispielRahmen.module.css";
 
@@ -34,6 +36,7 @@ export function MinispielRahmen({
   task: FamilyMinigamePhoneTask;
   children: ReactNode;
 }) {
+  const s = sFuer(useSprache());
   const ergebnis = task.phase === "result";
   const gespeichert = !ergebnis && task.submitted;
   const hinweis =
@@ -44,18 +47,18 @@ export function MinispielRahmen({
   return (
     <div className={styles.rahmen} data-phase={task.phase} data-game={task.gameId} data-mode={task.mode}>
       <header className={styles.head}>
-        <p className={styles.kicker}>Minispiel · {MODUS[task.mode] ?? "Aufgabe"}</p>
-        <h2 className={styles.titel}>{task.title}</h2>
+        <p className={styles.kicker}>{s("Minispiel · {m}", { m: s(MODUS[task.mode] ?? "Aufgabe") })}</p>
+        <h2 className={styles.titel}>{s(task.title)}</h2>
         <p className={styles.status} role="status" aria-live="polite">
-          {task.status || "Mach dich bereit."}
+          {s(task.status || "Mach dich bereit.")}
         </p>
       </header>
       <div className={styles.koerper}>{children}</div>
       <footer className={styles.fuss}>
-        <p className={styles.hinweis}>{hinweis}</p>
+        <p className={styles.hinweis}>{s(hinweis)}</p>
         {ergebnis || gespeichert ? (
           <p className={styles.ergebnis}>
-            {ergebnis ? "Ergebnis: " : "Gespeichert: "}
+            {ergebnis ? s("Ergebnis: ") : s("Gespeichert: ")}
             {task.status}
           </p>
         ) : null}

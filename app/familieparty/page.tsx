@@ -1,4 +1,7 @@
+import { cookies } from "next/headers";
 import { Icon, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
+import { sFuer } from "@/lib/i18n/ui";
+import { leseSprache, SPRACHE_COOKIE } from "@/lib/i18n/sprache";
 import FamiliePartyMainMenu from "@/components/familieparty/FamiliePartyMainMenu";
 import Welcome from "@/components/ui/Welcome";
 import { StageHead } from "@/components/shell/StageChrome";
@@ -22,6 +25,9 @@ export const metadata = { title: "FamilieParty · HausBoard" };
 export default async function FamiliePartyPage() {
   const viewer = await getViewer();
   if (!viewer) return <Welcome message={null} />;
+  const cookieStore = await cookies();
+  const sprache = leseSprache(cookieStore.get(SPRACHE_COOKIE)?.value);
+  const s = sFuer(sprache);
   // Eine laufende Runde bleibt erreichbar: Neuladen führt zurück in die Runde,
   // nicht auf die Startseite und nicht in eine neue Runde.
   const meId = viewer.kind === "family" ? `p:${viewer.personId}` : `g:${viewer.sessionId}`;
@@ -37,21 +43,22 @@ export default async function FamiliePartyPage() {
         <BrandCorner className="fp-menu__brand" />
         <StageHead
           title="FamilieParty"
-          context={<p className="stage__day">Spiele</p>}
+          context={<p className="stage__day">{s("Spiele")}</p>}
           icon="gamepad"
+          sprache={sprache}
         />
       </div>
       {meinRaum ? (
         <section className="fp-menu__resume" aria-labelledby="fp-resume-title">
           <div>
-            <p className="fp-menu__kicker">Deine Runde läuft weiter</p>
+            <p className="fp-menu__kicker">{s("Deine Runde läuft weiter")}</p>
             <h2 id="fp-resume-title">
-              {meinRaum.phase === "lobby" ? "Lobby" : `Runde ${meinRaum.round}`} · Code{" "}
+              {meinRaum.phase === "lobby" ? s("Lobby") : s("Runde {n}", { n: meinRaum.round })} · {s("Code")}{" "}
               {meinRaum.code}
             </h2>
           </div>
           <PrimaerKnopf className="fp-menu__resume-action" href={`/spiele/familieparty/${meinRaum.code}`}>
-            <Icon name="play" size={18} /> Weiter spielen
+            <Icon name="play" size={18} /> {s("Weiter spielen")}
           </PrimaerKnopf>
         </section>
       ) : null}
@@ -67,11 +74,11 @@ export default async function FamiliePartyPage() {
         aria-labelledby="fp-connect-title"
       >
         <div>
-          <p className="fp-menu__kicker">Neue Partie</p>
-          <h2 id="fp-connect-title">Code vom Fernseher</h2>
+          <p className="fp-menu__kicker">{s("Neue Partie")}</p>
+          <h2 id="fp-connect-title">{s("Code vom Fernseher")}</h2>
         </div>
         <PrimaerKnopf href="/verbinden">
-          <Icon name="link" size={18} /> Verbinden
+          <Icon name="link" size={18} /> {s("Verbinden")}
         </PrimaerKnopf>
       </section>
 
@@ -83,26 +90,26 @@ export default async function FamiliePartyPage() {
           aria-labelledby="fp-practice-title"
         >
           <div>
-            <p className="fp-menu__kicker">Spiele-Bibliothek</p>
-            <h2 id="fp-practice-title">Übungsrunde</h2>
+            <p className="fp-menu__kicker">{s("Spiele-Bibliothek")}</p>
+            <h2 id="fp-practice-title">{s("Übungsrunde")}</h2>
           </div>
           <SekundaerKnopf href="/familieparty/spiel/sofort">
-            <Icon name="gamepad" size={18} /> Sofortspiel
+            <Icon name="gamepad" size={18} /> {s("Sofortspiel")}
           </SekundaerKnopf>
         </section>
 
         <section className="fp-menu__practice" aria-labelledby="fp-pin-title">
           <div>
-            <p className="fp-menu__kicker">Eigenes Spiel</p>
-            <h2 id="fp-pin-title">Wo liegt was?</h2>
+            <p className="fp-menu__kicker">{s("Eigenes Spiel")}</p>
+            <h2 id="fp-pin-title">{s("Wo liegt was?")}</h2>
           </div>
           <div className="fp-menu__pin-actions">
             <SekundaerKnopf href="/wo-liegt-was">
-              <Icon name="globe" size={18} /> Einzelspiel
+              <Icon name="globe" size={18} /> {s("Einzelspiel")}
             </SekundaerKnopf>
             <form action={createWoLiegtWasRoomAction}>
               <SekundaerKnopf type="submit">
-                <Icon name="link" size={18} /> Partie als Raum
+                <Icon name="link" size={18} /> {s("Partie als Raum")}
               </SekundaerKnopf>
             </form>
           </div>
