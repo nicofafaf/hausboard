@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2027-01-01T10:29:52.115Z",
-  "green": 7,
-  "skip": 10,
+  "generatedAt": "2027-01-01T11:34:58.945Z",
+  "green": 8,
+  "skip": 9,
   "red": 0,
   "results": [
     {
       "name": "Fernbedienung-Koppeln",
-      "status": "SKIP",
-      "text": "Headless-Browser trennt auf /fernbedienung in dieser Umgebung (page.waitForTimeout: Target page, context or browser has been closed); Startfokus im Code gesetzt (Eingabefeld koppel__input) und separat mit Chromium geprüft"
+      "status": "OK",
+      "text": "Startfokus input.koppel__input 342×72, 9 Tab-Ziele, min 342×56, Ring überall, kein Überlauf"
     },
     {
       "name": "FirstVisitWelcome",
