@@ -5,6 +5,7 @@ import CodeChangeForm from "@/components/settings/CodeChangeForm";
 import FoodChipInput from "@/components/settings/FoodChipInput";
 import DisplaySync from "@/components/settings/DisplaySync";
 import AudioSwitch from "@/components/audio/AudioSwitch";
+import KlangHaptikForm from "@/components/settings/KlangHaptikForm";
 import PasskeySettings from "@/components/settings/PasskeySettings";
 import DetailPage from "@/components/shell/DetailPage";
 import {
@@ -533,6 +534,13 @@ export default async function SettingsPage({
               </label>
             </fieldset>
           </AutoSaveForm>
+        </Karte>
+
+        <Karte as="section" id="settings-klang" className="settings-card" aria-labelledby="klang-title">
+          <h2 className="settings-title" id="klang-title">
+            Klang und Haptik
+          </h2>
+          <KlangHaptikForm />
         </Karte>
 
         <Karte as="section" id="settings-daten" className="settings-card" aria-labelledby="data-title">
