@@ -18,6 +18,7 @@ import { drawAssigneeMap } from "@/lib/zug/view";
 import { figurAusPerson } from "@/lib/figur";
 import { ladeZuhause } from "@/lib/tv/zuhause";
 import { ladeSerie } from "@/lib/haushalt/serie";
+import { ladeSpieleabendTage, spieleabendHeute, SPIELEABEND_STANDARD } from "@/lib/haushalt/spieleabend";
 import { readWeekDrawState } from "@/lib/zug/server";
 
 export const dynamic = "force-dynamic";
@@ -141,6 +142,8 @@ export default async function TodayStartPage({
   const zuhause = await ladeZuhause(dayKey);
   // W4 P10: ruhige Serie der angemeldeten Person.
   const serie = await ladeSerie(viewer.personId, dayKey);
+  // W5 P3: Handy erinnert an den Spieleabend.
+  const spieleabend = spieleabendHeute(dayKey, (await ladeSpieleabendTage()) ?? [...SPIELEABEND_STANDARD]);
 
   // Schmale Fenster zeigen den Handy-Aufbau, breite Fenster (ab 1024 px)
   // den Rechner-Aufbau. Die Umschaltung macht das CSS.
@@ -156,6 +159,7 @@ export default async function TodayStartPage({
         personId={viewer.personId}
         name={viewer.name}
         zuhause={zuhause}
+        spieleabend={spieleabend}
       />
       <HandyStart
         dateLabel={dateLabel}
@@ -168,6 +172,7 @@ export default async function TodayStartPage({
         name={viewer.name}
         zuhause={zuhause}
         serie={serie}
+        spieleabend={spieleabend}
       />
     </>
   );

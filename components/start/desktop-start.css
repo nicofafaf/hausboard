@@ -428,3 +428,11 @@
   color: #9aa3ad;
   white-space: nowrap;
 }
+
+/* W5 P3: ruhige Zeile für den Spieleabend. */
+.dstart__spieleabend {
+  margin: 8px 0 0;
+  color: #c9a227;
+  font-size: 16px;
+  line-height: 1.2;
+}

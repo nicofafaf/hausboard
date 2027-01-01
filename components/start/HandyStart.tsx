@@ -41,6 +41,7 @@ export default function HandyStart({
   name,
   zuhause,
   serie,
+  spieleabend,
 }: {
   dateLabel: string;
   status: string;
@@ -57,6 +58,8 @@ export default function HandyStart({
   zuhause?: Array<{ id: string; name: string; figur: FigurWerte }>;
   /** W4 P10: Serie in Tagen (0 = keine Anzeige). */
   serie?: number;
+  /** W5 P3: heute ist Spieleabend. */
+  spieleabend?: boolean;
 }) {
   return (
     <main className="hstart" data-hstart aria-label="HausBoard Start">
@@ -94,6 +97,11 @@ export default function HandyStart({
         <p className="hstart__status" role="status">
           {status}
         </p>
+        {spieleabend ? (
+          <p className="hstart__spieleabend" data-hstart-spieleabend>
+            Spieleabend heute
+          </p>
+        ) : null}
         {serie && serie > 0 ? (
           <p className="hstart__serie" data-hstart-serie>
             {serie === 1 ? "Serie: 1 Tag" : `Serie: ${serie} Tage`}

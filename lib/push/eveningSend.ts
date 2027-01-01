@@ -12,6 +12,7 @@ import { berlinTime } from "../haushalt/reminders";
 import { loadSnapshot } from "../repo";
 import { sendToAbo, type AboRow } from "./abo";
 import { eveningDraft, isEveningTime } from "./evening";
+import { ladeSpieleabendTage, spieleabendHeute } from "../haushalt/spieleabend";
 
 export const EVENING_RUN_KIND = "evening";
 export const EVENING_RUN_PERSON = "system";
@@ -52,13 +53,16 @@ export async function deliverEveningPush(nowDate: Date = now()): Promise<Evening
     byPerson.set(subscription.personId, group);
   }
 
+  // W5 P3: An Spieleabend-Tagen nimmt die Erinnerung einen kurzen Hinweis mit.
+  const spieleabend = spieleabendHeute(dayKey, (await ladeSpieleabendTage().catch(() => null)) ?? []);
+
   let sent = 0;
   let failed = 0;
   let drafts = 0;
 
   for (const [personId, devices] of byPerson) {
     const rows = openEveningRows(buildMyTasks(snapshot, personId, dayKey).today);
-    const draft = eveningDraft(rows, dayKey);
+    const draft = eveningDraft(rows, dayKey, spieleabend);
     if (!draft) continue;
     drafts += 1;
     for (const device of devices) {

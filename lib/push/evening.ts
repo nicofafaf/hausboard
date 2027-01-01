@@ -23,15 +23,31 @@ export function eveningPushText(openCount: number, mustCount: number): string | 
   } heute weg.`;
 }
 
+/** W5 P3: kurzer Zusatz an Spieleabend-Tagen. */
+export const SPIELEABEND_HINWEIS = "Spieleabend heute.";
+
 /** Fertige Nachricht für eine Person – oder null, wenn nichts offen ist. */
-export function eveningDraft(rows: EveningRow[], dayKey: string): PushDraft | null {
+export function eveningDraft(
+  rows: EveningRow[],
+  dayKey: string,
+  spieleabend = false,
+): PushDraft | null {
   const mustCount = rows.filter((row) => row.mustToday).length;
   const text = eveningPushText(rows.length, mustCount);
-  if (!text) return null;
+  if (!text) {
+    if (!spieleabend) return null;
+    return {
+      kind: "tasks",
+      title: "HausBoard",
+      body: SPIELEABEND_HINWEIS,
+      tag: `hb-evening-${dayKey}`,
+      url: "/",
+    };
+  }
   return {
     kind: "tasks",
     title: "HausBoard",
-    body: text,
+    body: spieleabend ? `${text} ${SPIELEABEND_HINWEIS}` : text,
     tag: `hb-evening-${dayKey}`,
     url: "/",
   };

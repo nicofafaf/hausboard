@@ -10,6 +10,7 @@ import { parseBackupText, restoreBackupData } from "../backup/import";
 import { prisma } from "../db";
 import { isSecurityUnlocked } from "../security/phrase";
 import { getPushPrefs, savePushPrefs, getSetting, setSetting } from "../repo";
+import { parseSpieleabendTage, setzeSpieleabendTage } from "../haushalt/spieleabend";
 import {
   parseTvAnnouncementSettings,
   serializeTvAnnouncementSettings,
@@ -164,6 +165,11 @@ export async function saveNotificationSettingsAction(formData: FormData): Promis
       next[field] = formData.get(field) === "on";
     }
     await savePushPrefs(person.id, next);
+  }
+
+  // W5 P3: fester Wochentag für den Spieleabend.
+  if (formData.has("spieleabend")) {
+    await setzeSpieleabendTage(parseSpieleabendTage(String(formData.get("spieleabend") ?? "")));
   }
 
   const currentTv = parseTvAnnouncementSettings(await getSetting(TV_ANNOUNCEMENTS_KEY));

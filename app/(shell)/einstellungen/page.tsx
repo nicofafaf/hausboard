@@ -60,6 +60,12 @@ import {
   parseTvAnnouncementSettings,
   TV_ANNOUNCEMENTS_KEY,
 } from "@/lib/tv/announcements";
+import {
+  ladeSpieleabendTage,
+  SPIELEABEND_AUSWAHL,
+  SPIELEABEND_STANDARD,
+  spieleabendAuswahlWert,
+} from "@/lib/haushalt/spieleabend";
 import { AREA_NAV } from "@/lib/shell/nav";
 import "@/components/settings/codechange.css";
 import "./einstellungen.css";
@@ -102,6 +108,7 @@ export default async function SettingsPage({
     devices,
     phraseStatus,
     securityUnlocked,
+    spieleabendTageRaw,
   ] = await Promise.all([
     getSetting(HOUSEHOLD_SETTINGS_KEY),
     getSetting(PERSON_PROFILE_SETTINGS_KEY),
@@ -117,6 +124,7 @@ export default async function SettingsPage({
     listOwnSessions(viewer.personId),
     securityPhraseStatus(viewer.personId),
     isSecurityUnlocked(viewer.personId),
+    ladeSpieleabendTage(),
   ]);
 
   const household = parseHouseholdSettings(householdRaw);
@@ -125,6 +133,8 @@ export default async function SettingsPage({
   const display = parseDisplaySettings(displayRaw);
   const guestInfo = parseGuestInfo(guestInfoRaw);
   const tv = parseTvAnnouncementSettings(tvRaw);
+  // W5 P3: fester Wochentag für den Spieleabend.
+  const spieleabendWert = spieleabendAuswahlWert(spieleabendTageRaw ?? [...SPIELEABEND_STANDARD]);
   const birthdayByPerson = new Map(
     specialDays
       .filter((entry) => entry.kind === "BIRTHDAY" && entry.personId)
@@ -394,6 +404,16 @@ export default async function SettingsPage({
               <label className="settings-check">
                 <input type="checkbox" name="tv" defaultChecked={tv.enabled} />
                 <span>TV-Ansagen</span>
+              </label>
+              <label className="settings-field" data-settings-spieleabend>
+                <span>Spieleabend</span>
+                <select name="spieleabend" defaultValue={spieleabendWert}>
+                  {SPIELEABEND_AUSWAHL.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
               </label>
               <label className="settings-field">
                 <span>TV von</span>

@@ -42,6 +42,7 @@ export default function DesktopStart({
   personId,
   name,
   zuhause,
+  spieleabend,
 }: {
   dateLabel: string;
   status: string;
@@ -54,6 +55,8 @@ export default function DesktopStart({
   name?: string | null;
   /** W4 P4: wer gerade da ist (aus der bestehenden Anwesenheit). */
   zuhause?: Array<{ id: string; name: string; figur: FigurWerte }>;
+  /** W5 P3: heute ist Spieleabend. */
+  spieleabend?: boolean;
 }) {
   const [aktiv, setAktiv] = useState(0);
   const refs = useRef<Array<HTMLAnchorElement | null>>([]);
@@ -125,6 +128,11 @@ export default function DesktopStart({
             <p className="dstart__pill" data-dstart-field>
               {field}
             </p>
+            {spieleabend ? (
+              <p className="dstart__spieleabend" data-dstart-spieleabend>
+                Spieleabend heute
+              </p>
+            ) : null}
           </div>
         </section>
 

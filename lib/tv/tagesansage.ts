@@ -36,9 +36,14 @@ export interface TagesansageInput {
   figurFuer: (personId: string | null) => FigurWerte;
 }
 
-/** Freitag und Samstag gelten als Spielabend. */
+/** Freitag und Samstag gelten als Spielabend (bisheriger Stand). */
 export function istSpielabend(weekdayIndex: number): boolean {
   return weekdayIndex === 4 || weekdayIndex === 5;
+}
+
+/** W5 P3: Spielabend nach dem eingestellten Wochentag (0 = Montag). */
+export function istSpielabendTag(weekdayIndex: number, tage: readonly number[]): boolean {
+  return tage.includes(weekdayIndex);
 }
 
 export function buildTagesansage(input: TagesansageInput): Tagesansage {
