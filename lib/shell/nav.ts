@@ -26,6 +26,7 @@ const HOUSEHOLD_MORE: NavItem[] = [
   { href: "/woche", label: "Woche", group: "more", icon: "week" },
   { href: "/verlauf", label: "Verlauf", group: "more", icon: "book" },
   { href: "/einkauf", label: "Einkauf", group: "more", icon: "list" },
+  { href: "/ausgaben", label: "Ausgaben", group: "more", icon: "book" },
   { href: "/muell", label: "Müll", group: "more", icon: "trash" },
   { href: "/verwalten", label: "Verwalten", group: "more", icon: "settings" },
   { href: "/activity-begriffe", label: "Activity-Begriffe", group: "more", icon: "book" },

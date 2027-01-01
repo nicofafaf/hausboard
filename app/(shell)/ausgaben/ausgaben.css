@@ -1,0 +1,155 @@
+/* W6 P11: Ausgaben. Ruhige Zahlenblöcke, Palette #0b0d10/#c9a227/#f2efe9/#9aa3ad. */
+
+.ausgaben__zahlen {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin: 18px 0 22px;
+}
+
+.ausgaben__zahlen *,
+.ausgaben__karte * {
+  box-sizing: border-box;
+}
+
+.ausgaben__block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 20px;
+  border: 1px solid rgba(242, 239, 233, 0.12);
+  border-radius: 16px;
+  background: rgba(242, 239, 233, 0.03);
+}
+
+.ausgaben__label {
+  color: #9aa3ad;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ausgaben__wert {
+  color: #f2efe9;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "DejaVu Serif", serif;
+  font-size: 38px;
+  font-weight: 400;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ausgaben__block[data-ausgaben-monat]:first-child .ausgaben__wert {
+  color: #c9a227;
+}
+
+.ausgaben__fuss {
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.ausgaben__karte {
+  margin-top: 18px;
+}
+
+.ausgaben__hinweis {
+  margin: 0 0 10px;
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.ausgaben__leer {
+  margin: 6px 0 0;
+  color: #9aa3ad;
+  font-size: 16px;
+}
+
+.ausgaben__monate {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ausgaben__monat {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(242, 239, 233, 0.08);
+}
+
+.ausgaben__monat-name {
+  flex: 1 1 auto;
+  color: #f2efe9;
+  font-size: 17px;
+}
+
+.ausgaben__monat-anzahl {
+  color: #9aa3ad;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.ausgaben__monat-wert {
+  min-width: 88px;
+  color: #f2efe9;
+  font-size: 18px;
+  font-weight: 500;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ausgaben__liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ausgaben__eintrag {
+  display: flex;
+  flex-direction: column;
+}
+
+.ausgaben__eintrag-titel {
+  padding-top: 8px;
+  color: #f2efe9;
+  font-size: 17px;
+}
+
+.ausgaben__tag {
+  color: #9aa3ad;
+  font-size: 16px;
+}
+
+.ausgaben__link {
+  margin: 12px 0 0;
+  font-size: 16px;
+}
+
+.ausgaben__link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #c9a227;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(201, 162, 39, 0.4);
+}
+
+.ausgaben__link a:focus-visible {
+  outline: 3px solid #c9a227;
+  outline-offset: 3px;
+}
+
+@media (min-width: 720px) {
+  .ausgaben__zahlen {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ausgaben__link a {
+    transition: none;
+  }
+}

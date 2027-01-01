@@ -19,6 +19,8 @@ import {
 } from "@/lib/haushalt/shoppingActions";
 import { todayKey, weekKeyOf } from "@/lib/date";
 import { Icon, Fehler, Fortschritt, Karte, Leer, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
+import AusgabenBetrag from "@/components/haushalt/AusgabenBetrag";
+import { prisma } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +45,15 @@ export default async function ShoppingPage({
   );
   const frequent = suggestions.filter((suggestion) => suggestion.reason === "frequent");
   const missing = suggestions.filter((suggestion) => suggestion.reason === "ingredient");
+  // W6 P11: Kosten je Einkauf erfassen (nur offene Einträge, ruhiger Block unten).
+  const offeneMitBetrag = canWrite
+    ? await prisma.shoppingItem.findMany({
+        where: { deletedAt: null, done: false },
+        select: { id: true, name: true, costCents: true },
+        orderBy: { createdAt: "desc" },
+        take: 12,
+      })
+    : [];
 
   return (
     <DetailPage
@@ -205,6 +216,26 @@ export default async function ShoppingPage({
       ) : (
         <ShoppingBoard items={items} readOnly={!canWrite} />
       )}
+
+      {canWrite && offeneMitBetrag.length > 0 ? (
+        <details className="shopnow__newmeal" data-einkauf-kosten>
+          <summary>Kosten</summary>
+          <div className="shopnow__mealform">
+            {offeneMitBetrag.map((eintrag) => (
+              <AusgabenBetrag
+                key={eintrag.id}
+                art="einkauf"
+                id={eintrag.id}
+                titel={eintrag.name}
+                cents={eintrag.costCents}
+              />
+            ))}
+            <p className="shopnow__hint">
+              <a href="/ausgaben">Zur Ausgabenübersicht</a>
+            </p>
+          </div>
+        </details>
+      ) : null}
     </DetailPage>
   );
 }

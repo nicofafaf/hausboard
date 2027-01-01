@@ -238,6 +238,8 @@ model Task {
   title      String
   details    String?
   points     Int       @default(0)
+  /// W6 P11: Kosten der Aufgabe in Cent (freiwillig, für die Ausgabenübersicht).
+  costCents  Int?
   mandatory  Boolean   @default(true)
   rhythm     String // daily | weekly | weekly_rotation | every_2_weeks | ...
   monthsCsv  String? // semiannual mit Monaten, z. B. "3,10"
@@ -498,6 +500,8 @@ model ShoppingItem {
   id                String    @id @default(cuid())
   name              String
   quantity          String?
+  /// W6 P11: Kosten des Einkaufs in Cent (freiwillig, für die Ausgabenübersicht).
+  costCents         Int?
   category          String    @default("Sonstiges")
   done              Boolean   @default(false)
   /// Dringend: steht auf der Bühne oben in der Mitte.

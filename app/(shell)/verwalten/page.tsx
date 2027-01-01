@@ -31,7 +31,7 @@ export default async function ManagePage({
   const viewer = await requireAdminPage();
   const dayKey = todayKey();
 
-  const [people, areas, tasks, snapshot, codes, muellData] = await Promise.all([
+  const [people, areas, tasks, snapshot, codes, muellData, taskKosten] = await Promise.all([
     listPeople(),
     loadCatalogAreas(),
     loadTaskCatalog(),
@@ -39,7 +39,10 @@ export default async function ManagePage({
     // Nur ob ein Code gesetzt ist – der Hash selbst bleibt in der Datenbank.
     prisma.person.findMany({ where: { active: true }, select: { id: true, codeHash: true } }),
     loadMuellAdminData(dayKey),
+    // W6 P11: Kosten je Aufgabe für das Bearbeiten-Formular.
+    prisma.task.findMany({ where: { costCents: { not: null } }, select: { id: true, costCents: true } }),
   ]);
+  const costById = new Map(taskKosten.map((row) => [row.id, row.costCents]));
   const muellNotice =
     params.ok === "termin"
       ? "Termin angelegt."
@@ -115,6 +118,7 @@ export default async function ManagePage({
           archived: task.archived,
           lastCompletedOn: lastByTask.get(task.id)?.lastCompletedOn ?? null,
           lastCompletedByName: lastByTask.get(task.id)?.lastCompletedByName ?? null,
+          costCents: costById.get(task.id) ?? null,
         }))}
         taskPeople={activePeople.map((person) => ({ id: person.id, name: person.name }))}
         viewer={{ personId: viewer.personId, role: "ADMIN" }}

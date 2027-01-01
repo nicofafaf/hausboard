@@ -20,6 +20,8 @@ import {
   type TaskFormValues,
 } from "@/lib/haushalt/taskInput";
 import { formatDate } from "@/lib/date";
+import { centsZuEingabe } from "@/lib/haushalt/ausgaben";
+import { setzeAufgabeKostenAction } from "@/lib/haushalt/ausgabenActions";
 
 export interface ManagerTask {
   id: string;
@@ -38,6 +40,8 @@ export interface ManagerTask {
   /** Wer sie zuletzt gemacht hat und wann. */
   lastCompletedOn: string | null;
   lastCompletedByName: string | null;
+  /** W6 P11: Kosten in Cent, freiwillig. */
+  costCents?: number | null;
 }
 
 export interface ManagerArea {
@@ -141,6 +145,7 @@ export default function TaskManager({
   const [taskOpen, setTaskOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<ManagerTask | null>(null);
   const [taskForm, setTaskForm] = useState<TaskFormValues>(() => emptyTask(areas));
+  const [taskCost, setTaskCost] = useState("");
 
   const [areaOpen, setAreaOpen] = useState(false);
   const [editingArea, setEditingArea] = useState<ManagerArea | null>(null);
@@ -153,11 +158,13 @@ export default function TaskManager({
   const openNewTask = () => {
     setEditingTask(null);
     setTaskForm(emptyTask(areas));
+    setTaskCost("");
     setTaskOpen(true);
   };
 
   const openEditTask = (task: ManagerTask) => {
     setEditingTask(task);
+    setTaskCost(centsZuEingabe(task.costCents ?? null));
     setTaskForm({
       areaId: task.areaId,
       title: task.title,
@@ -189,6 +196,18 @@ export default function TaskManager({
       if (!result.ok) {
         setNotice({ tone: "bad", text: result.error });
         return;
+      }
+      // W6 P11: Kosten nur beim Bearbeiten speichern; leeres Feld löscht sie.
+      if (editingTask) {
+        const costData = new FormData();
+        costData.set("taskId", editingTask.id);
+        costData.set("betrag", taskCost);
+        const costResult = await setzeAufgabeKostenAction(costData);
+        if (!costResult.ok) {
+          setNotice({ tone: "bad", text: costResult.error });
+          router.refresh();
+          return;
+        }
       }
       setNotice({
         tone: "ok",
@@ -426,6 +445,26 @@ export default function TaskManager({
             onChange={(value) => setTaskForm({ ...taskForm, points: value })}
           />
 
+          {editingTask ? (
+            <div>
+              <label className="manage__label" htmlFor="task-cost">
+                Kosten in Euro (optional)
+              </label>
+              <input
+                id="task-cost"
+                className="admin__input"
+                type="text"
+                inputMode="decimal"
+                placeholder="z. B. 12,50"
+                value={taskCost}
+                maxLength={9}
+                autoComplete="off"
+                onChange={(event) => setTaskCost(event.target.value)}
+              />
+              <p className="manage__hint">Leer lassen heißt: keine Kosten.</p>
+            </div>
+          ) : null}
+
           <div className="manage__row">
             <div>
               <label className="manage__label" htmlFor="task-scope">
@@ -624,6 +663,7 @@ export default function TaskManager({
                         {task.rhythmType === "once" && task.dueOn ? ` · ${task.dueOn}` : ""}
                         {task.scope === "PRIVATE" ? " · privat" : ""}
                         {task.points > 0 ? ` · ${task.points} Punkte` : ""}
+                        {task.costCents ? ` · ${(task.costCents / 100).toFixed(2).replace(".", ",")} €` : ""}
                         {task.lastCompletedOn
                           ? ` · zuletzt ${task.lastCompletedByName ?? "jemand"} ${formatDate(task.lastCompletedOn)}`
                           : " · noch nie erledigt"}
