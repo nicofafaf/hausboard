@@ -4,13 +4,14 @@ Kurz und praktisch. Das Prüfskript `scripts/w8-p3-check.mjs` stellt die Fälle 
 Chromium-Browser nach. Echte Geräte (iPhone, Android) werden dort **nicht**
 getestet – die Listen unten sind für den Handtest am echten Gerät.
 
-**Am Gerät in 5 Minuten (W10):** Die kurze Checkliste G1–G10 steht in
-`docs/pwa-pruefung-ergebnis.md`, das Formular zum Eintragen in
-`docs/pwa-geraeteprotokoll.md` (Tabellen für iPhone und Android mit Datum,
-Gerät, Version, Ergebnis, Abweichung). Abweichungen trägst du zusätzlich in
-`docs/pwa-geraetemessungen.json` ein; `scripts/w9-p2-check.mjs` prüft sie als
-vorbereitete Prüfpunkte G1–G10 (leer = nicht am Gerät getestet). Die
-Abschnitte unten sind die ausführliche Fassung desselben Ablaufs.
+**Am Gerät in 20 Minuten (W12):** Der kurze Ablaufplan G1–G10 steht in
+`docs/pwa-pruefung-ergebnis.md` und `docs/pwa-geraeteprotokoll.md` (Vorbereitung
+3 min, iPhone 7 min, Android 7 min, Abgleich 3 min; Tabellen für iPhone und
+Android mit Datum, Gerät, Version, Ergebnis, Abweichung). Abweichungen und
+Abgleich trägst du zusätzlich in `docs/pwa-geraetemessungen.json` ein;
+`scripts/w9-p2-check.mjs` prüft sie als 13 vorbereitete Geräte-Prüfpunkte
+(G1–G10, Vollständigkeit je Gerät, Abgleich; leer = nicht am Gerät getestet).
+Die Abschnitte unten sind die ausführliche Fassung desselben Ablaufs.
 
 ## Was das Prüfskript misst
 

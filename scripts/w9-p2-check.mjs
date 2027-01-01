@@ -481,7 +481,16 @@ try {
         let info = null;
         let err = null;
         try {
-          await page.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 15000 });
+          // W12: Offline-Navigation kann unter Last einmal mit ERR_ABORTED abbrechen; zweiter Versuch.
+          for (let versuch = 0; versuch < 3; versuch += 1) {
+            try {
+              await page.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+              break;
+            } catch (fehler) {
+              if (versuch === 2) throw fehler;
+              await page.waitForTimeout(400);
+            }
+          }
           await page.waitForTimeout(300);
           info = await leseTextSicher(page);
           // W10: ruhiges Nachfassen, falls die Seite noch einblendet (z. B. Shell-Übergang).
@@ -729,7 +738,7 @@ try {
 }
 
 // ---------------------------------------------------------------------------
-// W11 P5: Abweichungs-Prüfpunkte zu den Geräte-Checks G1–G10.
+// W11 P5 / W12 P3: Abweichungs- und Vollständigkeits-Prüfpunkte zu den Geräte-Checks G1–G10.
 // Vorbereitet und leer, solange docs/pwa-geraetemessungen.json keine Einträge
 // enthält. Dann heißt es klar: nicht am Gerät getestet. Einträge nur nach
 // echtem Test am iPhone/Android (siehe docs/pwa-geraeteprotokoll.md).
@@ -748,14 +757,39 @@ const GERAETE_SOLL = {
 };
 const GERAETE_DATEI = path.join(ROOT, "docs", "pwa-geraetemessungen.json");
 let geraeteMessungen = {};
+let geraeteDatei = {};
 let geraeteFehler = null;
 try {
   if (fs.existsSync(GERAETE_DATEI)) {
     const roh = JSON.parse(fs.readFileSync(GERAETE_DATEI, "utf8"));
+    geraeteDatei = roh && typeof roh === "object" ? roh : {};
     geraeteMessungen = roh && typeof roh === "object" && roh.messungen && typeof roh.messungen === "object" ? roh.messungen : {};
   }
 } catch (error) {
   geraeteFehler = String(error?.message ?? error).slice(0, 140);
+}
+const GERAETE_ZEILEN = Object.keys(GERAETE_SOLL);
+const GERAETE_ARTEN = [
+  { name: "iPhone", test: /iphone|ipad|\bios\b/i },
+  { name: "Android", test: /android|pixel|galaxy|samsung|oneplus|xiaomi/i },
+];
+function geraeteArt(geraet) {
+  for (const art of GERAETE_ARTEN) if (art.test.test(geraet)) return art.name;
+  return "unbekannt";
+}
+function geraeteEintraege(zeile) {
+  const roh = geraeteMessungen[zeile];
+  const liste = Array.isArray(roh) ? roh : roh ? [roh] : [];
+  return liste.map((e) => ({
+    datum: String(e?.datum ?? "").trim(),
+    geraet: String(e?.geraet ?? "").trim(),
+    version: String(e?.version ?? "").trim(),
+    ergebnis: String(e?.ergebnis ?? "").trim().toUpperCase(),
+    abweichung: String(e?.abweichung ?? "").trim(),
+  }));
+}
+function hatAbweichungText(eintrag) {
+  return Boolean(eintrag.abweichung && eintrag.abweichung !== "—" && eintrag.abweichung !== "-");
 }
 const geraeteDetails = {};
 for (const [zeile, soll] of Object.entries(GERAETE_SOLL)) {
@@ -763,8 +797,7 @@ for (const [zeile, soll] of Object.entries(GERAETE_SOLL)) {
     pruefe(`Abweichung ${zeile}: ${soll}`, false, `docs/pwa-geraetemessungen.json nicht lesbar: ${geraeteFehler}`);
     continue;
   }
-  const roh = geraeteMessungen[zeile];
-  const eintraege = Array.isArray(roh) ? roh : roh ? [roh] : [];
+  const eintraege = geraeteEintraege(zeile);
   if (eintraege.length === 0) {
     geraeteDetails[zeile] = { eintraege: 0 };
     pruefe(`Abweichung ${zeile}: ${soll}`, true, "keine Abweichung eingetragen (nicht am Gerät getestet)");
@@ -773,12 +806,8 @@ for (const [zeile, soll] of Object.entries(GERAETE_SOLL)) {
   const befunde = [];
   const gueltig = [];
   for (const e of eintraege) {
-    const datum = String(e?.datum ?? "").trim();
-    const geraet = String(e?.geraet ?? "").trim();
-    const version = String(e?.version ?? "").trim();
-    const ergebnis = String(e?.ergebnis ?? "").trim().toUpperCase();
-    const abweichung = String(e?.abweichung ?? "").trim();
-    const hatAbweichung = Boolean(abweichung && abweichung !== "—" && abweichung !== "-");
+    const { datum, geraet, version, ergebnis, abweichung } = e;
+    const hatAbweichung = hatAbweichungText(e);
     if (!datum || !geraet || !version || !["B", "NB", "NZ"].includes(ergebnis)) {
       befunde.push(`unvollständig: ${geraet || "?"} ${version || "?"} (${datum || "kein Datum"}, Ergebnis „${ergebnis || "?"}“)`);
     } else if (ergebnis === "NB" || hatAbweichung) {
@@ -796,7 +825,120 @@ for (const [zeile, soll] of Object.entries(GERAETE_SOLL)) {
       : `bestanden laut Geräteprotokoll: ${gueltig.join("; ")}`,
   );
 }
+// W12 P3: Vollständigkeits-Prüfpunkte je Gerät (jede Zeile G1–G10 mit Datum,
+// Gerät, Version, Ergebnis B/NB/NZ) und Abgleich mit dem Skript-Protokoll.
+// Ohne Einträge grün mit klarem Hinweis: nicht am Gerät getestet.
+const geraeteVollstaendig = {};
+for (const art of GERAETE_ARTEN) {
+  if (geraeteFehler) {
+    pruefe(
+      `Geräteprotokoll ${art.name} vollständig (G1–G10)`,
+      false,
+      `docs/pwa-geraetemessungen.json nicht lesbar: ${geraeteFehler}`,
+    );
+    continue;
+  }
+  const vorhanden = new Set();
+  const abweichend = [];
+  const unvollstaendig = [];
+  for (const zeile of GERAETE_ZEILEN) {
+    const treffer = geraeteEintraege(zeile).filter((e) => geraeteArt(e.geraet) === art.name);
+    for (const e of treffer) {
+      if (!e.datum || !e.geraet || !e.version || !["B", "NB", "NZ"].includes(e.ergebnis)) {
+        unvollstaendig.push(
+          `${zeile} (${e.datum || "kein Datum"}, ${e.geraet || "kein Gerät"}, ${e.version || "keine Version"}, Ergebnis „${e.ergebnis || "?"}“)`,
+        );
+        continue;
+      }
+      vorhanden.add(zeile);
+      if (e.ergebnis === "NB" || hatAbweichungText(e)) {
+        abweichend.push(`${zeile}: ${e.abweichung || "nicht bestanden"}`);
+      }
+    }
+  }
+  const fehlend = GERAETE_ZEILEN.filter((zeile) => !vorhanden.has(zeile));
+  geraeteVollstaendig[art.name] = {
+    eingetragen: vorhanden.size,
+    fehlend,
+    unvollstaendig,
+    abweichend,
+  };
+  if (vorhanden.size === 0 && unvollstaendig.length === 0) {
+    pruefe(
+      `Geräteprotokoll ${art.name} vollständig (G1–G10)`,
+      true,
+      "nicht am Gerät getestet (0 von 10 Zeilen eingetragen)",
+    );
+    continue;
+  }
+  const befunde = [];
+  if (fehlend.length > 0) befunde.push(`fehlende Zeilen: ${fehlend.join(", ")}`);
+  if (unvollstaendig.length > 0) befunde.push(`unvollständig: ${unvollstaendig.join("; ")}`);
+  if (abweichend.length > 0) befunde.push(`Abweichung: ${abweichend.join("; ")}`);
+  pruefe(
+    `Geräteprotokoll ${art.name} vollständig (G1–G10)`,
+    befunde.length === 0,
+    befunde.length > 0
+      ? befunde.join(" · ")
+      : `${vorhanden.size}/10 Zeilen vollständig eingetragen (laut Geräteprotokoll)`,
+  );
+}
+
+const abgleichRoh =
+  geraeteDatei && typeof geraeteDatei.abgleich === "object" && geraeteDatei.abgleich ? geraeteDatei.abgleich : {};
+const abgleichAbweichend = String(abgleichRoh.abweichend ?? "").trim().toLowerCase();
+const abgleichZeile = String(abgleichRoh.zeile ?? "").trim().toUpperCase();
+const abgleichSkriptDatum = String(abgleichRoh.skriptDatum ?? "").trim();
+if (geraeteFehler) {
+  pruefe(
+    "Abgleich mit dem Skript-Protokoll",
+    false,
+    `docs/pwa-geraetemessungen.json nicht lesbar: ${geraeteFehler}`,
+  );
+} else if (!abgleichAbweichend && !abgleichZeile && !abgleichSkriptDatum) {
+  pruefe(
+    "Abgleich mit dem Skript-Protokoll",
+    true,
+    "nicht am Gerät getestet (kein Abgleich eingetragen)",
+  );
+} else {
+  const abgleichFehler = [];
+  const eintragAbweichungen = [];
+  for (const zeile of GERAETE_ZEILEN) {
+    for (const e of geraeteEintraege(zeile)) {
+      if (e.ergebnis === "NB" || hatAbweichungText(e)) {
+        eintragAbweichungen.push(`${zeile} (${e.geraet || "?"}): ${e.abweichung || "nicht bestanden"}`);
+      }
+    }
+  }
+  if (!["ja", "nein"].includes(abgleichAbweichend)) {
+    abgleichFehler.push(`Feld abgleich.abweichend muss „ja“ oder „nein“ sein (jetzt „${abgleichRoh.abweichend ?? ""}“)`);
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(abgleichSkriptDatum)) {
+    abgleichFehler.push(`Feld abgleich.skriptDatum fehlt oder nicht JJJJ-MM-TT (jetzt „${abgleichSkriptDatum}“)`);
+  }
+  if (abgleichAbweichend === "ja" && !GERAETE_ZEILEN.includes(abgleichZeile)) {
+    abgleichFehler.push(`Feld abgleich.zeile muss eine Zeile G1–G10 sein (jetzt „${abgleichZeile}“)`);
+  }
+  if (abgleichAbweichend === "nein" && eintragAbweichungen.length > 0) {
+    abgleichFehler.push(`abgleich.abweichend ist „nein“, aber Einträge melden Abweichung: ${eintragAbweichungen.join("; ")}`);
+  }
+  const okAbgleich = abgleichFehler.length === 0 && abgleichAbweichend === "nein" && eintragAbweichungen.length === 0;
+  let infoAbgleich;
+  if (abgleichFehler.length > 0) {
+    infoAbgleich = abgleichFehler.join(" · ");
+  } else if (abgleichAbweichend === "nein") {
+    infoAbgleich = `kein Gerät weicht ab laut Abgleich (Skriptlauf ${abgleichSkriptDatum})`;
+  } else if (eintragAbweichungen.length > 0) {
+    infoAbgleich = `Abweichung laut Abgleich: Zeile ${abgleichZeile} (Skriptlauf ${abgleichSkriptDatum}) · ${eintragAbweichungen.join("; ")}`;
+  } else {
+    infoAbgleich = `Abweichung laut Abgleich: Zeile ${abgleichZeile} (Skriptlauf ${abgleichSkriptDatum}), kein Abweichungstext in den Messungen`;
+  }
+  pruefe("Abgleich mit dem Skript-Protokoll", okAbgleich, infoAbgleich);
+}
+
 details.geraeteAbweichungen = geraeteDetails;
+details.geraeteVollstaendig = geraeteVollstaendig;
 
 const dauer = ((Date.now() - startedAt) / 1000).toFixed(1);
 details.dauerSekunden = Number(dauer);

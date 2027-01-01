@@ -2,25 +2,28 @@
 
 Prüfskript: `scripts/w9-p2-check.mjs` · Aufruf: `node scripts/w9-p2-check.mjs`
 Modus: **Chromium-Emulation im Harness** (Produktions-Build, eigene Datenbank, Pixel-7-Größe 412×915, `isMobile`, `hasTouch`, `locale de-DE`). **Kein echtes Gerät.**
-Dauer des Laufs (W11 P5): **53,5 s** (inklusive Datenbank vorbereiten und Serverstart), Endstand **27/27 grün, 0 rot** (17 Browser-Prüfungen + 10 vorbereitete Abweichungs-Prüfpunkte G1–G10, leer = nicht am Gerät getestet).
+Aufbau seit W12 P3: **30 Prüfpunkte** (17 Browser-Prüfungen + 13 vorbereitete Geräte-Prüfpunkte: Abweichung G1–G10, Vollständigkeit iPhone, Vollständigkeit Android, Abgleich mit dem Skript-Protokoll; leer = nicht am Gerät getestet). Dauer und Endstand des letzten Laufs stehen im Laufprotokoll `screenshots/wellen/` und in der Laufausgabe von `node scripts/w9-p2-check.mjs`.
 
-> **Am echten Gerät:** Siehe „Geräte-Checkliste in 5 Minuten“ unten und das
+> **Am echten Gerät:** Siehe „Geräte-Checkliste in 20 Minuten“ unten und das
 > Protokollformular `docs/pwa-geraeteprotokoll.md`. Hier steht nur, was das
 > Skript ohne Gerät gemessen hat. Am Gerät getestet ist noch nichts.
 
-## Geräte-Checkliste in 5 Minuten (am echten Gerät)
+## Geräte-Checkliste in 20 Minuten (am echten Gerät)
 
-Nur mit Handy und Netz. Zeilen G1–G10 in das Formular
-`docs/pwa-geraeteprotokoll.md` eintragen (B = bestanden, NB = nicht bestanden,
-NZ = nicht zutreffend). Summe der Zeiten: 4 min 10 s.
+Nur mit zwei Handys (iPhone und Android) und Netz. Zeitplan: Vorbereitung
+3 min, iPhone 7 min, Android 7 min, Abgleich 3 min. Jede Zeile G1–G10 einmal
+je Gerät in das Formular `docs/pwa-geraeteprotokoll.md` eintragen
+(B = bestanden, NB = nicht bestanden, NZ = nicht zutreffend).
 
-Voraussetzung für G8 und G9: Eine neue Fassung kann in dieser Minute auf dem
-Server bereitgestellt werden (durch eine zweite Person). G8/G9 fallen sonst
-auf „NZ“ und werden später nachgeholt.
+Voraussetzung für G8 und G9: Eine neue Fassung kann auf dem Server
+bereitgestellt werden (durch eine zweite Person). G8/G9 fallen sonst auf „NZ“
+und werden später nachgeholt. Am Ende den Abgleich (3 Fragen unter „Abgleich
+mit dem Skript-Protokoll“) in `docs/pwa-geraetemessungen.json` unter
+`abgleich` eintragen und `node scripts/w9-p2-check.mjs` laufen lassen.
 
-| Zeile | Dauer | Was du tust | Was du sehen musst | Eintragen in |
+| Zeile | Dauer | Was du tippst | Was du sehen musst | In Protokoll |
 |---|---|---|---|---|
-| G1 | 60 s | `https://hausnsu.de` öffnen und anmelden. iPhone: Teilen-Symbol → „Zum Home-Bildschirm“ → Hinzufügen. Android: Menü (drei Punkte) → „App installieren“ (oder „Zum Startbildschirm hinzufügen“). Dann die App über das neue Symbol öffnen. | Die App öffnet sich im eigenen Fenster ohne Adressleiste. Du bist angemeldet. | Protokoll G1 |
+| G1 | 60 s | `https://hausnsu.de` öffnen und anmelden. iPhone: Teilen-Symbol → „Zum Home-Bildschirm“ → Hinzufügen. Android: Menü (drei Punkte) → „App installieren“ (oder „Zum Startbildschirm hinzufügen“). Dann die App über das neue Symbol öffnen. | Die App öffnet sich im eigenen Fenster ohne Adressleiste. Du bist angemeldet. | G1: Datum, Gerät, Version, Ergebnis |
 | G2 | 15 s | In der App die Startseite ansehen (`https://hausnsu.de/`). | Start mit Aufgaben und Navigation ist da, nichts bleibt leer oder lädt endlos. | Protokoll G2 |
 | G3 | 15 s | In der App zu Einkauf wechseln (`https://hausnsu.de/einkauf`). | Die Einkaufsliste ist sichtbar. | Protokoll G3 |
 | G4 | 20 s | Flugmodus einschalten. App ganz schließen und über das Symbol neu öffnen. | Die Startseite zeigt den letzten Stand oder die ruhige Seite „Offline – Kein Netz …“. Kein Fehlerbild des Browsers. | Protokoll G4 |
@@ -122,11 +125,16 @@ Die Offline-Zeichenzahl liegt beim letzten guten Stand um 42 Zeichen über der O
 
 ## 4. Geräte-Abweichungen (vorbereitet, leer = nicht am Gerät getestet)
 
-Die Geräte-Checks G1–G10 aus der 5-Minuten-Checkliste haben je einen eigenen
+Die Geräte-Checks G1–G10 aus der 20-Minuten-Checkliste haben je einen eigenen
 Prüfpunkt in `scripts/w9-p2-check.mjs` („Abweichung G1: …“ bis „Abweichung G10: …“).
 Gelesen wird `docs/pwa-geraetemessungen.json` (Aufbau: `messungen.G4 = [{ datum, geraet, version, ergebnis, abweichung }]`).
 
-- Solange die Datei leer ist (Stand jetzt), meldet jeder Punkt grün: „keine Abweichung eingetragen (nicht am Gerät getestet)“.
+W12 P3 ergänzt drei weitere Geräte-Prüfpunkte:
+
+- „Geräteprotokoll iPhone vollständig (G1–G10)“ und „Geräteprotokoll Android vollständig (G1–G10)“: Ohne Einträge grün mit „nicht am Gerät getestet (0 von 10 Zeilen eingetragen)“. Sobald eine Zeile eingetragen ist, müssen alle zehn Zeilen vollständig sein (Datum, Gerät, Version, Ergebnis B/NB/NZ) und dürfen keine Abweichung melden.
+- „Abgleich mit dem Skript-Protokoll“: liest `abgleich` (`abweichend`, `zeile`, `skriptDatum`) aus `docs/pwa-geraetemessungen.json`. Ohne Eintrag grün mit „nicht am Gerät getestet (kein Abgleich eingetragen)“; mit Eintrag gelten dieselben Regeln (Abweichung oder Widerspruch = rot).
+
+- Solange die Datei leer ist (Stand jetzt), meldet jeder Punkt grün: „keine Abweichung eingetragen (nicht am Gerät getestet)“ bzw. „nicht am Gerät getestet“ bei den drei neuen Punkten.
 - Nach einem echten Gerätetest trägst du die Zeile zusätzlich zur Tabelle in `docs/pwa-geraeteprotokoll.md` dort ein.
 - Ergebnis `B` ohne Abweichung ergibt „bestanden laut Geräteprotokoll: …“; `NB`, ein Abweichungstext oder ein unvollständiger Eintrag macht den Punkt rot und der Lauf endet mit Exit 1.
 - Die Prüfung ist vorbereitet und lauffähig; als „am Gerät getestet“ gilt weiterhin nichts, bis echte Einträge vorliegen.

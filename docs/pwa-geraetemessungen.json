@@ -1,4 +1,9 @@
 {
-  "hinweis": "W11 P5: Einträge zu den Geräte-Checks G1-G10 nur nach echtem Test am iPhone/Android eintragen. Leer heißt: nicht am Gerät getestet. Aufbau: messungen.G4 = [{ datum, geraet, version, ergebnis, abweichung }].",
-  "messungen": {}
+  "hinweis": "W12 P3: Einträge zu den Geräte-Checks G1-G10 nur nach echtem Test am iPhone/Android eintragen. Leer heißt: nicht am Gerät getestet. Aufbau: messungen.G4 = [{ datum, geraet, version, ergebnis, abweichung }]; abgleich = { abweichend: 'ja'|'nein'|'', zeile: 'G5'|'', skriptDatum: 'JJJJ-MM-TT'|'' }. Der Ablauf in 20 Minuten steht in docs/pwa-geraeteprotokoll.md.",
+  "messungen": {},
+  "abgleich": {
+    "abweichend": "",
+    "zeile": "",
+    "skriptDatum": ""
+  }
 }
