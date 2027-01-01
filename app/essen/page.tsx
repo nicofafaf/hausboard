@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import HandyPage from "@/components/start/HandyPage";
 import HandyKarten, { type HandyKarte } from "@/components/start/HandyKarten";
 import Welcome from "@/components/ui/Welcome";
@@ -83,6 +84,13 @@ export default async function EssenPage() {
     >
       <div className="hstart__stage">
         <HandyKarten karten={KARTEN} label="Essen" />
+        <ul className="hpage__links" aria-label="Weitere Wege im Essen">
+          <li>
+            <Link className="hpage__link" href="/essen/bon" data-essen-bon>
+              Bon und Kühlschrank
+            </Link>
+          </li>
+        </ul>
       </div>
     </HandyPage>
   );
