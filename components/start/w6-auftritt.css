@@ -1,0 +1,92 @@
+/*
+ * W6 P7: Startauftritt am Handy. Palette #0b0d10, Messing #c9a227, warm
+ * #f2efe9, Sekundärgrau #9aa3ad. Kein Neon, kein Blau, kein :has(), kein
+ * color-mix(), kein subgrid. Ruhiges Ein- und Ausblenden, bei reduzierter
+ * Bewegung wird die Fläche gar nicht erst gerendert.
+ */
+
+.w6auf {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  background: #0b0d10;
+  color: #f2efe9;
+  text-align: center;
+  opacity: 1;
+  transition-property: opacity;
+  transition-timing-function: ease-out;
+  animation: w6auf-ein 260ms ease-out both;
+  pointer-events: none;
+}
+
+.w6auf.is-blendet {
+  opacity: 0;
+}
+
+.w6auf__haus {
+  display: block;
+  width: min(54vw, 200px);
+  color: #c9a227;
+}
+
+.w6auf__haus svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.w6auf__figur {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: min(34vw, 120px);
+  height: min(30vh, 190px);
+  color: #9aa3ad;
+}
+
+.w6auf__figur .figur-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.w6auf__regel {
+  display: block;
+  width: 48px;
+  height: 2px;
+  background: #c9a227;
+}
+
+.w6auf__satz {
+  margin: 0;
+  color: #f2efe9;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Liberation Serif",
+    "DejaVu Serif", "Times New Roman", serif;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+@keyframes w6auf-ein {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w6auf {
+    animation: none;
+    transition: none;
+  }
+
+  .w6auf.is-blendet {
+    opacity: 1;
+  }
+}

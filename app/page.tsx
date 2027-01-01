@@ -4,6 +4,7 @@ import LobbyResumeGate from "@/components/connect/LobbyResumeGate";
 import Welcome from "@/components/ui/Welcome";
 import HandyStart from "@/components/start/HandyStart";
 import DesktopStart from "@/components/start/DesktopStart";
+import W6Auftritt from "@/components/start/W6Auftritt";
 import { getViewer } from "@/lib/auth";
 import { getTvViewer } from "@/lib/tv/device";
 import { remoteConnected } from "@/lib/tv/remoteServer";
@@ -153,6 +154,8 @@ export default async function TodayStartPage({
   return (
     <>
       <LobbyResumeGate />
+      {/* W6 P7: kurzer, ruhiger Auftritt am Handy (sessionStorage, reduced motion aus). */}
+      <W6Auftritt figur={eigeneFigur} name={viewer.name} />
       <DesktopStart
         dateLabel={dateLabel}
         status={status}
