@@ -15,24 +15,36 @@ Nur mit zwei Handys (iPhone und Android) und Netz. Zeitplan: Vorbereitung
 je Gerät in das Formular `docs/pwa-geraeteprotokoll.md` eintragen
 (B = bestanden, NB = nicht bestanden, NZ = nicht zutreffend).
 
-Voraussetzung für G8 und G9: Eine neue Fassung kann auf dem Server
-bereitgestellt werden (durch eine zweite Person). G8/G9 fallen sonst auf „NZ“
-und werden später nachgeholt. Am Ende den Abgleich (3 Fragen unter „Abgleich
-mit dem Skript-Protokoll“) in `docs/pwa-geraetemessungen.json` unter
-`abgleich` eintragen und `node scripts/w9-p2-check.mjs` laufen lassen.
+Voraussetzung für G8 und G9: Zwei neue Fassungen können während der Prüfung
+auf dem Server bereitgestellt werden (durch eine zweite Person; Fassung 1 für
+G8, Fassung 2 für G9). G8/G9 fallen sonst auf „NZ“ und werden später nachgeholt.
+Der Skriptlauf `node scripts/w9-p2-check.mjs` dauert 1–2 Minuten und kann in
+der Vorbereitung parallel zu Installation und Kopf-Tabelle laufen. Am Ende den
+Abgleich (3 Fragen unter „Abgleich mit dem Skript-Protokoll“) in
+`docs/pwa-geraetemessungen.json` unter `abgleich` eintragen und
+`node scripts/w9-p2-check.mjs` laufen lassen. Der Ablauf wurde am Schreibtisch
+als Trockenlauf geprüft (W13 P4); Messwerte sind weiterhin offen, am Gerät
+getestet ist nichts.
 
 | Zeile | Dauer | Was du tippst | Was du sehen musst | In Protokoll |
 |---|---|---|---|---|
 | G1 | 60 s | `https://hausnsu.de` öffnen und anmelden. iPhone: Teilen-Symbol → „Zum Home-Bildschirm“ → Hinzufügen. Android: Menü (drei Punkte) → „App installieren“ (oder „Zum Startbildschirm hinzufügen“). Dann die App über das neue Symbol öffnen. | Die App öffnet sich im eigenen Fenster ohne Adressleiste. Du bist angemeldet. | G1: Datum, Gerät, Version, Ergebnis |
 | G2 | 15 s | In der App die Startseite ansehen (`https://hausnsu.de/`). | Start mit Aufgaben und Navigation ist da, nichts bleibt leer oder lädt endlos. | Protokoll G2 |
-| G3 | 15 s | In der App zu Einkauf wechseln (`https://hausnsu.de/einkauf`). | Die Einkaufsliste ist sichtbar. | Protokoll G3 |
-| G4 | 20 s | Flugmodus einschalten. App ganz schließen und über das Symbol neu öffnen. | Die Startseite zeigt den letzten Stand oder die ruhige Seite „Offline – Kein Netz …“. Kein Fehlerbild des Browsers. | Protokoll G4 |
+| G3 | 15 s | In der App zu Einkauf wechseln (`https://hausnsu.de/einkauf`). Danach die App einmal schließen (App-Umschalter) und über das Symbol neu öffnen. | Die Einkaufsliste ist sichtbar; nach dem Neustart erscheint die Startseite aus dem Cache. | Protokoll G3 |
+| G4 | 20 s | Flugmodus einschalten (iPhone: Kontrollzentrum → Flugzeug-Symbol; Android: Schnelleinstellungen → Flugzeug-Symbol). App ganz schließen und über das Symbol neu öffnen. | Die Startseite zeigt den letzten Stand oder die ruhige Seite „Offline – Kein Netz …“. Kein Fehlerbild des Browsers. | Protokoll G4 |
 | G5 | 20 s | In der App zu Einkauf wechseln (`https://hausnsu.de/einkauf`). | Die zuletzt geladene Liste bleibt sichtbar, oben der ruhige Streifen „Offline – letzter Stand“. Kein leerer Bildschirm. | Protokoll G5 |
 | G6 | 20 s | In der App einen Artikel abhaken. | Der Haken reagiert ruhig, ohne Fehlermeldung. Der Stand wird offline nicht gespeichert. | Protokoll G6 |
-| G7 | 20 s | Flugmodus ausschalten. App neu laden (herunterziehen oder schließen und öffnen). | Der aktuelle Stand erscheint, der Offline-Streifen ist weg. | Protokoll G7 |
-| G8 | 40 s | App geöffnet lassen. Jemand rollt auf dem Server eine neue Fassung aus. Warte bis zu 15 Sekunden. Tippe dann auf „Später“. | Unten erscheint das Banner „Neue Fassung bereit.“ mit den Knöpfen „Neu laden“ und „Später“. Nach „Später“ ist das Banner weg, die Seite lädt nicht neu. | Protokoll G8 |
-| G9 | 30 s | Jemand rollt eine zweite neue Fassung aus. Warte bis zu 15 Sekunden. Tippe dann auf „Neu laden“. | Das Banner erscheint erneut. Nach „Neu laden“ lädt die Seite neu und die neue Fassung ist aktiv, das Banner ist weg. | Protokoll G9 |
-| G10 | 10 s | Auf einem Fernseher oder Rechner `https://hausnsu.de/tv` öffnen, während eine neue Fassung bereitsteht. | Der TV zeigt keinen Update-Hinweis. | Protokoll G10 |
+| G7 | 20 s | Flugmodus ausschalten (gleiche Stelle wie in G4). App neu laden (herunterziehen oder schließen und öffnen). | Der aktuelle Stand erscheint, der Offline-Streifen ist weg. | Protokoll G7 |
+| G8 | 40 s | App geöffnet lassen. Jemand rollt auf dem Server neue Fassung 1 aus. Warte bis zu 15 Sekunden. Erscheint das Banner nicht: App schließen, online neu öffnen, wieder warten. Tippe dann auf „Später“. | Unten erscheint das Banner „Neue Fassung bereit.“ mit den Knöpfen „Neu laden“ und „Später“. Nach „Später“ ist das Banner weg, die Seite lädt nicht neu. | Protokoll G8 |
+| G9 | 30 s | Jemand rollt neue Fassung 2 aus. Warte bis zu 15 Sekunden. Tippe dann auf „Neu laden“. | Das Banner erscheint erneut. Nach „Neu laden“ lädt die Seite neu und die neue Fassung ist aktiv, das Banner ist weg. | Protokoll G9 |
+| G10 | 10 s | Während der Wartezeit in G8/G9 auf einem Fernseher oder Rechner `https://hausnsu.de/tv` öffnen und einige Sekunden offen lassen. | Der TV zeigt keinen Update-Hinweis. | Protokoll G10 |
+
+Bei einem Fehlschlag (**NB**) kurz notieren, was du getippt hast und was zu
+sehen war, und den Text später in `docs/pwa-geraetemessungen.json` unter
+`messungen.G…` eintragen. Ist eine Zeile nicht prüfbar (keine neue Fassung,
+kein TV), trage **NZ** mit Grund ein. Für den Abgleich muss in der Spalte
+„Gerät“ „iPhone“ bzw. „Android“ stehen; das Skript ordnet die Einträge daran
+zu.
 
 Was nur am Gerät geht und hier nicht gemessen wurde: das Verhalten von Safari
 (WebKit) auf iOS und Chrome auf Android, der echte Flugmodus-Schalter, der
