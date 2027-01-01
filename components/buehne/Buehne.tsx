@@ -8,7 +8,7 @@
  * Pfeiltasten gehen mit Umlauf weiter, Tab geht nativ, Enter öffnet.
  */
 import Link from "next/link";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import Figur from "@/components/game/juice/Figur";
 import Siegel from "@/components/game/juice/Siegel";
 import { AREAS, areaFor, type AreaId } from "@/lib/shell/areas";
@@ -49,7 +49,16 @@ function titelFor(bereich: Bereich): string {
   return areaFor(bereich).title;
 }
 
-export default function Buehne({ bereich, reihen }: { bereich: Bereich; reihen: BuehneReihe[] }) {
+export default function Buehne({
+  bereich,
+  reihen,
+  fuss,
+}: {
+  bereich: Bereich;
+  reihen: BuehneReihe[];
+  /** Ruhige Zusatzzeile in der Fußzeile, z. B. ein Beta-Hinweis. */
+  fuss?: ReactNode;
+}) {
   const currentTab: Bereich = bereich === "essen" ? "kueche" : bereich;
   const tabs = currentTab === "mehr" ? [...BEREICHE, MEHR_TAB] : BEREICHE;
   const alle = reihen.flatMap((reihe) => reihe.karten);
@@ -240,6 +249,7 @@ export default function Buehne({ bereich, reihen }: { bereich: Bereich; reihen: 
       <div className="bp__stage">{reihenHtml}</div>
 
       <footer className="bp__foot" data-bp-foot>
+        {fuss ? <span className="bp__fuss">{fuss}</span> : null}
         <span className="bp__keygroup">
           <kbd className="bp__key">←</kbd>
           <kbd className="bp__key">→</kbd>

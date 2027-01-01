@@ -588,6 +588,7 @@ export default async function SettingsPage({
           ) : null}
 
           <div className="settings-actions settings-actions--account">
+            <SekundaerKnopf href="/konto">Konto löschen</SekundaerKnopf>
             <form action={logoutAction}>
               <SekundaerKnopf type="submit">Abmelden</SekundaerKnopf>
             </form>

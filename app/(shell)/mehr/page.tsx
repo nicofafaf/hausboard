@@ -1,5 +1,8 @@
+import { cookies } from "next/headers";
 import Buehne, { type BuehneReihe } from "@/components/buehne/Buehne";
+import BetaHinweis from "@/components/store/BetaHinweis";
 import { requireHouseholdPage } from "@/lib/auth";
+import { leseSprache, SPRACHE_COOKIE } from "@/lib/i18n/sprache";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Mehr · HausBoard" };
@@ -67,6 +70,22 @@ const REIHEN: BuehneReihe[] = [
         art: "/art/karten/einstellungen-v2.jpg",
         bg: BG,
       },
+      {
+        slug: "demo",
+        titel: "Demo",
+        hinweis: "Zum Anschauen",
+        href: "/demo",
+        art: "/art/karten/uebersicht-v2.jpg",
+        bg: BG,
+      },
+      {
+        slug: "konto",
+        titel: "Konto",
+        hinweis: "Sprache und Löschen",
+        href: "/konto",
+        art: "/art/karten/steuern-v2.jpg",
+        bg: BG,
+      },
     ],
   },
 ];
@@ -74,8 +93,11 @@ const REIHEN: BuehneReihe[] = [
 /**
  * Mehr als Big-Picture-Bühne (Runde 62): Leiste mit sechs Punkten (fünf
  * Bereiche plus Mehr), Kartenreihe, Hintergrundkunst 22 %, Fußzeile.
+ * W6 P12: Karten für Demo und Konto, Beta-Hinweis ruhig in der Fußzeile.
  */
 export default async function MehrPage() {
   await requireHouseholdPage();
-  return <Buehne bereich="mehr" reihen={REIHEN} />;
+  const store = await cookies();
+  const sprache = leseSprache(store.get(SPRACHE_COOKIE)?.value);
+  return <Buehne bereich="mehr" reihen={REIHEN} fuss={<BetaHinweis sprache={sprache} />} />;
 }

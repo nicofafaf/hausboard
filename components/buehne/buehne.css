@@ -349,6 +349,15 @@
 
 /* ---------- Fußzeile ------------------------------------------------------- */
 
+.bp__fuss {
+  display: inline-flex;
+  align-items: center;
+  margin-right: auto;
+  color: #9aa3ad;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
 .bp__foot {
   position: sticky;
   bottom: 0;
