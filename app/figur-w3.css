@@ -1,0 +1,92 @@
+/* Welle W3 – gemeinsame Darstellung der Figuren (SVG und 3D-Bühne). */
+
+.figur-anzeige {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.figur-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.figur3d-rahmen {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.figur3d-rahmen canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.figur3d-ladeplatz {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.figur-buehne {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.figur-buehne__stage {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.figur-buehne__svg {
+  width: 100%;
+  height: 100%;
+}
+
+.figur-buehne__fallback {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.figur-buehne__eintrag {
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  height: 100%;
+}
+
+.figur-buehne__eintrag .figur-svg {
+  width: auto;
+  height: 92%;
+  max-height: 260px;
+}
+
+.figur-buehne__namen {
+  margin: 6px 0 0;
+  color: #f2efe9;
+  font-size: 28px;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .figur3d-rahmen,
+  .figur-anzeige,
+  .figur-buehne {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -14,6 +14,7 @@ import "@/components/moments/moment.css";
 // dass eine Seite ohne ihre CSS-Datei ausgeliefert wird.
 import "./(shell)/shell.css";
 import "./handy-welle4.css";
+import "./figur-w3.css";
 import AppFrame from "@/components/shell/AppFrame";
 import HausReaktionBridge from "@/components/haus3d/HausReaktionBridge";
 import RouteTags from "@/components/shell/RouteTags";
