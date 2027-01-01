@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import type { PublicFamiliePartyState, PublicRoom } from "@/lib/games/engine";
 import { CITY_EFFECT_MARKS, fieldKindLabel } from "@/lib/familieparty/board";
 import { boardJunctionName, boardOutgoingEdges } from "@/lib/familieparty/board-graph";
@@ -51,7 +51,9 @@ import { zahlRichtung } from "@/lib/familieparty/stage-feedback";
 import { useZugLauf } from "./useZugLauf";
 import { useTvFocus } from "./useTvFocus";
 import FigurBuehne from "@/components/figur/FigurBuehne";
+import FigurSvg from "@/components/figur/FigurSvg";
 import { figurAusPerson } from "@/lib/figur";
+import { spieleSiegFanfare } from "./siegFanfare";
 
 import { Icon, Karte, Laden, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 
@@ -550,21 +552,71 @@ function kategorieLabel(gameId: string): string {
   return art === "glueck" ? "Glück" : art === "wissen" ? "Wissen" : "Geschick";
 }
 
-function ResultStage({ fp, room }: { fp: PublicFamiliePartyState; room: PublicRoom }) {
+/** Konfetti in Messing: feste, ruhige Bahnen ohne Zufall und ohne Neon. */
+const KONFETTI_BAHNEN = Array.from({ length: 32 }, (_, index) => {
+  const links = (index * 37 + 11) % 100;
+  const verzoegerung = ((index * 53) % 180) / 100;
+  const dauer = 3.6 + ((index * 29) % 120) / 100;
+  const drift = ((index * 17) % 80) - 40;
+  const groesse = 8 + (index % 3) * 3;
+  return { links, verzoegerung, dauer, drift, groesse, ton: index % 3 };
+});
+
+function ResultStage({
+  fp,
+  room,
+  feier,
+  onSkip,
+}: {
+  fp: PublicFamiliePartyState;
+  room: PublicRoom;
+  feier: boolean;
+  onSkip: () => void;
+}) {
   const result = fp.result;
   if (!result) return null;
   const podium = [2, 1, 3]
     .map((place) => result.rows.find((row) => row.place === place))
     .filter((row): row is NonNullable<typeof row> => Boolean(row));
+  const rangliste = [...result.rows].sort((a, b) => a.place - b.place || a.name.localeCompare(b.name, "de"));
   const figurOf = (playerId: string) =>
     figurAusPerson(room.players.find((player) => player.id === playerId) ?? null);
   return (
-    <section className="fp-result fp-result--podium" aria-live="polite" aria-label="Siegerehrung">
+    <section
+      className={`fp-result fp-result--podium fp-result--sieg${feier ? " is-feier" : " is-rangliste"}`}
+      aria-live="polite"
+      aria-label="Siegerehrung"
+      data-fp-siegerehrung
+      data-fp-sieg-modus={feier ? "feier" : "rangliste"}
+      onPointerDown={() => {
+        if (feier) onSkip();
+      }}
+    >
+      {feier ? (
+        <div className="fp-konfetti" data-fp-konfetti aria-hidden="true">
+          {KONFETTI_BAHNEN.map((bahn, index) => (
+            <span
+              key={index}
+              className={`fp-konfetti__stueck is-ton-${bahn.ton}`}
+              style={
+                {
+                  "--fp-kx": `${bahn.links}%`,
+                  "--fp-kd": `${bahn.drift}px`,
+                  "--fp-kw": `${bahn.groesse}px`,
+                  "--fp-kv": `${bahn.verzoegerung}s`,
+                  "--fp-kl": `${bahn.dauer}s`,
+                } as CSSProperties
+              }
+            />
+          ))}
+        </div>
+      ) : null}
       <header className="fp-result__head">
         <p className="fp-result__kicker">Siegerehrung · Schleuse Horkheim</p>
         <h2>{result.winnerNames.join(" & ") || "Kein Sieger"}</h2>
         <p>{result.solution}</p>
       </header>
+      {feier ? (
       <div className="fp-podium">
         <FigurBuehne
           className="fp-podium__stage"
@@ -592,6 +644,27 @@ function ResultStage({ fp, room }: { fp: PublicFamiliePartyState; room: PublicRo
           ))}
         </ol>
       </div>
+      ) : (
+        <ol className="fp-result__list fp-sieg__rangliste" data-fp-rangliste aria-label="Endrangliste">
+          {rangliste.map((row) => (
+            <li
+              key={row.playerId}
+              className={row.winner ? "is-winner" : undefined}
+              data-fp-rang={row.place}
+              data-fp-rang-name={row.name}
+            >
+              <span className="fp-result__place">{row.place}.</span>
+              <span className="fp-sieg__figur" aria-hidden="true">
+                <FigurSvg figur={figurOf(row.playerId)} pose="jubeln" />
+              </span>
+              <span className="fp-result__name">{row.name}</span>
+              <span className="fp-result__stats">
+                {row.finalPoints} Punkte · {row.coins} Taler · {row.stars} Sterne
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
       <div className="fp-result__salon" data-fp-podium-figuren aria-hidden="true">
         {BUEHNEN_PLAETZE.slice(0, 3).map((platz, i) => (
           <span key={platz.figur} className={`fp-result__salonfigur fp-result__salonfigur--${i + 1}`} data-fp-figur={platz.figur}>
@@ -599,7 +672,13 @@ function ResultStage({ fp, room }: { fp: PublicFamiliePartyState; room: PublicRo
           </span>
         ))}
       </div>
-      <p className="fp-result__hint">Zurück zum Menü am Handy.</p>
+      {feier ? (
+        <p className="fp-result__hint fp-sieg__skip" data-fp-skip-hinweis>
+          Tippen zum Überspringen
+        </p>
+      ) : (
+        <p className="fp-result__hint">Zurück zum Menü am Handy.</p>
+      )}
     </section>
   );
 }
@@ -1238,6 +1317,41 @@ export default function FamiliePartyTv({
     // Runde beendet: der eigene, warme Schlusstons aus dem HausBoard-Satz.
     spieleHausTon("rundeEnde");
   }, [prefs.ton, fanfare]);
+
+  // W4.11: Siegerehrung – ruhige Fanfare einmal, Feier per Tipp oder Taste überspringbar.
+  const [siegFeier, setSiegFeier] = useState(true);
+  const skipSieg = useCallback(() => setSiegFeier(false), []);
+  useEffect(() => {
+    if (room.phase === "ergebnis") {
+      setSiegFeier(true);
+    } else {
+      setSiegFeier(false);
+    }
+  }, [room.phase]);
+  useEffect(() => {
+    if (room.phase !== "ergebnis" || !siegFeier || !prefs.ton) return;
+    spieleSiegFanfare();
+  }, [room.phase, siegFeier, prefs.ton]);
+  useEffect(() => {
+    if (room.phase !== "ergebnis") return;
+    const onSiegKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      const taste = event.key;
+      const skipTaste =
+        taste === "Enter" || taste === " " || taste === "Spacebar" || taste === "OK" ||
+        taste === "Select" || taste === "Escape" || taste === "Backspace" ||
+        taste === "GoBack" || taste === "BrowserBack" || taste === "XF86Back";
+      if (!skipTaste) return;
+      // Enter auf einem Link lässt den Link selbst klicken (Rückweg bleibt erreichbar).
+      if (taste === "Enter" && target?.closest("a")) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setSiegFeier(false);
+    };
+    window.addEventListener("keydown", onSiegKey, true);
+    return () => window.removeEventListener("keydown", onSiegKey, true);
+  }, [room.phase]);
   useEffect(() => {
     if (!prefs.ton || !minigameFanfare) return;
     // Minispiel-Sieg: eigener Sieg-Ton, nicht die Rundenfanfare.
@@ -1497,8 +1611,10 @@ export default function FamiliePartyTv({
       )}
 
       {room.phase === "finale" && fp.finale ? <FinaleStage fp={fp} now={room.now} /> : null}
-      {room.phase === "ergebnis" ? <ResultStage fp={fp} room={room} /> : null}
-      {room.phase === "ergebnis" ? <EndBonusStage fp={fp} now={room.now} /> : null}
+      {room.phase === "ergebnis" ? (
+        <ResultStage fp={fp} room={room} feier={siegFeier} onSkip={skipSieg} />
+      ) : null}
+      {room.phase === "ergebnis" && siegFeier ? <EndBonusStage fp={fp} now={room.now} /> : null}
 
       {room.phase !== "finale" && room.phase !== "ergebnis"
         ? fp.minigame

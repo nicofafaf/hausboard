@@ -8023,3 +8023,138 @@ body.r-fptv {
 @media (prefers-reduced-motion: no-preference) {
   .fp-result__salonfigur--2 { animation-name: fpSalonAuftrittMitte; }
 }
+
+/* W4.11: Siegerehrung 3D – Konfetti in Messing, ruhige Feier, große Rangliste.
+   Palette nur #0b0d10, #c9a227, #f2efe9, #9aa3ad; kein Neon, kein Blau. */
+.fp-result--sieg {
+  position: relative;
+  overflow: hidden;
+}
+
+.fp-result--sieg.is-feier {
+  cursor: pointer;
+}
+
+.fp-konfetti {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fp-konfetti__stueck {
+  position: absolute;
+  top: -24px;
+  left: var(--fp-kx, 50%);
+  width: var(--fp-kw, 10px);
+  height: calc(var(--fp-kw, 10px) * 1.6);
+  border-radius: 2px;
+  background: #c9a227;
+  opacity: 0.85;
+  animation: fpKonfettiFall var(--fp-kl, 4s) linear var(--fp-kv, 0s) infinite;
+  will-change: transform;
+}
+
+.fp-konfetti__stueck.is-ton-1 {
+  background: #f2efe9;
+  opacity: 0.7;
+}
+
+.fp-konfetti__stueck.is-ton-2 {
+  background: #9aa3ad;
+  opacity: 0.55;
+}
+
+@keyframes fpKonfettiFall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(var(--fp-kd, 0px), 102vh, 0) rotate(200deg);
+    opacity: 0.6;
+  }
+}
+
+.fp-tv--still .fp-konfetti,
+.fp-sieg--still .fp-konfetti {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fp-konfetti {
+    display: none !important;
+  }
+  .fp-konfetti__stueck {
+    animation: none !important;
+  }
+}
+
+.fp-sieg__skip {
+  color: #9aa3ad;
+  font-size: 28px;
+  text-align: center;
+}
+
+/* Große Endrangliste nach dem Überspringen: Platz, Figur, Name, Zahlen. */
+.fp-sieg__rangliste {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  gap: 10px;
+}
+
+.fp-sieg__rangliste li {
+  grid-template-columns: 64px 72px minmax(0, 1fr) minmax(0, auto);
+  gap: 6px 16px;
+  min-height: 56px;
+  padding: 10px 18px;
+}
+
+.fp-sieg__rangliste li:not(.is-winner) .fp-result__place,
+.fp-sieg__rangliste li:not(.is-winner) .fp-result__name,
+.fp-sieg__rangliste li:not(.is-winner) .fp-result__stats {
+  grid-row: 1;
+}
+
+.fp-sieg__rangliste .fp-result__place {
+  grid-column: 1;
+  grid-row: 1;
+  color: #c9a227;
+  font-size: 36px;
+  font-weight: 800;
+}
+
+.fp-sieg__figur {
+  grid-column: 2;
+  grid-row: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+}
+
+.fp-sieg__figur svg {
+  width: 100%;
+  height: 100%;
+}
+
+.fp-sieg__rangliste .fp-result__name {
+  grid-column: 3;
+  grid-row: 1;
+  font-size: 40px;
+  font-weight: 700;
+}
+
+.fp-sieg__rangliste .fp-result__stats {
+  grid-column: 4;
+  grid-row: 1;
+  font-size: 28px;
+  color: #f2efe9;
+  white-space: nowrap;
+}
