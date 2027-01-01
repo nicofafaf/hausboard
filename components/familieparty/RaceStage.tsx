@@ -6,6 +6,8 @@ import type { FamilyMinigameRaceTv } from "@/lib/familieparty/minigames/types";
 import { raceKeyInput, type RacePattern } from "@/lib/familieparty/minigames/race";
 import { familiepartyTvRaceInputAction, familiepartyTvSeatAction } from "@/lib/gameActions";
 import { useRaceSound } from "./useRaceSound";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 const PATTERN_LABEL: Record<RacePattern, string> = {
   alternate: "Abwechselnd tippen",
@@ -31,6 +33,7 @@ export default function RaceStage({
   tvPlayerId: string | null;
   tvPlayerName: string | null;
 }) {
+  const s = sFuer(useSprache());
   const lastTap = useRef(0);
   const maxCheckpoint = Math.max(0, ...race.lanes.map((lane) => lane.checkpoint));
   const someoneFinished = race.lanes.some((lane) => lane.finished);
@@ -78,23 +81,23 @@ export default function RaceStage({
   return (
     <section
       className={`fp-race fp-race--${race.theme}${phase === "result" ? " is-result" : ""}`}
-      aria-label={`Rennen Karte ${race.cardNumber}: ${race.cardName}`}
+      aria-label={s("Rennen Karte {n}: {name}", { n: race.cardNumber, name: s(race.cardName) })}
     >
       <header className="fp-race__head">
         <div>
           <p className="fp-race__kicker">
-            Karte {String(race.cardNumber).padStart(2, "0")} · {PATTERN_LABEL[race.pattern]}
+            {s("Karte {n}", { n: String(race.cardNumber).padStart(2, "0") })} · {s(PATTERN_LABEL[race.pattern])}
           </p>
-          <h3>{race.cardName}</h3>
+          <h3>{s(race.cardName)}</h3>
         </div>
         <div className="fp-race__meta">
-          <strong>{race.checkpoints} Checkpoints</strong>
+          <strong>{s("{n} Checkpoints", { n: race.checkpoints })}</strong>
           <span>
             {phase === "result"
-              ? "Zieleinlauf"
+              ? s("Zieleinlauf")
               : tvPlayerId
-                ? `TV: ${tvPlayerName ?? "am Zug"} · Pfeile + Leertaste`
-                : "Tastatur frei – unten Person wählen"}
+                ? s("TV: {name} · Pfeile + Leertaste", { name: tvPlayerName ?? s("am Zug") })
+                : s("Tastatur frei – unten Person wählen")}
           </span>
         </div>
       </header>
@@ -103,9 +106,9 @@ export default function RaceStage({
         <form action={familiepartyTvSeatAction} className="fp-race__seat">
           <input type="hidden" name="code" value={code} />
           <label>
-            <span>Am TV steuern</span>
+            <span>{s("Am TV steuern")}</span>
             <select name="playerId" defaultValue={tvPlayerId ?? ""}>
-              <option value="">— noch niemand —</option>
+              <option value="">{s("— noch niemand —")}</option>
               {race.lanes.map((lane) => (
                 <option key={lane.playerId} value={lane.playerId}>
                   {lane.name}
@@ -114,39 +117,39 @@ export default function RaceStage({
             </select>
           </label>
           <button type="submit" className="btn btn--quiet">
-            Übernehmen
+            {s("Übernehmen")}
           </button>
         </form>
       ) : null}
 
-      {phase !== "result" ? <p className="fp-race__instruction">{race.instruction}</p> : null}
+      {phase !== "result" ? <p className="fp-race__instruction">{s(race.instruction)}</p> : null}
 
       {countdown !== null ? (
         <p className="fp-race__countdown" aria-live="assertive">
-          <span>{countdown > 0 ? countdown : "LOS!"}</span>
-          <small>Gleichzeitiger Start · Serverzeit</small>
+          <span>{countdown > 0 ? countdown : s("LOS!")}</span>
+          <small>{s("Gleichzeitiger Start · Serverzeit")}</small>
         </p>
       ) : null}
 
-      <ol className="fp-race__lanes" aria-label="Läufer und Fortschritt">
+      <ol className="fp-race__lanes" aria-label={s("Läufer und Fortschritt")}>
         {race.lanes.map((lane) => (
           <li
             key={lane.playerId}
             className={`fp-race__lane${lane.finished ? " is-finished" : ""}`}
           >
             <div className="fp-race__lanehead">
-              <span className="fp-race__place" aria-label={`Platz ${lane.place}`}>
+              <span className="fp-race__place" aria-label={s("Platz {n}", { n: lane.place })}>
                 #{lane.place}
               </span>
               <strong>{lane.name}</strong>
               <span>
-                {lane.finished ? "Ziel" : `${lane.checkpoint} von ${race.checkpoints}`}
+                {lane.finished ? s("Ziel") : s("{a} von {b}", { a: lane.checkpoint, b: race.checkpoints })}
               </span>
             </div>
             <div
               className="fp-race__track"
               role="img"
-              aria-label={`${lane.name}: ${lane.progress} Prozent, ${lane.remaining}`}
+              aria-label={s("{name}: {p} Prozent, {r}", { name: lane.name, p: lane.progress, r: s(lane.remaining) })}
             >
               {race.checkpointsAt.map((position, index) => (
                 <span
@@ -159,7 +162,7 @@ export default function RaceStage({
                 </span>
               ))}
               <span className="fp-race__finish" aria-hidden>
-                Ziel
+                {s("Ziel")}
               </span>
               <span
                 className={`fp-race__runner fp-race__runner--${lane.color}`}

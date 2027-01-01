@@ -17,6 +17,9 @@ import {
 } from "@/lib/familieparty/solo";
 import { PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import HeilbronnStage from "./HeilbronnStage";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
+import { uebersetzePhoneTask, uebersetzeTvView } from "@/lib/familieparty/minigames/i18n";
 import { MixPad, SteerPad } from "./HeilbronnPads";
 import type {
   FamilyMinigameEvaluation,
@@ -39,6 +42,7 @@ export function SoloMinigame({
   playerName: string;
   backHref: string;
 }) {
+  const s = sFuer(useSprache());
   const [run, setRun] = useState<FamilyMinigameRun | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [result, setResult] = useState<FamilyMinigameEvaluation | null>(null);
@@ -86,17 +90,17 @@ export function SoloMinigame({
   };
 
   if (!run) {
-    return <p className="panel__meta">Spiel startet …</p>;
+    return <p className="panel__meta">{s("Spiel startet …")}</p>;
   }
 
-  const tv = soloTv(run, now, result);
-  const task = soloPhone(run, playerId, now, result);
+  const tv = uebersetzeTvView(soloTv(run, now, result), s)!;
+  const task = uebersetzePhoneTask(soloPhone(run, playerId, now, result), s);
   const countdown = Math.max(0, Math.ceil((run.countdownEndsAt - now) / 1000));
   const secondsLeft = Math.max(0, Math.ceil((run.endsAt - now) / 1000));
 
   return (
     <div className={`solo${task?.mode === "sort" ? " solo--sort" : ""}`}>
-      <section className="solo__stage" aria-label="Spielbühne">
+      <section className="solo__stage" aria-label={s("Spielbühne")}>
         <p className="solo__kicker">{tv.kicker}</p>
         <h2 className="solo__headline">{tv.headline}</h2>
         <p className="solo__instruction">{tv.instruction}</p>
@@ -128,14 +132,14 @@ export function SoloMinigame({
         ) : null}
 
         {tv.sluice ? (
-          <div className="solo__sluice" aria-label="Schleusenkammern">
+          <div className="solo__sluice" aria-label={s("Schleusenkammern")}>
             {tv.sluice.chambers.map((chamber) => (
               <div key={chamber.playerId} className="solo__chamber">
                 <span className="solo__chamber-name">{chamber.name}</span>
                 <span className="solo__bar">
                   <span style={{ width: `${Math.max(0, Math.min(100, chamber.fillPercent))}%` }} />
                 </span>
-                <span className="solo__chamber-value">{chamber.status}</span>
+                <span className="solo__chamber-value">{s(chamber.status)}</span>
               </div>
             ))}
           </div>
@@ -146,7 +150,7 @@ export function SoloMinigame({
             {tv.players.map((player) => (
               <li key={player.playerId}>
                 <strong>{player.name}</strong>
-                <span>{player.status}</span>
+                <span>{s(player.status)}</span>
                 {player.value ? <span>{player.value}</span> : null}
               </li>
             ))}
@@ -155,8 +159,8 @@ export function SoloMinigame({
       </section>
 
       {result ? (
-        <section className="solo__result" aria-label="Ergebnis">
-          <h3 className="solo__result-title">Ergebnis</h3>
+        <section className="solo__result" aria-label={s("Ergebnis")}>
+          <h3 className="solo__result-title">{s("Ergebnis")}</h3>
           <ul className="solo__result-rows">
             {result.rows.map((row) => (
               <li key={row.playerId}>
@@ -168,26 +172,26 @@ export function SoloMinigame({
           {result.solution ? <p className="solo__detail">{result.solution}</p> : null}
           {score ? (
             <>
-              <p className="solo__record">neu: {score.points} Punkte</p>
+              <p className="solo__record">{s("neu: {n} Punkte", { n: score.points })}</p>
               {score.bestPoints !== null ? (
-                <p className="solo__record">Bestwert: {score.bestPoints} Punkte</p>
+                <p className="solo__record">{s("Bestwert: {n} Punkte", { n: score.bestPoints })}</p>
               ) : null}
             </>
           ) : null}
           <div className="solo__actions">
             <PrimaerKnopf type="button"  onClick={start}>
-              Nochmal
+              {s("Nochmal")}
             </PrimaerKnopf>
             <SekundaerKnopf href={backHref}>
-              Anderes Spiel
+              {s("Anderes Spiel")}
             </SekundaerKnopf>
             <SekundaerKnopf href={SOLO_PRACTICE_HREF}>
-              Üben
+              {s("Üben")}
             </SekundaerKnopf>
           </div>
         </section>
       ) : (
-        <section className="solo__pad" aria-label="Deine Steuerung">
+        <section className="solo__pad" aria-label={s("Deine Steuerung")}>
           <PhoneTask task={task} onInput={input} />
         </section>
       )}
@@ -196,12 +200,14 @@ export function SoloMinigame({
 }
 
 export function PhoneTask({
-  task,
+  task: taskRoh,
   onInput,
 }: {
   task: FamilyMinigamePhoneTask | null;
   onInput: (input: FamilyMinigameInput) => void;
 }) {
+  const s = sFuer(useSprache());
+  const task = uebersetzePhoneTask(taskRoh, s);
   const [number, setNumber] = useState("");
   const [range, setRange] = useState(5);
   const [slider, setSlider] = useState(5);
@@ -212,7 +218,7 @@ export function PhoneTask({
     setSlider(5);
   }, [task?.gameId, task?.min, task?.max, task?.step]);
 
-  if (!task) return <p className="panel__meta">Warte auf die Aufgabe …</p>;
+  if (!task) return <p className="panel__meta">{s("Warte auf die Aufgabe …")}</p>;
 
   const disabled = task.disabled;
 
@@ -228,30 +234,30 @@ export function PhoneTask({
     return (
       <div className="solo__task">
         <p className="solo__status" role="status" aria-live="assertive">
-          {task.status}
+          {s(task.status)}
         </p>
-        {task.hand ? <p className="solo__hint">{task.hand}</p> : null}
+        {task.hand ? <p className="solo__hint">{s(task.hand)}</p> : null}
         {task.controls?.length ? (
           <div className="solo__buttons">
             {task.controls.includes("hold") ? (
               <PrimaerKnopf type="button" className="solo__big" disabled={disabled} onClick={() => onInput({ kind: "hold" })}>
-                HALTEN
+                {s("HALTEN")}
               </PrimaerKnopf>
             ) : null}
             {task.controls.includes("release") ? (
               <PrimaerKnopf type="button"  disabled={disabled} onClick={() => onInput({ kind: "release" })}>
-                LOSLASSEN
+                {s("LOSLASSEN")}
               </PrimaerKnopf>
             ) : null}
             {task.controls.includes("open") ? (
               <PrimaerKnopf type="button" className="solo__big" disabled={disabled} onClick={() => onInput({ kind: "open" })}>
-                TOR ÖFFNEN
+                {s("TOR ÖFFNEN")}
               </PrimaerKnopf>
             ) : null}
           </div>
         ) : (
           <PrimaerKnopf type="button" className="solo__big" disabled={disabled} onClick={() => onInput({ kind: "tap" })}>
-            {task.tapLabel ?? (task.phase === "task" ? "JETZT TIPPEN" : "Bereit")}
+            {s(task.tapLabel ?? (task.phase === "task" ? "JETZT TIPPEN" : "Bereit"))}
           </PrimaerKnopf>
         )}
       </div>
@@ -261,8 +267,8 @@ export function PhoneTask({
   if (task.mode === "number" || task.mode === "estimate") {
     return (
       <div className="solo__task">
-        <p className="solo__status">{task.instruction}</p>
-        {task.detail ? <p className="solo__hint">{task.detail}</p> : null}
+        <p className="solo__status">{s(task.instruction)}</p>
+        {task.detail ? <p className="solo__hint">{s(task.detail)}</p> : null}
         <form
           className="solo__form"
           onSubmit={(event) => {
@@ -281,14 +287,14 @@ export function PhoneTask({
             value={number}
             onChange={(event) => setNumber(event.target.value)}
             disabled={disabled}
-            aria-label="Deine Zahl"
+            aria-label={s("Deine Zahl")}
             required
           />
           <PrimaerKnopf type="submit"  disabled={disabled}>
-            {task.confirmLabel ?? "Tippen"}
+            {s(task.confirmLabel ?? "Tippen")}
           </PrimaerKnopf>
         </form>
-        <p className="solo__hint">{task.status}</p>
+        <p className="solo__hint">{s(task.status)}</p>
       </div>
     );
   }
@@ -300,8 +306,8 @@ export function PhoneTask({
     const unit = task.unit ?? "m";
     return (
       <div className="solo__task">
-        <p className="solo__status">{task.instruction}</p>
-        {task.detail ? <p className="solo__hint">{task.detail}</p> : null}
+        <p className="solo__status">{s(task.instruction)}</p>
+        {task.detail ? <p className="solo__hint">{s(task.detail)}</p> : null}
         <output className="solo__output">
           {range} {unit}
         </output>
@@ -313,12 +319,12 @@ export function PhoneTask({
           value={range}
           onChange={(event) => setRange(Number(event.target.value))}
           disabled={disabled}
-          aria-label={`Wert in ${unit}`}
+          aria-label={s("Wert in {unit}", { unit })}
         />
         <PrimaerKnopf type="button" className="solo__big" disabled={disabled} onClick={() => onInput({ kind: "estimate", value: range })}>
-          {task.confirmLabel ?? "Bestätigen"}
+          {s(task.confirmLabel ?? "Bestätigen")}
         </PrimaerKnopf>
-        <p className="solo__hint">{task.status}</p>
+        <p className="solo__hint">{s(task.status)}</p>
       </div>
     );
   }
@@ -328,18 +334,18 @@ export function PhoneTask({
       <div className="solo__task">
         <p className="solo__status">{task.detail ?? task.instruction}</p>
         <div className="solo__slider">
-          <SekundaerKnopf type="button"  disabled={disabled || slider <= (task.min ?? 0)} onClick={() => setSlider((value) => Math.max(task.min ?? 0, value - 1))} aria-label="Kleiner">
+          <SekundaerKnopf type="button"  disabled={disabled || slider <= (task.min ?? 0)} onClick={() => setSlider((value) => Math.max(task.min ?? 0, value - 1))} aria-label={s("Kleiner")}>
             −
           </SekundaerKnopf>
           <output>{slider}</output>
-          <SekundaerKnopf type="button"  disabled={disabled || slider >= (task.max ?? 10)} onClick={() => setSlider((value) => Math.min(task.max ?? 10, value + 1))} aria-label="Größer">
+          <SekundaerKnopf type="button"  disabled={disabled || slider >= (task.max ?? 10)} onClick={() => setSlider((value) => Math.min(task.max ?? 10, value + 1))} aria-label={s("Größer")}>
             +
           </SekundaerKnopf>
         </div>
         <PrimaerKnopf type="button"  disabled={disabled} onClick={() => onInput({ kind: "slider", value: slider })}>
-          Hälfte setzen
+          {s("Hälfte setzen")}
         </PrimaerKnopf>
-        <p className="solo__hint">{task.status}</p>
+        <p className="solo__hint">{s(task.status)}</p>
       </div>
     );
   }
@@ -351,8 +357,8 @@ export function PhoneTask({
     };
     return (
       <div className="solo__task solo__sort">
-        <p className="solo__status">{task.instruction}</p>
-        {task.detail ? <p className="solo__hint">{task.detail}</p> : null}
+        <p className="solo__status">{s(task.instruction)}</p>
+        {task.detail ? <p className="solo__hint">{s(task.detail)}</p> : null}
         <ol className="solo__sortlist">
           {cards.map((card, index) => (
             <li key={card.id}>
@@ -363,7 +369,7 @@ export function PhoneTask({
 
                   disabled={disabled || task.submitted || index === 0}
                   onClick={() => move(index, "up")}
-                  aria-label={`${card.label} nach oben`}
+                  aria-label={s("{label} nach oben", { label: s(card.label) })}
                 >
                   ↑
                 </SekundaerKnopf>
@@ -372,7 +378,7 @@ export function PhoneTask({
 
                   disabled={disabled || task.submitted || index === cards.length - 1}
                   onClick={() => move(index, "down")}
-                  aria-label={`${card.label} nach unten`}
+                  aria-label={s("{label} nach unten", { label: s(card.label) })}
                 >
                   ↓
                 </SekundaerKnopf>
@@ -386,9 +392,9 @@ export function PhoneTask({
           disabled={disabled || task.submitted}
           onClick={() => onInput({ kind: "submit" })}
         >
-          {task.submitted ? "Abgegeben" : "Abgeben"}
+          {s(task.submitted ? "Abgegeben" : "Abgeben")}
         </PrimaerKnopf>
-        <p className="solo__hint">{task.status}</p>
+        <p className="solo__hint">{s(task.status)}</p>
       </div>
     );
   }
@@ -397,8 +403,8 @@ export function PhoneTask({
     const options = task.options ?? task.cards ?? [];
     return (
       <div className="solo__task">
-        <p className="solo__status">{task.status}</p>
-        {task.detail ? <p className="solo__hint">{task.detail}</p> : null}
+        <p className="solo__status">{s(task.status)}</p>
+        {task.detail ? <p className="solo__hint">{s(task.detail)}</p> : null}
         <div
           className="solo__cells"
           style={{ gridTemplateColumns: `repeat(${Math.max(1, Math.min(5, task.columns ?? 3))}, minmax(0, 1fr))` }}
@@ -412,7 +418,7 @@ export function PhoneTask({
               onClick={() => onInput({ kind: "cell", value: option.id, index: Number(option.id) })}
             >
               {option.image ? <img src={option.image.src} alt={option.image.alt} loading="lazy" /> : null}
-              <span>{option.label}</span>
+              <span>{s(option.label)}</span>
             </SekundaerKnopf>
           ))}
         </div>
@@ -422,9 +428,9 @@ export function PhoneTask({
 
   return (
     <div className="solo__task">
-      <p className="solo__status">{task.status}</p>
+      <p className="solo__status">{s(task.status)}</p>
       <PrimaerKnopf type="button" className="solo__big" disabled={disabled} onClick={() => onInput({ kind: "tap" })}>
-        Weiter
+        {s("Weiter")}
       </PrimaerKnopf>
     </div>
   );

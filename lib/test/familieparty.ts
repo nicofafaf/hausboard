@@ -29,7 +29,18 @@ export type FamiliePartyTestZustand =
   | "finale"
   | "ergebnis"
   | "lobby"
-  | "minigame";
+  | "minigame"
+  | "zug"
+  | "minigame-zweirad"
+  | "minigame-heilbronn-schleuse"
+  | "minigame-glocken"
+  | "minigame-boot"
+  | "minigame-turm"
+  | "minigame-labor"
+  | "minigame-horkheim"
+  | "minigame-race"
+  | "minigame-flagship"
+  | "minigame-karte";
 
 export const FAMILIEPARTY_TEST_ZUSTAENDE: readonly FamiliePartyTestZustand[] = [
   "live",
@@ -42,7 +53,33 @@ export const FAMILIEPARTY_TEST_ZUSTAENDE: readonly FamiliePartyTestZustand[] = [
   "ergebnis",
   "lobby",
   "minigame",
+  "zug",
+  "minigame-zweirad",
+  "minigame-heilbronn-schleuse",
+  "minigame-glocken",
+  "minigame-boot",
+  "minigame-turm",
+  "minigame-labor",
+  "minigame-horkheim",
+  "minigame-race",
+  "minigame-flagship",
+  "minigame-karte",
 ];
+
+/** W12 P1: Spiel-ID je Minispiel-Testzustand (Zustand → echte Engine-Karte). */
+const MINIGAME_TEST_IDS: Record<string, string> = {
+  minigame: "glockentakt",
+  "minigame-zweirad": "zweirad-gang",
+  "minigame-heilbronn-schleuse": "schleuse-waerter",
+  "minigame-glocken": "glocken-takt",
+  "minigame-boot": "boot-parcours",
+  "minigame-turm": "turm-blick",
+  "minigame-labor": "labor-mix",
+  "minigame-horkheim": "schleuse-horkheim",
+  "minigame-race": "hafenlauf",
+  "minigame-flagship": "glockentakt",
+  "minigame-karte": "karte-01-hafen-blitz",
+};
 
 function dieRandom(die: number): () => number {
   return () => (die - 0.5) / 6;
@@ -112,6 +149,41 @@ export function familiepartyTestRaum(zustand: FamiliePartyTestZustand, now: numb
   raum.turnIdleEndsAt = 0;
 
   if (zustand === "live") {
+    return { code, raum, meId: nico! };
+  }
+
+  // W12 P1: Zug-Sequenz am TV sichtbar halten (flottes Tempo, lange Serverfrist;
+  // der Rahmen bleibt stehen, sobald die Folge durchgelaufen ist).
+  if (zustand === "zug") {
+    const start = CITY_FIELDS.findIndex((feld) => feld.id === "local-scala");
+    const pfad = [1, 2, 3, 4].map((schritt) => (Math.max(0, start) + schritt) % CITY_FIELDS.length);
+    raum.tempo = "flott";
+    raum.turnStartedAt = now;
+    raum.turnEndsAt = now + 60_000;
+    raum.lastRoll = { playerId: nico!, die: 4, steps: 4, tailwind: false, free: false };
+    raum.lastMove = {
+      playerId: nico!,
+      from: Math.max(0, start),
+      to: pfad[pfad.length - 1]!,
+      steps: 4,
+      path: pfad,
+      shortcut: null,
+    };
+    raum.lastField = {
+      fieldId: CITY_FIELDS[pfad[pfad.length - 1]!]?.id ?? "local-museum",
+      name: CITY_FIELDS[pfad[pfad.length - 1]!]?.name ?? "Museum",
+      kind: "normal",
+      quarter: "",
+      text: "",
+      key: null,
+      reward: null,
+      doubled: false,
+      shortcut: null,
+      coinDelta: 3,
+      keyDelta: 0,
+      gummiband: null,
+      card: null,
+    };
     return { code, raum, meId: nico! };
   }
 
@@ -282,7 +354,7 @@ export function familiepartyTestRaum(zustand: FamiliePartyTestZustand, now: numb
     return { code, raum: gestartet, meId: nico! };
   }
 
-  // Minispiel: echte Glücksrunde auf dem Feld, Zustand Wetten.
+  // Minispiel: echte Glücksrunde auf dem Feld, Zustand Lauf.
   const mit = structuredClone(raum);
   mit.phase = "feld";
   mit.duel = null;
@@ -290,10 +362,18 @@ export function familiepartyTestRaum(zustand: FamiliePartyTestZustand, now: numb
   mit.finale = null;
   mit.nextAt = null;
   mit.minigameRound = mit.round;
-  const gestartet = startFamiliePartyMinigame(mit, nico!, now, () => 0.5, "feld", "glockentakt", {
+  const spielId = MINIGAME_TEST_IDS[zustand] ?? "glockentakt";
+  const start = now - 9_500;
+  const gestartet = startFamiliePartyMinigame(mit, nico!, start, () => 0.42, "feld", spielId as never, {
     practice: false,
     choice: false,
   });
+  if (zustand !== "minigame" && gestartet.minigame) {
+    // W12 P1: Lauf statt Wetten, damit Aufgabe, Bühne und Handy-Steuerung sichtbar sind.
+    gestartet.minigame.status = "lauf";
+    gestartet.minigame.bettingEndsAt = start + 5_000;
+    gestartet.nextAt = null;
+  }
   return { code, raum: gestartet, meId: nico! };
 }
 

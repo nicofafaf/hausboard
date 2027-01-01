@@ -28,6 +28,7 @@ import {
 import type { PublicFamiliePartyState, PublicRoom } from "@/lib/games/engine";
 import type { FamiliePartyItemId, FamiliePartyKeys } from "@/lib/games/types";
 import type { FamilyMinigameInput, FamilyMinigamePhoneTask } from "@/lib/familieparty/minigames/types";
+import { uebersetzePhoneTask } from "@/lib/familieparty/minigames/i18n";
 import FamiliePartyPracticeOffer from "./FamiliePartyPracticeOffer";
 import FamiliePartyCard from "@/components/familieparty/FamiliePartyCard";
 import { FamiliePartyShop } from "@/components/familieparty/FamiliePartyShop";
@@ -380,8 +381,9 @@ function useMounted(): boolean {
   return mounted;
 }
 
-function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: string }) {
+function MinigamePad({ task: taskRoh, code }: { task: FamilyMinigamePhoneTask; code: string }) {
   const s = sFuer(useSprache());
+  const task = uebersetzePhoneTask(taskRoh, s) ?? taskRoh;
   const [, startTransition] = useTransition();
   const sendInput = (input: FamilyMinigameInput) => {
     const data = new FormData();

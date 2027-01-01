@@ -14,6 +14,8 @@ import FpFigur from "@/components/familieparty/FpFigur";
 import { BrandCorner } from "@/components/brand";
 import { spieleHausTon, type HausTon } from "@/lib/audio/toene";
 import type { FamilyMinigameTvView } from "@/lib/familieparty/minigames/types";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 type StagePhase = "countdown" | "task" | "result" | "other";
 
@@ -64,6 +66,7 @@ export function FlagshipStage({
   phase: StagePhase;
   countdown: number | null;
 }) {
+  const s = sFuer(useSprache());
   const cue = CUE[view.gameId];
   useEffect(() => {
     if (phase !== "task" || !cue) return;
@@ -103,9 +106,9 @@ export function FlagshipStage({
       {view.gameId === "saatkorb" ? <SaatStage view={view} inPlay={inPlay} /> : null}
 
       {phase === "result" && view.solution ? (
-        <p className={styles.solution}>{view.solution}</p>
+        <p className={styles.solution}>{s(view.solution)}</p>
       ) : null}
-      {phase !== "result" && view.detail ? <p className={styles.detail}>{view.detail}</p> : null}
+      {phase !== "result" && view.detail ? <p className={styles.detail}>{s(view.detail)}</p> : null}
     </div>
   );
 }
@@ -113,6 +116,7 @@ export function FlagshipStage({
 /* --- 1. Schleusen-Wärter: ein Tor, das Wasser steigt -------------------- */
 
 function GateStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boolean }) {
+  const s = sFuer(useSprache());
   const targets = view.cells.map((cell) => Number(String(cell.label).replace(/^\d+\.\s*/, "")) || 64);
   const fills = view.players.map((row) => Math.max(0, Math.min(100, percent(row.value))));
   const level = Math.max(18, fills.length ? Math.max(...fills) : 0);
@@ -121,7 +125,7 @@ function GateStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boole
   return (
     <div className={styles.gate}>
       <figure className={styles.gate__stage}>
-        <svg viewBox="0 0 760 420" role="img" aria-label="Schleusenkammer mit Pegel und Marke">
+        <svg viewBox="0 0 760 420" role="img" aria-label={s("Schleusenkammer mit Pegel und Marke")}>
           <defs>
             <linearGradient id="bc-water" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#c9a227" stopOpacity="0.6" />
@@ -158,20 +162,20 @@ function GateStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boole
           ))}
         </svg>
         <figcaption className={styles.gate__caption}>
-          {view.headline} · Marke {mark}
+          {s(view.headline)} · {s("Marke")} {mark}
         </figcaption>
       </figure>
 
       <div className={styles.gate__side}>
-        <ol className={styles.goals} aria-label="Drei Tore">
+        <ol className={styles.goals} aria-label={s("Drei Tore")}>
           {view.cells.map((cell, index) => (
             <li key={cell.label} className={styles.goal}>
-              <span>Tor {index + 1}</span>
+              <span>{s("Tor {n}", { n: index + 1 })}</span>
               <strong>{targets[index]}</strong>
             </li>
           ))}
         </ol>
-        <ul className={styles.lanes} aria-label="Spielerstatus">
+        <ul className={styles.lanes} aria-label={s("Spielerstatus")}>
           {view.players.map((row) => (
             <li key={row.playerId} className={styles.lane}>
               <FpFigur name={row.name} seed={row.playerId} size={32} />
@@ -191,6 +195,7 @@ function GateStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boole
 /* --- 2. Glocken-Takt: sechzehn Glocken unter einem Bogen ---------------- */
 
 function BellStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boolean }) {
+  const s = sFuer(useSprache());
   const pattern = view.cells.map((cell) => Number(cell.label) || 1);
   return (
     <div className={styles.bell}>
@@ -211,7 +216,7 @@ function BellStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boole
           </text>
         </svg>
       </div>
-      <ol className={styles.bell__row} aria-label="Muster der sechzehn Schläge">
+      <ol className={styles.bell__row} aria-label={s("Muster der sechzehn Schläge")}>
         {pattern.map((bell, index) => (
           <li
             key={`${bell}-${index}`}
@@ -222,7 +227,7 @@ function BellStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boole
           </li>
         ))}
       </ol>
-      <ul className={styles.chips} aria-label="Spielerstatus">
+      <ul className={styles.chips} aria-label={s("Spielerstatus")}>
         {view.players.map((row) => (
           <li key={row.playerId} className={`${styles.chip} ${styles[`is-${row.tone}`] ?? ""}`}>
             <strong>{row.name}</strong>
@@ -237,6 +242,7 @@ function BellStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boole
 /* --- 3. Bass-Takt: eine lange Schlagreihe mit Gegenrhythmus ------------- */
 
 function BassStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boolean }) {
+  const s = sFuer(useSprache());
   const beats = view.cells;
   return (
     <div className={styles.bass}>
@@ -246,7 +252,7 @@ function BassStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boole
       </div>
       <div className={styles.bass__tape}>
         <p className={styles.bass__label}>Schlag 1 bis 16 · ruhig halten</p>
-        <ol className={styles.bass__row} aria-label="Schläge 1 bis 16">
+        <ol className={styles.bass__row} aria-label={s("Schläge 1 bis 16")}>
           {beats.slice(0, 16).map((cell, index) => (
             <li key={index} className={`${styles.bass__beat} ${styles[`is-${cell.tone}`] ?? ""}`}>
               <span>{index + 1}</span>
@@ -254,7 +260,7 @@ function BassStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boole
           ))}
         </ol>
         <p className={styles.bass__label}>Ab Schlag 16 · Gegenrhythmus</p>
-        <ol className={styles.bass__row} aria-label="Schläge 16 bis 24">
+        <ol className={styles.bass__row} aria-label={s("Schläge 16 bis 24")}>
           {beats.slice(16).map((cell, index) => (
             <li key={index} className={`${styles.bass__beat} ${styles.bass__beatAlt} ${styles[`is-${cell.tone}`] ?? ""}`}>
               <span>{index + 17}</span>
@@ -262,7 +268,7 @@ function BassStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boole
           ))}
         </ol>
       </div>
-      <ul className={styles.chips} aria-label="Spielerstatus">
+      <ul className={styles.chips} aria-label={s("Spielerstatus")}>
         {view.players.map((row) => (
           <li key={row.playerId} className={`${styles.chip} ${styles[`is-${row.tone}`] ?? ""}`}>
             <strong>{row.name}</strong>
@@ -277,6 +283,7 @@ function BassStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boole
 /* --- 4. Blitzduell: zwei Karten und ein Signal -------------------------- */
 
 function BlitzStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boolean }) {
+  const s = sFuer(useSprache());
   const signal = view.cells.find((cell) => String(cell.label).includes("JETZT"));
   const armed = Boolean(signal && signal.tone !== "hidden");
   const round = String(view.cells[0]?.label ?? "");
@@ -284,10 +291,10 @@ function BlitzStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: bool
     <div className={styles.blitz}>
       <div className={`${styles.blitz__signal}${armed && inPlay ? ` ${styles.blitz__signalArmed}` : ""}`} aria-live="polite">
         <span className={styles.blitz__round}>{round}</span>
-        <strong>{armed ? "JETZT" : "WARTEN"}</strong>
-        <span className={styles.blitz__hint}>{armed ? "Tippen" : "Nicht tippen"}</span>
+        <strong>{s(armed ? "JETZT" : "WARTEN")}</strong>
+        <span className={styles.blitz__hint}>{s(armed ? "Tippen" : "Nicht tippen")}</span>
       </div>
-      <ul className={styles.blitz__cards} aria-label="Spielerstatus">
+      <ul className={styles.blitz__cards} aria-label={s("Spielerstatus")}>
         {view.players.map((row) => (
           <li key={row.playerId} className={`${styles.blitz__card} ${styles[`is-${row.tone}`] ?? ""}`}>
             <strong>{row.name}</strong>
@@ -303,6 +310,7 @@ function BlitzStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: bool
 /* --- 5. Blind-Stopp: ein atmender Kreis ohne Uhr ------------------------ */
 
 function BlindStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boolean }) {
+  const s = sFuer(useSprache());
   return (
     <div className={styles.blind}>
       <div className={styles.blind__ring} aria-hidden="true">
@@ -310,7 +318,7 @@ function BlindStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: bool
         <span className={styles.blind__target} />
         <span className={styles.blind__core}>5,00 s</span>
       </div>
-      <ul className={styles.chips} aria-label="Spielerstatus">
+      <ul className={styles.chips} aria-label={s("Spielerstatus")}>
         {view.players.map((row) => (
           <li key={row.playerId} className={`${styles.chip} ${styles[`is-${row.tone}`] ?? ""}`}>
             <strong>{row.name}</strong>
@@ -328,11 +336,12 @@ function BlindStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: bool
 /* --- 6. Spurfolge: sechs Tritte auf einer Messingspur ---------------- */
 
 function SpurStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boolean }) {
+  const s = sFuer(useSprache());
   const schritte = view.cells.map((cell) => Number(cell.label) || 1);
   const aktiv = view.cells.findIndex((cell) => cell.tone === "active");
   return (
     <div className={styles.spur}>
-      <ol className={styles.spur__path} aria-label="Sechs Schritte der Spur">
+      <ol className={styles.spur__path} aria-label={s("Sechs Schritte der Spur")}>
         {schritte.map((feld, index) => (
           <li
             key={index}
@@ -345,7 +354,7 @@ function SpurStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boole
           </li>
         ))}
       </ol>
-      <ul className={styles.chips} aria-label="Spielerstatus">
+      <ul className={styles.chips} aria-label={s("Spielerstatus")}>
         {view.players.map((row) => (
           <li key={row.playerId} className={`${styles.chip} ${styles[`is-${row.tone}`] ?? ""}`}>
             <strong>{row.name}</strong>
@@ -360,19 +369,20 @@ function SpurStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boole
 /* --- 7. Gleichklang: Stimmen treffen sich in der Mitte ---------------- */
 
 function GleichStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boolean }) {
+  const s = sFuer(useSprache());
   return (
     <div className={styles.gleich}>
       <div className={`${styles.gleich__ring}${inPlay ? ` ${styles.gleich__ringLive}` : ""}`} aria-hidden="true">
         <span>gemeinsam</span>
       </div>
-      <ol className={styles.gleich__rounds} aria-label="Fünf Runden">
+      <ol className={styles.gleich__rounds} aria-label={s("Fünf Runden")}>
         {view.cells.map((cell, index) => (
           <li key={cell.label} className={`${styles.gleich__round}${cell.tone === "active" ? ` ${styles["is-active"]}` : ""}`}>
             <span>{index + 1}</span>
           </li>
         ))}
       </ol>
-      <ul className={styles.chips} aria-label="Spielerstatus">
+      <ul className={styles.chips} aria-label={s("Spielerstatus")}>
         {view.players.map((row) => (
           <li key={row.playerId} className={`${styles.chip} ${styles[`is-${row.tone}`] ?? ""}`}>
             <strong>{row.name}</strong>
@@ -387,6 +397,7 @@ function GleichStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boo
 /* --- 8. Halteband: ein wanderndes Band und ein Zeiger ------------------ */
 
 function BandStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boolean }) {
+  const s = sFuer(useSprache());
   return (
     <div className={styles.band}>
       <div className={styles.band__track} aria-hidden="true">
@@ -411,7 +422,7 @@ function BandStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boole
           </li>
         ))}
       </ol>
-      <ul className={styles.chips} aria-label="Spielerstatus">
+      <ul className={styles.chips} aria-label={s("Spielerstatus")}>
         {view.players.map((row) => (
           <li key={row.playerId} className={`${styles.chip} ${styles[`is-${row.tone}`] ?? ""}`}>
             <strong>{row.name}</strong>
@@ -428,6 +439,7 @@ function BandStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boole
 const SIGNAL_SHAPE: Record<string, string> = { Kreis: "Kreis", Kreuz: "Kreuz", Strich: "Strich" };
 
 function SignalStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boolean }) {
+  const s = sFuer(useSprache());
   const aktuell = view.cells.find((cell) => cell.tone === "active")?.label ?? "Kreis";
   const form = SIGNAL_SHAPE[String(aktuell)] ?? "Kreis";
   return (
@@ -447,7 +459,7 @@ function SignalStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boo
           </li>
         ))}
       </ol>
-      <ul className={styles.chips} aria-label="Spielerstatus">
+      <ul className={styles.chips} aria-label={s("Spielerstatus")}>
         {view.players.map((row) => (
           <li key={row.playerId} className={`${styles.chip} ${styles[`is-${row.tone}`] ?? ""}`}>
             <strong>{row.name}</strong>
@@ -462,6 +474,7 @@ function SignalStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boo
 /* --- 10. Saatkorb: zwanzig Körner, keine Uhr -------------------------- */
 
 function SaatStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boolean }) {
+  const s = sFuer(useSprache());
   const gefangen = view.players.length && view.players[0].status
     ? Number(String(view.players[0].status).split("/")[0])
     : 0;
@@ -481,7 +494,7 @@ function SaatStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boole
           <span>{Number.isFinite(gefangen) ? gefangen : 0} / {view.cells.length}</span>
         </div>
       </div>
-      <ul className={styles.chips} aria-label="Spielerstatus">
+      <ul className={styles.chips} aria-label={s("Spielerstatus")}>
         {view.players.map((row) => (
           <li key={row.playerId} className={`${styles.chip} ${styles[`is-${row.tone}`] ?? ""}`}>
             <strong>{row.name}</strong>

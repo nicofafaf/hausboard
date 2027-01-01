@@ -9,6 +9,8 @@ import type {
 import { familiepartyPracticeAction } from "@/lib/gameActions";
 import styles from "./SchleuseStage.module.css";
 import { spieleHausTon } from "@/lib/audio/toene";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 type SoundKind = "gate" | "spill" | "mark" | "result";
 
@@ -87,6 +89,7 @@ export default function SchleuseStage({
   inPractice: boolean;
   code: string;
 }) {
+  const s = sFuer(useSprache());
   const [sound, setSound] = useState(false);
   const engineRef = useRef<Engine | null>(null);
   const viewRef = useRef(view);
@@ -179,7 +182,7 @@ export default function SchleuseStage({
           const cm = cmRefs.current[chamber.playerId];
           if (cm) cm.textContent = String(Math.round(live));
           const status = statusRefs.current[chamber.playerId];
-          if (status) status.textContent = shortStatus(chamber, live, "task", current.mark, current.scale);
+          if (status) status.textContent = s(shortStatus(chamber, live, "task", current.mark, current.scale));
         }
       }
 
@@ -228,18 +231,18 @@ export default function SchleuseStage({
   return (
     <section
       className={styles.scene}
-      aria-label="Schleuse Horkheim: ein Bauwerk mit vier Kammern und einer Marke"
+      aria-label={s("Schleuse Horkheim: ein Bauwerk mit vier Kammern und einer Marke")}
       onKeyDown={onKeyDown}
     >
       <header className={styles.head}>
         <div>
-          <p className={styles.kicker}>Schleuse Horkheim</p>
-          <h2 className={styles.title}>Schleusen-Wärter</h2>
+          <p className={styles.kicker}>{s("Schleuse Horkheim")}</p>
+          <h2 className={styles.title}>{s("Schleusen-Wärter")}</h2>
         </div>
         <div className={styles.headRight}>
-          {inPractice ? <p className={styles.practiceChip}>Proberunde – zählt nicht</p> : null}
+          {inPractice ? <p className={styles.practiceChip}>{s("Proberunde – zählt nicht")}</p> : null}
           <div className={styles.clockBox}>
-            <span className={styles.clockLabel}>{phase === "result" ? "Auswertung" : "Wasserzeit"}</span>
+            <span className={styles.clockLabel}>{s(phase === "result" ? "Auswertung" : "Wasserzeit")}</span>
             <span
               ref={clockRef}
               className={styles.clock}
@@ -278,7 +281,7 @@ export default function SchleuseStage({
                   ["--mark" as string]: `${chamber.markPercent}%`,
                 }}
                 tabIndex={0}
-                aria-label={`${chamber.name}: ${Math.round(chamber.fill)} von ${view.mark} Zentimetern, ${chamber.status}`}
+                aria-label={`${chamber.name}: ${s("{a} von {b} Zentimetern", { a: Math.round(chamber.fill), b: view.mark })}, ${s(chamber.status)}`}
               >
                 <div className={styles.steg}>
                   <h3 className={styles.name}>{chamber.name}</h3>
@@ -322,7 +325,7 @@ export default function SchleuseStage({
                     statusRefs.current[chamber.playerId] = node;
                   }}
                 >
-                  {shortStatus(chamber, chamber.fill, phase, view.mark, view.scale)}
+                  {s(shortStatus(chamber, chamber.fill, phase, view.mark, view.scale))}
                 </p>
               </li>
             );
@@ -343,12 +346,12 @@ export default function SchleuseStage({
       <footer className={styles.foot}>
         <div>
           {phase === "result" && view.solution ? (
-            <p className={styles.solution}>{view.solution.replace(/(\d)\.(\d)/g, "$1,$2")}</p>
+            <p className={styles.solution}>{s(view.solution).replace(/(\d)\.(\d)/g, "$1,$2")}</p>
           ) : (
             <p className={styles.hint}>
               {inPractice
-                ? "Proberunde: keine Ruhm, kein Rekord, kein Einfluss auf das Spiel."
-                : "Halten füllt die Kammer. Loslassen stoppt das Wasser. Die Marke ist eingraviert."}
+                ? s("Proberunde: keine Ruhm, kein Rekord, kein Einfluss auf das Spiel.")
+                : s("Halten füllt die Kammer. Loslassen stoppt das Wasser. Die Marke ist eingraviert.")}
             </p>
           )}
           {phase === "result" ? (
@@ -366,14 +369,14 @@ export default function SchleuseStage({
             aria-pressed={sound}
             onClick={() => setSound((value) => !value)}
           >
-            {sound ? "Ton aus" : "Ton an"}
+            {s(sound ? "Ton aus" : "Ton an")}
           </button>
           {inPractice && phase !== "result" ? (
             <form action={familiepartyPracticeAction}>
               <input type="hidden" name="code" value={code} />
               <input type="hidden" name="action" value="ueberspringen" />
               <button type="submit" className={styles.toolButton}>
-                Übung überspringen
+                {s("Übung überspringen")}
               </button>
             </form>
           ) : null}
@@ -382,9 +385,9 @@ export default function SchleuseStage({
 
       <p className={styles.sr} role="status" aria-live="polite">
         {phase === "result" && winner
-          ? `${winner.name} war am nächsten: ${cmText(winner.deviation)} Zentimeter Abweichung.`
+          ? s("{name} war am nächsten: {cm} Zentimeter Abweichung.", { name: winner.name, cm: cmText(winner.deviation) })
           : phase === "task"
-            ? `Noch ${secondsLeft} Sekunden. Marke bei ${view.mark} Zentimetern.`
+            ? s("Noch {n} Sekunden. Marke bei {m} Zentimetern.", { n: secondsLeft, m: view.mark })
             : ""}
       </p>
 
@@ -392,8 +395,8 @@ export default function SchleuseStage({
         <div className={styles.countdown} role="status" aria-live="assertive">
           <div className={styles.countdownInner}>
             <span className={styles.countdownNumber}>{Math.max(1, Math.ceil(countdown))}</span>
-            <p className={styles.countdownText}>Schieber auf</p>
-            <p className={styles.countdownHint}>Drei Sekunden. Dann läuft das Wasser.</p>
+            <p className={styles.countdownText}>{s("Schieber auf")}</p>
+            <p className={styles.countdownHint}>{s("Drei Sekunden. Dann läuft das Wasser.")}</p>
           </div>
         </div>
       ) : null}

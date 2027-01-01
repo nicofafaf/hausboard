@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { FamilyMinigameInput, FamilyMinigamePhoneTask } from "@/lib/familieparty/minigames/types";
 import { Icon, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 /**
  * Steuerung für Boot-Parcours und Labor-Mix. Beide Teile sind auch ohne
@@ -16,6 +18,7 @@ export function SteerPad({
   task: FamilyMinigamePhoneTask;
   onSend: (input: FamilyMinigameInput) => void;
 }) {
+  const s = sFuer(useSprache());
   const armed = useRef(true);
   const last = useRef(0);
   const [tilt, setTilt] = useState("Tippen oder Handy neigen");
@@ -23,7 +26,7 @@ export function SteerPad({
 
   const send = (direction: "left" | "right") => {
     if (task.disabled) return;
-    setTilt(direction === "left" ? "Links gewählt" : "Rechts gewählt");
+    setTilt(s(direction === "left" ? "Links gewählt" : "Rechts gewählt"));
     onSend({ kind: direction });
   };
 
@@ -82,16 +85,16 @@ export function SteerPad({
       <p className="fp-pad__status">{task.status}</p>
       <div className="hb-pad__steer">
         <PrimaerKnopf type="button" className="hb-pad__steerbtn" disabled={task.disabled} onClick={() => send("left")}>
-          <Icon name="chevron-left" size={20} /> LINKS
+          <Icon name="chevron-left" size={20} /> {s("LINKS")}
         </PrimaerKnopf>
         <PrimaerKnopf type="button" className="hb-pad__steerbtn" disabled={task.disabled} onClick={() => send("right")}>
-          RECHTS <Icon name="chevron-right" size={20} />
+          {s("RECHTS")} <Icon name="chevron-right" size={20} />
         </PrimaerKnopf>
       </div>
-      <p className="gamepad__hint">{tilt}</p>
+      <p className="gamepad__hint">{s(tilt)}</p>
       {permission === "unknown" && typeof window !== "undefined" && "DeviceOrientationEvent" in window ? (
         <SekundaerKnopf type="button"  onClick={askPermission}>
-          Neigen erlauben
+          {s("Neigen erlauben")}
         </SekundaerKnopf>
       ) : null}
     </div>
@@ -105,6 +108,7 @@ export function MixPad({
   task: FamilyMinigamePhoneTask;
   onSend: (input: FamilyMinigameInput) => void;
 }) {
+  const s = sFuer(useSprache());
   const target = task.mixTarget ?? { a: 5, b: 5, color: "#9aa3ad" };
   const [a, setA] = useState(5);
   const [b, setB] = useState(5);
@@ -120,11 +124,11 @@ export function MixPad({
       <div className="hb-pad__target">
         <span className="hb-pad__swatch" style={{ background: target.color }} aria-hidden />
         <span>
-          Ziel: Gelb {target.a} · Blau {target.b}
+          {s("Ziel: Gelb {a} · Blau {b}", { a: target.a, b: target.b })}
         </span>
       </div>
       <label className="hb-pad__slider">
-        <span>Gelb <b>{a}</b></span>
+        <span>{s("Gelb")} <b>{a}</b></span>
         <input
           type="range"
           min={0}
@@ -133,11 +137,11 @@ export function MixPad({
           value={a}
           disabled={task.disabled}
           onChange={(event) => setA(Number(event.target.value))}
-          aria-label="Gelb"
+          aria-label={s("Gelb")}
         />
       </label>
       <label className="hb-pad__slider">
-        <span>Blau <b>{b}</b></span>
+        <span>{s("Blau")} <b>{b}</b></span>
         <input
           type="range"
           min={0}
@@ -146,7 +150,7 @@ export function MixPad({
           value={b}
           disabled={task.disabled}
           onChange={(event) => setB(Number(event.target.value))}
-          aria-label="Blau"
+          aria-label={s("Blau")}
         />
       </label>
       <PrimaerKnopf
@@ -155,7 +159,7 @@ export function MixPad({
         disabled={task.disabled}
         onClick={() => onSend({ kind: "mix", value: a, index: b })}
       >
-        MISCHEN
+        {s("MISCHEN")}
       </PrimaerKnopf>
       <p className="gamepad__hint">{task.status}</p>
     </div>

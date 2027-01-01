@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { Icon } from "@/components/ui/hb";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 import type { PublicFamiliePartyState } from "@/lib/games/engine";
 import { zahlungsAnteil, zaehlwert } from "@/lib/familieparty/zug-sequenz";
 import { useZugLauf } from "./useZugLauf";
@@ -29,6 +31,7 @@ export default function ZugSequenz({
   ton: boolean;
   bewegung: boolean;
 }) {
+  const s = sFuer(useSprache());
   const { seq, frame, ms, laeuft, msLive } = useZugLauf(fp, code);
   const feld = fp.lastField;
   const feldKlang = useMemo(
@@ -78,15 +81,15 @@ export default function ZugSequenz({
   return (
     <section
       className={`fp-zug fp-zug--${frame.phase}${bewegung ? "" : " is-still"}`}
-      aria-label={`Zug von ${name}: Würfel ${frame.die ?? "?"}, ${seq.schritte} Felder.`}
+      aria-label={s(`Zug von ${name}: Würfel ${frame.die ?? "?"}, ${seq.schritte} Felder.`)}
     >
       <div className={`fp-zug__die${frame.phase === "wurf" ? " is-rolling" : ""}`}>
         <span className="fp-zug__dienumber">{frame.die ?? "?"}</span>
-        <span className="fp-zug__dielabel">Würfel</span>
+        <span className="fp-zug__dielabel">{s("Würfel")}</span>
       </div>
       <div className="fp-zug__mid">
         <p className="fp-zug__name">
-          {name} zieht <strong>{seq.schritte}</strong> {seq.schritte === 1 ? "Feld" : "Felder"}
+          {name} {s("zieht")} <strong>{seq.schritte}</strong> {s(seq.schritte === 1 ? "Feld" : "Felder")}
         </p>
         <ol className="fp-zug__steps" aria-hidden>
           {seq.path.map((node, index) => (
@@ -98,7 +101,7 @@ export default function ZugSequenz({
             key={`${card.id}-${seq.key}`}
             className={`fp-zug__card${bewegung ? " is-flip" : ""}`}
           >
-            <span>Karte</span> <strong>{card.title}</strong> · {card.text}
+            <span>{s("Karte")}</span> <strong>{card.title}</strong> · {card.text}
           </p>
         ) : null}
       </div>
@@ -122,7 +125,7 @@ export default function ZugSequenz({
           : null}
         <span className="fp-zug__coinvalue">{gezeigt}</span>
         <span className="fp-zug__coinlabel">
-          {delta > 0 ? `+${delta}` : delta < 0 ? `${delta}` : "±0"} Ruhm
+          {delta > 0 ? `+${delta}` : delta < 0 ? `${delta}` : "±0"} {s("Ruhm")}
         </span>
       </div>
     </section>

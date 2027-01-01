@@ -24,6 +24,7 @@ import SchleuseStage from "./schleuse/SchleuseStage";
 import { FlagshipStage } from "./tvstage/FlagshipStage";
 import { MinispielStart } from "./tvstage/Uebergang";
 import { kategorieVon } from "@/lib/familieparty/minigames/kategorien";
+import { uebersetzeTvView } from "@/lib/familieparty/minigames/i18n";
 import { MinispielErgebnis, Rundenstart, Zwischenstand } from "./tvstage/Ablauf";
 import HeilbronnStage from "./HeilbronnStage";
 import RecordTone from "./RecordTone";
@@ -822,7 +823,7 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
   const s = sFuer(useSprache());
   const game = fp.minigame;
   if (!game) return null;
-  const tv = game.tv;
+  const tv = uebersetzeTvView(game.tv, s);
   const inPractice = game.status === "uebung";
   const countdown =
     (game.status === "lauf" || game.status === "uebung") && now < game.countdownEndsAt;

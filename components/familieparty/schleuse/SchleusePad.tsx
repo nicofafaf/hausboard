@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FamilyMinigamePhoneTask, FamilyMinigameSluicePhone } from "@/lib/familieparty/minigames/types";
 import styles from "./SchleusePad.module.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 /** Kurze, klare Rückmeldung; Vibration ist Zusatz, nie die einzige Information. */
 function buzz(pattern: number | number[]) {
@@ -24,6 +26,7 @@ export default function SchleusePad({
   code: string;
   onLocal?: (sluice: FamilyMinigameSluicePhone) => void;
 }) {
+  const s = sFuer(useSprache());
   const server = task.sluice ?? null;
   const [local, setLocal] = useState<FamilyMinigameSluicePhone | null>(server);
   const [held, setHeld] = useState(false);
@@ -139,8 +142,8 @@ export default function SchleusePad({
 
   if (!state) {
     return (
-      <section className={styles.pad} aria-label="Schleuse">
-        <p className={styles.status}>Deine Kammer wird geladen …</p>
+      <section className={styles.pad} aria-label={s("Schleuse")}>
+        <p className={styles.status}>{s("Deine Kammer wird geladen …")}</p>
       </section>
     );
   }
@@ -150,25 +153,25 @@ export default function SchleusePad({
   const seconds = Math.max(0, Math.ceil((state.endsAt - Date.now()) / 1000));
   const active = held || state.holding;
   const message = state.spilled
-    ? "Deine Kammer ist übergelaufen. Das Wasser steht."
+    ? s("Deine Kammer ist übergelaufen. Das Wasser steht.")
     : task.disabled && task.phase !== "task"
-      ? task.status
+      ? s(task.status)
       : active
         ? display < state.mark
-          ? `Noch ${Math.round(state.mark - display)} cm bis zur Marke.`
-          : "Über der Marke. Jetzt loslassen."
+          ? s("Noch {n} cm bis zur Marke.", { n: Math.round(state.mark - display) })
+          : s("Über der Marke. Jetzt loslassen.")
         : display === 0
-          ? "Drücke und halte den Knopf."
-          : `${deviation} cm daneben. Nochmal dosieren.`;
+          ? s("Drücke und halte den Knopf.")
+          : s("{n} cm daneben. Nochmal dosieren.", { n: deviation });
 
   return (
-    <section className={styles.pad} aria-label="Schleusen-Wärter: dein Schieber">
+    <section className={styles.pad} aria-label={s("Schleusen-Wärter: dein Schieber")}>
       <header className={styles.head}>
         <div>
-          <p className={styles.kicker}>{task.phase === "countdown" ? "Gleich" : "Deine Kammer"}</p>
-          <h2 className={styles.title}>Schleusen-Wärter</h2>
+          <p className={styles.kicker}>{s(task.phase === "countdown" ? "Gleich" : "Deine Kammer")}</p>
+          <h2 className={styles.title}>{s("Schleusen-Wärter")}</h2>
         </div>
-        <span className={styles.clock} aria-label={`Noch ${seconds} Sekunden`}>
+        <span className={styles.clock} aria-label={s("Noch {n} Sekunden", { n: seconds })}>
           0:{String(seconds).padStart(2, "0")}
         </span>
       </header>
@@ -176,16 +179,16 @@ export default function SchleusePad({
       <div
         className={styles.gauge}
         role="meter"
-        aria-label="Dein Pegel"
+        aria-label={s("Dein Pegel")}
         aria-valuemin={0}
         aria-valuemax={state.scale}
         aria-valuenow={Math.round(display)}
-        aria-valuetext={`${Math.round(display)} von ${state.mark} Zentimetern`}
+        aria-valuetext={s("{a} von {b} Zentimetern", { a: Math.round(display), b: state.mark })}
         style={{ "--fill": `${percent}%`, "--mark": `${state.markPercent}%` } as React.CSSProperties}
       >
         <div className={styles.gaugeWater} />
         <div className={styles.gaugeMark}>
-          <span>Marke {state.mark}</span>
+          <span>{s("Marke {n}", { n: state.mark })}</span>
         </div>
       </div>
 
@@ -195,7 +198,7 @@ export default function SchleusePad({
           <span>cm</span>
         </p>
         <p className={`${styles.mark}${deviation <= 2 ? ` ${styles.near}` : ""}`}>
-          {deviation <= 2 ? "an der Marke" : `${deviation} cm daneben`}
+          {deviation <= 2 ? s("an der Marke") : s("{n} cm daneben", { n: deviation })}
         </p>
       </div>
 
@@ -234,11 +237,11 @@ export default function SchleusePad({
           disabled={task.disabled || state.spilled}
           aria-pressed={active}
         >
-          {state.spilled ? "Kammer voll" : active ? "Wasser läuft" : "Halten"}
-          <small>{active ? "Loslassen stoppt" : "Daumen drauf"}</small>
+          {s(state.spilled ? "Kammer voll" : active ? "Wasser läuft" : "Halten")}
+          <small>{s(active ? "Loslassen stoppt" : "Daumen drauf")}</small>
         </button>
-        {error ? <p className={styles.error} role="alert">{error}</p> : null}
-        <p className={styles.holdHint}>Ziel: Marke {state.mark} cm. Vibration zeigt Annäherung und Überlauf.</p>
+        {error ? <p className={styles.error} role="alert">{s(error)}</p> : null}
+        <p className={styles.holdHint}>{s("Ziel: Marke {n} cm. Vibration zeigt Annäherung und Überlauf.", { n: state.mark })}</p>
       </div>
     </section>
   );

@@ -4,6 +4,8 @@ import type { FamilyMinigamePhoneTask } from "@/lib/familieparty/minigames/types
 import { familiepartyMinigameInputAction } from "@/lib/gameActions";
 import { useRaceSound } from "./useRaceSound";
 import { Icon, PrimaerKnopf } from "@/components/ui/hb";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 function Hidden({ code, kind, value }: { code: string; kind: string; value?: string }) {
   return (
@@ -22,6 +24,7 @@ export default function RacePad({
   task: FamilyMinigamePhoneTask;
   code: string;
 }) {
+  const s = sFuer(useSprache());
   const race = task.race;
   useRaceSound({
     countdown: null,
@@ -36,16 +39,16 @@ export default function RacePad({
   return (
     <div className="fp-pad__race">
       <p className="fp-pad__race-kicker">
-        Karte {String(race.cardNumber).padStart(2, "0")} · {race.cardName}
+        {s("Karte {n} · {name}", { n: String(race.cardNumber).padStart(2, "0"), name: s(race.cardName) })}
       </p>
       <p className="fp-pad__status" role="status" aria-live="assertive">
-        {task.status}
+        {s(task.status)}
       </p>
 
       <div
         className="fp-pad__race-progress"
         role="progressbar"
-        aria-label="Dein Fortschritt"
+        aria-label={s("Dein Fortschritt")}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={race.progress}
@@ -55,11 +58,11 @@ export default function RacePad({
       <div className="fp-pad__race-numbers">
         <strong>{race.progress}%</strong>
         <span>
-          Checkpoint {race.checkpoint} von {race.checkpoints}
+          {s("Checkpoint {a} von {b}", { a: race.checkpoint, b: race.checkpoints })}
         </span>
-        <span>{race.remaining}</span>
+        <span>{s(race.remaining)}</span>
       </div>
-      <ol className="fp-pad__race-pips" aria-label="Deine Checkpoints">
+      <ol className="fp-pad__race-pips" aria-label={s("Deine Checkpoints")}>
         {pips.map((pip) => (
           <li key={pip} className={pip <= race.checkpoint ? "is-done" : ""}>
             <span aria-hidden><Icon name={pip <= race.checkpoint ? "check" : "lock"} size={18} /></span>
@@ -79,7 +82,7 @@ export default function RacePad({
               aria-keyshortcuts="ArrowLeft"
             >
               <span aria-hidden><Icon name="chevron-left" size={22} /></span>
-              <strong>LINKS</strong>
+              <strong>{s("LINKS")}</strong>
             </PrimaerKnopf>
           </form>
           <form action={familiepartyMinigameInputAction}>
@@ -91,7 +94,7 @@ export default function RacePad({
               aria-keyshortcuts="ArrowRight"
             >
               <span aria-hidden><Icon name="chevron-right" size={22} /></span>
-              <strong>RECHTS</strong>
+              <strong>{s("RECHTS")}</strong>
             </PrimaerKnopf>
           </form>
         </div>
@@ -107,7 +110,7 @@ export default function RacePad({
               disabled={task.disabled || next === "release"}
             >
               <span aria-hidden><Icon name="pause" size={22} /></span>
-              <strong>HALTEN</strong>
+              <strong>{s("HALTEN")}</strong>
             </PrimaerKnopf>
           </form>
           <form action={familiepartyMinigameInputAction}>
@@ -118,7 +121,7 @@ export default function RacePad({
               disabled={task.disabled || next === "hold"}
             >
               <span aria-hidden><Icon name="play" size={22} /></span>
-              <strong>LOSLASSEN</strong>
+              <strong>{s("LOSLASSEN")}</strong>
             </PrimaerKnopf>
           </form>
         </div>
@@ -134,13 +137,13 @@ export default function RacePad({
             aria-keyshortcuts="Space"
           >
             <span aria-hidden><Icon name="play" size={22} /></span>
-            <strong>JETZT TIPPEN</strong>
+            <strong>{s("JETZT TIPPEN")}</strong>
           </PrimaerKnopf>
         </form>
       ) : null}
 
-      <p className="gamepad__hint">{task.hand}</p>
-      {race.last ? <p className="gamepad__hint">{race.last}</p> : null}
+      <p className="gamepad__hint">{s(task.hand ?? "")}</p>
+      {race.last ? <p className="gamepad__hint">{s(race.last)}</p> : null}
     </div>
   );
 }
