@@ -88,13 +88,13 @@ export default function TvLiveBanner({ autoOpen = false }: { autoOpen?: boolean 
           <span className="tvlive__dot" aria-hidden />
           {s("TV läuft")}
         </p>
-        <p className="tvlive__title">{presence.title || s("Am TV")}</p>
+        <p className="tvlive__title">{presence.title ? s(presence.title) : s("Am TV")}</p>
         {presence.screenOn && presence.title ? (
-          <p className="tvlive__hint">{next.hint}</p>
+          <p className="tvlive__hint">{s(next.hint)}</p>
         ) : null}
       </div>
       <Link className="tvlive__cta" href={next.href}>
-        {next.label}
+        {s(next.label)}
       </Link>
     </section>
   );

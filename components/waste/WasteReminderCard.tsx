@@ -1,5 +1,7 @@
 import { Icon, Karte, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import { formatLongDate } from "@/lib/date";
+import type { Sprache } from "@/lib/i18n/texte";
+import { sFuer } from "@/lib/i18n/ui";
 import { claimWasteAction, confirmWasteDoneAction } from "@/lib/haushalt/wasteActions";
 import type { WasteReminderItem } from "@/lib/haushalt/wasteReminder";
 
@@ -11,6 +13,7 @@ interface Props {
   tokens?: Record<string, string>;
   viewerId?: string | null;
   viewerName?: string | null;
+  sprache?: Sprache;
 }
 
 function keyOf(item: WasteReminderItem): string {
@@ -29,7 +32,9 @@ export default function WasteReminderCard({
   tokens,
   viewerId = null,
   viewerName = null,
+  sprache = "de",
 }: Props) {
+  const t = sFuer(sprache);
   if (items.length === 0) return null;
   const back = mode === "tv" ? "/tv/erinnerung/abend" : "/muell";
 
@@ -37,7 +42,7 @@ export default function WasteReminderCard({
     // Kompakte TV-Karten im Keyart-Abend: pro Termin eine Zeile mit Infos links
     // und den echten Formularen rechts. Der Handy-Zweig darunter bleibt gleich.
     return (
-      <section className="waste-remind waste-remind--tv" aria-label="Müll-Erinnerung">
+      <section className="waste-remind waste-remind--tv" aria-label={t("Müll-Erinnerung")}>
         {items.map((item) => {
           const token = tokens?.[keyOf(item)] ?? null;
           const own = viewerId !== null && item.claimedByPersonId === viewerId;
@@ -49,7 +54,7 @@ export default function WasteReminderCard({
             >
               <div className="waste-remind__info">
                 <p className="waste-remind__lead">
-                  {item.lead === "woche" ? "In einer Woche" : "Morgen"}
+                  {item.lead === "woche" ? t("In einer Woche") : t("Morgen")}
                 </p>
                 <h2 className="waste-remind__title">
                   <svg
@@ -66,20 +71,20 @@ export default function WasteReminderCard({
                   {item.pickup.label}
                 </h2>
                 <p className="waste-remind__when">
-                  {formatLongDate(item.pickup.date)}
-                  {item.hazardous ? " · Sammelstelle" : ""}
+                  {formatLongDate(item.pickup.date, sprache)}
+                  {item.hazardous ? ` · ${t("Sammelstelle")}` : ""}
                 </p>
                 <p className="waste-remind__question">
-                  {item.hazardous ? "Wer bringt die Schadstoffe hin?" : "Wer stellt sie raus?"}
+                  {item.hazardous ? t("Wer bringt die Schadstoffe hin?") : t("Wer stellt sie raus?")}
                 </p>
                 <p className="waste-remind__status">
                   {item.claimedByName
                     ? own
-                      ? "Du hast zugesagt."
-                      : `${item.claimedByName} stellt raus.`
+                      ? t("Du hast zugesagt.")
+                      : t("{x} stellt raus.", { x: item.claimedByName })
                     : item.suggestedName
-                      ? `Noch offen · laut Rotation: ${item.suggestedName}`
-                      : "Noch offen."}
+                      ? t("Noch offen · laut Rotation: {x}", { x: item.suggestedName })
+                      : t("Noch offen.")}
                   {viewerName && !item.claimedByName && own ? " Du bist dran." : ""}
                 </p>
               </div>
@@ -87,15 +92,15 @@ export default function WasteReminderCard({
               <div className="waste-remind__actions">
                 {item.done ? (
                   <p className="waste-remind__done">
-                    Erledigt
+                    {t("Erledigt")}
                     {item.pickup.confirmation?.putOutByName
                       ? ` – ${item.pickup.confirmation.putOutByName}`
                       : ""}
-                    . Danke.
+                    . {t("Danke.")}
                   </p>
                 ) : (
                   <>
-                    <div className="waste-remind__people" role="group" aria-label="Wer übernimmt es?">
+                    <div className="waste-remind__people" role="group" aria-label={t("Wer übernimmt es?")}>
                       {people.map((person) => (
                         <form key={person.id} action={claimWasteAction}>
                           <input type="hidden" name="kind" value={item.pickup.kind} />
@@ -131,7 +136,7 @@ export default function WasteReminderCard({
                         >
                           <path d="M5 12l4 4L19 6" />
                         </svg>{" "}
-                        Erledigt
+                        {t("Erledigt")}
                       </button>
                     </form>
                   </>
@@ -145,34 +150,34 @@ export default function WasteReminderCard({
   }
 
   return (
-    <Karte as="section" className={`waste-remind waste-remind--${mode}`} aria-label="Müll-Erinnerung">
+    <Karte as="section" className={`waste-remind waste-remind--${mode}`} aria-label={t("Müll-Erinnerung")}>
       {items.map((item) => {
         const token = tokens?.[keyOf(item)] ?? null;
         const own = viewerId !== null && item.claimedByPersonId === viewerId;
         return (
           <Karte as="article" key={keyOf(item)} className="waste-remind__item">
             <p className="waste-remind__lead">
-              {item.lead === "woche" ? "In einer Woche" : "Morgen"}
+              {item.lead === "woche" ? t("In einer Woche") : t("Morgen")}
             </p>
             <h2 className="waste-remind__title"><Icon name="trash" size={20} /> {item.pickup.label}</h2>
             <p className="waste-remind__when">
-              {formatLongDate(item.pickup.date)}
-              {item.hazardous ? " · Sammelstelle" : ""}
+              {formatLongDate(item.pickup.date, sprache)}
+              {item.hazardous ? ` · ${t("Sammelstelle")}` : ""}
             </p>
             <p className="waste-remind__question">
-              {item.hazardous ? "Wer bringt die Schadstoffe hin?" : "Wer stellt sie raus?"}
+              {item.hazardous ? t("Wer bringt die Schadstoffe hin?") : t("Wer stellt sie raus?")}
             </p>
 
             {item.done ? (
               <p className="waste-remind__done">
-                Erledigt{item.pickup.confirmation?.putOutByName
+                {t("Erledigt")}{item.pickup.confirmation?.putOutByName
                   ? ` – ${item.pickup.confirmation.putOutByName}`
                   : ""}
-                . Danke.
+                . {t("Danke.")}
               </p>
             ) : (
               <>
-                <div className="waste-remind__people" role="group" aria-label="Wer übernimmt es?">
+                <div className="waste-remind__people" role="group" aria-label={t("Wer übernimmt es?")}>
                   {people.map((person) => (
                     <form key={person.id} action={claimWasteAction}>
                       <input type="hidden" name="kind" value={item.pickup.kind} />
@@ -197,7 +202,7 @@ export default function WasteReminderCard({
                   <input type="hidden" name="returnTo" value={back} />
                   {token ? <input type="hidden" name="token" value={token} /> : null}
                   <PrimaerKnopf type="submit" className="waste-remind__done-button">
-                    <Icon name="check" size={18} /> Erledigt
+                    <Icon name="check" size={18} /> {t("Erledigt")}
                   </PrimaerKnopf>
                 </form>
               </>
@@ -206,11 +211,11 @@ export default function WasteReminderCard({
             <p className="waste-remind__status">
               {item.claimedByName
                 ? own
-                  ? "Du hast zugesagt."
-                  : `${item.claimedByName} stellt raus.`
+                  ? t("Du hast zugesagt.")
+                  : t("{x} stellt raus.", { x: item.claimedByName })
                 : item.suggestedName
-                  ? `Noch offen · laut Rotation: ${item.suggestedName}`
-                  : "Noch offen."}
+                  ? t("Noch offen · laut Rotation: {x}", { x: item.suggestedName })
+                  : t("Noch offen.")}
               {viewerName && !item.claimedByName && own ? " Du bist dran." : ""}
             </p>
           </Karte>

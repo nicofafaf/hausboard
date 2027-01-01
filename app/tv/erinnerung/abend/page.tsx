@@ -91,7 +91,7 @@ export default async function TvReminderPage() {
       wasteKarten={wasteKarten}
       waste={
         wasteItems.length > 0 ? (
-          <WasteReminderCard items={wasteItems} people={people} mode="tv" tokens={tokens} />
+          <WasteReminderCard items={wasteItems} people={people} mode="tv" tokens={tokens} sprache={sprache} />
         ) : null
       }
       />

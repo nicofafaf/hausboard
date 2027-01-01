@@ -240,6 +240,31 @@ function inhaltsAllowlist() {
     // Ohne Katalog nur die festen Wörter.
   }
   for (const seed of ["Milch", "Brot", "Tomaten", "Spülmittel", "2 l", "1 Laib", "500 g"]) out.add(seed);
+  // W15 P4: Gerichte aus dem Prüf-Seed (Migrationen) sind Nutzerinhalt wie
+  // Aufgaben oder Rezepte. Nur Kategorie, Name und Beschreibung der Dishtabelle
+  // übernehmen (Tupel mit Zahl an Position 2 und 5), keine Oberflächentexte.
+  try {
+    for (const ordner of fs.readdirSync(path.join(ROOT, "prisma", "migrations"))) {
+      const datei = path.join(ROOT, "prisma", "migrations", ordner, "migration.sql");
+      if (!fs.existsSync(datei)) continue;
+      let sql = "";
+      try {
+        sql = fs.readFileSync(datei, "utf8");
+      } catch {
+        continue;
+      }
+      for (const row of sql.split("\n")) {
+        const m = /^\('([^']+)',\s*\d+,\s*'((?:[^']|'')*)',\s*'((?:[^']|'')*)',\s*\d+/.exec(row);
+        if (!m) continue;
+        for (const text of [m[2], m[3]]) {
+          const sauber = text.replace(/''/g, "'").trim();
+          if (sauber.length >= 3) out.add(sauber);
+        }
+      }
+    }
+  } catch {
+    // Ohne Migrationen bleibt die bisherige Liste.
+  }
   // Vorlagen-Titel und Belohnungen aus dem Katalog (Inhalt).
   for (const file of ["lib/vorlagen/catalog.ts", "lib/vorlagen/pakete.ts"]) {
     const src = read(file);
@@ -369,8 +394,26 @@ const allow = inhaltsAllowlist();
 // Bei 0 Resten (Normalfall) wird keine Quelldatei gelesen; damit entfällt der
 // teure Durchlauf durch alle Quelldateien bei jedem Prüflauf.
 let quellenCache = null;
+// W15 P4: Den Index einmal beim Start laden bzw. kalt bauen und den Zustand
+// für Log und Ergebnisdatei festhalten. Warm kostet das nur Datei lesen und
+// Hash über Pfad/Größe/mtime; der teure Indexbau läuft nur, wenn der Cache
+// fehlt oder veraltet ist.
+let quellenStatus = null;
+function quellenIndexLaden() {
+  if (!quellenStatus) {
+    const r = quellenIndexPersistent();
+    quellenStatus = {
+      quelle: r.quelle === "Datei" ? "warm aus Datei" : "kalt neu gebaut",
+      dauerMs: r.dauerMs,
+      schluessel: r.schluessel,
+      anzahl: r.index.size,
+    };
+    quellenCache = r.index;
+  }
+  return quellenStatus;
+}
 function quelleFuer(wort) {
-  if (!quellenCache) quellenCache = quellenIndexPersistent().index;
+  if (!quellenCache) quellenIndexLaden();
   return quellenCache.get(wort) ?? "?";
 }
 
@@ -462,20 +505,35 @@ async function neuerTvKontext(breite = 1280, hoehe = 720) {
 // W11: Unter Last (mehrere Arbeiter) kann das gestreamte HTML erst nach der
 // ersten Ankunft vollständig umgeschaltet sein. Deshalb warten, bis der sichtbare
 // Text zweimal hintereinander gleich bleibt (höchstens 4 s zusätzlich).
-async function warteAufStabilenText(page, startMs = 700) {
+async function warteAufStabilenText(page, startMs = 150) {
+  // W15 P4: auf echten Endtext warten statt fester langer Vorlauf. Unter Last
+  // kann die Hydration/Übersetzung später kommen; deshalb Schrift bereit,
+  // Netzwerk möglichst ruhig und den Text mindestens 400 ms unverändert
+  // (drei gleiche Proben im 200-ms-Takt), höchstens 10 s.
+  // W15: Unter hoher VM-Last kann der HTML-Stream/die Hydration später fertig
+  // werden. Deshalb zuerst das echte load-Ereignis abwarten, dann Netzwerkruhe.
+  await page.waitForLoadState("load", { timeout: 30000 }).catch(() => undefined);
+  await page
+    .waitForLoadState("networkidle", { timeout: 700 })
+    .catch(() => undefined);
+  await page
+    .evaluate(async () => {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready.catch(() => undefined);
+    })
+    .catch(() => undefined);
   await page.waitForTimeout(startMs);
   let letzter = "";
   let gleich = 0;
-  // W12: Unter hoher Last (mehrere Prüfläufe gleichzeitig) dauert das Streamen
-  // länger; deshalb bis zu 10 s auf einen dreimal stabilen Text warten.
-  for (let i = 0; i < 50 && gleich < 3; i += 1) {
+  for (let i = 0; i < 50 && gleich < 2; i += 1) {
     const text = await page.evaluate(() => document.body.innerText || "").catch(() => "");
-    if (text && text === letzter) gleich += 1;
+    // Zwischenstände mit Ladeplatzhalter sind kein gültiger Endtext.
+    const ladeText = /wird geladen|Loading/i.test(text);
+    if (text && !ladeText && text === letzter) gleich += 1;
     else {
       letzter = text;
       gleich = 0;
     }
-    if (gleich < 3) await page.waitForTimeout(200);
+    if (gleich < 2) await page.waitForTimeout(200);
   }
 }
 
@@ -516,7 +574,7 @@ async function scanneAdmin(page, route, name) {
   if (treffer.resteListe.length > 0) {
     await page.waitForTimeout(600);
     await geheZu(page, route);
-    await warteAufStabilenText(page, 500);
+    await warteAufStabilenText(page, 150);
     text = await page.evaluate(() => document.body.innerText || "");
     treffer = sammleTreffer(route, bereinige(text));
   }
@@ -541,7 +599,7 @@ async function scanneTv(page, route, name) {
   } catch {
     return { report: { route, name: `${name} TV`, status: null, treffer: [], anzahl: 0, hinweis: "nicht erreichbar" }, reste: [] };
   }
-  await warteAufStabilenText(page, 900);
+  await warteAufStabilenText(page, 150);
   // W12 P2: Beleg, dass das Brett im Headless-Lauf sichtbar ist (SVG-Felder/Figuren).
   // (Wartefrist unten bewusst großzügig, damit der Watchdog auch unter Last greift.)
   let brettSichtbar = null;
@@ -568,7 +626,7 @@ async function scanneTv(page, route, name) {
   if (treffer.resteListe.length > 0) {
     await page.waitForTimeout(600);
     await geheZu(page, route);
-    await warteAufStabilenText(page, 500);
+    await warteAufStabilenText(page, 150);
     text = await page.evaluate(() => document.body.innerText || "");
     treffer = sammleTreffer(route, bereinige(text));
   }
@@ -595,6 +653,40 @@ async function scanneTv(page, route, name) {
 const scanStart = Date.now();
 let brett1920 = null;
 try {
+  const scanStartStatus = quellenIndexLaden();
+  // W15 P4: Der 1920-Check läuft in eigenem Kontext parallel zu den Arbeitern,
+  // statt die Wanduhr am Ende um mehrere Sekunden zu verlängern.
+  const pruefe1920 = (async () => {
+    const ctx1920 = await neuerTvKontext(1920, 1080);
+    try {
+      const page = await ctx1920.newPage();
+      try {
+        await geheZu(page, "/tv/familieparty?test_dialog=familieparty-live&brett=2d");
+        await page.waitForSelector('[data-brett="sichtbar"][data-fallback="2d"]', { timeout: 20000 }).catch(() => undefined);
+        await warteAufStabilenText(page, 150);
+        brett1920 = await page.evaluate(() => {
+          const b = document.querySelector('[data-brett="sichtbar"][data-fallback="2d"]');
+          if (!b) return { da: false, kreise: 0, wege: 0 };
+          const r = b.getBoundingClientRect();
+          const svg = b.querySelector("svg");
+          const s = svg?.getBoundingClientRect();
+          return {
+            da: true,
+            kreise: b.querySelectorAll("svg circle").length,
+            wege: b.querySelectorAll("svg path, svg line, svg polyline").length,
+            flaeche: `${Math.round(r.width)}x${Math.round(r.height)}`,
+            svgFlaeche: s ? `${Math.round(s.width)}x${Math.round(s.height)}` : "—",
+            sichtbar: b.checkVisibility ? b.checkVisibility() : true,
+          };
+        });
+        await page.screenshot({ path: path.join(ROOT, "screenshots", "w13", "w13-p3-brett-2d-1920x1080.png") });
+      } finally {
+        await page.close().catch(() => undefined);
+      }
+    } finally {
+      await ctx1920.close().catch(() => undefined);
+    }
+  })();
   const arbeiterListe = [];
   for (let nr = 0; nr < Math.min(ARBEITER, scanNaechte.length); nr += 1) {
     arbeiterListe.push(
@@ -629,38 +721,7 @@ try {
       })(),
     );
   }
-  await Promise.all(arbeiterListe);
-
-  // W13 P3: 2D-Brett-Rückfall am TV bei 1920×1080 prüfen und Screenshot ablegen.
-  const ctx1920 = await neuerTvKontext(1920, 1080);
-  try {
-    const page = await ctx1920.newPage();
-    try {
-      await geheZu(page, "/tv/familieparty?test_dialog=familieparty-live&brett=2d");
-      await page.waitForSelector('[data-brett="sichtbar"][data-fallback="2d"]', { timeout: 20000 }).catch(() => undefined);
-      await warteAufStabilenText(page, 600);
-      brett1920 = await page.evaluate(() => {
-        const b = document.querySelector('[data-brett="sichtbar"][data-fallback="2d"]');
-        if (!b) return { da: false, kreise: 0, wege: 0 };
-        const r = b.getBoundingClientRect();
-        const svg = b.querySelector("svg");
-        const s = svg?.getBoundingClientRect();
-        return {
-          da: true,
-          kreise: b.querySelectorAll("svg circle").length,
-          wege: b.querySelectorAll("svg path, svg line, svg polyline").length,
-          flaeche: `${Math.round(r.width)}x${Math.round(r.height)}`,
-          svgFlaeche: s ? `${Math.round(s.width)}x${Math.round(s.height)}` : "—",
-          sichtbar: b.checkVisibility ? b.checkVisibility() : true,
-        };
-      });
-      await page.screenshot({ path: path.join(ROOT, "screenshots", "w13", "w13-p3-brett-2d-1920x1080.png") });
-    } finally {
-      await page.close().catch(() => undefined);
-    }
-  } finally {
-    await ctx1920.close().catch(() => undefined);
-  }
+  await Promise.all([...arbeiterListe, pruefe1920]);
 } finally {
   await browser.close();
   await cleanup();
@@ -702,6 +763,35 @@ for (const r of reste) {
   console.log(`  REST ${r.route}: „${r.wort}“ – „${r.ausschnitt}“ → ${r.quelle}`);
 }
 console.log(`\nScreenshots: ${pageReports.filter((r) => r.route === "/" || r.route === "/mehr").length ? "screenshots/w8/handy-en-start-390x844.png, handy-en-mehr-390x844.png" : "keine"}`);
+const q = quellenStatus;
+if (q) {
+  const datei = `${q.quelle === "warm aus Datei" ? "warm" : "kalt"}`;
+  console.log(
+    `\nQuellenindex: ${q.quelle} (${q.dauerMs} ms), ${q.anzahl} Einträge, Schlüssel=${q.schluessel.slice(0, 12)}…, Nachweis=${datei}`,
+  );
+}
+try {
+  fs.mkdirSync(path.join(ROOT, "screenshots", "w10"), { recursive: true });
+  fs.writeFileSync(
+    path.join(ROOT, "screenshots", "w10", "w10-p1-ergebnis.json"),
+    JSON.stringify(
+      {
+        generatedAt: new Date().toISOString(),
+        scanDauerS: Number(scanDauerS),
+        arbeiter: Math.min(ARBEITER, scanNaechte.length),
+        seiten: scanNaechte.length,
+        reste: reste.length,
+        quellenindex: q
+          ? { quelle: q.quelle, dauerMs: q.dauerMs, anzahl: q.anzahl, schluessel: q.schluessel }
+          : null,
+      },
+      null,
+      2,
+    ),
+  );
+} catch {
+  // Ergebnisdatei ist nur Beleg; der Prüflauf hängt nicht davon ab.
+}
 console.log(`\nScan: ${scanDauerS} s mit ${Math.min(ARBEITER, scanNaechte.length)} Arbeitern (${scanNaechte.length} Seiten)`);
 console.log(`\nW8 P1: ${reste.length} Reste`);
 
