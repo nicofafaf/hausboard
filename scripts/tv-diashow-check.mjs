@@ -292,26 +292,51 @@ try {
     f4,
   );
 
+  // W14: „Ruhiges Bild“ ist randlos über die gesamte Inhaltsfläche gezogen
+  // (`.tvd__folie--ruhiges-bild` mit negativem inset), damit es unter Kopf und
+  // Leiste durchläuft; die Farbtasten-Fußzeile (.tvkeys) ist eine eigene
+  // Grid-Zeile unter der Inhaltsfläche und bleibt frei. Deshalb wird geprüft,
+  // dass Bild und Dunkelschleier die gesamte Inhaltsfläche `.tvd` abdecken
+  // (nicht exakt das Viewport-Maß); die Folie selbst ist hier nicht aktiv, ihre
+  // Lage wird am DOM gemessen.
   const f5 = await page.evaluate(() => {
+    const tvd = document.querySelector("[data-tvh-root]");
     const wrap = document.querySelector("[data-tvh-folie='ruhiges-bild']");
     const img = wrap?.querySelector(".tvd__bild-img");
     const dunkel = wrap?.querySelector(".tvd__bild-dunkel");
     const datum = wrap?.querySelector(".tvd__bild-datum");
     const uhr = wrap?.querySelector(".tvd__bild-uhr");
     const r = img?.getBoundingClientRect();
+    const d = dunkel?.getBoundingClientRect();
+    const tr = tvd?.getBoundingClientRect();
+    const deckt = (rect) =>
+      Boolean(rect && tr) &&
+      rect.left <= tr.left + 1 &&
+      rect.top <= tr.top + 1 &&
+      rect.right >= tr.right - 1 &&
+      rect.bottom >= tr.bottom - 1;
     return {
       deckkraft: dunkel ? getComputedStyle(dunkel).backgroundColor : "",
-      bildDeckt: r ? Math.round(r.width) === innerWidth && Math.round(r.height) === innerHeight : false,
+      folieSichtbar: Boolean(wrap) && getComputedStyle(wrap).visibility !== "hidden" && getComputedStyle(wrap).opacity !== "0",
+      bildDeckt: deckt(r),
+      dunkelDeckt: deckt(d),
+      bildFlaeche: r ? `${Math.round(r.width)}x${Math.round(r.height)}` : "—",
+      inhaltsFlaeche: tr ? `${Math.round(tr.width)}x${Math.round(tr.height)}` : "—",
       datumFont: datum ? parseFloat(getComputedStyle(datum).fontSize) : 0,
       uhrFont: uhr ? parseFloat(getComputedStyle(uhr).fontSize) : 0,
+      datumImBild: Boolean(tvd && datum && tvd.contains(datum)),
+      uhrImBild: Boolean(tvd && uhr && tvd.contains(uhr)),
     };
   });
   check(
-    "Szenario 3: Ruhiges Bild vollflächig, dunkel (0,55), Datum 28 px unten links, Uhr 28 px unten rechts.",
+    "Szenario 3: Ruhiges Bild deckt die Inhaltsfläche vollständig (Bild + Schleier 0,55), Datum 28 px unten links, Uhr 28 px unten rechts.",
     f5.bildDeckt &&
+      f5.dunkelDeckt &&
       f5.deckkraft === "rgba(0, 0, 0, 0.55)" &&
       f5.datumFont === 28 &&
-      f5.uhrFont === 28,
+      f5.uhrFont === 28 &&
+      f5.datumImBild &&
+      f5.uhrImBild,
     f5,
   );
 
@@ -449,6 +474,8 @@ try {
     const m = await p.evaluate(() => {
       const leiste = document.querySelector("[data-tvh-nav]")?.getBoundingClientRect();
       const buehne = document.querySelector(".tvd__buehne")?.getBoundingClientRect();
+      const main = document.querySelector(".tv-shell__main")?.getBoundingClientRect();
+      const keys = document.querySelector(".tvkeys")?.getBoundingClientRect();
       const ziele = [...document.querySelectorAll("[data-tvh-navid]")].map((z) => z.getBoundingClientRect());
       const overlaps = [];
       for (let i = 0; i < ziele.length; i++) {
@@ -465,18 +492,31 @@ try {
         scrollY: document.documentElement.scrollHeight - innerHeight,
         leiste: leiste ? { top: leiste.top, bottom: leiste.bottom, height: leiste.height, width: leiste.width } : null,
         buehneUnten: buehne?.bottom ?? 0,
+        main: main ? { top: main.top, bottom: main.bottom, height: main.height } : null,
+        keys: keys ? { top: keys.top, bottom: keys.bottom, height: keys.height } : null,
         overlaps,
         inner: { w: innerWidth, h: innerHeight },
       };
     });
+    // W14: Die untere Dia-Leiste endet am unteren Rand der Inhaltsfläche
+    // (`.tv-shell__main`). Darunter liegt als eigene Grid-Zeile die
+    // Farbtasten-Fußzeile `.tvkeys` (56 px, --tv-keys-h). Deshalb sitzt die
+    // Leiste 56 px über dem Viewport-Rand; sie darf weder die Bühne überlagern
+    // noch in die Fußzeile ragen, und die Fußzeile muss vollständig im Bild liegen.
     check(
-      `Szenario 6: Bei ${groesse.w}×${groesse.h} kein Scrollen, Leiste 64 px am unteren Rand, Ziele überlappen nicht und liegen nicht über der Bühne.`,
+      `Szenario 6: Bei ${groesse.w}×${groesse.h} kein Scrollen, Leiste 64 px am unteren Rand der Inhaltsfläche, Farbtasten-Fußzeile 56 px darunter, Ziele überlappen nicht und liegen nicht über der Bühne.`,
       m.scrollX <= 0 &&
         m.scrollY <= 0 &&
         m.leiste &&
+        m.main &&
+        m.keys &&
         Math.round(m.leiste.height) === 64 &&
-        Math.round(m.leiste.bottom) === groesse.h &&
+        Math.abs(m.leiste.bottom - m.main.bottom) <= 1 &&
         Math.round(m.leiste.width) === groesse.w &&
+        Math.round(m.keys.height) === 56 &&
+        Math.abs(m.keys.top - m.main.bottom) <= 1 &&
+        m.keys.bottom <= groesse.h + 1 &&
+        m.keys.bottom >= groesse.h - 1 &&
         m.buehneUnten <= m.leiste.top + 1 &&
         m.overlaps.length === 0,
       m,
