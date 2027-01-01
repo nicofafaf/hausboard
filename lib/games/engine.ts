@@ -165,6 +165,8 @@ export interface NewPlayer {
   avatarSeed?: string | null;
   /** Gewählte 3D-Teile; bei Gästen ebenso nur für diesen Abend. */
   avatarStyles?: CharacterStyles | null;
+  /** Welle W3: Figur als JSON aus Reglerwerten. */
+  figurJson?: string | null;
 }
 
 export interface CreateRoomOptions {
@@ -198,6 +200,7 @@ export function createRoom(
             guest: false,
             avatarSeed: host.avatarSeed ?? null,
             avatarStyles: host.avatarStyles ?? null,
+            figurJson: host.figurJson ?? null,
           },
         ];
   const base = {
@@ -386,6 +389,17 @@ export function setPlayerStyles(
   return next;
 }
 
+/** Welle W3: gespeicherte Figur (JSON) einer Spielperson setzen oder verwerfen. */
+export function setPlayerFigur(room: Room, playerId: string, figurJson: string | null): Room {
+  if (!playerById(room, playerId)) return room;
+  const next = structuredClone(room);
+  next.players = next.players.map((player) =>
+    player.id === playerId ? { ...player, figurJson } : player,
+  );
+  next.updatedAt = Date.now();
+  return next;
+}
+
 export function canJoin(room: Room): boolean {
   if (room.game === "familieparty") {
     return room.phase === "lobby" && room.players.length < room.maxPlayers;
@@ -405,8 +419,14 @@ export function joinRoom(room: Room, player: NewPlayer, now: number = Date.now()
               ...entry,
               avatarSeed: player.avatarSeed,
               avatarStyles: player.avatarStyles ?? entry.avatarStyles ?? null,
+              figurJson: player.figurJson ?? entry.figurJson ?? null,
             }
           : entry,
+      );
+      next.updatedAt = now;
+    } else if (!existing.figurJson && player.figurJson) {
+      next.players = next.players.map((entry) =>
+        entry.id === player.id ? { ...entry, figurJson: player.figurJson } : entry,
       );
       next.updatedAt = now;
     }
@@ -421,6 +441,7 @@ export function joinRoom(room: Room, player: NewPlayer, now: number = Date.now()
       guest: player.guest,
       avatarSeed: player.avatarSeed ?? null,
       avatarStyles: player.avatarStyles ?? null,
+      figurJson: player.figurJson ?? null,
     },
   ];
   if (next.game === "familieparty") ensureFamiliePartyPlayer(next, player.id);

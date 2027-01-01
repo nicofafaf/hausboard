@@ -19,6 +19,8 @@ export interface PersonRecord {
   photo?: string | null;
   /** Figur als Seed; null heißt: es gilt weiter die Initiale. */
   avatarSeed?: string | null;
+  /** Welle W3: Figur als JSON aus Reglerwerten (kein Bild). */
+  figurJson?: string | null;
   /** Gewählte echte 3D-Teile; null heißt: die Vorgabe aus dem Seed gilt. */
   bodyStyle?: string | null;
   hairStyle?: string | null;

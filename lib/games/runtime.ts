@@ -208,6 +208,7 @@ export function addPlayer(code: string, player: NewPlayer): Room | null {
         guest: player.guest,
         avatarSeed: player.avatarSeed ?? null,
         avatarStyles: player.avatarStyles ?? null,
+        figurJson: player.figurJson ?? null,
       },
     ];
     if (next.game === "quiz") next.scores = { ...next.scores, [player.id]: 0 };

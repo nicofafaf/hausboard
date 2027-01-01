@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRoom, joinRoom, setPlayerStyles } from "./engine";
+import { createRoom, joinRoom, setPlayerFigur, setPlayerStyles } from "./engine";
 import { defaultStyles, resolveStyles } from "../characters/assets";
 
 const host = { id: "p:nico", name: "Nico", guest: false, avatarSeed: null };

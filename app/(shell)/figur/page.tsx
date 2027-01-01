@@ -1,22 +1,22 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import "./figur.css";
-import AvatarEditor from "@/components/avatar/AvatarEditor";
+import "./figur-werkstatt.css";
+import FigurWerkstatt from "@/components/figur/FigurWerkstatt";
 import DetailPage from "@/components/shell/DetailPage";
 import { Erfolg, Fehler, Icon, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
-import { clearAvatarAction, saveAvatarAction, saveGuestAvatarAction } from "@/lib/avatarActions";
+import { clearAvatarAction } from "@/lib/avatarActions";
+import { saveFigurAction, saveGastFigurAction } from "@/lib/figurActions";
 import { getViewer } from "@/lib/auth";
 import { isHousehold } from "@/lib/access";
-import { canEditAvatar, DEFAULT_AVATAR, parseAvatarSeed } from "@/lib/avatar";
-import { EDITOR_STEPS, GUEST_EDITOR_STEPS } from "@/lib/avatarEditor";
-import { resolveStyles } from "@/lib/characters/assets";
+import { canEditAvatar, DEFAULT_AVATAR } from "@/lib/avatar";
+import { figurAusPerson, parseFigur } from "@/lib/figur";
 import { getRoom } from "@/lib/games/runtime";
 import { loadPerson } from "@/lib/repo";
 import { navFor } from "@/lib/shell/nav";
 
 export const dynamic = "force-dynamic";
 
-/** Figur bauen: voll für die Familie, in vier Schritten für Gäste. */
+/** Figur bauen: voll für die Familie, in der laufenden Runde für Gäste. */
 export default async function FigurPage({
   searchParams,
 }: {
@@ -67,11 +67,17 @@ export default async function FigurPage({
         activeHref="/figur"
         back={{ href: `/spiele/${room.game}/${code}`, label: "Spiele" }}
       >
-        <AvatarEditor
-          initialAvatar={parseAvatarSeed(me.avatarSeed) ?? DEFAULT_AVATAR}
-          initialStyles={resolveStyles(me.avatarStyles ?? null, me.avatarSeed)}
-          steps={GUEST_EDITOR_STEPS}
-          action={saveGuestAvatarAction}
+        {params.gespeichert ? <Erfolg title="Figur gespeichert." /> : null}
+        <FigurWerkstatt
+          initial={figurAusPerson({
+            figurJson: me.figurJson ?? null,
+            avatarSeed: me.avatarSeed ?? null,
+            bodyStyle: me.avatarStyles?.body,
+            hairStyle: me.avatarStyles?.hair,
+            beardStyle: me.avatarStyles?.beard,
+            browsStyle: me.avatarStyles?.brows,
+          })}
+          action={saveGastFigurAction}
           code={code}
           heading={`Figur für ${me.name}`}
           backHref={`/spiele/${room.game}/${code}`}
@@ -88,8 +94,15 @@ export default async function FigurPage({
   const person = await loadPerson(targetId);
   if (!person) redirect("/figur");
 
-  const stored = parseAvatarSeed(person.avatarSeed);
   const own = person.id === viewer.personId;
+  const initial = figurAusPerson({
+    figurJson: person.figurJson ?? null,
+    avatarSeed: person.avatarSeed ?? null,
+    bodyStyle: person.bodyStyle,
+    hairStyle: person.hairStyle,
+    beardStyle: person.beardStyle,
+    browsStyle: person.browsStyle,
+  });
 
   return (
     <DetailPage
@@ -109,26 +122,17 @@ export default async function FigurPage({
         </p>
       ) : null}
 
-      <AvatarEditor
-        initialAvatar={stored}
+      <FigurWerkstatt
+        initial={parseFigur(initial)}
         initialName={person.name}
-        initialStyles={resolveStyles(
-          {
-            body: person.bodyStyle,
-            hair: person.hairStyle,
-            beard: person.beardStyle,
-            brows: person.browsStyle,
-          },
-          person.avatarSeed,
-        )}
-        steps={EDITOR_STEPS}
-        action={saveAvatarAction}
+        zeigeName
+        action={saveFigurAction}
         personId={person.id}
         heading={own ? "Deine Figur" : `Figur von ${person.name}`}
         backHref={own ? "/haus" : "/verwalten"}
       />
 
-      {person.avatarSeed ? (
+      {person.avatarSeed || person.figurJson ? (
         <form action={clearAvatarAction} className="figur-reset">
           <input type="hidden" name="person" value={person.id} />
           <SekundaerKnopf type="submit">

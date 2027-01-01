@@ -6,7 +6,7 @@
  * alte Figur bricht nie. Alte Seeds aus Phase 1 (`lib/avatar.ts`) werden beim
  * Lesen auf Figurenwerte abgebildet.
  */
-import { isAvatarSeed, parseAvatarSeed, type Avatar } from "../avatar";
+import { DEFAULT_AVATAR, encodeAvatar, isAvatarSeed, parseAvatarSeed, type Avatar } from "../avatar";
 import type { CharacterStyles } from "../characters/assets";
 import {
   BART_IDS,
@@ -262,3 +262,69 @@ export function figurAusPerson(quelle: FigurQuelle | null | undefined): FigurWer
 
 export const KOPF_REGEL_IDS: readonly KopfReglerId[] = KOPF_REGELN.map((entry) => entry.id);
 export const KOERPER_REGEL_IDS: readonly KoerperReglerId[] = KOERPER_REGELN.map((entry) => entry.id);
+
+/**
+ * Rückweg für alte Anzeigen: W3-Werte als Seed der Phase 1. So bleibt die
+ * Figur auch dort stimmig, wo noch der alte Seed gelesen wird.
+ */
+export function zuAltemSeed(werte: FigurWerte): string {
+  const wert = parseFigur(werte);
+  const k = wert.kopf;
+  const t = wert.teile;
+  const face = k.kinn > 0.2 || k.kopfbreite > 0.25 ? 2 : k.kinn < -0.15 || k.kopfbreite < -0.15 ? 0 : 1;
+  const eyes = k.augenform > 0.3 ? 1 : k.augenform < -0.35 ? 2 : 0;
+  const brows = k.brauen > 0.35 ? 3 : k.brauen > 0.1 ? 1 : k.brauen < -0.1 ? 2 : 0;
+  const mouth = k.mund > 0.35 ? 1 : k.mund < -0.2 ? 2 : 0;
+  const hair = Math.max(0, ["kurz", "bob", "lang", "lockig", "zopf", "glatze"].indexOf(t.frisur));
+  const hairColor = Math.max(0, ["schwarz", "braun", "blond", "rot", "grau", "weiss"].indexOf(t.haarfarbe));
+  const skin = Math.max(0, Math.min(4, Math.round(((k.hautton + 1) / 2) * 4)));
+  const glasses = Math.max(0, ["keine", "rund", "eckig", "sonnenbrille"].indexOf(t.brille));
+  const beard = Math.max(0, ["keine", "schnauzer", "kinnbart", "vollbart"].indexOf(t.bart));
+  const shirt = t.oberfarbe === "rost" ? 1 : t.oberfarbe === "salbei" ? 2 : t.oberfarbe === "messing" ? 3 : t.oberfarbe === "licht" ? 0 : 5;
+  const pattern = Math.max(0, ["uni", "streifen", "punkte", "karo"].indexOf(t.muster));
+  const height = wert.koerper.groesse > 0.25 ? 2 : wert.koerper.groesse < -0.25 ? 0 : 1;
+  const pants = t.hose === "grau" || t.hose === "hell" ? 2 : t.hose === "holz" ? 3 : 0;
+  const shoes = t.schuhe === "hell" ? 0 : t.schuhe === "holz" ? 2 : t.schuhe === "salbei" ? 3 : 1;
+  const avatar: Avatar = {
+    ...DEFAULT_AVATAR,
+    face,
+    eyes,
+    brows,
+    mouth,
+    hair,
+    hairColor,
+    skin,
+    glasses,
+    beard,
+    shirt,
+    pattern,
+    height,
+    hat: 0,
+    pants,
+    shoes,
+  };
+  return encodeAvatar(avatar);
+}
+
+const ALT_FRISUR: Record<string, string> = {
+  glatze: "hair_buzzed",
+  kurz: "hair_buzzed",
+  seitenscheitel: "hair_simple_parted",
+  bob: "hair_simple_parted",
+  lang: "hair_long",
+  dutt: "hair_buns",
+  zopf: "hair_buns",
+  lockig: "hair_buns",
+  wuschel: "hair_simple_parted",
+  schulter: "hair_long",
+};
+
+export function zuAltenStyles(werte: FigurWerte): CharacterStyles {
+  const t = parseFigur(werte).teile;
+  return {
+    body: "body_male",
+    hair: ALT_FRISUR[t.frisur] ?? "hair_buzzed",
+    beard: t.bart === KEIN_BART ? "beard_none" : "beard_full",
+    brows: "brows_regular",
+  };
+}

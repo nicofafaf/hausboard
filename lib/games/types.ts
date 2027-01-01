@@ -165,6 +165,8 @@ export interface GamePlayer {
   avatarSeed?: string | null;
   /** Gewählte 3D-Teile; bei Gästen ebenso nur für diesen Abend. */
   avatarStyles?: CharacterStyles | null;
+  /** Welle W3: Figur als JSON aus Reglerwerten; Gäste tragen sie nur im Raum. */
+  figurJson?: string | null;
 }
 
 export type GamePhase =

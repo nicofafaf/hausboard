@@ -152,6 +152,7 @@ export async function loadSnapshot(dayKey: string): Promise<Snapshot> {
       expiresAt: person.expiresAt?.getTime() ?? null,
       photo: person.photo ?? null,
       avatarSeed: person.avatarSeed ?? null,
+      figurJson: person.figurJson ?? null,
       bodyStyle: person.bodyStyle ?? null,
       hairStyle: person.hairStyle ?? null,
       beardStyle: person.beardStyle ?? null,
@@ -1198,6 +1199,7 @@ export async function loadPerson(id: string) {
       role: true,
       active: true,
       avatarSeed: true,
+      figurJson: true,
       bodyStyle: true,
       hairStyle: true,
       beardStyle: true,
@@ -1219,12 +1221,21 @@ export async function savePersonAvatar(personId: string, seed: string | null): P
       seed === null
         ? {
             avatarSeed: null,
+            figurJson: null,
             bodyStyle: null,
             hairStyle: null,
             beardStyle: null,
             browsStyle: null,
           }
         : { avatarSeed: seed },
+  });
+}
+
+/** Welle W3: Figur als JSON aus Reglerwerten speichern; null entfernt sie. */
+export async function savePersonFigur(personId: string, figurJson: string | null): Promise<void> {
+  await prisma.person.update({
+    where: { id: personId },
+    data: { figurJson },
   });
 }
 
@@ -1254,6 +1265,7 @@ export async function findFamilyPerson(id: string) {
       role: true,
       active: true,
       avatarSeed: true,
+      figurJson: true,
       bodyStyle: true,
       hairStyle: true,
       beardStyle: true,
