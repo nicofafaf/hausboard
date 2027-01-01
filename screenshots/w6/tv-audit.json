@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T16:27:04.176Z",
+  "generatedAt": "2027-01-01T18:40:39.977Z",
   "viewport": "1280x720",
   "checker": "scripts/w6-p5-check.mjs",
   "limits": {
@@ -635,9 +635,9 @@
           "h": 56
         },
         "focusStart": {
-          "tag": "button",
+          "tag": "a",
           "visible": true,
-          "label": "Stehen"
+          "label": "heute"
         },
         "scrollW": 1280,
         "scrollH": 720,
@@ -646,11 +646,11 @@
       },
       "ring": {
         "ok": true,
-        "tag": "button",
-        "cls": "tvf__pose",
-        "label": "Winken",
+        "tag": "a",
+        "cls": "tvbar__item",
+        "label": "alltag",
         "outline": "solid 3px rgb(201, 162, 39)",
-        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+        "shadow": "none"
       }
     },
     {
@@ -1280,9 +1280,9 @@
           "h": 56
         },
         "focusStart": {
-          "tag": "button",
+          "tag": "a",
           "visible": true,
-          "label": "Aufgabe"
+          "label": "heute"
         },
         "scrollW": 1280,
         "scrollH": 720,
@@ -1291,11 +1291,11 @@
       },
       "ring": {
         "ok": true,
-        "tag": "button",
-        "cls": "tvt__wahlbtn",
-        "label": "Spiel",
+        "tag": "a",
+        "cls": "tvbar__item",
+        "label": "alltag",
         "outline": "solid 3px rgb(201, 162, 39)",
-        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+        "shadow": "none"
       }
     },
     {

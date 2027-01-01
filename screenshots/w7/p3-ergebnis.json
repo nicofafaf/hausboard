@@ -33,7 +33,7 @@
     {
       "ok": true,
       "name": "Tausch-Anfrage am Handy sichtbar",
-      "detail": "Nico → Selina: Arbeitsflächen abwischen, Spüle sauber hinterlassen, Müll rausbringen · Beide bestätigen noch · Tausch bestätigen · Ablehnen"
+      "detail": "Nico → Selina: Arbeitsflächen abwischen, Spüle sauber hinterlassen, Müll rausbringenBeide bestätigen nochTausch bestätigenAblehnen"
     },
     {
       "ok": true,
@@ -88,7 +88,7 @@
     {
       "ok": true,
       "name": "Einkauf live: Handy → TV unter 2 s",
-      "detail": "„Milch\" in 143 ms"
+      "detail": "„Milch\" in 194 ms"
     }
   ],
   "failed": 0
