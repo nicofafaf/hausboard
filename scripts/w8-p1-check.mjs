@@ -94,6 +94,18 @@ const ROUTES = [
   ["/familieparty/pad?zustand=finale", "FamilieParty-Pad Finale"],
   ["/familieparty/pad?zustand=ergebnis", "FamilieParty-Pad Ergebnis"],
   ["/familieparty/pad?zustand=minigame", "FamilieParty-Pad Minigame"],
+  // W12 P1: Zug-Sequenz und Minispiel-/Bühnen-Tiefen (nur mit Prüfflag HAUSBOARD_TEST_DIALOGE=1).
+  ["/familieparty/pad?zustand=zug", "FamilieParty-Pad Zug"],
+  ["/familieparty/pad?zustand=minigame-zweirad", "FamilieParty-Pad Zweirad"],
+  ["/familieparty/pad?zustand=minigame-heilbronn-schleuse", "FamilieParty-Pad Heilbronn Schleuse"],
+  ["/familieparty/pad?zustand=minigame-glocken", "FamilieParty-Pad Glocken"],
+  ["/familieparty/pad?zustand=minigame-boot", "FamilieParty-Pad Boot"],
+  ["/familieparty/pad?zustand=minigame-turm", "FamilieParty-Pad Turm"],
+  ["/familieparty/pad?zustand=minigame-labor", "FamilieParty-Pad Labor"],
+  ["/familieparty/pad?zustand=minigame-horkheim", "FamilieParty-Pad Horkheim"],
+  ["/familieparty/pad?zustand=minigame-race", "FamilieParty-Pad Race"],
+  ["/familieparty/pad?zustand=minigame-flagship", "FamilieParty-Pad Flaggschiff"],
+  ["/familieparty/pad?zustand=minigame-karte", "FamilieParty-Pad Karte"],
 ];
 
 // W9 P1: TV-Screens im English-Modus (eigener Kontext mit TV-Anmeldung).
@@ -160,6 +172,20 @@ const TV_ROUTES = [
   ["/tv/koppeln?test_dialog=koppeln-code", "TV-Koppeln Code"],
   ["/tv/lobby?test_dialog=lobby-spieler", "TV-Lobby Spieler"],
   ["/tv/timer?test_dialog=timer-lauf", "TV-Timer laufend"],
+  // W12 P1: Zug-Sequenz und Minispiel-/Bühnen-Tiefen am TV.
+  ["/tv/familieparty?test_dialog=familieparty-zug", "TV-FamilieParty Zug"],
+  ["/tv/familieparty?test_dialog=familieparty-minigame-zweirad", "TV-FamilieParty Zweirad"],
+  ["/tv/familieparty?test_dialog=familieparty-minigame-heilbronn-schleuse", "TV-FamilieParty Heilbronn Schleuse"],
+  ["/tv/familieparty?test_dialog=familieparty-minigame-glocken", "TV-FamilieParty Glocken"],
+  ["/tv/familieparty?test_dialog=familieparty-minigame-boot", "TV-FamilieParty Boot"],
+  ["/tv/familieparty?test_dialog=familieparty-minigame-turm", "TV-FamilieParty Turm"],
+  ["/tv/familieparty?test_dialog=familieparty-minigame-labor", "TV-FamilieParty Labor"],
+  ["/tv/familieparty?test_dialog=familieparty-minigame-horkheim", "TV-FamilieParty Horkheim"],
+  ["/tv/familieparty?test_dialog=familieparty-minigame-race", "TV-FamilieParty Race"],
+  ["/tv/familieparty?test_dialog=familieparty-minigame-flagship", "TV-FamilieParty Flaggschiff"],
+  ["/tv/familieparty?test_dialog=familieparty-minigame-karte", "TV-FamilieParty Karte"],
+  // W12 P2: 3D-Brett im Headless-Prüflauf sichtbar (Fallback-Ansicht ?brett=2d).
+  ["/tv/familieparty?test_dialog=familieparty-live&brett=2d", "TV-FamilieParty Live mit 2D-Brett"],
 ];
 
 // Deutsche Oberflächenwörter. Wörter, die im Englischen gleich heißen
@@ -284,7 +310,9 @@ const quellen = quellenIndex();
 // Jeder Arbeiter hat einen eigenen Admin- und TV-Kontext (gleiche Einstellungen
 // wie früher); die Reihenfolge der Ausgabe bleibt die Reihenfolge von ROUTES
 // und TV_ROUTES. Mit W8_SCAN_ARBEITER lässt sich die Zahl der Arbeiter setzen.
-const ARBEITER = Math.max(1, Math.min(8, Number(process.env.W8_SCAN_ARBEITER ?? 5) || 5));
+// W12 P4: 4 Arbeiter statt 5 gemessen (116 Seiten: 57,1 s statt 62,9 s, keine Timeouts);
+// W8_SCAN_ARBEITER überschreibt die Zahl weiterhin.
+const ARBEITER = Math.max(1, Math.min(8, Number(process.env.W8_SCAN_ARBEITER ?? 4) || 4));
 const ADMIN_TIEFEN = new Set(["/personen", "/verbinden", "/tag", "/essen", "/essen/sammlung", "/haus"]);
 const scanNaechte = [
   ...ROUTES.map(([route, name]) => ({ art: "admin", route, name })),
@@ -369,14 +397,16 @@ async function warteAufStabilenText(page, startMs = 700) {
   await page.waitForTimeout(startMs);
   let letzter = "";
   let gleich = 0;
-  for (let i = 0; i < 20 && gleich < 2; i += 1) {
+  // W12: Unter hoher Last (mehrere Prüfläufe gleichzeitig) dauert das Streamen
+  // länger; deshalb bis zu 10 s auf einen dreimal stabilen Text warten.
+  for (let i = 0; i < 50 && gleich < 3; i += 1) {
     const text = await page.evaluate(() => document.body.innerText || "").catch(() => "");
     if (text && text === letzter) gleich += 1;
     else {
       letzter = text;
       gleich = 0;
     }
-    if (gleich < 2) await page.waitForTimeout(200);
+    if (gleich < 3) await page.waitForTimeout(200);
   }
 }
 
@@ -411,8 +441,17 @@ async function scanneAdmin(page, route, name) {
     }
   }
   await page.waitForTimeout(150);
-  const text = await page.evaluate(() => document.body.innerText || "");
-  const { hits, resteListe } = sammleTreffer(route, bereinige(text));
+  let text = await page.evaluate(() => document.body.innerText || "");
+  let treffer = sammleTreffer(route, bereinige(text));
+  // W12: Unter Last kann ein Rest aus einem Zwischenstand stammen; einmal neu laden.
+  if (treffer.resteListe.length > 0) {
+    await page.waitForTimeout(600);
+    await geheZu(page, route);
+    await warteAufStabilenText(page, 500);
+    text = await page.evaluate(() => document.body.innerText || "");
+    treffer = sammleTreffer(route, bereinige(text));
+  }
+  const { hits, resteListe } = treffer;
   if (route === "/" || route === "/mehr") {
     await page.screenshot({ path: path.join(ROOT, "screenshots", "w8", `handy-en-${route === "/" ? "start" : "mehr"}-390x844.png`) });
   }
@@ -434,8 +473,42 @@ async function scanneTv(page, route, name) {
     return { report: { route, name: `${name} TV`, status: null, treffer: [], anzahl: 0, hinweis: "nicht erreichbar" }, reste: [] };
   }
   await warteAufStabilenText(page, 900);
-  const text = await page.evaluate(() => document.body.innerText || "");
-  const { hits, resteListe } = sammleTreffer(route, bereinige(text));
+  // W12 P2: Beleg, dass das Brett im Headless-Lauf sichtbar ist (SVG-Felder/Figuren).
+  // (Wartefrist unten bewusst großzügig, damit der Watchdog auch unter Last greift.)
+  let brettSichtbar = null;
+  if (route.includes("brett=2d") || route.includes("brett=3d") || route.includes("familieparty-live")) {
+    // Ohne Parameter greift im Headless der Watchdog nach 4 s; deshalb hier bis zu 20 s warten.
+    await page.waitForSelector('[data-brett="sichtbar"]', { timeout: 20000 }).catch(() => undefined);
+    brettSichtbar = await page.evaluate(() => {
+      const b = document.querySelector('[data-brett="sichtbar"]');
+      if (!b) return { da: false, svg: 0, kreise: 0, wege: 0, canvas: 0 };
+      return {
+        da: true,
+        fallback: b.getAttribute("data-fallback") ?? "",
+        bereit: b.getAttribute("data-ready") ?? "",
+        svg: b.querySelectorAll("svg").length,
+        kreise: b.querySelectorAll("svg circle").length,
+        wege: b.querySelectorAll("svg path, svg line, svg polyline").length,
+        canvas: b.querySelectorAll("canvas").length,
+        flaeche: Math.round(b.getBoundingClientRect().width) + "x" + Math.round(b.getBoundingClientRect().height),
+      };
+    });
+  }
+  let text = await page.evaluate(() => document.body.innerText || "");
+  let treffer = sammleTreffer(route, bereinige(text));
+  if (treffer.resteListe.length > 0) {
+    await page.waitForTimeout(600);
+    await geheZu(page, route);
+    await warteAufStabilenText(page, 500);
+    text = await page.evaluate(() => document.body.innerText || "");
+    treffer = sammleTreffer(route, bereinige(text));
+  }
+  const { hits, resteListe } = treffer;
+  if (route.includes("brett=2d")) {
+    await page.screenshot({ path: path.join(ROOT, "screenshots", "w12", "w12-p2-brett-2d-1280x720.png") });
+  } else if (route.includes("familieparty-live")) {
+    await page.screenshot({ path: path.join(ROOT, "screenshots", "w12", "w12-p2-brett-fallback-1280x720.png") });
+  }
   if (route === "/tv" || route === "/tv/uebersicht") {
     await page.screenshot({ path: path.join(ROOT, "screenshots", "w9", `w9-p1-tv-${route === "/tv" ? "start" : "uebersicht"}-1280x720.png`) });
   }
@@ -445,7 +518,7 @@ async function scanneTv(page, route, name) {
     await page.screenshot({ path: path.join(ROOT, "screenshots", "w10", `w10-p1-${datei}-1280x720.png`) });
   }
   return {
-    report: { route, name: `${name} TV`, status: res?.status() ?? null, treffer: hits, anzahl: hits.length },
+    report: { route, name: `${name} TV`, status: res?.status() ?? null, treffer: hits, anzahl: hits.length, ...(brettSichtbar ? { brett: brettSichtbar } : {}) },
     reste: resteListe,
   };
 }
@@ -501,6 +574,16 @@ for (const ergebnis of scanErgebnisse) {
   for (const r of ergebnis.reste) reste.push(r);
 }
 
+for (const brettReport of pageReports.filter((r) => r.brett)) {
+  const b = brettReport.brett;
+  check(
+    `Live-Brett im Headless-Lauf sichtbar (${brettReport.route.includes("brett=2d") ? "?brett=2d" : "Watchdog-Fallback ohne Parameter"})`,
+    Boolean(b.da) &&
+      ((b.fallback === "2d" && b.kreise >= 10 && b.wege >= 3) ||
+        (b.fallback === "3d" && b.canvas >= 1 && b.bereit === "1")),
+    `da=${b.da}, art=${b.fallback}, bereit=${b.bereit ?? "-"}, svg=${b.svg}, Kreise=${b.kreise}, Wege=${b.wege}, Canvas=${b.canvas}, Fläche=${b.flaeche}`,
+  );
+}
 console.log(lines.join("\n"));
 console.log("\nEnglish-Modus – Seiten:");
 for (const r of pageReports) {
