@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * W8 P5 / W9 P5: Ein Befehl für alle Wellen-Prüfungen (W5 bis W9).
+ * W8 P5 / W9 P5 / W14 P4: Ein Befehl für alle Wellen-Prüfungen (W5 bis W13).
  *
  * Läuft alle `scripts/wN-pM-check.mjs` (W5: 1–13, W6: 1–12, W7: 1–5,
- * W8 und W9: vorhandene p1..pN) und gibt eine gemeinsame Übersicht aus.
+ * W8 und neuer: vorhandene p1..pN) und gibt eine gemeinsame Übersicht aus.
  *
  * Seit W9 laufen unabhängige Skripte parallel (begrenzte Nebenläufigkeit).
  * Seit W10 laufen auch die Skripte, die `public/sw.js` vorübergehend
@@ -33,6 +33,7 @@ const PFLICHT = {
   w6: 12,
   w7: 5,
 };
+// Wellen ohne feste Pflichtliste (W8 und neuer) werden dynamisch ergänzt.
 const DYNAMISCH = new Set(["w8", "w9"]);
 
 const STANDARD_PARALLEL = 4;
@@ -85,19 +86,30 @@ function parseArgs(argv) {
   return out;
 }
 
-const WAVE_ORDER = ["w5", "w6", "w7", "w8", "w9"];
+// W14 P4: Wellen dynamisch aus den vorhandenen Skripten ableiten (w5 … w9, w10, w13 …).
+function wellenReihenfolge() {
+  const namen = new Set([...Object.keys(PFLICHT), ...DYNAMISCH]);
+  const vorhanden = fs.existsSync(SCRIPTS_DIR) ? fs.readdirSync(SCRIPTS_DIR) : [];
+  for (const name of vorhanden) {
+    const m = /^(w\d+)-p\d+(?:-[a-z0-9-]+)?-check\.mjs$/.exec(name);
+    // W14: alte W4-Skripte (Restbestand) laufen nicht im Wellenlauf mit.
+    if (m && Number(m[1].slice(1)) >= 8) namen.add(m[1]);
+  }
+  return [...namen].sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
+}
+const WAVE_ORDER = wellenReihenfolge();
 
 function discover() {
   const vorhanden = fs.existsSync(SCRIPTS_DIR) ? fs.readdirSync(SCRIPTS_DIR) : [];
   const platte = new Map(); // "w5-p1" -> Dateiname
   for (const name of vorhanden) {
-    const m = /^(w[5-9])-p(\d+)-check\.mjs$/.exec(name);
-    if (m) platte.set(`${m[1]}-p${Number(m[2])}`, name);
+    const m = /^(w\d+)-p(\d+)(?:-[a-z0-9-]+)?-check\.mjs$/.exec(name);
+    if (m && Number(m[1].slice(1)) >= 5) platte.set(`${m[1]}-p${Number(m[2])}`, name);
   }
   const eintraege = [];
   for (const wave of WAVE_ORDER) {
-    if (DYNAMISCH.has(wave)) {
-      // W8/W9: nur wirklich vorhandene Skripte aufnehmen, nach Punkt sortiert.
+    if (!(wave in PFLICHT)) {
+      // W8 und neuer: nur wirklich vorhandene Skripte aufnehmen, nach Punkt sortiert.
       // Punkte, die in einer anderen Datei geprüft werden (z. B. W9 P3 in w8-p4),
       // erscheinen nicht als Lücke.
       const nummern = [];
@@ -291,6 +303,7 @@ const START_GEWICHT = {
   "w8-p4": 45,
   "w8-p3": 35,
   "w9-p4": 30,
+  "w13-p2": 15,
   "w7-p3": 30,
 };
 
@@ -359,6 +372,7 @@ function berichteErgebnis(eintrag, index, gruppe, res) {
   const grund = res.timedOut ? "Zeitüberschreitung (15 min)" : ok ? "" : `Exit ${res.code}`;
   ergebnisse[index] = {
     name: eintrag.name,
+    datei: eintrag.file ?? `${eintrag.name}-check.mjs`,
     wave: eintrag.wave,
     nummer: eintrag.nummer,
     ok,
@@ -441,7 +455,7 @@ for (const e of ergebnisse) {
     console.log("  ┌─ letzte Zeilen ─────────────────────────────────────────");
     for (const line of (e.tail || "(keine Ausgabe)").split("\n")) console.log(`  │ ${line}`);
     console.log("  └─────────────────────────────────────────────────────────");
-    const datei = `${e.name}-check.mjs`;
+    const datei = e.datei ?? `${e.name}-check.mjs`;
     console.log(`  Einzeln: node scripts/${datei}`);
     console.log("");
   }
