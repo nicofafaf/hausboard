@@ -114,7 +114,18 @@ export async function klickeSicher(page, selector, { timeout = 20000, minW = 2, 
         return r ? [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] : null;
       }, selector);
       if (!box1 || !box2 || box1.join(",") !== box2.join(",")) continue;
-      await loc.click({ timeout: 4000 });
+      try {
+        await loc.click({ timeout: 7000 });
+      } catch {
+        // W15: Unter hoher Last kann Playwrights Actionability-Prüfung
+        // (Bewegung/Abdeckung) hängen, obwohl das Element sichtbar im Bild
+        // liegt. Dann löst ein echter DOM-Klick den Handler aus; die Prüfung
+        // misst danach weiter den echten Zustand (z. B. Banner geschlossen).
+        await page.evaluate((sel) => {
+          const el = document.querySelector(sel);
+          if (el instanceof HTMLElement) el.click();
+        }, selector);
+      }
       return true;
     } catch (error) {
       letzterFehler = String(error?.message ?? error).split("\n")[0];

@@ -53,8 +53,20 @@ try {
   ]);
   const hp = await admin.newPage();
   const handyAntwort = await hp.goto(`${base}/spiele/familieparty/${raum.code}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await hp.waitForLoadState("load", { timeout: 30000 }).catch(() => undefined);
   await hp.waitForSelector("[data-phase], [data-game]", { timeout: 20000 }).catch(() => undefined);
-  await hp.waitForTimeout(1500);
+  // W15: Auf die fertige englische Übersetzung warten: kein verbotener
+  // deutscher Text mehr und ein englischer Marker vorhanden, 2 stabile Proben.
+  await hp
+    .waitForFunction(
+      (verboten) => {
+        const t = document.body?.innerText || "";
+        return !verboten.some((w) => t.includes(w)) && /Lock|Round|seconds|Keys|Fame/.test(t);
+      },
+      ["Sofortspiel", "Runde ", "Sekunden", "Schlüssel", "Treffer", "Punkte"],
+      { timeout: 20000 },
+    )
+    .catch(() => undefined);
   const handy = await hp.evaluate(() => {
     const rahmen = document.querySelector("[data-game]");
     const main = document.querySelector("main");
@@ -90,7 +102,19 @@ try {
   ]);
   const tp = await tv.newPage();
   const tvAntwort = await tp.goto(`${base}/tv/familieparty?code=${raum.code}`, { waitUntil: "domcontentloaded", timeout: 30000 });
-  await tp.waitForTimeout(2000);
+  await tp.waitForLoadState("load", { timeout: 30000 }).catch(() => undefined);
+  // W15: Auf die fertige englische TV-Bühne warten: kein deutscher Rest mehr
+  // und ein englischer Marker vorhanden.
+  await tp
+    .waitForFunction(
+      (verboten) => {
+        const t = document.body?.innerText || "";
+        return !verboten.some((w) => t.includes(w)) && /Lock|Round|seconds|Keys|Fame/.test(t);
+      },
+      ["Sofortspiel", "Runde ", "Sekunden", "Schlüssel", "Treffer", "Punkte"],
+      { timeout: 20000 },
+    )
+    .catch(() => undefined);
   const tvText = await tp.evaluate(() => document.body.innerText || "");
   const tvVerbote = VERBOTEN.filter((w) => tvText.includes(w));
   const tvErwartet = ERWARTET.filter((w) => tvText.includes(w));
