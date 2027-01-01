@@ -82,8 +82,69 @@
   min-width: 56px;
 }
 
+/* W11 P2: Ausgabenbetrag-Formulare und TV-Fehlergrenze auf der Testfläche. */
+.testfehler__betrag {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.testfehler__betrag .ausgabebetrag {
+  margin: 0;
+}
+
+.testfehler__betrag .ausgabebetrag__knopf {
+  min-height: 48px;
+  min-width: 48px;
+}
+
+/* W11 P3: auch das Betragsfeld hält am TV 56 px Höhe (am Handy ≥ 44 px). */
+.testfehler__betrag .ausgabebetrag__feld {
+  min-height: 56px;
+}
+
+.testfehler__tv {
+  position: relative;
+  width: 100%;
+  min-height: 360px;
+  overflow: hidden;
+  border: 1px solid rgba(242, 239, 233, 0.12);
+  border-radius: 12px;
+  background: #0b0d10;
+}
+
+/* Der TV-Rahmen steht hier im normalen Fluss: so wächst er am Handy mit,
+   statt Text und Knopf abzuschneiden. */
+.testfehler__tv .tv-shell {
+  position: static;
+  width: 100%;
+  height: auto;
+  min-height: 360px;
+  overflow: visible;
+}
+
+.testfehler__tv .tv-shell .tvframe {
+  position: relative !important;
+  inset: auto !important;
+  min-height: 360px;
+  padding: 20px 16px !important;
+}
+
+@media (min-width: 900px) {
+  .testfehler__tv .tv-shell .tvframe {
+    padding: 24px 32px !important;
+  }
+}
+
 /* Sichtbarer Fokusring überall, auch bei programmatischem Startfokus. */
 .testfehler :is(button, a[href], summary, input, select, textarea):focus {
   outline: 3px solid #c9a227 !important;
   outline-offset: 3px !important;
+}
+
+/* Im eingebetteten TV-Rahmen gilt die TV-Größe (56 px, 28 px Schrift). */
+.testfehler__tv .hb-btn {
+  min-height: 56px;
+  min-width: 56px;
+  font-size: 28px;
 }

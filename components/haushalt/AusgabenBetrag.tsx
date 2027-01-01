@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { setzeAufgabeKostenAction, setzeEinkaufKostenAction } from "@/lib/haushalt/ausgabenActions";
 import { centsZuEingabe } from "@/lib/haushalt/ausgaben";
 import { t } from "@/lib/i18n/sprache";
+import { sFuer } from "@/lib/i18n/ui";
 import type { Sprache } from "@/lib/i18n/texte";
 import "./ausgaben-betrag.css";
 
@@ -18,6 +19,7 @@ export default function AusgabenBetrag({
   titel,
   cents,
   sprache = "de",
+  startFehler,
 }: {
   art: "aufgabe" | "einkauf";
   id: string;
@@ -25,11 +27,14 @@ export default function AusgabenBetrag({
   cents: number | null;
   /** W8 P1: Formulartexte in der gewählten Sprache. */
   sprache?: Sprache;
+  /** W11 P2: Nur für die gated Testseite – zeigt einen echten Fehlertext von Anfang an. */
+  startFehler?: string | null;
 }) {
   const router = useRouter();
   const tr = (key: string) => t(sprache, key);
+  const s = sFuer(sprache);
   const [wert, setWert] = useState(() => centsZuEingabe(cents));
-  const [fehler, setFehler] = useState<string | null>(null);
+  const [fehler, setFehler] = useState<string | null>(() => (startFehler ? s(startFehler) : null));
   const [fertig, setFertig] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -43,7 +48,8 @@ export default function AusgabenBetrag({
       data.set("betrag", wert);
       const result = art === "aufgabe" ? await setzeAufgabeKostenAction(data) : await setzeEinkaufKostenAction(data);
       if (!result.ok) {
-        setFehler(result.error);
+        // W11 P2: Fehlertexte der Server-Action über das Wörterbuch in DE/EN.
+        setFehler(s(result.error));
         return;
       }
       setWert(centsZuEingabe(result.cents));
