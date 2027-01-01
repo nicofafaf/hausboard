@@ -51,14 +51,16 @@ check(
     /splash-1290x2796\.png/.test(layout),
 );
 check(
-  "Service Worker: Shell-Cache v3, Offline nur für Start und Einkauf, immer frisch für APIs/Activity/TV",
-  /hausboard-shell-v3/.test(sw) &&
+  "Service Worker: Shell-Cache v4, Offline für alle Shell-Seiten (Kern: Start und Einkauf), immer frisch für APIs/Activity/TV",
+  /hausboard-shell-v4/.test(sw) &&
     /SHELL_PATHS = \["\/", "\/einkauf"\]/.test(sw) &&
+    /istImmerFrisch/.test(sw) &&
+    /_next\/static/.test(sw) &&
     /request\.mode === "navigate"/.test(sw) &&
     /cache\.put\(/.test(sw) &&
     /cache\.match\(/.test(sw) &&
-    /url\.pathname\.startsWith\("\/api\/"\)/.test(sw) &&
-    /url\.pathname\.startsWith\("\/tv"\)/.test(sw) &&
+    /p\.startsWith\("\/api\/"\)/.test(sw) &&
+    /p\.startsWith\("\/tv"\)/.test(sw) &&
     /OFFLINE_HTML/.test(sw) &&
     !/cache\.put\(\s*request\s*\)/.test(sw),
 );

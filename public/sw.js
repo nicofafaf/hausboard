@@ -1,10 +1,10 @@
-/* HausBoard-Service-Worker: macht die App installierbar, hält Start und
-   Einkauf offline bereit und bereitet Push vor. */
-const CACHE_NAME = "hausboard-shell-v3";
+/* HausBoard-Service-Worker: macht die App installierbar, hält die Shell
+   offline bereit und bereitet Push vor. */
+const CACHE_NAME = "hausboard-shell-v4";
 
-/* W6 P2: Nur diese beiden Seiten dürfen als letzter guter Stand offline
-   erscheinen. Alles andere (APIs, Activity, Lobby, TV, Spiele) geht immer
-   direkt ins Netz. */
+/* W6 P2 / W9 P2: Start und Einkauf sind die Kernseiten. Alle Shell-Seiten
+   (Navigationen außer den immer frischen Pfaden) werden mit demselben
+   Netz-zuerst-Muster gehalten: letzter guter Stand, sonst ruhige Offline-Seite. */
 const SHELL_PATHS = ["/", "/einkauf"];
 
 const OFFLINE_HTML = `<!doctype html>
@@ -40,8 +40,22 @@ function normalisierePfad(pathname) {
   return pathname || "/";
 }
 
+function istImmerFrisch(pathname) {
+  const p = normalisierePfad(pathname);
+  return (
+    p === "/verbinden" ||
+    p === "/activity" ||
+    p.startsWith("/activity/") ||
+    p.startsWith("/tv") ||
+    p.startsWith("/spiele/") ||
+    p.startsWith("/api/")
+  );
+}
+
+/* W9 P2: Jede Shell-Seite außer den immer frischen Pfaden darf offline als
+   letzter guter Stand erscheinen. */
 function istShellPfad(pathname) {
-  return SHELL_PATHS.includes(normalisierePfad(pathname));
+  return !istImmerFrisch(pathname);
 }
 
 self.addEventListener("install", () => {
@@ -79,7 +93,7 @@ async function shellAntwort(request) {
   } catch {
     try {
       const cache = await caches.open(CACHE_NAME);
-      const altar = await cache.match(key);
+      const altar = await cache.match(key, { ignoreVary: true });
       if (altar) return altar;
     } catch {
       // Kein Cache verfügbar.
@@ -101,14 +115,33 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   if (url.origin !== self.location.origin) return;
-  const fresh =
-    url.pathname === "/verbinden" ||
-    url.pathname.startsWith("/activity") ||
-    url.pathname.startsWith("/tv") ||
-    url.pathname.startsWith("/spiele/") ||
-    url.pathname.startsWith("/api/");
-  if (fresh) {
+  if (istImmerFrisch(url.pathname)) {
     event.respondWith(fetch(request, { cache: "no-store" }));
+    return;
+  }
+  // W9 P2: Gebündelte statische Dateien (JS, CSS, Icons) kommen zuerst aus dem
+  // Cache, damit ein offline geladener Stand auch ohne Browser-Cache vollständig ist.
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
+    event.respondWith(
+      (async () => {
+        try {
+          const cache = await caches.open(CACHE_NAME);
+          const treffer = await cache.match(request, { ignoreVary: true });
+          if (treffer) return treffer;
+          const antwort = await fetch(request);
+          if (antwort && antwort.ok) {
+            try {
+              await cache.put(request, antwort.clone());
+            } catch {
+              // Ohne Cache bleibt die Antwort trotzdem gültig.
+            }
+          }
+          return antwort;
+        } catch {
+          return fetch(request);
+        }
+      })(),
+    );
     return;
   }
   if (request.mode === "navigate" && istShellPfad(url.pathname)) {

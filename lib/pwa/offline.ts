@@ -4,9 +4,10 @@
  */
 
 /** Name des Shell-Cache im Service Worker; bei Regeländerung erhöhen. */
-export const PWA_SHELL_CACHE = "hausboard-shell-v3";
+export const PWA_SHELL_CACHE = "hausboard-shell-v4";
 
-/** Nur diese Seiten dürfen offline aus dem letzten guten Stand kommen. */
+/** Kernseiten der Offline-Hülle (Start und Einkauf). W9 P2: Jede Shell-Seite
+ *  außer den immer frischen Pfaden darf offline als letzter guter Stand erscheinen. */
 export const OFFLINE_SHELL_PATHS: readonly string[] = ["/", "/einkauf"];
 
 export const OFFLINE_TEXT = "Offline – letzter Stand.";
@@ -24,7 +25,8 @@ export function normalisierePfad(pathname: string): string {
 }
 
 export function istOfflineHuelle(pathname: string): boolean {
-  return OFFLINE_SHELL_PATHS.includes(normalisierePfad(pathname));
+  const pfad = normalisierePfad(pathname);
+  return !pfad.startsWith("/dev") && !istImmerFrisch(pfad);
 }
 
 /** Seiten, die niemals aus einem Cache kommen dürfen (immer Netz). */
@@ -33,7 +35,7 @@ export function istImmerFrisch(pathname: string): boolean {
   return (
     pfad === "/verbinden" ||
     pfad.startsWith("/api/") ||
-    pfad.startsWith("/activity") ||
+    (pfad === "/activity" || pfad.startsWith("/activity/")) ||
     pfad.startsWith("/tv") ||
     pfad.startsWith("/spiele/")
   );
