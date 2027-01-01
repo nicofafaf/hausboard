@@ -14,6 +14,7 @@ import {
 } from "../lib/catalog";
 import { generateCode, hashCode } from "../lib/codes";
 import { rulePoints } from "../lib/pointsRules";
+import { pruefdatenAktiv, seedPruefdaten } from "../lib/seed/pruefdaten";
 
 const prisma = new PrismaClient();
 
@@ -122,6 +123,17 @@ async function main() {
     console.log("Familien-Codes – jetzt notieren, gespeichert ist nur der Hash:");
     for (const entry of fresh) console.log(`  ${entry.name}: ${entry.code}`);
     console.log("Neu setzen (einmalige Anzeige): /verwaltung als Admin.");
+  }
+
+  // 5. Prüfdaten für Tausch, Urlaub und Einkauf (W6 P3) ----------------------
+  // Feste IDs, nur anlegen wenn sie fehlen. Schalter siehe lib/seed/pruefdaten.ts.
+  if (pruefdatenAktiv()) {
+    const ergebnis = await seedPruefdaten(prisma, catalog.tasks);
+    if (ergebnis.tausch || ergebnis.urlaub || ergebnis.einkauf > 0) {
+      console.log(
+        `Prüfdaten angelegt: Tausch ${ergebnis.tausch ? "ja" : "nein"}, Urlaub ${ergebnis.urlaub ? "ja" : "nein"}, Einkauf ${ergebnis.einkauf} Artikel.`,
+      );
+    }
   }
 
   const [people, areas, tasks] = await Promise.all([
