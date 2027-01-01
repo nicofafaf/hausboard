@@ -118,6 +118,7 @@
 
 .store__zeile {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
@@ -173,6 +174,8 @@
 
 .store__balken {
   position: relative;
+  flex: 1 0 100%;
+  width: 100%;
   height: 12px;
   overflow: hidden;
   border-radius: 6px;
