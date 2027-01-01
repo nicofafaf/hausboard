@@ -1,11 +1,18 @@
 #!/usr/bin/env node
 /**
- * TV-Rand-Check: sichtbarer Text und Karten dürfen am TV nicht näher als
- * 24 px an die Bildkante kommen und nicht darüber hinausragen.
+ * TV-Rand-Check (W14): aktuelle TV-Chrome-Regel statt alter 24-px-überall-Regel.
+ *
+ *  - Leisten/Chrome (feste TV-Leiste `.tvbar`, Farbtasten `.tvkeys`,
+ *    Diashow-Kopf `.tvd__kopf`, Koppeln-Kopf `.tvpair__head`): mindestens 8 px
+ *    Abstand zur Bildkante, nichts ragt darüber hinaus (typisch 10–12 px).
+ *  - Inhalt (aller sichtbarer Text und alle Karten außerhalb der Chrome-Bereiche):
+ *    mindestens 24 px Abstand zur Bildkante, nichts ragt darüber hinaus.
+ *  - Die Begrüßungs-/Auftrittsfläche `[data-begr]` ist ein Overlay und wird nicht
+ *    als Seiteninhalt gemessen.
  *
  * Szene: „Wenn ich alle TV-Seiten bei 1280×720 öffne, und ich sichtbaren Text
- * und Karten gegen die Bildkante messe, dann kommt nichts näher als 24 px an
- * den Rand und nichts ragt darüber hinaus.“ Dasselbe bei 1920×1080.
+ * und Karten gegen die Bildkante messe, dann hält Chrome 8 px und Inhalt 24 px
+ * Abstand zur Kante, und nichts ragt darüber hinaus.“ Dasselbe bei 1920×1080.
  *
  * Gemessen wird der sichtbare Teil (Schnitt mit allen klippenden Vorfahren):
  *  - Text: jeder sichtbare Textknoten über seine echten Zeilenrechtecke
@@ -22,7 +29,11 @@ import { startTvCheck } from "./lib/tv-check-env.mjs";
 
 const OUT = path.join("screenshots", "tv-rand");
 fs.mkdirSync(OUT, { recursive: true });
-const RAND = 24;
+// Aktuelle TV-Chrome-Regel: Leisten/Chrome 8 px Mindestabstand, Inhalt 24 px.
+const CHROME_RAND = 8;
+const INHALT_RAND = 24;
+const CHROME_SEL = ".tvbar, .tvkeys, .tvd__kopf, .tvpair__head";
+const OVERLAY_SEL = "[data-begr]";
 const ROUTES = [
   ["/", "Startseite"],
   ["/tv", "/tv"],
@@ -70,9 +81,11 @@ function check(sentence, cond, detail) {
   console.log(`${ok ? "OK  " : "FAIL"} ${sentence}${detail === undefined ? "" : ` ${JSON.stringify(detail).slice(0, 900)}`}`);
 }
 
-const MESSEN = (rand) => {
+const MESSEN = (regeln) => {
   const W = innerWidth;
   const H = innerHeight;
+  const chromeSel = ".tvbar, .tvkeys, .tvd__kopf, .tvpair__head";
+  const overlaySel = "[data-begr]";
   const clipOf = (el) => {
     let clip = { l: 0, t: 0, r: W, b: H };
     for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
@@ -91,7 +104,7 @@ const MESSEN = (rand) => {
     }
     return true;
   };
-  const pruefen = (r, clip, eintrag, liste, ausListe) => {
+  const pruefen = (r, clip, eintrag, liste, ausListe, rand) => {
     const l = Math.max(r.left, clip.l);
     const t = Math.max(r.top, clip.t);
     const rr = Math.min(r.right, clip.r);
@@ -102,7 +115,7 @@ const MESSEN = (rand) => {
     for (const k of Object.keys(kanten)) if (kanten[k] < kanten[kante]) kante = k;
     const abstand = +kanten[kante].toFixed(1);
     if (abstand >= rand) return;
-    const eintrag2 = { ...eintrag, l: +l.toFixed(1), t: +t.toFixed(1), r: +rr.toFixed(1), b: +bb.toFixed(1), kante, abstand, raus: abstand < 0 };
+    const eintrag2 = { ...eintrag, l: +l.toFixed(1), t: +t.toFixed(1), r: +rr.toFixed(1), b: +bb.toFixed(1), kante, abstand, raus: abstand < 0, bereich: rand === regeln.chrome ? "chrome" : "inhalt", regel: rand };
     ausListe.push(eintrag2);
     liste.push(eintrag2);
   };
@@ -116,20 +129,24 @@ const MESSEN = (rand) => {
     const text = (node.textContent || "").replace(/\s+/g, " ").trim();
     if (!text) continue;
     const el = node.parentElement;
-    if (!el || el.closest(skipSel) || !sichtbar(el)) continue;
+    if (!el || el.closest(skipSel) || el.closest(overlaySel) || !sichtbar(el)) continue;
     const range = document.createRange();
     range.selectNodeContents(node);
     const rects = [...range.getClientRects()];
     if (!rects.length) continue;
     const clip = clipOf(el);
-    for (const r of rects) pruefen(r, clip, { text: text.slice(0, 40), art: "text", cls: String(el.className || el.tagName).slice(0, 36) }, alle, texte);
+    const rand = el.closest(chromeSel) ? regeln.chrome : regeln.inhalt;
+    for (const r of rects) pruefen(r, clip, { text: text.slice(0, 40), art: "text", cls: String(el.className || el.tagName).slice(0, 36) }, alle, texte, rand);
   }
   for (const el of document.querySelectorAll("a[href], button, [role='button'], [data-tvs-card], [data-tvt-card]")) {
-    if (el.closest(".tvbar") || el.closest(skipSel) || !sichtbar(el)) continue;
+    // Karten/Links in Leisten/Chrome sind Teil der Leiste und werden nur über
+    // ihren Text (oben, mit Chrome-Regel) gemessen, nicht als Inhaltskarte.
+    if (el.closest(skipSel) || el.closest(overlaySel) || el.closest(chromeSel) || !sichtbar(el)) continue;
     const r = el.getBoundingClientRect();
     if (r.width < 1 || r.height < 1) continue;
     const clip = clipOf(el);
-    pruefen(r, clip, { text: (el.textContent || el.getAttribute("aria-label") || el.tagName).replace(/\s+/g, " ").trim().slice(0, 40), art: "karte", cls: String(el.className || el.tagName).slice(0, 36) }, alle, karten);
+    const rand = regeln.inhalt;
+    pruefen(r, clip, { text: (el.textContent || el.getAttribute("aria-label") || el.tagName).replace(/\s+/g, " ").trim().slice(0, 40), art: "karte", cls: String(el.className || el.tagName).slice(0, 36) }, alle, karten, rand);
   }
   return { texte, karten, alle, scroll: { sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight, w: W, h: H } };
 };
@@ -156,6 +173,7 @@ try {
     const seiten = {};
     const pageerrorsAll = [];
     let treffer = 0;
+    let inhaltGesamt = 0;
     for (const [route, label] of ROUTES) {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, storageState: TV_STATE, reducedMotion: "reduce", deviceScaleFactor: 1, locale: "de-DE" });
       await ctx.addInitScript(() => {
@@ -178,10 +196,12 @@ try {
         await page.waitForFunction(() => document.body.classList.contains("has-tvbar"), null, { timeout: 8000 }).catch(() => {});
       }
       await page.waitForTimeout(600);
-      const m = await page.evaluate(MESSEN, RAND);
-      const kurz = m.alle.map((t) => ({ text: t.text, art: t.art, cls: t.cls, l: t.l, t: t.t, r: t.r, b: t.b, kante: t.kante, abstand: t.abstand }));
+      const m = await page.evaluate(MESSEN, { chrome: CHROME_RAND, inhalt: INHALT_RAND });
+      const kurz = m.alle.map((t) => ({ text: t.text, art: t.art, cls: t.cls, l: t.l, t: t.t, r: t.r, b: t.b, kante: t.kante, abstand: t.abstand, bereich: t.bereich, regel: t.regel }));
       treffer += kurz.length;
-      if (kurz.length) seiten[label] = { anzahl: kurz.length, treffer: kurz.slice(0, 80) };
+      const inhaltTreffer = kurz.filter((t) => t.bereich === "inhalt").length;
+      if (inhaltTreffer) inhaltGesamt += inhaltTreffer;
+      if (kurz.length) seiten[label] = { anzahl: kurz.length, inhalt: inhaltTreffer, treffer: kurz.slice(0, 80) };
       if (route === "/tv/uebersicht" || route === "/tv/spiele" || route === "/tv" || route === "/tv/pack" || route === "/tv/buehne") {
         await page.screenshot({ path: path.join(OUT, `rand-${route.replace(/\//g, "-").slice(1)}-${w}x${h}.png`) }).catch(() => {});
       }
@@ -189,9 +209,9 @@ try {
     }
     bericht[`${w}x${h}`] = seiten;
     check(
-      `Wenn ich alle ${ROUTES.length} TV-Seiten bei ${w}×${h} öffne, und ich sichtbaren Text und Karten gegen die Bildkante messe, dann kommt nichts näher als ${RAND} px an den Rand und nichts ragt darüber hinaus.`,
+      `Wenn ich alle ${ROUTES.length} TV-Seiten bei ${w}×${h} öffne, und ich sichtbaren Text und Karten gegen die Bildkante messe, dann hält Chrome ${CHROME_RAND} px und Inhalt ${INHALT_RAND} px Abstand zur Kante, und nichts ragt darüber hinaus.`,
       treffer === 0 && pageerrorsAll.length === 0,
-      { seiten: ROUTES.length, seitenMitTreffer: Object.keys(seiten).length, treffer, probleme: Object.fromEntries(Object.entries(seiten).map(([k, v]) => [k, v.treffer.slice(0, 3)])), pageerrors: pageerrorsAll.slice(0, 3) },
+      { seiten: ROUTES.length, seitenMitTreffer: Object.keys(seiten).length, treffer, inhaltTreffer: inhaltGesamt, probleme: Object.fromEntries(Object.entries(seiten).map(([k, v]) => [k, { anzahl: v.anzahl, inhalt: v.inhalt, treffer: v.treffer.slice(0, 3) }])), pageerrors: pageerrorsAll.slice(0, 3) },
     );
   }
   fs.writeFileSync(path.join("tmp", "tv-rand-check.json"), JSON.stringify({ results, failures, bericht }, null, 2));

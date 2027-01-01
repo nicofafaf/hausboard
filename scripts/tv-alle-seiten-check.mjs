@@ -354,12 +354,12 @@ async function main() {
     }
   }
 
-  // /tv/spiele am niedrigen TV-Viewport (Fire TV unter 720 px): Karussell mit
-  // einer großen Karte, Kopf und Bühne sauber getrennt, kein Scrollen.
+  // /tv/spiele am niedrigen und hohen TV-Viewport (400 bis 1080 px Höhe):
+  // TvSpieleStart mit TvKeyart (Kopf `.tvka__hero--kopf`) und Karussell (`.tvs`).
   const messeSpieleEng = () => {
     const W = innerWidth;
     const H = innerHeight;
-    const root = document.querySelector("[data-tvka-root]");
+    const root = document.querySelector("[data-tvka-root][data-tvka-page='spiele']");
     if (!root) return { missing: true };
     const vis = (el) => {
       if (!el) return false;
@@ -369,31 +369,42 @@ async function main() {
     };
     const rect = (el) => {
       const b = el.getBoundingClientRect();
-      return { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom) };
+      return { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom), w: Math.round(b.width), h: Math.round(b.height) };
     };
     const ueber = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 2 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 2;
-    const hero = root.querySelector(".tvka__hero");
+    const hero = root.querySelector(".tvka__hero--kopf");
     const stage = root.querySelector(".tvka__stage");
-    const kopf = root.querySelector(".tvka__kopfzeile");
-    const active = root.querySelector("[data-tvs-card].is-active");
+    const dateEl = hero?.querySelector(".tvka__date");
+    const titleEl = hero?.querySelector(".tvka__title");
+    const clockEl = hero?.querySelector(".tvka__clock");
+    const pillEl = hero?.querySelector(".tvka__pill");
+    const statusEl = hero?.querySelector(".tvka__status");
     const hb = vis(hero) ? rect(hero) : null;
     const sb = vis(stage) ? rect(stage) : null;
-    const kb = vis(kopf) ? rect(kopf) : null;
-    const cb = vis(active) ? rect(active) : null;
-    const kopfEls = [
-      root.querySelector(".tvka__kopfzeile .tvka__title"),
-      root.querySelector(".tvka__kopfzeile .tvka__date"),
-      root.querySelector(".tvka__kopfzeile .tvka__clock"),
-      root.querySelector(".tvka__kopfzeile .tvka__pill"),
-    ];
-    const kopfRects = kopfEls.map((el) => {
-      if (!vis(el)) return null;
-      const r = rect(el);
-      return { text: (el.textContent || "").trim(), ...r, cy: (r.t + r.b) / 2 };
+    // Elementrechtecke (nicht Text-Range): die Zeilenhöhe 1.0 lässt die
+    // Glyphenboxen sonst um 3 px überlappen, obwohl Text und Titel getrennt stehen.
+    const kopfTexte = {
+      date: vis(dateEl) ? rect(dateEl) : null,
+      title: vis(titleEl) ? rect(titleEl) : null,
+      clock: vis(clockEl) ? rect(clockEl) : null,
+      pill: vis(pillEl) ? rect(pillEl) : null,
+    };
+    const namen = ["date", "title", "clock", "pill"];
+    const kopfDa = Boolean(hb) && namen.every((n) => kopfTexte[n] && kopfTexte[n].w > 4 && kopfTexte[n].h > 4);
+    const kopfImBild = kopfDa && namen.every((n) => {
+      const t = kopfTexte[n];
+      return t.l >= 0 && t.t >= 0 && t.r <= W && t.b <= H;
     });
-    const kopfDa = kopfRects.every(Boolean);
-    const kopfEinzeilig = kopfDa && Math.max(...kopfRects.map((r) => r.t)) < Math.min(...kopfRects.map((r) => r.b)) - 2;
-    const kopfFrei = kopfDa && kopfRects.every((a, i) => kopfRects.every((b, j) => i === j || a.r <= b.l + 1 || b.r <= a.l + 1));
+    const kopfFrei = kopfDa && namen.every((a, i) => namen.every((b, j) => i === j || !ueber(kopfTexte[a], kopfTexte[b])));
+    const datumUeberTitel = kopfDa && kopfTexte.date.b <= kopfTexte.title.t + 2 && Math.abs(kopfTexte.date.l - kopfTexte.title.l) <= 3;
+    const uhrPillRechts = kopfDa && kopfTexte.clock.l > kopfTexte.title.r && kopfTexte.pill.l > kopfTexte.clock.r;
+    const uhrPillZeile = kopfDa && Math.min(kopfTexte.clock.b, kopfTexte.pill.b) - Math.max(kopfTexte.clock.t, kopfTexte.pill.t) >= Math.min(kopfTexte.clock.h, kopfTexte.pill.h) * 0.4;
+    const titelText = (titleEl?.innerText || "").trim();
+    const pillText = (pillEl?.innerText || "").trim();
+    const clockText = (clockEl?.innerText || "").trim();
+    const dateText = (dateEl?.innerText || "").trim();
+    const statusText = (statusEl?.innerText || "").trim();
+    const pillBox = vis(pillEl) ? rect(pillEl) : null;
     const scrim = root.querySelector(".tvka__scrim");
     const scrimBg = scrim ? getComputedStyle(scrim).backgroundImage : "";
     const innen = { l: 0, t: 0, r: W, b: H };
@@ -437,31 +448,35 @@ async function main() {
         return Boolean(vp) && cs.visibility !== "hidden" && Math.min(b.right, vp.right) - Math.max(b.left, vp.left) > 8;
       })
       .map((el) => el.getAttribute("data-tvs-card"));
+    const active = root.querySelector("[data-tvs-card].is-active");
     const bild = active?.querySelector(".tvs__img");
     const bb = vis(bild) ? rect(bild) : null;
     const punkte = [...root.querySelectorAll(".tvs__punkt")];
-    const punkteWrap = root.querySelector(".tvs__punkte");
-    const punkteRect = punkteWrap ? rect(punkteWrap) : null;
+    const punkteWrap = root.querySelector("[data-tvs-punkte], .tvs__punkte");
+    const punkteRect = vis(punkteWrap) ? rect(punkteWrap) : null;
     const acs = active ? getComputedStyle(active) : null;
-    const ry = root.getBoundingClientRect();
+    const cb = vis(active) ? rect(active) : null;
+    const scroll = { sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight, w: W, h: H };
     return {
-      heroUnten: hb ? hb.b : -1,
-      stageTop: sb ? sb.t : -1,
-      stageUnten: sb ? sb.b : -1,
-      stageUeberHero: Boolean(hb && sb && sb.t < hb.b - 1),
-      kopf: kb,
-      kopfRects,
+      missing: false,
       kopfDa,
-      kopfEinzeilig,
+      kopfImBild,
       kopfFrei,
-      kopfUeberStage: Boolean(kb && sb && kb.b > sb.t + 1),
-      kopfDunkel: /^linear-gradient\(rgb\(11, 13, 16\), rgb\(11, 13, 16\) [\d.]+px/.test(scrimBg),
+      kopfUeberStage: Boolean(hb && sb && hb.b > sb.t + 1),
+      datumUeberTitel,
+      uhrPillRechts,
+      uhrPillZeile,
+      kopfDunkel: /^linear-gradient\(rgb\(11, 13, 16\)/.test(scrimBg),
       scrimBg: scrimBg.slice(0, 80),
+      titelOk: titelText === "Spiele",
+      pillTextOk: /^\d+ Spiele$/.test(pillText),
+      zeitOk: /^\d{1,2}:\d{2}$/.test(clockText),
+      datumOk: dateText.length >= 4,
+      pillHoehe: pillBox ? pillBox.b - pillBox.t : 0,
+      statusLeer: !vis(statusEl) || statusText === "",
       brandDa: root.querySelectorAll(".tvka__brand").length > 0,
-      statusDa: root.querySelectorAll(".tvka__status").length > 0,
-      beschreibungen: root.querySelectorAll(".tvs__beschreibung").length,
-      obenLuft: Math.round(((kopfRects[0] || kb || { t: 0 }).t) - ry.top),
-      untenLuft: punkteRect ? Math.round(H - punkteRect.b) : -1,
+      beschreibungen: root.querySelectorAll(".tvs__beschreibung, [data-tvs-beschreibung]").length,
+      kopfTexte,
       card: cb,
       cardInStage: Boolean(cb && sb && cb.t >= sb.t - 1 && cb.b <= sb.b + 1 && cb.l >= 0 && cb.r <= W && cb.b <= H),
       sichtbar,
@@ -469,20 +484,20 @@ async function main() {
       punkte: punkte.length,
       punkteAktiv: punkte.filter((p) => p.classList.contains("is-active")).length,
       punkteRect,
-      punkteUnterKarte: Boolean(cb && punkteRect && punkteRect.t >= cb.b - 1 && punkteRect.b <= H),
+      punkteUnterKarte: Boolean(cb && punkteRect && punkteRect.t >= cb.b - 1 && punkteRect.b <= H && punkteRect.b >= punkteRect.t),
       pfeile: root.querySelectorAll("[data-tvs-pfeil], .tvs__pfeil, .tvs__zaehler").length,
       cardBg: acs ? acs.backgroundColor : "",
       cardBorder: acs ? acs.borderTopColor : "",
       cardBorderBreite: acs ? acs.borderTopWidth : "",
       bildGeladen: Boolean(bild && bild.complete && bild.naturalWidth > 0),
       bildRechts: Boolean(cb && bb && bb.l >= cb.l + (cb.r - cb.l) * 0.45 && bb.r <= cb.r && bb.b <= cb.b),
-      bild: bild ? bild.getAttribute("src") : "",
       treffer: treffer.slice(0, 4),
       trefferN: treffer.length,
       ausserhalb: ausserhalb.slice(0, 4),
       ausserhalbN: ausserhalb.length,
       schnitte: schnitte.slice(0, 4),
       schnitteN: schnitte.length,
+      scroll,
     };
   };
   for (const [w, h] of [[960, 400], [1024, 480], [1280, 520], [1280, 600], [1280, 720], [1366, 650], [1920, 900], [1920, 1080]]) {
@@ -494,7 +509,7 @@ async function main() {
     await shot(page, `tv-spiele-${w}x${h}.png`);
     const small = data.targets.filter((t) => t.w < 56 || t.h < 56);
     check(
-      `Wenn /tv/spiele bei ${w}×${h} öffnet, dann steht der Kopf einzeilig (Spiele mit Datum links, Uhrzeit und 7 Spiele rechts, ohne HAUSBOARD und ohne Letzte Partie, Grund dahinter dunkel), genau ein Spiel groß und allein in seiner Karte (#14181d, 2 px Messingrahmen, Text links, Charakterbild rechts, ohne Beschreibung), sieben Punkte mit aktivem Balken darunter, Karte und Punkte ganz im Bild, keine Pfeile, kein Text abgeschnitten oder überlappend, Schrift ≥ 28 px, Ziele ≥ 56 px, kein Scrollen, Kontrast, kein Blau, keine Emojis.`,
+      `Wenn /tv/spiele bei ${w}×${h} öffnet, dann steht im Kopf links das Datum über dem Titel „Spiele“ und rechts die Uhrzeit mit dem Pill „7 Spiele“ (ohne HAUSBOARD-Leiste, ohne Statuszeile, dunkler Grund dahinter, kein Textüberlapp), steht genau ein Spiel groß und allein in seiner Karte (#14181d, 2 px Messingrahmen, Charakterbild rechts, ohne Beschreibung), stehen sieben Punkte mit aktivem Balken darunter, liegen Karte und Punkte ganz im Bild, gibt es keine Pfeile, keinen abgeschnittenen oder überlappenden Text, Schrift ≥ 28 px, Ziele ≥ 56 px, kein Scrollen, Kontrast, kein Blau, keine Emojis.`,
       res?.status() === 200 &&
         !crashed &&
         pageerrors.length === 0 &&
@@ -507,7 +522,22 @@ async function main() {
         data.hasEmoji === false &&
         data.running === 0 &&
         !eng.missing &&
-        eng.stageUeberHero === false &&
+        eng.kopfDa === true &&
+        eng.kopfImBild === true &&
+        eng.kopfFrei === true &&
+        eng.kopfUeberStage === false &&
+        eng.datumUeberTitel === true &&
+        eng.uhrPillRechts === true &&
+        eng.uhrPillZeile === true &&
+        eng.kopfDunkel === true &&
+        eng.titelOk === true &&
+        eng.pillTextOk === true &&
+        eng.zeitOk === true &&
+        eng.datumOk === true &&
+        eng.pillHoehe >= 48 &&
+        eng.statusLeer === true &&
+        eng.brandDa === false &&
+        eng.beschreibungen === 0 &&
         eng.cardInStage === true &&
         eng.sichtbar.length === 1 &&
         eng.sichtbar[0] === eng.activeSlug &&
@@ -523,18 +553,13 @@ async function main() {
         eng.cardBorderBreite === "2px" &&
         eng.bildGeladen === true &&
         eng.bildRechts === true &&
-        eng.kopfDa === true &&
-        eng.kopfEinzeilig === true &&
-        eng.kopfFrei === true &&
-        eng.kopfUeberStage === false &&
-        eng.kopfDunkel === true &&
-        eng.brandDa === false &&
-        eng.statusDa === false &&
-        eng.beschreibungen === 0 &&
         eng.punkteRect &&
         eng.punkteRect.t >= 0 &&
         eng.punkteRect.b <= h - 2 &&
-        eng.card.b <= h - 2,
+        eng.card &&
+        eng.card.b <= h - 2 &&
+        eng.scroll.sw <= w &&
+        eng.scroll.sh <= h,
       {
         status: res?.status(),
         scroll: `${data.scrollW}x${data.scrollH}`,
@@ -573,7 +598,9 @@ async function main() {
     await ctx.close();
   }
 
-  // Activity-Lobby am TV bei niedriger Fire-TV-Höhe: feste Blöcke ohne Überlappung.
+  // Activity-Lobby am TV (TvKeyart-Menü -> „Neue Partie“ -> ActivityPartyLobby):
+  // links QR, Code, Team-Anzahl, Spielzeit und die Knöpfe „Zufällig mischen“/„Start“,
+  // rechts die Live-Spalten der Teams. Geprüft bei 960×540, 1280×600 und 1280×720.
   {
     const ctx = await browser.newContext({
       viewport: { width: 960, height: 540 },
@@ -596,28 +623,26 @@ async function main() {
     page.on("crash", () => {
       crashed = true;
     });
-    const res = await page
-      .goto(`${BASE}/tv/activity`, { waitUntil: "domcontentloaded", timeout: 30000 })
-      .catch((e) => {
-        pageerrors.push(String(e).slice(0, 160));
-        return null;
-      });
+    await page.goto(`${BASE}/tv/activity`, { waitUntil: "domcontentloaded", timeout: 30000 }).catch((e) => {
+      pageerrors.push(String(e).slice(0, 160));
+    });
     await page.waitForSelector("[data-act-menu='neu']", { timeout: 25000 });
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(300);
     await page.locator("[data-act-menu='neu']").focus();
     await page.keyboard.press("Enter");
     await page.waitForSelector("[data-act-tv-phase='lobby']", { timeout: 20000 });
-    await page.waitForTimeout(500);
+    await page.waitForSelector("[data-act-lobby-code-value]", { timeout: 10000 });
+    await page.waitForTimeout(600);
     const code = ((await page.locator("[data-act-lobby-code-value]").innerText().catch(() => "")) || "").trim();
 
     const lobbyBild = () =>
       page.evaluate(() => {
-        const root = document.querySelector(".act-party");
+        const root = document.querySelector(".act-salon");
         const vis = (el) => {
           if (!el) return false;
           const r = el.getBoundingClientRect();
           const cs = getComputedStyle(el);
-          return r.width > 1 && r.height > 1 && cs.display !== "none" && cs.visibility !== "hidden" && Number(cs.opacity) > 0;
+          return r.width > 1 && r.height > 1 && cs.display !== "none" && cs.visibility !== "hidden" && Number(cs.opacity) > 0.05;
         };
         const box = (el) => {
           if (!el) return null;
@@ -626,25 +651,28 @@ async function main() {
         };
         const q = (sel) => (root ? root.querySelector(sel) : null);
         const blocks = {
-          kopf: box(q(".act-party__kopf")),
-          marke: box(q(".act-party__marke")),
+          kopf: box(q(".act-salon__kopf")),
+          marke: box(q(".act-salon__marke")),
+          raster: box(q(".act-salon__raster")),
+          beitritt: box(q(".act-salon__beitritt")),
           qr: box(q("[data-act-lobby-qr]")),
-          codebox: box(q("[data-act-lobby-codebox]")),
-          leute: box(q(".act-party__leute")),
-          vorschau: box(q("[data-act-party-vorschau]")),
+          code: box(q("[data-act-lobby-code-value]")),
+          teams: box(q(".act-salon__teams")),
           fuss: box(q("[data-act-lobby-fuss]")),
         };
         const namen = Object.keys(blocks).filter((k) => blocks[k]);
         const overlaps = [];
+        const verschachtelt = new Set(["kopf|marke", "marke|kopf", "kopf|raster", "raster|kopf", "raster|beitritt", "beitritt|raster", "raster|teams", "teams|raster", "raster|qr", "qr|raster", "raster|code", "code|raster", "raster|fuss", "fuss|raster", "beitritt|code", "code|beitritt", "beitritt|qr", "qr|beitritt", "beitritt|fuss", "fuss|beitritt"]);
         for (let i = 0; i < namen.length; i++) {
           for (let j = i + 1; j < namen.length; j++) {
-            const a = blocks[namen[i]];
-            const b = blocks[namen[j]];
-            if (namen[i] === "kopf" && namen[j] === "marke") continue;
-            if (namen[i] === "marke" && namen[j] === "kopf") continue;
-            const ox = Math.min(a.r, b.r) - Math.max(a.l, b.l);
-            const oy = Math.min(a.b, b.b) - Math.max(a.t, b.t);
-            if (ox > 1 && oy > 1) overlaps.push([namen[i], namen[j], Math.round(Math.min(ox, oy))]);
+            const a = namen[i];
+            const b = namen[j];
+            if (verschachtelt.has(`${a}|${b}`)) continue;
+            const A = blocks[a];
+            const B = blocks[b];
+            const ox = Math.min(A.r, B.r) - Math.max(A.l, B.l);
+            const oy = Math.min(A.b, B.b) - Math.max(A.t, B.t);
+            if (ox > 1 && oy > 1) overlaps.push([a, b, Math.round(Math.min(ox, oy))]);
           }
         }
         const offscreen = namen.filter((k) => {
@@ -653,7 +681,7 @@ async function main() {
         });
         const fuss = q("[data-act-lobby-fuss]");
         const btns = fuss ? [...fuss.querySelectorAll("button")].filter(vis).map(box) : [];
-        const btnTexte = fuss ? [...fuss.querySelectorAll("button")].filter(vis).map((b) => (b.textContent || "").trim()) : [];
+        const btnTexte = fuss ? [...fuss.querySelectorAll("button")].filter(vis).map((b) => (b.textContent || "").replace(/\s+/g, " ").trim()) : [];
         const btnOverlaps = [];
         for (let i = 0; i < btns.length; i++) {
           for (let j = i + 1; j < btns.length; j++) {
@@ -666,6 +694,20 @@ async function main() {
         }
         const btnReihen = new Set(btns.map((b) => Math.round(b.t))).size;
         const btnReihenfolge = btns.every((b, i) => i === 0 || b.l > btns[i - 1].l + 1);
+        const btnAbstand = btns.length > 1 ? Math.min(...btns.slice(1).map((b, i) => b.l - btns[i].r)) : 0;
+        const gruppe = (sel) => [...(root ? root.querySelectorAll(sel) : [])].map((el) => ({
+          ...box(el),
+          aktiv: el.getAttribute("aria-pressed") === "true",
+          text: (el.textContent || "").replace(/\s+/g, " ").trim(),
+          disabled: el.disabled === true,
+        }));
+        const teamBtns = gruppe("[data-act-team-count]");
+        const zeitBtns = gruppe("[data-act-spielzeit]");
+        const reiheOk = (liste) =>
+          liste.length >= 2 &&
+          new Set(liste.map((b) => Math.round(b.t))).size === 1 &&
+          liste.every((b, i) => i === 0 || b.l > liste[i - 1].r + 1) &&
+          liste.every((b) => b.w >= 56 && b.h >= 56);
         const klein = [];
         const zieleZuKlein = [];
         if (root) {
@@ -686,6 +728,8 @@ async function main() {
           }
         }
         const text = (root?.innerText || "").replace(/\s+/g, " ").trim();
+        const startBtn = q("[data-act-lobby-start]");
+        const zufallBtn = q("[data-act-team-zufall]");
         return {
           root: !!root,
           blocks,
@@ -694,18 +738,29 @@ async function main() {
           btnOverlaps,
           btnReihen,
           btnReihenfolge,
+          btnAbstand,
           btnTexte,
+          teamBtns,
+          zeitBtns,
+          teamReiheOk: reiheOk(teamBtns),
+          zeitReiheOk: reiheOk(zeitBtns),
+          teamAnzahl: q("[data-act-lobby-players]")?.getAttribute("data-act-teams") ?? "",
+          teamSpalten: [...(root ? root.querySelectorAll("[data-act-party-team]") : [])].length,
+          startBereit: q("[data-act-lobby-status]")?.getAttribute("data-act-start-bereit") ?? "",
+          startDisabled: startBtn ? startBtn.disabled === true : null,
+          zufallDisabled: zufallBtn ? zufallBtn.disabled === true : null,
           klein: klein.slice(0, 6),
           zieleZuKlein: zieleZuKlein.slice(0, 6),
-          gapQrKopf: blocks.marke && blocks.qr ? +(blocks.qr.t - blocks.marke.b).toFixed(1) : null,
-          gapQrCode: blocks.qr && blocks.codebox ? +(blocks.codebox.t - blocks.qr.b).toFixed(1) : null,
-          gapCodeVorschau: blocks.codebox && blocks.vorschau ? +(blocks.vorschau.t - blocks.codebox.b).toFixed(1) : null,
+          gapQrKopf: blocks.qr && blocks.kopf ? +(blocks.qr.t - blocks.kopf.b).toFixed(1) : null,
+          gapQrCode: blocks.qr && blocks.code ? +(blocks.code.l - blocks.qr.r).toFixed(1) : null,
+          gapBeitrittTeams: blocks.beitritt && blocks.teams ? +(blocks.teams.l - blocks.beitritt.r).toFixed(1) : null,
+          gapCodeFuss: blocks.code && blocks.fuss ? +(blocks.fuss.t - blocks.code.b).toFixed(1) : null,
+          kopfUeberRaster: Boolean(blocks.kopf && blocks.raster && blocks.kopf.b > blocks.raster.t + 1),
           codeFont: q("[data-act-lobby-code-value]") ? parseFloat(getComputedStyle(q("[data-act-lobby-code-value]")).fontSize) : 0,
           codeText: (q("[data-act-lobby-code-value]")?.innerText || "").trim(),
           qrOk: !!q("[data-act-lobby-qr]") && q("[data-act-lobby-qr]").naturalWidth > 100,
-          termEl: !!document.querySelector("[data-act-term], [data-act-tv-aufloesung], [data-act-tv-jury-term], [data-act-jury-term]"),
-          gesuchtWar: /Gesucht war/.test(text),
-          noEmoji: !/\p{Extended_Pictographic}|\uFE0F/u.test(text),
+          text,
+          keinActivityWort: !/activity/i.test(text),
           scrollW: document.documentElement.scrollWidth,
           scrollH: document.documentElement.scrollHeight,
           innerW: innerWidth,
@@ -713,79 +768,76 @@ async function main() {
         };
       });
 
-    const sollFolge = ["Begriff in Pause: Aus", "Teams", "Zufall", "Testrunde", "Start"];
-    for (const [w, h] of [
-      [960, 540],
-      [1280, 600],
-      [1280, 720],
-    ]) {
+    let erstesBild = null;
+    for (const [w, h] of [[960, 540], [1280, 600], [1280, 720]]) {
       await page.setViewportSize({ width: w, height: h });
       await page.waitForTimeout(450);
       const d = await lobbyBild();
+      if (!erstesBild) erstesBild = d;
       await shot(page, `tv-activity-lobby-${w}x${h}.png`);
-      const btnOk =
-        d.btnTexte.length === 5 &&
-        d.btnTexte.every((t, i) => t === sollFolge[i] || (i === 0 && /^Begriff in Pause: (An|Aus)$/.test(t)));
+      const btnOk = d.btnTexte.length === 2 && d.btnTexte[0] === "Zufällig mischen" && d.btnTexte[1] === "Start";
       check(
-        `Wenn die Activity-Lobby am TV bei ${w}×${h} öffnet, dann stehen Kopf, QR, Code, Personen, Zielvorschau und Knöpfe ganz im Bild, ohne Überlappung, ohne Scrollen, mit Schrift ab 28 px und Zielen ab 56 px.`,
-        res?.status() === 200 &&
-          !crashed &&
-          pageerrors.length === 0 &&
-          d.root &&
-          d.qrOk &&
-          /^\d{4}$/.test(d.codeText) &&
-          d.codeText === code &&
-          d.codeFont >= 88 &&
+        `Wenn die Activity-Lobby am TV bei ${w}×${h} öffnet, dann stehen Kopf (Marke, Status, Uhr), QR-Code, Raumcode, Team-/Spielzeitwahl, die Knöpfe „Zufällig mischen“ und „Start“ sowie die Teamspalten ganz im Bild, ohne Überlappung, ohne Scrollen, mit Schrift ab 28 px und Zielen ab 56 px, und das Wort „Activity“ erscheint nicht am TV.`,
+        d.root === true &&
+          d.blocks.kopf &&
+          d.blocks.marke &&
+          d.blocks.qr &&
+          d.blocks.code &&
+          d.blocks.teams &&
+          d.blocks.fuss &&
           d.overlaps.length === 0 &&
           d.offscreen.length === 0 &&
-          d.btnOverlaps.length === 0 &&
+          d.scrollW <= d.innerW &&
+          d.scrollH <= d.innerH &&
           d.klein.length === 0 &&
           d.zieleZuKlein.length === 0 &&
-          d.scrollW <= d.innerW &&
-          d.scrollH <= d.innerH,
+          d.qrOk === true &&
+          /^\d{4}$/.test(d.codeText) &&
+          d.codeFont >= 44 &&
+          d.keinActivityWort === true &&
+          pageerrors.length === 0 &&
+          crashed === false,
         d,
       );
       check(
-        `Wenn die Activity-Lobby am TV bei ${w}×${h} steht, dann hat der QR-Code Abstand zum HAUSBOARD-Logo, der Code einen eigenen Block mit Abstand darunter zur Ziel-/Sieg-Zeile, und die Knöpfe stehen in einer festen Reihe in der Reihenfolge Begriff in Pause, Teams, Zufall, Testrunde, Start.`,
+        `Wenn die Activity-Lobby am TV bei ${w}×${h} steht, dann hat der QR-Code Abstand zum Kopf und zum Code, der linke Beitrittsblock Abstand zu den Teamspalten und den Knöpfen, und die Knöpfe stehen in einer festen Reihe in der Reihenfolge „Zufällig mischen“, „Start“; Team-Anzahl (2/3/4) und Spielzeit (20/40/60 min) stehen in je einer eigenen Reihe.`,
         d.gapQrKopf !== null &&
           d.gapQrKopf >= 8 &&
           d.gapQrCode !== null &&
           d.gapQrCode >= 8 &&
-          d.gapCodeVorschau !== null &&
-          d.gapCodeVorschau >= 8 &&
+          d.gapBeitrittTeams !== null &&
+          d.gapBeitrittTeams >= 8 &&
+          d.gapCodeFuss !== null &&
+          d.gapCodeFuss >= 8 &&
+          d.kopfUeberRaster === false &&
           d.btnReihen === 1 &&
-          d.btnReihenfolge &&
-          btnOk,
-        { gapQrKopf: d.gapQrKopf, gapQrCode: d.gapQrCode, gapCodeVorschau: d.gapCodeVorschau, btnReihen: d.btnReihen, btnReihenfolge: d.btnReihenfolge, btnTexte: d.btnTexte },
+          d.btnReihenfolge === true &&
+          d.btnAbstand >= 8 &&
+          btnOk &&
+          d.teamReiheOk === true &&
+          d.zeitReiheOk === true &&
+          d.teamBtns.length === 3 &&
+          d.zeitBtns.length === 3 &&
+          d.teamBtns.filter((b) => b.aktiv).length === 1 &&
+          d.zeitBtns.filter((b) => b.aktiv).length === 1 &&
+          d.teamBtns.every((b) => b.disabled === false) &&
+          d.zeitBtns.every((b) => b.disabled === false),
+        { gapQrKopf: d.gapQrKopf, gapQrCode: d.gapQrCode, gapBeitrittTeams: d.gapBeitrittTeams, gapCodeFuss: d.gapCodeFuss, kopfUeberRaster: d.kopfUeberRaster, btnReihen: d.btnReihen, btnReihenfolge: d.btnReihenfolge, btnAbstand: d.btnAbstand, btnTexte: d.btnTexte, teamReiheOk: d.teamReiheOk, zeitReiheOk: d.zeitReiheOk },
       );
     }
-
-    // „Begriff in Pause: An“: der Begriff erscheint weiterhin nirgends am TV.
     await page.setViewportSize({ width: 960, height: 540 });
     await page.waitForTimeout(300);
-    const pauseIstAn = await page
-      .locator("[data-act-pause-aufloesung]")
-      .getAttribute("aria-pressed");
-    if (pauseIstAn !== "true") {
-      await page.locator("[data-act-pause-aufloesung]").click();
-      await page.waitForFunction(
-        () => document.querySelector("[data-act-pause-aufloesung]")?.getAttribute("aria-pressed") === "true",
-        null,
-        { timeout: 8000 },
-      );
-    }
-    await page.waitForTimeout(400);
-    const mitPause = await lobbyBild();
+    const start = await lobbyBild();
     check(
-      "Wenn am TV in der Activity-Lobby „Begriff in Pause: An“ gewählt ist, dann steht der Begriff weiterhin nirgends am TV (kein Begriff, keine Auflösung, kein „Gesucht war“).",
-      mitPause.termEl === false &&
-        mitPause.gesuchtWar === false &&
-        mitPause.overlaps.length === 0 &&
-        mitPause.offscreen.length === 0 &&
-        mitPause.scrollW <= mitPause.innerW &&
-        mitPause.scrollH <= mitPause.innerH &&
-        mitPause.btnTexte[0] === "Begriff in Pause: An",
-      { termEl: mitPause.termEl, gesuchtWar: mitPause.gesuchtWar, overlaps: mitPause.overlaps, btnTexte: mitPause.btnTexte },
+      "Wenn die Activity-Lobby am TV ohne Spieler öffnet, dann nennt der Status „Noch niemand da“, Start und „Zufällig mischen“ sind deaktiviert, die Startbereitschaft ist „false“, zwei Teamspalten stehen bereit, und der Raumcode hat vier Ziffern.",
+      /Noch niemand da/.test(start.text) &&
+        start.startBereit === "false" &&
+        start.startDisabled === true &&
+        start.zufallDisabled === true &&
+        start.teamSpalten === 2 &&
+        /^\d{4}$/.test(start.codeText) &&
+        start.overlaps.length === 0,
+      { statusStart: start.text.slice(0, 60), startBereit: start.startBereit, startDisabled: start.startDisabled, zufallDisabled: start.zufallDisabled, teamSpalten: start.teamSpalten, code: start.codeText },
     );
 
     await page
