@@ -392,6 +392,24 @@ export default function TvDiashow({ data }: { data: DiaData }) {
                         </div>
                       ))
                     )}
+                    {data.fotos.length > 0 ? (
+                      <ul className="tvd__fotos" data-tvh-fotos>
+                        {data.fotos.map((foto) => (
+                          <li key={foto.id} className="tvd__foto-item">
+                            <img
+                              className="tvd__foto"
+                              src={foto.src}
+                              alt={foto.name}
+                              width={108}
+                              height={72}
+                              loading="eager"
+                              decoding="async"
+                              data-tvh-foto-person={foto.id}
+                            />
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
                     {data.urlaub.length > 0 ? (
                       <div className="tvd__urlaub" data-tvh-urlaub>
                         {data.urlaub.map((person) => (

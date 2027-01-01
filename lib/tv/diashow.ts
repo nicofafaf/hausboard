@@ -28,6 +28,7 @@ import { ladeZuhause } from "@/lib/tv/zuhause";
 import { urlaubZeilen, type UrlaubZeile } from "@/lib/haushalt/urlaub";
 import { ladeWochenplan, wochenplanHeute as planFuerHeute } from "@/lib/haushalt/wochenplan";
 import { ladeTagesessen, type Tagesessen } from "@/lib/tv/tagesessen";
+import { waehleFotos, type DiaFoto } from "@/lib/tv/diashowFotos";
 
 export type DiaSlideId =
   | "wer-was"
@@ -115,6 +116,8 @@ export interface DiaData {
   urlaub: UrlaubZeile[];
   /** W5 P11: Hauptaufgabe für heute aus dem Wochenplan. */
   wochenplanHeute: string | null;
+  /** W6 P9: angehängte Fotos, höchstens eines je Person. */
+  fotos: DiaFoto[];
 }
 
 const FIXED_COLUMNS = ["Nico", "Selina", "Lukas"];
@@ -268,6 +271,14 @@ export async function loadTvDiashow(dayKey: DayKey = todayKey(), options: LoadDi
     .slice(0, 6)
     .map((person) => ({ id: person.id, name: person.name, figur: figurAusPerson(person) }));
 
+  // W6 P9: Fotos der Bewohner (oder des Gastes), höchstens eines je Person.
+  let fotos: DiaFoto[] = [];
+  try {
+    fotos = waehleFotos(guestId ? people.filter((person) => person.id === guestId) : residents(people));
+  } catch {
+    fotos = [];
+  }
+
   const heuteRows = guestId
     ? open.filter((task) => task.assigneeId === guestId || task.ownerIds.includes(guestId))
     : open;
@@ -382,6 +393,7 @@ export async function loadTvDiashow(dayKey: DayKey = todayKey(), options: LoadDi
     figuren,
     urlaub,
     wochenplanHeute: heutigeHauptaufgabe,
+    fotos,
   };
 }
 

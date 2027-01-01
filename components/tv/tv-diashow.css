@@ -308,6 +308,47 @@
   white-space: nowrap;
 }
 
+/* W6 P9: angehängte Fotos, höchstens eines je Person. Ruhige Reihe ohne
+   Flackern: die Folien bleiben eingehängt, nur die Deckkraft wechselt. */
+.tvd__fotos {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 10px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  max-height: 72px;
+}
+
+.tvd__foto-item {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+}
+
+.tvd__foto {
+  display: block;
+  width: 108px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  background: #11151a;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.tvd__folie.is-active .tvd__foto {
+  opacity: 1;
+}
+
+.tvd[data-tvh-reduced="true"] .tvd__foto {
+  opacity: 1;
+  transition: none;
+}
+
 .tvd__essen {
   display: flex;
   flex-direction: column;
@@ -641,4 +682,12 @@
   .tvd__kopf { display: none; }
   .tvd__buehne { top: 0; bottom: 56px; }
   .tvd__leiste { height: 56px; }
+}
+
+/* W6 P9: bei reduzierter Bewegung erscheinen die Fotos sofort, ohne Überblendung. */
+@media (prefers-reduced-motion: reduce) {
+  .tvd__foto {
+    opacity: 1;
+    transition: none;
+  }
 }
