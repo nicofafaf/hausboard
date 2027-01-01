@@ -1,28 +1,39 @@
 #!/usr/bin/env node
 /**
- * W8 P5: Ein Befehl für alle Wellen-Prüfungen (W5 bis W8).
+ * W8 P5 / W9 P5: Ein Befehl für alle Wellen-Prüfungen (W5 bis W9).
  *
- * Läuft nacheinander alle `scripts/wN-pM-check.mjs` (W5: 1–13, W6: 1–12,
- * W7: 1–5, W8: vorhandene p1..pN) und gibt eine gemeinsame Übersicht aus.
+ * Läuft alle `scripts/wN-pM-check.mjs` (W5: 1–13, W6: 1–12, W7: 1–5,
+ * W8 und W9: vorhandene p1..pN) und gibt eine gemeinsame Übersicht aus.
+ *
+ * Seit W9 laufen unabhängige Skripte parallel (begrenzte Nebenläufigkeit).
+ * Skripte, die `public/sw.js` vorübergehend umschreiben (w7-p5, w8-p3, w9-p2),
+ * bilden eine eigene serielle Gruppe und laufen nie gleichzeitig mit anderen
+ * Skripten dieses Kreises. Ist der Build veraltet oder eine feste DATABASE_URL
+ * gesetzt (dann teilen sich die Skripte eine Datenbank), läuft alles seriell.
+ *
  * Aufruf: npm run check:wellen
  *           node scripts/check-wellens.mjs [--nur w5,w7] [--ab w6]
+ *                                         [--parallel 4] [--sequenziell]
  * Exit 0, wenn alles grün ist, sonst 1.
  */
 import fs from "node:fs";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 
 const ROOT = process.cwd();
 const SCRIPTS_DIR = path.join(ROOT, "scripts");
 const REPORT_DIR = path.join(ROOT, "screenshots", "wellen");
 const REPORT_FILE = path.join(REPORT_DIR, "uebersicht.json");
 
-/** Pflichtumfang je Welle; W8 wird dynamisch ergänzt (was da ist). */
+/** Pflichtumfang je Welle; W8 und W9 werden dynamisch ergänzt (was da ist). */
 const PFLICHT = {
   w5: 13,
   w6: 12,
   w7: 5,
 };
+const DYNAMISCH = new Set(["w8", "w9"]);
+
+const STANDARD_PARALLEL = 4;
 
 const DEPS = "/tmp/chromedeps/root";
 function checkEnv() {
@@ -42,7 +53,7 @@ function checkEnv() {
 }
 
 function parseArgs(argv) {
-  const out = { nur: null, ab: null };
+  const out = { nur: null, ab: null, parallel: STANDARD_PARALLEL, sequenziell: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--nur" && argv[i + 1]) {
@@ -54,33 +65,52 @@ function parseArgs(argv) {
     } else if (arg === "--ab" && argv[i + 1]) {
       out.ab = argv[i + 1].trim().toLowerCase();
       i += 1;
+    } else if (arg === "--parallel" && argv[i + 1]) {
+      const n = Number(argv[i + 1]);
+      if (Number.isInteger(n) && n >= 1) out.parallel = Math.min(n, 8);
+      i += 1;
+    } else if (arg.startsWith("--parallel=")) {
+      const n = Number(arg.slice("--parallel=".length));
+      if (Number.isInteger(n) && n >= 1) out.parallel = Math.min(n, 8);
+    } else if (arg === "--sequenziell") {
+      out.sequenziell = true;
     }
+  }
+  if (process.env.CHECK_WELLEN_PARALLEL) {
+    const n = Number(process.env.CHECK_WELLEN_PARALLEL);
+    if (Number.isInteger(n) && n >= 1) out.parallel = Math.min(n, 8);
   }
   return out;
 }
 
-const WAVE_ORDER = ["w5", "w6", "w7", "w8"];
+const WAVE_ORDER = ["w5", "w6", "w7", "w8", "w9"];
 
 function discover() {
   const vorhanden = fs.existsSync(SCRIPTS_DIR) ? fs.readdirSync(SCRIPTS_DIR) : [];
   const platte = new Map(); // "w5-p1" -> Dateiname
   for (const name of vorhanden) {
-    const m = /^(w[5-8])-p(\d+)-check\.mjs$/.exec(name);
+    const m = /^(w[5-9])-p(\d+)-check\.mjs$/.exec(name);
     if (m) platte.set(`${m[1]}-p${Number(m[2])}`, name);
   }
   const eintraege = [];
   for (const wave of WAVE_ORDER) {
-    let max = PFLICHT[wave] ?? 0;
-    if (wave === "w8") {
+    if (DYNAMISCH.has(wave)) {
+      // W8/W9: nur wirklich vorhandene Skripte aufnehmen, nach Punkt sortiert.
+      // Punkte, die in einer anderen Datei geprüft werden (z. B. W9 P3 in w8-p4),
+      // erscheinen nicht als Lücke.
       const nummern = [];
       for (const key of platte.keys()) {
-        const m = /^w8-p(\d+)$/.exec(key);
+        const m = new RegExp(`^${wave}-p(\\d+)$`).exec(key);
         if (m) nummern.push(Number(m[1]));
       }
-      max = nummern.length > 0 ? Math.max(...nummern) : 0;
-      // W8 nur aufnehmen, wenn wirklich Skripte existieren.
-      if (max === 0) continue;
+      nummern.sort((a, b) => a - b);
+      for (const n of nummern) {
+        const key = `${wave}-p${n}`;
+        eintraege.push({ name: key, wave, nummer: n, file: platte.get(key) ?? null });
+      }
+      continue;
     }
+    const max = PFLICHT[wave] ?? 0;
     for (let n = 1; n <= max; n += 1) {
       const key = `${wave}-p${n}`;
       eintraege.push({
@@ -106,6 +136,62 @@ function filter(eintraege, args) {
   return liste;
 }
 
+/**
+ * Skripte, die `public/sw.js` vorübergehend umschreiben, dürfen nicht
+ * gleichzeitig laufen: sonst sieht eines die Datei des anderen.
+ */
+function schreibtServiceWorker(scriptPath) {
+  try {
+    const text = fs.readFileSync(scriptPath, "utf8");
+    return /swPath/.test(text) && /writeFileSync\s*\(\s*swPath/.test(text);
+  } catch {
+    return false;
+  }
+}
+
+/** Gleiche Bedingung wie needsBuild() im Harness: .next muss frisch sein. */
+function newestMtime(dir) {
+  let newest = 0;
+  if (!fs.existsSync(dir)) return newest;
+  const stack = [dir];
+  while (stack.length) {
+    const current = stack.pop();
+    let entries;
+    try {
+      entries = fs.readdirSync(current, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const entry of entries) {
+      const full = path.join(current, entry.name);
+      if (entry.isDirectory()) stack.push(full);
+      else if (entry.isFile()) {
+        try {
+          const m = fs.statSync(full).mtimeMs;
+          if (m > newest) newest = m;
+        } catch {
+          // Datei kann sich gerade ändern.
+        }
+      }
+    }
+  }
+  return newest;
+}
+
+function buildIstAktuell() {
+  const buildId = path.join(ROOT, ".next", "BUILD_ID");
+  if (!fs.existsSync(buildId)) return false;
+  const builtAt = fs.statSync(buildId).mtimeMs;
+  for (const rel of ["package.json", "next.config.ts", "tsconfig.json", "prisma/schema.prisma"]) {
+    const file = path.join(ROOT, rel);
+    if (fs.existsSync(file) && fs.statSync(file).mtimeMs > builtAt) return false;
+  }
+  for (const dir of ["app", "components", "lib", "prisma"]) {
+    if (newestMtime(path.join(ROOT, dir)) > builtAt) return false;
+  }
+  return true;
+}
+
 function dauer(ms) {
   const s = ms / 1000;
   if (s < 60) return `${s.toFixed(1)} s`;
@@ -123,6 +209,86 @@ function letzteZeilen(text, anzahl = 12) {
   return lines.slice(-anzahl).join("\n");
 }
 
+const MAX_AUSGABE = 16 * 1024 * 1024;
+
+/** Startet ein Skript asynchron, puffert stdout/stderr und liefert das Ergebnis. */
+function laufeSkript(eintrag, env) {
+  return new Promise((resolve) => {
+    const file = `scripts/${eintrag.file}`;
+    const t0 = Date.now();
+    const child = spawn(process.execPath, [file], {
+      cwd: ROOT,
+      env,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let stdout = "";
+    let stderr = "";
+    let abgeschnitten = false;
+    const sammle = (buf, istFehler) => {
+      const text = buf.toString("utf8");
+      if (istFehler) {
+        stderr += text;
+        if (stderr.length > MAX_AUSGABE) {
+          stderr = stderr.slice(-MAX_AUSGABE);
+          abgeschnitten = true;
+        }
+      } else {
+        stdout += text;
+        if (stdout.length > MAX_AUSGABE) {
+          stdout = stdout.slice(-MAX_AUSGABE);
+          abgeschnitten = true;
+        }
+      }
+    };
+    child.stdout.on("data", (b) => sammle(b, false));
+    child.stderr.on("data", (b) => sammle(b, true));
+    let zeitUeberschritten = false;
+    const timer = setTimeout(() => {
+      zeitUeberschritten = true;
+      try {
+        child.kill("SIGKILL");
+      } catch {
+        // Schon beendet.
+      }
+    }, 15 * 60 * 1000);
+    child.on("error", (error) => {
+      clearTimeout(timer);
+      resolve({
+        ms: Date.now() - t0,
+        code: 1,
+        timedOut: false,
+        tail: letzteZeilen(`${stdout}\n${stderr || String(error?.message ?? error)}`),
+        abgeschnitten,
+      });
+    });
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      resolve({
+        ms: Date.now() - t0,
+        code: zeitUeberschritten ? 124 : (code ?? 1),
+        timedOut: zeitUeberschritten,
+        tail: letzteZeilen(`${stdout}\n${stderr}${abgeschnitten ? "\n(Ausgabe gekürzt)" : ""}`),
+        abgeschnitten,
+      });
+    });
+  });
+}
+
+function fehlenderEintrag(eintrag) {
+  return {
+    name: eintrag.name,
+    wave: eintrag.wave,
+    nummer: eintrag.nummer,
+    ok: false,
+    exitCode: null,
+    ms: 0,
+    s: 0,
+    gruppe: "—",
+    tail: "Skript fehlt",
+    grund: "Skript fehlt",
+  };
+}
+
 const args = parseArgs(process.argv.slice(2));
 const env = checkEnv();
 const alle = discover();
@@ -133,73 +299,125 @@ if (liste.length === 0) {
   process.exit(1);
 }
 
+// Prüfplan: je Skript Datei, Gruppe und Ergebnisplatz.
+const plan = liste.map((eintrag, index) => {
+  const scriptPath = eintrag.file ? path.join(SCRIPTS_DIR, eintrag.file) : null;
+  const vorhanden = Boolean(scriptPath && fs.existsSync(scriptPath));
+  const sw = vorhanden && schreibtServiceWorker(scriptPath);
+  return { eintrag, index, scriptPath, vorhanden, gruppe: sw ? "sw" : "parallel" };
+});
+
+const geteilteDb = Boolean(process.env.DATABASE_URL || process.env.TV_CHECK_DATABASE_URL);
+const buildAktuell = buildIstAktuell();
+const sequenziell = args.sequenziell || geteilteDb || !buildAktuell;
+const nebenlaeufigkeit = sequenziell ? 1 : args.parallel;
+
 const wellenNamen = [...new Set(liste.map((e) => e.wave))];
-console.log(
-  `Wellen-Prüfung: ${liste.length} Skripte (${wellenNamen.join(", ")}) nacheinander.`,
-);
+let modusText;
+if (sequenziell) {
+  const grund = args.sequenziell
+    ? "sequenziell auf Wunsch"
+    : geteilteDb
+      ? "sequenziell, weil DATABASE_URL gesetzt ist (gemeinsame Datenbank)"
+      : "sequenziell, weil der Build veraltet ist (einmal neu bauen, kein paralleles Bauen)";
+  modusText = `nacheinander (${grund})`;
+} else {
+  modusText = `parallel, bis ${nebenlaeufigkeit} gleichzeitig, SW-Gruppe seriell`;
+}
+console.log(`Wellen-Prüfung: ${liste.length} Skripte (${wellenNamen.join(", ")}) ${modusText}.`);
 console.log("");
 
-const ergebnisse = [];
+const ergebnisse = new Array(liste.length).fill(null);
 const startGesamt = Date.now();
 
-for (const eintrag of liste) {
-  const scriptPath = eintrag.file ? path.join(SCRIPTS_DIR, eintrag.file) : null;
-  if (!scriptPath || !fs.existsSync(scriptPath)) {
-    const ms = 0;
-    console.log(`ROT  ${eintrag.name.padEnd(8)} ${dauer(ms)}  (Skript fehlt: scripts/${eintrag.name}-check.mjs)`);
-    ergebnisse.push({
-      name: eintrag.name,
-      wave: eintrag.wave,
-      ok: false,
-      exitCode: null,
-      ms,
-      tail: "Skript fehlt",
-      grund: "Skript fehlt",
-    });
-    continue;
-  }
-
-  const t0 = Date.now();
-  const res = spawnSync(process.execPath, [`scripts/${eintrag.file}`], {
-    cwd: ROOT,
-    env,
-    encoding: "utf8",
-    timeout: 15 * 60 * 1000,
-    maxBuffer: 16 * 1024 * 1024,
-  });
-  const ms = Date.now() - t0;
-  const timedOut = Boolean(res.error && res.error.code === "ETIMEDOUT");
-  const code = timedOut ? 124 : (res.status ?? 1);
-  const ok = code === 0;
-  const tail = letzteZeilen(`${res.stdout ?? ""}\n${res.stderr ?? ""}`);
-  const grund = timedOut ? "Zeitüberschreitung (15 min)" : ok ? "" : `Exit ${code}`;
-
-  console.log(`${ok ? "OK  " : "ROT "} ${eintrag.name.padEnd(8)} ${dauer(ms).padStart(9)}${ok ? "" : `  ${grund}`}`);
-  if (!ok) {
-    console.log("  ┌─ letzte Zeilen ─────────────────────────────────────────");
-    for (const line of (tail || "(keine Ausgabe)").split("\n")) console.log(`  │ ${line}`);
-    console.log("  └─────────────────────────────────────────────────────────");
-    console.log(`  Einzeln: node scripts/${eintrag.file}`);
-    console.log("");
-  }
-
-  ergebnisse.push({
+function berichteErgebnis(eintrag, index, gruppe, res) {
+  const ok = res.code === 0;
+  const grund = res.timedOut ? "Zeitüberschreitung (15 min)" : ok ? "" : `Exit ${res.code}`;
+  ergebnisse[index] = {
     name: eintrag.name,
     wave: eintrag.wave,
+    nummer: eintrag.nummer,
     ok,
-    exitCode: code,
-    ms,
-    tail,
+    exitCode: res.code,
+    ms: res.ms,
+    s: Number((res.ms / 1000).toFixed(2)),
+    gruppe,
+    tail: res.tail,
     grund,
-  });
+  };
 }
+
+async function main() {
+  // Fehlende Skripte sofort als rot vormerken.
+  const offen = [];
+  for (const p of plan) {
+    if (!p.vorhanden) {
+      ergebnisse[p.index] = fehlenderEintrag(p.eintrag);
+    } else {
+      offen.push(p);
+    }
+  }
+
+  if (sequenziell) {
+    for (const p of offen) {
+      const res = await laufeSkript(p.eintrag, env);
+      berichteErgebnis(p.eintrag, p.index, "sequenziell", res);
+    }
+    return;
+  }
+
+  // Zwei Warteschlangen: SW-Schreiber laufen strikt nacheinander in einem
+  // eigenen Strang, alle anderen mit begrenzter Nebenläufigkeit.
+  const swListe = offen.filter((p) => p.gruppe === "sw");
+  const parallelListe = offen.filter((p) => p.gruppe === "parallel");
+
+  const swStrang = (async () => {
+    for (const p of swListe) {
+      const res = await laufeSkript(p.eintrag, env);
+      berichteErgebnis(p.eintrag, p.index, "sw", res);
+    }
+  })();
+
+  const parallelStrang = (async () => {
+    let naechster = 0;
+    const arbeiter = Array.from({ length: Math.min(nebenlaeufigkeit, parallelListe.length || 1) }, async () => {
+      for (;;) {
+        const i = naechster;
+        naechster += 1;
+        if (i >= parallelListe.length) return;
+        const p = parallelListe[i];
+        const res = await laufeSkript(p.eintrag, env);
+        berichteErgebnis(p.eintrag, p.index, "parallel", res);
+      }
+    });
+    await Promise.all(arbeiter);
+  })();
+
+  await Promise.all([swStrang, parallelStrang]);
+}
+
+await main();
 
 const gesamtMs = Date.now() - startGesamt;
 const rot = ergebnisse.filter((e) => !e.ok);
 
+// Ausgabe in stabiler Reihenfolge: Welle, dann Punkt.
+for (const e of ergebnisse) {
+  const name = e.name.padEnd(8);
+  console.log(`${e.ok ? "OK  " : "ROT "} ${name} ${dauer(e.ms).padStart(9)}${e.ok ? "" : `  ${e.grund}`}`);
+  if (!e.ok) {
+    console.log("  ┌─ letzte Zeilen ─────────────────────────────────────────");
+    for (const line of (e.tail || "(keine Ausgabe)").split("\n")) console.log(`  │ ${line}`);
+    console.log("  └─────────────────────────────────────────────────────────");
+    const datei = `${e.name}-check.mjs`;
+    console.log(`  Einzeln: node scripts/${datei}`);
+    console.log("");
+  }
+}
+
 console.log("");
 console.log("Übersicht");
-console.log("Welle   gesamt   grün   rot   Zeit");
+console.log("Welle   gesamt   grün   rot   Zeit (Summe der Stufen)");
 for (const wave of wellenNamen) {
   const w = ergebnisse.filter((e) => e.wave === wave);
   const grün = w.filter((e) => e.ok).length;
@@ -212,6 +430,7 @@ for (const wave of wellenNamen) {
 console.log(
   `gesamt  ${String(ergebnisse.length).padStart(6)}  ${String(ergebnisse.length - rot.length).padStart(5)}  ${String(rot.length).padStart(4)}   ${dauer(gesamtMs)}`,
 );
+console.log(`Modus: ${modusText}`);
 
 if (rot.length > 0) {
   console.log("");
@@ -233,7 +452,14 @@ try {
       {
         erstellt: new Date().toISOString(),
         filter: { nur: args.nur, ab: args.ab },
+        modus: sequenziell ? "sequenziell" : "parallel",
+        nebenlaeufigkeit,
+        gruppen: {
+          sw: plan.filter((p) => p.gruppe === "sw").map((p) => p.eintrag.name),
+          parallel: plan.filter((p) => p.gruppe === "parallel").map((p) => p.eintrag.name),
+        },
         gesamtMs,
+        gesamtS: Number((gesamtMs / 1000).toFixed(2)),
         gesamt: ergebnisse.length,
         gruen: ergebnisse.length - rot.length,
         rot: rot.length,

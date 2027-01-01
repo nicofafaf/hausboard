@@ -1,35 +1,55 @@
-# Wellen-Prüfung (W5 bis W8)
+# Wellen-Prüfung (W5 bis W9)
 
-Ein Befehl läuft alle Prüfskripte der Wellen nacheinander:
+Ein Befehl läuft alle Prüfskripte der Wellen:
 
 ```
 npm run check:wellen
 ```
 
-Aufbau der Skripte: `scripts/wN-pM-check.mjs` je Punkt (W5: 1–13, W6: 1–12, W7: 1–5, W8: vorhandene p1..pN).
-W8 wird zur Laufzeit erkannt: liegt ein `scripts/w8-pN-check.mjs` da, läuft es mit.
+Aufbau der Skripte: `scripts/wN-pM-check.mjs` je Punkt (W5: 1–13, W6: 1–12, W7: 1–5, W8 und W9: vorhandene p1..pN).
+W8 und W9 werden zur Laufzeit erkannt: liegt ein `scripts/w8-pN-check.mjs` oder `scripts/w9-pN-check.mjs` da, läuft es mit.
 
-## Filter
+## Filter und Schalter
 
 ```
 node scripts/check-wellens.mjs --nur w5,w7    nur diese Wellen
 node scripts/check-wellens.mjs --ab w6        ab Welle 6 bis zur letzten
-node scripts/check-wellens.mjs --nur w8      nur Welle 8
+node scripts/check-wellens.mjs --nur w9      nur Welle 9
+node scripts/check-wellens.mjs --parallel 3   Nebenläufigkeit ändern (1–8, Standard 4)
+node scripts/check-wellens.mjs --sequenziell  alles nacheinander
 ```
+
+Auch `CHECK_WELLEN_PARALLEL=3 npm run check:wellen` setzt die Nebenläufigkeit.
+
+## Parallele Ausführung (seit W9)
+
+- Unabhängige Skripte laufen gleichzeitig, bis zur eingestellten Nebenläufigkeit (Standard 4).
+- **SW-Gruppe seriell:** Skripte, die `public/sw.js` vorübergehend umschreiben (erkannt am Code: `swPath` mit `writeFileSync(swPath`), laufen in einem eigenen Strang strikt nacheinander. Heute sind das `w7-p5`, `w8-p3`, `w9-p2`. So sieht nie ein Skript die umgeschriebene Datei eines anderen.
+- **Getrennte Datenbanken:** Jedes Browser-Skript startet über den Harness (`scripts/lib/tv-check-env.mjs`) seine eigene eingebettete Postgres-Instanz in einem eigenen temporären Ordner und seinen eigenen Server auf einem freien Port. Deshalb dürfen Browser-Skripte parallel laufen.
+- **Feste Datenbank:** Ist `DATABASE_URL` oder `TV_CHECK_DATABASE_URL` gesetzt, teilen sich die Skripte diese Datenbank. Dann läuft der ganze Lauf automatisch seriell.
+- **Veralteter Build:** Ist `.next` älter als eine App-Datei (gleiche Prüfung wie `needsBuild()` im Harness), läuft der Lauf automatisch seriell. Sonst würden mehrere Skripte gleichzeitig `npm run build` starten. Vorher einmal `npm run build` ausführen, dann läuft der Lauf parallel.
+- Die Ausgabe jedes Skripts wird gepuffert. Die Zeilen erscheinen am Ende in fester Reihenfolge (Welle, dann Punkt).
 
 ## Was der Lauf zeigt
 
 - Je Skript eine Zeile: `OK   w5-p1   1.2 s` oder `ROT  w7-p3   183.4 s  Exit 1`.
 - Bei Rot: die letzten Zeilen der Ausgabe, die Ursache (Exit-Code oder Zeitüberschreitung 15 min) und der Befehl zum Einzelnachlauf.
-- Am Ende die Übersicht je Welle (gesamt, grün, rot, Zeit), die Liste der roten Skripte und die Gesamtzeit.
-- Bericht als JSON: `screenshots/wellen/uebersicht.json` mit je Skript Name, Welle, Ergebnis, Exit-Code, Dauer und Ausgabe-Ende.
+- Am Ende die Übersicht je Welle (gesamt, grün, rot, Summe der Stufen), die Gesamtzeit (Wanduhr), der Modus, die Liste der roten Skripte.
+- Bericht als JSON: `screenshots/wellen/uebersicht.json` mit Modus, Nebenläufigkeit, Gruppen, Gesamtzeit (`gesamtMs`, `gesamtS`) und je Skript Name, Welle, Ergebnis, Exit-Code, Dauer (`ms` und `s`), Gruppe und Ausgabe-Ende.
 
 Exit-Code 0 heißt: alles grün. Sonst 1.
+
+## Gemessen (W9, 1. Januar 2027)
+
+Voller Lauf mit 36 Skripten (W5 bis W9): **36/36 grün in 4 min 9 s** (249 s Wanduhr; vorher in W8 nacheinander 7 min 36 s bei 34 Skripten).
+Summe der Stufen 4 min 9 s; der Lauf wurde von der seriellen SW-Gruppe bestimmt:
+`w7-p5` 2 min 41 s, `w8-p3` 30,3 s, `w9-p2` 58,1 s. Der parallele Rest (u. a. `w6-p5` 1 min 7 s, `w7-p4` 1 min 20 s, `w8-p1` 54,1 s, `w8-p4` 41,6 s, `w9-p4` 25,5 s) lief gleichzeitig mit bis zu 4 Skripten.
 
 ## Hinweise
 
 - Statische Skripte (W5 fast alle, W6, W7 P1/P2) brauchen nur Node und Vitest.
-- Die Browser-Skripte (W6 P5, W7 P3–P5, W8) starten den Harness (`scripts/lib/tv-check-env.mjs`): eingebettetes Postgres, Build, Server, Chromium. Der Harness baut nur neu, wenn sich App-Dateien geändert haben. Ein voller Lauf kann deshalb einige Minuten dauern; die Reihenfolge ist so gewählt, dass das erste Browser-Skript den Build teilt.
+- Die Browser-Skripte (W6 P5, W7 P3–P5, W8, W9) starten den Harness (`scripts/lib/tv-check-env.mjs`): eingebettetes Postgres, Build, Server, Chromium. Der Harness baut nur neu, wenn sich App-Dateien geändert haben.
 - Der Läufer setzt in dieser Umgebung selbst `LD_LIBRARY_PATH` auf `/tmp/chromedeps/root/...` und `FONTCONFIG_PATH` auf `/tmp/chromedeps/etc/fonts` (ersatzweise `/tmp/chromedeps/root/etc/fonts`), wenn die Ordner vorhanden sind. Auf anderen Rechnern bleiben die Werte unberührt.
 - Jedes Browser-Skript nutzt seine eigene eingebettete Datenbank. Ein Lauf verändert keine echten Daten.
 - Der Seed setzt im Prüf-Harness automatisch die Prüfdaten (Tausch, Urlaub, Einkauf, Testfoto).
+- Skripte schreiben ihre Berichte und Screenshots in getrennte Dateien (`screenshots/wN/...`), deshalb stören sie sich parallel nicht.
