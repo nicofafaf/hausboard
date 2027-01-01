@@ -5,9 +5,9 @@
  * Alltagsszenarien:
  * 1. TV: /tv → „Lobby öffnen“ → Activity → Code groß mit QR.
  * 2. Handy 1 (Nico) tippt den Code auf /verbinden (nur ein Codefeld) und ist
- *    ohne weiteren Klick in der Runde, Team Messing.
- * 3. Handy 2 (Selina) tippt denselben Code, automatisch Team Licht.
- * 4. Countdown 3 s → Partie startet von selbst (TV zeigt die Bühne).
+ *    ohne weiteren Klick in der Runde, Team Wettmeister.
+ * 3. Handy 2 (Selina) tippt denselben Code, automatisch Team Kleine Flamme.
+ * 4. Start am TV → Partie startet (TV zeigt die Bühne).
  * 5. Handy 3 und 4 werden während der Partie ruhig abgewiesen, Code bleibt gültig.
  * 6. Handy neu laden bleibt verbunden.
  * 7. Lobby schließen trennt alle, alter Code wird abgelehnt.
@@ -143,7 +143,6 @@ const FORBIDDEN = [
   ["Team wählen", /Team wählen/i],
   ["Teamnamen", /Teamnamen/i],
   ["Speichern", /\bSpeichern\b/],
-  ["Partie starten", /Partie starten/i],
   ["Runde starten", /Runde starten/i],
   ["/tv/activity", /\/tv\/activity/],
   ["Raumcode", /Raumcode/i],
@@ -245,7 +244,7 @@ try {
   check("Handy 1: Code eingeben, ohne Klick drin", nicoPhone.url().endsWith(`/activity/${code}`) && nicoMs < 2500, `${nicoPhone.url()} · ${nicoMs} ms`);
   await nicoPhone.locator("[data-act-phase]").waitFor({ state: "attached", timeout: 8000 });
   const nicoText = await nicoPhone.locator("body").innerText();
-  check("Handy 1: Nico automatisch in Team Messing", /Nico/.test(nicoText) && /Team Messing/.test(nicoText), nicoText.slice(0, 100).replace(/\n/g, " "));
+  check("Handy 1: Nico automatisch in Team Wettmeister", /Nico/.test(nicoText) && /Wettmeister/.test(nicoText), nicoText.slice(0, 100).replace(/\n/g, " "));
   check("Handy 1: kein alter Lobby-Text", forbiddenHits(nicoText).length === 0, forbiddenHits(nicoText).join(","));
   await nicoPhone.screenshot({ path: path.join(OUT, "04-handy-nico-activity-390.png") });
 
@@ -254,26 +253,27 @@ try {
   measurements.selinaReadyMs = selinaMs;
   const selinaText = await selinaPhone.locator("body").innerText();
   check("Handy 2: Selina direkt drin", selinaPhone.url().endsWith(`/activity/${code}`), selinaPhone.url());
-  check("Handy 2: automatisch im anderen Team (Team Licht)", /Selina/.test(selinaText) && /Team Licht/.test(selinaText), selinaText.slice(0, 100).replace(/\n/g, " "));
+  check("Handy 2: automatisch im anderen Team (Kleine Flamme)", /Selina/.test(selinaText) && /Kleine Flamme/.test(selinaText), selinaText.slice(0, 100).replace(/\n/g, " "));
   await selinaPhone.screenshot({ path: path.join(OUT, "05-handy-selina-activity-390.png") });
 
   // TV zeigt beide Personen mit Team.
   await tv.locator('[data-lobby-device]').nth(1).waitFor({ state: "visible", timeout: 8000 });
   const devicesText = await tv.locator("[data-lobby-devices]").innerText();
-  check("TV: beide Personen mit Team sichtbar", /Nico/.test(devicesText) && /Team Messing/.test(devicesText) && /Selina/.test(devicesText) && /Team Licht/.test(devicesText), devicesText.replace(/\n/g, " | "));
+  check("TV: beide Personen mit Team sichtbar", /Nico/.test(devicesText) && /Wettmeister/.test(devicesText) && /Selina/.test(devicesText) && /Kleine Flamme/.test(devicesText), devicesText.replace(/\n/g, " | "));
   const countdownShown = await tv.locator("[data-lobby-countdown]").innerText().catch(() => "");
-  check("TV: Countdown vor dem Start sichtbar", /Start in \d+ s/.test(countdownShown), countdownShown);
+  check("TV: Startbereitschaft sichtbar", /Teams bereit · Start am TV|Start in \d+ s/.test(countdownShown), countdownShown);
   await tv.screenshot({ path: path.join(OUT, "06-tv-lobby-teams-countdown-1920.png") });
   const deviceFont = await tv.locator("[data-lobby-device]").first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize || "0"));
   const nameFont = await tv.locator(".lobbytv__devname").first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
   check("TV: Geräteliste Text >= 28 px", nameFont >= 28, `${nameFont} px · row ${deviceFont || "flex"}`);
 
-  // ===== 4. Auto-Start nach 3 s ==============================================
+  // ===== 4. Start am TV ======================================================
   const startBegin = Date.now();
+  await tv.locator('[data-lobby-action="start"]').click();
   await tv.locator('[data-lobby-phase="spiel"]').waitFor({ state: "attached", timeout: 12000 });
   const autoStartMs = Date.now() - startBegin;
-  measurements.autoStartMs = autoStartMs;
-  check("TV: Partie startet von selbst nach ~3 s", autoStartMs >= 500 && autoStartMs < 6500, `${autoStartMs} ms`);
+  measurements.startMs = autoStartMs;
+  check("TV: Partie startet auf Start am TV", autoStartMs >= 100 && autoStartMs < 6500, `${autoStartMs} ms`);
   await tv.waitForTimeout(500);
   await tv.screenshot({ path: path.join(OUT, "07-tv-partie-laeuft-1920.png") });
 
@@ -324,18 +324,18 @@ try {
   check("Cache: /activity/[code] no-store", noStore(hActivity), hActivity.headers()["cache-control"] ?? "");
 
   // ===== 8. Handy trennen: TV entfernt ein Gerät =============================
-  const kickId = lateDevices.find((d) => d.name === "Gast")?.id;
+  const kickId = lateDevices.find((d) => d.name === "Selina")?.id;
   if (kickId) {
     const kickRes = await tvCtx.request.post(`${BASE}/api/lobby/control`, {
       data: { code, action: "kick", device: kickId },
     });
     const kickBody = await kickRes.json().catch(() => ({}));
     const afterKick = await (await tvCtx.request.get(`${BASE}/api/lobby/state`)).json();
-    await guestPhone.waitForURL(/\/verbinden\?getrennt=1/, { timeout: 10000 }).catch(() => undefined);
+    await selinaPhone.waitForURL(/\/verbinden\?getrennt=1/, { timeout: 10000 }).catch(() => undefined);
     check(
       "TV: „Trennen“ pro Gerät löst die Bindung",
-      guestPhone.url().includes("/verbinden?getrennt=1"),
-      `${guestPhone.url()} · kick ${kickRes.status()} ${JSON.stringify(kickBody).slice(0, 120)} · danach ${(afterKick?.lobby?.devices ?? []).map((d) => d.name).join(",")}`,
+      selinaPhone.url().includes("/verbinden?getrennt=1"),
+      `${selinaPhone.url()} · kick ${kickRes.status()} ${JSON.stringify(kickBody).slice(0, 120)} · danach ${(afterKick?.lobby?.devices ?? []).map((d) => d.name).join(",")}`,
     );
   }
 
@@ -360,7 +360,7 @@ try {
   );
   await nicoPhone.screenshot({ path: path.join(OUT, "11-handy-getrennt-390.png") });
   await selinaPhone.waitForURL(/\/verbinden\?(beendet|getrennt)=1/, { timeout: 12000 }).catch(() => undefined);
-  check("Handy 2: ebenfalls getrennt", selinaPhone.url().includes("/verbinden?beendet=1"), selinaPhone.url());
+  check("Handy 2: ebenfalls getrennt", /\/verbinden\?(beendet|getrennt)=1/.test(selinaPhone.url()), selinaPhone.url());
 
   const oldRes = await guestCtx.request.post(`${BASE}/api/connect/redeem`, { data: { code } });
   const oldBody = await oldRes.json().catch(() => ({}));

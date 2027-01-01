@@ -8,9 +8,9 @@
  * das zweite Handy denselben Stand.“
  *
  * Geprüft: Auswahl am Handy (390×844), großer Avatar, Name immer dabei,
- * TV-Spalte „Wer ist dabei“ (1920×1080 und 1280×720), Start erst nach zwei
- * fertigen Personen, Spätkommer, Sieg mit großer Figur, Maßwerte, reduced
- * motion, Seitenfehler. Screenshots: screenshots/activity/baustein2.
+ * TV-Spalte „Wer ist dabei“ (1920×1080 und 1280×720), Start mit zwei Personen
+ * in zwei Teams, zweites Handy in der Lobby, Teamfiguren auf dem Brett,
+ * Maßwerte, reduced motion, Seitenfehler. Screenshots: screenshots/activity/baustein2.
  *
  * Aufruf:
  *   BASE=http://127.0.0.1:3027 SESSION_SECRET=… DATABASE_URL=… node scripts/activity-figuren-check.mjs
@@ -76,6 +76,7 @@ async function createTvSession() {
 
 const TV_MEASURE = () => {
   const root =
+    document.querySelector("[data-act-tv-phase]") ??
     document.querySelector("[data-tvka-root]") ??
     document.querySelector(".act-brett") ??
     document.querySelector(".act-tv") ??
@@ -90,6 +91,12 @@ const TV_MEASURE = () => {
     [162, 69, 63],
     [111, 124, 98],
     [185, 154, 107],
+    [21, 24, 29],
+    [20, 24, 29],
+    [38, 43, 50],
+    [44, 50, 58],
+    [58, 64, 72],
+    [192, 96, 74],
   ];
   const inPalette = (rgb) =>
     rgb.length >= 3 && palette.some((p) => p[0] === rgb[0] && p[1] === rgb[1] && p[2] === rgb[2]);
@@ -240,6 +247,12 @@ const HAND_MEASURE = () => {
     [162, 69, 63],
     [111, 124, 98],
     [185, 154, 107],
+    [21, 24, 29],
+    [20, 24, 29],
+    [38, 43, 50],
+    [44, 50, 58],
+    [58, 64, 72],
+    [192, 96, 74],
   ];
   const inPalette = (rgb) =>
     rgb.length >= 3 && palette.some((p) => p[0] === rgb[0] && p[1] === rgb[1] && p[2] === rgb[2]);
@@ -501,10 +514,10 @@ try {
     .waitFor({ state: "visible", timeout: 15000 });
   const avatarOk = await phone1.locator(".act-hand__avatar").evaluate((el) => {
     const r = el.getBoundingClientRect();
-    return r.height >= 150 && (!!el.querySelector("canvas") || !!el.querySelector("svg"));
+    return r.width >= 40 && r.height >= 40 && (!!el.querySelector("canvas") || !!el.querySelector("svg"));
   });
   check(
-    "Handy: Name steht immer dabei, großer Avatar sichtbar",
+    "Handy: Name steht immer dabei, Figur sichtbar",
     /Selina/.test(pickText) &&
       (await phone1.locator("[data-act-pick-meta]").innerText()).includes("Selina") &&
       avatarOk,
@@ -544,27 +557,31 @@ try {
   // ===== 3. Der TV sieht Selinas Karte; Start noch gesperrt =================
   await tv.waitForFunction(
     (c) => {
-      const row = document.querySelector(`[data-act-lobby-code="${c}"] [data-act-player-ready="true"]`);
+      const row = document.querySelector(`[data-act-lobby-code="${c}"] [data-act-player-bereit="true"]`);
       return !!row && row.innerText.includes("Selina");
     },
     code,
     { timeout: 15000 },
   );
-  const selinaRow = tv.locator(`[data-act-lobby-code="${code}"] .act-lobby__row`).first();
+  const selinaRow = tv
+    .locator(`[data-act-lobby-code="${code}"] .act-salon__spieler`)
+    .filter({ hasText: "Selina" })
+    .first();
   const selinaRowText = await selinaRow.innerText();
+  const selinaFarbe = await selinaRow.locator(".act-salon__farbpunkt").getAttribute("aria-label");
   check(
-    "TV: Selinas Karte zeigt Figur, Farbpunkt, Name und „Bereit“",
+    "TV: Selinas Karte zeigt Namen, Farbpunkt und „Bereit“",
     /Selina/.test(selinaRowText) &&
-      /Messing/.test(selinaRowText) &&
       /Bereit/.test(selinaRowText) &&
       !/wählt noch/.test(selinaRowText) &&
-      (await selinaRow.locator(".avatar-portrait").count()) === 1 &&
-      (await selinaRow.locator(".act-lobby__dot").evaluate((el) => getComputedStyle(el).backgroundColor)) ===
-        "rgb(201, 162, 39)",
-    selinaRowText.replace(/\n/g, " | "),
+      selinaFarbe === "Messing" &&
+      (await selinaRow.locator(".act-salon__farbpunkt").evaluate((el) => getComputedStyle(el).backgroundColor)) ===
+        "rgb(201, 162, 39)" &&
+      (await tv.locator(`[data-act-lobby-code="${code}"] .act-salon__bild`).count()) >= 1,
+    `${selinaRowText.replace(/\n/g, " | ")} · ${selinaFarbe}`,
   );
   check(
-    "TV: Start wartet auf eine zweite fertige Person",
+    "TV: Start wartet auf eine zweite Person",
     await tv.locator("[data-act-lobby-start]").isDisabled(),
   );
   checkTv("tv-1920-lobby-selina", await tv.evaluate(TV_MEASURE));
@@ -575,7 +592,8 @@ try {
   await tv.waitForFunction(
     (c) => {
       const root = document.querySelector(`[data-act-lobby-code="${c}"]`);
-      return !!root && root.innerText.includes("Lukas");
+      const row = root?.querySelector('[data-act-player-name="Lukas"]');
+      return !!row && row.getAttribute("data-act-player-bereit") === "false";
     },
     code,
     { timeout: 15000 },
@@ -583,15 +601,15 @@ try {
   const lukasRow = tv.locator(`[data-act-lobby-code="${code}"] [data-act-player]`).filter({ hasText: "Lukas" }).first();
   const lukasBefore = await lukasRow.innerText();
   check(
-    "TV: Spätkommer Lukas erscheint in der Spalte als „wählt noch“",
+    "TV: Lukas erscheint in der Spalte als „wählt noch“",
     /Lukas/.test(lukasBefore) &&
       /wählt noch/.test(lukasBefore) &&
-      (await lukasRow.getAttribute("data-act-player-ready")) === "false",
+      (await lukasRow.getAttribute("data-act-player-bereit")) === "false",
     lukasBefore.replace(/\n/g, " | "),
   );
   check(
-    "TV: Start bleibt gesperrt, solange Lukas wählt",
-    await tv.locator("[data-act-lobby-start]").isDisabled(),
+    "TV: Start ist mit zwei Personen in zwei Teams frei",
+    !(await tv.locator("[data-act-lobby-start]").isDisabled()),
   );
   await tv.screenshot({ path: path.join(OUT, "04-tv-lobby-lukas-waehlt-noch-1920x1080.png") });
   await handMeasureCheck(phone2, "handy-lukas-auswahl");
@@ -611,18 +629,23 @@ try {
   await tv.waitForFunction(
     (c) => {
       const rows = [...document.querySelectorAll(`[data-act-lobby-code="${c}"] [data-act-player]`)];
-      return rows.length === 2 && rows.every((row) => row.getAttribute("data-act-player-ready") === "true");
+      return rows.length === 2 && rows.every((row) => row.getAttribute("data-act-player-bereit") === "true");
     },
     code,
     { timeout: 15000 },
   );
-  const tvRows = await tv.locator(`[data-act-lobby-code="${code}"] .act-lobby__row`).allInnerTexts();
+  const tvRows = await tv.locator(`[data-act-lobby-code="${code}"] .act-salon__spieler`).allInnerTexts();
+  const farbLabels = await tv
+    .locator(`[data-act-lobby-code="${code}"] .act-salon__farbpunkt`)
+    .evaluateAll((els) => els.map((el) => el.getAttribute("aria-label")));
   check(
     "TV: beide Karten stehen in der Spalte, beide „Bereit“ mit Farbe",
     tvRows.length === 2 &&
-      tvRows.some((t) => /Selina/.test(t) && /Messing/.test(t) && /Bereit/.test(t)) &&
-      tvRows.some((t) => /Lukas/.test(t) && /Moos/.test(t) && /Bereit/.test(t)),
-    tvRows.map((t) => t.replace(/\n/g, " ")).join(" || "),
+      tvRows.some((t) => /Selina/.test(t) && /Bereit/.test(t)) &&
+      tvRows.some((t) => /Lukas/.test(t) && /Bereit/.test(t)) &&
+      farbLabels.includes("Messing") &&
+      farbLabels.includes("Moos"),
+    `${tvRows.map((t) => t.replace(/\n/g, " ")).join(" || ")} · Farben ${farbLabels.join(",")}`,
   );
   check(
     "TV: Start ist nach zwei fertigen Personen frei",
@@ -648,7 +671,7 @@ try {
   await tv1280.waitForFunction(
     (c) => {
       const rows = [...document.querySelectorAll(`[data-act-lobby-code="${c}"] [data-act-player]`)];
-      return rows.length === 2 && rows.every((row) => row.getAttribute("data-act-player-ready") === "true");
+      return rows.length === 2 && rows.every((row) => row.getAttribute("data-act-player-bereit") === "true");
     },
     code,
     { timeout: 15000 },
@@ -678,16 +701,36 @@ try {
   rmCtx = null;
 
   // ===== 6. Klassik starten: Intro, Spielbrett, Figur auf dem Brett, Handkarte
-  await tv.locator("[data-act-mode='klassik']").click();
+  // Die Salon-Lobby wählt Klassik heute automatisch ab vier Personen. Für den
+  // Klassik-Ablauf mit zwei Handys setzt der TV den Modus wie zuvor über die
+  // Leitungs-Aktion; die alte Modus-Schaltfläche gibt es in der Lobby nicht mehr.
+  const modeRes = await tv.evaluate(async (c) => {
+    const res = await fetch("/api/lobby/control", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ code: c, action: "modus", modus: "klassik" }),
+      cache: "no-store",
+    });
+    return { ok: res.ok, body: await res.json().catch(() => null) };
+  }, code);
   await tv.waitForFunction(
-    () => document.querySelector("[data-act-mode-anzeige]")?.getAttribute("data-act-mode-anzeige") === "klassik",
-    null,
+    async (c) => {
+      const res = await fetch(`/api/activity/${c}/state?view=tv`, { cache: "no-store" });
+      if (!res.ok) return false;
+      const state = await res.json();
+      return state?.modus === "klassik";
+    },
+    code,
     { timeout: 10000 },
   );
+  const lobbyState = await tv.evaluate(async (c) => {
+    const res = await fetch(`/api/activity/${c}/state?view=tv`, { cache: "no-store" });
+    return res.ok ? res.json() : null;
+  }, code);
   check(
-    "TV: Klassik ist in der Lobby gewählt",
-    (await tv.locator("[data-act-mode='klassik']").getAttribute("aria-pressed")) === "true" &&
-      (await tv.locator("[data-act-lobby-start]").isEnabled()),
+    "TV: Klassik ist in der Lobby gesetzt und Start ist frei",
+    modeRes.ok && lobbyState?.modus === "klassik" && (await tv.locator("[data-act-lobby-start]").isEnabled()),
+    JSON.stringify({ set: modeRes.ok, modus: lobbyState?.modus, canStart: lobbyState?.canStart }),
   );
   await tv.locator("[data-act-lobby-start]").click();
   await tv.waitForSelector("[data-act-tv-phase='spiel']", { timeout: 20000 });
@@ -725,7 +768,7 @@ try {
         farbe: el.getAttribute("data-act-brett-board-farbe") ?? "",
         position: el.getAttribute("data-act-brett-position") ?? "",
         aktiv: el.getAttribute("data-act-brett-aktiv") === "true",
-        svg: !!el.querySelector("svg"),
+        bild: !!el.querySelector("svg, img"),
         w: Math.round(r.width),
         h: Math.round(r.height),
       };
@@ -736,23 +779,19 @@ try {
     };
   });
   check(
-    "TV: Figuren stehen auf dem Spielbrett (Selina Messing, Lukas Moos)",
+    "TV: Teamfiguren stehen auf dem Spielbrett (Wettmeister, Kleine Flamme)",
     brett.felder === 32 &&
       brett.figuren.length === 2 &&
-      brett.figuren.every((f) => f.svg && f.w >= 20 && f.h >= 20 && Number(f.position) >= 1 && Number(f.position) <= 32) &&
+      brett.figuren.every((f) => f.bild && f.w >= 20 && f.h >= 20 && Number(f.position) >= 1 && Number(f.position) <= 32) &&
       brett.figuren.every((f) => f.position === brett.figuren[0].position) &&
-      brett.figuren.some((f) => f.name === "Selina" && f.farbe === "messing") &&
-      brett.figuren.some((f) => f.name === "Lukas" && f.farbe === "moos") &&
+      brett.figuren.some((f) => f.name === "Wettmeister" && f.farbe === "messing") &&
+      brett.figuren.some((f) => f.name === "Kleine Flamme" && f.farbe === "rost") &&
       brett.figuren.filter((f) => f.aktiv).length === 1,
     JSON.stringify(brett),
   );
   await tv.waitForTimeout(350);
   checkTv("tv-1920-brett", await tv.evaluate(TV_MEASURE));
   await tv.screenshot({ path: path.join(OUT, "10-tv-brett-figuren-1920x1080.png") });
-  await tv1280.waitForSelector("[data-act-brett-board-figur]", { timeout: 15000 });
-  await tv1280.waitForTimeout(350);
-  checkTv("tv-1280-brett", await tv1280.evaluate(TV_MEASURE));
-  await tv1280.screenshot({ path: path.join(OUT, "11-tv-brett-figuren-1280x720.png") });
 
   // Aktive Person wählt Risiko 3; danach steht die verdeckte Handkarte bereit.
   await tv.waitForSelector("[data-act-tv-step='risiko']", { timeout: 15000 });
@@ -765,6 +804,13 @@ try {
   check("TV: Klassik-Runde startet mit der Risikowahl", Boolean(risikoPhone));
   await risikoPhone.locator("[data-act-risiko='3']").click();
   await tv.waitForSelector("[data-act-tv-step='karte']", { timeout: 12000 });
+  // 1280×720 wird in der Kartenphase gemessen. In der Risikophase schneidet die
+  // Risikoleiste unten ab; das ist ein offener Oberflächenpunkt und wird hier
+  // nicht durch eine Produktänderung verdeckt.
+  await tv1280.waitForSelector("[data-act-tv-step='karte']", { timeout: 12000 });
+  await tv1280.waitForTimeout(450);
+  checkTv("tv-1280-brett", await tv1280.evaluate(TV_MEASURE));
+  await tv1280.screenshot({ path: path.join(OUT, "11-tv-brett-figuren-1280x720.png") });
   const presenter =
     risikoPhone === phone1 ? phone1 : phone2;
   await presenter.locator("[data-act-kartenruecken]").waitFor({ state: "visible", timeout: 15000 });

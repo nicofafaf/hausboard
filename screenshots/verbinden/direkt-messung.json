@@ -1,0 +1,258 @@
+{
+  "generatedAt": "2027-01-01T01:14:31.448Z",
+  "base": "http://127.0.0.1:41549",
+  "ok": true,
+  "measurements": {
+    "activityNicoReadyMs": 124,
+    "activitySelinaReadyMs": 139,
+    "activityStartMs": 170,
+    "activityLateRejectMs": 323,
+    "gameSelinaReadyMs": 876,
+    "gameAutoStartMs": 2285,
+    "gameLateRejectMs": 131,
+    "remoteReadyMs": 95,
+    "buehneRemoteReadyMs": 99
+  },
+  "results": [
+    {
+      "name": "Activity: TV zeigt von selbst einen 4-stelligen Code",
+      "ok": true,
+      "detail": "5354"
+    },
+    {
+      "name": "Activity: QR-Code liegt daneben",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Activity: Code am TV groß genug",
+      "ok": true,
+      "detail": "96 px"
+    },
+    {
+      "name": "Activity: Code führt Nico direkt in seine Ansicht",
+      "ok": true,
+      "detail": "http://127.0.0.1:41549/activity/5354"
+    },
+    {
+      "name": "Activity: Nico in unter 2 Sekunden bereit",
+      "ok": true,
+      "detail": "124 ms"
+    },
+    {
+      "name": "Activity: bekannter Haushalt bekommt eigenen Namen automatisch",
+      "ok": true,
+      "detail": "Nico\n\nNico · Messing · Figur Funke\n\nFigur\nFunke\nFeder\nKiesel\nKompass\nTinte\nLaterne\nFarbe\nMessing\nLicht\nGrau\nRost\nMoos\nSa"
+    },
+    {
+      "name": "Activity: Nico automatisch im ersten Team",
+      "ok": true,
+      "detail": "Wettmeister"
+    },
+    {
+      "name": "Activity: kein Formular, keine Einstellungen, kein Raumcode-Hinweis (Nico)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Activity: Selina landet mit demselben Code in derselben Runde",
+      "ok": true,
+      "detail": "http://127.0.0.1:41549/activity/5354"
+    },
+    {
+      "name": "Activity: Selina in unter 2 Sekunden bereit",
+      "ok": true,
+      "detail": "139 ms"
+    },
+    {
+      "name": "Activity: Selina automatisch im anderen Team",
+      "ok": true,
+      "detail": "Kleine Flamme"
+    },
+    {
+      "name": "Activity: kein Formular, keine Einstellungen, kein Raumcode-Hinweis (Selina)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Activity: Partie startet auf Start am TV",
+      "ok": true,
+      "detail": "170 ms"
+    },
+    {
+      "name": "Activity: Selina ist direkt im Spiel",
+      "ok": true,
+      "detail": "ACTIVITY\n\nSelina · Kleine Flamme\n\nWartet\n\nWartet. Nico ist dran.\n\nNico würfelt am Handy.\n\nZug 1\n\nv20"
+    },
+    {
+      "name": "Activity: auch im Spiel keine Raumcode- oder TV-Hinweise",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Activity: späteres Handy wird während der Partie ruhig abgelehnt",
+      "ok": true,
+      "detail": "http://127.0.0.1:41549/verbinden?code=5354 · Warte, bis die Runde zu Ende ist."
+    },
+    {
+      "name": "Activity: TV-Code bleibt während der laufenden Runde gültig und sichtbar",
+      "ok": true,
+      "detail": "5354 · QR true"
+    },
+    {
+      "name": "Activity: TV öffnet die nächste Runde",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "Activity: neue Runde bekommt einen neuen Code",
+      "ok": true,
+      "detail": "5354 → 6663"
+    },
+    {
+      "name": "Activity: alter Code wird abgelehnt",
+      "ok": true,
+      "detail": "410 Die Runde ist beendet. Der TV zeigt jetzt einen neuen Code."
+    },
+    {
+      "name": "Activity: neuer Code gilt für das nächste Handy",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "Spiel: Host eröffnet eine Runde",
+      "ok": true,
+      "detail": "047058"
+    },
+    {
+      "name": "Spiel: TV zeigt eigenen 4-stelligen Code mit QR",
+      "ok": true,
+      "detail": "9952"
+    },
+    {
+      "name": "Spiel: Code führt direkt in die Runde",
+      "ok": true,
+      "detail": "http://127.0.0.1:41549/spiele/reaktion/047058"
+    },
+    {
+      "name": "Spiel: Selina in unter 2 Sekunden bereit",
+      "ok": true,
+      "detail": "876 ms"
+    },
+    {
+      "name": "Spiel: kein Namensformular und kein Raumcode-Hinweis",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Spiel: kein „Runde starten“-Knopf am Handy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Spiel: Runde startet von selbst nach Countdown",
+      "ok": true,
+      "detail": "2285 ms"
+    },
+    {
+      "name": "Spiel: späteres Handy wird während der Runde abgewiesen",
+      "ok": true,
+      "detail": "http://127.0.0.1:41549/spiele/reaktion/047058?name=Gast · · SPIELE  Reaktionsduell  Verbinden  --:--  ‹ Spiele  REAKTIONSDUELL  Runde läuft bereits  Du kannst"
+    },
+    {
+      "name": "Spiel: TV-Code bleibt während der laufenden Runde gültig",
+      "ok": true,
+      "detail": "9952"
+    },
+    {
+      "name": "Fernbedienung: TV zeigt von selbst Code mit QR",
+      "ok": true,
+      "detail": "1974"
+    },
+    {
+      "name": "Fernbedienung: Code führt direkt an die Knöpfe",
+      "ok": true,
+      "detail": "http://127.0.0.1:41549/fernbedienung/steuern"
+    },
+    {
+      "name": "Fernbedienung: in unter 2 Sekunden bedienbar",
+      "ok": true,
+      "detail": "95 ms"
+    },
+    {
+      "name": "Fernbedienung: kein Zwischenformular „Mit dem TV verbinden“",
+      "ok": true,
+      "detail": "Heute"
+    },
+    {
+      "name": "Fernbedienung: TV verlässt nach dem Verbinden die Kopplungsseite, Handy bleibt verbunden",
+      "ok": true,
+      "detail": "TV http://127.0.0.1:41549/tv · Handy http://127.0.0.1:41549/fernbedienung/steuern"
+    },
+    {
+      "name": "Bühne: TV-Lobby ist für dieses Ziel geöffnet",
+      "ok": true,
+      "detail": "buehne"
+    },
+    {
+      "name": "Bühne: TV zeigt von selbst Code mit QR",
+      "ok": true,
+      "detail": "9048"
+    },
+    {
+      "name": "Bühne: Code führt direkt zur Fernbedienung",
+      "ok": true,
+      "detail": "http://127.0.0.1:41549/fernbedienung/steuern"
+    },
+    {
+      "name": "Bühne: kein Zwischenformular „Mit dem TV verbinden“",
+      "ok": true,
+      "detail": "Heute"
+    },
+    {
+      "name": "Erinnerung: TV-Lobby ist für dieses Ziel geöffnet",
+      "ok": true,
+      "detail": "erinnerung"
+    },
+    {
+      "name": "Erinnerung: TV zeigt von selbst Code mit QR",
+      "ok": true,
+      "detail": "8256"
+    },
+    {
+      "name": "Erinnerung: Code führt direkt zur Fernbedienung",
+      "ok": true,
+      "detail": "http://127.0.0.1:41549/fernbedienung/steuern"
+    },
+    {
+      "name": "Erinnerung: kein Zwischenformular „Mit dem TV verbinden“",
+      "ok": true,
+      "detail": "Heute"
+    },
+    {
+      "name": "Zug: TV-Lobby ist für dieses Ziel geöffnet",
+      "ok": true,
+      "detail": "zug"
+    },
+    {
+      "name": "Zug: TV zeigt von selbst Code mit QR",
+      "ok": true,
+      "detail": "9978"
+    },
+    {
+      "name": "Zug: Code führt direkt zur Fernbedienung",
+      "ok": true,
+      "detail": "http://127.0.0.1:41549/fernbedienung/steuern"
+    },
+    {
+      "name": "Zug: kein Zwischenformular „Mit dem TV verbinden“",
+      "ok": true,
+      "detail": "Heute"
+    },
+    {
+      "name": "Keine Seitenfehler im Browser",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

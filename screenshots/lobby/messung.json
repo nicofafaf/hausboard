@@ -1,17 +1,17 @@
 {
-  "generatedAt": "2026-12-27T20:59:35.557Z",
-  "base": "http://127.0.0.1:3018",
+  "generatedAt": "2027-01-01T01:10:00.960Z",
+  "base": "http://127.0.0.1:44447",
   "ok": true,
   "measurements": {
-    "nicoReadyMs": 1064,
-    "selinaReadyMs": 1022,
-    "autoStartMs": 2814
+    "nicoReadyMs": 1047,
+    "selinaReadyMs": 1256,
+    "startMs": 158
   },
   "results": [
     {
       "name": "TV: klarer Weg „Lobby öffnen“",
       "ok": true,
-      "detail": "HAUSBOARD  v2026-12-27.4  Lobby öffnen Activity Spiel Bühne Fernbedienung Erinne"
+      "detail": "Heute Alltag Küche Spiele Haus  HAUSBOARD  v2026-12-27.4  Lobby öffnen Activity "
     },
     {
       "name": "TV: Ziel activity wählbar",
@@ -66,7 +66,7 @@
     {
       "name": "TV: Code erscheint vierstellig",
       "ok": true,
-      "detail": "0266"
+      "detail": "3293"
     },
     {
       "name": "TV: QR-Code liegt daneben",
@@ -116,12 +116,12 @@
     {
       "name": "Handy 1: Code eingeben, ohne Klick drin",
       "ok": true,
-      "detail": "http://127.0.0.1:3018/activity/0266 · 1064 ms"
+      "detail": "http://127.0.0.1:44447/activity/3293 · 1047 ms"
     },
     {
-      "name": "Handy 1: Nico automatisch in Team Messing",
+      "name": "Handy 1: Nico automatisch in Team Wettmeister",
       "ok": true,
-      "detail": "ACTIVITY  Nico · Team Messing  Bereit  Dein Team: Team Messing  Team  Verbunden · Activity  Trennen"
+      "detail": "Nico  Nico · Messing · Figur Funke  Figur Funke Feder Kiesel Kompass Tinte Laterne Farbe Messing Lic"
     },
     {
       "name": "Handy 1: kein alter Lobby-Text",
@@ -131,22 +131,22 @@
     {
       "name": "Handy 2: Selina direkt drin",
       "ok": true,
-      "detail": "http://127.0.0.1:3018/activity/0266"
+      "detail": "http://127.0.0.1:44447/activity/3293"
     },
     {
-      "name": "Handy 2: automatisch im anderen Team (Team Licht)",
+      "name": "Handy 2: automatisch im anderen Team (Kleine Flamme)",
       "ok": true,
-      "detail": "ACTIVITY  Selina · Team Licht  Gleich geht's los  Gleich geht es los · in 3 s  Team  Verbunden · Act"
+      "detail": "Selina  Selina · Licht · Figur Feder  Figur Funke Feder Kiesel Kompass Tinte Laterne Farbe Messing L"
     },
     {
       "name": "TV: beide Personen mit Team sichtbar",
       "ok": true,
-      "detail": "Nico | Team Messing | Name | Spieler | Trennen | Selina | Team Licht | Name | Spieler | Trennen"
+      "detail": "Nico | Wettmeister | Name | Spieler | Trennen | Selina | Kleine Flamme | Name | Spieler | Trennen"
     },
     {
-      "name": "TV: Countdown vor dem Start sichtbar",
+      "name": "TV: Startbereitschaft sichtbar",
       "ok": true,
-      "detail": "Start in 3 s"
+      "detail": "Teams bereit · Start am TV"
     },
     {
       "name": "TV: Geräteliste Text >= 28 px",
@@ -154,34 +154,34 @@
       "detail": "28 px · row 28"
     },
     {
-      "name": "TV: Partie startet von selbst nach ~3 s",
+      "name": "TV: Partie startet auf Start am TV",
       "ok": true,
-      "detail": "2814 ms"
+      "detail": "158 ms"
     },
     {
       "name": "TV: Lobby-Code bleibt in der Runde gültig",
       "ok": true,
-      "detail": "0266"
+      "detail": "3293"
     },
     {
-      "name": "Handy 3: kommt mitten in der Runde dazu",
+      "name": "Handy 3: wird mitten in der Runde ruhig abgewiesen",
       "ok": true,
-      "detail": "ACTIVITY  Lukas · Team Messing  Team Messing ist dran  Nico zeigt gerade. Der Be"
+      "detail": "http://127.0.0.1:44447/verbinden?code=3293 · Warte, bis die Runde zu Ende ist."
     },
     {
-      "name": "Handy 4 (Gast): kommt später dazu, stiller Name Gast",
+      "name": "Handy 4 (Gast): wird während der Partie ruhig abgewiesen",
       "ok": true,
-      "detail": "188 ms"
+      "detail": "281 ms · Warte, bis die Runde zu Ende ist."
     },
     {
-      "name": "TV: 4 Geräte verbunden, Teams verteilt",
+      "name": "TV: 2 Geräte verbunden, keine Spätbeitritte angelegt",
       "ok": true,
-      "detail": "[[\"Nico\",\"Team Messing\"],[\"Selina\",\"Team Licht\"],[\"Lukas\",\"Team Messing\"],[\"Gast\",\"Team Licht\"]]"
+      "detail": "[[\"Nico\",\"Wettmeister\"],[\"Selina\",\"Kleine Flamme\"]]"
     },
     {
       "name": "Handy: Neuladen bleibt verbunden (kein Sprung zu /verbinden)",
       "ok": true,
-      "detail": "http://127.0.0.1:3018/activity/0266 · ACTIVITY  Nico · Team Messing  Dein Begriff  PANTOMIME  Zwin"
+      "detail": "http://127.0.0.1:44447/activity/3293 · ACTIVITY  Nico · Wettmeister  Du bist dran  Würfle jetzt. De"
     },
     {
       "name": "Cache: /verbinden no-store",
@@ -201,7 +201,7 @@
     {
       "name": "TV: „Trennen“ pro Gerät löst die Bindung",
       "ok": true,
-      "detail": "http://127.0.0.1:3018/verbinden?getrennt=1 · kick 200 {\"ok\":true,\"error\":null,\"lobby\":{\"code\":\"0266\",\"kind\":\"activity\",\"title\":\"Activity\",\"status\":\"open\",\"sessionId\":\"cn6WPdw · danach Nico,Selina,Lukas"
+      "detail": "http://127.0.0.1:44447/verbinden?getrennt=1 · kick 200 {\"ok\":true,\"error\":null,\"lobby\":{\"code\":\"3293\",\"kind\":\"activity\",\"title\":\"Activity\",\"status\":\"open\",\"sessionId\":\"ktroNHv · danach Nico"
     },
     {
       "name": "TV: „Lobby schließen“ führt zurück zu „Lobby öffnen“",
@@ -211,12 +211,12 @@
     {
       "name": "Handy: Lobby schließen führt mit ruhigem Hinweis zurück",
       "ok": true,
-      "detail": "http://127.0.0.1:3018/verbinden?beendet=1 · Die Lobby ist beendet."
+      "detail": "http://127.0.0.1:44447/verbinden?beendet=1 · Die Lobby ist beendet."
     },
     {
       "name": "Handy 2: ebenfalls getrennt",
       "ok": true,
-      "detail": "http://127.0.0.1:3018/verbinden?beendet=1"
+      "detail": "http://127.0.0.1:44447/verbinden?getrennt=1"
     },
     {
       "name": "Alter Code wird abgelehnt",
@@ -231,12 +231,12 @@
     {
       "name": "Lobby Bühne: Code mit QR",
       "ok": true,
-      "detail": "7022"
+      "detail": "2217"
     },
     {
       "name": "Lobby Bühne: Code führt direkt an die Fernbedienung",
       "ok": true,
-      "detail": "http://127.0.0.1:3018/fernbedienung/steuern · 1113 ms"
+      "detail": "http://127.0.0.1:44447/fernbedienung/steuern · 1016 ms"
     },
     {
       "name": "Lobby Bühne: Gerät mit Name am TV sichtbar",
@@ -246,22 +246,22 @@
     {
       "name": "Lobby Erinnerung: Code mit QR",
       "ok": true,
-      "detail": "7466"
+      "detail": "0850"
     },
     {
       "name": "Lobby Zug: Code mit QR",
       "ok": true,
-      "detail": "4892"
+      "detail": "1006"
     },
     {
       "name": "Lobby Fernbedienung: Code mit QR",
       "ok": true,
-      "detail": "5668"
+      "detail": "2615"
     },
     {
       "name": "Lobby Spiel: Code mit QR",
       "ok": true,
-      "detail": "4695"
+      "detail": "8490"
     },
     {
       "name": "Keine Seitenfehler im Browser",

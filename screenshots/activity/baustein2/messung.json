@@ -1,0 +1,322 @@
+{
+  "generatedAt": "2027-01-01T01:14:48.485Z",
+  "base": "http://127.0.0.1:46765",
+  "ok": true,
+  "measurements": {
+    "handy-auswahl": {
+      "minSchrift": 16,
+      "minSchriftText": "Selina",
+      "kontrastMin": 8.04,
+      "farben": [],
+      "scroll": "390 / 390",
+      "checks": {
+        "schrift16": true,
+        "farben": true,
+        "kontrast": true,
+        "ziele44": true,
+        "nichtsAbgeschnitten": true,
+        "keinQuerscrollen": true,
+        "keineEmojis": true
+      }
+    },
+    "handy-bereit": {
+      "minSchrift": 16,
+      "minSchriftText": "Bereit",
+      "kontrastMin": 8.04,
+      "farben": [],
+      "scroll": "390 / 390",
+      "checks": {
+        "schrift16": true,
+        "farben": true,
+        "kontrast": true,
+        "ziele44": true,
+        "nichtsAbgeschnitten": true,
+        "keinQuerscrollen": true,
+        "keineEmojis": true
+      }
+    },
+    "tv-1920-lobby-selina": {
+      "phase": null,
+      "minSchrift": 28,
+      "minSchriftText": "HAUSBOARD",
+      "kontrastMin": 6.97,
+      "farben": [],
+      "scroll": "1920x1080 / 1920x1080",
+      "checks": {
+        "schrift28": true,
+        "farben": true,
+        "kontrast": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true,
+        "keineEmojis": true
+      }
+    },
+    "handy-lukas-auswahl": {
+      "minSchrift": 16,
+      "minSchriftText": "Lukas",
+      "kontrastMin": 8.04,
+      "farben": [],
+      "scroll": "390 / 390",
+      "checks": {
+        "schrift16": true,
+        "farben": true,
+        "kontrast": true,
+        "ziele44": true,
+        "nichtsAbgeschnitten": true,
+        "keinQuerscrollen": true,
+        "keineEmojis": true
+      }
+    },
+    "tv-1920-lobby-beide": {
+      "phase": null,
+      "minSchrift": 28,
+      "minSchriftText": "HAUSBOARD",
+      "kontrastMin": 7.37,
+      "farben": [],
+      "scroll": "1920x1080 / 1920x1080",
+      "checks": {
+        "schrift28": true,
+        "farben": true,
+        "kontrast": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true,
+        "keineEmojis": true
+      }
+    },
+    "tv-1280-lobby-beide": {
+      "phase": null,
+      "minSchrift": 28,
+      "minSchriftText": "HAUSBOARD",
+      "kontrastMin": 7.37,
+      "farben": [],
+      "scroll": "1280x720 / 1280x720",
+      "checks": {
+        "schrift28": true,
+        "farben": true,
+        "kontrast": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true,
+        "keineEmojis": true
+      }
+    },
+    "reduziert": {
+      "transition": "0s"
+    },
+    "tv-1920-brett": {
+      "phase": null,
+      "minSchrift": 28,
+      "minSchriftText": "40 min · 32 Felder",
+      "kontrastMin": 7.61,
+      "farben": [],
+      "scroll": "1920x1080 / 1920x1080",
+      "checks": {
+        "schrift28": true,
+        "farben": true,
+        "kontrast": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true,
+        "keineEmojis": true
+      }
+    },
+    "tv-1280-brett": {
+      "phase": null,
+      "minSchrift": 28,
+      "minSchriftText": "40 min · 32 Felder",
+      "kontrastMin": 7.61,
+      "farben": [],
+      "scroll": "1280x720 / 1280x720",
+      "checks": {
+        "schrift28": true,
+        "farben": true,
+        "kontrast": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true,
+        "keineEmojis": true
+      }
+    },
+    "handy-kartenruecken": {
+      "minSchrift": 16,
+      "minSchriftText": "Activity",
+      "kontrastMin": 7.61,
+      "farben": [],
+      "scroll": "390 / 390",
+      "checks": {
+        "schrift16": true,
+        "farben": true,
+        "kontrast": true,
+        "ziele44": true,
+        "nichtsAbgeschnitten": true,
+        "keinQuerscrollen": true,
+        "keineEmojis": true
+      }
+    },
+    "handy-begriff": {
+      "minSchrift": 16,
+      "minSchriftText": "Activity",
+      "kontrastMin": 7.61,
+      "farben": [],
+      "scroll": "390 / 390",
+      "checks": {
+        "schrift16": true,
+        "farben": true,
+        "kontrast": true,
+        "ziele44": true,
+        "nichtsAbgeschnitten": true,
+        "keinQuerscrollen": true,
+        "keineEmojis": true
+      }
+    }
+  },
+  "results": [
+    {
+      "name": "TV-Lobby: öffnet mit vierstelligem Code",
+      "ok": true,
+      "detail": "7819"
+    },
+    {
+      "name": "Handy: Figur- und Farbauswahl mit sechs Figuren und sechs Farben",
+      "ok": true,
+      "detail": "Selina |  | Selina · Messing · Figur Funke |  | Figur | Funke | Feder | Kiesel | Kompass | Tinte | Laterne | Farbe | Messing | Licht | Grau | Rost | Moos | Sand | Fertig"
+    },
+    {
+      "name": "Handy: Name steht immer dabei, Figur sichtbar",
+      "ok": true,
+      "detail": "Selina · Messing · Figur Funke"
+    },
+    {
+      "name": "Handy: noch nicht bereit vor „Fertig“",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Handy: Figur Feder und Farbe Messing sind gewählt",
+      "ok": true,
+      "detail": "Selina · Messing · Figur Feder"
+    },
+    {
+      "name": "Handy: nach „Fertig“ steht Bereit und die Auswahl bleibt",
+      "ok": true,
+      "detail": "Bereit"
+    },
+    {
+      "name": "TV: Selinas Karte zeigt Namen, Farbpunkt und „Bereit“",
+      "ok": true,
+      "detail": "Selina | Bereit · Messing"
+    },
+    {
+      "name": "TV: Start wartet auf eine zweite Person",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "TV: Lukas erscheint in der Spalte als „wählt noch“",
+      "ok": true,
+      "detail": "Lukas | wählt noch"
+    },
+    {
+      "name": "TV: Start ist mit zwei Personen in zwei Teams frei",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "TV: beide Karten stehen in der Spalte, beide „Bereit“ mit Farbe",
+      "ok": true,
+      "detail": "Selina Bereit || Lukas Bereit · Farben Messing,Moos"
+    },
+    {
+      "name": "TV: Start ist nach zwei fertigen Personen frei",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Zweites Handy: sieht Selinas Stand mit Figur Feder, Farbe Messing und bereit",
+      "ok": true,
+      "detail": "{\"id\":\"g:cmycavqfj0001opdljbuqp9n6\",\"name\":\"Selina\",\"teamId\":\"t1\",\"online\":true,\"figur\":\"feder\",\"farbe\":\"messing\",\"bereit\":true,\"feld\":0,\"punkte\":0,\"test\":false,\"ohneHandy\":false}"
+    },
+    {
+      "name": "reduced motion: Übergänge aus",
+      "ok": true,
+      "detail": "0s"
+    },
+    {
+      "name": "TV: Klassik ist in der Lobby gesetzt und Start ist frei",
+      "ok": true,
+      "detail": "{\"set\":true,\"modus\":\"klassik\",\"canStart\":true}"
+    },
+    {
+      "name": "TV: Intro läuft beim Start (1050 ms, Einfahrt an)",
+      "ok": true,
+      "detail": "{\"an\":\"an\",\"dauer\":\"1050\",\"einfahrt\":\"an\"}"
+    },
+    {
+      "name": "TV: Intro endet und das Spielbrett bleibt stehen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "TV: Teamfiguren stehen auf dem Spielbrett (Wettmeister, Kleine Flamme)",
+      "ok": true,
+      "detail": "{\"felder\":32,\"figuren\":[{\"name\":\"Wettmeister\",\"farbe\":\"messing\",\"position\":\"1\",\"aktiv\":true,\"bild\":true,\"w\":38,\"h\":38},{\"name\":\"Kleine Flamme\",\"farbe\":\"rost\",\"position\":\"1\",\"aktiv\":false,\"bild\":true,\"w\":38,\"h\":38}]}"
+    },
+    {
+      "name": "TV: Klassik-Runde startet mit der Risikowahl",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Handy: verdeckte Handkarte mit großem Kartenrücken und „Begriff zeigen“",
+      "ok": true,
+      "detail": "{\"w\":109,\"h\":146,\"svg\":true,\"thema\":\"reise-essen\",\"zeigeKnopf\":\"Begriff zeigen\",\"begriffVerdeckt\":true}"
+    },
+    {
+      "name": "TV: zeigt in der Kartenphase den Kartenrücken",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Handy: Begriff und Kategorie stehen auf der Handkarte, der TV zeigt den Begriff nie",
+      "ok": true,
+      "detail": "{\"begriff\":\"Zunge herausstrecken\",\"handyKategorie\":\"PANTOMIME\",\"tvKategorie\":\"Pantomime\"}"
+    },
+    {
+      "name": "CSS activity-menu.css: kein :has()",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CSS activity-menu.css: keine Emojis",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CSS tv-activity.css: kein :has()",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CSS tv-activity.css: keine Emojis",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CSS activity.css: kein :has()",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CSS activity.css: keine Emojis",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "keine Seitenfehler",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
