@@ -19,9 +19,10 @@ import {
   setActivityTonStumm,
   unlockActivityTon,
 } from "@/lib/activity/audio";
-import AvatarPortrait from "@/components/avatar/AvatarPortrait";
+import FigurSvg from "@/components/figur/FigurSvg";
 import { ACTIVITY_TEAM_COLOR } from "@/lib/activity/engine";
 import { activityFigurSeed } from "@/lib/activity/figuren";
+import { figurAusSeed } from "@/lib/figur";
 import ActivityBrettSpiel from "./brett/ActivityBrettSpiel";
 import ActivityBrettSieg from "./brett/ActivityBrettSieg";
 import ActivityTeamSieg from "./ActivityTeamSieg";
@@ -388,9 +389,16 @@ export default function ActivityTv({
                 />
               ) : null}
               {presenterPlayer ? (
-                <AvatarPortrait
-                  seed={activityFigurSeed(presenterPlayer.figur)}
+                <FigurSvg
+                  figur={figurAusSeed(activityFigurSeed(presenterPlayer.figur))}
+                  pose="winken"
+                  teamfarbe={
+                    currentTeam
+                      ? (ACTIVITY_TEAM_COLOR[currentTeam.color] ?? ACTIVITY_TEAM_COLOR.messing)
+                      : null
+                  }
                   className="act-tv__turnfigur"
+                  label={`Figur ${presenterPlayer.name}`}
                 />
               ) : null}
               {presenterPlayer ? presenterPlayer.name : (currentTeam?.name ?? "Team")}

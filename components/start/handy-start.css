@@ -223,6 +223,49 @@
   box-shadow: none !important;
 }
 
+/* Welle W3: eigene Figur als ruhiger Kasten rechts im Titelblock. */
+.hstart__hero {
+  padding-right: 92px;
+}
+
+.hstart__figur {
+  position: absolute;
+  right: 0;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  width: 84px;
+  min-height: 44px;
+  padding: 6px 6px 4px;
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  border-radius: 14px;
+  background: rgba(11, 13, 16, 0.72);
+  color: var(--hs-light);
+  text-decoration: none;
+}
+
+.hstart__figur-bild {
+  display: block;
+  width: 100%;
+  height: 92px;
+}
+
+.hstart__figur-bild .figur-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.hstart__figur-name {
+  color: var(--hs-brass);
+  font-family: var(--hs-serif);
+  font-size: 16px;
+  line-height: 1.1;
+}
+
+
 /* ---------- Kartenreihe: zwei Zeilen mit großen 16:9-Keyarts ------------- */
 /* 3 Karten oben, 2 mittig darunter: bei 390 px sind die Karten 114 px breit,
    bei 360 px 104 px. Der Name sitzt innen unten in Messing auf dunklem

@@ -4,6 +4,8 @@ import HandyStartNav from "@/components/start/HandyStartNav";
 import { AREAS, TV_ACTION } from "@/lib/shell/areas";
 import { Icon } from "@/components/ui/hb/Icon";
 import { heroBild } from "@/lib/bild/hero";
+import FigurSvg from "@/components/figur/FigurSvg";
+import type { FigurWerte } from "@/lib/figur";
 import "./handy-start.css";
 
 /**
@@ -32,12 +34,15 @@ export default function HandyStart({
   status,
   field,
   feldHref,
+  figur,
 }: {
   dateLabel: string;
   status: string;
   field: string;
   /** Ziel des ruhigen Feldes, etwa /tag für „Dein Tag“. */
   feldHref?: string;
+  /** Eigene Figur aus der Figuren-Werkstatt (W3). */
+  figur?: FigurWerte;
 }) {
   return (
     <main className="hstart" data-hstart aria-label="HausBoard Start">
@@ -84,6 +89,14 @@ export default function HandyStart({
             {field}
           </p>
         )}
+        {figur ? (
+          <Link className="hstart__figur" href="/figur" data-hstart-figur aria-label="Figur öffnen">
+            <span className="hstart__figur-bild" aria-hidden="true">
+              <FigurSvg figur={figur} pose="stehen" />
+            </span>
+            <span className="hstart__figur-name">Figur</span>
+          </Link>
+        ) : null}
       </section>
 
       <nav className="hstart__stage" aria-label="Bereiche">

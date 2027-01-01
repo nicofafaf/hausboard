@@ -78,6 +78,7 @@ export default async function RoomPage({
         name,
         guest,
         avatarSeed: person?.avatarSeed ?? null,
+        figurJson: person?.figurJson ?? null,
         avatarStyles: resolveStyles(
           {
             body: person?.bodyStyle,

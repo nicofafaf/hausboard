@@ -50,8 +50,8 @@ import { zahlungsAnteil, zaehlwert, ZUG_SCHRITT_MS, ZUG_WURF_MS } from "@/lib/fa
 import { zahlRichtung } from "@/lib/familieparty/stage-feedback";
 import { useZugLauf } from "./useZugLauf";
 import { useTvFocus } from "./useTvFocus";
-import Avatar3dStage from "@/components/avatar3d/Avatar3dStage";
-import AvatarPortrait from "@/components/avatar/AvatarPortrait";
+import FigurBuehne from "@/components/figur/FigurBuehne";
+import { figurAusPerson } from "@/lib/figur";
 
 import { Icon, Karte, Laden, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 
@@ -556,8 +556,8 @@ function ResultStage({ fp, room }: { fp: PublicFamiliePartyState; room: PublicRo
   const podium = [2, 1, 3]
     .map((place) => result.rows.find((row) => row.place === place))
     .filter((row): row is NonNullable<typeof row> => Boolean(row));
-  const seedOf = (playerId: string) =>
-    room.players.find((player) => player.id === playerId)?.avatarSeed ?? "";
+  const figurOf = (playerId: string) =>
+    figurAusPerson(room.players.find((player) => player.id === playerId) ?? null);
   return (
     <section className="fp-result fp-result--podium" aria-live="polite" aria-label="Siegerehrung">
       <header className="fp-result__head">
@@ -566,25 +566,15 @@ function ResultStage({ fp, room }: { fp: PublicFamiliePartyState; room: PublicRo
         <p>{result.solution}</p>
       </header>
       <div className="fp-podium">
-        <Avatar3dStage
+        <FigurBuehne
           className="fp-podium__stage"
-          layout="podium"
           label={`Podium mit ${podium.length} Figuren`}
-          figures={podium.map((row) => ({
+          figuren={podium.map((row) => ({
             id: row.playerId,
-            seed: seedOf(row.playerId),
-            clip: "cheer" as const,
+            figur: figurOf(row.playerId),
+            pose: "jubeln",
             place: row.place - 1,
           }))}
-          fallback={
-            <ul className="fp-podium__fallback" aria-hidden>
-              {podium.map((row) => (
-                <li key={row.playerId}>
-                  <AvatarPortrait seed={seedOf(row.playerId)} className="fp-podium__portrait" />
-                </li>
-              ))}
-            </ul>
-          }
         />
         <ol className="fp-podium__places" aria-label="Podium">
           {podium.map((row) => (

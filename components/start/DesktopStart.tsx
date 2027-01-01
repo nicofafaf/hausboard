@@ -15,6 +15,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import TvClock from "@/components/tv/TvClock";
 import { AREAS } from "@/lib/shell/areas";
 import { heroBild } from "@/lib/bild/hero";
+import FigurSvg from "@/components/figur/FigurSvg";
+import type { FigurWerte } from "@/lib/figur";
 import "./desktop-start.css";
 
 /** Die fünf Startkarten kommen aus dem Bereichsmodell in lib/shell/areas.ts. */
@@ -34,10 +36,13 @@ export default function DesktopStart({
   dateLabel,
   status,
   field,
+  figur,
 }: {
   dateLabel: string;
   status: string;
   field: string;
+  /** Eigene Figur aus der Figuren-Werkstatt (W3). */
+  figur?: FigurWerte;
 }) {
   const [aktiv, setAktiv] = useState(0);
   const refs = useRef<Array<HTMLAnchorElement | null>>([]);
@@ -125,6 +130,14 @@ export default function DesktopStart({
             fetchPriority="high"
           />
           <div className="dstart__artscrim" aria-hidden="true" />
+          {figur ? (
+            <Link className="dstart__figur" href="/figur" data-dstart-figur aria-label="Figur öffnen">
+              <span className="dstart__figur-bild" aria-hidden="true">
+                <FigurSvg figur={figur} pose="stehen" />
+              </span>
+              <span className="dstart__figur-name">Figur</span>
+            </Link>
+          ) : null}
         </div>
       </div>
 

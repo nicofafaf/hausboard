@@ -92,6 +92,7 @@ async function viewerPlayer(): Promise<NewPlayer> {
       name: viewer.name,
       guest: false,
       avatarSeed: person?.avatarSeed ?? null,
+      figurJson: person?.figurJson ?? null,
       avatarStyles: resolveStyles(
         {
           body: person?.bodyStyle,

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import AvatarPortrait from "@/components/avatar/AvatarPortrait";
+import FigurSvg from "@/components/figur/FigurSvg";
 import type { DiaData, DiaSlideId } from "@/lib/tv/diashow";
 
 /** Gleiche Werte wie in lib/tv/diashow.ts; hier lokal, damit der Client kein Servermodul lädt. */
@@ -382,7 +382,7 @@ export default function TvDiashow({ data }: { data: DiaData }) {
                     ) : (
                       data.home.map((person) => (
                         <div key={person.id} className="tvd__person" data-tvh-home={person.id}>
-                          <AvatarPortrait seed={person.id} className="tvd__figur" />
+                          <FigurSvg figur={person.figur} pose="stehen" className="tvd__figur" label={`Figur ${person.name}`} />
                           <span className="tvd__person-name">{person.name}</span>
                         </div>
                       ))
@@ -430,7 +430,7 @@ export default function TvDiashow({ data }: { data: DiaData }) {
                           <span className="tvd__shared-titel">{task.title}</span>
                           <span className="tvd__shared-rechts">
                             {task.personId ? (
-                              <AvatarPortrait seed={task.personId} className="tvd__shared-figur" />
+                              <FigurSvg figur={task.figur} pose="stehen" className="tvd__shared-figur" />
                             ) : null}
                             <span className="tvd__shared-punkte">{task.points}</span>
                           </span>

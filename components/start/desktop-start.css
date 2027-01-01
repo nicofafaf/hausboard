@@ -342,3 +342,48 @@
     }
   }
 }
+
+/* Welle W3: eigene Figur als ruhiger Kasten unten links auf der Keyart. */
+@media (min-width: 1024px) {
+  .dstart__art {
+    position: relative;
+  }
+
+  .dstart__figur {
+    position: absolute;
+    left: clamp(18px, 2vw, 32px);
+    bottom: clamp(16px, 2vh, 26px);
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    width: 96px;
+    min-height: 44px;
+    padding: 6px 6px 4px;
+    border: 1px solid rgba(201, 162, 39, 0.45);
+    border-radius: 14px;
+    background: rgba(11, 13, 16, 0.74);
+    color: var(--ds-light);
+    text-decoration: none;
+  }
+
+  .dstart__figur-bild {
+    display: block;
+    width: 100%;
+    height: 104px;
+  }
+
+  .dstart__figur-bild .figur-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .dstart__figur-name {
+    color: var(--ds-brass);
+    font-family: var(--ds-serif);
+    font-size: 16px;
+    line-height: 1.1;
+  }
+}

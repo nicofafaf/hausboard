@@ -15,6 +15,7 @@ import { settlePendingCompletions, loadSnapshot } from "@/lib/repo";
 import { loadMuellKarte } from "@/lib/muell/store";
 import { muellKindsText } from "@/lib/muell/karte";
 import { drawAssigneeMap } from "@/lib/zug/view";
+import { figurAusPerson } from "@/lib/figur";
 import { readWeekDrawState } from "@/lib/zug/server";
 
 export const dynamic = "force-dynamic";
@@ -111,13 +112,17 @@ export default async function TodayStartPage({
       ? "Alles erledigt"
       : `${openToday} ${openToday === 1 ? "Aufgabe" : "Aufgaben"} offen`;
 
+  // Dieselbe Figur wie in der Figuren-Werkstatt: W3-JSON, sonst alter Seed.
+  const eigenePerson = snapshot.people.find((person) => person.id === viewer.personId) ?? null;
+  const eigeneFigur = figurAusPerson(eigenePerson);
+
   // Schmale Fenster zeigen den Handy-Aufbau, breite Fenster (ab 1024 px)
   // den Rechner-Aufbau. Die Umschaltung macht das CSS.
   return (
     <>
       <LobbyResumeGate />
-      <DesktopStart dateLabel={dateLabel} status={status} field={field} />
-      <HandyStart dateLabel={dateLabel} status={status} field={field} feldHref="/tag" />
+      <DesktopStart dateLabel={dateLabel} status={status} field={field} figur={eigeneFigur} />
+      <HandyStart dateLabel={dateLabel} status={status} field={field} feldHref="/tag" figur={eigeneFigur} />
     </>
   );
 }

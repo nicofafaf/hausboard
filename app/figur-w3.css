@@ -90,3 +90,81 @@
     animation: none !important;
   }
 }
+
+/* Welle W3 – TV-Präsentation der Figuren (/tv/figur): groß, ruhig, ≥ 28 px. */
+
+.tvf {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  gap: 10px;
+  padding: 6px 24px 4px;
+  color: #f2efe9;
+}
+
+.tvf__kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.tvf__titel {
+  margin: 0;
+  color: #f2efe9;
+  font-family: var(--font-head, "Inter Tight", "Inter", sans-serif);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.tvf__posen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tvf__pose {
+  min-width: 56px;
+  min-height: 56px;
+  padding: 0 16px;
+  border: 1px solid rgba(242, 239, 233, 0.25);
+  border-radius: 999px;
+  background: rgba(242, 239, 233, 0.05);
+  color: #f2efe9;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tvf__pose.is-selected {
+  border-color: #c9a227;
+  background: #c9a227;
+  color: #0b0d10;
+  font-weight: 600;
+}
+
+.tvf__buehne {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.tvf__reihe {
+  height: 100%;
+}
+
+.tvf__namen {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #f2efe9;
+  font-size: 28px;
+  line-height: 1.2;
+}

@@ -21,6 +21,7 @@ import type { TvOverviewData } from "@/lib/tv/overview";
 import { startOfIsoWeek, endOfIsoWeek } from "@/lib/date";
 import { buildWeekSummary } from "@/lib/haushalt/weekSummary";
 import type { PauseRecord, PersonRecord } from "@/lib/types";
+import { figurAusPerson, type FigurWerte } from "@/lib/figur";
 
 export type DiaSlideId =
   | "wer-was"
@@ -52,6 +53,8 @@ export interface DiaColumn {
 export interface DiaHomePerson {
   id: string;
   name: string;
+  /** Welle W3: dieselbe Figur wie in der Werkstatt. */
+  figur: FigurWerte;
 }
 
 export interface DiaTermin {
@@ -67,6 +70,7 @@ export interface DiaShared {
   points: number;
   personName: string | null;
   personId: string | null;
+  figur: FigurWerte;
 }
 
 export interface DiaRueckblick {
@@ -224,7 +228,7 @@ export async function loadTvDiashow(dayKey: DayKey = todayKey(), options: LoadDi
   const home = (guestId ? people.filter((person) => person.id === guestId) : residents(people))
     .filter((person) => !isPausedOn(pauses, person.id, dayKey))
     .slice(0, 6)
-    .map((person) => ({ id: person.id, name: person.name }));
+    .map((person) => ({ id: person.id, name: person.name, figur: figurAusPerson(person) }));
 
   const heuteRows = guestId
     ? open.filter((task) => task.assigneeId === guestId || task.ownerIds.includes(guestId))
@@ -238,6 +242,8 @@ export async function loadTvDiashow(dayKey: DayKey = todayKey(), options: LoadDi
 
   const fallbackPersonId = residents(people)[0]?.id ?? null;
   const personNameById = new Map(residents(people).map((person) => [person.id, person.name]));
+  const personById = new Map(people.map((person) => [person.id, person]));
+  const figurFuer = (id: string | null): FigurWerte => figurAusPerson(id ? personById.get(id) ?? null : null);
   const shared: DiaShared[] = open
     .filter((task) => task.scope === "SHARED" || task.ownerIds.length > 1)
     .sort(
@@ -255,6 +261,7 @@ export async function loadTvDiashow(dayKey: DayKey = todayKey(), options: LoadDi
         points: task.points,
         personName: task.assigneeName ?? (personId ? (personNameById.get(personId) ?? null) : null),
         personId,
+        figur: figurFuer(personId),
       };
     });
 
