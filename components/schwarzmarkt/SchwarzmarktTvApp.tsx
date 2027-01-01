@@ -31,6 +31,8 @@ import {
 } from "./SchwarzmarktSymbole";
 import { useSchwarzmarktRoom } from "./useSchwarzmarktRoom";
 import "./schwarzmarkt-tv.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 const PHASE_LABEL: Record<SmPhase, string> = {
   KOFFER_INSIGHT: "Koffer-Insight",
@@ -73,6 +75,7 @@ function SmMotiv({ pfad, lcp = false, klasse = "" }: { pfad: string; lcp?: boole
 }
 
 export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: LobbyView | null }) {
+  const s = sFuer(useSprache());
   const rootRef = useRef<HTMLElement | null>(null);
   useTvFocus(rootRef);
   const zurueck = useTvKeyartBack();
@@ -311,7 +314,7 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
           <h1 className="smtv__wartetitel">Schwarzmarkt</h1>
           <p className="smtv__wartetext">Die Lobby wird geöffnet.</p>
           <button type="button" className="smtv__btn smtv__btn--gold" disabled={busy} onClick={() => void neueRunde()}>
-            Neue Runde
+            {s("Neue Runde")}
           </button>
         </div>
       </main>
@@ -329,7 +332,7 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
             <p className="smtv__wartetext">Der Code gilt nicht mehr.</p>
             <div className="smtv__warteaktionen">
               <button type="button" className="smtv__btn smtv__btn--gold" disabled={busy} onClick={() => void neueRunde()}>
-                Neue Runde
+                {s("Neue Runde")}
               </button>
               <Link href="/tv/spiele" className="smtv__btn">
                 TV-Spiele
@@ -428,7 +431,7 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
                     data-sm-laenge="STANDARD"
                     onClick={() => setze("STANDARD", settings.edition)}
                   >
-                    Standard
+                    {s("Standard")}
                   </button>
                   <button
                     type="button"
@@ -442,7 +445,7 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
                   </button>
                 </div>
               </div>
-              <div className="smtv__einstellung" role="group" aria-label="Edition">
+              <div className="smtv__einstellung" role="group" aria-label={s("Edition")}>
                 <p className="smtv__einstellabel">Edition</p>
                 <div className="smtv__segmente">
                   <button
@@ -453,7 +456,7 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
                     data-sm-edition="STANDARD"
                     onClick={() => setze(settings.laenge, "STANDARD")}
                   >
-                    Standard
+                    {s("Standard")}
                   </button>
                   <button
                     type="button"
@@ -491,17 +494,17 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
               </button>
               <div className="smtv__nebenaktionen">
                 <button type="button" className="smtv__btn" disabled={busy} data-sm-neue-runde onClick={() => void neueRunde()}>
-                  Neue Runde
+                  {s("Neue Runde")}
                 </button>
                 <button type="button" className="smtv__btn" disabled={busy} data-sm-close onClick={() => void lobbySchliessen()}>
-                  Lobby schließen
+                  {s("Lobby schließen")}
                 </button>
                 {kopfteil}
               </div>
               <p className="smtv__hinweis" data-sm-start-hinweis>
                 {startBereit
-                  ? "Alle am Tisch verbinden ihr Handy. Der TV leitet die Runde."
-                  : "Mindestens drei Spieler verbinden ihr Handy."}
+                  ? s("Alle am Tisch verbinden ihr Handy. Der TV leitet die Runde.")
+                  : s("Mindestens drei Spieler verbinden ihr Handy.")}
               </p>
             </div>
           </section>
@@ -544,7 +547,7 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
   );
 
   const spielerSeite = (
-    <aside className="smtv__seite" aria-label="Spieler">
+    <aside className="smtv__seite" aria-label={s("Spieler")}>
       <ul className="smtv__spielerliste">
         {spielerListe.map((s) => {
           const tag = s.ausgeschieden
@@ -667,7 +670,7 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
                 Nochmal
               </button>
               <button type="button" className="smtv__btn" disabled={busy} data-sm-neue-runde onClick={() => void neueRunde()}>
-                Neue Runde
+                {s("Neue Runde")}
               </button>
               <Link href="/tv/spiele" className="smtv__btn">
                 TV-Spiele

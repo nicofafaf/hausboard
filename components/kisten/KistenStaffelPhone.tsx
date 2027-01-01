@@ -33,6 +33,8 @@ import ChestArt from "./ChestArt";
 import { Fehler, Icon, Leiste, PrimaerKnopf, SekundaerKnopf, Zahlenanzeige } from "@/components/ui/hb";
 import { KistenProbability, KistenResult, KontoPanel, SoundButton } from "./KistenTeile";
 import { useHausAudio } from "@/lib/audio/useHausAudio";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 type Phase = "choose" | "opening" | "reel" | "stop" | "mythic" | "result";
 
@@ -71,6 +73,7 @@ export default function KistenStaffelPhone({
 }: {
   initial: KistenOverview;
 }) {
+  const s = sFuer(useSprache());
   const [phase, setPhase] = useState<Phase>(() => (initial.latest ? "result" : "choose"));
   const [overview, setOverview] = useState(initial);
   const [selected, setSelected] = useState<ChestId>(initial.latest?.chestId ?? "alltag");
@@ -199,7 +202,7 @@ export default function KistenStaffelPhone({
           error?: string;
         };
         if (!response.ok || !data.draw) {
-          throw new Error(data.error ?? "Der Zug wurde nicht gespeichert.");
+          throw new Error(data.error ?? s("Der Zug wurde nicht gespeichert."));
         }
         const nextDraw = data.draw;
         activeDrawRef.current = nextDraw;
@@ -239,7 +242,7 @@ export default function KistenStaffelPhone({
         setError(
           drawError instanceof Error
             ? drawError.message
-            : "Der Zug wurde nicht gespeichert. Versuche es erneut.",
+            : s("Der Zug wurde nicht gespeichert. Versuche es erneut."),
         );
         setDraw(null);
         setPhase("choose");
@@ -289,29 +292,29 @@ export default function KistenStaffelPhone({
       data-phase={phase}
       data-chest={animating || phase === "result" || phase === "mythic" ? activeChestRef.current : selected}
       data-rare={draw && isRareStage(draw.stage) ? "true" : "false"}
-      aria-label="Kistenstaffel"
+      aria-label={s("Kistenstaffel")}
     >
-      <p className="kkp__brand"><Icon name="chest" size={18} /> Kistenstaffel</p>
+      <p className="kkp__brand"><Icon name="chest" size={18} /> {s("Kistenstaffel")}</p>
       <header className="kkp__top">
         <SekundaerKnopf href="/essen/kisten" className="kkp__backbtn">
-          <Icon name="chevron-left" size={18} /> Kisten
+          <Icon name="chevron-left" size={18} /> {s("Kisten")}
         </SekundaerKnopf>
-        <Zahlenanzeige value={overview.balance} label="Taler im Haushalt" unit="Taler" className="kkp__taler" />
+        <Zahlenanzeige value={overview.balance} label={s("Taler im Haushalt")} unit="Taler" className="kkp__taler" />
         <SoundButton on={soundOn} onToggle={() => setSoundOn(!soundOn)} variant="phone" />
       </header>
 
-      {error ? <Fehler title="Der Zug wurde nicht gespeichert." text={error} /> : null}
+      {error ? <Fehler title={s("Der Zug wurde nicht gespeichert.")} text={error} /> : null}
 
       {phase === "choose" ? (
         <>
           <Leiste
-            ariaLabel="Kiste wählen"
+            ariaLabel={s("Kiste wählen")}
             className="kkp__chests"
             value={selected}
             onSelect={(id) => setSelected(id as ChestId)}
             items={KISTEN_ORDER.map((id) => {
               const chest = CHEST_BY_ID[id];
-              return { id, label: `${chest.order} ${chestShortLabel(chest.label)}` };
+              return { id, label: `${chest.order} ${s(chestShortLabel(chest.label))}` };
             })}
           />
 
@@ -347,8 +350,8 @@ export default function KistenStaffelPhone({
               <p className="kkp__chance-note">
                 <Icon name={keys.available > 0 ? "key" : "lock"} size={18} />{" "}
                 {keys.available > 0
-                  ? "Mythic nur mit Schlüssel. Dazu garantiert ein mythisches Gericht mit eigener Krone."
-                  : "Gesperrt: Mythic gibt es nur mit einem Mythic-Schlüssel."}
+                  ? s("Mythic nur mit Schlüssel. Dazu garantiert ein mythisches Gericht mit eigener Krone.")
+                  : s("Gesperrt: Mythic gibt es nur mit einem Mythic-Schlüssel.")}
               </p>
             ) : null}
           </section>
@@ -362,12 +365,12 @@ export default function KistenStaffelPhone({
             <Icon name={keyChest ? (keys.available > 0 ? "key" : "lock") : "play"} size={20} />
             {keyChest
               ? keys.available > 0
-                ? "Mit Mythic-Schlüssel öffnen"
-                : "Kein Mythic-Schlüssel"
+                ? s("Mit Mythic-Schlüssel öffnen")
+                : s("Kein Mythic-Schlüssel")
               : !canAfford
                 ? `Zu wenig Taler · ${price} nötig`
                 : price === 0
-                  ? "Ziehen · Gratis"
+                  ? s("Ziehen · Gratis")
                   : `Ziehen · ${price} Taler`}
           </PrimaerKnopf>
 
@@ -397,7 +400,7 @@ export default function KistenStaffelPhone({
             </section>
           ) : (
             <p className="kkp__footnote">
-              Taler kommen nur aus erledigten Aufgaben. 1 Haushaltspunkt = 2 Taler.
+              {s("Taler kommen nur aus erledigten Aufgaben. 1 Haushaltspunkt = 2 Taler.")}
             </p>
           )}
         </>
@@ -423,10 +426,10 @@ export default function KistenStaffelPhone({
         <div className="kkp__stage" onClick={skip}>
           <p className="kkp__stagekicker">
             {phase === "opening"
-              ? "Die Kiste öffnet sich"
+              ? s("Die Kiste öffnet sich")
               : activeStage
                 ? `${CHEST_BY_ID[activeChestRef.current].label} · ${STAGE_BY_ID[activeStage].word}`
-                : "Die Kiste öffnet sich"}
+                : s("Die Kiste öffnet sich")}
           </p>
           <div className={`kkp__scene${phase === "stop" ? " is-stopped" : ""}`} data-material={CHEST_BY_ID[activeChestRef.current].material}>
             <span className="kkp__scenecone" aria-hidden />
@@ -448,7 +451,7 @@ export default function KistenStaffelPhone({
             ) : null}
           </div>
           <p className="kkp__stagehint">
-            {phase === "stop" ? "Stopp" : "Das Band läuft"}
+            {phase === "stop" ? "Stopp" : s("Das Band läuft")}
           </p>
           <button type="button" className="kkp__skip" onClick={(event) => { event.stopPropagation(); skip(); }}>
             Tippen zum Überspringen
@@ -468,7 +471,7 @@ export default function KistenStaffelPhone({
               <Icon name="refresh" size={18} />
               {(() => {
                 if (chestRequiresKey(draw.chestId)) {
-                  return keys.available > 0 ? "Erneut · Mythic-Schlüssel" : "Kein Mythic-Schlüssel";
+                  return keys.available > 0 ? s("Erneut · Mythic-Schlüssel") : s("Kein Mythic-Schlüssel");
                 }
                 const again = chestPrice(draw.chestId, overview.freeAlltagUsed);
                 if (overview.balance < again) return `Zu wenig Taler für eine neue Runde`;

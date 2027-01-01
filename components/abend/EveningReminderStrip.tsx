@@ -1,6 +1,8 @@
 "use client";
 
 import { Icon, Karte, PrimaerKnopf, SekundaerKnopf, Symbolknopf } from "@/components/ui/hb";
+import { useFokusFalle } from "@/components/ui/hb/useFokusFalle";
+import "@/app/abend/abend.css";
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -40,6 +42,8 @@ export default function EveningReminderStrip({ publicKey }: { publicKey: string 
   const [hint, setHint] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
+  // W9 P3: Tabulator bleibt im Blatt.
+  useFokusFalle(sheetRef, sheet);
 
   // W8 P4: sichtbarer Startfokus im Blatt „Zum Startbildschirm“.
   useEffect(() => {

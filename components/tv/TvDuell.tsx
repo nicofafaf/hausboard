@@ -13,6 +13,8 @@ import { BOXES, STAGE_BY_ID } from "@/lib/wochenpack/stages";
 import { duelResultText, type DuelCard } from "@/lib/wochenpack/duel";
 import type { CookDuelView } from "@/lib/wochenpack/duelStore";
 import TvKeyart from "@/components/tv/TvKeyart";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 import "./tv-duell-keyart.css";
 
 function SideCard({
@@ -30,24 +32,25 @@ function SideCard({
   name: string;
   winner: boolean;
 }) {
+  const s = sFuer(useSprache());
   if (!card) {
     return (
       <div className="tvdu__dish is-empty">
-        <span className="tvdu__side">Karte {side.toUpperCase()}</span>
-        <strong className="tvdu__dishname">Noch keine Karte</strong>
+        <span className="tvdu__side">{s("Karte {x}", { x: side.toUpperCase() })}</span>
+        <strong className="tvdu__dishname">{s("Noch keine Karte")}</strong>
       </div>
     );
   }
   if (hidden) {
     return (
       <div className={winner ? "tvdu__dish is-hidden is-winner" : "tvdu__dish is-hidden"}>
-        <span className="tvdu__side">Karte {side.toUpperCase()}</span>
-        <div className="tvdu__back" aria-label={`Karte von ${name} verdeckt`}>
+        <span className="tvdu__side">{s("Karte {x}", { x: side.toUpperCase() })}</span>
+        <div className="tvdu__back" aria-label={s("Karte von {name} verdeckt", { name })}>
           <span className="tvdu__backmark" aria-hidden="true">
             HB
           </span>
-          <strong>{drawn ? "Gezogen" : "Wartet"}</strong>
-          <small>{drawn ? "Die Karte bleibt verdeckt." : "Noch nicht gezogen."}</small>
+          <strong>{drawn ? s("Gezogen") : s("Wartet")}</strong>
+          <small>{drawn ? s("Die Karte bleibt verdeckt.") : s("Noch nicht gezogen.")}</small>
         </div>
       </div>
     );
@@ -55,11 +58,11 @@ function SideCard({
   const stage = STAGE_BY_ID[card.stage];
   return (
     <div className={winner ? "tvdu__dish is-open is-winner" : "tvdu__dish is-open"}>
-      <span className="tvdu__side">Karte {side.toUpperCase()}</span>
-      <span className="tvdu__stage">{stage.word}</span>
+      <span className="tvdu__side">{s("Karte {x}", { x: side.toUpperCase() })}</span>
+      <span className="tvdu__stage">{s(stage.word)}</span>
       <strong className="tvdu__dishname">{card.name}</strong>
       <span className="tvdu__time">
-        {card.timeMinutes === null ? "Zeit offen" : `${card.timeMinutes} Min.`}
+        {card.timeMinutes === null ? s("Zeit offen") : s("{n} Min.", { n: card.timeMinutes })}
       </span>
     </div>
   );
@@ -74,6 +77,7 @@ export default function TvDuell({
   viewerId?: string | null;
   canDraw?: boolean;
 }) {
+  const s = sFuer(useSprache());
   const [aktiv, setAktiv] = useState(0);
   const cardRefs = useRef<Array<HTMLElement | null>>([]);
   const emptyRef = useRef<HTMLElement | null>(null);
@@ -90,24 +94,24 @@ export default function TvDuell({
     return (
       <TvKeyart
         page="duell"
-        titel="Koch-Duell"
-        status="Noch kein Duell."
-        feld="Kein Duell"
+        titel={s("Koch-Duell")}
+        status={s("Noch kein Duell.")}
+        feld={s("Kein Duell")}
         bg="/art/keyart/start/essen-duell-detail.jpg"
-        ariaLabel="Koch-Duell am TV"
-        stageLabel="Koch-Duell"
+        ariaLabel={s("Koch-Duell am TV")}
+        stageLabel={s("Koch-Duell")}
       >
         <section
           ref={emptyRef}
           tabIndex={-1}
           className="tvdu__empty"
           data-tvdu-empty
-          aria-label="Noch kein Duell"
+          aria-label={s("Noch kein Duell.")}
         >
-          <p className="tvdu__emptykicker">Koch-Duell</p>
-          <h2 className="tvdu__emptytitle">Noch kein Duell.</h2>
+          <p className="tvdu__emptykicker">{s("Koch-Duell")}</p>
+          <h2 className="tvdu__emptytitle">{s("Noch kein Duell.")}</h2>
           <p className="tvdu__emptytext">
-            Zwei Familienmitglieder wählen eine Kiste und ziehen je eine Karte.
+            {s("Zwei Familienmitglieder wählen eine Kiste und ziehen je eine Karte.")}
           </p>
         </section>
       </TvKeyart>
@@ -127,36 +131,36 @@ export default function TvDuell({
   const canBDraw = canDraw && duel.status === "a" && viewerId === duel.playerBId;
 
   const status = done
-    ? `${duel.playerAName} gegen ${duel.playerBName} · ${result}`
+    ? s("{a} gegen {b} · {r}", { a: duel.playerAName, b: duel.playerBName, r: result })
     : duel.status === "ready"
-      ? `${duel.playerAName} gegen ${duel.playerBName} · beide Karten verdeckt.`
-      : `${duel.playerAName} gegen ${duel.playerBName} · eine Karte liegt.`;
-  const feld = `${box?.label ?? "Kiste"} · Zuschauen`;
+      ? s("{a} gegen {b} · beide Karten verdeckt.", { a: duel.playerAName, b: duel.playerBName })
+      : s("{a} gegen {b} · eine Karte liegt.", { a: duel.playerAName, b: duel.playerBName });
+  const feld = s("{box} · Zuschauen", { box: box?.label ?? s("Kiste") });
 
   const hintA =
     duel.status === "done"
-      ? "Karte aufgedeckt."
+      ? s("Karte aufgedeckt.")
       : duel.status === "ready"
         ? canDraw
-          ? `Wartet, bis ${duel.playerAName} zieht.`
-          : "Zuschauen"
+          ? s("Wartet, bis {x} zieht.", { x: duel.playerAName })
+          : s("Zuschauen")
         : aDrawn
-          ? "Karte liegt verdeckt."
-          : "Noch nicht gezogen.";
+          ? s("Karte liegt verdeckt.")
+          : s("Noch nicht gezogen.");
   const hintB =
     duel.status === "ready"
-      ? "Erst zieht A."
+      ? s("Erst zieht A.")
       : duel.status === "a"
         ? canDraw
-          ? `Jetzt zieht ${duel.playerBName}.`
-          : "Zuschauen"
+          ? s("Jetzt zieht {x}.", { x: duel.playerBName })
+          : s("Zuschauen")
         : bDrawn
-          ? "Karte aufgedeckt."
-          : "Noch nicht gezogen.";
+          ? s("Karte aufgedeckt.")
+          : s("Noch nicht gezogen.");
   const waitText =
     duel.status === "ready"
-      ? "Beide Karten sind verdeckt. Nach dem zweiten Zug werden sie zusammen aufgedeckt."
-      : "Eine Karte ist gezogen. Die zweite Person zieht jetzt.";
+      ? s("Beide Karten sind verdeckt. Nach dem zweiten Zug werden sie zusammen aufgedeckt.")
+      : s("Eine Karte ist gezogen. Die zweite Person zieht jetzt.");
 
   function beiTaste(event: KeyboardEvent<HTMLElement>) {
     if (event.key === "ArrowRight" || event.key === "ArrowLeft" || event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -192,7 +196,7 @@ export default function TvDuell({
             data-tvka-card="a"
             data-tvdu-card="a"
             data-active={aktiv === 0 ? "true" : "false"}
-            aria-label={`Karte A, ${duel.playerAName}`}
+            aria-label={s("Karte A, {name}", { name: duel.playerAName })}
             onFocus={() => setAktiv(0)}
             onClick={() => setAktiv(0)}
           >
@@ -202,7 +206,7 @@ export default function TvDuell({
               </span>
               <h2 className="tvdu__playername">{duel.playerAName}</h2>
               {done && duel.winnerId === duel.playerAId ? (
-                <span className="tvdu__win">Gewinner</span>
+                <span className="tvdu__win">{s("Gewinner")}</span>
               ) : null}
             </div>
             <SideCard
@@ -231,7 +235,7 @@ export default function TvDuell({
             data-tvka-card="b"
             data-tvdu-card="b"
             data-active={aktiv === 1 ? "true" : "false"}
-            aria-label={`Karte B, ${duel.playerBName}`}
+            aria-label={s("Karte B, {name}", { name: duel.playerBName })}
             onFocus={() => setAktiv(1)}
             onClick={() => setAktiv(1)}
           >
@@ -241,7 +245,7 @@ export default function TvDuell({
               </span>
               <h2 className="tvdu__playername">{duel.playerBName}</h2>
               {done && duel.winnerId === duel.playerBId ? (
-                <span className="tvdu__win">Gewinner</span>
+                <span className="tvdu__win">{s("Gewinner")}</span>
               ) : null}
             </div>
             <SideCard
@@ -259,7 +263,7 @@ export default function TvDuell({
         {done ? (
           <div className="tvdu__result" role="status" data-tvdu-result>
             <div className="tvdu__resulthead">
-              <p className="tvdu__resultkicker">Ergebnis</p>
+              <p className="tvdu__resultkicker">{s("Ergebnis")}</p>
               <strong className="tvdu__resulttext">{result}</strong>
             </div>
             <p className="tvdu__resultnote">

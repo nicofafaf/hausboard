@@ -23,6 +23,7 @@ import {
 import { formatiereGeld } from "@/lib/schwarzmarkt/umschlaege";
 import { PatroneSymbol, SchlossSymbol } from "./SchwarzmarktSymbole";
 import { useSchwarzmarktRoom } from "./useSchwarzmarktRoom";
+import { useFokusFalle } from "@/components/ui/hb/useFokusFalle";
 import "./schwarzmarkt-handy.css";
 
 function neueActionId(): string {
@@ -46,10 +47,13 @@ export default function SchwarzmarktHand({
   code,
   initial,
   meId,
+  testDialog,
 }: {
   code: string;
   initial: SmHandSicht;
   meId: string;
+  /** W9 P3: Testauslöser (nur Prüfserver) – öffnet den Tresor. */
+  testDialog?: string;
 }) {
   const { state, setState, ended } = useSchwarzmarktRoom<SmHandSicht>(code, "play", initial);
   const sicht = state && state.code === code ? state : null;
@@ -59,6 +63,9 @@ export default function SchwarzmarktHand({
   const [jetzt, setJetzt] = useState(0);
   const [stumm, setStumm] = useState(false);
   const [tresor, setTresor] = useState(false);
+  const tresorRef = useRef<HTMLDivElement>(null);
+  const tresorZuRef = useRef<HTMLButtonElement>(null);
+  const testGeoeffnet = useRef(false);
   const [preis, setPreis] = useState(15_000);
   const [tipp, setTipp] = useState<SmTipp | null>(null);
   const [einsatz, setEinsatz] = useState<number>(15_000);
@@ -68,6 +75,29 @@ export default function SchwarzmarktHand({
   const letzterReveal = useRef("");
   const letzterZuschlag = useRef("");
   const me = sicht?.me ?? null;
+
+  // W9 P3: Testauslöser (nur Prüfserver) öffnet den Tresor in laufender Partie.
+  useEffect(() => {
+    if (testDialog !== "tresor" || testGeoeffnet.current) return;
+    if (!sicht) return;
+    testGeoeffnet.current = true;
+    setTresor(true);
+  }, [testDialog, sicht]);
+
+  // W9 P3: Startfokus, Escape und Fokusfalle im Tresor.
+  useFokusFalle(tresorRef, tresor);
+  useEffect(() => {
+    if (!tresor) return;
+    tresorZuRef.current?.focus({ preventScroll: true });
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setTresor(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [tresor]);
 
   useEffect(() => {
     setStumm(smStumm());
@@ -86,9 +116,11 @@ export default function SchwarzmarktHand({
   }, []);
 
   // Blickschutz: Tresor schließt bei Phasenwechsel, Inhaltswechsel und wenn der Tab in den Hintergrund geht.
+  // W9 P3: Der Testauslöser (?test_dialog=tresor, nur Prüfserver) hält den Tresor offen.
   useEffect(() => {
+    if (testDialog === "tresor") return;
     setTresor(false);
-  }, [sicht?.phase, sicht?.runde, me?.kofferGeheim, me?.rolle, sicht?.geberId, sicht?.zielId]);
+  }, [testDialog, sicht?.phase, sicht?.runde, me?.kofferGeheim, me?.rolle, sicht?.geberId, sicht?.zielId]);
 
   useEffect(() => {
     const onVis = () => {
@@ -654,6 +686,7 @@ export default function SchwarzmarktHand({
     <main
       className="smh"
       data-sm-hand="1"
+      data-test-dialog={testDialog ?? "keiner"}
       data-sm-status={status}
       data-sm-phase={phase ?? ""}
       data-sm-runde={sicht.runde}
@@ -757,9 +790,28 @@ export default function SchwarzmarktHand({
         </footer>
       ) : null}
 
-      {tresor && fussAktiv ? (
-        <div className="smh__tresor" role="dialog" aria-modal="true" aria-label="Geheimer Tresor" data-sm-tresor>
-          <div className="smh__tresorkarte">{tresorInhalt}</div>
+      {tresor && (fussAktiv || testDialog === "tresor") ? (
+        <div
+          ref={tresorRef}
+          className="smh__tresor"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Geheimer Tresor"
+          data-sm-tresor
+          data-test-dialog={testDialog === "tresor" ? "tresor" : undefined}
+        >
+          <div className="smh__tresorkarte">
+            {tresorInhalt}
+            <button
+              ref={tresorZuRef}
+              type="button"
+              className="smh__tresorzu"
+              data-sm-tresor-close
+              onClick={() => setTresor(false)}
+            >
+              Schließen
+            </button>
+          </div>
         </div>
       ) : null}
       <SpielBuehne

@@ -19,10 +19,12 @@ import {
   writeGuestName,
 } from "@/lib/connect/device";
 import { APP_VERSION_LABEL } from "@/lib/version";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 import "./connect.css";
 
-function cleanName(raw: string): string {
-  return raw.replace(/\s+/g, " ").trim().slice(0, 20) || "Gast";
+function cleanName(raw: string, fallback: string): string {
+  return raw.replace(/\s+/g, " ").trim().slice(0, 20) || fallback;
 }
 
 /**
@@ -51,6 +53,8 @@ export default function VerbindenPhone({
   canResume: boolean;
   suggestions: string[];
 }) {
+  const sprache = useSprache();
+  const s = sFuer(sprache);
   const [code, setCode] = useState(normalizeConnectCode(initialCode));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -93,7 +97,7 @@ export default function VerbindenPhone({
       } | null;
       if (!res.ok || !data?.ok || !data.href) {
         const key = connectErrorReason(res.status, data?.reason);
-        setError(data?.error ?? CONNECT_ERROR_TEXT[key]);
+        setError(data?.error ? s(data.error) : s(CONNECT_ERROR_TEXT[key]));
         setBusy(false);
         return;
       }
@@ -103,28 +107,28 @@ export default function VerbindenPhone({
       }
       window.location.assign(data.href);
     } catch {
-      setError(CONNECT_ERROR_TEXT.offline);
+      setError(s(CONNECT_ERROR_TEXT.offline));
       setBusy(false);
     }
-  }, [qrGast]);
+  }, [qrGast, s]);
 
   const submit = useCallback(
     async (raw: string) => {
       if (busy) return;
       const value = normalizeConnectCode(raw);
       if (value.length === 0) {
-        setError(CONNECT_ERROR_TEXT.empty);
+        setError(s(CONNECT_ERROR_TEXT.empty));
         return;
       }
       if (value.length < CONNECT_CODE_LENGTH) {
-        setError(CONNECT_ERROR_TEXT.incomplete);
+        setError(s(CONNECT_ERROR_TEXT.incomplete));
         return;
       }
       if (askName && !readGuestName()) {
         // QR am TV gescannt: sofort verbunden, ohne Namensformular. Der Name
         // lässt sich am TV in der Lobby ändern.
         if (auto && normalizeConnectCode(initialCode).length === CONNECT_CODE_LENGTH) {
-          await redeem(value, "Gast");
+          await redeem(value, s("Gast"));
           return;
         }
         setError(null);
@@ -133,15 +137,15 @@ export default function VerbindenPhone({
       }
       await redeem(value, askName ? readGuestName() : null);
     },
-    [askName, auto, busy, initialCode, redeem],
+    [askName, auto, busy, initialCode, redeem, s],
   );
 
   const confirmName = useCallback(async () => {
     if (!nameStep || busy) return;
-    const name = cleanName(nameInput);
+    const name = cleanName(nameInput, s("Gast"));
     writeGuestName(name);
     await redeem(nameStep, name);
-  }, [busy, nameInput, nameStep, redeem]);
+  }, [busy, nameInput, nameStep, redeem, s]);
 
   // Schon einmal verbunden? Dann direkt zurück in die laufende Lobby, ohne Code.
   // Nach „Lobby schließen“ bleibt das Token still gemerkt: Öffnet der TV eine
@@ -204,7 +208,7 @@ export default function VerbindenPhone({
       if (endedReason) {
         setCalm(
           notice ??
-            (endedReason === "released" ? "Die Verbindung wurde gelöst." : "Die Lobby ist beendet."),
+            s(endedReason === "released" ? "Die Verbindung wurde gelöst." : "Die Lobby ist beendet."),
         );
       }
       if (notice && listTokens().length > 0) {
@@ -226,7 +230,7 @@ export default function VerbindenPhone({
     void submit(initialCode);
   }, [auto, initialCode, submit]);
 
-  const chips = Array.from(new Set([...suggestions, "Gast"])).filter(Boolean);
+  const chips = Array.from(new Set([...suggestions, s("Gast")])).filter(Boolean);
 
   return (
     <main className="verbinden" data-verbinden-ready={ready ? "true" : "false"}>
@@ -240,7 +244,7 @@ export default function VerbindenPhone({
         </header>
 
         <section>
-          <h1 className="verbinden__title">{nameStep ? "Dein Name" : "Verbinden"}</h1>
+          <h1 className="verbinden__title">{nameStep ? s("Dein Name") : s("Verbinden")}</h1>
           <span className="verbinden__rule" aria-hidden="true" />
         </section>
 
@@ -260,7 +264,7 @@ export default function VerbindenPhone({
             }}
           >
             <label className="verbinden__label" htmlFor="verbinden-name">
-              Wie heißt du?
+              {s("Wie heißt du?")}
               <input
                 id="verbinden-name"
                 name="name"
@@ -270,13 +274,13 @@ export default function VerbindenPhone({
                 maxLength={20}
                 value={nameInput}
                 autoFocus
-                placeholder="Name"
-                aria-label="Dein Name"
+                placeholder={s("Name")}
+                aria-label={s("Dein Name")}
                 data-verbinden-name-input
                 onChange={(event) => setNameInput(event.target.value)}
               />
             </label>
-            <div className="verbinden__suggestions" role="group" aria-label="Vorschläge">
+            <div className="verbinden__suggestions" role="group" aria-label={s("Vorschläge")}>
               {chips.map((entry) => (
                 <button
                   key={entry}
@@ -295,7 +299,7 @@ export default function VerbindenPhone({
               disabled={busy}
               data-verbinden-name-submit
             >
-              {busy ? "Verbinde …" : "Weiter"}
+              {busy ? s("Verbinde …") : s("Weiter")}
             </button>
             {error ? (
               <p className="verbinden__error" role="alert">
@@ -311,7 +315,7 @@ export default function VerbindenPhone({
                 setError(null);
               }}
             >
-              Zurück
+              {s("Zurück")}
             </button>
           </form>
         ) : (
@@ -325,7 +329,7 @@ export default function VerbindenPhone({
             }}
           >
             <label className="verbinden__label" htmlFor="verbinden-code">
-              Code
+              {s("Code")}
               <input
                 id="verbinden-code"
                 name="code"
@@ -338,7 +342,7 @@ export default function VerbindenPhone({
                 value={code}
                 autoFocus
                 placeholder="0000"
-                aria-label={`Code am TV, ${code.length} von ${CONNECT_CODE_LENGTH} Ziffern`}
+                aria-label={s("Code am TV, {a} von {b} Ziffern", { a: code.length, b: CONNECT_CODE_LENGTH })}
                 onChange={(event) => {
                   setError(null);
                   setCalm(null);
@@ -352,11 +356,11 @@ export default function VerbindenPhone({
 
             {busy ? (
               <p className="verbinden__status" role="status">
-                Verbinde …
+                {s("Verbinde …")}
               </p>
             ) : resuming ? (
               <p className="verbinden__status" role="status" data-verbinden-resuming>
-                Zurück in die Lobby …
+                {s("Zurück in die Lobby …")}
               </p>
             ) : null}
 

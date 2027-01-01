@@ -11,6 +11,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import TvKeyart from "@/components/tv/TvKeyart";
 import "./tv-pack-start.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 export interface PackKarte {
   slug: string;
@@ -68,6 +70,7 @@ export default function TvPackStart({
   /** Ruhiger, klarer Satz, wenn kein Pack ansteht. */
   leer: string;
 }) {
+  const s = sFuer(useSprache());
   const [aktiv, setAktiv] = useState(0);
   const refs = useRef<Array<HTMLAnchorElement | null>>([]);
   const aktivRef = useRef(0);
@@ -111,8 +114,8 @@ export default function TvPackStart({
       status={status}
       feld={feld}
       aktiv={karten[aktiv]?.slug ?? ""}
-      ariaLabel="Pack am TV"
-      stageLabel={karten.length === 0 ? "Pack" : "Tageskarten"}
+      ariaLabel={s("Pack am TV")}
+      stageLabel={karten.length === 0 ? s("Pack") : s("Tageskarten")}
       stageClass={karten.length === 0 ? "tvpa__stage--leer" : undefined}
       onKeyDown={beiTaste}
     >

@@ -16,13 +16,11 @@ import type { DeinTagTask } from "@/lib/deintag/tag";
 import { taskMoment, type MomentData } from "@/lib/moments/moments";
 import { armAudio } from "@/lib/sound/tones";
 import { talerForPoints } from "@/lib/taler/rules";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 import "./tag-heute.css";
 
 const VISIBLE_TASKS = 3;
-
-function pointsText(points: number): string {
-  return points > 0 ? `${points} ${points === 1 ? "Punkt" : "Punkte"}` : "0 Punkte";
-}
 
 export default function TagHeute({
   today,
@@ -36,6 +34,10 @@ export default function TagHeute({
   sound?: boolean;
 }) {
   const router = useRouter();
+  const sprache = useSprache();
+  const s = sFuer(sprache);
+  const pointsText = (points: number): string =>
+    points > 0 ? (points === 1 ? s("{n} Punkt", { n: points }) : s("{n} Punkte", { n: points })) : s("0 Punkte");
   const [tasks, setTasks] = useState(today);
   const [selectedId, setSelectedId] = useState<string | null>(today[0]?.id ?? null);
   const [held, setHeld] = useState<DeinTagTask | null>(null);
@@ -87,7 +89,7 @@ export default function TagHeute({
     } catch {
       setHeld(null);
       setBusy(false);
-      setError("Die Aufgabe wurde nicht gespeichert. Versuche es erneut.");
+      setError(s("Die Aufgabe wurde nicht gespeichert. Versuche es erneut."));
     }
   };
 
@@ -107,7 +109,7 @@ export default function TagHeute({
       ) : null}
 
       {visible.length > 0 ? (
-        <ul className="htag__list" aria-label="Heute fällig">
+        <ul className="htag__list" aria-label={s("Heute fällig")}>
           {visible.map((task) => {
             const active = task.id === selected?.id;
             const isHeld = held?.id === task.id;
@@ -123,7 +125,7 @@ export default function TagHeute({
                 >
                   <span className="htag__title">{task.title}</span>
                   <span className="htag__points">
-                    {isHeld ? "erledigt" : pointsText(task.points)}
+                    {isHeld ? s("erledigt") : pointsText(task.points)}
                   </span>
                 </button>
               </li>
@@ -132,19 +134,21 @@ export default function TagHeute({
         </ul>
       ) : (
         <p className="htag__empty" role="status">
-          {doneCount > 0 ? "Alles erledigt für heute." : "Heute ist nichts offen."}
+          {doneCount > 0 ? s("Alles erledigt für heute.") : s("Heute ist nichts offen.")}
         </p>
       )}
 
       {hiddenCount > 0 ? (
         <p className="htag__note">
-          Noch {hiddenCount} {hiddenCount === 1 ? "weitere Aufgabe" : "weitere Aufgaben"} in der Woche.
+          {hiddenCount === 1
+            ? s("Noch 1 weitere Aufgabe in der Woche.")
+            : s("Noch {n} weitere Aufgaben in der Woche.", { n: hiddenCount })}
         </p>
       ) : null}
 
       {doneCount > 0 ? (
         <p className="htag__note">
-          {doneCount === 1 ? "1 Aufgabe heute erledigt." : `${doneCount} Aufgaben heute erledigt.`}
+          {doneCount === 1 ? s("1 Aufgabe heute erledigt.") : s("{n} Aufgaben heute erledigt.", { n: doneCount })}
         </p>
       ) : null}
 
@@ -156,14 +160,14 @@ export default function TagHeute({
           disabled={busy}
           onClick={() => void complete()}
         >
-          <span>{busy ? "Wird erledigt" : "Erledigt"}</span>
+          <span>{busy ? s("Wird erledigt") : s("Erledigt")}</span>
           <span className="htag__donesub">
-            {busy ? "einen Moment" : `+${pointsText(selected.points)}`}
+            {busy ? s("einen Moment") : `+${pointsText(selected.points)}`}
           </span>
         </button>
       ) : (
         <div className="htag__rest" role="status">
-          Fertig für heute
+          {s("Fertig für heute")}
         </div>
       )}
 

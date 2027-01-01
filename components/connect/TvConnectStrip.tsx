@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import type { ConnectContext } from "@/lib/connect/code";
 import "./connect.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 /**
  * Spiel-Kontexte (Activity, Spielrunde, „auto“) können jede Sekunde eine neue
@@ -39,6 +41,8 @@ export default function TvConnectStrip({
   /** Im TV-Rahmen unter dem Inhalt positionieren (über der Farbtasten-Zeile). */
   inMain?: boolean;
 }) {
+  const sprache = useSprache();
+  const s = sFuer(sprache);
   const [state, setState] = useState<ConnectCodeState | null>(null);
   const [origin, setOrigin] = useState("");
 
@@ -111,7 +115,7 @@ export default function TvConnectStrip({
       className={inMain ? "tvconn tvconn--inmain" : "tvconn"}
       data-tv-connect
       data-tv-connect-kind={context}
-      aria-label="Mit dem Handy verbinden"
+      aria-label={s("Mit dem Handy verbinden")}
     >
       {qrText ? (
         <img
@@ -119,17 +123,17 @@ export default function TvConnectStrip({
           src={`/api/qr?text=${encodeURIComponent(qrText)}`}
           width={112}
           height={112}
-          alt="QR-Code zum Verbinden"
+          alt={s("QR-Code zum Verbinden")}
           data-tv-connect-qr
         />
       ) : null}
       <div className="tvconn__text">
-        <span className="tvconn__label">Verbinden</span>
+        <span className="tvconn__label">{s("Verbinden")}</span>
         <span
           className="tvconn__code"
           style={{ display: "block", height: "auto", lineHeight: 1.05 }}
           data-tv-connect-code={state.code}
-          aria-label={`Code ${state.code}`}
+          aria-label={s("Code {x}", { x: state.code })}
         >
           {state.code}
         </span>

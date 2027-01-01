@@ -4,6 +4,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CONTROLLER_MS } from "@/lib/tv/remote";
 import { abonniereTvBuehne } from "@/lib/tv/buehneClient";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 /**
  * „Nico steuert“ auf jeder TV-Seite: Die Bühne zeigt es selbst, alle anderen
@@ -13,6 +15,7 @@ import { abonniereTvBuehne } from "@/lib/tv/buehneClient";
 const POLL_MS = 300;
 
 export default function TvControllerNotice() {
+  const s = sFuer(useSprache());
   const pathname = usePathname() ?? "/tv";
   const ownNotice = pathname === "/tv/buehne";
   const [name, setName] = useState<string | null>(null);
@@ -32,7 +35,7 @@ export default function TvControllerNotice() {
   if (ownNotice || !name) return null;
   return (
     <p className="tvctrl" role="status" aria-live="polite" data-tv-controller>
-      {name} steuert
+      {s("{name} steuert", { name })}
     </p>
   );
 }

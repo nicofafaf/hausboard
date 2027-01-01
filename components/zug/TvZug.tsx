@@ -8,6 +8,8 @@ import type { ZugView } from "@/lib/zug/view";
 import TvKeyart from "@/components/tv/TvKeyart";
 import { abonniereTvBuehne } from "@/lib/tv/buehneClient";
 import "./zug-tv.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 const BG = "/art/keyart/start/zug-ziehen-detail.jpg";
 
@@ -66,6 +68,7 @@ export default function TvZug({
   /** Bewohner am TV: darf den Zug direkt mit „Jetzt ziehen“ starten. */
   canStart: boolean;
 }) {
+  const s = sFuer(useSprache());
   const router = useRouter();
   const [view, setView] = useState<ZugView>(initial);
   const [phase, setPhase] = useState<Phase>("leer");
@@ -223,12 +226,12 @@ export default function TvZug({
         | { view?: ZugView; error?: string }
         | null;
       if (!res.ok || !data?.view) {
-        setStartError(data?.error ?? "Das hat nicht geklappt. Versuche es erneut.");
+        setStartError(data?.error ?? s("Das hat nicht geklappt. Versuche es erneut."));
         return;
       }
       startAnimation(data.view);
     } catch {
-      setStartError("Keine Verbindung. Versuche es erneut.");
+      setStartError(s("Keine Verbindung. Versuche es erneut."));
     } finally {
       setStarting(false);
     }
@@ -373,12 +376,12 @@ export default function TvZug({
 
   const status =
     phase === "leer" || !view.drawId
-      ? `KW ${view.weekNumber} · ${view.weekRange} · Noch kein Zug.`
+      ? s("KW {w} · {r} · Noch kein Zug.", { w: view.weekNumber, r: view.weekRange })
       : phase === "result"
-        ? `KW ${view.weekNumber} · Gezogen, Lauf ${view.run}.`
-        : `KW ${view.weekNumber} · Karten werden gezogen.`;
+        ? s("KW {w} · Gezogen, Lauf {r}.", { w: view.weekNumber, r: view.run })
+        : s("KW {w} · Karten werden gezogen.", { w: view.weekNumber });
 
-  const feld = `${view.people.length} ${view.people.length === 1 ? "Person" : "Personen"}`;
+  const feld = view.people.length === 1 ? s("{n} Person", { n: view.people.length }) : s("{n} Personen", { n: view.people.length });
 
   function beiTaste(event: React.KeyboardEvent<HTMLElement>) {
     const laeuft = phaseRef.current === "intro" || phaseRef.current === "draw" || phaseRef.current === "outro";
@@ -413,7 +416,7 @@ export default function TvZug({
           disabled={starting}
           autoFocus
         >
-          {starting ? "Zieht" : "Jetzt ziehen"}
+          {starting ? "Zieht" : s("Jetzt ziehen")}
         </button>
       ) : null}
       {phase === "result" && canStart && view.canRestart ? (
@@ -424,7 +427,7 @@ export default function TvZug({
           onClick={() => void startDraw()}
           disabled={starting}
         >
-          {starting ? "Zieht" : "Einmal neu ziehen"}
+          {starting ? "Zieht" : s("Einmal neu ziehen")}
         </button>
       ) : null}
       {animating ? (
@@ -448,9 +451,9 @@ export default function TvZug({
           Erneut ansehen
         </button>
       ) : null}
-      <p className={sound ? "tvzug__sound is-on" : "tvzug__sound"} aria-label={sound ? "Ton an" : "Ton aus"}>
+      <p className={sound ? "tvzug__sound is-on" : "tvzug__sound"} aria-label={sound ? s("Ton an") : s("Ton aus")}>
         <SpeakerIcon on={sound} />
-        {sound ? "Ton an" : "Ton aus"}
+        {sound ? s("Ton an") : s("Ton aus")}
       </p>
     </div>
   );
@@ -520,13 +523,13 @@ export default function TvZug({
                       </ul>
                     ) : null}
                     <p className={person.hasDuty ? "tvzug__duty" : "tvzug__duty is-free"}>
-                      <small>{person.hasDuty ? "Gerät" : "Diese Woche"}</small>
+                      <small>{person.hasDuty ? s("Gerät") : s("Diese Woche")}</small>
                       {person.duty}
                     </p>
                   </>
                 ) : (
                   <p className="tvzug__wait">
-                    {isDrawing ? "Zieht eine Karte" : phase === "leer" ? "Wartet auf den Zug" : "Wartet"}
+                    {isDrawing ? s("Zieht eine Karte") : phase === "leer" ? s("Wartet auf den Zug") : "Wartet"}
                   </p>
                 )}
               </article>
@@ -566,8 +569,8 @@ export default function TvZug({
               {startError
                 ? startError
                 : canStart
-                  ? "Noch kein Zug. Tippe auf „Jetzt ziehen“, um die Wochenaufgaben zu verteilen."
-                  : "Noch kein Zug. Starte ihn am Handy in der Fernbedienung unter „Zug“."}
+                  ? s("Noch kein Zug. Tippe auf „Jetzt ziehen“, um die Wochenaufgaben zu verteilen.")
+                  : s("Noch kein Zug. Starte ihn am Handy in der Fernbedienung unter „Zug“.")}
             </p>
           ) : startError ? (
             <p className="tvzug__hint" role="alert">

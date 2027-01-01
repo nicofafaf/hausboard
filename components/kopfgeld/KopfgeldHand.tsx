@@ -18,6 +18,7 @@ import KopfgeldHandDuel from "./KopfgeldHandDuel";
 import SpielBuehne from "@/components/game/juice/SpielBuehne";
 import { useSpielImpuls } from "@/components/game/juice/useSpielImpuls";
 import { useKopfgeldRoom } from "./useKopfgeldRoom";
+import { useFokusFalle } from "@/components/ui/hb/useFokusFalle";
 import { armKlang, kfStummGeladen, setKfStumm, spieleKfTon } from "./kfKlang";
 import "./kopfgeld-handy.css";
 
@@ -70,10 +71,13 @@ export default function KopfgeldHand({
   code,
   initial,
   meId,
+  testDialog,
 }: {
   code: string;
   initial: KopfgeldHandSicht;
   meId: string;
+  /** W9 P3: Testauslöser (nur Prüfserver) – öffnet „Karten halten“. */
+  testDialog?: string;
 }) {
   const { state, setState, ended } = useKopfgeldRoom<KopfgeldHandSicht>(code, "play", initial);
   const sicht = state && state.code === code ? state : initial;
@@ -85,7 +89,29 @@ export default function KopfgeldHand({
   const busyRef = useRef(false);
   const [fehler, setFehler] = useState<string | null>(null);
   const [vault, setVault] = useState(false);
+  const vaultRef = useRef<HTMLDivElement>(null);
+  const vaultZuRef = useRef<HTMLButtonElement>(null);
   const [kartenWahl, setKartenWahl] = useState<KartenOption | null>(null);
+
+  // W9 P3: Testauslöser (nur Prüfserver) öffnet die Hand direkt.
+  useEffect(() => {
+    if (testDialog === "hand") setVault(true);
+  }, [testDialog]);
+
+  // W9 P3: Startfokus, Escape und Fokusfalle im offenen Hand-Overlay.
+  useFokusFalle(vaultRef, vault);
+  useEffect(() => {
+    if (!vault) return;
+    vaultZuRef.current?.focus({ preventScroll: true });
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setVault(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [vault]);
 
   // Serverzeit für Countdowns; vor der ersten Berührung gilt die Zeit aus der Sicht.
   useEffect(() => {
@@ -742,7 +768,14 @@ export default function KopfgeldHand({
       </footer>
 
       {vault ? (
-        <div className="kfhand__vault" role="dialog" aria-modal="true" aria-label="Deine Hand und Mission">
+        <div
+          ref={vaultRef}
+          className="kfhand__vault"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Deine Hand und Mission"
+          data-test-dialog={testDialog === "hand" ? "hand" : undefined}
+        >
           <p className="kfhand__kicker">Nur für dich</p>
           <h2 className="kfhand__vaulttitel">Deine Hand</h2>
           {me.hand.length === 0 ? (
@@ -762,6 +795,15 @@ export default function KopfgeldHand({
           <p className="kfhand__zeile">{MISSION_TEXT[me.missionId]}</p>
           <p className="kfhand__hinweis">{fortschrittText(me.missionId, me.missionFortschritt)}</p>
           <p className="kfhand__vaultschluss">Loslassen zum Schließen.</p>
+          <button
+            ref={vaultZuRef}
+            type="button"
+            className="kfhand__vaultzu"
+            data-kf-vault-close
+            onClick={() => setVault(false)}
+          >
+            Schließen
+          </button>
         </div>
       ) : null}
       <SpielBuehne spiel="kopfgeld" handy zustand={phase === "MINIGAME_ACTIVE" ? "AKTION" : "AKTIV_BEREIT"} impuls={impuls} bass sieg={Boolean(sicht.finale)} />

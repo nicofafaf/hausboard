@@ -4,6 +4,7 @@ import TvPagePresence from "@/components/tv/TvPagePresence";
 import TvTimer from "@/components/tv/TvTimer";
 import { canSeeTv } from "@/lib/access";
 import { getTvPageViewer } from "@/lib/auth";
+import { serverS } from "@/lib/i18n/seite";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Timer · TV · HausBoard" };
@@ -13,10 +14,11 @@ export default async function TvTimerPage() {
   const viewer = await getTvPageViewer();
   if (!viewer) redirect("/tv");
   if (!canSeeTv(viewer)) forbidden();
+  const { s } = await serverS();
 
   return (
     <>
-      <TvPagePresence stage="heute" title="Timer" hint="Countdown" />
+      <TvPagePresence stage="heute" title={s("Timer")} hint={s("Countdown")} />
       <TvTimer />
     </>
   );

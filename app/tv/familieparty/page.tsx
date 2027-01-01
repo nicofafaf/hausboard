@@ -12,6 +12,7 @@ import { ladeAlbum } from "@/lib/spiele/album";
 import { canSeeTv } from "@/lib/access";
 import { getTvPageViewer, getViewer } from "@/lib/auth";
 import { currentLobby } from "@/lib/lobby/service";
+import { serverS } from "@/lib/i18n/seite";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "FamilieParty · TV · HausBoard" };
@@ -30,6 +31,7 @@ export default async function TvFamiliePartyPage({
   if (!tvViewer) redirect("/tv");
   if (!canSeeTv(tvViewer)) forbidden();
 
+  const { s } = await serverS();
   const params = await searchParams;
   const requested = (params.code ?? "").replace(/\D/g, "").slice(0, 6);
   const requestedRoom = requested ? getRoom(requested) : null;
@@ -43,7 +45,7 @@ export default async function TvFamiliePartyPage({
     const viewer = await getViewer();
     return (
       <TvFamiliePartyStage
-        viewerName={viewer ? (viewer.kind === "family" ? viewer.name : "Gast") : null}
+        viewerName={viewer ? (viewer.kind === "family" ? viewer.name : s("Gast")) : null}
         viewerGuest={viewer?.kind === "guest"}
         viewerId={viewer && viewer.kind === "family" ? `p:${viewer.personId}` : null}
         view="tv"
@@ -70,8 +72,8 @@ export default async function TvFamiliePartyPage({
   };
   const karten: FamiliePartyKarte[] = tiles.map((tile) => ({
     slug: tile.id,
-    titel: tile.name,
-    zustand: tile.id === "partie" ? "Lobby öffnen · Code und QR am TV" : tile.state,
+    titel: s(tile.name),
+    zustand: tile.id === "partie" ? s("Lobby öffnen · Code und QR am TV") : s(tile.state),
     href: hrefs[tile.id] ?? "/tv/lobby?kind=spiel",
     symbol: tile.id,
   }));
@@ -82,9 +84,9 @@ export default async function TvFamiliePartyPage({
     const stand = await ladeAlbum();
     const mitKarten = stand.personen.filter((person) => person.anzahl > 0);
     if (mitKarten.length > 0) {
-      albumZeile = `Album: ${mitKarten
-        .map((person) => `${person.personName} ${person.anzahl} von ${stand.gesamt}`)
-        .join(" · ")}.`;
+      albumZeile = s("Album: {x}", { x: mitKarten
+        .map((person) => s("{name} {a} von {b}", { name: person.personName, a: person.anzahl, b: stand.gesamt }))
+        .join(" · ") });
     }
   } catch {
     albumZeile = "";
@@ -92,11 +94,11 @@ export default async function TvFamiliePartyPage({
 
   return (
     <>
-      <TvPagePresence stage="spiele" title="FamilieParty" hint="Lobby öffnen" />
+      <TvPagePresence stage="spiele" title="FamilieParty" hint={s("Lobby öffnen")} />
       <TvFamiliePartyStart
         titel="FamilieParty"
-        status={albumZeile || "Neue Partie über die Lobby öffnen."}
-        feld="Neue Lobby"
+        status={albumZeile || s("Neue Partie über die Lobby öffnen.")}
+        feld={s("Neue Lobby")}
         karten={karten}
       />
     </>

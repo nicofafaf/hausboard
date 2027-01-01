@@ -12,6 +12,8 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "re
 import TvKeyart from "@/components/tv/TvKeyart";
 import "./tv-muell-start.css";
 import { heroBild } from "@/lib/bild/hero";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 export interface MuellKarte {
   slug: string;
@@ -35,6 +37,7 @@ export default function TvMuellStart({
   feld: string;
   karten: MuellKarte[];
 }) {
+  const s = sFuer(useSprache());
   const [aktiv, setAktiv] = useState(0);
   const refs = useRef<Array<HTMLAnchorElement | null>>([]);
   const aktivRef = useRef(0);
@@ -78,8 +81,8 @@ export default function TvMuellStart({
       status={status}
       feld={feld}
       aktiv={karten[aktiv]?.slug ?? ""}
-      ariaLabel="Müll am TV"
-      stageLabel="Nächste Abholungen"
+      ariaLabel={s("Müll am TV")}
+      stageLabel={s("Nächste Abholungen")}
       onKeyDown={beiTaste}
     >
       <ul className="tvmu__row" role="list">

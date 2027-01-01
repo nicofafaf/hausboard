@@ -6,6 +6,7 @@ import { canSeeTv } from "@/lib/access";
 import { getTvPageViewer } from "@/lib/auth";
 import { listShoppingItems } from "@/lib/repo";
 import { buildTvEinkauf, type TvEinkaufView } from "@/lib/tv/einkauf";
+import { serverS } from "@/lib/i18n/seite";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Einkauf · TV · HausBoard" };
@@ -15,6 +16,7 @@ export default async function TvEinkaufPage() {
   const viewer = await getTvPageViewer();
   if (!viewer) redirect("/tv");
   if (!canSeeTv(viewer)) forbidden();
+  const { s } = await serverS();
 
   let initial: TvEinkaufView;
   try {
@@ -25,7 +27,7 @@ export default async function TvEinkaufPage() {
 
   return (
     <>
-      <TvPagePresence stage="haushalt" title="Einkauf" hint="Einkaufsliste" sync={false} />
+      <TvPagePresence stage="haushalt" title={s("Einkauf")} hint={s("Einkaufsliste")} sync={false} />
       <TvEinkauf initial={initial} />
     </>
   );

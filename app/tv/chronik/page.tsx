@@ -6,6 +6,7 @@ import { canSeeTv } from "@/lib/access";
 import { getTvPageViewer } from "@/lib/auth";
 import { startOfIsoWeek, todayKey } from "@/lib/date";
 import { loadChronik } from "@/lib/mythic/chronik";
+import { serverS } from "@/lib/i18n/seite";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Hauschronik · TV · HausBoard" };
@@ -17,6 +18,7 @@ export default async function TvChronikPage() {
   if (!canSeeTv(viewer)) forbidden();
 
   const dayKey = todayKey();
+  const { s } = await serverS();
   const entries = await loadChronik();
   const eintraege = entries.map((entry) => ({
     id: entry.id,
@@ -28,8 +30,8 @@ export default async function TvChronikPage() {
 
   return (
     <>
-      <TvPagePresence stage="chronik" title="Hauschronik" hint="Mythic am TV" />
-      <TvChronikStart titel="Chronik" wocheAb={startOfIsoWeek(dayKey)} eintraege={eintraege} />
+      <TvPagePresence stage="chronik" title={s("Hauschronik")} hint={s("Mythic am TV")} />
+      <TvChronikStart titel={s("Chronik")} wocheAb={startOfIsoWeek(dayKey)} eintraege={eintraege} />
     </>
   );
 }

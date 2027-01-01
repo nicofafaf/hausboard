@@ -10,6 +10,7 @@ import { SHEET_MS } from "@/lib/haushalt/feel";
 import { armAudio, playTone } from "@/lib/sound/tones";
 import { spieleHausTon } from "@/lib/audio/toene";
 import { Fehler, PrimaerKnopf, Symbolknopf } from "@/components/ui/hb";
+import { useFokusFalle } from "@/components/ui/hb/useFokusFalle";
 import MomentOverlay from "@/components/moments/MomentOverlay";
 import FotoBeweis from "@/components/haushalt/FotoBeweis";
 import { taskMoment, type MomentData } from "@/lib/moments/moments";
@@ -74,6 +75,8 @@ export default function TaskSheet({
   const formRef = useRef<HTMLFormElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  // W9 P3: Tabulator bleibt im Blatt.
+  useFokusFalle(panelRef, mounted);
 
   useEffect(() => setMounted(true), []);
 

@@ -15,6 +15,8 @@ import type { KistenDrawView } from "@/lib/kisten/store";
 import type { MythicKeyOverview } from "@/lib/mythic/store";
 import { STAGE_BY_ID } from "@/lib/wochenpack/stages";
 import MomentOverlay from "@/components/moments/MomentOverlay";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 import { weekTrophyMoment } from "@/lib/moments/moments";
 
 export function SoundSymbol({ on }: { on: boolean }) {
@@ -30,6 +32,7 @@ export function SoundButton({
   onToggle: () => void;
   variant: "phone" | "tv";
 }) {
+  const s = sFuer(useSprache());
   return (
     <SekundaerKnopf
       type="button"
@@ -38,7 +41,7 @@ export function SoundButton({
       onClick={onToggle}
     >
       <SoundSymbol on={on} />
-      <span>{on ? "Ton an" : "Ton aus"}</span>
+      <span>{on ? s("Ton an") : s("Ton aus")}</span>
     </SekundaerKnopf>
   );
 }
@@ -51,12 +54,13 @@ export function KistenProbability({
   chestId: ChestId;
   variant: "phone" | "tv";
 }) {
+  const s = sFuer(useSprache());
   const rows = probabilityRows(chestId);
   return (
-    <ul className={`kk-prob kk-prob--${variant}`} aria-label="Offene Wahrscheinlichkeiten">
+    <ul className={`kk-prob kk-prob--${variant}`} aria-label={s("Offene Wahrscheinlichkeiten")}>
       {rows.map((row) => (
         <li className="kk-prob__row" key={row.stage}>
-          <span className="kk-prob__word">{row.word}</span>
+          <span className="kk-prob__word">{s(row.word)}</span>
           <span className="kk-prob__track" aria-hidden>
             <span
               className={`kk-prob__fill${HIGHLIGHT_STAGES.includes(row.stage) ? " is-highlight" : ""}`}
@@ -80,19 +84,20 @@ export function KontoPanel({
   keys: MythicKeyOverview;
   variant: "phone" | "tv";
 }) {
+  const s = sFuer(useSprache());
   const [trophyOpen, setTrophyOpen] = useState(false);
   return (
-    <Karte as="section" className={`kk-konto kk-konto--${variant}`} aria-label="Mythic-Schlüsselstand">
+    <Karte as="section" className={`kk-konto kk-konto--${variant}`} aria-label={s("Mythic-Schlüsselstand")}>
       <p className="kk-konto__count">
-        Mythic-Schlüssel
-        {keys.used > 0 ? <span> · {keys.used} verbraucht</span> : null}
+        {s("Mythic-Schlüssel")}
+        {keys.used > 0 ? <span> · {s("{n} verbraucht", { n: keys.used })}</span> : null}
       </p>
-      <Zahlenanzeige value={keys.available} label="Verfügbar" unit="Schlüssel" />
+      <Zahlenanzeige value={keys.available} label={s("Verfügbar")} unit={s("Schlüssel")} />
       <ul className="kk-konto__list">
         <li>
-          <span className="kk-konto__label">Woche {keys.weekShare.weekKey}</span>
+          <span className="kk-konto__label">{s("Woche {w}", { w: keys.weekShare.weekKey })}</span>
           <span className={`kk-konto__state is-${keys.weekShare.state}`}>
-            {keys.weekShare.sentence}
+            {s(keys.weekShare.sentence)}
           </span>
         </li>
         <li className="kk-konto__pokalitem">
@@ -102,8 +107,8 @@ export function KontoPanel({
             aria-haspopup="dialog"
             onClick={() => setTrophyOpen(true)}
           >
-            <span className="kk-konto__label">Wochenpokal</span>
-            <span className="kk-konto__state is-offen">{keys.weekTrophy.sentence}</span>
+            <span className="kk-konto__label">{s("Wochenpokal")}</span>
+            <span className="kk-konto__state is-offen">{s(keys.weekTrophy.sentence)}</span>
           </button>
         </li>
       </ul>
@@ -138,6 +143,7 @@ export function KistenResult({
   variant: "phone" | "tv";
   children?: React.ReactNode;
 }) {
+  const s = sFuer(useSprache());
   const chest = CHEST_BY_ID[draw.chestId];
   const stage = STAGE_BY_ID[draw.stage];
   const highlight = HIGHLIGHT_STAGES.includes(draw.stage);
@@ -184,11 +190,11 @@ export function KistenResult({
       if (!response.ok) throw new Error(data.error ?? "failed");
       setStatus(
         data.added === 0
-          ? "Alles stand schon auf der Einkaufsliste."
-          : `${data.added} ${data.added === 1 ? "Zutat liegt" : "Zutaten liegen"} auf der Einkaufsliste.`,
+          ? s("Alles stand schon auf der Einkaufsliste.")
+          : data.added === 1 ? s("Zutat liegt auf der Einkaufsliste.") : s("Zutaten liegen auf der Einkaufsliste."),
       );
     } catch {
-      setStatus("Die Einkaufsliste wurde nicht ergänzt. Versuche es erneut.");
+      setStatus(s("Die Einkaufsliste wurde nicht ergänzt. Versuche es erneut."));
     } finally {
       setBusy(false);
     }
@@ -250,11 +256,11 @@ export function KistenResult({
 
       <section className="kk-check" aria-labelledby={`kk-check-${draw.id}`}>
         <div className="kk-check__head">
-          <h3 id={`kk-check-${draw.id}`}>Kann ich das kochen?</h3>
-          <p>Tippe an, was du da hast.</p>
+          <h3 id={`kk-check-${draw.id}`}>{s("Kann ich das kochen?")}</h3>
+          <p>{s("Tippe an, was du da hast.")}</p>
         </div>
         {ingredients.length === 0 ? (
-          <p className="kk-quiet">Für dieses Gericht sind keine Zutaten hinterlegt.</p>
+          <p className="kk-quiet">{s("Für dieses Gericht sind keine Zutaten hinterlegt.")}</p>
         ) : (
           <ul className="kk-check__list">
             {ingredients.map((ingredient, index) => {
@@ -283,11 +289,11 @@ export function KistenResult({
       </section>
 
       <section className="kk-missing" aria-labelledby={`kk-missing-${draw.id}`}>
-        <h3 id={`kk-missing-${draw.id}`}>Was fehlt</h3>
+        <h3 id={`kk-missing-${draw.id}`}>{s("Was fehlt")}</h3>
         {ingredients.length === 0 ? (
-          <p className="kk-quiet">Nichts fehlt. Du kannst loslegen.</p>
+          <p className="kk-quiet">{s("Nichts fehlt. Du kannst loslegen.")}</p>
         ) : missing.length === 0 ? (
-          <p className="kk-missing__done">Nichts fehlt. Du kannst loslegen.</p>
+          <p className="kk-missing__done">{s("Nichts fehlt. Du kannst loslegen.")}</p>
         ) : (
           <>
             <ul className="kk-missing__list">
@@ -299,7 +305,7 @@ export function KistenResult({
               ))}
             </ul>
             <p className="kk-missing__tip">
-              Tipp: Setze die fehlenden Zutaten auf die Einkaufsliste.
+              {s("Tipp: Setze die fehlenden Zutaten auf die Einkaufsliste.")}
             </p>
             <div className="kk-missing__actions">
               <PrimaerKnopf
@@ -310,11 +316,11 @@ export function KistenResult({
               >
                 <Icon name="list" size={18} />
                 {busy
-                  ? "Wird eingetragen"
-                  : `Fehlende Zutaten auf die Einkaufsliste (${missingNames.length})`}
+                  ? s("Wird eingetragen")
+                  : s("Fehlende Zutaten auf die Einkaufsliste ({n})", { n: missingNames.length })}
               </PrimaerKnopf>
               <SekundaerKnopf className={`kk-btn--${variant}`} href="/einkauf">
-                <Icon name="list" size={18} /> Zur Einkaufsliste
+                <Icon name="list" size={18} /> {s("Zur Einkaufsliste")}
               </SekundaerKnopf>
             </div>
           </>

@@ -3,6 +3,8 @@
 import { useFormStatus } from "react-dom";
 import { openWeekPackAction } from "@/lib/wochenpack/actions";
 import type { BoxId } from "@/lib/wochenpack/stages";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 const TIMES = [
   { value: "", label: "egal" },
@@ -13,10 +15,11 @@ const TIMES = [
 ];
 
 function Submit({ price }: { price: number }) {
+  const s = sFuer(useSprache());
   const { pending } = useFormStatus();
   return (
     <button type="submit" className="kstart__submit" disabled={pending}>
-      {pending ? "Kiste wird gepackt" : price > 0 ? `Für ${price} Taler öffnen` : "Kiste packen"}
+      {pending ? s("Kiste wird gepackt") : price > 0 ? s("Für {n} Taler öffnen", { n: price }) : s("Kiste packen")}
     </button>
   );
 }
@@ -34,6 +37,7 @@ export default function WeekPackStart({
   draws?: number;
   error?: string | null;
 }) {
+  const s = sFuer(useSprache());
   if (draws <= 0) {
     return (
       <section className="kstart" aria-label={`${label} vorbereiten`}>
@@ -43,7 +47,7 @@ export default function WeekPackStart({
           <p>Die Woche ist voll.</p>
         </header>
         <a className="kstart__back" href="/essen/kisten">
-          ‹ Zurück zu den Kisten
+          ‹ {s("Zurück zu den Kisten")}
         </a>
       </section>
     );
@@ -106,7 +110,7 @@ export default function WeekPackStart({
       </form>
 
       <a className="kstart__back" href="/essen/kisten">
-        ‹ Zurück zu den Kisten
+        ‹ {s("Zurück zu den Kisten")}
       </a>
     </section>
   );

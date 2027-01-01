@@ -23,6 +23,8 @@ import { useSpielImpuls } from "@/components/game/juice/useSpielImpuls";
 import { AbzeichenSymbol, EingabeSchlossSymbol, LockdownSymbol, RissSymbol } from "./NullstundeSymbole";
 import { useNullstundeRoom } from "./useNullstundeRoom";
 import "./nullstunde-tv.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 const MAX_SPIELER = 8;
 const PROTOKOLL_TAKT_MS = 380;
@@ -176,6 +178,7 @@ function useProtokollTakt(anzahl: number, reduzierteBewegung: boolean) {
 }
 
 export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyView | null }) {
+  const s = sFuer(useSprache());
   const rootRef = useRef<HTMLElement | null>(null);
   useTvFocus(rootRef);
   const zurueck = useTvKeyartBack();
@@ -400,7 +403,7 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
           <h1 className="nstv__wartetitel">Nullstunde</h1>
           <p className="nstv__wartetext">Die Lobby wird geöffnet.</p>
           <button type="button" className="nstv__btn nstv__btn--gold" disabled={busy} onClick={() => void neueRunde()}>
-            Neue Runde
+            {s("Neue Runde")}
           </button>
         </div>
       </main>
@@ -418,7 +421,7 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
             <p className="nstv__wartetext">Der Code gilt nicht mehr.</p>
             <div className="nstv__warteaktionen">
               <button type="button" className="nstv__btn nstv__btn--gold" disabled={busy} onClick={() => void neueRunde()}>
-                Neue Runde
+                {s("Neue Runde")}
               </button>
               <Link href="/tv/spiele" className="nstv__btn">
                 TV-Spiele
@@ -488,7 +491,7 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
             <p className="nstv__kicker">HAUSBOARD · NULLSTUNDE</p>
             <h1 className="nstv__titelgross">NULLSTUNDE</h1>
             <span className="nstv__strich" aria-hidden="true" />
-            <p className="nstv__claim">Ein Tresor. Ein Code. Einer von euch will ihn nicht öffnen.</p>
+            <p className="nstv__claim">{s("Ein Tresor. Ein Code. Einer von euch will ihn nicht öffnen.")}</p>
 
             <div className="nstv__codepanel">
               <div>
@@ -575,7 +578,7 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
                     data-nstv-schwierigkeit="STANDARD"
                     onClick={() => setze("STANDARD", settings.edition)}
                   >
-                    Standard
+                    {s("Standard")}
                   </button>
                   <button
                     type="button"
@@ -589,7 +592,7 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
                   </button>
                 </div>
               </div>
-              <div className="nstv__einstellung" role="group" aria-label="Edition">
+              <div className="nstv__einstellung" role="group" aria-label={s("Edition")}>
                 <p className="nstv__einstellabel">Edition</p>
                 <div className="nstv__segmente">
                   <button
@@ -600,7 +603,7 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
                     data-nstv-edition="STANDARD"
                     onClick={() => setze(settings.schwierigkeit, "STANDARD")}
                   >
-                    Standard
+                    {s("Standard")}
                   </button>
                   <button
                     type="button"
@@ -610,7 +613,7 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
                     data-nstv-edition="TRINK"
                     onClick={() => setze(settings.schwierigkeit, "TRINK")}
                   >
-                    Trink
+                    {s("Trink")}
                   </button>
                 </div>
               </div>
@@ -634,21 +637,21 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
                 data-nstv-start
                 onClick={() => void tvAction({ type: "START" })}
               >
-                Runde starten
+                {s("Runde starten")}
               </button>
               <div className="nstv__nebenaktionen">
                 <button type="button" className="nstv__btn" disabled={busy} data-nstv-neue-runde onClick={() => void neueRunde()}>
-                  Neue Runde
+                  {s("Neue Runde")}
                 </button>
                 <button type="button" className="nstv__btn" disabled={busy} data-nstv-close onClick={() => void lobbySchliessen()}>
-                  Lobby schließen
+                  {s("Lobby schließen")}
                 </button>
                 {kopfteil}
               </div>
               <p className="nstv__hinweis" data-start-hinweis>
                 {startBereit
-                  ? "Alle am Tisch verbinden ihr Handy. Der TV leitet die Runde."
-                  : "Mindestens drei Spieler verbinden ihr Handy."}
+                  ? s("Alle am Tisch verbinden ihr Handy. Der TV leitet die Runde.")
+                  : s("Mindestens drei Spieler verbinden ihr Handy.")}
               </p>
             </div>
           </section>
@@ -688,7 +691,7 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
                 data-nullstunde-nochmal
                 onClick={() => void tvAction({ type: "NOCHMAL" })}
               >
-                Nochmal
+                {s("Nochmal")}
               </button>
               {kopfteil}
             </div>
@@ -720,7 +723,7 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
             </p>
             <div className="nstv__nebenaktionen">
               <button type="button" className="nstv__btn" disabled={busy} data-nstv-neue-runde onClick={() => void neueRunde()}>
-                Neue Runde
+                {s("Neue Runde")}
               </button>
               <Link href="/tv/spiele" className="nstv__btn">
                 TV-Spiele
@@ -785,7 +788,7 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
         </div>
         <p className="nstv__meta">
           Runde {sicht.runde} · {phaseLabel[sicht.phase ?? "TRESOR_ACTIVE"]} ·{" "}
-          {sicht.settings.schwierigkeit === "ESKALATION" ? "Eskalation" : "Standard"}
+          {sicht.settings.schwierigkeit === "ESKALATION" ? "Eskalation" : s("Standard")}
           {sicht.settings.edition === "TRINK" ? " · Trink" : ""} · Code <span data-nullstunde-code>{lobbyCode}</span>
         </p>
         <div className="nstv__uhrblock">
@@ -881,7 +884,7 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
             ) : null}
           </div>
 
-          <aside className="nstv__seite" aria-label="Spieler">
+          <aside className="nstv__seite" aria-label={s("Spieler")}>
             <ul className="nstv__spielerliste">
               {spielerListe.map((s) => {
                 const gibt = sicht.zugriff?.spielerId === s.id && !lockdownAktiv;

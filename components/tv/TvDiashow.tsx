@@ -6,6 +6,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import FigurSvg from "@/components/figur/FigurSvg";
 import Begruessung from "@/components/begruessung/Begruessung";
 import type { DiaData, DiaSlideId } from "@/lib/tv/diashow";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 /** Gleiche Werte wie in lib/tv/diashow.ts; hier lokal, damit der Client kein Servermodul lädt. */
 const DIA_SLIDE_MS = 12_000;
@@ -112,6 +114,7 @@ const SLIDE_LABEL: Record<DiaSlideId, string> = {
 };
 
 export default function TvDiashow({ data }: { data: DiaData }) {
+  const s = sFuer(useSprache());
   const router = useRouter();
   const slides = useMemo(() => slideIdsOf(data), [data]);
   const [index, setIndex] = useState(0);
@@ -305,9 +308,9 @@ export default function TvDiashow({ data }: { data: DiaData }) {
         <p className="tvd__marke">HausBoard</p>
         <p className="tvd__ansage" data-tvh-ansage data-tvh-ansage-art={data.ansage.art}>
           <FigurSvg figur={data.ansage.figur} pose="stehen" className="tvd__ansage-figur" />
-          <span className="tvd__ansage-text">{data.ansage.text}</span>
+          <span className="tvd__ansage-text">{s(data.ansage.text)}</span>
         </p>
-        <time className="tvd__uhr" dateTime={uhr} aria-label={`Uhrzeit ${uhr}`}>
+        <time className="tvd__uhr" dateTime={uhr} aria-label={s("Uhrzeit {uhr}", { uhr })}>
           {uhr}
         </time>
       </header>
@@ -322,7 +325,7 @@ export default function TvDiashow({ data }: { data: DiaData }) {
               data-tvh-folie={id}
               data-active={active ? "true" : "false"}
               aria-hidden={active ? undefined : true}
-              aria-label={SLIDE_LABEL[id]}
+              aria-label={s(SLIDE_LABEL[id])}
               style={clockStyle}
             >
               {id === "wer-was" ? (
@@ -332,7 +335,7 @@ export default function TvDiashow({ data }: { data: DiaData }) {
                       <div key={column.id} className="tvd__spalte" data-tvh-column={column.name}>
                         <h2 className="tvd__spaltenname">{column.name}</h2>
                         {column.tasks.length === 0 ? (
-                          <p className="tvd__leer">nichts offen</p>
+                          <p className="tvd__leer">{s("nichts offen")}</p>
                         ) : (
                           <ul className="tvd__liste">
                             {column.tasks.map((task, taskIndex) => (
@@ -345,7 +348,7 @@ export default function TvDiashow({ data }: { data: DiaData }) {
                               >
                                 <span className="tvd__task-titel">{task.title}</span>
                                 <span className="tvd__task-meta">
-                                  {task.room} · {task.dueLabel}
+                                  {s(task.room)} · {s(task.dueLabel)}
                                 </span>
                               </li>
                             ))}
@@ -360,7 +363,7 @@ export default function TvDiashow({ data }: { data: DiaData }) {
               {id === "was-kommt" ? (
                 <div className="tvd__was" data-tvh-slide-was>
                   {data.termine.length === 0 ? (
-                    <p className="tvd__leer tvd__leer--gross">diese Woche nichts</p>
+                    <p className="tvd__leer tvd__leer--gross">{s("diese Woche nichts")}</p>
                   ) : (
                     <ul className="tvd__termine">
                       {data.termine.map((termin, terminIndex) => (
@@ -371,7 +374,7 @@ export default function TvDiashow({ data }: { data: DiaData }) {
                         >
                           <span className="tvd__termin-datum">{termin.dateLabel}</span>
                           <span className="tvd__termin-titel">{termin.title}</span>
-                          <span className="tvd__termin-zusatz">{termin.extra}</span>
+                          <span className="tvd__termin-zusatz">{s(termin.extra)}</span>
                         </li>
                       ))}
                     </ul>
@@ -383,11 +386,11 @@ export default function TvDiashow({ data }: { data: DiaData }) {
                 <div className="tvd__heute" data-tvh-slide-heute>
                   <div className="tvd__zuhause" data-tvh-zuhause>
                     {data.home.length === 0 ? (
-                      <p className="tvd__leer">niemand zuhause</p>
+                      <p className="tvd__leer">{s("niemand zuhause")}</p>
                     ) : (
                       data.home.map((person) => (
                         <div key={person.id} className="tvd__person" data-tvh-home={person.id}>
-                          <FigurSvg figur={person.figur} pose="stehen" className="tvd__figur" label={`Figur ${person.name}`} />
+                          <FigurSvg figur={person.figur} pose="stehen" className="tvd__figur" label={s("Figur {name}", { name: person.name })} />
                           <span className="tvd__person-name">{person.name}</span>
                         </div>
                       ))
@@ -414,14 +417,14 @@ export default function TvDiashow({ data }: { data: DiaData }) {
                       <div className="tvd__urlaub" data-tvh-urlaub>
                         {data.urlaub.map((person) => (
                           <p key={person.id} className="tvd__urlaub-zeile" data-tvh-urlaub-person={person.id}>
-                            {person.name} · {person.label}
+                            {person.name} · {s(person.label)}
                           </p>
                         ))}
                       </div>
                     ) : null}
                     {data.wochenplanHeute ? (
                       <p className="tvd__wochenplan" data-tvh-wochenplan={data.wochenplanHeute}>
-                        <span className="tvd__wochenplan-tag">Heute</span>
+                        <span className="tvd__wochenplan-tag">{s("Heute")}</span>
                         <span className="tvd__wochenplan-task">{data.wochenplanHeute}</span>
                       </p>
                     ) : null}
@@ -434,11 +437,11 @@ export default function TvDiashow({ data }: { data: DiaData }) {
                           {data.tagesessen.name}
                         </p>
                         <p className="tvd__essen-tipp" data-tvh-tagesessen-tipp>
-                          {data.tagesessen.zutatenHinweis}
+                          {s(data.tagesessen.zutatenHinweis)}
                         </p>
                       </article>
                     ) : data.foodLines.length === 0 ? (
-                      <p className="tvd__essen-text">Kein Essen geplant</p>
+                      <p className="tvd__essen-text">{s("Kein Essen geplant")}</p>
                     ) : (
                       data.foodLines.slice(0, 2).map((line, lineIndex) => (
                         <p key={lineIndex} className="tvd__essen-text">
@@ -452,7 +455,7 @@ export default function TvDiashow({ data }: { data: DiaData }) {
                       <span className="tvd__zahl" data-tvh-offen>
                         {data.openCount}
                       </span>
-                      <span className="tvd__zahllabel">offen</span>
+                      <span className="tvd__zahllabel">{s("offen")}</span>
                     </div>
                     <div className="tvd__zahlblock">
                       <span
@@ -461,7 +464,7 @@ export default function TvDiashow({ data }: { data: DiaData }) {
                       >
                         {data.overdueCount}
                       </span>
-                      <span className="tvd__zahllabel">überfällig</span>
+                      <span className="tvd__zahllabel">{s("überfällig")}</span>
                     </div>
                   </div>
                 </div>
@@ -470,7 +473,7 @@ export default function TvDiashow({ data }: { data: DiaData }) {
               {id === "gemeinsam" ? (
                 <div className="tvd__gemeinsam" data-tvh-slide-gemeinsam>
                   {data.shared.length === 0 ? (
-                    <p className="tvd__leer tvd__leer--gross">nichts gemeinsam offen</p>
+                    <p className="tvd__leer tvd__leer--gross">{s("nichts gemeinsam offen")}</p>
                   ) : (
                     <ul className="tvd__liste tvd__liste--gemeinsam">
                       {data.shared.map((task) => (
@@ -491,27 +494,27 @@ export default function TvDiashow({ data }: { data: DiaData }) {
 
               {id === "rueckblick" && data.rueckblick ? (
                 <div className="tvd__rueckblick" data-tvh-slide-rueckblick>
-                  <h2 className="tvd__rueckblick-titel">Sonntagsrückblick</h2>
+                  <h2 className="tvd__rueckblick-titel">{s("Sonntagsrückblick")}</h2>
                   <p className="tvd__rueckblick-zeile" data-tvh-rueckblick-geschafft>
-                    Diese Woche geschafft: {data.rueckblick.totalDone}
+                    {s("Diese Woche geschafft: {n}", { n: data.rueckblick.totalDone })}
                   </p>
                   <ul className="tvd__rueckblick-personen">
                     {data.rueckblick.people.map((person) => (
                       <li key={person.personId} data-tvh-rueckblick-person={person.name}>
-                        {person.name}: {person.done} geschafft, {person.points} Punkte, Serie {person.streak}
+                        {s("{name}: {n} geschafft, {p} Punkte, Serie {s}", { name: person.name, n: person.done, p: person.points, s: person.streak })}
                       </li>
                     ))}
                   </ul>
                   <p className="tvd__rueckblick-zeile" data-tvh-rueckblick-taler>
-                    Taler gesamt: {data.rueckblick.totalTaler}
+                    {s("Taler gesamt: {n}", { n: data.rueckblick.totalTaler })}
                   </p>
                   <p className="tvd__rueckblick-zeile" data-tvh-rueckblick-top>
-                    Am meisten geschafft: {data.rueckblick.topName ?? "niemand"}
+                    {s("Am meisten geschafft: {name}", { name: data.rueckblick.topName ?? s("niemand") })}
                   </p>
                   <p className="tvd__rueckblick-next" data-tvh-rueckblick-next>
                     {data.rueckblick.nextWeek.length > 0
-                      ? `Nächste Woche: ${data.rueckblick.nextWeek.join(", ")}`
-                      : "Nächste Woche: nichts offen"}
+                      ? s("Nächste Woche: {liste}", { liste: data.rueckblick.nextWeek.join(", ") })
+                      : s("Nächste Woche: nichts offen")}
                   </p>
                 </div>
               ) : null}
@@ -538,7 +541,7 @@ export default function TvDiashow({ data }: { data: DiaData }) {
                     {data.weekdayDate}
                   </p>
                   <p className="tvd__uhrtermin" data-tvh-uhrtermin>
-                    {data.nextTermin ?? "Keine Termine"}
+                    {data.nextTermin ?? s("Keine Termine")}
                   </p>
                 </div>
               ) : null}
@@ -549,11 +552,11 @@ export default function TvDiashow({ data }: { data: DiaData }) {
 
       {offline ? (
         <p className="tvd__offline" data-tvh-offline role="status">
-          Offline – letzter Stand.
+          {s("Offline – letzter Stand.")}
         </p>
       ) : null}
 
-      <nav className="tvd__leiste" data-tvh-nav aria-label="Ziele">
+      <nav className="tvd__leiste" data-tvh-nav aria-label={s("Ziele")}>
         {ZIELE.map((ziel) => (
           <Link
             key={ziel.id}
@@ -576,7 +579,7 @@ export default function TvDiashow({ data }: { data: DiaData }) {
             }}
           >
             <ZielSymbol id={ziel.id} />
-            <span className="tvd__ziel-label">{ziel.label}</span>
+            <span className="tvd__ziel-label">{s(ziel.label)}</span>
           </Link>
         ))}
       </nav>

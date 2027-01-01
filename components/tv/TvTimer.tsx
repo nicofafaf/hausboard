@@ -10,6 +10,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import "./tv-timer.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 import {
   formatiereZeit,
   TIMER_ARTEN,
@@ -74,6 +76,7 @@ function ruhigeBewegung(): boolean {
 }
 
 export default function TvTimer() {
+  const s = sFuer(useSprache());
   const router = useRouter();
   const [zustand, setZustand] = useState<TimerState>(() => timerStart("aufgabe", 10));
   const [jetzt, setJetzt] = useState(() => Date.now());
@@ -182,12 +185,12 @@ export default function TvTimer() {
       data-tv-timer-minutes={zustand.minutes}
       data-tv-timer-rest={anzeige}
       data-tv-timer-ruhig={ruhig ? "true" : "false"}
-      aria-label="Timer"
+      aria-label={s("Timer")}
     >
       <header className="tvt__kopf">
-        <h1 className="tvt__titel">Timer</h1>
+        <h1 className="tvt__titel">{s("Timer")}</h1>
         <p className="tvt__art" data-tv-timer-artlabel>
-          {zustand.art === "spiel" ? "Spiel" : "Aufgabe"}
+          {s(zustand.art === "spiel" ? "Spiel" : "Aufgabe")}
         </p>
       </header>
 
@@ -201,7 +204,7 @@ export default function TvTimer() {
       </div>
 
       <div className="tvt__wahl">
-        <div className="tvt__gruppe" role="group" aria-label="Art">
+        <div className="tvt__gruppe" role="group" aria-label={s("Art")}>
           {TIMER_ARTEN.map((art) => (
             <button
               key={art.id}
@@ -211,11 +214,11 @@ export default function TvTimer() {
               data-tv-timer-artbtn={art.id}
               onClick={() => setZustand((prev) => timerWaehleArt(prev, art.id))}
             >
-              {art.label}
+              {s(art.label)}
             </button>
           ))}
         </div>
-        <div className="tvt__gruppe" role="group" aria-label="Minuten">
+        <div className="tvt__gruppe" role="group" aria-label={s("Minuten")}>
           {TIMER_MINUTEN.map((minute) => (
             <button
               key={minute}
@@ -225,7 +228,7 @@ export default function TvTimer() {
               data-tv-timer-minbtn={minute}
               onClick={() => setZustand((prev) => timerWaehleMinute(prev, minute))}
             >
-              {minute} Min
+              {minute} {s("Min")}
             </button>
           ))}
         </div>
@@ -233,13 +236,13 @@ export default function TvTimer() {
 
       <footer className="tvt__leiste">
         <button type="button" className="tvt__knopf tvt__knopf--haupt" data-tv-timer-toggle onClick={startPause}>
-          {startLabel}
+          {s(startLabel)}
         </button>
         <button type="button" className="tvt__knopf" data-tv-timer-reset onClick={neu}>
-          Neu
+          {s("Neu")}
         </button>
         <button type="button" className="tvt__knopf" data-tv-timer-back onClick={zurueck}>
-          Zurück
+          {s("Zurück")}
         </button>
       </footer>
     </section>

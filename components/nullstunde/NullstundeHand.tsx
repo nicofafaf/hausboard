@@ -18,6 +18,7 @@ import {
   SicherungSymbol,
 } from "./NullstundeSymbole";
 import { useNullstundeRoom } from "./useNullstundeRoom";
+import { useFokusFalle } from "@/components/ui/hb/useFokusFalle";
 import "./nullstunde-handy.css";
 
 const ZIFFERN = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
@@ -67,7 +68,18 @@ function protokollKurz(p: NullstundeProtokoll, meId: string): { id: string; text
   return zeilen;
 }
 
-export default function NullstundeHand({ code, initial, meId }: { code: string; initial: NullstundeHandSicht; meId: string }) {
+export default function NullstundeHand({
+  code,
+  initial,
+  meId,
+  testDialog,
+}: {
+  code: string;
+  initial: NullstundeHandSicht;
+  meId: string;
+  /** W9 P3: Testauslöser (nur Prüfserver) – öffnet das Dossier. */
+  testDialog?: string;
+}) {
   const { state, setState, ended } = useNullstundeRoom<NullstundeHandSicht>(code, "play", initial);
   const sicht = state && state.code === code ? state : null;
   const nsImpuls = useSpielImpuls("nullstunde", sicht?.ereignisse.map((e) => e.text) ?? []);
@@ -76,6 +88,9 @@ export default function NullstundeHand({ code, initial, meId }: { code: string; 
   const [jetzt, setJetzt] = useState(0);
   const [stumm, setStumm] = useState(false);
   const [dossierOffen, setDossierOffen] = useState(false);
+  const dossierRef = useRef<HTMLDivElement>(null);
+  const dossierZuRef = useRef<HTMLButtonElement>(null);
+  const testGeoeffnet = useRef(false);
   const [reduziert, setReduziert] = useState(false);
   const letzterTon = useRef("");
 
@@ -103,6 +118,29 @@ export default function NullstundeHand({ code, initial, meId }: { code: string; 
   useEffect(() => {
     if (sicht?.status === "LOBBY" || sicht?.status === "ENDE") setDossierOffen(false);
   }, [sicht?.status]);
+
+  // W9 P3: Testauslöser (nur Prüfserver) öffnet das Dossier in laufender Runde.
+  useEffect(() => {
+    if (testDialog !== "dossier" || testGeoeffnet.current) return;
+    if (!sicht || sicht.status === "LOBBY" || sicht.status === "ENDE") return;
+    testGeoeffnet.current = true;
+    setDossierOffen(true);
+  }, [testDialog, sicht]);
+
+  // W9 P3: Startfokus, Escape und Fokusfalle im Dossier.
+  useFokusFalle(dossierRef, dossierOffen);
+  useEffect(() => {
+    if (!dossierOffen) return;
+    dossierZuRef.current?.focus({ preventScroll: true });
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setDossierOffen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [dossierOffen]);
 
   const senden = useCallback(
     async (aktion: NullstundeHandAktion, still = false) => {
@@ -457,11 +495,13 @@ export default function NullstundeHand({ code, initial, meId }: { code: string; 
 
       {dossierOffen ? (
         <div
+          ref={dossierRef}
           className={`nsh__dossier${reduziert ? " is-ruhig" : ""}`}
           data-ns-dossier
           data-offen="1"
           role="dialog"
           aria-label="Geheimes Dossier"
+          data-test-dialog={testDialog === "dossier" ? "dossier" : undefined}
         >
           <div className={`nsh__dossierkarte${me.rolle === "SABOTEUR" ? " is-saboteur" : ""}`} aria-hidden="true" />
           <div className="nsh__dossierinhalt">
@@ -510,6 +550,15 @@ export default function NullstundeHand({ code, initial, meId }: { code: string; 
             )}
 
             <p className="nsh__dossierschluss">Loslassen zum Schließen</p>
+            <button
+              ref={dossierZuRef}
+              type="button"
+              className="nsh__dossierzu"
+              data-ns-dossier-close
+              onClick={() => setDossierOffen(false)}
+            >
+              Schließen
+            </button>
           </div>
         </div>
       ) : null}

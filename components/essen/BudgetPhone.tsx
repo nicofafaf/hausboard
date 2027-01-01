@@ -1,3 +1,5 @@
+"use client";
+
 import {
   addMealExpenseAction,
   deleteMealExpenseAction,
@@ -11,12 +13,14 @@ import {
 } from "@/lib/taler/woche";
 import type { TalerWeekView } from "@/lib/taler/store";
 import { Erfolg, Fehler, Fortschritt, Icon, Karte, PrimaerKnopf, SekundaerKnopf, Zahlenanzeige } from "@/components/ui/hb";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 function shortDate(dayKey: string): string {
   return `${dayKey.slice(8, 10)}.${dayKey.slice(5, 7)}.`;
 }
 
-function cardHint(summary: {
+function cardHint(s: (de: string, w?: Record<string, string | number>) => string, summary: {
   hasEntries: boolean;
   hasBudget: boolean;
   budgetCents: number;
@@ -25,18 +29,18 @@ function cardHint(summary: {
   goalCents: number;
 }): string {
   if (!summary.hasEntries) {
-    return "Noch keine Ausgabe eingetragen. Trage die erste oben ein.";
+    return s("Noch keine Ausgabe eingetragen. Trage die erste oben ein.");
   }
   if (!summary.hasBudget) {
-    return "Noch kein Wochenbudget. Trage es unten ein, dann rechnet die Karte.";
+    return s("Noch kein Wochenbudget. Trage es unten ein, dann rechnet die Karte.");
   }
   if (summary.spentCents >= summary.budgetCents) {
-    return "Das Wochenbudget ist aufgebraucht. Nichts gespart.";
+    return s("Das Wochenbudget ist aufgebraucht. Nichts gespart.");
   }
   if (summary.savedCents >= summary.goalCents) {
-    return "Ziel erreicht: mindestens 50 Euro diese Woche gespart.";
+    return s("Ziel erreicht: mindestens 50 Euro diese Woche gespart.");
   }
-  return `Noch ${formatEuro(summary.goalCents - summary.savedCents)} bis zum Ziel.`;
+  return s("Noch {x} bis zum Ziel.", { x: formatEuro(summary.goalCents - summary.savedCents) });
 }
 
 /** Die Budgetkarte: ausgegeben, gespart, Zielbalken in Messing. */
@@ -53,28 +57,29 @@ export function MealBudgetCard({
   to: string;
   kicker?: string;
 }) {
+  const s = sFuer(useSprache());
   return (
     <Karte as="section" className="budgt__card" aria-labelledby="budgt-card-title">
       <p className="budgt__kicker">
         {kicker} · {shortDate(from)}–{shortDate(to)}
       </p>
       <h2 className="budgt__cardtitle" id="budgt-card-title">
-        Essensbudget
+        {s("Essensbudget")}
       </h2>
-      <p className="budgt__label">Ausgegeben</p>
+      <p className="budgt__label">{s("Ausgegeben")}</p>
       <p className="budgt__amount">{formatEuro(summary.spentCents)}</p>
       <div className="budgt__goalhead">
-        <span>Gespart: {formatEuro(summary.savedCents)}</span>
-        <span>Ziel: mindestens {formatEuro(summary.goalCents)}</span>
+        <span>{s("Gespart: {x}", { x: formatEuro(summary.savedCents) })}</span>
+        <span>{s("Ziel: mindestens {x}", { x: formatEuro(summary.goalCents) })}</span>
       </div>
       <Fortschritt
         className="budgt__bar"
         value={summary.savedCents}
         max={summary.goalCents}
-        label={`Gespart in ${weekKey}`}
+        label={s("Gespart in {x}", { x: weekKey })}
         tone="brass"
       />
-      <p className="budgt__hint">{cardHint(summary)}</p>
+      <p className="budgt__hint">{cardHint(s, summary)}</p>
     </Karte>
   );
 }
@@ -91,13 +96,14 @@ export function MealBudgetTeaser({
   from: string;
   to: string;
 }) {
+  const s = sFuer(useSprache());
   return (
     <Karte as="section" className="budgt__teaser" aria-labelledby="budgt-teaser-title">
       <div className="budgt__teaserhead">
         <div>
-          <p className="budgt__kicker">Woche {weekKey.split("-W")[1]}</p>
+          <p className="budgt__kicker">{s("Woche {x}", { x: weekKey.split("-W")[1] })}</p>
           <h2 className="ess__blocktitle" id="budgt-teaser-title">
-            Essensbudget
+            {s("Essensbudget")}
           </h2>
         </div>
         <span className="budgt__teaseramount">{formatEuro(summary.spentCents)}</span>
@@ -106,19 +112,19 @@ export function MealBudgetTeaser({
         className="budgt__bar"
         value={summary.savedCents}
         max={summary.goalCents}
-        label={`Gespart in ${weekKey}`}
+        label={s("Gespart in {x}", { x: weekKey })}
         tone="brass"
       />
       <p className="budgt__hint">
-        Gespart: {formatEuro(summary.savedCents)} von mindestens {formatEuro(summary.goalCents)}.{" "}
-        {cardHint(summary)}
+        {s("Gespart: {a} von mindestens {b}.", { a: formatEuro(summary.savedCents), b: formatEuro(summary.goalCents) })}{" "}
+        {cardHint(s, summary)}
       </p>
       <div className="budgt__actions">
         <PrimaerKnopf href="/essen/budget">
-          <Icon name="budget" size={18} /> Budget öffnen
+          <Icon name="budget" size={18} /> {s("Budget öffnen")}
         </PrimaerKnopf>
         <SekundaerKnopf href="/essen/rueckblick">
-          <Icon name="book" size={18} /> Wochenrückblick
+          <Icon name="book" size={18} /> {s("Wochenrückblick")}
         </SekundaerKnopf>
       </div>
     </Karte>
@@ -139,6 +145,7 @@ export function WeekTalerTable({
   hrefLabel?: string;
   showCreditNote?: boolean;
 }) {
+  const s = sFuer(useSprache());
   return (
     <Karte as="section" className="budgt__review" aria-labelledby={`rev-${review.weekKey}`}>
       <header className="budgt__reviewhead">
@@ -162,42 +169,49 @@ export function WeekTalerTable({
           <li key={person.personId} className="budgt__row">
             <span className="budgt__rowname">{person.name}</span>
             <span className="budgt__rowcell">
-              <strong>{person.points}</strong> {person.points === 1 ? "Punkt" : "Punkte"}
+              <strong>{person.points}</strong> {person.points === 1 ? s("Punkt") : s("Punkte")}
             </span>
             <span className="budgt__rowcell">
-              <strong>{review.completed ? person.creditedTaler : person.taler}</strong> Taler
+              <strong>{review.completed ? person.creditedTaler : person.taler}</strong> {s("Taler")}
             </span>
             <span className="budgt__rowmeta">
               {review.completed
-                ? `gutgeschrieben · ${talerRuleSentence(person.points)}`
-                : `Gutschrift am Montag · ${talerRuleSentence(person.points)}`}
+                ? s("gutgeschrieben · {x}", { x: s(talerRuleSentence(person.points)) })
+                : s("Gutschrift am Montag · {x}", { x: s(talerRuleSentence(person.points)) })}
             </span>
             <span className="budgt__rowmeta">
-              Ausgaben eingetragen: {formatEuro(person.spentCents)}
+              {s("Ausgaben eingetragen: {x}", { x: formatEuro(person.spentCents) })}
             </span>
           </li>
         ))}
       </ul>
 
-      <div className="budgt__house" aria-label="Fürs Haus">
+      <div className="budgt__house" aria-label={s("Fürs Haus")}>
         <div className="budgt__houseline">
-          <span>Haus</span>
-          <strong>{review.totalPoints} Punkte</strong>
-          <strong>{review.totalTaler} Taler</strong>
+          <span>{s("Haus")}</span>
+          <strong>{s("{n} Punkte", { n: review.totalPoints })}</strong>
+          <strong>{s("{n} Taler", { n: review.totalTaler })}</strong>
         </div>
         <p className="budgt__housemeta">
           {review.completed
-            ? `Gutgeschrieben: ${review.totalCreditedTaler} Taler${review.bonusTaler > 0 ? ` + ${review.bonusTaler} Taler Bonus` : " · kein Bonus"}.`
-            : `Rechnerisch ${review.totalTaler} Taler, Gutschrift am Montag.${review.bonusGranted ? ` Bonus ${review.bonusTaler} Taler, wenn alle drei mitmachen.` : " Bonus offen."}`}
+            ? s("Gutgeschrieben: {n} Taler{a}.", {
+                n: review.totalCreditedTaler,
+                a: review.bonusTaler > 0 ? s(" + {n} Taler Bonus", { n: review.bonusTaler }) : s(" · kein Bonus"),
+              })
+            : s("Rechnerisch {n} Taler, Gutschrift am Montag.{a}", {
+                n: review.totalTaler,
+                a: review.bonusGranted
+                  ? s(" Bonus {n} Taler, wenn alle drei mitmachen.", { n: review.bonusTaler })
+                  : s(" Bonus offen."),
+              })}
         </p>
-        <p className="budgt__housemeta">{review.bonusSentence}</p>
+        <p className="budgt__housemeta">{s(review.bonusSentence)}</p>
         <p className="budgt__housemeta">
-          Ausgegeben {formatEuro(review.totalSpentCents)} · Gespart {formatEuro(review.savedCents)} von {" "}
-          {formatEuro(review.goalCents)}
-          {review.hasBudget ? ` · Budget ${formatEuro(review.budgetCents)}` : " · kein Budget"}
+          {s("Ausgegeben {a} · Gespart {b} von {c}", { a: formatEuro(review.totalSpentCents), b: formatEuro(review.savedCents), c: formatEuro(review.goalCents) })}
+          {review.hasBudget ? s(" · Budget {x}", { x: formatEuro(review.budgetCents) }) : s(" · kein Budget")}
         </p>
         {showCreditNote && !review.completed ? (
-          <p className="budgt__housemeta">Gutschrift am Ende der Woche, einmalig gebucht.</p>
+          <p className="budgt__housemeta">{s("Gutschrift am Ende der Woche, einmalig gebucht.")}</p>
         ) : null}
       </div>
     </Karte>
@@ -214,6 +228,7 @@ export default function BudgetPhone({
   error?: string | null;
   notice?: string | null;
 }) {
+  const s = sFuer(useSprache());
   const review = view.current;
   const summary: MealBudgetSummary = {
     spentCents: review.totalSpentCents,
@@ -229,16 +244,16 @@ export default function BudgetPhone({
     <div className="budgt">
       <div className="budgt__top">
         <SekundaerKnopf href="/essen" className="budgt__backbtn">
-          <Icon name="chevron-left" size={18} /> Essen
+          <Icon name="chevron-left" size={18} /> {s("Essen")}
         </SekundaerKnopf>
-        <h1 className="budgt__title"><Icon name="budget" size={24} /> Budget</h1>
+        <h1 className="budgt__title"><Icon name="budget" size={24} /> {s("Budget")}</h1>
         <SekundaerKnopf href="/essen/rueckblick" className="budgt__backbtn">
-          <Icon name="book" size={18} /> Rückblick
+          <Icon name="book" size={18} /> {s("Rückblick")}
         </SekundaerKnopf>
       </div>
 
       {notice ? <Erfolg title={notice} /> : null}
-      {error ? <Fehler title="Die Eingabe wurde nicht gespeichert." text={error} /> : null}
+      {error ? <Fehler title={s("Die Eingabe wurde nicht gespeichert.")} text={error} /> : null}
 
       <MealBudgetCard
         summary={summary}
@@ -248,13 +263,13 @@ export default function BudgetPhone({
       />
 
       <Karte as="section" className="budgt__section" aria-labelledby="budgt-form-title">
-        <p className="budgt__kicker">Ausgabe eintragen</p>
+        <p className="budgt__kicker">{s("Ausgabe eintragen")}</p>
         <h2 className="budgt__cardtitle" id="budgt-form-title">
-          Was hat Essen gekostet?
+          {s("Was hat Essen gekostet?")}
         </h2>
         <form action={addMealExpenseAction} className="budgt__form">
           <label className="budgt__field">
-            <span>Betrag in Euro</span>
+            <span>{s("Betrag in Euro")}</span>
             <input
               className="budgt__input"
               name="amount"
@@ -265,7 +280,7 @@ export default function BudgetPhone({
             />
           </label>
           <label className="budgt__field">
-            <span>Datum</span>
+            <span>{s("Datum")}</span>
             <input
               className="budgt__input"
               name="spentOn"
@@ -275,29 +290,29 @@ export default function BudgetPhone({
             />
           </label>
           <label className="budgt__field">
-            <span>Kurzer Zweck</span>
+            <span>{s("Kurzer Zweck")}</span>
             <input
               className="budgt__input"
               name="purpose"
               maxLength={60}
               autoComplete="off"
-              placeholder="Wocheneinkauf"
+              placeholder={s("Wocheneinkauf")}
               required
             />
           </label>
           <PrimaerKnopf type="submit">
-            <Icon name="plus" size={18} /> Ausgabe eintragen
+            <Icon name="plus" size={18} /> {s("Ausgabe eintragen")}
           </PrimaerKnopf>
         </form>
       </Karte>
 
       <Karte as="section" className="budgt__section" aria-labelledby="budgt-list-title">
-        <p className="budgt__kicker">Diese Woche</p>
+        <p className="budgt__kicker">{s("Diese Woche")}</p>
         <h2 className="budgt__cardtitle" id="budgt-list-title">
-          Einträge
+          {s("Einträge")}
         </h2>
         {view.expenses.length === 0 ? (
-          <p className="budgt__hint">Noch keine Ausgabe eingetragen. Trage die erste oben ein.</p>
+          <p className="budgt__hint">{s("Noch keine Ausgabe eingetragen. Trage die erste oben ein.")}</p>
         ) : (
           <ul className="budgt__list">
             {view.expenses.map((expense) => (
@@ -314,7 +329,7 @@ export default function BudgetPhone({
                   <form action={deleteMealExpenseAction}>
                     <input type="hidden" name="id" value={expense.id} />
                     <SekundaerKnopf type="submit" className="budgt__deletebtn">
-                      <Icon name="trash" size={16} /> Entfernen
+                      <Icon name="trash" size={16} /> {s("Entfernen")}
                     </SekundaerKnopf>
                   </form>
                 </div>
@@ -325,18 +340,18 @@ export default function BudgetPhone({
       </Karte>
 
       <Karte as="section" className="budgt__section" aria-labelledby="budgt-limit-title">
-        <p className="budgt__kicker">Wochenbudget</p>
+        <p className="budgt__kicker">{s("Wochenbudget")}</p>
         <h2 className="budgt__cardtitle" id="budgt-limit-title">
-          Wovon wird gespart?
+          {s("Wovon wird gespart?")}
         </h2>
         <p className="budgt__hint">
           {view.current.hasBudget
-            ? `Gesetzt: ${formatEuro(view.current.budgetCents)}. Gespart ist, was übrig bleibt.`
-            : "Noch kein Wochenbudget gesetzt. Trage es hier ein."}
+            ? s("Gesetzt: {x}. Gespart ist, was übrig bleibt.", { x: formatEuro(view.current.budgetCents) })
+            : s("Noch kein Wochenbudget gesetzt. Trage es hier ein.")}
         </p>
         <form action={setMealBudgetAction} className="budgt__form budgt__form--inline">
           <label className="budgt__field">
-            <span>Wochenbudget in Euro</span>
+            <span>{s("Wochenbudget in Euro")}</span>
             <input
               className="budgt__input"
               name="budget"
@@ -348,27 +363,30 @@ export default function BudgetPhone({
             />
           </label>
           <PrimaerKnopf type="submit">
-            <Icon name="check" size={18} /> Budget speichern
+            <Icon name="check" size={18} /> {s("Budget speichern")}
           </PrimaerKnopf>
         </form>
       </Karte>
 
       <Karte as="section" className="budgt__section" aria-labelledby="budgt-credit-title">
-        <p className="budgt__kicker">Taler aus Haushalt</p>
+        <p className="budgt__kicker">{s("Taler aus Haushalt")}</p>
         <h2 className="budgt__cardtitle" id="budgt-credit-title">
-          Wochenbonus
+          {s("Wochenbonus")}
         </h2>
         <p className="budgt__hint">
           {view.previous.completed
-            ? `Vorwoche: ${view.previous.totalCreditedTaler} Taler gutgeschrieben${view.previous.bonusTaler > 0 ? `, dazu ${view.previous.bonusTaler} Taler Bonus.` : ", kein Bonus."}`
-            : "Noch keine abgeschlossene Woche. Die erste Gutschrift kommt am Ende der Woche."}
+            ? s("Vorwoche: {n} Taler gutgeschrieben{a}", {
+                n: view.previous.totalCreditedTaler,
+                a: view.previous.bonusTaler > 0 ? s(", dazu {n} Taler Bonus.", { n: view.previous.bonusTaler }) : s(", kein Bonus."),
+              })
+            : s("Noch keine abgeschlossene Woche. Die erste Gutschrift kommt am Ende der Woche.")}
         </p>
         <p className="budgt__hint">
-          Taler gibt es nur für erledigte Haushaltaufgaben, nie für echtes Geld.
+          {s("Taler gibt es nur für erledigte Haushaltaufgaben, nie für echtes Geld.")}
         </p>
-        <Zahlenanzeige value={view.previous.totalCreditedTaler} label="Vorwoche gutgeschrieben" unit="Taler" />
+        <Zahlenanzeige value={view.previous.totalCreditedTaler} label={s("Vorwoche gutgeschrieben")} unit={s("Taler")} />
         <PrimaerKnopf href="/essen/rueckblick">
-          <Icon name="book" size={18} /> Rückblick ansehen
+          <Icon name="book" size={18} /> {s("Rückblick ansehen")}
         </PrimaerKnopf>
       </Karte>
     </div>

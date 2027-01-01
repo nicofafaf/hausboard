@@ -1,6 +1,8 @@
 "use client";
 
 import TvFace from "@/components/tv/TvFace";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 import { Fehler, PrimaerKnopf } from "@/components/ui/hb";
 
 /** TV-Fehlergrenze: dieselbe ruhige Atmosphäre, Text ≥ 28 px, Ziel ≥ 56 px. */
@@ -10,12 +12,12 @@ export default function TvError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  const detail =
-    "Die Bühne konnte nicht geladen werden. Prüfe die Verbindung und versuche es erneut.";
+  const s = sFuer(useSprache());
+  const detail = s("Die Bühne konnte nicht geladen werden. Prüfe die Verbindung und versuche es erneut.");
   return (
     <main
       className="tvframe"
-      aria-label="Fehler am TV"
+      aria-label={s("Fehler am TV")}
       style={{
         display: "flex",
         alignItems: "center",
@@ -25,11 +27,11 @@ export default function TvError({
       <TvFace topic="buehne" />
       <div style={{ position: "relative", zIndex: 1, width: "min(100%, 900px)" }}>
         <Fehler
-          title="Das hat nicht geklappt."
+          title={s("Das hat nicht geklappt.")}
           text={detail}
           action={
             <PrimaerKnopf type="button" onClick={() => reset()}>
-              Erneut versuchen
+              {s("Erneut versuchen")}
             </PrimaerKnopf>
           }
         />

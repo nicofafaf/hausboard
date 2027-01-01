@@ -9,6 +9,7 @@ import { buildTaskViews } from "@/lib/haushalt/board";
 import { buildWeekSummary } from "@/lib/haushalt/weekSummary";
 import { listJokersBetween, loadSnapshot } from "@/lib/repo";
 import { shortenDishName } from "@/lib/wochenpack/format";
+import { serverS } from "@/lib/i18n/seite";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Rückblick · TV · HausBoard" };
@@ -24,6 +25,7 @@ export default async function TvReviewPage() {
   if (!viewer) redirect("/tv");
   if (!canSeeTv(viewer)) forbidden();
 
+  const { s } = await serverS();
   const dayKey = todayKey();
   const weekKey = weekKeyOf(dayKey);
   const kw = weekKey.split("-W")[1] ?? weekKey;
@@ -39,39 +41,39 @@ export default async function TvReviewPage() {
   // Der Satz nennt die Woche und was darin geschah – oder dass noch nichts da ist.
   const status =
     summary.totalCount === 0 && summary.left.length === 0
-      ? `KW ${kw} · Diese Woche noch nichts erledigt.`
-      : `KW ${kw} · ${summary.totalCount} erledigt · ${summary.totalPoints} Punkte · ${summary.left.length} offen.`;
+      ? s("KW {kw} · Diese Woche noch nichts erledigt.", { kw })
+      : s("KW {kw} · {e} erledigt · {p} Punkte · {o} offen.", { kw, e: summary.totalCount, p: summary.totalPoints, o: summary.left.length });
   // Das ruhige Feld zeigt die wichtigste Zahl: die Punkte der Woche.
-  const feld = `${summary.totalPoints} ${summary.totalPoints === 1 ? "Punkt" : "Punkte"}`;
+  const feld = `${summary.totalPoints} ${s(summary.totalPoints === 1 ? "Punkt" : "Punkte")}`;
 
   const offen =
     summary.left.length === 0
-      ? "Nichts offen geblieben"
+      ? s("Nichts offen geblieben")
       : summary.left.length === 1
         ? `${shortenDishName(summary.left[0].title, 26)} · ${summary.left[0].count}×`
-        : `${summary.left.length} Aufgaben offen`;
+        : s("{n} Aufgaben offen", { n: summary.left.length });
   const fazit = summary.bestDay
-    ? `${summary.bestDay.label} · ${summary.activeDays} ${summary.activeDays === 1 ? "aktiver Tag" : "aktive Tage"}`
-    : `${summary.activeDays} aktive Tage · ${summary.jokers} Joker`;
+    ? `${s(summary.bestDay.label)} · ${summary.activeDays === 1 ? s("{a} aktiver Tag", { a: summary.activeDays }) : s("{a} aktive Tage", { a: summary.activeDays })}`
+    : s("{a} aktive Tage · {j} Joker", { a: summary.activeDays, j: summary.jokers });
 
   const karten: RueckblickKarte[] = [
     {
       slug: "punkte",
-      titel: "Punkte",
-      zustand: `${summary.totalPoints} Punkte · ${summary.totalCount} erledigt`,
+      titel: s("Punkte"),
+      zustand: s("{p} Punkte · {e} erledigt", { p: summary.totalPoints, e: summary.totalCount }),
       href: "/tv/buehne",
       symbol: "punkte",
     },
     {
       slug: "offen",
-      titel: "Offen geblieben",
+      titel: s("Offen geblieben"),
       zustand: offen,
       href: "/tv/buehne",
       symbol: "offen",
     },
     {
       slug: "fazit",
-      titel: "Fazit",
+      titel: s("Fazit"),
       zustand: fazit,
       href: "/tv/buehne",
       symbol: "fazit",
@@ -80,8 +82,8 @@ export default async function TvReviewPage() {
 
   return (
     <>
-      <TvPagePresence stage="chronik" title="Rückblick" hint={status} />
-      <TvRueckblickStart titel="Rückblick" status={status} feld={feld} karten={karten} />
+      <TvPagePresence stage="chronik" title={s("Rückblick")} hint={status} />
+      <TvRueckblickStart titel={s("Rückblick")} status={status} feld={feld} karten={karten} />
     </>
   );
 }

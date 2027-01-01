@@ -171,3 +171,12 @@
   letter-spacing: 0.08em;
   color: rgba(242, 239, 233, 0.4);
 }
+
+/* W9 P3: Fokusring im Gericht-Blatt. */
+.dishsheet__panel button:focus,
+.dishsheet__panel button:focus-visible,
+.dishsheet__panel a:focus,
+.dishsheet__panel a:focus-visible {
+  outline: 3px solid #c9a227;
+  outline-offset: 2px;
+}

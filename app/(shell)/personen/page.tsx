@@ -43,34 +43,37 @@ import {
   extendGuestAction,
   updatePersonAccessAction,
 } from "@/lib/people/actions";
+import { serverS, type SeitenTexte } from "@/lib/i18n/seite";
+import type { Sprache } from "@/lib/i18n/texte";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Personen · HausBoard" };
 
-function lastSeen(value: Date | null): string {
-  if (!value) return "Nie";
+function lastSeen(value: Date | null, sprache: Sprache, s: SeitenTexte): string {
+  if (!value) return s("Nie");
   const now = new Date();
   const sameDay =
     value.getFullYear() === now.getFullYear() &&
     value.getMonth() === now.getMonth() &&
     value.getDate() === now.getDate();
-  const time = value.toLocaleTimeString("de-DE", {
+  const locale = sprache === "en" ? "en-GB" : "de-DE";
+  const time = value.toLocaleTimeString(locale, {
     hour: "2-digit",
     minute: "2-digit",
     timeZone: "Europe/Berlin",
   });
-  if (sameDay) return `Heute ${time}`;
-  return `${value.toLocaleDateString("de-DE", {
+  if (sameDay) return s("Heute {x}", { x: time });
+  return `${value.toLocaleDateString(locale, {
     day: "2-digit",
     month: "2-digit",
     timeZone: "Europe/Berlin",
   })} ${time}`;
 }
 
-function expiry(value: Date | null): string {
-  if (!value || value.getTime() <= Date.now()) return "abgelaufen";
-  return value.toLocaleString("de-DE", {
+function expiry(value: Date | null, sprache: Sprache, s: SeitenTexte): string {
+  if (!value || value.getTime() <= Date.now()) return s("abgelaufen");
+  return value.toLocaleString(sprache === "en" ? "en-GB" : "de-DE", {
     day: "2-digit",
     month: "2-digit",
     hour: "2-digit",
@@ -84,6 +87,7 @@ export default async function PeoplePage({
 }: {
   searchParams: Promise<{ ok?: string; fehler?: string }>;
 }) {
+  const { sprache, s } = await serverS();
   const viewer = await requireAdminPage();
   const params = await searchParams;
   const [phraseStatus, unlocked] = await Promise.all([
@@ -120,32 +124,32 @@ export default async function PeoplePage({
 
   return (
     <DetailPage
-      title="Personen"
+      title={s("Personen")}
       icon="user"
       nav={ADMIN_NAV}
       activeHref="/personen"
       back={{ href: "/verwalten" }}
-      action={<Link href="#person-anlegen">Person anlegen</Link>}
+      action={<Link href="#person-anlegen">{s("Person anlegen")}</Link>}
     >
       <div className="peoplepage">
-      {!unlocked ? <SecurityGate hasPhrase={phraseStatus.hasPhrase} /> : null}
+      {!unlocked ? <SecurityGate hasPhrase={phraseStatus.hasPhrase} sprache={sprache} /> : null}
       <section className="hero">
-        <h1 className="hero__title"><Icon name="user" size={28} /> Personen</h1>
+        <h1 className="hero__title"><Icon name="user" size={28} /> {s("Personen")}</h1>
       </section>
 
       {params.ok ? (
         <Erfolg
           title={
             params.ok === "gegangen"
-              ? "Gast ist gegangen."
+              ? s("Gast ist gegangen.")
               : params.ok === "tag"
-                ? "Tag gespeichert."
-                : "Gespeichert."
+                ? s("Tag gespeichert.")
+                : s("Gespeichert.")
           }
         />
       ) : null}
       {params.fehler ? (
-        <Fehler title="Das hat nicht geklappt." text={params.fehler} />
+        <Fehler title={s("Das hat nicht geklappt.")} text={params.fehler} />
       ) : null}
 
       <div id="person-anlegen">
@@ -164,9 +168,9 @@ export default async function PeoplePage({
         werte={wochenziele}
       />
 
-      <Karte as="section" aria-label="Personen">
+      <Karte as="section" aria-label={s("Personen")}>
         {people.length === 0 ? (
-          <Leer title="Noch keine Personen." text="Lege oben eine Person an." symbol="user" />
+          <Leer title={s("Noch keine Personen.")} text={s("Lege oben eine Person an.")} symbol="user" />
         ) : (
         <ul className="people">
           {people.map((person) => {
@@ -181,20 +185,20 @@ export default async function PeoplePage({
                   <summary className="person__head person__head--chip">
                     <PersonenChip name={person.name} photo={person.photo} inactive={expired} />
                     <span className="person__role">
-                      {ROLE_LABEL[role] ?? role}
-                      {expired ? " · abgelaufen" : ""}
+                      {s(ROLE_LABEL[role] ?? role)}
+                      {expired ? ` · ${s("abgelaufen")}` : ""}
                     </span>
-                    <span className="person__seen">{lastSeen(person.lastSeenAt)}</span>
+                    <span className="person__seen">{lastSeen(person.lastSeenAt, sprache, s)}</span>
                   </summary>
 
                   <form action={updatePersonAccessAction} className="person__form">
                     <input type="hidden" name="personId" value={person.id} />
                     <label className="person__field">
-                      <span>Rolle</span>
+                      <span>{s("Rolle")}</span>
                       <select name="role" defaultValue={role} className="shop__input">
                         {ROLES.map((value) => (
                           <option key={value} value={value}>
-                            {ROLE_LABEL[value]}
+                            {s(ROLE_LABEL[value])}
                           </option>
                         ))}
                       </select>
@@ -207,7 +211,7 @@ export default async function PeoplePage({
                           name="canConfirm"
                           defaultChecked={household && person.canConfirm}
                         />
-                        <span>Bestätigen</span>
+                        <span>{s("Bestätigen")}</span>
                       </label>
                       <label className="person__check">
                         <input
@@ -215,7 +219,7 @@ export default async function PeoplePage({
                           name="earnsPoints"
                           defaultChecked={household && person.earnsPoints}
                         />
-                        <span>Punkte</span>
+                        <span>{s("Punkte")}</span>
                       </label>
                       <label className="person__check">
                         <input
@@ -223,17 +227,17 @@ export default async function PeoplePage({
                           name="getsReminders"
                           defaultChecked={household && person.getsReminders}
                         />
-                        <span>Erinnerungen</span>
+                        <span>{s("Erinnerungen")}</span>
                       </label>
                     </div>
 
-                    <PrimaerKnopf type="submit">Speichern</PrimaerKnopf>
+                    <PrimaerKnopf type="submit">{s("Speichern")}</PrimaerKnopf>
                   </form>
 
                   <div className="person__days">
-                    <p className="person__days-head">Tage</p>
+                    <p className="person__days-head">{s("Tage")}</p>
                     {(daysByPerson.get(person.id) ?? []).length === 0 ? (
-                      <p className="person__days-empty">Noch kein Tag. Lege unten einen an.</p>
+                      <p className="person__days-empty">{s("Noch kein Tag. Lege unten einen an.")}</p>
                     ) : (
                       <ul className="person__day-list">
                         {(daysByPerson.get(person.id) ?? []).map((entry) => {
@@ -248,20 +252,20 @@ export default async function PeoplePage({
                               <span className="person__day-main">
                                 <span className="person__day-title">{headline(entry)}</span>
                                 <span className="person__day-meta">
-                                  {dateLabel(entry)} · {kindLabel(entry.kind)}
+                                  {dateLabel(entry)} · {s(kindLabel(entry.kind))}
                                   {age ? ` · ${age}` : ""}
                                   {entry.year ? ` · ${entry.year}` : ""}
                                 </span>
                                 {entry.gift ? (
                                   <span className="person__day-gift">
-                                    Geschenkidee: {entry.gift}
+                                    {s("Geschenkidee: {x}", { x: entry.gift })}
                                   </span>
                                 ) : null}
                               </span>
                               <form action={deleteSpecialDayAction}>
                                 <input type="hidden" name="id" value={entry.id} />
                                 <button type="submit" className="person__day-remove">
-                                  Entfernen
+                                  {s("Entfernen")}
                                 </button>
                               </form>
                             </li>
@@ -272,12 +276,12 @@ export default async function PeoplePage({
                     <form action={saveSpecialDayAction} className="person__day-form">
                       <input type="hidden" name="personId" value={person.id} />
                       <label className="person__field">
-                        <span>Art</span>
+                        <span>{s("Art")}</span>
                         <select name="kind" className="shop__input" defaultValue="BIRTHDAY">
                           {SPECIAL_DAY_KINDS.filter((kind) => kind.value !== "HOUSE").map(
                             (kind) => (
                               <option key={kind.value} value={kind.value}>
-                                {kind.label}
+                                {s(kind.label)}
                               </option>
                             ),
                           )}
@@ -285,7 +289,7 @@ export default async function PeoplePage({
                       </label>
                       <div className="person__day-date">
                         <label className="person__field">
-                          <span>Tag</span>
+                          <span>{s("Tag")}</span>
                           <input
                             className="shop__input"
                             type="number"
@@ -296,7 +300,7 @@ export default async function PeoplePage({
                           />
                         </label>
                         <label className="person__field">
-                          <span>Monat</span>
+                          <span>{s("Monat")}</span>
                           <select
                             name="month"
                             className="shop__input"
@@ -304,13 +308,13 @@ export default async function PeoplePage({
                           >
                             {MONTHS.map((label, index) => (
                               <option key={label} value={index + 1}>
-                                {label}
+                                {s(label)}
                               </option>
                             ))}
                           </select>
                         </label>
                         <label className="person__field">
-                          <span>Jahr (optional)</span>
+                          <span>{s("Jahr (optional)")}</span>
                           <input
                             className="shop__input"
                             type="number"
@@ -322,7 +326,7 @@ export default async function PeoplePage({
                         </label>
                       </div>
                       <label className="person__field">
-                        <span>Titel (nur bei Eigener Tag)</span>
+                        <span>{s("Titel (nur bei Eigener Tag)")}</span>
                         <input
                           className="shop__input"
                           type="text"
@@ -331,7 +335,7 @@ export default async function PeoplePage({
                         />
                       </label>
                       <label className="person__field">
-                        <span>Geschenkidee (nur du und Admins)</span>
+                        <span>{s("Geschenkidee (nur du und Admins)")}</span>
                         <input
                           className="shop__input"
                           type="text"
@@ -339,7 +343,7 @@ export default async function PeoplePage({
                           maxLength={200}
                         />
                       </label>
-                      <SekundaerKnopf type="submit">Tag speichern</SekundaerKnopf>
+                      <SekundaerKnopf type="submit">{s("Tag speichern")}</SekundaerKnopf>
                     </form>
                   </div>
 
@@ -354,33 +358,33 @@ export default async function PeoplePage({
 
                   {lastChange.has(person.id) ? (
                     <p className="person__seen">
-                      Rolle geändert: {lastSeen(lastChange.get(person.id) ?? null)}
+                      {s("Rolle geändert: {x}", { x: lastSeen(lastChange.get(person.id) ?? null, sprache, s) })}
                     </p>
                   ) : null}
 
                   {role === "GUEST" ? (
                     <div className="person__expiry">
                       <span>
-                        {expired ? "Zugang abgelaufen" : `Zugang bis ${expiry(person.expiresAt)}`}
+                        {expired ? s("Zugang abgelaufen") : s("Zugang bis {x}", { x: expiry(person.expiresAt, sprache, s) })}
                       </span>
                       <form action={extendGuestAction}>
                         <input type="hidden" name="personId" value={person.id} />
-                        <SekundaerKnopf type="submit">Verlängern</SekundaerKnopf>
+                        <SekundaerKnopf type="submit">{s("Verlängern")}</SekundaerKnopf>
                       </form>
                       {!expired ? (
                         <form action={endGuestAction}>
                           <input type="hidden" name="personId" value={person.id} />
-                          <SekundaerKnopf type="submit">Gast ist gegangen</SekundaerKnopf>
+                          <SekundaerKnopf type="submit">{s("Gast ist gegangen")}</SekundaerKnopf>
                         </form>
                       ) : null}
                     </div>
                   ) : null}
 
                   <details className="person__delete">
-                    <summary>Löschen</summary>
+                    <summary>{s("Löschen")}</summary>
                     <form action={deletePersonAction}>
                       <input type="hidden" name="personId" value={person.id} />
-                      <SekundaerKnopf type="submit">Wirklich löschen</SekundaerKnopf>
+                      <SekundaerKnopf type="submit">{s("Wirklich löschen")}</SekundaerKnopf>
                     </form>
                   </details>
                 </details>

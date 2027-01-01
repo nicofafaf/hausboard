@@ -11,6 +11,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import TvKeyart from "@/components/tv/TvKeyart";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 import "./tv-chronik-start.css";
 
 export interface ChronikKarte {
@@ -73,6 +75,7 @@ export default function TvChronikStart({
   wocheAb: string;
   eintraege: ChronikKarte[];
 }) {
+  const s = sFuer(useSprache());
   const [eintraege, setEintraege] = useState(start);
   const [aktiv, setAktiv] = useState(0);
   const refs = useRef<Array<HTMLAnchorElement | null>>([]);
@@ -135,18 +138,18 @@ export default function TvChronikStart({
   const dieseWoche = eintraege.filter((entry) => tagInBerlin(entry.drawnAt) >= wocheAb).length;
   const status =
     eintraege.length === 0
-      ? "Noch kein mythischer Zug."
+      ? s("Noch kein mythischer Zug.")
       : dieseWoche === 0
-        ? "Diese Woche kein Eintrag."
+        ? s("Diese Woche kein Eintrag.")
         : dieseWoche === 1
-          ? "Diese Woche 1 Eintrag."
-          : `Diese Woche ${dieseWoche} Einträge.`;
+          ? s("Diese Woche 1 Eintrag.")
+          : s("Diese Woche {n} Einträge.", { n: dieseWoche });
   const feld =
     eintraege.length === 0
-      ? "0 Einträge"
+      ? s("0 Einträge")
       : eintraege.length === 1
-        ? "1 Eintrag"
-        : `${eintraege.length} Einträge`;
+        ? s("1 Eintrag")
+        : s("{n} Einträge", { n: eintraege.length });
 
   return (
     <TvKeyart
@@ -157,8 +160,8 @@ export default function TvChronikStart({
       status={status}
       feld={feld}
       aktiv={sichtbar[aktivIndex]?.id ?? ""}
-      ariaLabel="Chronik am TV"
-      stageLabel="Letzte Einträge"
+      ariaLabel={s("Chronik am TV")}
+      stageLabel={s("Letzte Einträge")}
       onKeyDown={beiTaste}
     >
       {sichtbar.length === 0 ? (
@@ -176,7 +179,7 @@ export default function TvChronikStart({
             <path d="M6 38 4 14l14 12L32 8l14 18 14-12-2 24Z" />
             <path d="M8 42h48" />
           </svg>
-          <p className="tvc__emptytext">Noch kein mythischer Zug.</p>
+          <p className="tvc__emptytext">{s("Noch kein mythischer Zug.")}</p>
           <p className="tvc__emptyhint">Ein Mythic-Schlüssel öffnet die Mythic-Kiste.</p>
         </div>
       ) : (

@@ -2,25 +2,30 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { Fehler, Icon, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
+import type { Sprache } from "@/lib/i18n/texte";
 import "./securityGate.css";
 
 /**
  * Kurzzeitige Freigabe für Admin-Aktionen. Das Wort geht nur an die
  * Server-Route, wird dort geprüft und nie gespeichert oder geloggt.
+ * W9 P1: Die Sprache kommt vom Server als Prop, damit das Overlay schon
+ * beim ersten Laden richtig aussieht (kein Umspringen nach der Hydration).
  */
 export default function SecurityGate({
   compact = false,
   hasPhrase = true,
+  sprache: fest,
 }: {
   compact?: boolean;
   hasPhrase?: boolean;
+  sprache?: Sprache;
 }) {
   const router = useRouter();
-  const sprache = useSprache();
-  const en = sprache === "en";
+  const sprache = useSprache(fest);
+  const s = sFuer(sprache);
   const [phrase, setPhrase] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -48,14 +53,14 @@ export default function SecurityGate({
       });
       const data = (await response.json().catch(() => null)) as { error?: string } | null;
       if (!response.ok) {
-        setError(data?.error ?? (en ? "The security word is wrong." : "Das Sicherheitswort stimmt nicht."));
+        setError(data?.error ?? s("Das Sicherheitswort stimmt nicht."));
         setPhrase("");
         return;
       }
       setPhrase("");
       router.refresh();
     } catch {
-      setError(en ? "The check did not work. Try again." : "Die Prüfung hat nicht geklappt. Versuche es erneut.");
+      setError(s("Die Prüfung hat nicht geklappt. Versuche es erneut."));
     } finally {
       setBusy(false);
     }
@@ -63,18 +68,18 @@ export default function SecurityGate({
 
   const body = (
     <div className={compact ? "security-gate security-gate--compact" : "security-gate"}>
-      <p className="security-gate__eyebrow">{en ? "Admin area" : "Admin-Bereich"}</p>
+      <p className="security-gate__eyebrow">{s("Admin-Bereich")}</p>
       <h2 className="security-gate__title" id="security-gate-title">
-        {en ? "Security word" : "Sicherheitswort"}
+        {s("Sicherheitswort")}
       </h2>
       {hasPhrase ? (
         <>
           <p className="security-gate__lead">
-            {en ? "Enter the security word. It is valid for 15 minutes in this session." : "Gib das Sicherheitswort ein. Es gilt 15 Minuten für diese Sitzung."}
+            {s("Gib das Sicherheitswort ein. Es gilt 15 Minuten für diese Sitzung.")}
           </p>
           <form className="security-gate__form" onSubmit={submit}>
             <label className="security-gate__field">
-              <span>{en ? "Security word" : "Sicherheitswort"}</span>
+              <span>{s("Sicherheitswort")}</span>
               <input
                 type="password"
                 value={phrase}
@@ -87,27 +92,18 @@ export default function SecurityGate({
               />
             </label>
             <PrimaerKnopf type="submit" disabled={busy || phrase.length < 12}>
-              {busy ? (en ? "Checking" : "Wird geprüft") : en ? "Unlock" : "Freigeben"}
+              {busy ? s("Wird geprüft") : s("Freigeben")}
             </PrimaerKnopf>
           </form>
-          {error ? <Fehler title={en ? "Security word not accepted." : "Sicherheitswort nicht angenommen."} text={error} /> : null}
+          {error ? <Fehler title={s("Sicherheitswort nicht angenommen.")} text={error} /> : null}
         </>
       ) : (
         <>
           <p className="security-gate__lead">
-            {en ? (
-              <>
-                Admin actions need a security word. Set it first under Settings <Icon name="chevron-right" size={16} /> People <Icon name="chevron-right" size={16} /> Your access.
-              </>
-            ) : (
-              <>
-                Für Admin-Aktionen fehlt noch ein Sicherheitswort. Setze es zuerst unter
-                Einstellungen <Icon name="chevron-right" size={16} /> Personen <Icon name="chevron-right" size={16} /> Dein Zugang.
-              </>
-            )}
+            {s("Für Admin-Aktionen fehlt noch ein Sicherheitswort. Setze es zuerst unter Einstellungen › Personen › Dein Zugang.")}
           </p>
           <PrimaerKnopf href="/einstellungen">
-            <Icon name="settings" size={18} /> {en ? "To settings" : "Zu den Einstellungen"}
+            <Icon name="settings" size={18} /> {s("Zu den Einstellungen")}
           </PrimaerKnopf>
         </>
       )}
@@ -121,7 +117,7 @@ export default function SecurityGate({
       {body}
       {hasPhrase ? (
         <SekundaerKnopf href="/einstellungen" className="security-gate__back">
-          {en ? "Back to settings" : "Zurück zu den Einstellungen"}
+          {s("Zurück zu den Einstellungen")}
         </SekundaerKnopf>
       ) : null}
     </div>

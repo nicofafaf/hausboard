@@ -11,10 +11,10 @@ import {
   floorLabel,
   tasksForArea,
 } from "@/lib/haushalt/house";
-import { pointsLabel } from "@/lib/haushalt/floorPlan";
 import { residents } from "@/lib/haushalt/residents";
 import { loadSnapshot } from "@/lib/repo";
 import { navFor } from "@/lib/shell/nav";
+import { serverS } from "@/lib/i18n/seite";
 import "../haus.css";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +25,7 @@ export default async function RoomPage({
 }: {
   params: Promise<{ area: string }>;
 }) {
+  const { s } = await serverS();
   const { area: areaId } = await params;
   const viewer = await requirePerson();
   const snapshot = await loadSnapshot(todayKey());
@@ -51,41 +52,41 @@ export default async function RoomPage({
     .reduce((sum, task) => sum + task.points, 0);
 
   const stats: string[] = [];
-  if (room.openCount > 0) stats.push(`${room.openCount} offen`);
-  if (room.doneCount > 0) stats.push(`${room.doneCount} erledigt`);
-  if (canWork && openPoints > 0) stats.push(pointsLabel(openPoints));
+  if (room.openCount > 0) stats.push(s("{n} offen", { n: room.openCount }));
+  if (room.doneCount > 0) stats.push(s("{n} erledigt", { n: room.doneCount }));
+  if (canWork && openPoints > 0) stats.push(openPoints === 1 ? s("1 Punkt offen") : s("{n} Punkte offen", { n: openPoints }));
 
   return (
     <DetailPage
-      title={room.name}
+      title={s(room.name)}
       icon="home"
-      context={<p className="stage__day">{floorLabel(room.floor)}</p>}
+      context={<p className="stage__day">{s(floorLabel(room.floor))}</p>}
       nav={navFor(viewer.role)}
       activeHref="/haus"
-      back={{ href: "/haus", label: "Räume" }}
+      back={{ href: "/haus", label: s("Räume") }}
     >
       <div className="room-head">
-        <h1 className="hero__title"><Icon name="home" size={28} /> {room.name}</h1>
+        <h1 className="hero__title"><Icon name="home" size={28} /> {s(room.name)}</h1>
         <p className="room-head__stats">
-          {stats.length > 0 ? stats.join(" · ") : "gerade nichts offen"}
+          {stats.length > 0 ? stats.join(" · ") : s("gerade nichts offen")}
         </p>
       </div>
 
       <Karte as="section">
         <header className="review__head">
-          <h2 className="panel__title"><Icon name="list" size={20} /> Aufgaben</h2>
+          <h2 className="panel__title"><Icon name="list" size={20} /> {s("Aufgaben")}</h2>
           <span className="review__label">
-            {data.tasks.length === 1 ? "1 Aufgabe" : `${data.tasks.length} Aufgaben`}
+            {data.tasks.length === 1 ? s("1 Aufgabe") : s("{n} Aufgaben", { n: data.tasks.length })}
           </span>
         </header>
 
         {!room.tasksVisible ? (
           <p className="room-tasks__hint">
-            <Icon name="info" size={18} /> Privater Bereich: Aufgaben sehen nur{" "}
-            {room.owners.length > 0 ? room.owners.join(" und ") : "die zugeordneten Personen"}.
+            <Icon name="info" size={18} /> {s("Privater Bereich: Aufgaben sehen nur")}{" "}
+            {room.owners.length > 0 ? s("{a} und {b}", { a: room.owners[0], b: room.owners.slice(1).join(", ") }) : s("die zugeordneten Personen")}.
           </p>
         ) : data.tasks.length === 0 ? (
-          <Leer title="Nichts hinterlegt." text="In diesem Bereich ist gerade nichts offen." symbol="list" />
+          <Leer title={s("Nichts hinterlegt.")} text={s("In diesem Bereich ist gerade nichts offen.")} symbol="list" />
         ) : (
           <div className="room-tasks">
             {data.tasks.map((task) => (

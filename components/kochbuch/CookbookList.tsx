@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import DishArt from "@/components/packs/DishArt";
 import DishSheet from "@/components/packs/DishSheet";
 import MissingSheet from "./MissingSheet";
@@ -13,17 +13,31 @@ import { lookForCard, type PackCardView } from "@/lib/packs/cards";
  * Antippen öffnet den Inspektor aus Runde V, „Fehlt was“ die fehlenden
  * Zutaten.
  */
-export default function CookbookList({ rows }: { rows: CookbookRow[] }) {
+export default function CookbookList({ rows, testDialog }: { rows: CookbookRow[]; testDialog?: string }) {
   const [sheet, setSheet] = useState<{
     card: PackCardView;
     canCook: boolean;
     missing: string[];
   } | null>(null);
   const [missingRow, setMissingRow] = useState<CookbookRow | null>(null);
+  const [testBereit, setTestBereit] = useState(false);
+
+  // W9 P3: Testauslöser. Öffnet das Gericht-Blatt oder „Fehlt was“ mit der ersten echten Zeile.
+  useEffect(() => {
+    if (!testDialog || testBereit || rows.length === 0) return;
+    setTestBereit(true);
+    if (testDialog === "dish") {
+      const row = rows[0];
+      setSheet({ card: cardForRow(row), canCook: row.canCook, missing: row.missing });
+    } else if (testDialog === "missing") {
+      const row = rows.find((r) => !r.canCook && r.missing.length > 0) ?? rows.find((r) => r.missing.length > 0);
+      if (row) setMissingRow(row);
+    }
+  }, [testDialog, testBereit, rows]);
 
   return (
     <>
-      <ul className="koch__rows">
+      <ul className="koch__rows" data-test-dialog={testDialog ?? undefined}>
         {rows.map((row) => {
           const card = cardForRow(row);
           return (

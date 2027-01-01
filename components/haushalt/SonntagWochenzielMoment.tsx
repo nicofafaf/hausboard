@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RueckblickPerson } from "@/lib/haushalt/wochenzielRueckblick";
+import { useFokusFalle } from "@/components/ui/hb/useFokusFalle";
 import "./wochenziel-rueckblick.css";
 
 /**
@@ -24,6 +25,9 @@ export default function SonntagWochenzielMoment({
 }) {
   const [offen, setOffen] = useState(false);
   const knopfRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  // W9 P3: Tabulator bleibt im Moment.
+  useFokusFalle(panelRef, offen);
 
   useEffect(() => {
     if (!faellig || zeilen.length === 0) return;
@@ -61,7 +65,7 @@ export default function SonntagWochenzielMoment({
 
   return (
     <div className="wzmom" role="presentation" data-wochenziel-moment data-wochenziel-moment-woche={weekKey}>
-      <section className="wzmom__panel" role="dialog" aria-modal="true" aria-labelledby="wzmom-titel">
+      <section ref={panelRef} className="wzmom__panel" role="dialog" aria-modal="true" aria-labelledby="wzmom-titel">
         <p className="wzmom__kicker">Sonntag</p>
         <h2 className="wzmom__titel" id="wzmom-titel">
           Eure Woche

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 import {
   TV_AUTO_OPEN_KEY,
   TV_AUTO_OPEN_SESSION_KEY,
@@ -25,6 +27,7 @@ interface PresenceResponse {
  * Fernbedienung öffnet sie sich beim Öffnen der App von selbst.
  */
 export default function TvLiveBanner({ autoOpen = false }: { autoOpen?: boolean }) {
+  const s = sFuer(useSprache());
   const router = useRouter();
   const pathname = usePathname() ?? "/";
   const [data, setData] = useState<PresenceResponse | null>(null);
@@ -79,13 +82,13 @@ export default function TvLiveBanner({ autoOpen = false }: { autoOpen?: boolean 
   if (!presence?.active || !next) return null;
 
   return (
-    <section className="tvlive" aria-label="TV läuft">
+    <section className="tvlive" aria-label={s("TV läuft")}>
       <div className="tvlive__text">
         <p className="tvlive__kicker">
           <span className="tvlive__dot" aria-hidden />
-          TV läuft
+          {s("TV läuft")}
         </p>
-        <p className="tvlive__title">{presence.title || "Am TV"}</p>
+        <p className="tvlive__title">{presence.title || s("Am TV")}</p>
         {presence.screenOn && presence.title ? (
           <p className="tvlive__hint">{next.hint}</p>
         ) : null}

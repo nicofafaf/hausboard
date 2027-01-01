@@ -9,6 +9,7 @@ import { buildTaskViews } from "@/lib/haushalt/board";
 import { buildTvHouse } from "@/lib/haushalt/tvHouse";
 import { HAUS_RAEUME } from "@/lib/haushalt/hausRaeume";
 import { loadSnapshot } from "@/lib/repo";
+import { serverS } from "@/lib/i18n/seite";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Haus am TV · HausBoard" };
@@ -18,6 +19,7 @@ export default async function TvHausPage() {
   if (!viewer) redirect("/tv");
   if (!canSeeTv(viewer)) forbidden();
 
+  const { s } = await serverS();
   const snapshot = await loadSnapshot(todayKey());
   const house = buildTvHouse(snapshot);
   const tasks = buildTaskViews(snapshot);
@@ -36,8 +38,8 @@ export default async function TvHausPage() {
     const offen = offenFuer(raum.areaId);
     return {
       slug: raum.slug,
-      titel: raum.titel,
-      text: offen > 0 ? `${offen} offen` : "Nichts offen",
+      titel: s(raum.titel),
+      text: offen > 0 ? s("{n} offen", { n: offen }) : s("Nichts offen"),
       href: `/haus/${raum.areaId}`,
       art: raum.art,
     };
@@ -47,24 +49,24 @@ export default async function TvHausPage() {
   const offenAufDemSchirm = HAUS_RAEUME.reduce((summe, raum) => summe + offenFuer(raum.areaId), 0);
   const status =
     offenAufDemSchirm === 0
-      ? "In diesen Räumen sind keine Aufgaben offen."
+      ? s("In diesen Räumen sind keine Aufgaben offen.")
       : offenAufDemSchirm === 1
-        ? "In diesen Räumen ist 1 Aufgabe offen."
-        : `In diesen Räumen sind ${offenAufDemSchirm} Aufgaben offen.`;
-  const feld = `${karten.length} Räume`;
+        ? s("In diesen Räumen ist 1 Aufgabe offen.")
+        : s("In diesen Räumen sind {n} Aufgaben offen.", { n: offenAufDemSchirm });
+  const feld = s("{n} Räume", { n: karten.length });
   // Die Gesamtzahl steht höchstens einmal und nur, wenn sie abweicht.
   const offenGesamt = house.openCount;
   const gesamt =
     offenGesamt === offenAufDemSchirm
       ? null
       : offenGesamt === 1
-        ? "Im ganzen Haus 1."
-        : `Im ganzen Haus ${offenGesamt}.`;
+        ? s("Im ganzen Haus 1.")
+        : s("Im ganzen Haus {n}.", { n: offenGesamt });
 
   return (
     <>
-      <TvPagePresence stage="haus" title="Haus" hint={`${house.floors.length} Etagen · ${offenAufDemSchirm} offen`} />
-      <TvHausStart titel="Haus" status={status} gesamt={gesamt} feld={feld} karten={karten} />
+            <TvPagePresence stage="haus" title={s("Haus")} hint={s("{n} Etagen · {m} offen", { n: house.floors.length, m: offenAufDemSchirm })} />
+      <TvHausStart titel={s("Haus")} status={status} gesamt={gesamt} feld={feld} karten={karten} />
     </>
   );
 }

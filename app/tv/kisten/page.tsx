@@ -13,6 +13,7 @@ import {
 } from "@/lib/kisten/staffel";
 import { loadKistenOverview } from "@/lib/kisten/store";
 import "@/components/kisten/kisten.css";
+import { serverS } from "@/lib/i18n/seite";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Kistenstaffel · TV · HausBoard" };
@@ -23,6 +24,7 @@ export default async function TvKistenPage() {
   if (!viewer) redirect("/tv");
   if (!canSeeTv(viewer)) forbidden();
 
+  const { s } = await serverS();
   const overview = await loadKistenOverview();
   const { balance, freeAlltagUsed } = overview;
   const schluessel = overview.mythicKeys.available;
@@ -31,22 +33,22 @@ export default async function TvKistenPage() {
   // die Mythic-Kiste, sonst die höchste Kiste, die der Stand gerade erlaubt.
   let status: string;
   if (schluessel > 0) {
-    status = "Nächste Kiste: Mythic-Kiste mit Schlüssel.";
+    status = s("Nächste Kiste: Mythic-Kiste mit Schlüssel.");
   } else {
     const naechste = [...KISTEN_ORDER]
       .reverse()
       .find((id) => canOpenChest(id, balance, freeAlltagUsed, schluessel));
     if (!naechste) {
-      status = "Keine Kiste ist gerade bezahlbar.";
+      status = s("Keine Kiste ist gerade bezahlbar.");
     } else if (naechste === "alltag" && !freeAlltagUsed) {
-      status = "Nächste Kiste: Alltagskiste, diese Woche gratis.";
+      status = s("Nächste Kiste: Alltagskiste, diese Woche gratis.");
     } else {
-      status = `Nächste Kiste: ${CHEST_BY_ID[naechste].label} für ${chestPrice(naechste, freeAlltagUsed)} Taler.`;
+      status = s("Nächste Kiste: {x} für {n} Taler.", { x: s(CHEST_BY_ID[naechste].label), n: chestPrice(naechste, freeAlltagUsed) });
     }
   }
 
   // Das ruhige Feld zeigt die wichtigste Zahl: den Talerstand.
-  const feld = `${balance} Taler`;
+  const feld = s("{n} Taler", { n: balance });
 
   // Stand je Kiste: Preis, Gratis-Zug oder Schlüssel; was sie bringt, ist das Ziel der Kiste.
   const karten: KistenKarte[] = KISTEN_ORDER.map((id) => {
@@ -54,24 +56,24 @@ export default async function TvKistenPage() {
     const preis = chestPrice(id, freeAlltagUsed);
     const stand = chestRequiresKey(id)
       ? schluessel > 0
-        ? `${schluessel} Schlüssel`
-        : "Kein Schlüssel"
+        ? s("{n} Schlüssel", { n: schluessel })
+        : s("Kein Schlüssel")
       : preis === 0
-        ? "Gratis"
-        : `${preis} Taler`;
+        ? s("Gratis")
+        : s("{n} Taler", { n: preis });
     return {
       slug: id,
-      titel: chest.label,
+      titel: s(chest.label),
       stand,
-      bringt: chest.target,
+      bringt: s(chest.target),
       href: "/tv/buehne",
     };
   });
 
   return (
     <>
-      <TvPagePresence stage="kisten" title="Kistenstaffel" hint={status} />
-      <TvKistenStart titel="Kistenstaffel" status={status} feld={feld} karten={karten} />
+            <TvPagePresence stage="kisten" title={s("Kistenstaffel")} hint={status} />
+      <TvKistenStart titel={s("Kistenstaffel")} status={status} feld={feld} karten={karten} />
     </>
   );
 }

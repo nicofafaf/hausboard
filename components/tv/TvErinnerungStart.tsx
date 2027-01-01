@@ -10,6 +10,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import TvKeyart from "@/components/tv/TvKeyart";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 import "./tv-erinnerung-start.css";
 
 export type ErinnerungArt =
@@ -106,6 +108,7 @@ export default function TvErinnerungStart({
   /** Ruhiger, klarer Satz, wenn nichts ansteht. */
   leer: string;
 }) {
+  const s = sFuer(useSprache());
   const [aktiv, setAktiv] = useState(0);
   const refs = useRef<Array<HTMLAnchorElement | null>>([]);
   const aktivRef = useRef(0);
@@ -149,8 +152,8 @@ export default function TvErinnerungStart({
       status={status}
       feld={feld}
       aktiv={karten[aktiv]?.slug ?? ""}
-      ariaLabel="Erinnerung am TV"
-      stageLabel="Erinnerungen"
+      ariaLabel={s("Erinnerung am TV")}
+      stageLabel={s("Erinnerungen")}
       stageClass={karten.length === 0 ? "tver__stage--leer" : undefined}
       onKeyDown={beiTaste}
     >

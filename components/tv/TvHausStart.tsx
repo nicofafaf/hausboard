@@ -11,6 +11,8 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "re
 import TvKeyart from "@/components/tv/TvKeyart";
 import "./tv-haus-start.css";
 import { heroBild } from "@/lib/bild/hero";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 export interface HausKarte {
   slug: string;
@@ -35,6 +37,7 @@ export default function TvHausStart({
   feld: string;
   karten: HausKarte[];
 }) {
+  const s = sFuer(useSprache());
   const [aktiv, setAktiv] = useState(0);
   const refs = useRef<Array<HTMLAnchorElement | null>>([]);
   const aktivRef = useRef(0);
@@ -85,8 +88,8 @@ export default function TvHausStart({
       }
       feld={feld}
       aktiv={karten[aktiv]?.slug ?? ""}
-      ariaLabel="Haus am TV"
-      stageLabel="Räume"
+      ariaLabel={s("Haus am TV")}
+      stageLabel={s("Räume")}
       onKeyDown={beiTaste}
     >
       <ul className="tvh__row" role="list">

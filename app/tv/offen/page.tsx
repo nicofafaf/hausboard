@@ -7,6 +7,7 @@ import { getTvPageViewer } from "@/lib/auth";
 import { todayKey } from "@/lib/date";
 import { buildTvOffen } from "@/lib/haushalt/tvOffen";
 import { loadSnapshot } from "@/lib/repo";
+import { serverS } from "@/lib/i18n/seite";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Offene Aufgaben · TV · HausBoard" };
@@ -24,16 +25,17 @@ export default async function TvOffenPage() {
   if (!viewer) redirect("/tv");
   if (!canSeeTv(viewer)) forbidden();
 
+  const { s } = await serverS();
   const snapshot = await loadSnapshot(todayKey());
   const view = buildTvOffen(snapshot);
   const hint =
     view.ueberfaellig > 0
-      ? `${view.ueberfaellig} überfällig, ${view.offen} offen`
-      : `Nichts überfällig, ${view.offen} offen`;
+      ? s("{n} überfällig, {m} offen", { n: view.ueberfaellig, m: view.offen })
+      : s("Nichts überfällig, {m} offen", { m: view.offen });
 
   return (
     <>
-      <TvPagePresence stage="uebersicht" title="Offene Aufgaben" hint={hint} />
+      <TvPagePresence stage="uebersicht" title={s("Offene Aufgaben")} hint={hint} />
       <TvOffenStart view={view} />
     </>
   );

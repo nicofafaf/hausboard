@@ -13,6 +13,8 @@ import SpielBuehne from "@/components/game/juice/SpielBuehne";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import TvKeyart from "@/components/tv/TvKeyart";
 import "./tv-familieparty-start.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 export interface FamiliePartyKarte {
   slug: string;
@@ -79,6 +81,7 @@ export default function TvFamiliePartyStart({
   feld: string;
   karten: FamiliePartyKarte[];
 }) {
+  const s = sFuer(useSprache());
   const [aktiv, setAktiv] = useState(0);
   const refs = useRef<Array<HTMLAnchorElement | null>>([]);
   const aktivRef = useRef(0);
@@ -122,7 +125,7 @@ export default function TvFamiliePartyStart({
       status={status}
       feld={feld}
       aktiv={karten[aktiv]?.slug ?? ""}
-      ariaLabel="FamilieParty am TV"
+      ariaLabel={s("FamilieParty am TV")}
       stageLabel="FamilieParty"
       onKeyDown={beiTaste}
     >

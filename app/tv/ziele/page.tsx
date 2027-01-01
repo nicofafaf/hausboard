@@ -7,6 +7,7 @@ import { getTvPageViewer } from "@/lib/auth";
 import { todayKey } from "@/lib/date";
 import { ladeWochenzielUebersicht } from "@/lib/haushalt/wochenziel";
 import { prisma } from "@/lib/db";
+import { serverS } from "@/lib/i18n/seite";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Wochenziel · TV · HausBoard" };
@@ -17,6 +18,7 @@ export default async function TvZielePage() {
   if (!viewer) redirect("/tv");
   if (!canSeeTv(viewer)) forbidden();
 
+  const { s } = await serverS();
   const dayKey = todayKey();
   const people = await prisma.person.findMany({
     where: { active: true, role: { in: ["ADMIN", "FAMILY"] } },
@@ -27,7 +29,7 @@ export default async function TvZielePage() {
 
   return (
     <>
-      <TvPagePresence stage="uebersicht" title="Wochenziel" hint="Aufgaben diese Woche" />
+      <TvPagePresence stage="uebersicht" title={s("Wochenziel")} hint={s("Aufgaben diese Woche")} />
       <TvWochenziele zeilen={zeilen} />
     </>
   );

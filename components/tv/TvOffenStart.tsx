@@ -19,10 +19,21 @@ import { datumLangJetzt, uhrzeitJetzt, useTvKeyartBack } from "@/components/tv/T
 import { heroBild } from "@/lib/bild/hero";
 import { HANDLUNG_ENDE, TV_OFFEN_MAX, type TvOffenView } from "@/lib/haushalt/tvOffen";
 import "./tv-offen-start.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 const BG = "/art/keyart/start/haus-detail.jpg";
 
 export default function TvOffenStart({ view }: { view: TvOffenView }) {
+  const s = sFuer(useSprache());
+  const satzText = (text: string): string => {
+    const m = /^Nichts überfällig\. Als Nächstes dran: „(.*)“\.$/.exec(text);
+    if (m) return s("Nichts überfällig. Als Nächstes dran: „{x}“.", { x: m[1] });
+    if (text === "Nichts überfällig. Alles ist erledigt.") return s(text);
+    const h = /^(.*), heute noch erledigen\.$/.exec(text);
+    if (h) return `${h[1]}${s(", heute noch erledigen.")}`;
+    return text;
+  };
   const zurueck = useTvKeyartBack();
   const [uhr, setUhr] = useState("--:--");
   const [datum, setDatum] = useState("");
@@ -72,7 +83,7 @@ export default function TvOffenStart({ view }: { view: TvOffenView }) {
       className="tvof"
       data-tvof-root
       data-tvof-zustand={ueberfaellig ? "ueberfaellig" : "ruhig"}
-      aria-label="Offene Aufgaben am TV"
+      aria-label={s("Offene Aufgaben am TV")}
       onKeyDown={beiTaste}
     >
       <div className="tvof__backdrop" aria-hidden="true">
@@ -92,11 +103,11 @@ export default function TvOffenStart({ view }: { view: TvOffenView }) {
       </div>
 
       <header className="tvof__head">
-        <Link href="/tv" className="tvof__brand" data-tvof-home aria-label="HausBoard Start">
+        <Link href="/tv" className="tvof__brand" data-tvof-home aria-label={s("HausBoard Start")}>
           <span className="tvof__mark" aria-hidden="true" />
           <span className="tvof__word">HAUSBOARD</span>
         </Link>
-        <time className="tvof__clock" dateTime={uhr} aria-label={`Uhrzeit ${uhr}`}>
+        <time className="tvof__clock" dateTime={uhr} aria-label={s("Uhrzeit {uhr}", { uhr })}>
           {uhr}
         </time>
       </header>
@@ -109,46 +120,46 @@ export default function TvOffenStart({ view }: { view: TvOffenView }) {
           {ueberfaellig ? (
             <p className="tvof__zahl tvof__zahl--ueber" data-tvof-ueberfaellig={view.ueberfaellig}>
               <span className="tvof__zahlwert">{view.ueberfaellig}</span>
-              <span className="tvof__zahlwort">{" "}überfällig</span>
+              <span className="tvof__zahlwort">{" "}{s("überfällig")}</span>
             </p>
           ) : (
             <p className="tvof__zahl tvof__zahl--ruhig" data-tvof-ueberfaellig={0}>
-              Nichts überfällig
+              {s("Nichts überfällig")}
             </p>
           )}
           <p className="tvof__zahl tvof__zahl--offen" data-tvof-offen={view.offen}>
             <span className="tvof__zahlwert">{view.offen}</span>
-            <span className="tvof__zahlwort">{" "}offen</span>
+            <span className="tvof__zahlwort">{" "}{s("offen")}</span>
           </p>
         </div>
         {!ueberfaellig ? (
           <p className="tvof__satz" data-tvof-satz>
-            {view.satz}
+            {satzText(view.satz)}
           </p>
         ) : null}
       </section>
 
       {ansage ? (
-        <section className="tvof__ansage" data-tvof-ansage={ansage.id} aria-label="Das ist jetzt zu tun">
+        <section className="tvof__ansage" data-tvof-ansage={ansage.id} aria-label={s("Das ist jetzt zu tun")}>
           <p className="tvof__ansage-meta" data-tvof-ansage-meta>
             <span className="tvof__ansage-raum" data-tvof-ansage-raum>
-              {ansage.raum}
+              {s(ansage.raum)}
             </span>
             <span className="tvof__punkt" aria-hidden="true">
               {" · "}
             </span>
             <span className="tvof__ansage-wer" data-tvof-ansage-wer>
-              {ansage.wer}
+              {s(ansage.wer)}
             </span>
             <span className="tvof__punkt" aria-hidden="true">
               {" · "}
             </span>
             <span className="tvof__ansage-dauer" data-tvof-ansage-dauer>
-              {ansage.zustand}
+              {s(ansage.zustand)}
             </span>
           </p>
           <p className="tvof__satz tvof__ansage-satz" data-tvof-satz>
-            {view.satz}
+            {satzText(view.satz)}
           </p>
         </section>
       ) : null}
@@ -156,11 +167,11 @@ export default function TvOffenStart({ view }: { view: TvOffenView }) {
       {listeZeigen ? (
         <section
           className="tvof__liste-wrap"
-          aria-label={ueberfaellig ? "Weitere überfällige Aufgaben, älteste zuerst" : "Nächste fällige Aufgaben"}
+          aria-label={ueberfaellig ? s("Weitere überfällige Aufgaben, älteste zuerst") : s("Nächste fällige Aufgaben")}
         >
           {liste.length === 0 ? (
             <p className="tvof__leer" data-tvof-leer>
-              Alles ist erledigt.
+              {s("Alles ist erledigt.")}
             </p>
           ) : (
             <ul className="tvof__liste" data-tvof-liste role="list">
@@ -177,7 +188,7 @@ export default function TvOffenStart({ view }: { view: TvOffenView }) {
                       <span className="tvof__titel" data-tvof-titel>
                         {task.titel}
                       </span>
-                      {HANDLUNG_ENDE}
+                      {s(HANDLUNG_ENDE)}
                     </span>
                   ) : (
                     <span className="tvof__titel" data-tvof-titel>
@@ -194,7 +205,7 @@ export default function TvOffenStart({ view }: { view: TvOffenView }) {
                       {" · "}
                     </span>
                     <span className={task.ueberfaelligTage !== null ? "tvof__seit tvof__seit--ueber" : "tvof__seit"}>
-                      {task.zustand}
+                      {s(task.zustand)}
                     </span>
                   </span>
                 </li>

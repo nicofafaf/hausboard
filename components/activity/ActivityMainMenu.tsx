@@ -14,6 +14,8 @@ import { useTvFocus } from "@/components/familieparty/useTvFocus";
 import { ACTIVITY_FARBEN } from "@/lib/activity/figuren";
 import { ACTIVITY_REGELN } from "@/lib/activity/regeln";
 import "./activity-menu.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 const BG = "/assets/activity/mainmenu.jpg";
 type Panel = "so" | "figuren" | null;
@@ -29,6 +31,7 @@ export default function ActivityMainMenu({
   busy: boolean;
   error: string | null;
 }) {
+  const s = sFuer(useSprache());
   const [panel, setPanel] = useState<Panel>(null);
   const [montiert, setMontiert] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -98,7 +101,7 @@ export default function ActivityMainMenu({
       <div className="act-menu" ref={rootRef} data-act-tv-phase="menue">
         {panel === null ? (
           <>
-            <nav className="act-menu__nav" aria-label="Activity Hauptmenü">
+            <nav className="act-menu__nav" aria-label={s("Activity Hauptmenü")}>
               <button
                 type="button"
                 className="act-menu__item"
@@ -110,7 +113,7 @@ export default function ActivityMainMenu({
                 <span className="act-menu__num" aria-hidden="true">
                   01
                 </span>
-                <span className="act-menu__itemlabel">{busy ? "Öffne …" : "Neue Partie"}</span>
+                <span className="act-menu__itemlabel">{busy ? s("Öffne …") : s("Neue Partie")}</span>
               </button>
               <button
                 type="button"
@@ -121,7 +124,7 @@ export default function ActivityMainMenu({
                 <span className="act-menu__num" aria-hidden="true">
                   02
                 </span>
-                <span className="act-menu__itemlabel">So geht&apos;s</span>
+                <span className="act-menu__itemlabel">{s("So geht's")}</span>
               </button>
               <button
                 type="button"
@@ -132,24 +135,24 @@ export default function ActivityMainMenu({
                 <span className="act-menu__num" aria-hidden="true">
                   03
                 </span>
-                <span className="act-menu__itemlabel">Figuren</span>
+                <span className="act-menu__itemlabel">{s("Figuren")}</span>
               </button>
               <Link className="act-menu__item" data-act-menu="spiele" href="/tv/spiele">
                 <span className="act-menu__num" aria-hidden="true">
                   04
                 </span>
-                <span className="act-menu__itemlabel">Spiele</span>
+                <span className="act-menu__itemlabel">{s("Spiele")}</span>
               </Link>
             </nav>
           </>
         ) : panel === "figuren" ? (
           <section className="act-menu__panel" aria-live="polite">
-            <h2 className="act-menu__panelhead">Sechs Farben, sechs Figuren</h2>
+            <h2 className="act-menu__panelhead">{s("Sechs Farben, sechs Figuren")}</h2>
             <p className="act-menu__paneltext">
               Jede Person wählt am Handy Figur und Farbe. Die Farbe steht immer mit Name und
               Figur.
             </p>
-            <ul className="act-menu__farben" aria-label="Farben der Figuren">
+            <ul className="act-menu__farben" aria-label={s("Farben der Figuren")}>
               {ACTIVITY_FARBEN.map((farbe) => (
                 <li key={farbe.key} className="act-menu__farbe">
                   <span

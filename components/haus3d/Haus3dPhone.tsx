@@ -25,6 +25,8 @@ import {
 } from "@/components/ui/hb";
 import Haus3dStage from "./Haus3dStage";
 import { REAKTION_EVENT, type HausReaktion } from "@/lib/haus3d/reaktion";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 const STATE_ICON: Record<RoomStateKey, IconName> = {
   today: "sun",
@@ -42,6 +44,7 @@ function FloorFallback({
   selectedId: string | null;
   onSelect: (id: string) => void;
 }) {
+  const s = sFuer(useSprache());
   const cols = Math.max(1, ...floor.rooms.map((room) => room.col + room.w));
   const rows = Math.max(1, ...floor.rooms.map((room) => room.row + room.h));
   return (
@@ -64,8 +67,8 @@ function FloorFallback({
           aria-pressed={selectedId === room.placeholderId}
           onClick={() => onSelect(room.placeholderId)}
         >
-          <span className="h3d-fallback__name">{room.short}</span>
-          <span className="h3d-fallback__meta">{stateFor(room).label}</span>
+          <span className="h3d-fallback__name">{s(room.short)}</span>
+          <span className="h3d-fallback__meta">{s(stateFor(room).label)}</span>
         </SekundaerKnopf>
       ))}
     </div>
@@ -113,6 +116,7 @@ function readCapability() {
  * Der Streifen zeigt dieselben Räume mit denselben Zuständen.
  */
 export default function Haus3dPhone({ view }: { view: Haus3dView }) {
+  const s = sFuer(useSprache());
   const [floorIndex, setFloorIndex] = useState(
     Math.max(0, view.floors.findIndex((f) => f.floor === "1")),
   );
@@ -201,7 +205,7 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
       data-selected-room={selectedId ?? ""}
     >
       <div className="h3d__bar">
-        <div className="h3d__floors" role="group" aria-label="Ebene wählen">
+        <div className="h3d__floors" role="group" aria-label={s("Ebene wählen")}>
           {view.floors.map((entry, index) => {
             const current = entry.floor === floor.floor;
             return (
@@ -214,14 +218,14 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
               >
                 <span className="h3d__floor-label">{entry.label}</span>
                 <span className="h3d__floor-meta">
-                  {entry.openCount > 0 ? `${entry.openCount} offen` : "frei"}
+                  {entry.openCount > 0 ? s("{n} offen", { n: entry.openCount }) : s("frei")}
                 </span>
               </SekundaerKnopf>
             );
           })}
         </div>
 
-        <div className="h3d__mode" role="group" aria-label="Ansicht wählen">
+        <div className="h3d__mode" role="group" aria-label={s("Ansicht wählen")}>
           <SekundaerKnopf
             type="button"
             className={mode === "3d" ? "h3d__togglebtn is-active" : "h3d__togglebtn"}
@@ -236,7 +240,7 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
             aria-pressed={mode === "strip"}
             onClick={() => chooseMode("strip")}
           >
-            <Icon name="grid" size={18} /> Räume-Streifen
+            <Icon name="grid" size={18} /> {s("Räume-Streifen")}
           </SekundaerKnopf>
         </div>
       </div>
@@ -244,15 +248,15 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
       {autoNote ? (
         <p className="h3d__autonote" role="status">
           <Icon name="info" size={18} />
-          Kleine Fläche oder schwache Grafik: Räume-Streifen ist voreingestellt.
+          {s("Kleine Fläche oder schwache Grafik: Räume-Streifen ist voreingestellt.")}
         </p>
       ) : null}
 
       {mode === null ? (
         <Laden label="Haus 3D wird geladen" />
       ) : mode === "strip" ? (
-        <section className="h3d__strip" aria-label={`Räume in ${floor.label}`}>
-          <h2 className="h3d__sectiontitle">Räume · {floor.label}</h2>
+        <section className="h3d__strip" aria-label={s("Räume in {x}", { x: s(floor.name) })}>
+          <h2 className="h3d__sectiontitle">{s("Räume")} · {s(floor.label)}</h2>
           <ul className="h3d__striprow">
             {floor.rooms.map((entry) => {
               const state = stateFor(entry);
@@ -262,12 +266,12 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
                     <Link
                       href={`/haus/${entry.areaId}`}
                       className="h3d__striplink"
-                      aria-label={`${entry.name}: ${state.label}`}
+                      aria-label={`${s(entry.name)}: ${s(state.label)}`}
                     >
-                      <span className="h3d__stripname">{entry.short}</span>
+                      <span className="h3d__stripname">{s(entry.short)}</span>
                       <span className="h3d__stripmeta">
                         <Icon name={STATE_ICON[state.key]} size={16} />
-                        {state.label}
+                        {s(state.label)}
                       </span>
                     </Link>
                   </Karte>
@@ -290,12 +294,12 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
               floor={floor}
               selectedId={selectedId}
               onSelect={select}
-              label={`${floor.name} als 3D-Modell`}
+              label={s("{x} als 3D-Modell", { x: s(floor.name) })}
               className="h3d__canvas"
               fallback={<FloorFallback floor={floor} selectedId={selectedId} onSelect={select} />}
             />
             <p className="h3d__hint">
-              {floor.name} · Wischen wechselt die Ebene, Tippen wählt Raum oder Gerät.
+              {s(floor.name)} · {s("Wischen wechselt die Ebene, Tippen wählt Raum oder Gerät.")}
             </p>
           </div>
 
@@ -304,8 +308,8 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
               <>
                 <header className="h3d__cardhead">
                   <div>
-                    <p className="h3d__kicker">Raum</p>
-                    <h2 className="h3d__title">{room.name}</h2>
+                    <p className="h3d__kicker">{s("Raum")}</p>
+                    <h2 className="h3d__title">{s(room.name)}</h2>
                   </div>
                   <SekundaerKnopf className="h3d__cardlink" href={`/haus/${room.areaId}`}>
                     <Icon name="list" size={18} /> Aufgaben
@@ -332,7 +336,7 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
                   </ul>
                 ) : !room.tasksVisible ? (
                   <p className="h3d__sub">
-                    Privater Bereich: Zahlen nur für die zugeordneten Personen.
+                    {s("Privater Bereich: Zahlen nur für die zugeordneten Personen.")}
                   </p>
                 ) : room.openTasks.length === 0 ? (
                   <Leer
@@ -346,7 +350,7 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
               <>
                 <header className="h3d__cardhead">
                   <div>
-                    <p className="h3d__kicker">Gerät</p>
+                    <p className="h3d__kicker">{s("Gerät")}</p>
                     <h2 className="h3d__title">{device.label}</h2>
                   </div>
                 </header>
@@ -355,12 +359,12 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
                   {device.status.kind === "rotation"
                     ? "Wochenrotation: dieselbe Reihenfolge wie im Haushalt, 3 Wochen im Umlauf."
                     : device.status.kind === "tv"
-                      ? "Der Fernseher meldet sich selbst, wenn er läuft."
+                      ? s("Der Fernseher meldet sich selbst, wenn er läuft.")
                       : `Raum: ${device.status.roomName}`}
                 </p>
                 {device.status.kind === "tv" ? (
                   <p className={device.status.on ? "h3d__sub is-on" : "h3d__sub"}>
-                    {device.status.on ? "Bildschirm leuchtet warm." : "Bildschirm ist dunkel."}
+                    {device.status.on ? s("Bildschirm leuchtet warm.") : s("Bildschirm ist dunkel.")}
                   </p>
                 ) : null}
               </>
@@ -368,9 +372,9 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
               <>
                 <header className="h3d__cardhead">
                   <div>
-                    <p className="h3d__kicker">Ebene</p>
+                    <p className="h3d__kicker">{s("Ebene")}</p>
                     <h2 className="h3d__title">
-                      {floor.label} · {floor.name}
+                      {s(floor.label)} · {s(floor.name)}
                     </h2>
                   </div>
                 </header>
@@ -379,14 +383,14 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
                   {floor.weekPoints} Punkte diese Woche
                 </p>
                 <p className="h3d__sub">
-                  TV {view.tvOn ? "läuft" : "aus"} · Rotation diese Woche:{" "}
+                  TV {view.tvOn ? s("läuft") : s("aus")} · {s("Rotation diese Woche:")}{" "}
                   {view.rotationName ?? "niemand"}
                 </p>
               </>
             )}
           </Karte>
 
-          <section className="h3d__list" aria-label={`Räume in ${floor.label}`}>
+          <section className="h3d__list" aria-label={s("Räume in {x}", { x: s(floor.name) })}>
             <h2 className="h3d__sectiontitle">Räume</h2>
             <div className="h3d__rows">
               {floor.rooms.map((entry) => {
@@ -400,10 +404,10 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
                     aria-pressed={on}
                     onClick={() => select(entry.placeholderId)}
                   >
-                    <span className="h3d__rowname">{entry.short}</span>
+                    <span className="h3d__rowname">{s(entry.short)}</span>
                     <span className="h3d__rowmeta">
                       <Icon name={STATE_ICON[state.key]} size={16} />
-                      {state.label}
+                      {s(state.label)}
                     </span>
                   </SekundaerKnopf>
                 );
@@ -412,7 +416,7 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
           </section>
 
           {floor.devices.length > 0 ? (
-            <section className="h3d__list h3d__list--devices" aria-label={`Geräte in ${floor.label}`}>
+            <section className="h3d__list h3d__list--devices" aria-label={s("Geräte in {x}", { x: s(floor.name) })}>
               <h2 className="h3d__sectiontitle">Geräte</h2>
               <div className="h3d__rows">
                 {floor.devices.map((entry) => {
@@ -425,7 +429,7 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
                       aria-pressed={on}
                       onClick={() => select(entry.placeholderId)}
                     >
-                      <span className="h3d__rowname">{entry.label}</span>
+                      <span className="h3d__rowname">{s(entry.label)}</span>
                       <span className="h3d__rowmeta">
                         <Icon name="settings" size={16} />
                         {deviceStatusLine(entry)}
@@ -438,8 +442,8 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
           ) : null}
 
           <p className="h3d__note">
-            Alle Räume und Geräte sind eigene Platzhalter aus Code. Jeder trägt eine feste Kennung
-            und lässt sich später durch ein Foto oder GLB ersetzen.
+            {s("Alle Räume und Geräte sind eigene Platzhalter aus Code. Jeder trägt eine feste Kennung ")}
+            
           </p>
         </>
       )}

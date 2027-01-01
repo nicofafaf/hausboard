@@ -9,6 +9,8 @@ import { todayKey, weekKeyOf } from "@/lib/date";
 import { BOXES, type BoxId } from "@/lib/wochenpack/stages";
 import { getWeekPack } from "@/lib/wochenpack/store";
 import { loadShelf } from "@/lib/wochenpack/shelf";
+import { sFuer } from "@/lib/i18n/ui";
+import { holeSprache } from "@/lib/i18n/seite";
 import { getSetting } from "@/lib/repo";
 import { DISPLAY_SETTINGS_KEY, parseDisplaySettings } from "@/lib/settings/model";
 import "../../../wochenpack.css";
@@ -33,6 +35,7 @@ export default async function KistenDetailPage({
   searchParams: Promise<{ fehler?: string }>;
 }) {
   await requireFamily();
+  const s = sFuer(await holeSprache());
   const { box } = await params;
   const { fehler } = await searchParams;
   const found = BOXES.find((entry) => entry.id === box);
@@ -53,11 +56,11 @@ export default async function KistenDetailPage({
         draws={draws}
         error={
           fehler === "voll" || draws === 0
-            ? "Die Woche ist voll. Öffne zuerst eine andere Kiste oder tausche ein Gericht."
+            ? s("Die Woche ist voll. Öffne zuerst eine andere Kiste oder tausche ein Gericht.")
             : fehler === "taler"
-              ? "Für diese Kiste sind zu wenige Taler im Haushalt."
+              ? s("Für diese Kiste sind zu wenige Taler im Haushalt.")
               : fehler
-                ? "Mit diesen Vorgaben bleiben zu wenige Gerichte übrig. Ändere Zeit oder Reste."
+                ? s("Mit diesen Vorgaben bleiben zu wenige Gerichte übrig. Ändere Zeit oder Reste.")
                 : null
         }
       />

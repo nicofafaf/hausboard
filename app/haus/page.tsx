@@ -8,6 +8,7 @@ import { buildTaskViews } from "@/lib/haushalt/board";
 import { HAUS_RAEUME } from "@/lib/haushalt/hausRaeume";
 import { shortDate, weekdayLong } from "@/lib/muell/karte";
 import { loadSnapshot } from "@/lib/repo";
+import { serverS } from "@/lib/i18n/seite";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Haus · HausBoard" };
@@ -28,6 +29,7 @@ const WEITERE = [
  * unten Zurück und Start.
  */
 export default async function HousePage() {
+  const { s } = await serverS();
   await requirePerson();
 
   const dayKey = todayKey();
@@ -46,25 +48,25 @@ export default async function HousePage() {
 
   const karten: HandyKarte[] = HAUS_RAEUME.map((raum) => ({
     slug: raum.slug,
-    titel: raum.titel,
+    titel: s(raum.titel),
     href: `/haus/${raum.areaId}`,
     art: raum.art,
   }));
   const offen = HAUS_RAEUME.reduce((summe, raum) => summe + offenFuer(raum.areaId), 0);
   const status =
     offen === 0
-      ? "In diesen Räumen sind keine Aufgaben offen."
+      ? s("In diesen Räumen sind keine Aufgaben offen.")
       : offen === 1
-        ? "In diesen Räumen ist 1 Aufgabe offen."
-        : `In diesen Räumen sind ${offen} Aufgaben offen.`;
-  const feld = `${karten.length} Räume`;
-  const dateLabel = `${weekdayLong(dayKey)}, ${shortDate(dayKey)}`;
+        ? s("In diesen Räumen ist 1 Aufgabe offen.")
+        : s("In diesen Räumen sind {n} Aufgaben offen.", { n: offen });
+  const feld = s("{n} Räume", { n: karten.length });
+  const dateLabel = `${s(weekdayLong(dayKey))}, ${shortDate(dayKey)}`;
 
   return (
     <HandyPage
       seite="haus"
-      ariaLabel="Haus"
-      titel="Haus"
+      ariaLabel={s("Haus")}
+      titel={s("Haus")}
       dateLabel={dateLabel}
       status={status}
       feld={feld}
@@ -72,12 +74,12 @@ export default async function HousePage() {
       bgPosition="62% center"
     >
       <div className="hstart__stage">
-        <HandyKarten karten={karten} label="Räume" />
-        <ul className="hpage__links" aria-label="Weitere Wege im Haus">
+        <HandyKarten karten={karten} label={s("Räume")} />
+        <ul className="hpage__links" aria-label={s("Weitere Wege im Haus")}>
           {WEITERE.map((weg) => (
             <li key={weg.href}>
               <Link className="hpage__link" href={weg.href}>
-                {weg.label}
+                {s(weg.label)}
               </Link>
             </li>
           ))}

@@ -17,11 +17,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { STAGE_BY_ID, STAGES } from "@/lib/wochenpack/stages";
 import type { CollectionView } from "@/lib/wochenpack/collection";
 import TvKeyart, { useTvKeyartBack } from "@/components/tv/TvKeyart";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 import "./tv-sammlung-keyart.css";
 
 const FILTERS = ["alle", ...STAGES.map((stage) => stage.id)] as const;
 
 export default function TvCollection({ view }: { view: CollectionView }) {
+  const s = sFuer(useSprache());
   const router = useRouter();
   const zurueck = useTvKeyartBack();
   const index = Math.max(0, FILTERS.indexOf(view.stage));
@@ -87,27 +90,27 @@ export default function TvCollection({ view }: { view: CollectionView }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [go, next, previous, view.page, view.pages, view.stage, zurueck]);
 
-  const status = `${view.seenRecipes} von ${view.totalRecipes} Gerichten gezogen.`;
-  const feld = `Seite ${view.page} / ${view.pages}`;
+  const status = s("{seen} von {total} Gerichten gezogen.", { seen: view.seenRecipes, total: view.totalRecipes });
+  const feld = s("Seite {p} / {t}", { p: view.page, t: view.pages });
 
   return (
     <TvKeyart
       page="sammlung"
-      titel="Sammlung"
+      titel={s("Sammlung")}
       status={status}
       feld={feld}
       bg="/art/keyart/start/essen-sammlung-detail.jpg"
       aktiv={view.cards[aktiv]?.recipeId ?? view.stage}
-      ariaLabel="Sammlung am TV"
-      stageLabel="Gerichte der Sammlung"
+      ariaLabel={s("Sammlung am TV")}
+      stageLabel={s("Gerichte der Sammlung")}
       footer={
         <div className="tvsam__foot">
           <Link className="tvsam__back" href="/tv/essen">
-            Kisten ›
+            {s("Kisten")} ›
           </Link>
           <p className="tvsam__count" data-tvsam-count>
             {view.page} / {view.pages} · {view.cards.length}{" "}
-            {view.cards.length === 1 ? "Gericht" : "Gerichte"}
+            {s(view.cards.length === 1 ? "Gericht" : "Gerichte")}
           </p>
           <div className="tvsam__pager">
             <button
@@ -115,28 +118,28 @@ export default function TvCollection({ view }: { view: CollectionView }) {
               className="tvka-btn tvsam__pagebtn"
               disabled={view.page <= 1}
               onClick={() => go(view.stage, view.page - 1)}
-              aria-label="Vorige Seite"
+              aria-label={s("Vorige Seite")}
             >
-              ‹ Zurück
+              ‹ {s("Zurück")}
             </button>
             <button
               type="button"
               className="tvka-btn tvsam__pagebtn"
               disabled={view.page >= view.pages}
               onClick={() => go(view.stage, view.page + 1)}
-              aria-label="Nächste Seite"
+              aria-label={s("Nächste Seite")}
             >
-              Weiter ›
+              {s("Weiter")} ›
             </button>
           </div>
         </div>
       }
     >
       <div className="tvsam">
-        <nav className="tvsam__filters" aria-label="Stufe">
+        <nav className="tvsam__filters" aria-label={s("Stufe")}>
           {FILTERS.map((filter) => {
             const isActive = view.stage === filter;
-            const label = filter === "alle" ? "Alle" : STAGE_BY_ID[filter].word;
+            const label = filter === "alle" ? s("Alle") : s(STAGE_BY_ID[filter].word);
             return (
               <button
                 key={filter}
@@ -156,7 +159,7 @@ export default function TvCollection({ view }: { view: CollectionView }) {
 
         {view.cards.length === 0 ? (
           <p className="tvsam__leer" data-tvsam-leer>
-            Keine Gerichte in dieser Stufe.
+            {s("Keine Gerichte in dieser Stufe.")}
           </p>
         ) : (
           <ul className="tvsam__grid" role="list">
@@ -181,17 +184,17 @@ export default function TvCollection({ view }: { view: CollectionView }) {
                     data-tvsam-card={card.recipeId}
                     data-tvka-card={card.recipeId}
                     data-active={isActive ? "true" : "false"}
-                    aria-label={`${card.name}, ${stage.word}, ${
-                      card.timeMinutes === null ? "Zeit offen" : `${card.timeMinutes} Minuten`
-                    }${card.seen ? ", gesehen" : ", ungesehen"}`}
+                    aria-label={`${card.name}, ${s(stage.word)}, ${
+                      card.timeMinutes === null ? s("Zeit offen") : s("{n} Minuten", { n: card.timeMinutes })
+                    }${card.seen ? s(", gesehen") : s(", ungesehen")}`}
                     onFocus={() => setAktiv(cardIndex)}
                     onClick={() => setAktiv(cardIndex)}
                   >
                     <span className="tvsam__name">{card.name}</span>
                     <span className="tvsam__meta">
-                      <span className="tvsam__stage">{stage.word}</span>
+                      <span className="tvsam__stage">{s(stage.word)}</span>
                       <span className="tvsam__time">
-                        {card.timeMinutes === null ? "Zeit offen" : `${card.timeMinutes} Min.`}
+                        {card.timeMinutes === null ? s("Zeit offen") : s("{n} Min.", { n: card.timeMinutes })}
                       </span>
                     </span>
                   </article>

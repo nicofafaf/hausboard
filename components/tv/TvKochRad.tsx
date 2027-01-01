@@ -19,6 +19,8 @@ import {
   type KochradGericht,
 } from "@/lib/tv/kochrad";
 import "./tv-kochrad.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 const RADIUS = 204;
 
@@ -167,6 +169,7 @@ export default function TvKochRad({ gerichte }: { gerichte: KochradGericht[] }) 
   }, [drehen, zurueck]);
 
   const sieger = ergebnis !== null ? gerichte[ergebnis] : null;
+  const s = sFuer(useSprache());
   const transition = dreht && !ruhig ? `transform ${KOCHRAD_DREH_MS}ms cubic-bezier(0.22, 1, 0.36, 1)` : "none";
 
   return (
@@ -177,18 +180,18 @@ export default function TvKochRad({ gerichte }: { gerichte: KochradGericht[] }) 
       data-kochrad-ergebnis={sieger ? sieger.name : ""}
       data-kochrad-reduced={ruhig ? "true" : "false"}
       data-tv-ownkeys="true"
-      aria-label="Koch-Rad"
+      aria-label={s("Koch-Rad")}
     >
       <header className="tkr__kopf">
-        <h1 className="tkr__titel">Koch-Rad</h1>
-        <p className="tkr__unter">Wochenpack</p>
+        <h1 className="tkr__titel">{s("Koch-Rad")}</h1>
+        <p className="tkr__unter">{s("Wochenpack")}</p>
       </header>
 
       {anzahl === 0 ? (
         <div className="tkr__leer" data-kochrad-leer>
-          <p className="tkr__leer-text">Kein Gericht geplant</p>
+          <p className="tkr__leer-text">{s("Kein Gericht geplant")}</p>
           <button ref={zurueckRef} type="button" className="tkr__btn" data-kochrad-zurueck onClick={zurueck}>
-            Zurück
+            {s("Zurück")}
           </button>
         </div>
       ) : (
@@ -198,7 +201,7 @@ export default function TvKochRad({ gerichte }: { gerichte: KochradGericht[] }) 
             <div
               className="tkr__rad"
               role="img"
-              aria-label={`Koch-Rad mit ${anzahl} ${anzahl === 1 ? "Gericht" : "Gerichten"}`}
+              aria-label={s("Koch-Rad mit {n} {a}", { n: anzahl, a: s(anzahl === 1 ? "Gericht" : "Gerichten") })}
               data-kochrad-rad
               style={{ transform: `rotate(${drehung}deg)`, transition }}
               onTransitionEnd={(event) => {
@@ -220,16 +223,16 @@ export default function TvKochRad({ gerichte }: { gerichte: KochradGericht[] }) 
                   </p>
                   <span className="tkr__regel" aria-hidden="true" />
                   <p className="tkr__tipp" data-kochrad-tipp>
-                    Zutaten am Handy öffnen
+                    {s("Zutaten am Handy öffnen")}
                   </p>
                 </>
               ) : (
                 <p className="tkr__wartet" data-kochrad-wartet>
-                  {dreht ? "Das Rad dreht" : "Bereit"}
+                  {dreht ? s("Das Rad dreht") : s("Bereit")}
                 </p>
               )}
             </div>
-            <div className="tkr__aktionen" role="group" aria-label="Aktionen">
+            <div className="tkr__aktionen" role="group" aria-label={s("Aktionen")}>
               <button
                 ref={drehenRef}
                 type="button"
@@ -238,10 +241,10 @@ export default function TvKochRad({ gerichte }: { gerichte: KochradGericht[] }) 
                 disabled={dreht}
                 onClick={drehen}
               >
-                Drehen
+                {s("Drehen")}
               </button>
               <button ref={zurueckRef} type="button" className="tkr__btn" data-kochrad-zurueck onClick={zurueck}>
-                Zurück
+                {s("Zurück")}
               </button>
             </div>
           </div>

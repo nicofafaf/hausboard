@@ -23,6 +23,8 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Reac
 import type { DailyCloseView, WeekStartView } from "@/lib/haushalt/reminders";
 import { TV_EMPTY } from "@/lib/tv/welleF";
 import TvKeyart, { useTvKeyartBack } from "@/components/tv/TvKeyart";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 import "./tv-abend-keyart.css";
 
 export interface AbendWasteKarte {
@@ -97,6 +99,8 @@ export default function TvReminder({
   waste,
   wasteKarten = [],
 }: Props) {
+  const s = sFuer(useSprache());
+  const anz = (n: number, eins: string, mehr: string) => anzahlText(n, s(eins), s(mehr));
   const router = useRouter();
   const zurueck = useTvKeyartBack();
   const [aktiv, setAktiv] = useState(0);
@@ -122,9 +126,9 @@ export default function TvReminder({
       karten.push({
         art: "waste",
         slug: "muell",
-        lead: "Müll",
-        titel: "Erinnerung",
-        zustand: "Offen",
+        lead: s("Müll"),
+        titel: s("Erinnerung"),
+        zustand: s("Offen"),
         index: -1,
       });
     }
@@ -135,18 +139,18 @@ export default function TvReminder({
       karten.push({
         art: "daily-done",
         slug: "tag-erledigt",
-        lead: "Feierabend",
-        titel: "Erledigt",
-        zustand: "Alles erledigt",
+        lead: s("Feierabend"),
+        titel: s("Erledigt"),
+        zustand: s("Alles erledigt"),
       });
     } else {
       daily.groups.forEach((group, index) => {
         karten.push({
           art: "daily",
           slug: `tag-${group.personId ?? "gemeinsam"}-${index}`,
-          lead: "Feierabend",
+          lead: s("Feierabend"),
           titel: group.name,
-          zustand: anzahlText(group.tasks.length, "Aufgabe", "Aufgaben"),
+          zustand: anz(group.tasks.length, "Aufgabe", "Aufgaben"),
           groupIndex: index,
         });
       });
@@ -157,24 +161,24 @@ export default function TvReminder({
     karten.push({
       art: "week-aufgaben",
       slug: "woche-aufgaben",
-      lead: "Neue Woche",
-      titel: "Aufgaben",
-      zustand: weekly.tasks.length === 0 ? "Keine" : anzahlText(weekly.tasks.length, "Aufgabe", "Aufgaben"),
+      lead: s("Neue Woche"),
+      titel: s("Aufgaben"),
+      zustand: weekly.tasks.length === 0 ? s("Keine") : anz(weekly.tasks.length, "Aufgabe", "Aufgaben"),
     });
     const offen = weekly.rotationOpenCount + weekly.leftover.length;
     karten.push({
       art: "week-offen",
       slug: "woche-offen",
-      lead: "Woche",
-      titel: "Offen",
-      zustand: offen === 0 ? "Nichts" : `${offen} offen`,
+      lead: s("Woche"),
+      titel: s("Offen"),
+      zustand: offen === 0 ? s("Nichts") : s("{n} offen", { n: offen }),
     });
     karten.push({
       art: "week-naechste",
       slug: "woche-naechste",
-      lead: "Danach",
-      titel: "Außerdem",
-      zustand: weekly.upcoming.length === 0 ? "Nichts" : anzahlText(weekly.upcoming.length, "Aufgabe", "Aufgaben"),
+      lead: s("Danach"),
+      titel: s("Außerdem"),
+      zustand: weekly.upcoming.length === 0 ? s("Nichts") : anz(weekly.upcoming.length, "Aufgabe", "Aufgaben"),
     });
   }
 
@@ -182,7 +186,7 @@ export default function TvReminder({
 
   // ---------- Titel, Status und ruhiges Feld ------------------------------
 
-  const titel = kind === "wochenstart" ? "Wochenstart" : "Tagesabschluss";
+  const titel = kind === "wochenstart" ? s("Wochenstart") : s("Tagesabschluss");
   const wasteAnzahl = waste ? Math.max(1, wasteKarten.length) : 0;
   const aufgabenAnzahl = kind === "tagesabschluss" ? (daily?.total ?? 0) : 0;
 
@@ -191,26 +195,26 @@ export default function TvReminder({
 
   if (kind === "wochenstart" && weekly) {
     status = weekly.assigneeName
-      ? `Neue Woche: ${weekly.assigneeName} ist dran.`
-      : "Diese Woche ist niemand dran.";
+      ? s("Neue Woche: {x} ist dran.", { x: weekly.assigneeName })
+      : s("Diese Woche ist niemand dran.");
     feld =
       wasteAnzahl > 0
-        ? anzahlText(wasteAnzahl, "Mülltermin", "Mülltermine")
-        : anzahlText(weekly.tasks.length, "Wochenaufgabe", "Wochenaufgaben");
+        ? anz(wasteAnzahl, "Mülltermin", "Mülltermine")
+        : anz(weekly.tasks.length, "Wochenaufgabe", "Wochenaufgaben");
   } else if (wasteAnzahl === 0 && aufgabenAnzahl === 0) {
-    status = "Heute steht nichts an.";
-    feld = "Nichts offen";
+    status = s("Heute steht nichts an.");
+    feld = s("Nichts offen");
   } else {
     if (wasteAnzahl > 0 && aufgabenAnzahl > 0) {
-      status = `${anzahlText(wasteAnzahl, "Mülltermin", "Mülltermine")} und ${anzahlText(aufgabenAnzahl, "Aufgabe", "Aufgaben")} offen.`;
+      status = s("{a} und {b} offen.", { a: anz(wasteAnzahl, "Mülltermin", "Mülltermine"), b: anz(aufgabenAnzahl, "Aufgabe", "Aufgaben") });
     } else if (wasteAnzahl > 0) {
-      status = `${anzahlText(wasteAnzahl, "Mülltermin", "Mülltermine")} offen.`;
+      status = s("{a} offen.", { a: anz(wasteAnzahl, "Mülltermin", "Mülltermine") });
     } else {
-      status = `${anzahlText(aufgabenAnzahl, "Aufgabe", "Aufgaben")} offen.`;
+      status = s("{a} offen.", { a: anz(aufgabenAnzahl, "Aufgabe", "Aufgaben") });
     }
-    const offenMuell = wasteKarten.filter((karte) => karte.zustand !== "Erledigt").length;
+    const offenMuell = wasteKarten.filter((karte) => karte.zustand !== s("Erledigt")).length;
     const offen = (waste ? (wasteKarten.length > 0 ? offenMuell : wasteAnzahl) : 0) + aufgabenAnzahl;
-    feld = offen === 0 ? "Nichts offen" : `${offen} offen`;
+    feld = offen === 0 ? s("Nichts offen") : s("{n} offen", { n: offen });
   }
 
   // ---------- Fokus und Tastatur ------------------------------------------
@@ -302,7 +306,7 @@ export default function TvReminder({
     if (!karte) {
       return (
         <div className="tvab__block">
-          <p className="tvab__leer">{TV_EMPTY.erinnerungLeer}</p>
+          <p className="tvab__leer">{s(TV_EMPTY.erinnerungLeer)}</p>
         </div>
       );
     }
@@ -316,14 +320,14 @@ export default function TvReminder({
         <div className="tvab__block tvab__block--daily">
           <div className="tvab__headrow">
             <p className="tvab__kicker">
-              Feierabend · {dateLabel} · {time}
+              {s("Feierabend")} · {dateLabel} · {time}
             </p>
             <h2 className="tvab__heading">
-              Was heute noch <span className="tvab__quiet">dran ist.</span>
+              {s("Was heute noch")} <span className="tvab__quiet">{s("dran ist.")}</span>
             </h2>
           </div>
-          <p className="tvab__sub">Nur der heutige Tag. Keine Punkte, keine Abzüge.</p>
-          <p className="tvab__done">Heute ist alles erledigt. Danke.</p>
+          <p className="tvab__sub">{s("Nur der heutige Tag. Keine Punkte, keine Abzüge.")}</p>
+          <p className="tvab__done">{s("Heute ist alles erledigt. Danke.")}</p>
         </div>
       );
     }
@@ -333,7 +337,7 @@ export default function TvReminder({
       if (!group) {
         return (
           <div className="tvab__block">
-            <p className="tvab__leer">{TV_EMPTY.erinnerungLeer}</p>
+            <p className="tvab__leer">{s(TV_EMPTY.erinnerungLeer)}</p>
           </div>
         );
       }
@@ -341,20 +345,20 @@ export default function TvReminder({
         <div className="tvab__block tvab__block--daily">
           <div className="tvab__headrow">
             <p className="tvab__kicker">
-              Feierabend · {dateLabel} · {time}
+              {s("Feierabend")} · {dateLabel} · {time}
             </p>
             <h2 className="tvab__heading">
-              Was heute noch <span className="tvab__quiet">dran ist.</span>
+              {s("Was heute noch")} <span className="tvab__quiet">{s("dran ist.")}</span>
             </h2>
           </div>
-          <p className="tvab__sub">Nur der heutige Tag. Keine Punkte, keine Abzüge.</p>
+          <p className="tvab__sub">{s("Nur der heutige Tag. Keine Punkte, keine Abzüge.")}</p>
           <div className="tvab__groupline">
             <span className="tvab__groupname">{group.name}</span>
             <span className="tvab__groupcount">
-              {anzahlText(group.tasks.length, "Aufgabe", "Aufgaben")}
+              {anz(group.tasks.length, "Aufgabe", "Aufgaben")}
             </span>
           </div>
-          <ul className="tvab__inline tvab__inline--daily" aria-label={`Aufgaben ${group.name}`}>
+          <ul className="tvab__inline tvab__inline--daily" aria-label={s("Aufgaben {name}", { name: group.name })}>
             {group.tasks.map((task) => (
               <li key={task.id}>
                 <span className="tvab__tasktitle">{task.title}</span>
@@ -370,37 +374,37 @@ export default function TvReminder({
       return (
         <div className="tvab__block">
           <div className="tvab__headrow">
-            <p className="tvab__kicker">Neue Woche · {weekly.nextWeekLabel}</p>
+            <p className="tvab__kicker">{s("Neue Woche")} · {weekly.nextWeekLabel}</p>
             <h2 className="tvab__heading">
               {weekly.assigneeName ? (
                 <>
-                  {weekly.assigneeName} <span className="tvab__quiet">ist dran.</span>
+                  {weekly.assigneeName} <span className="tvab__quiet">{s("ist dran.")}</span>
                 </>
               ) : (
-                "Diese Woche ist niemand dran."
+                s("Diese Woche ist niemand dran.")
               )}
             </h2>
           </div>
           {weekly.assigneePaused ? (
             <p className="tvab__sub">
-              Als pausiert markiert – die Rotation überspringt diese Person.
+              {s("Als pausiert markiert – die Rotation überspringt diese Person.")}
             </p>
           ) : null}
           <p className="tvab__sub">
-            Wochenaufgaben der Rotation, ruhig verteilt. Keine Punkte, kein Vorwurf.
+            {s("Wochenaufgaben der Rotation, ruhig verteilt. Keine Punkte, kein Vorwurf.")}
           </p>
           {weekly.tasks.length === 0 ? (
             <p className="tvab__quietline">
-              Keine Wochenaufgaben hinterlegt. Lege sie am Handy unter Verwalten an.
+              {s("Keine Wochenaufgaben hinterlegt. Lege sie am Handy unter Verwalten an.")}
             </p>
           ) : (
-            <ul className="tvab__inline" aria-label="Wochenaufgaben">
+            <ul className="tvab__inline" aria-label={s("Wochenaufgaben")}>
               {weekly.tasks.map((task) => (
                 <li key={task.id}>
                   <span className="tvab__tasktitle">{task.title}</span>
                   <span className="tvab__taskarea">
                     {task.areaName}
-                    {task.points > 0 ? ` · ${task.points} Punkte` : ""}
+                    {task.points > 0 ? s(" · {n} Punkte", { n: task.points }) : ""}
                   </span>
                 </li>
               ))}
@@ -415,21 +419,20 @@ export default function TvReminder({
       return (
         <div className="tvab__block">
           <div className="tvab__headrow">
-            <p className="tvab__kicker">Woche · {dateLabel}</p>
-            <h2 className="tvab__heading">Offen geblieben</h2>
+            <p className="tvab__kicker">{s("Woche")} · {dateLabel}</p>
+            <h2 className="tvab__heading">{s("Offen geblieben")}</h2>
           </div>
           {offen ? (
-            <p className="tvab__sub">Nichts offen – die Woche ist sauber abgeschlossen.</p>
+            <p className="tvab__sub">{s("Nichts offen – die Woche ist sauber abgeschlossen.")}</p>
           ) : (
             <>
               {weekly.rotationOpenCount > 0 ? (
                 <p className="tvab__sub">
-                  {anzahlText(weekly.rotationOpenCount, "Wochenaufgabe", "Wochenaufgaben")} aus dieser
-                  Woche noch offen – kein Drama.
+                  {s("{n} aus dieser Woche noch offen – kein Drama.", { n: anz(weekly.rotationOpenCount, "Wochenaufgabe", "Wochenaufgaben") })}
                 </p>
               ) : null}
               {weekly.leftover.length > 0 ? (
-                <ul className="tvab__inline" aria-label="Offen geblieben">
+                <ul className="tvab__inline" aria-label={s("Offen geblieben")}>
                   {weekly.leftover.slice(0, 3).map((task) => (
                     <li key={task.id}>
                       <span className="tvab__tasktitle">{task.title}</span>
@@ -439,7 +442,7 @@ export default function TvReminder({
                 </ul>
               ) : null}
               {weekly.leftover.length > 3 ? (
-                <p className="tvab__sub">und {weekly.leftover.length - 3} weitere</p>
+                <p className="tvab__sub">{s("und {n} weitere", { n: weekly.leftover.length - 3 })}</p>
               ) : null}
             </>
           )}
@@ -451,16 +454,16 @@ export default function TvReminder({
       return (
         <div className="tvab__block">
           <div className="tvab__headrow">
-            <p className="tvab__kicker">Neue Woche</p>
-            <h2 className="tvab__heading">Nächste Woche außerdem</h2>
+            <p className="tvab__kicker">{s("Neue Woche")}</p>
+            <h2 className="tvab__heading">{s("Nächste Woche außerdem")}</h2>
           </div>
           {weekly.upcoming.length === 0 ? (
             <p className="tvab__sub">
-              Keine Monats-, Halbjahres- oder Jahresaufgabe fällig. Trage neue Aufgaben am Handy ein.
+              {s("Keine Monats-, Halbjahres- oder Jahresaufgabe fällig. Trage neue Aufgaben am Handy ein.")}
             </p>
           ) : (
             <>
-              <ul className="tvab__inline" aria-label="Nächste Woche außerdem">
+              <ul className="tvab__inline" aria-label={s("Nächste Woche außerdem")}>
                 {weekly.upcoming.slice(0, 3).map((task) => (
                   <li key={task.id}>
                     <span className="tvab__tasktitle">{task.title}</span>
@@ -481,7 +484,7 @@ export default function TvReminder({
 
     return (
       <div className="tvab__block">
-        <p className="tvab__leer">{TV_EMPTY.erinnerungLeer}</p>
+        <p className="tvab__leer">{s(TV_EMPTY.erinnerungLeer)}</p>
       </div>
     );
   }
@@ -496,12 +499,12 @@ export default function TvReminder({
       feld={feld}
       bg={BG}
       aktiv={aktivKarte?.slug ?? ""}
-      ariaLabel={`Erinnerung am TV${dateLabel ? ` · ${dateLabel}` : ""}`}
+      ariaLabel={`${s("Erinnerung am TV")}${dateLabel ? ` · ${dateLabel}` : ""}`}
       onKeyDown={beiTaste}
     >
       <div className="tvab" data-tv-abend-ui>
         {anzahl > 0 ? (
-          <div className="tvab__cards" role="group" aria-label="Erinnerungen und Aufgaben">
+          <div className="tvab__cards" role="group" aria-label={s("Erinnerungen und Aufgaben")}>
             {karten.map((karte, index) => {
               const istAktiv = index === Math.min(Math.max(0, aktiv), anzahl - 1);
               return (

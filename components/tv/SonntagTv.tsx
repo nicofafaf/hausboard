@@ -12,6 +12,8 @@ import MomentOverlay from "@/components/moments/MomentOverlay";
 import { sundayMoment } from "@/lib/moments/moments";
 import TvKeyart from "./TvKeyart";
 import "./sonntag-tv.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 const BG = "/art/keyart/start/sonntag-ritual-detail.jpg";
 
@@ -87,6 +89,7 @@ export default function SonntagTv({
   /** Einstiegsschritt aus der Adresse (Karten auf /tv/sonntag); sonst 0. */
   startStep?: number;
 }) {
+  const s = sFuer(useSprache());
   const [step, setStep] = useState(() =>
     Math.max(0, Math.min(SONNTAG_STEPS.length - 1, startStep)),
   );
@@ -97,22 +100,22 @@ export default function SonntagTv({
   const current = taler.current;
   const closeNotice =
     taler.creditedNow.total > 0
-      ? `${taler.creditedNow.total} Taler gerade gutgeschrieben. Jede Woche zählt nur einmal.`
-      : "Wochenbonus ist gebucht. Jede Woche zählt nur einmal.";
+      ? s("{n} Taler gerade gutgeschrieben. Jede Woche zählt nur einmal.", { n: taler.creditedNow.total })
+      : s("Wochenbonus ist gebucht. Jede Woche zählt nur einmal.");
 
   const titleByStep = [
-    `Woche abschließen · KW ${weekNumber(previous.weekKey)} · ${shortDate(previous.from)}–${shortDate(previous.to)}`,
-    `Wochenrückblick · KW ${weekNumber(previous.weekKey)} · ${shortDate(previous.from)}–${shortDate(previous.to)}`,
-    "Essensbudget · neue Woche ab Montag",
-    `Ausblick · KW ${ausblick.weekNumber} · ${shortDate(ausblick.from)}–${shortDate(ausblick.to)}`,
+    s("Woche abschließen · KW {kw} · {a}–{b}", { kw: weekNumber(previous.weekKey), a: shortDate(previous.from), b: shortDate(previous.to) }),
+    s("Wochenrückblick · KW {kw} · {a}–{b}", { kw: weekNumber(previous.weekKey), a: shortDate(previous.from), b: shortDate(previous.to) }),
+    s("Essensbudget · neue Woche ab Montag"),
+    s("Ausblick · KW {kw} · {a}–{b}", { kw: ausblick.weekNumber, a: shortDate(ausblick.from), b: shortDate(ausblick.to) }),
   ];
   const hintByStep = [
-    `${previous.totalCreditedTaler} Taler gutgeschrieben`,
-    `${previous.totalPoints} Punkte · ${formatEuro(previous.totalSpentCents)} ausgegeben · ${formatEuro(previous.savedCents)} gespart`,
+    s("{n} Taler gutgeschrieben", { n: previous.totalCreditedTaler }),
+    s("{p} Punkte · {e} ausgegeben · {s} gespart", { p: previous.totalPoints, e: formatEuro(previous.totalSpentCents), s: formatEuro(previous.savedCents) }),
     current.hasBudget
-      ? `${formatEuro(current.budgetCents)} pro Woche gesetzt`
-      : "Noch kein Budget gesetzt",
-    "Geräte-Rotation und Müll der neuen Woche",
+      ? s("{e} pro Woche gesetzt", { e: formatEuro(current.budgetCents) })
+      : s("Noch kein Budget gesetzt"),
+    s("Geräte-Rotation und Müll der neuen Woche"),
   ];
 
   const { screenOn } = useTvPageReport("tvsonntag", titleByStep[step], hintByStep[step]);
@@ -181,34 +184,34 @@ export default function SonntagTv({
   const status = titleByStep[step];
   const feld =
     step === 0
-      ? `${previous.totalCreditedTaler} Taler gutgeschrieben`
+      ? s("{n} Taler gutgeschrieben", { n: previous.totalCreditedTaler })
       : step === 1
-        ? `${previous.totalPoints} ${previous.totalPoints === 1 ? "Punkt" : "Punkte"}`
+        ? `${previous.totalPoints} ${s(previous.totalPoints === 1 ? "Punkt" : "Punkte")}`
         : step === 2
           ? current.hasBudget
-            ? `${formatEuro(current.budgetCents)} pro Woche`
-            : "Kein Budget gesetzt"
+            ? s("{e} pro Woche", { e: formatEuro(current.budgetCents) })
+            : s("Kein Budget gesetzt")
           : `KW ${ausblick.weekNumber}`;
   const barWidth = Math.max(0, Math.min(100, previous.goalPercent));
   const panelTitle = [
-    "Woche abgeschlossen",
-    "Punkte, Ausgaben, Gespartes",
-    "Essensbudget",
-    "Die neue Woche",
+    s("Woche abgeschlossen"),
+    s("Punkte, Ausgaben, Gespartes"),
+    s("Essensbudget"),
+    s("Die neue Woche"),
   ][step];
 
   return (
     <TvKeyart
       page="sonntag"
-      titel="Sonntagsritual"
+      titel={s("Sonntagsritual")}
       status={status}
       feld={feld}
       bg={BG}
       aktiv={SONNTAG_STEPS[step].id}
-      ariaLabel="Sonntagsritual am TV"
+      ariaLabel={s("Sonntagsritual am TV")}
       onKeyDown={beiTaste}
       footer={
-        <nav className="stv-steps" aria-label="Schritte im Sonntagsritual">
+        <nav className="stv-steps" aria-label={s("Schritte im Sonntagsritual")}>
           <ul className="stv-steps__row" role="list">
             {SONNTAG_STEPS.map((entry, index) => {
               const istAktiv = index === step;
@@ -229,7 +232,7 @@ export default function SonntagTv({
                     onClick={() => go(index, true)}
                   >
                     <Zeichen art={entry.id} />
-                    <span className="stv-card__label">{entry.label}</span>
+                    <span className="stv-card__label">{s(entry.label)}</span>
                   </button>
                 </li>
               );
@@ -245,7 +248,7 @@ export default function SonntagTv({
               {panelTitle}
             </h2>
             <span className="stv-panel__counter">
-              Schritt {step + 1} von {SONNTAG_STEPS.length} · {SONNTAG_STEPS[step].label}
+              {s("Schritt {n} von {m} · {label}", { n: step + 1, m: SONNTAG_STEPS.length, label: s(SONNTAG_STEPS[step].label) })}
             </span>
             <div className="stv-actions">
               <button
@@ -255,7 +258,7 @@ export default function SonntagTv({
                 onClick={() => go(step - 1, false)}
                 disabled={step === 0}
               >
-                Zurück
+                {s("Zurück")}
               </button>
               <button
                 type="button"
@@ -266,7 +269,7 @@ export default function SonntagTv({
                   else go(step + 1, false);
                 }}
               >
-                {step === SONNTAG_STEPS.length - 1 ? "Abschluss" : "Weiter"}
+                {step === SONNTAG_STEPS.length - 1 ? s("Abschluss") : s("Weiter")}
               </button>
             </div>
           </header>
@@ -276,23 +279,22 @@ export default function SonntagTv({
               <>
                 <p className="stv-bignum">
                   <span className="stv-bignum__value">{previous.totalCreditedTaler}</span>
-                  <span className="stv-bignum__unit">Taler gutgeschrieben</span>
+                  <span className="stv-bignum__unit">{s("Taler gutgeschrieben")}</span>
                 </p>
                 <p className="stv-line">
                   {previous.bonusTaler > 0
-                    ? `Dazu ${previous.bonusTaler} Taler gemeinsamer Bonus.`
-                    : "Kein gemeinsamer Bonus – nicht alle drei hatten ihren Anteil."}
+                    ? s("Dazu {n} Taler gemeinsamer Bonus.", { n: previous.bonusTaler })
+                    : s("Kein gemeinsamer Bonus – nicht alle drei hatten ihren Anteil.")}
                 </p>
                 {previous.people.length === 0 ? (
-                  <p className="stv-note">Noch keine Personen eingetragen. Lege sie am Handy unter Verwalten an.</p>
+                  <p className="stv-note">{s("Noch keine Personen eingetragen. Lege sie am Handy unter Verwalten an.")}</p>
                 ) : (
                   <ul className="stv-people" role="list">
                     {previous.people.map((person) => (
                       <li key={person.personId} className="stv-person">
                         <span className="stv-person__name">{person.name}</span>
                         <span className="stv-person__meta">
-                          {person.points} {person.points === 1 ? "Punkt" : "Punkte"} ·{" "}
-                          {person.creditedTaler} Taler
+                          {s("{p} {unit} · {t} Taler", { p: person.points, unit: s(person.points === 1 ? "Punkt" : "Punkte"), t: person.creditedTaler })}
                         </span>
                       </li>
                     ))}
@@ -306,15 +308,15 @@ export default function SonntagTv({
               <>
                 <div className="stv-tiles">
                   <div className="stv-tile">
-                    <span className="stv-tile__label">Punkte</span>
+                    <span className="stv-tile__label">{s("Punkte")}</span>
                     <span className="stv-tile__value">{previous.totalPoints}</span>
                   </div>
                   <div className="stv-tile">
-                    <span className="stv-tile__label">Ausgaben</span>
+                    <span className="stv-tile__label">{s("Ausgaben")}</span>
                     <span className="stv-tile__value">{formatEuro(previous.totalSpentCents)}</span>
                   </div>
                   <div className="stv-tile">
-                    <span className="stv-tile__label">Gespart</span>
+                    <span className="stv-tile__label">{s("Gespart")}</span>
                     <span className="stv-tile__value stv-tile__value--brass">
                       {formatEuro(previous.savedCents)}
                     </span>
@@ -326,13 +328,13 @@ export default function SonntagTv({
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={Math.round(barWidth)}
-                  aria-label={`Gespart: ${formatEuro(previous.savedCents)} von ${formatEuro(previous.goalCents)}`}
+                  aria-label={s("Gespart: {s} von {g}", { s: formatEuro(previous.savedCents), g: formatEuro(previous.goalCents) })}
                 >
                   <span className="stv-progress__fill" style={{ width: `${barWidth}%` }} />
                 </div>
                 <p className="stv-line">
-                  Gespart: {formatEuro(previous.savedCents)} von mindestens {formatEuro(previous.goalCents)}.
-                  {previous.hasEntries ? "" : " Noch keine Ausgabe eingetragen. Trage sie am Handy ein."}
+                  {s("Gespart: {s} von mindestens {g}.", { s: formatEuro(previous.savedCents), g: formatEuro(previous.goalCents) })}
+                  {previous.hasEntries ? "" : s(" Noch keine Ausgabe eingetragen. Trage sie am Handy ein.")}
                 </p>
               </>
             ) : null}
@@ -341,21 +343,21 @@ export default function SonntagTv({
               <>
                 <p className="stv-bignum">
                   <span className="stv-bignum__value">{formatEuro(current.budgetCents)}</span>
-                  <span className="stv-bignum__unit">pro Woche</span>
+                  <span className="stv-bignum__unit">{s("pro Woche")}</span>
                 </p>
                 <p className="stv-line">
                   {current.hasBudget
                     ? "Für die neue Woche gesetzt. Gespart ist, was am Ende übrig bleibt."
                     : TV_EMPTY.sonntagBudget}
                 </p>
-                <p className="stv-note">Setze das Budget am Handy im Sonntagsritual.</p>
+                <p className="stv-note">{s("Setze das Budget am Handy im Sonntagsritual.")}</p>
               </>
             ) : null}
 
             {step === 3 ? (
               <div className="stv-outlook">
                 <div className="stv-block">
-                  <h3 className="stv-block__title">Geräte-Rotation</h3>
+                  <h3 className="stv-block__title">{s("Geräte-Rotation")}</h3>
                   <ul className="stv-outlook__list" role="list">
                     {ausblick.rotation.entries.map((entry) => (
                       <li key={entry.dutyId} className="stv-outlook__row">
@@ -364,13 +366,13 @@ export default function SonntagTv({
                       </li>
                     ))}
                     <li className="stv-outlook__row">
-                      <span className="stv-outlook__name">Frei</span>
+                      <span className="stv-outlook__name">{s("Frei")}</span>
                       <span className="stv-outlook__meta">{ausblick.rotation.free.personName}</span>
                     </li>
                   </ul>
                 </div>
                 <div className="stv-block">
-                  <h3 className="stv-block__title">Müll</h3>
+                  <h3 className="stv-block__title">{s("Müll")}</h3>
                   {ausblick.waste.length > 0 ? (
                     <ul className="stv-outlook__list" role="list">
                       {ausblick.waste.slice(0, 4).map((termin) => (
@@ -389,7 +391,7 @@ export default function SonntagTv({
                       ))}
                     </ul>
                   ) : (
-                    <p className="stv-note">{TV_EMPTY.sonntagMuell}</p>
+                    <p className="stv-note">{s(TV_EMPTY.sonntagMuell)}</p>
                   )}
                 </div>
               </div>
@@ -413,7 +415,7 @@ export default function SonntagTv({
 
       {!screenOn ? (
         <div className="stv-off" role="status">
-          <p className="stv-off__text">Bildschirm aus</p>
+          <p className="stv-off__text">{s("Bildschirm aus")}</p>
         </div>
       ) : null}
     </TvKeyart>

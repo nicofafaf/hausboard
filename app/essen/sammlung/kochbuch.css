@@ -728,3 +728,12 @@
   outline: 3px solid #c9a227;
   outline-offset: 2px;
 }
+
+/* W9 P3: Fokusring im Blatt „Fehlt was“. */
+.kochsheet__panel button:focus,
+.kochsheet__panel button:focus-visible,
+.kochsheet__panel a:focus,
+.kochsheet__panel a:focus-visible {
+  outline: 3px solid #c9a227;
+  outline-offset: 2px;
+}

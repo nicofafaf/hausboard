@@ -5,6 +5,7 @@ import { MealBudgetCard, WeekTalerTable } from "@/components/essen/BudgetPhone";
 import { Icon, Karte, SekundaerKnopf, Zahlenanzeige } from "@/components/ui/hb";
 import { todayKey, weekKeyOf } from "@/lib/date";
 import { loadTalerWeek } from "@/lib/taler/store";
+import { serverS } from "@/lib/i18n/seite";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Wochenrückblick · HausBoard" };
@@ -15,6 +16,7 @@ export default async function TalerReviewPage({
 }: {
   searchParams: Promise<{ woche?: string }>;
 }) {
+  const { s } = await serverS();
   const params = await searchParams;
   const dayKey = todayKey();
   const view = await loadTalerWeek(dayKey);
@@ -33,17 +35,17 @@ export default async function TalerReviewPage({
 
   return (
     <EssenShell
-      title="Rückblick"
+      title={s("Rückblick")}
       week={weekKeyOf(dayKey).split("-W")[1]}
       back={{ href: "/essen/budget" }}
     >
       <div className="budgtrev">
         <div className="budgt__top">
           <SekundaerKnopf href="/essen/budget" className="budgt__backbtn">
-            <Icon name="chevron-left" size={18} /> Budget
+            <Icon name="chevron-left" size={18} /> {s("Budget")}
           </SekundaerKnopf>
           <h1 className="budgt__title">
-            <Icon name="book" size={24} /> Rückblick
+            <Icon name="book" size={24} /> {s("Rückblick")}
           </h1>
           <span aria-hidden />
         </div>
@@ -53,25 +55,24 @@ export default async function TalerReviewPage({
           weekKey={review.weekKey}
           from={review.from}
           to={review.to}
-          kicker={showPrevious ? "Vorwoche" : "Diese Woche"}
+          kicker={showPrevious ? s("Vorwoche") : s("Diese Woche")}
         />
 
         <WeekTalerTable
           review={review}
-          heading={showPrevious ? "Vorwoche abgeschlossen" : "Diese Woche"}
+          heading={showPrevious ? s("Vorwoche abgeschlossen") : s("Diese Woche")}
           href={showPrevious ? "/essen/rueckblick" : "/essen/rueckblick?woche=vorige"}
-          hrefLabel={showPrevious ? "Diese Woche" : "Vorwoche"}
+          hrefLabel={showPrevious ? s("Diese Woche") : s("Vorwoche")}
           showCreditNote
         />
 
         <Karte as="section" className="budgt__section">
-          <p className="budgt__kicker">Taler-Konto</p>
-          <h2 className="budgt__cardtitle">Stand des Haushalts</h2>
+          <p className="budgt__kicker">{s("Taler-Konto")}</p>
+          <h2 className="budgt__cardtitle">{s("Stand des Haushalts")}</h2>
           <p className="budgt__hint">
-            Taler entstehen nur aus erledigten Haushaltsaufgaben, nie durch echtes Geld.
-            Taler sind ein Bonus obendrauf und kein Ersatz fürs Sparen.
+            {s("Taler entstehen nur aus erledigten Haushaltsaufgaben, nie durch echtes Geld. Taler sind ein Bonus obendrauf und kein Ersatz fürs Sparen.")}
           </p>
-          <Zahlenanzeige value={view.balance} label="Taler-Konto" unit="Taler" />
+          <Zahlenanzeige value={view.balance} label={s("Taler-Konto")} unit={s("Taler")} />
         </Karte>
       </div>
     </EssenShell>

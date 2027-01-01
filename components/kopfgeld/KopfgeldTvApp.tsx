@@ -22,6 +22,8 @@ import KopfgeldTvRing from "./KopfgeldTvRing";
 import KopfgeldTvStage from "./KopfgeldTvStage";
 import { useKopfgeldRoom } from "./useKopfgeldRoom";
 import "./kopfgeld-tv.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 const PHASE_LABEL: Record<KopfgeldPhase, string> = {
   TURN_START: "Zugbeginn",
@@ -40,6 +42,7 @@ function tokenKlasse(sitz: number): string {
 }
 
 export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyView | null }) {
+  const s = sFuer(useSprache());
   const rootRef = useRef<HTMLElement | null>(null);
   useTvFocus(rootRef);
   const zurueck = useTvKeyartBack();
@@ -195,14 +198,14 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
 
   if (!lobbyCode) {
     return (
-      <main className="kftv" ref={rootRef} aria-label="Kopfgeld">
+      <main className="kftv" ref={rootRef} aria-label={s("Kopfgeld")}>
         <div className="kftv__bg" aria-hidden="true" />
         <div className="kftv__warte">
           <p className="kftv__kicker">HAUSBOARD · KOPFGELD</p>
           <h1 className="kftv__wartetitel">Kopfgeld</h1>
           <p className="kftv__wartetext">Die Lobby wird geöffnet.</p>
           <button type="button" className="kftv__btn kftv__btn--gold" disabled={busy} onClick={() => void neueRunde()}>
-            Neue Runde
+            {s("Neue Runde")}
           </button>
         </div>
       </main>
@@ -211,7 +214,7 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
 
   if (!sicht) {
     return (
-      <main className="kftv" ref={rootRef} aria-label="Kopfgeld">
+      <main className="kftv" ref={rootRef} aria-label={s("Kopfgeld")}>
         <div className="kftv__bg" aria-hidden="true" />
         {ended ? (
           <div className="kftv__warte" data-kopfgeld-ende>
@@ -220,10 +223,10 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
             <p className="kftv__wartetext">Der Code gilt nicht mehr.</p>
             <div className="kftv__warteaktionen">
               <button type="button" className="kftv__btn kftv__btn--gold" disabled={busy} onClick={() => void neueRunde()}>
-                Neue Runde
+                {s("Neue Runde")}
               </button>
               <Link href="/tv/spiele" className="kftv__btn">
-                TV-Spiele
+                {s("TV-Spiele")}
               </Link>
             </div>
             {error ? <p className="kftv__fehler" role="alert">{error}</p> : null}
@@ -323,7 +326,7 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
                   </button>
                 </div>
               </div>
-              <div className="kftv__einstellung" role="group" aria-label="Edition">
+              <div className="kftv__einstellung" role="group" aria-label={s("Edition")}>
                 <p className="kftv__einstellabel">Edition</p>
                 <div className="kftv__segmente">
                   <button
@@ -333,7 +336,7 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
                     disabled={busy}
                     onClick={() => setze(settings.length, "standard")}
                   >
-                    Standard
+                    {s("Standard")}
                   </button>
                   <button
                     type="button"
@@ -342,7 +345,7 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
                     disabled={busy}
                     onClick={() => setze(settings.length, "trink")}
                   >
-                    Trink
+                    {s("Trink")}
                   </button>
                 </div>
               </div>
@@ -361,20 +364,20 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
                 disabled={busy || !startBereit}
                 onClick={() => void tvAction({ type: "START" })}
               >
-                Runde starten
+                {s("Runde starten")}
               </button>
               <div className="kftv__nebenaktionen">
                 <button type="button" className="kftv__btn" disabled={busy} onClick={() => void neueRunde()}>
-                  Neue Runde
+                  {s("Neue Runde")}
                 </button>
                 <button type="button" className="kftv__btn" disabled={busy} onClick={() => void lobbySchliessen()}>
-                  Lobby schließen
+                  {s("Lobby schließen")}
                 </button>
               </div>
               <p className="kftv__hinweis" data-start-hinweis>
                 {startBereit
-                  ? "Alle am Tisch verbinden ihr Handy. Der TV leitet die Runde."
-                  : "Mindestens zwei Spieler verbinden ihr Handy."}
+                  ? s("Alle am Tisch verbinden ihr Handy. Der TV leitet die Runde.")
+                  : s("Mindestens zwei Spieler verbinden ihr Handy.")}
               </p>
             </div>
           </section>
@@ -412,7 +415,7 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
   const kfZustand = sicht.phase === "MINIGAME_ACTIVE" ? "AKTION" : "AKTIV_BEREIT";
 
   return (
-    <main className="kftv" ref={rootRef} aria-label="Kopfgeld" data-kopfgeld-status="RUNNING">
+    <main className="kftv" ref={rootRef} aria-label={s("Kopfgeld")} data-kopfgeld-status="RUNNING">
       <div className="kftv__bg" aria-hidden="true" />
       <div className="kftv__spiel">
         <header className="kftv__kopf">
@@ -424,7 +427,7 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
             </div>
           </div>
           <p className="kftv__meta">
-            Runde {sicht.runde} · Akt {akt} · {sicht.settings.length === "blitz" ? "Blitz" : "Standard"}
+            Runde {sicht.runde} · Akt {akt} · {sicht.settings.length === "blitz" ? s("Blitz") : s("Standard")}
             {sicht.settings.edition === "trink" ? " · Trink" : ""}
           </p>
           <div className="kftv__kopfrechts">

@@ -7,6 +7,7 @@ import { getTvPageViewer } from "@/lib/auth";
 import { addDays, diffDays, todayKey } from "@/lib/date";
 import { wastePickupsBetween } from "@/lib/haushalt/waste";
 import { wasteReminderItems, type WasteReminderItem } from "@/lib/haushalt/wasteReminder";
+import { serverS } from "@/lib/i18n/seite";
 import {
   listWasteConfirmations,
   listWasteExceptions,
@@ -17,8 +18,6 @@ import {
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Erinnerung · TV · HausBoard" };
 
-/** Der ruhige Satz, wenn heute und morgen nichts ansteht. */
-const LEER = "Heute und morgen steht nichts an.";
 
 function labelsText(items: WasteReminderItem[]): string {
   const labels: string[] = [];
@@ -41,6 +40,8 @@ export default async function TvErinnerungPage() {
   if (!canSeeTv(viewer)) forbidden();
 
   const dayKey = todayKey();
+  const { s } = await serverS();
+  const LEER = s("Heute und morgen steht nichts an.");
   const snapshot = await loadSnapshot(dayKey);
   const [schedules, exceptions, confirmations] = await Promise.all([
     listWasteSchedules(),
@@ -75,25 +76,25 @@ export default async function TvErinnerungPage() {
 
   function wann(item: WasteReminderItem): string {
     const days = diffDays(dayKey, item.pickup.date);
-    if (days <= 0) return "Heute";
-    if (days === 1) return "Morgen";
-    if (item.hazardous && days === 7) return "In einer Woche";
-    return `In ${days} Tagen`;
+    if (days <= 0) return s("Heute");
+    if (days === 1) return s("Morgen");
+    if (item.hazardous && days === 7) return s("In einer Woche");
+    return s("In {n} Tagen", { n: days });
   }
 
   function zustand(item: WasteReminderItem): string {
     const zeit = wann(item);
     if (item.done) {
       const wer = item.pickup.confirmation?.putOutByName;
-      return wer ? `${zeit} · Erledigt – ${wer}` : `${zeit} · Erledigt`;
+      return wer ? `${zeit} · ${s("Erledigt – {x}", { x: wer })}` : `${zeit} · ${s("Erledigt")}`;
     }
-    const tun = item.hazardous ? "bringt hin" : "stellt raus";
+    const tun = item.hazardous ? s("bringt hin") : s("stellt raus");
     const zusage = item.claimedByName
       ? `${item.claimedByName} ${tun}`
       : item.suggestedName
-        ? `laut Rotation: ${item.suggestedName}`
+        ? s("laut Rotation: {x}", { x: item.suggestedName })
         : null;
-    return zusage ? `${zeit} · Offen · ${zusage}` : `${zeit} · Offen`;
+    return zusage ? `${zeit} · ${s("Offen")} · ${zusage}` : `${zeit} · ${s("Offen")}`;
   }
 
   const karten: ErinnerungKarte[] = items.map((item) => ({
@@ -109,25 +110,25 @@ export default async function TvErinnerungPage() {
   const morgenItems = items.filter((item) => diffDays(dayKey, item.pickup.date) === 1);
   const spaeterItems = items.filter((item) => diffDays(dayKey, item.pickup.date) > 1);
   const teile: string[] = [];
-  if (heuteItems.length > 0) teile.push(`Heute: ${labelsText(heuteItems)}`);
-  if (morgenItems.length > 0) teile.push(`Morgen: ${labelsText(morgenItems)}`);
+  if (heuteItems.length > 0) teile.push(s("Heute: {x}", { x: labelsText(heuteItems) }));
+  if (morgenItems.length > 0) teile.push(s("Morgen: {x}", { x: labelsText(morgenItems) }));
   if (spaeterItems.length > 0) {
-    const tag = spaeterItems.some((item) => wann(item) === "In einer Woche")
-      ? "In einer Woche"
-      : `In ${diffDays(dayKey, spaeterItems[0].pickup.date)} Tagen`;
-    teile.push(`${tag}: ${labelsText(spaeterItems)}`);
+    const tag = spaeterItems.some((item) => wann(item) === s("In einer Woche"))
+      ? s("In einer Woche")
+      : s("In {n} Tagen", { n: diffDays(dayKey, spaeterItems[0].pickup.date) });
+    teile.push(s("{tag}: {x}", { tag, x: labelsText(spaeterItems) }));
   }
   const status = teile.length > 0 ? `${teile.join(" · ")}.` : LEER;
 
   // Das ruhige Feld zeigt die wichtigste Zahl: die offenen Erinnerungen.
   const offen = items.filter((item) => !item.done).length;
-  const feld = items.length === 0 ? "Nichts offen" : `${offen} offen`;
+  const feld = items.length === 0 ? s("Nichts offen") : s("{n} offen", { n: offen });
 
   return (
     <>
-      <TvPagePresence stage="heute" title="Erinnerung" hint={status} />
+      <TvPagePresence stage="heute" title={s("Erinnerung")} hint={status} />
       <TvErinnerungStart
-        titel="Erinnerung"
+        titel={s("Erinnerung")}
         status={status}
         feld={feld}
         karten={karten}

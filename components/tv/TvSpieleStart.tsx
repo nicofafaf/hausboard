@@ -20,6 +20,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import TvKeyart from "@/components/tv/TvKeyart";
 import "./tv-spiele-start.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 export interface SpieleKarte {
   slug: string;
@@ -42,6 +44,7 @@ export default function TvSpieleStart({
   feld: string;
   karten: SpieleKarte[];
 }) {
+  const s = sFuer(useSprache());
   const [aktiv, setAktiv] = useState(0);
   const refs = useRef<Array<HTMLAnchorElement | null>>([]);
   const aktivRef = useRef(0);
@@ -103,8 +106,8 @@ export default function TvSpieleStart({
       status=""
       feld={feld}
       aktiv={aktuelle?.slug ?? ""}
-      ariaLabel="Spiele am TV"
-      stageLabel="Spiele: eine große Karte je Spiel"
+      ariaLabel={s("Spiele am TV")}
+      stageLabel={s("Spiele: eine große Karte je Spiel")}
       stageClass="tvs--salon"
       onKeyDown={beiTaste}
     >
@@ -145,7 +148,7 @@ export default function TvSpieleStart({
                       data-tvs-card={k.slug}
                       data-active={istAktiv ? "true" : "false"}
                       aria-current={istAktiv ? "true" : undefined}
-                      aria-label={`${k.titel}: ${k.text}. Öffnen.`}
+                      aria-label={s("{titel}: {text}. Öffnen.", { titel: k.titel, text: k.text })}
                       tabIndex={istAktiv ? 0 : -1}
                       onFocus={() => {
                         if (aktivRef.current !== index) setzeAktiv(index, false);
@@ -157,7 +160,7 @@ export default function TvSpieleStart({
                         <span className="tvs__note">{k.text}</span>
                         <span className="tvs__btn">
                           <span className="tvs__play" aria-hidden="true" />
-                          Öffnen
+                          {s("Öffnen")}
                         </span>
                       </span>
                       <span className="tvs__bild">

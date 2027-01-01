@@ -8,12 +8,11 @@ import { addDays, todayKey, weekKeyOf, type DayKey } from "@/lib/date";
 import { weekdayLong } from "@/lib/muell/karte";
 import { shortenDishName } from "@/lib/wochenpack/format";
 import { getActiveWeekPack } from "@/lib/wochenpack/store";
+import { serverS } from "@/lib/i18n/seite";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Pack · TV · HausBoard" };
 
-/** Der ruhige Satz, wenn für die Woche kein Pack angelegt ist. */
-const LEER = "Für diese Woche ist kein Pack angelegt.";
 
 function shortDate(key: DayKey): string {
   return `${key.slice(8, 10)}.${key.slice(5, 7)}.`;
@@ -31,6 +30,8 @@ export default async function TvPackPage() {
   if (!viewer) redirect("/tv");
   if (!canSeeTv(viewer)) forbidden();
 
+  const { s } = await serverS();
+  const LEER = s("Für diese Woche ist kein Pack angelegt.");
   const dayKey = todayKey();
   const weekKey = weekKeyOf(dayKey);
   const kw = weekKey.split("-W")[1] ?? weekKey;
@@ -39,8 +40,8 @@ export default async function TvPackPage() {
   if (!pack) {
     return (
       <>
-        <TvPagePresence stage="essen" title="Pack" hint={LEER} />
-        <TvPackStart titel="Pack" status={LEER} feld="Kein Pack" karten={[]} leer={LEER} />
+        <TvPagePresence stage="essen" title={s("Pack")} hint={LEER} />
+        <TvPackStart titel={s("Pack")} status={LEER} feld={s("Kein Pack")} karten={[]} leer={LEER} />
       </>
     );
   }
@@ -61,8 +62,8 @@ export default async function TvPackPage() {
     const offen = card.drawIndex < revealed;
     return {
       slug: `tag-${card.dayIndex}`,
-      titel: weekdayLong(date),
-      zustand: offen ? shortenDishName(card.recipe.name, 22) : "Noch verdeckt",
+      titel: s(weekdayLong(date)),
+      zustand: offen ? shortenDishName(card.recipe.name, 22) : s("Noch verdeckt"),
       href: `/tv/essen/${pack.boxId}`,
       tag: card.dayIndex,
     };
@@ -70,17 +71,17 @@ export default async function TvPackPage() {
 
   // Der Satz nennt, was zu packen ist (offene Karten) und für wann (KW, Tag).
   const status = pack.lockedAt
-    ? `Wochenpack KW ${kw} ist festgelegt · ${revealed} von ${total} aufgedeckt.`
+    ? s("Wochenpack KW {kw} ist festgelegt · {r} von {t} aufgedeckt.", { kw, r: revealed, t: total })
     : hidden === 0
-      ? `KW ${kw} · alle ${total} Tage aufgedeckt.`
-      : `Noch ${hidden} verdeckt für KW ${kw} · nächster Zug: ${weekdayLong(nextDate!)}, ${shortDate(nextDate!)}`;
+      ? s("KW {kw} · alle {t} Tage aufgedeckt.", { kw, t: total })
+      : s("Noch {h} verdeckt für KW {kw} · nächster Zug: {w}, {d}", { h: hidden, kw, w: s(weekdayLong(nextDate!)), d: shortDate(nextDate!) });
   // Das ruhige Feld zeigt die wichtigste Zahl: die noch verdeckten Karten.
-  const feld = hidden === 0 ? "Alle aufgedeckt" : `${hidden} verdeckt`;
+  const feld = hidden === 0 ? s("Alle aufgedeckt") : s("{n} verdeckt", { n: hidden });
 
   return (
     <>
-      <TvPagePresence stage="essen" title="Pack" hint={status} />
-      <TvPackStart titel="Pack" status={status} feld={feld} karten={karten} leer={LEER} />
+      <TvPagePresence stage="essen" title={s("Pack")} hint={status} />
+      <TvPackStart titel={s("Pack")} status={status} feld={feld} karten={karten} leer={LEER} />
     </>
   );
 }

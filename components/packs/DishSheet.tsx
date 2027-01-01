@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon, PrimaerKnopf, SekundaerKnopf, Symbolknopf } from "@/components/ui/hb";
+import { useFokusFalle } from "@/components/ui/hb/useFokusFalle";
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -40,6 +41,8 @@ export default function DishSheet({
 }) {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
+  // W9 P3: Tabulator bleibt im Blatt.
+  useFokusFalle(panelRef, true);
   const drag = useRef<{ id: number; y: number } | null>(null);
   const [addState, addAction, addPending] = useActionState<PackActionState | null, FormData>(
     addPackCardIngredientsAction,
@@ -56,13 +59,14 @@ export default function DishSheet({
   useEffect(() => setMounted(true), []);
 
   useEffect(() => {
-    closeRef.current?.focus();
+    if (!mounted) return;
+    closeRef.current?.focus({ preventScroll: true });
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [mounted, onClose]);
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;

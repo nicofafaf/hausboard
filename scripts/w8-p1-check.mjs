@@ -66,6 +66,61 @@ const ROUTES = [
   ["/wochenrueckblick", "Wochenrückblick"],
   ["/vorlagen", "Vorlagen"],
   ["/woche", "Woche"],
+  // W9 P1: Tiefseiten
+  ["/personen", "Personen"],
+  ["/verbinden", "Verbinden"],
+  ["/tag", "Tag"],
+  ["/essen", "Essen"],
+  ["/essen/sammlung", "Kochbuch"],
+  ["/essen/kisten", "Kisten"],
+  ["/essen/budget", "Budget"],
+  ["/essen/rueckblick", "Rückblick"],
+  ["/essen/bon", "Bon"],
+  ["/haus", "Haus"],
+  ["/haus/3d", "Haus 3D"],
+  ["/haus/kueche", "Raum Küche"],
+  ["/essen/kisten/staffel", "Kistenstaffel"],
+  ["/essen/kisten/alltag", "Kiste Alltag"],
+  ["/essen/duell", "Koch-Duell"],
+];
+
+// W9 P1: TV-Screens im English-Modus (eigener Kontext mit TV-Anmeldung).
+const TV_ROUTES = [
+  ["/tv", "TV-Show"],
+  ["/tv/uebersicht", "TV-Übersicht"],
+  ["/tv/einkauf", "TV-Einkauf"],
+  ["/tv/budget", "TV-Budget"],
+  ["/tv/buehne", "TV-Bühne"],
+  ["/tv/chronik", "TV-Chronik"],
+  ["/tv/einstellungen", "TV-Einstellungen"],
+  ["/tv/erinnerung", "TV-Erinnerung"],
+  ["/tv/erinnerung/abend", "TV-Abend"],
+  ["/tv/essen", "TV-Essen"],
+  ["/tv/essen/duell", "TV-Duell"],
+  ["/tv/essen/rad", "TV-Kochrad"],
+  ["/tv/essen/sammlung", "TV-Sammlung"],
+  ["/tv/essen/alltag", "TV-Kiste Alltag"],
+  ["/tv/familieparty", "TV-FamilieParty"],
+  ["/tv/figur", "TV-Figur"],
+  ["/tv/haus", "TV-Haus"],
+  ["/tv/kisten", "TV-Kisten"],
+  ["/tv/kopfgeld", "TV-Kopfgeld"],
+  ["/tv/koppeln", "TV-Koppeln"],
+  ["/tv/lobby", "TV-Lobby"],
+  ["/tv/muell", "TV-Müll"],
+  ["/tv/nullstunde", "TV-Nullstunde"],
+  ["/tv/offen", "TV-Offen"],
+  ["/tv/pack", "TV-Pack"],
+  ["/tv/rueckblick", "TV-Rückblick"],
+  ["/tv/schwarzmarkt", "TV-Schwarzmarkt"],
+  ["/tv/sonntag", "TV-Sonntag"],
+  ["/tv/sonntag/ritual", "TV-Sonntagsritual"],
+  ["/tv/spiele", "TV-Spiele"],
+  ["/tv/timer", "TV-Timer"],
+  ["/tv/ziele", "TV-Ziele"],
+  ["/tv/zug", "TV-Zug"],
+  ["/tv/zug/ziehen", "TV-Zug ziehen"],
+  ["/tv/activity", "TV-Activity"],
 ];
 
 // Deutsche Oberflächenwörter. Wörter, die im Englischen gleich heißen
@@ -218,8 +273,62 @@ try {
       await page.screenshot({ path: path.join(ROOT, "screenshots", "w8", `handy-en-${route === "/" ? "start" : "mehr"}-390x844.png`) });
       shots += 1;
     }
+    if (["/personen", "/verbinden", "/tag", "/essen", "/essen/sammlung", "/haus"].includes(route)) {
+      const datei = `${route === "/" ? "start" : route.replace(/^\//, "").replace(/\//g, "-")}-en-390x844.png`;
+      await page.screenshot({ path: path.join(ROOT, "screenshots", "w9", `w9-p1-${datei}`) });
+      shots += 1;
+    }
   }
   await ctx.close();
+
+  // W9 P1: TV-Screens im English-Modus.
+  const tvCtx = await browser.newContext({
+    viewport: { width: 1280, height: 720 },
+    storageState: states.W8_TV,
+  });
+  await tvCtx.addCookies([
+    { name: "hausboard.sprache", value: "en", domain: "127.0.0.1", path: "/", expires: Math.floor(Date.now() / 1000) + 3600 },
+  ]);
+  await tvCtx.addInitScript(() => {
+    try {
+      window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
+      window.localStorage.setItem("hausboard.auftritt.tv.v1", "1");
+      window.sessionStorage.setItem("hausboard.auftritt.v1", "1");
+    } catch {
+      // Ohne Speicher bleibt der erste Besuch sichtbar.
+    }
+  });
+  const tvPage = await tvCtx.newPage();
+  for (const [route, name] of TV_ROUTES) {
+    let res = null;
+    try {
+      res = await tvPage.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 25000 });
+    } catch {
+      pageReports.push({ route, name, status: null, treffer: [], anzahl: 0, hinweis: "nicht erreichbar" });
+      continue;
+    }
+    await tvPage.waitForTimeout(1400);
+    const text = await tvPage.evaluate(() => document.body.innerText || "");
+    let cleaned = text.replace(/HausBoard/g, " ").replace(/\b\d{1,2}\.\d{1,2}\.\d{2,4}\b/g, " ");
+    for (const item of allow) {
+      if (item.length >= 3 && cleaned.includes(item)) cleaned = cleaned.split(item).join(" ");
+    }
+    const hits = new Set();
+    for (const m of cleaned.matchAll(WORT_RE)) hits.add(m[1]);
+    const snippets = [];
+    for (const hit of hits) {
+      const pos = cleaned.indexOf(hit);
+      const snippet = cleaned.slice(Math.max(0, pos - 28), Math.min(cleaned.length, pos + hit.length + 28)).replace(/\s+/g, " ").trim();
+      const quelle = quellen.get(hit) ?? "?";
+      reste.push({ route, wort: hit, ausschnitt: snippet, quelle });
+      snippets.push(`${hit} @ ${quelle}`);
+    }
+    pageReports.push({ route, name: `${name} TV`, status: res?.status() ?? null, treffer: [...hits], anzahl: hits.size });
+    if (route === "/tv" || route === "/tv/uebersicht") {
+      await tvPage.screenshot({ path: path.join(ROOT, "screenshots", "w9", `w9-p1-tv-${route === "/tv" ? "start" : "uebersicht"}-1280x720.png`) });
+    }
+  }
+  await tvCtx.close();
 } finally {
   await browser.close();
   await cleanup();

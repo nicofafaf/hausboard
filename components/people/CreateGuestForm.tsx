@@ -4,9 +4,11 @@ import { Fehler, Icon, Karte, PrimaerKnopf } from "@/components/ui/hb";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createGuestAction } from "@/lib/people/actions";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
-function endLabel(iso: string): string {
-  return new Date(iso).toLocaleString("de-DE", {
+function endLabel(iso: string, en: boolean): string {
+  return new Date(iso).toLocaleString(en ? "en-GB" : "de-DE", {
     day: "2-digit",
     month: "2-digit",
     hour: "2-digit",
@@ -17,6 +19,8 @@ function endLabel(iso: string): string {
 
 /** Gast anlegen: ein Feld für den Namen, optional ein Foto, eine Dauer. */
 export default function CreateGuestForm() {
+  const sprache = useSprache();
+  const s = sFuer(sprache);
   const formRef = useRef<HTMLFormElement>(null);
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState<string | null>(null);
@@ -54,14 +58,14 @@ export default function CreateGuestForm() {
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
-        Gast
+        {s("Gast")}
       </button>
 
       {open ? (
         <div className="guest-create__body">
           <form ref={formRef} className="guest-create__form" onSubmit={submit}>
             <label className="person__field">
-              <span>Name</span>
+              <span>{s("Name")}</span>
               <input
                 className="shop__input"
                 name="name"
@@ -72,13 +76,13 @@ export default function CreateGuestForm() {
               />
             </label>
             <label className="person__field guest-create__file-field">
-              <span>Foto</span>
+              <span>{s("Foto")}</span>
               <span className="guest-create__file-row">
-                <span className="hb-btn hb-btn--secondary" aria-hidden><Icon name="plus" size={18} /> 
-                  Foto wählen
+                <span className="hb-btn hb-btn--secondary" aria-hidden><Icon name="plus" size={18} />{" "}
+                  {s("Foto wählen")}
                 </span>
                 <span className="guest-create__file-name">
-                  {photoName || "Kein Foto"}
+                  {photoName || s("Kein Foto")}
                 </span>
               </span>
               <input
@@ -90,27 +94,27 @@ export default function CreateGuestForm() {
               />
             </label>
             <label className="person__field">
-              <span>Dauer</span>
+              <span>{s("Dauer")}</span>
               <select className="shop__input" name="days" defaultValue="1">
-                <option value="1">1 Tag</option>
-                <option value="3">3 Tage</option>
-                <option value="7">1 Woche</option>
+                <option value="1">{s("1 Tag")}</option>
+                <option value="3">{s("3 Tage")}</option>
+                <option value="7">{s("1 Woche")}</option>
               </select>
             </label>
             <PrimaerKnopf type="submit" disabled={pending}>
-              Anlegen
+              {s("Anlegen")}
             </PrimaerKnopf>
           </form>
 
           {code ? (
             <div className="guest-create__result" aria-live="polite">
-              <p className="people__code" aria-label="Gast-Code">
+              <p className="people__code" aria-label={s("Gast-Code")}>
                 {code}
               </p>
-              {ends ? <p className="panel__meta">Zugang bis {endLabel(ends)}</p> : null}
+              {ends ? <p className="panel__meta">{s("Zugang bis {x}", { x: endLabel(ends, sprache === "en") })}</p> : null}
             </div>
           ) : null}
-          {error ? <Fehler title="Gast nicht angelegt." text={error} /> : null}
+          {error ? <Fehler title={s("Gast nicht angelegt.")} text={error} /> : null}
         </div>
       ) : null}
     </Karte>

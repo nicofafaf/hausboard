@@ -6,6 +6,8 @@ import {
   type SonntagAbschlussResult,
 } from "@/lib/deintag/actions";
 import { Fehler, Icon, PrimaerKnopf } from "@/components/ui/hb";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 /**
  * Schritt (a) des Sonntagsrituals: schließt die Woche ab und führt danach
@@ -13,6 +15,7 @@ import { Fehler, Icon, PrimaerKnopf } from "@/components/ui/hb";
  * Redirect der Server-Action.
  */
 export default function SonntagAbschlussForm() {
+  const s = sFuer(useSprache());
   const [state, action, pending] = useActionState<SonntagAbschlussResult | null, FormData>(
     finishWeekAction,
     null,
@@ -25,12 +28,12 @@ export default function SonntagAbschlussForm() {
   return (
     <>
       {state && !state.ok ? (
-        <Fehler title={state.error ?? "Die Woche wurde nicht abgeschlossen."} />
+        <Fehler title={state.error ?? s("Die Woche wurde nicht abgeschlossen.")} />
       ) : null}
       <form action={action} className="snt__form">
         <PrimaerKnopf type="submit" className="snt__primary--wide" disabled={pending}>
           <Icon name="check" size={18} />{" "}
-          {pending ? "Wird abgeschlossen" : "Woche abschließen"}
+          {pending ? s("Wird abgeschlossen") : s("Woche abschließen")}
         </PrimaerKnopf>
       </form>
     </>

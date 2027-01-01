@@ -14,6 +14,7 @@ import { requireHouseholdPage } from "@/lib/auth";
 import { isDayKey, todayKey } from "@/lib/date";
 import { ladeRueckblick } from "@/lib/haushalt/wochenStatistik";
 import { figurAusPerson, type FigurWerte } from "@/lib/figur";
+import { testDialogAus } from "@/lib/test/dialoge";
 import { loadSnapshot } from "@/lib/repo";
 import {
   SPIEL_NAMEN,
@@ -35,7 +36,7 @@ export const metadata: Metadata = { title: "Sonntagsrückblick · HausBoard" };
 export default async function WochenrueckblickPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ tag?: string | string[] | string[][] }>;
+  searchParams?: Promise<{ tag?: string | string[] | string[][]; test_dialog?: string | string[] | string[][] }>;
 }) {
   await requireHouseholdPage();
   const sprache = leseSprache((await cookies()).get(SPRACHE_COOKIE)?.value);
@@ -83,7 +84,9 @@ export default async function WochenrueckblickPage({
   const stunde = Number(
     new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", hour12: false }).format(new Date()),
   );
-  const momentFaellig = tag === todayKey() && sonntagMomentFaellig(tag, stunde);
+  // W9 P3: Nur für Prüfläufe (HAUSBOARD_TEST_DIALOGE=1) öffnet ?test_dialog=wochenziel den Moment auch ohne Sonntag.
+  const testDialog = testDialogAus(params?.test_dialog, ["wochenziel"]);
+  const momentFaellig = testDialog === "wochenziel" ? wochenziel.zeilen.length > 0 : tag === todayKey() && sonntagMomentFaellig(tag, stunde);
 
   const besteSerie = stats.people.reduce((max, person) => Math.max(max, person.streak), 0);
   const ruhigerAbschluss =

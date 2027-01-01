@@ -21,6 +21,8 @@ import ActivityPartyLobby from "./ActivityPartyLobby";
 import "./activity-menu.css";
 import "./brett/activity-brett.css";
 import "./activity-party.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 const BG = "/art/keyart/start/activity-detail.jpg";
 const PLAYER_PAGE_SIZE = 5;
@@ -42,6 +44,7 @@ export default function ActivityLobby({
   busy: boolean;
   error: string | null;
 }) {
+  const s = sFuer(useSprache());
   const activity: PublicActivityState | null = lobby.activity;
   const rootRef = useRef<HTMLDivElement | null>(null);
   const startRef = useRef<HTMLButtonElement | null>(null);
@@ -159,7 +162,7 @@ export default function ActivityLobby({
       page="activity"
       klassisch
       bg={BG}
-      titel="Neue Partie"
+      titel={s("Neue Partie")}
       status="Am Handy beitreten und mitspielen."
       feld={`Code ${lobby.code}`}
       aktiv="lobby"

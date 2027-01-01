@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { Icon, Zahlenanzeige, type IconName } from "@/components/ui/hb";
 import { playTone, type ToneName } from "@/lib/sound/tones";
+import { useFokusFalle } from "@/components/ui/hb/useFokusFalle";
 import type { MomentData, MomentKind } from "@/lib/moments/moments";
 
 const ICONS: Record<MomentKind, IconName> = {
@@ -37,7 +38,10 @@ export default function MomentOverlay({
   variant?: "auto" | "phone" | "tv";
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
   const closeCb = useRef(onClose);
+  // W9 P3: Tabulator bleibt im Moment.
+  useFokusFalle(panelRef, open);
   closeCb.current = onClose;
 
   useEffect(() => {
@@ -84,6 +88,7 @@ export default function MomentOverlay({
     >
       <span className="moment__backdrop" aria-hidden="true" />
       <section
+        ref={panelRef}
         className="moment__panel"
         role="dialog"
         aria-modal="true"

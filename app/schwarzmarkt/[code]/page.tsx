@@ -13,6 +13,7 @@ import {
   schwarzmarktNameForViewer,
   schwarzmarktPlayerIdForViewer,
 } from "@/lib/schwarzmarkt/server";
+import { testDialogAus } from "@/lib/test/dialoge";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Schwarzmarkt · HausBoard" };
@@ -37,8 +38,16 @@ function Hinweis({ titel, text }: { titel: string; text: string }) {
  * hier mit derselben Kennung wie beim Verbinden bei. Rollen, Hinweise und der
  * Koffer-Inhalt kommen nur in dieser Sitzung an und nur für die eigene Person.
  */
-export default async function SchwarzmarktRoomPage({ params }: { params: Promise<{ code: string }> }) {
+export default async function SchwarzmarktRoomPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ code: string }>;
+  searchParams?: Promise<{ test_dialog?: string | string[] | string[][] }>;
+}) {
   const { code: raw } = await params;
+  // W9 P3: Testauslöser nur mit HAUSBOARD_TEST_DIALOGE=1 (Prüfserver).
+  const testDialog = testDialogAus((await searchParams)?.test_dialog, ["tresor"]);
   const code = raw.replace(/\D/g, "").slice(0, 4);
   const viewer = await getViewer();
   if (!viewer) return <Welcome message={null} />;
@@ -88,7 +97,7 @@ export default async function SchwarzmarktRoomPage({ params }: { params: Promise
 
   return (
     <>
-      <SchwarzmarktHand code={code} initial={sicht} meId={meId} />
+      <SchwarzmarktHand code={code} initial={sicht} meId={meId} testDialog={testDialog} />
       <ConnectBoundBar />
     </>
   );

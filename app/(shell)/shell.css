@@ -9108,3 +9108,14 @@ body.r-stage .footer {
   outline: 3px solid #c9a227;
   outline-offset: 2px;
 }
+
+/* W9 P3: Raum-Link im Aufgaben-Blatt mindestens 44 px groß. */
+.tasksheet__meta a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  margin: -10px 0;
+}
+

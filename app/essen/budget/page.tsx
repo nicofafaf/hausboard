@@ -6,6 +6,7 @@ import "../essen-budget-fix.css";
 import { getViewer } from "@/lib/auth";
 import { todayKey, weekKeyOf } from "@/lib/date";
 import { loadTalerWeek } from "@/lib/taler/store";
+import { serverS } from "@/lib/i18n/seite";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Essensbudget · HausBoard" };
@@ -16,6 +17,7 @@ export default async function BudgetPage({
 }: {
   searchParams: Promise<{ fehler?: string; eingetragen?: string; budget?: string }>;
 }) {
+  const { s } = await serverS();
   const params = await searchParams;
   const viewer = await getViewer();
   const dayKey = todayKey();
@@ -23,21 +25,21 @@ export default async function BudgetPage({
 
   const notice =
     params.eingetragen === "1"
-      ? "Ausgabe eingetragen."
+      ? s("Ausgabe eingetragen.")
       : params.budget === "1"
-        ? "Wochenbudget gespeichert."
+        ? s("Wochenbudget gespeichert.")
         : null;
   const error = params.fehler ? params.fehler.slice(0, 160) : null;
 
   return (
     <EssenShell
-      title="Budget"
+      title={s("Budget")}
       week={weekKeyOf(dayKey).split("-W")[1]}
       back={{ href: "/essen" }}
       action={
         viewer && viewer.kind === "family" ? (
           <SekundaerKnopf href="#budgt-form-title">
-            <Icon name="plus" size={18} /> Ausgabe
+            <Icon name="plus" size={18} /> {s("Ausgabe")}
           </SekundaerKnopf>
         ) : undefined
       }

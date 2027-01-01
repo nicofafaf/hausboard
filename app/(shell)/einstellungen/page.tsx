@@ -342,7 +342,7 @@ export default async function SettingsPage({
             })}
           </div>
           {editable && phraseStatus.hasPhrase && !securityUnlocked ? (
-            <SecurityGate compact />
+            <SecurityGate compact sprache={sprache} />
           ) : null}
           <PasskeySettings
             personName={viewer.name}
@@ -360,6 +360,7 @@ export default async function SettingsPage({
             }))}
             hasPhrase={phraseStatus.hasPhrase}
             phraseSetAt={phraseStatus.setAt?.toISOString() ?? null}
+            sprache={sprache}
           />
           <div className="settings-links">
             <Link href="/figur" className="settings-link"><Icon name="user" size={18} /> {tr("set.figurAendern")}</Link>

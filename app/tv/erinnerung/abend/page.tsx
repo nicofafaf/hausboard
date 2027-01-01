@@ -21,6 +21,7 @@ import { rotationCandidates } from "@/lib/haushalt/rotation";
 import { wastePickupsBetween } from "@/lib/haushalt/waste";
 import { wasteReminderItems } from "@/lib/haushalt/wasteReminder";
 import { wasteTvToken } from "@/lib/haushalt/wasteTvToken";
+import { serverS } from "@/lib/i18n/seite";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Erinnerung · TV · HausBoard" };
@@ -28,6 +29,7 @@ export const metadata: Metadata = { title: "Erinnerung · TV · HausBoard" };
 /** Ruhige TV-Erinnerung als eigene Route – kein Overlay über dem Haus. */
 export default async function TvReminderPage() {
   await requireTvPage();
+  const { s } = await serverS();
   const current = now();
   const zeit = berlinTime(current);
   // Am Abend gilt das Ritual (Wochenstart/Tagesabschluss); außerhalb der
@@ -72,14 +74,14 @@ export default async function TvReminderPage() {
   // Formulare kommen weiter aus WasteReminderCard (Server-Teil).
   const wasteKarten = wasteItems.map((item) => ({
     slug: `${item.pickup.kind}-${item.pickup.date}`,
-    lead: item.lead === "woche" ? "In 1 Woche" : "Morgen",
+    lead: item.lead === "woche" ? s("In 1 Woche") : s("Morgen"),
     titel: item.pickup.label,
-    zustand: item.done ? "Erledigt" : item.claimedByName ? "Zugesagt" : "Offen",
+    zustand: item.done ? s("Erledigt") : item.claimedByName ? s("Zugesagt") : s("Offen"),
   }));
 
   return (
     <>
-      <TvPagePresence stage="heute" title="Erinnerung" hint="Ruhiger Blick auf den Tag" />
+      <TvPagePresence stage="heute" title={s("Erinnerung")} hint={s("Ruhiger Blick auf den Tag")} />
       <TvReminder
       kind={window.kind}
       time={formatClock(current)}

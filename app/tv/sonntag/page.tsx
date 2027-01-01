@@ -9,6 +9,7 @@ import { SONNTAG_STEPS, buildSonntagAusblick, sonntagRitualDay } from "@/lib/dei
 import { loadMuellAdminData } from "@/lib/muell/store";
 import { loadTalerWeek } from "@/lib/taler/store";
 import { formatEuro } from "@/lib/taler/woche";
+import { serverS } from "@/lib/i18n/seite";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Sonntag · TV · HausBoard" };
@@ -32,6 +33,7 @@ export default async function TvSonntagPage() {
   if (!viewer) redirect("/tv");
   if (!canSeeTv(viewer)) forbidden();
 
+  const { s } = await serverS();
   const dayKey = todayKey();
   const [taler, muellData] = await Promise.all([
     loadTalerWeek(sonntagRitualDay(dayKey)),
@@ -47,20 +49,20 @@ export default async function TvSonntagPage() {
 
   // Der nächste Sonntag (heute, wenn heute Sonntag ist).
   const sonntag = addDays(dayKey, 6 - weekdayIndex(dayKey));
-  const status = `Sonntag, ${shortDate(sonntag)} · ${listeMitUnd(SONNTAG_STEPS.map((step) => step.label))}.`;
+  const status = s("Sonntag, {d} · {steps}.", { d: shortDate(sonntag), steps: listeMitUnd(SONNTAG_STEPS.map((step) => s(step.label))) });
   // Das ruhige Feld zeigt die wichtigste Zahl: die Taler der abgeschlossenen Woche.
-  const feld = `${previous.totalCreditedTaler} Taler gutgeschrieben`;
+  const feld = s("{n} Taler gutgeschrieben", { n: previous.totalCreditedTaler });
 
   const zustaende = [
-    `${previous.totalCreditedTaler} Taler gutgeschrieben`,
-    `${previous.totalPoints} Punkte · ${formatEuro(previous.totalSpentCents)} ausgegeben · ${formatEuro(previous.savedCents)} gespart`,
-    current.hasBudget ? `${formatEuro(current.budgetCents)} pro Woche` : "Noch kein Budget gesetzt",
-    "Geräte-Rotation und Müll der neuen Woche",
+    s("{n} Taler gutgeschrieben", { n: previous.totalCreditedTaler }),
+    s("{p} Punkte · {e} ausgegeben · {s} gespart", { p: previous.totalPoints, e: formatEuro(previous.totalSpentCents), s: formatEuro(previous.savedCents) }),
+    current.hasBudget ? s("{e} pro Woche", { e: formatEuro(current.budgetCents) }) : s("Noch kein Budget gesetzt"),
+    s("Geräte-Rotation und Müll der neuen Woche"),
   ];
 
   const karten: SonntagKarte[] = SONNTAG_STEPS.map((step, index) => ({
     slug: step.id,
-    titel: step.label,
+    titel: s(step.label),
     zustand: zustaende[index],
     href: `/tv/sonntag/ritual?schritt=${index}`,
     symbol: step.id,
@@ -68,8 +70,8 @@ export default async function TvSonntagPage() {
 
   return (
     <>
-      <TvPagePresence stage="tvsonntag" title="Sonntag" hint={status} />
-      <TvSonntagStart titel="Sonntag" status={status} feld={feld} karten={karten} />
+      <TvPagePresence stage="tvsonntag" title={s("Sonntag")} hint={status} />
+      <TvSonntagStart titel={s("Sonntag")} status={status} feld={feld} karten={karten} />
     </>
   );
 }

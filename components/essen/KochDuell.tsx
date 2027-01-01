@@ -3,6 +3,8 @@ import { duelResultText, type DuelCard } from "@/lib/wochenpack/duel";
 import type { CookDuelView } from "@/lib/wochenpack/duelStore";
 import { BOXES, STAGE_BY_ID } from "@/lib/wochenpack/stages";
 import { Icon, Karte, PrimaerKnopf } from "@/components/ui/hb";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 function SideCard({
   card,
@@ -19,6 +21,7 @@ function SideCard({
   name: string;
   winner: boolean;
 }) {
+  const s = sFuer(useSprache());
   if (!card) {
     return (
       <Karte as="div" className="kduell__card is-empty">
@@ -67,6 +70,7 @@ export default function KochDuell({
   canDraw: boolean;
   mode?: "phone" | "tv";
 }) {
+  const s = sFuer(useSprache());
   if (!duel) {
     return (
       <section className={`kduell kduell--${mode} is-empty`} aria-label="Koch-Duell">
@@ -74,8 +78,8 @@ export default function KochDuell({
           <p className="kduell__kicker">
             <Icon name="plate" size={20} /> Koch-Duell
           </p>
-          <h2><Icon name="info" size={24} /> Noch kein Duell.</h2>
-          <p>Zwei Familienmitglieder wählen eine Kiste und ziehen je eine Karte.</p>
+          <h2><Icon name="info" size={24} /> {s("Noch kein Duell.")}</h2>
+          <p>{s("Zwei Familienmitglieder wählen eine Kiste und ziehen je eine Karte.")}</p>
         </Karte>
       </section>
     );

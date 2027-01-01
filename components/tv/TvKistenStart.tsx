@@ -14,6 +14,8 @@ import ChestArt from "@/components/kisten/ChestArt";
 import type { ChestId } from "@/lib/kisten/staffel";
 import TvKeyart from "@/components/tv/TvKeyart";
 import "./tv-kisten-start.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 export interface KistenKarte {
   slug: ChestId;
@@ -38,6 +40,7 @@ export default function TvKistenStart({
   feld: string;
   karten: KistenKarte[];
 }) {
+  const s = sFuer(useSprache());
   const [aktiv, setAktiv] = useState(0);
   const refs = useRef<Array<HTMLAnchorElement | null>>([]);
   const aktivRef = useRef(0);
@@ -91,8 +94,8 @@ export default function TvKistenStart({
       status={status}
       feld={feld}
       aktiv={karten[aktiv]?.slug ?? ""}
-      ariaLabel="Kistenstaffel am TV"
-      stageLabel="Kisten der Staffel"
+      ariaLabel={s("Kistenstaffel am TV")}
+      stageLabel={s("Kisten der Staffel")}
       onKeyDown={beiTaste}
     >
       <ul className="tvks__row" role="list">

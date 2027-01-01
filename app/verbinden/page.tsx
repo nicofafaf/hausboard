@@ -4,6 +4,8 @@ import { getViewer } from "@/lib/auth";
 import { getTvViewer } from "@/lib/tv/device";
 import { normalizeConnectCode } from "@/lib/connect/code";
 import { loadLoginPeople } from "@/lib/login/load";
+import { sFuer } from "@/lib/i18n/ui";
+import { holeSprache } from "@/lib/i18n/seite";
 
 export const dynamic = "force-dynamic";
 
@@ -27,11 +29,13 @@ export default async function VerbindenPage({
     if (await getTvViewer()) redirect("/tv");
   }
 
+  const sprache = await holeSprache();
+  const s = sFuer(sprache);
   const notice =
     params.beendet === "1"
-      ? "Die Lobby ist beendet."
+      ? s("Die Lobby ist beendet.")
       : params.getrennt === "1"
-        ? "Die Verbindung wurde gelöst."
+        ? s("Die Verbindung wurde gelöst.")
         : null;
   const suggestions = (await loadLoginPeople().catch(() => [])).map((person) => person.name);
 

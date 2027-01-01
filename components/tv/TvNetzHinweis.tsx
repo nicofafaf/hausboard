@@ -2,6 +2,8 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 import "./tv-netz.css";
 
 const TAKT_MS = 2500;
@@ -13,6 +15,7 @@ const TAKT_MS = 2500;
  * die Serverdaten werden neu geladen – ohne Neuladen der Seite.
  */
 export default function TvNetzHinweis() {
+  const s = sFuer(useSprache());
   const router = useRouter();
   const pathname = usePathname() ?? "/tv";
   const [weg, setWeg] = useState(false);
@@ -68,7 +71,7 @@ export default function TvNetzHinweis() {
   return (
     <div className="tvnetz" role="alert" data-tv-netz="offline">
       <span className="tvnetz__punkt" aria-hidden="true" />
-      <p className="tvnetz__text">Keine Verbindung. Der Fernseher versucht es weiter.</p>
+      <p className="tvnetz__text">{s("Keine Verbindung. Der Fernseher versucht es weiter.")}</p>
     </div>
   );
 }

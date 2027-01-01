@@ -10,6 +10,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import TvKeyart from "@/components/tv/TvKeyart";
 import "./tv-sonntag-start.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 export interface SonntagKarte {
   slug: string;
@@ -76,6 +78,7 @@ export default function TvSonntagStart({
   feld: string;
   karten: SonntagKarte[];
 }) {
+  const s = sFuer(useSprache());
   const [aktiv, setAktiv] = useState(0);
   const refs = useRef<Array<HTMLAnchorElement | null>>([]);
   const aktivRef = useRef(0);
@@ -119,8 +122,8 @@ export default function TvSonntagStart({
       status={status}
       feld={feld}
       aktiv={karten[aktiv]?.slug ?? ""}
-      ariaLabel="Sonntag am TV"
-      stageLabel="Sonntagsritual"
+      ariaLabel={s("Sonntag am TV")}
+      stageLabel={s("Sonntagsritual")}
       onKeyDown={beiTaste}
     >
       <ul className="tvso__row" role="list">

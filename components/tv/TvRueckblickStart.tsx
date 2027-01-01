@@ -11,6 +11,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import TvKeyart from "@/components/tv/TvKeyart";
 import "./tv-rueckblick-start.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 export type RueckblickArt = "punkte" | "offen" | "fazit";
 
@@ -74,6 +76,7 @@ export default function TvRueckblickStart({
   feld: string;
   karten: RueckblickKarte[];
 }) {
+  const s = sFuer(useSprache());
   const [aktiv, setAktiv] = useState(0);
   const refs = useRef<Array<HTMLAnchorElement | null>>([]);
   const aktivRef = useRef(0);
@@ -117,8 +120,8 @@ export default function TvRueckblickStart({
       status={status}
       feld={feld}
       aktiv={karten[aktiv]?.slug ?? ""}
-      ariaLabel="Rückblick am TV"
-      stageLabel="Rückblick"
+      ariaLabel={s("Rückblick am TV")}
+      stageLabel={s("Rückblick")}
       onKeyDown={beiTaste}
     >
       <ul className="tvrb__row" role="list">

@@ -8,6 +8,8 @@ import {
   colorTargetsForPath,
   type TvColorKey,
 } from "@/lib/tv/welleF";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 const TV_ROOT_SELECTOR =
   ".tv-root, .tvb, .tvzug, .tvu, .chrontv, .budtv, .tvrev, .kkv, .etv, .tvfp, .mtv, .stv, .tvw, .tvhaus, .tvk, .tvgate, .tvh, .tvka, .act-salon, .act-stage, .tvof, .tvpair, .tvd, .lobbytv, .smtv, .kftv, .nstv";
@@ -48,6 +50,8 @@ function isTypingTarget(target: EventTarget | null): boolean {
  * Container bekommen dafür kurz tabindex="-1" und den Messing-Fokusring.
  */
 export default function TvColorKeys() {
+  const sprache = useSprache();
+  const s = sFuer(sprache);
   const pathname = usePathname() ?? "/tv";
   const targets = useMemo(() => colorTargetsForPath(pathname), [pathname]);
   const [ready, setReady] = useState(false);
@@ -130,8 +134,8 @@ export default function TvColorKeys() {
   if (!ready) return null;
 
   return (
-    <aside className="tvkeys" aria-label="Farbtasten der Fernbedienung">
-      <span className="tvkeys__lead">Farbtasten:</span>
+    <aside className="tvkeys" aria-label={s("Farbtasten der Fernbedienung")}>
+      <span className="tvkeys__lead">{s("Farbtasten:")}</span>
       <span className="tvkeys__list">
         {targets.map((target) => (
           <span
@@ -139,8 +143,8 @@ export default function TvColorKeys() {
             className={`tvkeys__item${activeKey === target.key ? " is-active" : ""}`}
             data-color={target.key}
           >
-            <span className="tvkeys__key">{TV_COLOR_KEY_LABEL[target.key]}</span>
-            <span className="tvkeys__label">{target.label}</span>
+            <span className="tvkeys__key">{s(TV_COLOR_KEY_LABEL[target.key])}</span>
+            <span className="tvkeys__label">{s(target.label)}</span>
           </span>
         ))}
       </span>

@@ -25,6 +25,8 @@ import {
 import type { ConnectRole } from "@/lib/connect/code";
 import { APP_VERSION_LABEL } from "@/lib/version";
 import "./lobby-tv.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 const POLL_MS = 1000;
 /** Teams je Seite: zwei Spalten, drei Reihen – passt ohne Scrollen in 1280×720. */
@@ -62,6 +64,7 @@ export default function LobbyTv({
   initialVersion: string;
   autoKind: LobbyKind | null;
 }) {
+  const s = sFuer(useSprache());
   const [lobby, setLobby] = useState<LobbyView | null>(initialLobby);
   const [version, setVersion] = useState(initialVersion || APP_VERSION_LABEL);
   const [origin, setOrigin] = useState("");
@@ -595,7 +598,7 @@ export default function LobbyTv({
             </div>
             {devices.length === 0 ? (
               <p className="lobbytv__empty" data-lobby-empty>
-                Noch niemand
+                {s("Noch niemand")}
               </p>
             ) : (
               <ul className="lobbytv__devices" data-lobby-devices>
@@ -888,7 +891,7 @@ export default function LobbyTv({
                             </p>
                             <p className="lobbytv__teammembers" data-team-members>
                               {members.length === 0
-                                ? "Noch niemand"
+                                ? s("Noch niemand")
                                 : members.map((member) => member.name).join(", ")}
                             </p>
                           </div>

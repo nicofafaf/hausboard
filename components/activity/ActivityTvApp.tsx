@@ -15,6 +15,8 @@ import ActivityMainMenu from "./ActivityMainMenu";
 import ActivityTv from "./ActivityTv";
 import { useActivityRoom } from "./useActivityRoom";
 import "./activity-menu.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 const POLL_MS = 800;
 
@@ -42,6 +44,7 @@ function ActivityStage({
   onJuryOverride: (outcome: "ok" | "verstoss") => void;
   onBuzzerWertung: (outcome: "richtig" | "falsch") => void;
 }) {
+  const s = sFuer(useSprache());
   const rootRef = useRef<HTMLDivElement | null>(null);
   useTvFocus(rootRef);
   const phase = lobby.activity?.phase ?? "lobby";
@@ -116,7 +119,7 @@ function ActivityStage({
       <div
         className={testmodus ? "act-stage__bar act-stage__bar--test" : "act-stage__bar"}
         role="group"
-        aria-label="Partie leiten"
+        aria-label={s("Partie leiten")}
       >
         {testmodus && phase === "spiel" && testJury ? (
           <>
@@ -181,7 +184,7 @@ function ActivityStage({
             disabled={busy}
             onClick={() => void control("end")}
           >
-            Ende
+            {s("Ende")}
           </button>
         ) : null}
         {!(testmodus && (phase === "ergebnis" || testJury)) ? (
@@ -192,7 +195,7 @@ function ActivityStage({
             disabled={busy}
             onClick={() => void control("close")}
           >
-            Lobby schließen
+            {s("Lobby schließen")}
           </button>
         ) : null}
       </div>
@@ -203,7 +206,7 @@ function ActivityStage({
       ) : null}
       {origin && qrText
         ? createPortal(
-            <aside className="act-join-qr" data-act-tv-join-qr aria-label="Mitspielen">
+            <aside className="act-join-qr" data-act-tv-join-qr aria-label={s("Mitspielen")}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 className="act-join-qr__bild"
@@ -231,6 +234,7 @@ export default function ActivityTvApp({
   initialLobby: LobbyView | null;
   initialVersion: string;
 }) {
+  const s = sFuer(useSprache());
   const [lobby, setLobby] = useState<LobbyView | null>(() => asActivityLobby(initialLobby));
   const [version] = useState(initialVersion);
   const [busy, setBusy] = useState(false);

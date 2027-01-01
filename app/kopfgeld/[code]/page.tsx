@@ -6,6 +6,7 @@ import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
 import { getKopfgeldRoom, getKopfgeldSicht, joinKopfgeldPlayer } from "@/lib/kopfgeld/runtime";
 import { kopfgeldNameForViewer, kopfgeldPlayerIdForViewer } from "@/lib/kopfgeld/server";
+import { testDialogAus } from "@/lib/test/dialoge";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Kopfgeld · HausBoard" };
@@ -30,8 +31,16 @@ function Hinweis({ titel, text }: { titel: string; text: string }) {
  * hier mit derselben Kennung wie beim Verbinden bei. Hände, Missionen und
  * eigene Würfel kommen nur in dieser Sitzung an.
  */
-export default async function KopfgeldRoomPage({ params }: { params: Promise<{ code: string }> }) {
+export default async function KopfgeldRoomPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ code: string }>;
+  searchParams?: Promise<{ test_dialog?: string | string[] | string[][] }>;
+}) {
   const { code: raw } = await params;
+  // W9 P3: Testauslöser nur mit HAUSBOARD_TEST_DIALOGE=1 (Prüfserver).
+  const testDialog = testDialogAus((await searchParams)?.test_dialog, ["hand"]);
   const code = raw.replace(/\D/g, "").slice(0, 4);
   const viewer = await getViewer();
   if (!viewer) return <Welcome message={null} />;
@@ -74,7 +83,7 @@ export default async function KopfgeldRoomPage({ params }: { params: Promise<{ c
 
   return (
     <div className="kfhand-page">
-      <KopfgeldHand code={code} initial={sicht} meId={meId} />
+      <KopfgeldHand code={code} initial={sicht} meId={meId} testDialog={testDialog} />
       <ConnectBoundBar />
     </div>
   );

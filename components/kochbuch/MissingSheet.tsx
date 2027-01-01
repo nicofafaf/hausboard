@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { addMissingIngredientsAction, type MissingResult } from "@/lib/kochbuch/actions";
 import { Icon, PrimaerKnopf, Symbolknopf } from "@/components/ui/hb";
+import { useFokusFalle } from "@/components/ui/hb/useFokusFalle";
 
 /**
  * „Fehlt was“ antippen: genau die fehlenden Zutaten und ein Knopf, der sie in
@@ -26,6 +27,8 @@ export default function MissingSheet({
   );
   const [mounted, setMounted] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
+  // W9 P3: Tabulator bleibt im Blatt.
+  useFokusFalle(panelRef, mounted);
 
   useEffect(() => setMounted(true), []);
 

@@ -10,6 +10,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import TvKeyart from "@/components/tv/TvKeyart";
 import "./tv-zug-start.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 export interface ZugStartKarte {
   slug: string;
@@ -71,6 +73,7 @@ export default function TvZugStart({
   feld: string;
   karten: ZugStartKarte[];
 }) {
+  const s = sFuer(useSprache());
   const [aktiv, setAktiv] = useState(0);
   const refs = useRef<Array<HTMLAnchorElement | null>>([]);
   const aktivRef = useRef(0);
@@ -114,8 +117,8 @@ export default function TvZugStart({
       status={status}
       feld={feld}
       aktiv={karten[aktiv]?.slug ?? ""}
-      ariaLabel="Wochenzug am TV"
-      stageLabel="Personen"
+      ariaLabel={s("Wochenzug am TV")}
+      stageLabel={s("Personen")}
       onKeyDown={beiTaste}
     >
       <ul className="tvzu__row" role="list">

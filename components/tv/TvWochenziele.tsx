@@ -10,6 +10,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import WochenzielBalken from "@/components/haushalt/WochenzielBalken";
 import "./tv-wochenziele.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 export interface TvWochenzielZeile {
   id: string;
@@ -21,6 +23,7 @@ export interface TvWochenzielZeile {
 }
 
 export default function TvWochenziele({ zeilen }: { zeilen: TvWochenzielZeile[] }) {
+  const s = sFuer(useSprache());
   const router = useRouter();
   const zurueckRef = useRef<HTMLAnchorElement | null>(null);
 
@@ -44,7 +47,7 @@ export default function TvWochenziele({ zeilen }: { zeilen: TvWochenzielZeile[] 
     <main
       className="tvwz"
       data-tv-wochenziele
-      aria-label="Wochenziel"
+      aria-label={s("Wochenziel")}
       onKeyDown={(event) => {
         if (
           event.key === "Escape" ||
@@ -60,13 +63,13 @@ export default function TvWochenziele({ zeilen }: { zeilen: TvWochenzielZeile[] 
     >
       <header className="tvwz__kopf">
         <p className="tvwz__marke">HausBoard</p>
-        <h1 className="tvwz__titel">Wochenziel</h1>
-        <p className="tvwz__text">Diese Woche</p>
+        <h1 className="tvwz__titel">{s("Wochenziel")}</h1>
+        <p className="tvwz__text">{s("Diese Woche")}</p>
       </header>
 
       {zeilen.length === 0 ? (
         <p className="tvwz__leer" data-tv-wochenziel-leer>
-          Kein Ziel gesetzt.
+          {s("Kein Ziel gesetzt.")}
         </p>
       ) : (
         <ul className="tvwz__liste" role="list">
@@ -79,7 +82,7 @@ export default function TvWochenziele({ zeilen }: { zeilen: TvWochenzielZeile[] 
       )}
 
       <Link ref={zurueckRef} className="tvwz__zurueck" href="/tv" data-tv-wochenziel-zurueck>
-        Zurück
+        {s("Zurück")}
       </Link>
     </main>
   );

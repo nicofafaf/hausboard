@@ -26,6 +26,7 @@ import { ladeWochenzielUebersicht } from "@/lib/haushalt/wochenziel";
 import { prisma } from "@/lib/db";
 import { getActiveWeekPack } from "@/lib/wochenpack/store";
 import { loadZugView } from "@/lib/zug/server";
+import { serverS } from "@/lib/i18n/seite";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "TV · HausBoard" };
@@ -46,9 +47,9 @@ async function naechsteAbholung(dayKey: string): Promise<{ short: string; inDays
   return null;
 }
 
-function tageText(tage: number): string {
-  if (tage <= 0) return "heute";
-  return `in ${tage} ${tage === 1 ? "Tag" : "Tagen"}`;
+function tageText(tage: number, s: (de: string, werte?: Record<string, string | number>) => string): string {
+  if (tage <= 0) return s("heute");
+  return s("in {n} {was}", { n: tage, was: tage === 1 ? s("Tag") : "days" });
 }
 
 export default async function TvUebersichtPage({
@@ -59,6 +60,7 @@ export default async function TvUebersichtPage({
   const viewer = await getTvPageViewer();
   if (!viewer) redirect("/tv");
   if (!canSeeTv(viewer)) forbidden();
+  const { s } = await serverS();
 
   const params = await searchParams;
   const ruhe = params.ruhe === "1";
@@ -103,19 +105,19 @@ export default async function TvUebersichtPage({
   });
   const erinnerungOffen = erinnerungItems.filter((item) => !item.done).length;
   const erinnerungText =
-    erinnerungItems.length === 0 ? "Nichts offen" : `${erinnerungOffen} offen`;
+    erinnerungItems.length === 0 ? s("Nichts offen") : s("{n} offen", { n: erinnerungOffen });
   const packHidden = pack
     ? pack.cards.filter((card) => card.drawIndex >= pack.revealedCount).length
     : 0;
   const packText = !pack
-    ? "Kein Pack"
+    ? s("Kein Pack")
     : packHidden === 0
-      ? "Alle aufgedeckt"
-      : `${packHidden} verdeckt`;
-  const zugText = zug.drawId !== null ? `Lauf ${zug.run}` : "Kein Zug";
+      ? s("Alle aufgedeckt")
+      : s("{n} verdeckt", { n: packHidden });
+  const zugText = zug.drawId !== null ? s("Lauf {n}", { n: zug.run }) : s("Kein Zug");
   const budgetText = formatEuro(taler.current.totalSpentCents);
   const chronikText =
-    chronik.length === 0 ? "Noch leer" : `${chronik.length} ${chronik.length === 1 ? "Eintrag" : "Einträge"}`;
+    chronik.length === 0 ? s("Noch leer") : s("{n} {was}", { n: chronik.length, was: chronik.length === 1 ? s("1 Eintrag") : s("{n} Einträge") });
 
   // W6 P1: kurze Zustandstexte für Timer, Koch-Rad, Einkauf und Wochenziele.
   const [kochradGerichte, einkaufOffen, zielPersonen] = await Promise.all([
@@ -133,103 +135,103 @@ export default async function TvUebersichtPage({
   const menu = baueRemoteMenu({ kochradGerichte, einkaufOffen, wochenziele: zielPersonen });
   const neuKarten: TvKarte[] = menu.map((ziel) => ({
     slug: ziel.id,
-    titel: ziel.label,
-    text: ziel.text,
+    titel: s(ziel.label),
+    text: s(ziel.text),
     href: ziel.href,
     symbol: ziel.id,
   }));
 
   const offen = house.openCount;
   const status = running
-    ? `FamilieParty läuft · Runde ${running.round} von ${running.totalRounds}.`
+    ? s("FamilieParty läuft · Runde {r} von {t}.", { r: running.round, t: running.totalRounds })
     : abholung
-      ? `Nächste Abholung: ${abholung.short} ${tageText(abholung.inDays)}.`
-      : "Gerade läuft nichts.";
-  const feld = offen === 0 ? "Alles erledigt" : offen === 1 ? "1 Aufgabe offen" : `${offen} Aufgaben offen`;
+      ? s("Nächste Abholung: {was} {wann}.", { was: abholung.short, wann: tageText(abholung.inDays, s) })
+      : s("Gerade läuft nichts.");
+  const feld = offen === 0 ? s("Alles erledigt") : offen === 1 ? s("1 Aufgabe offen") : s("{n} Aufgaben offen", { n: offen });
   const offenText =
-    tvOffen.ueberfaellig === 0 ? "Nichts überfällig" : `${tvOffen.ueberfaellig} überfällig`;
+    tvOffen.ueberfaellig === 0 ? s("Nichts überfällig") : s("{n} überfällig", { n: tvOffen.ueberfaellig });
 
   const karten: TvKarte[] = [
     {
       slug: "fernbedienung",
-      titel: "Fernbedienung",
-      text: gekoppelt ? "Gekoppelt" : "Nicht gekoppelt",
+      titel: s("Fernbedienung"),
+      text: gekoppelt ? s("Gekoppelt") : s("Nicht gekoppelt"),
       href: "/tv/koppeln",
       art: "/art/keyart/start/tv/fernbedienung.jpg",
     },
     {
       slug: "familieparty",
       titel: "FamilieParty",
-      text: running ? "Runde läuft" : "Startet am Handy",
+      text: running ? s("Runde läuft") : s("Startet am Handy"),
       href: "/tv/familieparty",
       art: "/art/keyart/start/tv/familieparty.jpg",
     },
     {
       slug: "raeume",
-      titel: "Räume",
-      text: offen === 0 ? "Nichts offen" : offen === 1 ? "1 offen" : `${offen} offen`,
+      titel: s("Räume"),
+      text: offen === 0 ? s("Nichts offen") : offen === 1 ? s("1 offen") : s("{n} offen", { n: offen }),
       href: "/tv/haus",
       art: "/art/keyart/start/tv/raeume.jpg",
     },
     {
       slug: "ruhebildschirm",
-      titel: "Ruhebildschirm",
-      text: "Nach 2 Minuten",
+      titel: s("Ruhebildschirm"),
+      text: s("Nach 2 Minuten"),
       href: "/tv/uebersicht?ruhe=1",
       art: "/art/keyart/start/tv/ruhebildschirm.jpg",
     },
     {
       slug: "muell",
-      titel: "Müll",
-      text: abholung ? tageText(abholung.inDays) : "Nichts geplant",
+      titel: s("Müll"),
+      text: abholung ? tageText(abholung.inDays, s) : s("Nichts geplant"),
       href: "/tv/muell",
       art: "/art/keyart/start/tv/muell.jpg",
     },
     {
       slug: "offen",
-      titel: "Offen",
+      titel: s("Offen"),
       text: offenText,
       href: "/tv/offen",
       symbol: "offen",
     },
     {
       slug: "sonntag",
-      titel: "Sonntag",
+      titel: s("Sonntag"),
       text: sonntagText,
       href: "/tv/sonntag",
       symbol: "sonntag",
     },
     {
       slug: "erinnerung",
-      titel: "Erinnerung",
+      titel: s("Erinnerung"),
       text: erinnerungText,
       href: "/tv/erinnerung",
       symbol: "erinnerung",
     },
     {
       slug: "pack",
-      titel: "Pack",
+      titel: s("Pack"),
       text: packText,
       href: "/tv/pack",
       symbol: "pack",
     },
     {
       slug: "zug",
-      titel: "Zug",
+      titel: s("Zug"),
       text: zugText,
       href: "/tv/zug",
       symbol: "zug",
     },
     {
       slug: "budget",
-      titel: "Budget",
+      titel: s("Budget"),
       text: budgetText,
       href: "/tv/budget",
       symbol: "budget",
     },
     {
       slug: "chronik",
-      titel: "Chronik",
+      titel: s("Chronik"),
       text: chronikText,
       href: "/tv/chronik",
       symbol: "chronik",
@@ -239,7 +241,7 @@ export default async function TvUebersichtPage({
 
   return (
     <>
-      <TvPagePresence stage="uebersicht" title="TV" hint="Fernbedienung, FamilieParty und Räume" />
+      <TvPagePresence stage="uebersicht" title="TV" hint={s("Fernbedienung, FamilieParty und Räume")} />
       <TvUebersichtStart titel="TV" status={status} feld={feld} karten={karten} ruhe={ruhe} />
     </>
   );

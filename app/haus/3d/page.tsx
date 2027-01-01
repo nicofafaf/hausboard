@@ -7,6 +7,7 @@ import { buildHaus3dView } from "@/lib/haus3d/model";
 import { loadSnapshot, settlePendingCompletions } from "@/lib/repo";
 import { navFor } from "@/lib/shell/nav";
 import { readTvOnline } from "@/lib/tv/presenceStore";
+import { serverS } from "@/lib/i18n/seite";
 import "./haus3d.css";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +21,7 @@ export const metadata = { title: "Haus 3D · HausBoard" };
  * TV-Sitzung (letzter Kontakt jünger als eine Minute).
  */
 export default async function Haus3dPage() {
+  const { s } = await serverS();
   const viewer = await requirePerson();
   const dayKey = todayKey();
   await settlePendingCompletions();
@@ -35,10 +37,10 @@ export default async function Haus3dPage() {
     <DetailPage
       title="Haus 3D"
       icon="house3d"
-      context={<p className="stage__day">{view.openCount} offen</p>}
+      context={<p className="stage__day">{s("{n} offen", { n: view.openCount })}</p>}
       nav={navFor(viewer.role)}
       activeHref="/haus"
-      back={{ href: "/haus", label: "Haus" }}
+      back={{ href: "/haus", label: s("Haus") }}
     >
       <Haus3dPhone view={view} />
     </DetailPage>

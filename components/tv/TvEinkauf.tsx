@@ -11,6 +11,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { einkaufKopf, einkaufWeitere, type TvEinkaufEintrag, type TvEinkaufView } from "@/lib/tv/einkauf";
 import "./tv-einkauf.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 const POLL_MS = 1500;
 
@@ -52,6 +54,7 @@ function Zeile({
   index: number;
   onFokus: (el: HTMLButtonElement | null) => void;
 }) {
+  const s = sFuer(useSprache());
   return (
     <button
       type="button"
@@ -69,12 +72,13 @@ function Zeile({
       </span>
       <span className="tveinkauf__name">{eintrag.name}</span>
       {eintrag.menge ? <span className="tveinkauf__menge">{eintrag.menge}</span> : null}
-      {eintrag.erledigt ? <span className="tveinkauf__status">erledigt</span> : null}
+      {eintrag.erledigt ? <span className="tveinkauf__status">{s("erledigt")}</span> : null}
     </button>
   );
 }
 
 export default function TvEinkauf({ initial }: { initial: TvEinkaufView }) {
+  const s = sFuer(useSprache());
   const router = useRouter();
   const [view, setView] = useState<TvEinkaufView>(initial);
   const [stand, setStand] = useState<number | null>(null);
@@ -178,22 +182,22 @@ export default function TvEinkauf({ initial }: { initial: TvEinkaufView }) {
       data-tv-einkauf-stempel={view.stempel}
       data-tv-einkauf-offen-anzahl={view.offenAnzahl}
       data-tv-einkauf-fehler={fehler ? "true" : "false"}
-      aria-label="Einkauf"
+      aria-label={s("Einkauf")}
     >
       <header className="tveinkauf__kopf">
-        <h1 className="tveinkauf__titel">Einkauf</h1>
+        <h1 className="tveinkauf__titel">{s("Einkauf")}</h1>
         <p className="tveinkauf__stand" data-tv-einkauf-kopf>
-          {einkaufKopf(view)}
+          {s(einkaufKopf(view))}
           <span className="tveinkauf__uhr" data-tv-einkauf-stand>
             {stand ? ` · ${uhrZeit(stand)}` : ""}
           </span>
         </p>
       </header>
 
-      <section className="tveinkauf__liste" aria-label="Einkaufsliste">
+      <section className="tveinkauf__liste" aria-label={s("Einkaufsliste")}>
         {leer ? (
           <p className="tveinkauf__leer" data-tv-einkauf-leer>
-            Einkaufsliste ist leer.
+            {s("Einkaufsliste ist leer.")}
           </p>
         ) : (
           <>
@@ -209,11 +213,11 @@ export default function TvEinkauf({ initial }: { initial: TvEinkaufView }) {
             ))}
             {view.weitere > 0 ? (
               <p className="tveinkauf__mehr" data-tv-einkauf-weitere>
-                {einkaufWeitere(view.weitere)}
+                {s(einkaufWeitere(view.weitere))}
               </p>
             ) : null}
             {view.erledigt.length > 0 ? (
-              <ul className="tveinkauf__erledigt" aria-label="Erledigt">
+              <ul className="tveinkauf__erledigt" aria-label={s("Erledigt")}>
                 {view.erledigt.map((eintrag) => (
                   <li key={eintrag.id}>
                     <Zeile eintrag={eintrag} index={zeilenIndex++} onFokus={() => undefined} />
@@ -236,7 +240,7 @@ export default function TvEinkauf({ initial }: { initial: TvEinkaufView }) {
             router.push("/tv/haus");
           }}
         >
-          Zurück
+          {s("Zurück")}
         </a>
       </footer>
     </main>

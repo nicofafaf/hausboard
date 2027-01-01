@@ -9,6 +9,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import TvKeyart from "@/components/tv/TvKeyart";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 import "./tv-essen-start.css";
 import { heroBild } from "@/lib/bild/hero";
 
@@ -33,6 +35,7 @@ export default function TvEssenStart({
   feld: string;
   karten: EssenKarte[];
 }) {
+  const s = sFuer(useSprache());
   const [aktiv, setAktiv] = useState(0);
   const refs = useRef<Array<HTMLAnchorElement | null>>([]);
   const aktivRef = useRef(0);
@@ -76,8 +79,8 @@ export default function TvEssenStart({
       status={status}
       feld={feld}
       aktiv={karten[aktiv]?.slug ?? ""}
-      ariaLabel="Essen am TV"
-      stageLabel="Essen"
+      ariaLabel={s("Essen am TV")}
+      stageLabel={s("Essen")}
       onKeyDown={beiTaste}
     >
       <ul className="tve__row" role="list">
