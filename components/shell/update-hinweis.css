@@ -32,7 +32,8 @@
 
 .upd__btn {
   flex: 1 1 0;
-  min-height: 44px;
+  min-width: 112px !important; /* globals.css setzt 48px !important für alle Knöpfe */
+  min-height: 48px;
   padding: 0 14px;
   border: 1px solid rgba(242, 239, 233, 0.2);
   border-radius: 14px;
@@ -48,6 +49,11 @@
   background: #c9a227;
   color: #0b0d10;
   font-weight: 600;
+}
+
+/* Höhere Spezifität als die globale Mindestgröße (button:not(:disabled), 48px). */
+.upd .upd__btn {
+  min-width: 112px !important;
 }
 
 .upd__btn:focus-visible {

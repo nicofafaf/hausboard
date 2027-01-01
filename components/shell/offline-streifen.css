@@ -28,7 +28,8 @@
 
 .offstreif__btn {
   flex: 0 0 auto;
-  min-height: 44px;
+  min-width: 112px !important; /* globals.css setzt 48px !important für alle Knöpfe */
+  min-height: 48px;
   padding: 0 14px;
   border: 1px solid #c9a227;
   border-radius: 999px;
@@ -37,6 +38,11 @@
   font: inherit;
   font-size: 15px;
   cursor: pointer;
+}
+
+/* Höhere Spezifität als die globale Mindestgröße (button:not(:disabled), 48px). */
+.offstreif .offstreif__btn {
+  min-width: 112px !important;
 }
 
 .offstreif__btn:focus-visible {

@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2027-01-01T18:41:48.240Z",
-  "dauerMs": 93659,
-  "dauerSekunden": 93.7,
-  "green": 25,
+  "generatedAt": "2027-01-01T19:38:21.046Z",
+  "dauerMs": 126960,
+  "dauerSekunden": 127,
+  "green": 29,
   "skip": 0,
   "red": 0,
   "results": [
@@ -114,12 +114,32 @@
     {
       "name": "Update-Banner",
       "status": "OK",
-      "text": "„Neue Fassung bereit. Neu laden Später“, Startfokus button.upd__btn „Später“ 161×48, Ring, 2 Tab-Ziele (min 161×48) im Banner, „Später“ schließt ohne Neuladen, sw.js wiederhergestellt"
+      "text": "auf / (DE): „Neue Fassung bereit. Neu laden Später“, Startfokus button.upd__btn „Später“ 161×48, Ring, 2 Tab-Ziele (min 161×48), Knöpfe Neu laden/Später, „Später“ schließt ohne Neuladen, sw.js wiederhergestellt"
+    },
+    {
+      "name": "Update-Banner-Einkauf",
+      "status": "OK",
+      "text": "auf /einkauf (DE): „Neue Fassung bereit. Neu laden Später“, Startfokus button.upd__btn „Später“ 161×48, Ring, 2 Tab-Ziele (min 161×48), Knöpfe Neu laden/Später, „Später“ schließt ohne Neuladen, sw.js wiederhergestellt"
+    },
+    {
+      "name": "Update-Banner-Mehr-EN",
+      "status": "OK",
+      "text": "auf /mehr (EN): „New version ready. Reload Later“, Startfokus button.upd__btn „Later“ 161×48, Ring, 2 Tab-Ziele (min 161×48), Knöpfe Reload/Later, „Later“ schließt ohne Neuladen, sw.js wiederhergestellt"
+    },
+    {
+      "name": "Update-Banner-TV",
+      "status": "OK",
+      "text": "auf /tv kein Update-Hinweis (neue Fassung hausboard-shell-v5 bereit, SW gesteuert=true)"
     },
     {
       "name": "Offline-Streifen",
       "status": "OK",
-      "text": "„Offline – letzter Stand. Erneut versuchen“ sichtbar (onLine=false), Knopf button.offstreif__btn „Erneut versuchen“ 167×48 nach 20 Tab-Schritten erreichbar, Ring, kein Überlauf"
+      "text": "auf /einkauf (DE): „Offline – letzter Stand. Erneut versuchen“ sichtbar (onLine=false), Knopf button.offstreif__btn „Erneut versuchen“ 167×48 nach 20 Tab-Schritten erreichbar, Ring, kein Überlauf"
+    },
+    {
+      "name": "Offline-Streifen-EN",
+      "status": "OK",
+      "text": "auf /einkauf (EN): „Offline – last state. Try again“ sichtbar (onLine=false), Knopf button.offstreif__btn „Try again“ 112×48 nach 20 Tab-Schritten erreichbar, Ring, kein Überlauf"
     },
     {
       "name": "Negativprobe",

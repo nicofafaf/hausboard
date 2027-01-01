@@ -20,6 +20,11 @@
  * Update-Banner mit Startfokus und Tab-Ring, Offline-Streifen mit bedienbarem
  * Knopf „Erneut versuchen".
  *
+ * W12 P5: Update-Banner-Kette zusätzlich auf TV-freien Seiten (/einkauf, /mehr
+ * auf Englisch) und Gegenprobe auf /tv (kein Banner trotz neuer Fassung);
+ * Offline-Streifen zusätzlich im EN-Modus. Banner- und Streifenknöpfe müssen
+ * mindestens 112×48 px messen, alle anderen Ziele mindestens 44×44 px.
+ *
  * Aufruf: node scripts/w8-p4-check.mjs
  */
 import fs from "node:fs";
@@ -41,12 +46,14 @@ const OUT = path.join(ROOT, "screenshots", "w8");
 const OUT_W9 = path.join(ROOT, "screenshots", "w9");
 const OUT_W10 = path.join(ROOT, "screenshots", "w10");
 const OUT_W11 = path.join(ROOT, "screenshots", "w11");
+const OUT_W12 = path.join(ROOT, "screenshots", "w12");
 let swPath = path.join(ROOT, "public", "sw.js");
 const laufStart = Date.now();
 fs.mkdirSync(OUT, { recursive: true });
 fs.mkdirSync(OUT_W9, { recursive: true });
 fs.mkdirSync(OUT_W10, { recursive: true });
 fs.mkdirSync(OUT_W11, { recursive: true });
+fs.mkdirSync(OUT_W12, { recursive: true });
 
 const heuteBerlin = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
 const results = [];
@@ -97,6 +104,25 @@ async function fokusInfo(page, dialogSel, minSize = 44) {
   );
 }
 
+/** W12: Unter Last kann der Startfokus erst nach Hydration kommen; deshalb warten. */
+async function warteAufFokus(page, dialogSel = null, maxMs = 6000) {
+  const ende = Date.now() + maxMs;
+  while (Date.now() < ende) {
+    const ok = await page
+      .evaluate((sel) => {
+        const el = document.activeElement;
+        if (!el || el === document.body || el === document.documentElement) return false;
+        if (!sel) return true;
+        const d = document.querySelector(sel);
+        return Boolean(d && (d.contains(el) || el === d));
+      }, dialogSel)
+      .catch(() => false);
+    if (ok) return true;
+    await page.waitForTimeout(200);
+  }
+  return false;
+}
+
 /** Tab-Ring: Fokus bleibt im Dialog, jedes Ziel hat Ring und Größe, kein Überlauf. */
 async function tabRing(page, dialogSel, minSize = 44, schritte = 8) {
   const stops = [];
@@ -127,8 +153,9 @@ async function pruefeDialog(
   { escape = true, closeSel = null, shot = true, tabRingTest = true, minSize = 44 } = {},
 ) {
   try {
-    await page.waitForSelector(dialogSel, { timeout: 8000 });
-    await page.waitForTimeout(300);
+    await page.waitForSelector(dialogSel, { timeout: 15000 });
+    await warteAufFokus(page, dialogSel);
+    await page.waitForTimeout(200);
     const f = await fokusInfo(page, dialogSel, minSize);
     if (!f.inside) {
       fail(name, `kein Startfokus im Dialog (Fokus auf ${f.tag}.${f.cls ?? ""})`);
@@ -185,7 +212,7 @@ async function pruefeDialog(
 }
 
 const { base, swPfad, states, cleanup } = await startTvCheck({
-  stateSpecs: { W8_ADMIN: "admin" },
+  stateSpecs: { W8_ADMIN: "admin", W8_TV: "tv" },
   swKopie: true,
 });
 if (swPfad) swPath = swPfad;
@@ -441,14 +468,57 @@ async function pruefeTestseite(name, url, sprache, viewport, minSize, optionen =
   }
 }
 
+/** W12 P5: Sprachcookie für den EN-Modus setzen (vor dem ersten Aufruf). */
+async function setzeSprache(ctx, sprache) {
+  if (sprache !== "en") return;
+  await ctx.addCookies([
+    {
+      name: "hausboard.sprache",
+      value: "en",
+      domain: "127.0.0.1",
+      path: "/",
+      expires: Math.floor(Date.now() / 1000) + 3600,
+    },
+  ]);
+}
+
+/** Service Worker auf einer Seite registrieren und warten, bis er steuert. */
+async function registriereSw(seite) {
+  await seite
+    .evaluate(async () => {
+      try {
+        await navigator.serviceWorker.register("/sw.js");
+      } catch {
+        // Prüfung unten meldet es.
+      }
+    })
+    .catch(() => undefined);
+  let gesteuert = await warteController(seite);
+  if (!gesteuert) {
+    await seite.reload({ waitUntil: "domcontentloaded" });
+    gesteuert = await warteController(seite);
+  }
+  return gesteuert;
+}
+
 /**
- * W11 P3: Update-Banner mit Startfokus und Tab-Ring. Löst den echten
+ * W11 P3 / W12 P5: Update-Banner mit Startfokus und Tab-Ring. Löst den echten
  * Update-Hinweis aus (public/sw.js mit erhöhtem Cache-Namen, unter der
- * sw-Sperre), prüft Banner, Startfokus, Tab-Ring und Knopfmaße und stellt
- * public/sw.js danach byte-identisch wieder her.
+ * sw-Sperre), prüft Banner, Startfokus, Tab-Ring und Knopfmaße (mindestens
+ * 112×48 px) und stellt public/sw.js danach byte-identisch wieder her.
+ * Mit sprache "en" gilt die englische Fassung (New version ready / Reload / Later).
  */
-async function pruefeUpdateBanner() {
-  const name = "Update-Banner";
+async function pruefeUpdateBanner(name = "Update-Banner", route = "/", optionen = {}) {
+  const sprache = optionen.sprache ?? "de";
+  const minW = optionen.minW ?? 112;
+  const minH = optionen.minH ?? 48;
+  const erwarteterText = sprache === "en" ? "New version ready." : "Neue Fassung bereit.";
+  const erwarteteKnoepfe = sprache === "en" ? ["Reload", "Later"] : ["Neu laden", "Später"];
+  const shot =
+    optionen.shot ??
+    (name === "Update-Banner"
+      ? path.join(OUT_W11, "w11-p3-update-banner-390x844.png")
+      : path.join(OUT_W12, `w12-p5-update-banner-${slug(name)}-390x844.png`));
   const swOriginal = fs.readFileSync(swPath, "utf8");
   const originalName = (swOriginal.match(/const CACHE_NAME = "([^"]+)"/) ?? [])[1];
   if (!originalName) {
@@ -460,8 +530,9 @@ async function pruefeUpdateBanner() {
   await mitSwSperre(async () => {
     try {
       uctx = await handyCtx();
+      await setzeSprache(uctx, sprache);
       const up = await uctx.newPage();
-      await up.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+      await up.goto(`${base}${route}`, { waitUntil: "domcontentloaded" });
       let gesteuert = await warteController(up);
       if (!gesteuert) {
         await up.reload({ waitUntil: "domcontentloaded" });
@@ -486,41 +557,48 @@ async function pruefeUpdateBanner() {
         sichtbar = false;
       }
       if (!sichtbar) {
-        fail(name, `Banner erschien nicht (neue Fassung ${nextName})`);
+        fail(name, `Banner erschien nicht auf ${route} (neue Fassung ${nextName}, Sprache ${sprache.toUpperCase()})`);
         return;
       }
       await up.waitForTimeout(500);
       const bannerText = (await up.locator("[data-update-hinweis]").innerText()).replace(/\s+/g, " ").trim();
+      if (!bannerText.includes(erwarteterText)) {
+        fail(name, `Bannertext falsch (${sprache.toUpperCase()}): „${bannerText}“, erwartet „${erwarteterText}“`);
+        return;
+      }
       const lese = () =>
-        up.evaluate(() => {
-          const root = document.querySelector("[data-update-hinweis]");
-          const el = document.activeElement;
-          const overflow = document.documentElement.scrollWidth > window.innerWidth + 1;
-          const r0 = root?.getBoundingClientRect();
-          const bannerImBild = Boolean(r0 && r0.left >= -1 && r0.right <= window.innerWidth + 1);
-          if (!el || el === document.body || el === document.documentElement) {
-            return { tag: "body", inside: false, ring: false, w: 0, h: 0, key: "body", overflow, bannerImBild };
-          }
-          const st = getComputedStyle(el);
-          const ring =
-            (st.outlineStyle !== "none" && parseFloat(st.outlineWidth) >= 2) ||
-            (Boolean(st.boxShadow) && st.boxShadow !== "none");
-          const r = el.getBoundingClientRect();
-          const label = (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 30);
-          return {
-            tag: el.tagName.toLowerCase(),
-            cls: String(el.className || "").split(" ")[0],
-            label,
-            key: `${el.tagName.toLowerCase()}|${label}`,
-            inside: Boolean(root && root.contains(el)),
-            ring: Boolean(ring),
-            w: Math.round(r.width),
-            h: Math.round(r.height),
-            klein: Math.round(r.width) < 44 || Math.round(r.height) < 44,
-            overflow,
-            bannerImBild,
-          };
-        });
+        up.evaluate(
+          ({ minW, minH }) => {
+            const root = document.querySelector("[data-update-hinweis]");
+            const el = document.activeElement;
+            const overflow = document.documentElement.scrollWidth > window.innerWidth + 1;
+            const r0 = root?.getBoundingClientRect();
+            const bannerImBild = Boolean(r0 && r0.left >= -1 && r0.right <= window.innerWidth + 1);
+            if (!el || el === document.body || el === document.documentElement) {
+              return { tag: "body", inside: false, ring: false, w: 0, h: 0, key: "body", overflow, bannerImBild };
+            }
+            const st = getComputedStyle(el);
+            const ring =
+              (st.outlineStyle !== "none" && parseFloat(st.outlineWidth) >= 2) ||
+              (Boolean(st.boxShadow) && st.boxShadow !== "none");
+            const r = el.getBoundingClientRect();
+            const label = (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 30);
+            return {
+              tag: el.tagName.toLowerCase(),
+              cls: String(el.className || "").split(" ")[0],
+              label,
+              key: `${el.tagName.toLowerCase()}|${label}`,
+              inside: Boolean(root && root.contains(el)),
+              ring: Boolean(ring),
+              w: Math.round(r.width),
+              h: Math.round(r.height),
+              klein: Math.round(r.width) < minW || Math.round(r.height) < minH,
+              overflow,
+              bannerImBild,
+            };
+          },
+          { minW, minH },
+        );
       const start = await lese();
       if (!start.inside) {
         fail(name, `kein Startfokus im Banner (Fokus auf ${start.tag}.${start.cls ?? ""})`);
@@ -531,7 +609,7 @@ async function pruefeUpdateBanner() {
         return;
       }
       if (start.klein) {
-        fail(name, `Startfokus ${start.tag} „${start.label}“ zu klein ${start.w}×${start.h} (mindestens 44 px)`);
+        fail(name, `Startfokus ${start.tag} „${start.label}“ zu klein ${start.w}×${start.h} (mindestens ${minW}×${minH})`);
         return;
       }
       if (start.overflow || !start.bannerImBild) {
@@ -552,7 +630,7 @@ async function pruefeUpdateBanner() {
           return;
         }
         if (info.klein) {
-          fail(name, `Tab-Ziel ${info.tag} „${info.label}“ zu klein ${info.w}×${info.h} (mindestens 44 px)`);
+          fail(name, `Tab-Ziel ${info.tag} „${info.label}“ zu klein ${info.w}×${info.h} (mindestens ${minW}×${minH})`);
           return;
         }
         if (info.overflow || !info.bannerImBild) {
@@ -567,20 +645,26 @@ async function pruefeUpdateBanner() {
         return;
       }
       const werte = [...gesehen.values()];
-      const minW = Math.min(...werte.map((x) => x.w));
-      const minH = Math.min(...werte.map((x) => x.h));
-      await up.screenshot({ path: path.join(OUT_W11, "w11-p3-update-banner-390x844.png") });
+      const labels = werte.map((x) => x.label);
+      const fehlendeKnoepfe = erwarteteKnoepfe.filter((k) => !labels.some((l) => l === k));
+      if (fehlendeKnoepfe.length > 0) {
+        fail(name, `Knöpfe fehlen im Tab-Ring (${sprache.toUpperCase()}): ${fehlendeKnoepfe.join(", ")} (gesehen: ${labels.join(", ")})`);
+        return;
+      }
+      const minBreite = Math.min(...werte.map((x) => x.w));
+      const minHoehe = Math.min(...werte.map((x) => x.h));
+      await up.screenshot({ path: shot });
       // „Später" schließt das Banner ohne Neuladen.
       await up.locator("[data-update-spaeter]").click({ force: true });
       await up.waitForTimeout(400);
       const weg = (await up.locator("[data-update-hinweis]").count()) === 0;
       if (!weg) {
-        fail(name, `Banner: ${bannerText}, Startfokus ${start.tag}.${start.cls} „${start.label}“ ${start.w}×${start.h}, ${gesehen.size} Tab-Ziele (min ${minW}×${minH}), aber „Später“ schließt nicht`);
+        fail(name, `Banner: ${bannerText}, Startfokus ${start.tag}.${start.cls} „${start.label}“ ${start.w}×${start.h}, ${gesehen.size} Tab-Ziele (min ${minBreite}×${minHoehe}), aber „${erwarteteKnoepfe[1]}“ schließt nicht`);
         return;
       }
       ok(
         name,
-        `„${bannerText}“, Startfokus ${start.tag}.${start.cls} „${start.label}“ ${start.w}×${start.h}, Ring, ${gesehen.size} Tab-Ziele (min ${minW}×${minH}) im Banner, „Später“ schließt ohne Neuladen, sw.js wiederhergestellt`,
+        `auf ${route} (${sprache.toUpperCase()}): „${bannerText}“, Startfokus ${start.tag}.${start.cls} „${start.label}“ ${start.w}×${start.h}, Ring, ${gesehen.size} Tab-Ziele (min ${minBreite}×${minHoehe}), Knöpfe ${erwarteteKnoepfe.join("/")}, „${erwarteteKnoepfe[1]}“ schließt ohne Neuladen, sw.js wiederhergestellt`,
       );
     } catch (error) {
       fail(name, `Fehler: ${String(error?.message ?? error).split("\n")[0].slice(0, 140)}`);
@@ -600,17 +684,96 @@ async function pruefeUpdateBanner() {
 }
 
 /**
- * W11 P3: Offline-Streifen auf einer gecachten Shell-Route. Offline laden,
- * Streifen und Knopf „Erneut versuchen" prüfen: sichtbar, per Tab erreichbar,
- * Zielgröße ≥ 44 px, Fokusring sichtbar, kein Überlauf.
+ * W12 P5: Gegenprobe auf dem TV. Dort registriert die Oberfläche keinen
+ * Update-Hinweis. Wir registrieren den Service Worker von Hand, stellen eine
+ * neue Fassung bereit und prüfen, dass kein Banner erscheint.
  */
-async function pruefeOfflineStreifen() {
-  const name = "Offline-Streifen";
+async function pruefeUpdateBannerTv() {
+  const name = "Update-Banner-TV";
+  const swOriginal = fs.readFileSync(swPath, "utf8");
+  const originalName = (swOriginal.match(/const CACHE_NAME = "([^"]+)"/) ?? [])[1];
+  if (!originalName) {
+    fail(name, "CACHE_NAME in public/sw.js nicht gefunden");
+    return;
+  }
+  const nextName = originalName.replace(/v(\d+)$/, (_, n) => `v${Number(n) + 1}`);
+  let tctx = null;
+  await mitSwSperre(async () => {
+    try {
+      tctx = await browser.newContext({
+        viewport: { width: 1280, height: 720 },
+        storageState: states.W8_TV,
+      });
+      const tp = await tctx.newPage();
+      await tp.goto(`${base}/tv`, { waitUntil: "domcontentloaded" });
+      const gesteuert = await registriereSw(tp);
+      if (!gesteuert) {
+        fail(name, "Service Worker steuert /tv nicht, Gegenprobe nicht prüfbar");
+        return;
+      }
+      await tp.waitForTimeout(500);
+      fs.writeFileSync(swPath, swOriginal.replace(originalName, nextName));
+      await tp.waitForTimeout(1100);
+      await tp.evaluate(async () => {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg) await reg.update();
+      });
+      await tp.waitForTimeout(2500);
+      const stand = await tp.evaluate(() => ({
+        banner: document.querySelectorAll("[data-update-hinweis]").length,
+        controller: Boolean(navigator.serviceWorker.controller),
+        pfad: location.pathname,
+      }));
+      if (stand.banner === 0) {
+        ok(
+          name,
+          `auf ${stand.pfad} kein Update-Hinweis (neue Fassung ${nextName} bereit, SW gesteuert=${stand.controller})`,
+        );
+      } else {
+        fail(name, `${stand.banner} Update-Hinweis(e) auf ${stand.pfad} (neue Fassung ${nextName})`);
+      }
+      await tp.screenshot({ path: path.join(OUT_W12, "w12-p5-update-banner-tv-1280x720.png") });
+    } catch (error) {
+      fail(name, `Fehler: ${String(error?.message ?? error).split("\n")[0].slice(0, 140)}`);
+    } finally {
+      try {
+        fs.writeFileSync(swPath, swOriginal);
+      } catch {
+        // egal
+      }
+      await tctx?.close().catch(() => undefined);
+    }
+  }, { timeoutMs: 90000 });
+  const zurueck = fs.readFileSync(swPath, "utf8");
+  if (zurueck !== swOriginal) {
+    fail(name, "public/sw.js ist nach der TV-Gegenprobe nicht byte-identisch zurückgeschrieben");
+  }
+}
+
+/**
+ * W11 P3 / W12 P5: Offline-Streifen auf einer gecachten Shell-Route. Offline
+ * laden, Streifen und Knopf prüfen: sichtbar, per Tab erreichbar, Zielgröße
+ * mindestens 112×48 px, Fokusring sichtbar, kein Überlauf. Mit sprache "en"
+ * gilt die englische Fassung (Offline – last state. / Try again).
+ */
+async function pruefeOfflineStreifen(name = "Offline-Streifen", optionen = {}) {
+  const sprache = optionen.sprache ?? "de";
+  const route = optionen.route ?? "/einkauf";
+  const erwarteterText = optionen.erwarteterText ?? "Offline – letzter Stand.";
+  const erwarteterKnopf = optionen.erwarteterKnopf ?? "Erneut versuchen";
+  const minW = optionen.minW ?? 112;
+  const minH = optionen.minH ?? 48;
+  const shot =
+    optionen.shot ??
+    (name === "Offline-Streifen"
+      ? path.join(OUT_W11, "w11-p3-offline-streifen-390x844.png")
+      : path.join(OUT_W12, `w12-p5-offline-streifen-${slug(name)}-390x844.png`));
   let octx = null;
   try {
     octx = await handyCtx();
+    await setzeSprache(octx, sprache);
     const op = await octx.newPage();
-    await op.goto(`${base}/einkauf`, { waitUntil: "domcontentloaded" });
+    await op.goto(`${base}/`, { waitUntil: "domcontentloaded" });
     let gesteuert = await warteController(op);
     if (!gesteuert) {
       await op.reload({ waitUntil: "domcontentloaded" });
@@ -620,11 +783,23 @@ async function pruefeOfflineStreifen() {
       fail(name, "Service Worker steuert die Seite nicht, offline nicht prüfbar");
       return;
     }
-    await op.goto(`${base}/einkauf`, { waitUntil: "domcontentloaded" });
+    await op.goto(`${base}${route}`, { waitUntil: "domcontentloaded" });
     await op.waitForTimeout(600);
     await octx.setOffline(true);
-    await op.goto(`${base}/einkauf`, { waitUntil: "domcontentloaded", timeout: 15000 });
+    await op.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 15000 });
     await op.waitForSelector("[data-offline-streifen]", { state: "visible", timeout: 8000 });
+    await op
+      .waitForFunction(
+        ({ text, knopf }) => {
+          const strip = document.querySelector("[data-offline-streifen]");
+          const btn = document.querySelector("[data-offline-erneut]");
+          const t = (strip?.innerText ?? "").replace(/\s+/g, " ");
+          return t.includes(text) && (btn?.innerText ?? "").includes(knopf);
+        },
+        { text: erwarteterText, knopf: erwarteterKnopf },
+        { timeout: 6000 },
+      )
+      .catch(() => undefined);
     await op.waitForTimeout(400);
     const stand = await op.evaluate(() => {
       const strip = document.querySelector("[data-offline-streifen]");
@@ -634,18 +809,26 @@ async function pruefeOfflineStreifen() {
       return {
         onLine: navigator.onLine,
         text: (strip?.innerText ?? "").replace(/\s+/g, " ").trim().slice(0, 80),
+        knopfText: (btn?.innerText ?? "").replace(/\s+/g, " ").trim(),
         streifenImBild: Boolean(sr && sr.left >= -1 && sr.right <= window.innerWidth + 1),
         btnW: Math.round(br?.width ?? 0),
         btnH: Math.round(br?.height ?? 0),
         overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
       };
     });
-    if (stand.onLine !== false || !stand.text.includes("Offline – letzter Stand.")) {
-      fail(name, `Streifen fehlt oder Text falsch (onLine=${stand.onLine}, „${stand.text}“)`);
+    if (stand.onLine !== false || !stand.text.includes(erwarteterText) || !stand.knopfText.includes(erwarteterKnopf)) {
+      fail(
+        name,
+        `Streifen fehlt oder Text falsch (${sprache.toUpperCase()}, onLine=${stand.onLine}, „${stand.text}“, Knopf „${stand.knopfText}“)`,
+      );
       return;
     }
     if (stand.overflow || !stand.streifenImBild) {
       fail(name, `Streifen läuft über (overflow=${stand.overflow}, im Bild=${stand.streifenImBild})`);
+      return;
+    }
+    if (stand.btnW < minW || stand.btnH < minH) {
+      fail(name, `Knopf zu klein ${stand.btnW}×${stand.btnH} (mindestens ${minW}×${minH})`);
       return;
     }
     let treffer = null;
@@ -678,25 +861,25 @@ async function pruefeOfflineStreifen() {
       }
     }
     if (!treffer) {
-      fail(name, `Knopf „Erneut versuchen“ war in ${tabStopps} Tab-Schritten nicht erreichbar`);
+      fail(name, `Knopf „${erwarteterKnopf}“ war in ${tabStopps} Tab-Schritten nicht erreichbar`);
       return;
     }
     if (!treffer.ring) {
       fail(name, `Knopf ohne Fokusring (${treffer.w}×${treffer.h})`);
       return;
     }
-    if (treffer.w < 44 || treffer.h < 44) {
-      fail(name, `Knopf zu klein ${treffer.w}×${treffer.h} (mindestens 44 px)`);
+    if (treffer.w < minW || treffer.h < minH) {
+      fail(name, `Knopf zu klein ${treffer.w}×${treffer.h} (mindestens ${minW}×${minH})`);
       return;
     }
     if (treffer.overflow) {
       fail(name, "waagerechter Überlauf beim Fokus auf den Knopf");
       return;
     }
-    await op.screenshot({ path: path.join(OUT_W11, "w11-p3-offline-streifen-390x844.png") });
+    await op.screenshot({ path: shot });
     ok(
       name,
-      `„${stand.text}“ sichtbar (onLine=false), Knopf ${treffer.tag}.${treffer.cls} „${treffer.label}“ ${treffer.w}×${treffer.h} nach ${tabStopps} Tab-Schritten erreichbar, Ring, kein Überlauf`,
+      `auf ${route} (${sprache.toUpperCase()}): „${stand.text}“ sichtbar (onLine=false), Knopf ${treffer.tag}.${treffer.cls} „${treffer.label}“ ${treffer.w}×${treffer.h} nach ${tabStopps} Tab-Schritten erreichbar, Ring, kein Überlauf`,
     );
   } catch (error) {
     fail(name, `Fehler: ${String(error?.message ?? error).split("\n")[0].slice(0, 140)}`);
@@ -733,7 +916,7 @@ try {
         const rctx = await kb.newContext({ viewport: { width: 390, height: 844 }, storageState: states.W8_ADMIN });
         const rp = await rctx.newPage();
         await rp.goto(`${base}/fernbedienung`, { waitUntil: "domcontentloaded" });
-        await rp.waitForTimeout(900);
+        await warteAufFokus(rp, "main");
         const overflow = await rp.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
         const start = await rp.evaluate(() => {
           const el = document.activeElement;
@@ -852,7 +1035,8 @@ try {
   // ---------- (5) SecurityGate auf /personen ----------
   {
     await page.goto(`${base}/personen`, { waitUntil: "domcontentloaded" });
-    await page.waitForTimeout(900);
+    await page.waitForSelector(".security-gate__backdrop", { timeout: 15000 }).catch(() => {});
+    await warteAufFokus(page, ".security-gate__backdrop");
     if ((await page.locator(".security-gate__backdrop").count()) > 0) {
       const f = await fokusInfo(page, ".security-gate__backdrop");
       if (!f.inside) fail("SecurityGate", `kein Startfokus im Overlay (Fokus auf ${f.tag}.${f.cls ?? ""})`);
@@ -895,7 +1079,7 @@ try {
       rctx = await handyCtx();
       const rp = await rctx.newPage();
       await rp.goto(`${base}/fernbedienung/steuern`, { waitUntil: "domcontentloaded" });
-      await rp.waitForTimeout(700);
+      await warteAufFokus(rp, "main");
       const overflow = await rp.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
       const start = await rp.evaluate(() => {
         const el = document.activeElement;
@@ -1022,7 +1206,18 @@ try {
     { offline: true },
   );
   await pruefeUpdateBanner();
+  // W12 P5: Update-Banner-Kette auf weiteren TV-freien Seiten und Gegenprobe auf /tv
+  await pruefeUpdateBanner("Update-Banner-Einkauf", "/einkauf", { sprache: "de" });
+  await pruefeUpdateBanner("Update-Banner-Mehr-EN", "/mehr", { sprache: "en" });
+  await pruefeUpdateBannerTv();
   await pruefeOfflineStreifen();
+  // W12 P5: Offline-Streifen im EN-Modus
+  await pruefeOfflineStreifen("Offline-Streifen-EN", {
+    sprache: "en",
+    route: "/einkauf",
+    erwarteterText: "Offline – last state.",
+    erwarteterKnopf: "Try again",
+  });
 
   // ---------- (9) Negativproben: ohne Parameter / mit unbekanntem Parameter öffnet nichts ----------
   {
@@ -1094,5 +1289,5 @@ fs.writeFileSync(
     2,
   ),
 );
-console.log(`\nW11 P3: ${green} grün, ${skip} SKIP, ${red} rot, Dauer ${(dauerMs / 1000).toFixed(1)} s`);
+console.log(`\nW12 P5: ${green} grün, ${skip} SKIP, ${red} rot, Dauer ${(dauerMs / 1000).toFixed(1)} s`);
 process.exit(red === 0 ? 0 : 1);

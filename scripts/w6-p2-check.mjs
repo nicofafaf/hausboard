@@ -83,7 +83,7 @@ check(
 );
 check(
   "Update-Hinweis: Ziele ≥ 44 px, Text ≥ 16 px, Fokusring, Palette, reduced motion",
-  /\.upd__btn\s*\{[^}]*min-height:\s*44px/.test(updCss) &&
+  /\.upd__btn\s*\{[^}]*min-height:\s*(4[4-9]|[5-9]\d)px/.test(updCss) &&
     /font-size:\s*1[67]px/.test(updCss) &&
     /\.upd__btn:focus-visible/.test(updCss) &&
     /#0b0d10/.test(updCss) &&
@@ -99,7 +99,7 @@ check(
   /data-offline-streifen/.test(strip) &&
     /data-offline-erneut/.test(strip) &&
     /window\.location\.reload\(\)/.test(strip) &&
-    /\.offstreif__btn\s*\{[^}]*min-height:\s*44px/.test(read("components/shell/offline-streifen.css")),
+    /\.offstreif__btn\s*\{[^}]*min-height:\s*(4[4-9]|[5-9]\d)px/.test(read("components/shell/offline-streifen.css")),
 );
 check(
   "Datenschutzseite: ohne Tracking, ohne fremde Skripte/Fonts/Bilder, verlinkt",
