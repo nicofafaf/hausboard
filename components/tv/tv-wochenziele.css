@@ -1,0 +1,100 @@
+/*
+ * W5 P6: Wochenziel am TV. Palette #0b0d10, #c9a227, #f2efe9, #9aa3ad.
+ * Text ab 28 px, Ziele ab 56 px, kein Scrollen, kein Neon, kein Blau,
+ * kein :has(), kein color-mix(), kein subgrid.
+ */
+
+.tvwz {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  height: 100%;
+  min-height: 0;
+  padding: 6px 24px 4px;
+  overflow: hidden;
+  background: #0b0d10;
+  color: #f2efe9;
+}
+
+.tvwz__kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 24px;
+}
+
+.tvwz__marke {
+  margin: 0;
+  color: #c9a227;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+}
+
+.tvwz__titel {
+  margin: 0;
+  color: #f2efe9;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Liberation Serif",
+    "DejaVu Serif", "Times New Roman", serif;
+  font-size: 48px;
+  line-height: 1.1;
+}
+
+.tvwz__text {
+  margin: 0;
+  color: #9aa3ad;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.tvwz__liste {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  list-style: none;
+}
+
+.tvwz__zeile {
+  margin: 0;
+  padding: 0;
+}
+
+.tvwz__leer {
+  margin: 0;
+  color: #9aa3ad;
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+.tvwz__zurueck {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  min-width: 160px;
+  min-height: 56px;
+  margin-top: auto;
+  padding: 0 24px;
+  border: 1px solid rgba(201, 162, 39, 0.6);
+  border-radius: 12px;
+  color: #c9a227;
+  font-size: 28px;
+  text-decoration: none;
+  outline: none;
+}
+
+.tvwz__zurueck:focus,
+.tvwz__zurueck:focus-visible {
+  border-color: #f2efe9;
+  outline: 3px solid #c9a227;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tvwz__zurueck {
+    transition: border-color 180ms ease;
+  }
+}

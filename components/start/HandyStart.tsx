@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/hb/Icon";
 import { heroBild } from "@/lib/bild/hero";
 import FigurSvg from "@/components/figur/FigurSvg";
 import Begruessung from "@/components/begruessung/Begruessung";
+import WochenzielBalken from "@/components/haushalt/WochenzielBalken";
 import type { FigurWerte } from "@/lib/figur";
 import "./handy-start.css";
 
@@ -42,6 +43,7 @@ export default function HandyStart({
   zuhause,
   serie,
   spieleabend,
+  wochenziel,
 }: {
   dateLabel: string;
   status: string;
@@ -60,6 +62,8 @@ export default function HandyStart({
   serie?: number;
   /** W5 P3: heute ist Spieleabend. */
   spieleabend?: boolean;
+  /** W5 P6: Wochenziel-Fortschritt (Ziel 0 = kein Ziel, keine Anzeige). */
+  wochenziel?: { ziel: number; geschafft: number; prozent: number; text: string; offen: number };
 }) {
   return (
     <main className="hstart" data-hstart aria-label="HausBoard Start">
@@ -106,6 +110,11 @@ export default function HandyStart({
           <p className="hstart__serie" data-hstart-serie>
             {serie === 1 ? "Serie: 1 Tag" : `Serie: ${serie} Tage`}
           </p>
+        ) : null}
+        {wochenziel && wochenziel.ziel > 0 ? (
+          <div className="hstart__wochenziel" data-hstart-wochenziel>
+            <WochenzielBalken ziel={wochenziel.ziel} geschafft={wochenziel.geschafft} />
+          </div>
         ) : null}
         {feldHref ? (
           <Link className="hstart__pill hstart__pill--link" href={feldHref} data-hstart-field>

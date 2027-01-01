@@ -15,6 +15,8 @@ import CreatePersonForm from "@/components/people/CreatePersonForm";
 import CodeChangeForm from "@/components/settings/CodeChangeForm";
 import SecurityGate from "@/components/settings/SecurityGate";
 import UrlaubForm from "@/components/haushalt/UrlaubForm";
+import WochenzielForm from "@/components/haushalt/WochenzielForm";
+import { ladeWochenziele } from "@/lib/haushalt/wochenziel";
 import { requireAdminPage } from "@/lib/auth";
 import { ROLE_LABEL, ROLES, type Role } from "@/lib/access";
 import { listPeople, listSpecialDays } from "@/lib/repo";
@@ -105,6 +107,8 @@ export default async function PeoplePage({
   // W5 P8: Urlaub/Abwesenheit je Person (bestehende Pausen-Tabelle).
   const haushalt = people.filter((person) => person.role === "ADMIN" || person.role === "FAMILY");
   const pausen = await prisma.personPause.findMany({ orderBy: [{ startsOn: "desc" }] });
+  // W5 P6: Wochenziele je Haushaltsperson (Admin setzt sie hier).
+  const wochenziele = await ladeWochenziele(haushalt.map((person) => person.id));
   const urlaubEintraege = pausen.map((pause) => ({
     id: pause.id,
     personId: pause.personId,
@@ -153,6 +157,11 @@ export default async function PeoplePage({
         personen={haushalt.map((person) => ({ id: person.id, name: person.name }))}
         eintraege={urlaubEintraege}
         dayKey={dayKey}
+      />
+
+      <WochenzielForm
+        personen={haushalt.map((person) => ({ id: person.id, name: person.name }))}
+        werte={wochenziele}
       />
 
       <Karte as="section" aria-label="Personen">

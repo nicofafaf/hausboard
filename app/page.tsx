@@ -18,6 +18,7 @@ import { drawAssigneeMap } from "@/lib/zug/view";
 import { figurAusPerson } from "@/lib/figur";
 import { ladeZuhause } from "@/lib/tv/zuhause";
 import { ladeSerie } from "@/lib/haushalt/serie";
+import { ladeWochenzielFortschritt } from "@/lib/haushalt/wochenziel";
 import { ladeSpieleabendTage, spieleabendHeute, SPIELEABEND_STANDARD } from "@/lib/haushalt/spieleabend";
 import { readWeekDrawState } from "@/lib/zug/server";
 
@@ -142,6 +143,8 @@ export default async function TodayStartPage({
   const zuhause = await ladeZuhause(dayKey);
   // W4 P10: ruhige Serie der angemeldeten Person.
   const serie = await ladeSerie(viewer.personId, dayKey);
+  // W5 P6: ruhiger Wochenziel-Balken am Handy.
+  const wochenziel = await ladeWochenzielFortschritt(viewer.personId, dayKey);
   // W5 P3: Handy erinnert an den Spieleabend.
   const spieleabend = spieleabendHeute(dayKey, (await ladeSpieleabendTage()) ?? [...SPIELEABEND_STANDARD]);
 
@@ -173,6 +176,7 @@ export default async function TodayStartPage({
         zuhause={zuhause}
         serie={serie}
         spieleabend={spieleabend}
+        wochenziel={wochenziel}
       />
     </>
   );

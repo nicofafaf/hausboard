@@ -1,0 +1,166 @@
+/*
+ * W5 P6: Wochenziel-Balken und Ziel-Formular. Palette #0b0d10, #c9a227,
+ * #f2efe9, #9aa3ad. Kein Neon, kein Blau, kein :has(), kein color-mix(),
+ * kein subgrid. Handy ab 16 px und Ziele ab 44 px, TV ab 28 px.
+ */
+
+.wziel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  max-width: 420px;
+}
+
+.wziel__kopf {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.wziel__name {
+  color: #f2efe9;
+  font-size: 16px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wziel__text {
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.wziel__track {
+  display: block;
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: rgba(154, 163, 173, 0.18);
+}
+
+.wziel__fill {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: #c9a227;
+}
+
+/* TV: große Schrift (≥ 28 px), höherer Balken, kein Scrollen. */
+.wziel--tv {
+  gap: 10px;
+  width: 100%;
+  max-width: none;
+}
+
+.wziel--tv .wziel__name,
+.wziel--tv .wziel__text {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.wziel--tv .wziel__text {
+  color: #f2efe9;
+}
+
+.wziel--tv .wziel__track {
+  height: 20px;
+  border-radius: 10px;
+}
+
+.wziel--tv .wziel__fill {
+  border-radius: 10px;
+}
+
+/* Startseite am Handy: ruhig unter Status/Serie, Messing-Track bleibt. */
+.hstart__wochenziel {
+  margin: 6px 0 2px;
+  max-width: 300px;
+}
+
+/* Ziel-Formular in /personen (Admin). */
+.wzielform {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  border-radius: 12px;
+  background: #0b0d10;
+  color: #f2efe9;
+}
+
+.wzielform__titel {
+  margin: 0;
+  color: #c9a227;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.wzielform__zeile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wzielform__name {
+  flex: 1 1 90px;
+  min-width: 0;
+  color: #f2efe9;
+  font-size: 16px;
+}
+
+.wzielform__eingabe {
+  width: 84px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid rgba(154, 163, 173, 0.5);
+  border-radius: 8px;
+  background: #0b0d10;
+  color: #f2efe9;
+  font-size: 16px;
+  text-align: center;
+}
+
+.wzielform__eingabe:focus-visible {
+  outline: 3px solid #c9a227;
+  outline-offset: 2px;
+}
+
+.wzielform__knopf {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #c9a227;
+  border-radius: 8px;
+  background: #0b0d10;
+  color: #c9a227;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.wzielform__knopf:hover {
+  background: rgba(201, 162, 39, 0.14);
+}
+
+.wzielform__knopf:focus-visible {
+  outline: 3px solid #c9a227;
+  outline-offset: 2px;
+}
+
+.wzielform__hinweis {
+  margin: 0;
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.3;
+}
