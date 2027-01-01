@@ -202,6 +202,7 @@ export default async function TodayStartPage({
         spieleabend={spieleabend}
         wochenziel={wochenziel}
         texte={startTexte}
+        sprache={sprache}
       />
     </>
   );

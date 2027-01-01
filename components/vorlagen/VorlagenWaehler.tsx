@@ -7,6 +7,9 @@ import {
   VORLAGE_ROOMS,
   VORLAGE_SONNTAG_KEY,
 } from "@/lib/vorlagen/catalog";
+import { mitWerten, t } from "@/lib/i18n/sprache";
+import { raumName } from "@/lib/i18n/ui";
+import { useSprache } from "@/components/i18n/useSprache";
 
 interface Stand {
   pakete: string[];
@@ -24,12 +27,17 @@ interface Antwort {
 const LEER: Stand = { pakete: [], aufgaben: [], belohnungen: [], sonntag: false, updatedAt: "" };
 
 export default function VorlagenWaehler() {
+  const sprache = useSprache();
   const [stand, setStand] = useState<Stand>(LEER);
   const [pakete, setPakete] = useState<Set<string>>(new Set());
   const [belohnungen, setBelohnungen] = useState<Set<string>>(new Set());
   const [sonntag, setSonntag] = useState(false);
   const [busy, setBusy] = useState(false);
   const [meldung, setMeldung] = useState("");
+  const tr = (key: string, werte?: Record<string, string | number>) => {
+    const text = t(sprache, key);
+    return werte ? mitWerten(text, werte) : text;
+  };
 
   const anwenden = useCallback((antwort: Antwort) => {
     setStand(antwort.stand);
@@ -43,12 +51,12 @@ export default function VorlagenWaehler() {
         if (aktiv) anwenden(data);
       })
       .catch(() => {
-        if (aktiv) setMeldung("Vorlagen konnten nicht geladen werden.");
+        if (aktiv) setMeldung(t(sprache, "vorlagen.ladeFehler"));
       });
     return () => {
       aktiv = false;
     };
-  }, [anwenden]);
+  }, [anwenden, sprache]);
 
   const toggle = (setter: React.Dispatch<React.SetStateAction<Set<string>>>, key: string) => {
     setter((current) => {
@@ -80,9 +88,9 @@ export default function VorlagenWaehler() {
       });
       const data = (await res.json()) as Antwort;
       anwenden(data);
-      setMeldung("Vorlagen eingespielt.");
+      setMeldung(t(sprache, "vorlagen.eingespieltMsg"));
     } catch {
-      setMeldung("Einspielen hat nicht geklappt. Bitte noch einmal versuchen.");
+      setMeldung(t(sprache, "vorlagen.fehler"));
     } finally {
       setBusy(false);
     }
@@ -91,25 +99,25 @@ export default function VorlagenWaehler() {
   return (
     <div className="vorlagen">
       <header className="vorlagen__kopf">
-        <h1 className="vorlagen__titel">Vorlagen</h1>
-        <p className="vorlagen__text">Wähle Aufgabenpakete, Belohnungen und den Sonntagsrückblick.</p>
+        <h1 className="vorlagen__titel">{tr("vorlagen.titel")}</h1>
+        <p className="vorlagen__text">{tr("vorlagen.lead")}</p>
       </header>
 
-      <section className="vorlagen__stand" aria-label="Eingespielter Stand">
+      <section className="vorlagen__stand" aria-label={tr("vorlagen.stand")}>
         <span>
-          Pakete: <strong data-vorlage-anzahl-pakete>{stand.pakete.length}</strong>
+          {tr("vorlagen.paketeAnz")}: <strong data-vorlage-anzahl-pakete>{stand.pakete.length}</strong>
         </span>
         <span>
-          Aufgaben: <strong data-vorlage-anzahl-aufgaben>{stand.aufgaben.length}</strong>
+          {tr("vorlagen.aufgabenAnz")}: <strong data-vorlage-anzahl-aufgaben>{stand.aufgaben.length}</strong>
         </span>
         <span>
-          Belohnungen: <strong data-vorlage-anzahl-belohnungen>{stand.belohnungen.length}</strong>
+          {tr("vorlagen.belohnungen")}: <strong data-vorlage-anzahl-belohnungen>{stand.belohnungen.length}</strong>
         </span>
       </section>
 
       <div className="vorlagen__aktionen">
         <button type="button" className="vorlagen__knopf vorlagen__knopf--leise" data-vorlage-alle onClick={alleWaehlen}>
-          Alle wählen
+          {tr("vorlagen.alleWaehlen")}
         </button>
         <button
           type="button"
@@ -118,7 +126,7 @@ export default function VorlagenWaehler() {
           disabled={busy}
           onClick={() => void einspielen()}
         >
-          {busy ? "Wird eingespielt …" : "Auswahl einspielen"}
+          {busy ? tr("vorlagen.wirdEingespielt") : tr("vorlagen.einspielen")}
         </button>
       </div>
       {meldung ? (
@@ -129,7 +137,7 @@ export default function VorlagenWaehler() {
 
       {VORLAGE_ROOMS.map((room) => (
         <section key={room.id} className="vorlagen__gruppe">
-          <h2 className="vorlagen__gruppentitel">{room.label}</h2>
+          <h2 className="vorlagen__gruppentitel">{raumName(sprache, room.label)}</h2>
           <ul className="vorlagen__liste">
             {VORLAGE_PAKETE.filter((pkg) => pkg.room === room.id).map((pkg) => {
               const da = stand.pakete.includes(pkg.key);
@@ -145,9 +153,9 @@ export default function VorlagenWaehler() {
                     />
                     <span className="vorlagen__name">{pkg.title}</span>
                     <span className="vorlagen__meta">
-                      {pkg.task.points} Punkte · {pkg.task.minutes} Min
-                      {pkg.task.photo ? " · Foto" : ""}
-                      {da ? " · eingespielt" : ""}
+                      {tr("vorlagen.punkte", { n: pkg.task.points })} · {tr("vorlagen.min", { n: pkg.task.minutes })}
+                      {pkg.task.photo ? ` · ${tr("vorlagen.foto")}` : ""}
+                      {da ? ` · ${tr("vorlagen.eingespielt")}` : ""}
                     </span>
                   </label>
                 </li>
@@ -158,7 +166,7 @@ export default function VorlagenWaehler() {
       ))}
 
       <section className="vorlagen__gruppe">
-        <h2 className="vorlagen__gruppentitel">Belohnungen</h2>
+        <h2 className="vorlagen__gruppentitel">{tr("vorlagen.belohnungen")}</h2>
         <ul className="vorlagen__liste">
           {VORLAGE_BELOHNUNGEN.map((reward) => {
             const da = stand.belohnungen.includes(reward.key);
@@ -174,7 +182,8 @@ export default function VorlagenWaehler() {
                   />
                   <span className="vorlagen__name">{reward.title}</span>
                   <span className="vorlagen__meta">
-                    {reward.cost} Punkte{da ? " · eingespielt" : ""}
+                    {tr("vorlagen.punkte", { n: reward.cost })}
+                    {da ? ` · ${tr("vorlagen.eingespielt")}` : ""}
                   </span>
                 </label>
               </li>
@@ -184,7 +193,7 @@ export default function VorlagenWaehler() {
       </section>
 
       <section className="vorlagen__gruppe">
-        <h2 className="vorlagen__gruppentitel">Sonntagsrückblick</h2>
+        <h2 className="vorlagen__gruppentitel">{tr("vorlagen.sonntag")}</h2>
         <label className={`vorlagen__zeile${stand.sonntag ? " is-da" : ""}`}>
           <input
             type="checkbox"
@@ -193,9 +202,10 @@ export default function VorlagenWaehler() {
             data-vorlage-sonntag={VORLAGE_SONNTAG_KEY}
             onChange={() => setSonntag((value) => !value)}
           />
-          <span className="vorlagen__name">Sonntagsrückblick</span>
+          <span className="vorlagen__name">{tr("vorlagen.sonntag")}</span>
           <span className="vorlagen__meta">
-            Folie am TV und Seite am Handy{stand.sonntag ? " · eingespielt" : ""}
+            {tr("vorlagen.sonntagText")}
+            {stand.sonntag ? ` · ${tr("vorlagen.eingespielt")}` : ""}
           </span>
         </label>
       </section>

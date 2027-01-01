@@ -19,6 +19,8 @@ import type { IconName } from "@/components/ui/hb/Icon";
 import type { StageCard } from "@/lib/shell/stage";
 import AreaSwipe from "./AreaSwipe";
 import { StageBar, StageHead } from "./StageChrome";
+import { useSprache } from "@/components/i18n/useSprache";
+import { navLabel } from "@/lib/i18n/ui";
 
 const OPEN_DELAY_MS = 140;
 
@@ -66,6 +68,7 @@ export default function Stage({
   notice?: ReactNode;
 }) {
   const router = useRouter();
+  const sprache = useSprache();
   const [active, setActive] = useState(() => wrap(initialIndex, cards.length));
   const [pressed, setPressed] = useState<string | null>(null);
   const links = useRef<(HTMLAnchorElement | null)[]>([]);
@@ -114,7 +117,7 @@ export default function Stage({
       className={`stage${notice ? " stage--notice" : ""}`}
       aria-labelledby="stage-title"
     >
-      <StageHead title={title} context={context} icon={icon} />
+      <StageHead title={title} context={context} icon={icon} sprache={sprache} />
 
       {notice ? (
         <div className="stage__notice" role="status">
@@ -124,7 +127,7 @@ export default function Stage({
 
       <ul
         className="stage__track"
-        aria-label={`${title} auf der Bühne`}
+        aria-label={`${title} ${navLabel(sprache, "Bühne")}`}
         onKeyDown={(event) => {
           if (isControl(event.target)) return;
           if (event.key === "ArrowRight" || event.key === "ArrowDown") {

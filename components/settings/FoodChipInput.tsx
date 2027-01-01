@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Icon, SekundaerKnopf } from "@/components/ui/hb";
+import { useSprache } from "@/components/i18n/useSprache";
 
 /**
  * Chips mit Vorschlägen aus den vorhandenen Zutaten. Die Chips liegen als
@@ -20,6 +21,8 @@ export default function FoodChipInput({
   initial: string[];
   placeholder: string;
 }) {
+  const sprache = useSprache();
+  const en = sprache === "en";
   const [chips, setChips] = useState<string[]>(initial);
   const [query, setQuery] = useState("");
   const [suggestions, setSuggestions] = useState<string[]>([]);
@@ -77,14 +80,14 @@ export default function FoodChipInput({
       </span>
       <div className="foodchips__chips" ref={addedRef}>
         {chips.length === 0 ? (
-          <span className="foodchips__empty">Noch nichts eingetragen</span>
+          <span className="foodchips__empty">{en ? "Nothing entered yet" : "Noch nichts eingetragen"}</span>
         ) : (
           chips.map((chip) => (
             <span key={chip} className={`foodchips__chip foodchips__chip--${kind}`}>
               {chip}
               <button
                 type="button"
-                aria-label={`${chip} entfernen`}
+                aria-label={en ? `Remove ${chip}` : `${chip} entfernen`}
                 onClick={() => setChips((current) => current.filter((entry) => entry !== chip))}
               >
                 <Icon name="close" size={14} />
@@ -118,11 +121,11 @@ export default function FoodChipInput({
           }}
         />
         <SekundaerKnopf type="button" onClick={() => add(query)}>
-          <Icon name="plus" size={18} /> Hinzufügen
+          <Icon name="plus" size={18} /> {en ? "Add" : "Hinzufügen"}
         </SekundaerKnopf>
       </div>
       {suggestions.length > 0 ? (
-        <div className="foodchips__suggestions" id={listId} role="listbox" aria-label="Vorschläge">
+        <div className="foodchips__suggestions" id={listId} role="listbox" aria-label={en ? "Suggestions" : "Vorschläge"}>
           {suggestions.map((name) => (
             <button
               key={name}

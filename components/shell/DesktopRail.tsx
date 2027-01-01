@@ -6,6 +6,8 @@ import { useEffect } from "react";
 import { Icon } from "@/components/ui/hb/Icon";
 import { AREAS, areaForPath } from "@/lib/shell/areas";
 import type { NavItem } from "@/lib/shell/nav";
+import { bereichName, navLabel } from "@/lib/i18n/ui";
+import { useSprache } from "@/components/i18n/useSprache";
 
 /**
  * Die schmale Leiste links auf dem Rechner: Symbol und Name, mindestens 44 px
@@ -14,6 +16,7 @@ import type { NavItem } from "@/lib/shell/nav";
  */
 export default function DesktopRail(_props: { items?: NavItem[] }) {
   const pathname = usePathname() ?? "/";
+  const sprache = useSprache();
   const activeArea = areaForPath(pathname);
 
   useEffect(() => {
@@ -22,8 +25,8 @@ export default function DesktopRail(_props: { items?: NavItem[] }) {
   }, []);
 
   return (
-    <nav className="deskrail deskrail--areas" aria-label="Bereiche links">
-      <p className="deskrail__caption">Bereiche</p>
+    <nav className="deskrail deskrail--areas" aria-label={navLabel(sprache, "Bereiche links")}>
+      <p className="deskrail__caption">{navLabel(sprache, "Bereiche")}</p>
       {[...AREAS]
         .sort((a, b) => a.order - b.order)
         .map((area) => {
@@ -37,7 +40,7 @@ export default function DesktopRail(_props: { items?: NavItem[] }) {
               aria-current={active ? "page" : undefined}
             >
               <Icon name={area.icon} />
-              <span>{area.title}</span>
+              <span>{bereichName(sprache, area.id)}</span>
             </Link>
           );
         })}

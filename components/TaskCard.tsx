@@ -17,6 +17,7 @@ import { formatDate, todayKey } from "@/lib/date";
 import { talerForPoints } from "@/lib/taler/rules";
 import type { PersonRecord } from "@/lib/types";
 import { leseSprache, mitWerten, SPRACHE_COOKIE, t } from "@/lib/i18n/sprache";
+import { etageName, raumName, rhythmusName, statusName } from "@/lib/i18n/ui";
 
 interface TaskCardProps {
   task: TaskView;
@@ -84,8 +85,8 @@ export default async function TaskCard({
       <header>
         {showArea ? (
           <p className="task__area">
-            {task.areaName}
-            {task.floorLabel ? ` · ${task.floorLabel}` : ""}
+            {raumName(sprache, task.areaName)}
+            {task.floorLabel ? ` · ${etageName(sprache, task.floorLabel)}` : ""}
           </p>
         ) : null}
         <h3 className="task__title">
@@ -106,7 +107,7 @@ export default async function TaskCard({
             task.points > 0
               ? tr("task.erfolgPunkte", {
                   p: task.points,
-                  punkte: task.points === 1 ? "Punkt" : tr("task.punkte", { n: task.points }),
+                  punkte: task.points === 1 ? (sprache === "en" ? "point" : "Punkt") : tr("task.punkte", { n: task.points }),
                   t: talerForPoints(task.points),
                 })
               : tr("task.erfolgKeine")
@@ -118,9 +119,9 @@ export default async function TaskCard({
       {compact ? null : (
         <ul className="tags">
           <li className={done ? "tag tag--success" : "tag"}>
-            {done ? tr("task.erledigt") : task.statusLabel}
+            {done ? tr("task.erledigt") : statusName(sprache, task.statusLabel)}
           </li>
-          <li className="tag">{task.rhythmLabel}</li>
+          <li className="tag">{rhythmusName(sprache, task.rhythmLabel)}</li>
           {showWeek ? <li className="tag">{tr("task.kw", { n: task.weekNumber })}</li> : null}
           {task.voluntary ? <li className="tag tag--private">{tr("task.freiwillig")}</li> : null}
           {!readOnly && !guestTake && task.points > 0 ? (
@@ -152,7 +153,7 @@ export default async function TaskCard({
         {compact ? (
           <span className="task__status">
             <Icon name={done ? "check" : task.overdue ? "warn" : "clock"} size={14} variant="small" />{" "}
-            {done ? tr("task.erledigt") : task.overdue ? tr("task.ueberfaellig") : task.statusLabel}
+            {done ? tr("task.erledigt") : task.overdue ? tr("task.ueberfaellig") : statusName(sprache, task.statusLabel)}
             {task.points > 0 ? ` · ${punkteText}` : ""}
             {task.assigneeName ? ` · ${task.assigneeName}` : ""}
             {task.lastCompletedByName ? ` · ${tr("task.zuletzt", { rest: task.lastCompletedByName })}` : ""}

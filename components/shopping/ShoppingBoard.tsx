@@ -15,6 +15,8 @@ import {
   type ShoppingItemView,
 } from "@/lib/haushalt/shopping";
 import { mitWerten } from "@/lib/i18n/sprache";
+import { kategorieName } from "@/lib/i18n/ui";
+import { useSprache } from "@/components/i18n/useSprache";
 
 /** W7 P2: Texte der Einkaufsliste in der gewählten Sprache (Vorgabe Deutsch). */
 export interface BoardTexte {
@@ -194,6 +196,7 @@ export default function ShoppingBoard({
   texte?: BoardTexte;
 }) {
   const B = texte ?? BOARD_DE;
+  const sprache = useSprache();
   const router = useRouter();
   const [local, setLocal] = useState(items);
   const [undo, setUndo] = useState<ShoppingItemView | null>(null);
@@ -305,7 +308,7 @@ export default function ShoppingBoard({
       ) : (
         groups.open.map((group) => (
           <section key={group.category} className="shopnow__group">
-            <h3 className="shopnow__category">{group.category}</h3>
+            <h3 className="shopnow__category">{kategorieName(sprache, group.category)}</h3>
             <ul className="shopnow__items">
               {group.items.map((item) => (
                 <ShoppingRow

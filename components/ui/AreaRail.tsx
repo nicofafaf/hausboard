@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import type { Role } from "@/lib/access";
 import { navFor } from "@/lib/shell/nav";
 import { Icon } from "@/components/ui/hb/Icon";
+import { navLabel } from "@/lib/i18n/ui";
+import { useSprache } from "@/components/i18n/useSprache";
 
 function isActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
@@ -26,6 +28,7 @@ export default function AreaRail({
   className?: string;
 }) {
   const pathname = usePathname() ?? "/";
+  const sprache = useSprache();
   const items = navFor(role).filter((item) => item.group !== "more");
   if (items.length === 0) return null;
 
@@ -42,7 +45,7 @@ export default function AreaRail({
               aria-current={active ? "page" : undefined}
             >
               <Icon name={item.icon} size={18} />
-              {item.label}
+              {navLabel(sprache, item.label)}
             </Link>
           );
         })}

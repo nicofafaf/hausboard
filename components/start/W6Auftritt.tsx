@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState } from "react";
 import FigurSvg from "@/components/figur/FigurSvg";
 import type { FigurWerte } from "@/lib/figur";
+import { spracheImBrowser } from "@/lib/i18n/sprache";
 import {
   AUFTRITT_AUSBLEND_MS,
   AUFTRITT_DESKTOP_BREITE,
@@ -80,6 +81,8 @@ export default function W6Auftritt({
   }, []);
 
   if (phase === "aus") return null;
+  const sprache = spracheImBrowser();
+  const satz = sprache === "en" ? auftrittSatz(name, "en") : auftrittSatz(name);
 
   return (
     <div
@@ -87,7 +90,7 @@ export default function W6Auftritt({
       data-w6-auftritt
       data-w6-auftritt-phase={phase}
       role="status"
-      aria-label={auftrittSatz(name)}
+      aria-label={satz}
       style={{ transitionDuration: `${AUFTRITT_AUSBLEND_MS}ms` }}
     >
       <span className="w6auf__haus" aria-hidden="true">
@@ -106,7 +109,7 @@ export default function W6Auftritt({
       ) : null}
       <span className="w6auf__regel" aria-hidden="true" />
       <p className="w6auf__satz" data-w6-auftritt-satz>
-        {auftrittSatz(name)}
+        {satz}
       </p>
     </div>
   );

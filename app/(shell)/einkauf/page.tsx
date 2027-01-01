@@ -23,6 +23,7 @@ import { Icon, Fehler, Fortschritt, Karte, Leer, PrimaerKnopf, SekundaerKnopf } 
 import AusgabenBetrag from "@/components/haushalt/AusgabenBetrag";
 import { prisma } from "@/lib/db";
 import { leseSprache, mitWerten, SPRACHE_COOKIE, t } from "@/lib/i18n/sprache";
+import { kategorieName } from "@/lib/i18n/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -118,7 +119,7 @@ export default async function ShoppingPage({
         <select name="category" className="shopnow__select" defaultValue="Vorrat" aria-label={tr("einkauf.kategorie")}>
           {SHOPPING_CATEGORIES.map((category) => (
             <option key={category} value={category}>
-              {category}
+              {kategorieName(sprache, category)}
             </option>
           ))}
         </select>
@@ -249,6 +250,7 @@ export default async function ShoppingPage({
                 art="einkauf"
                 id={eintrag.id}
                 titel={eintrag.name}
+                sprache={sprache}
                 cents={eintrag.costCents}
               />
             ))}

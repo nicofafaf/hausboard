@@ -11,6 +11,7 @@ import {
   type PhraseState,
   type RecoveryState,
 } from "@/lib/security/actions";
+import { useSprache } from "@/components/i18n/useSprache";
 import "./passkeySettings.css";
 
 type PasskeyRow = {
@@ -27,9 +28,9 @@ type DeviceRow = {
   remembered: boolean;
 };
 
-function dateTime(iso: string | null): string {
-  if (!iso) return "noch nie";
-  return new Date(iso).toLocaleString("de-DE", {
+function dateTime(iso: string | null, en = false): string {
+  if (!iso) return en ? "never" : "noch nie";
+  return new Date(iso).toLocaleString(en ? "en-GB" : "de-DE", {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -53,6 +54,8 @@ export default function PasskeySettings({
   phraseSetAt: string | null;
 }) {
   const router = useRouter();
+  const sprache = useSprache();
+  const en = sprache === "en";
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [label, setLabel] = useState("");
@@ -68,7 +71,7 @@ export default function PasskeySettings({
   const registerPasskey = async () => {
     setMessage(null);
     if (typeof window === "undefined" || !window.PublicKeyCredential) {
-      setMessage("Dieses Gerät bietet Face ID nicht an. Der PIN bleibt.");
+      setMessage(en ? "This device does not offer Face ID. The PIN stays." : "Dieses Gerät bietet Face ID nicht an. Der PIN bleibt.");
       return;
     }
     setBusy(true);
@@ -88,14 +91,14 @@ export default function PasskeySettings({
       });
       if (!verify.ok) {
         const data = (await verify.json().catch(() => null)) as { error?: string } | null;
-        setMessage(data?.error ?? "Das Einrichten hat nicht geklappt.");
+        setMessage(data?.error ?? (en ? "Setup did not work." : "Das Einrichten hat nicht geklappt."));
         return;
       }
       setLabel("");
-      setMessage("Face ID ist eingerichtet.");
+      setMessage(en ? "Face ID is set up." : "Face ID ist eingerichtet.");
       router.refresh();
     } catch {
-      setMessage("Das Einrichten wurde abgebrochen. Der PIN bleibt gültig.");
+      setMessage(en ? "Setup was cancelled. The PIN stays valid." : "Das Einrichten wurde abgebrochen. Der PIN bleibt gültig.");
     } finally {
       setBusy(false);
     }
@@ -105,8 +108,10 @@ export default function PasskeySettings({
     <div className="zugang">
       <div className="zugang__head">
         <div>
-          <h3 className="zugang__title">Dein Zugang</h3>
-          <p className="zugang__meta">Face ID, Geräte und Sicherheitswort für {personName}.</p>
+          <h3 className="zugang__title">{en ? "Your access" : "Dein Zugang"}</h3>
+          <p className="zugang__meta">
+            {en ? `Face ID, devices and security word for ${personName}.` : `Face ID, Geräte und Sicherheitswort für ${personName}.`}
+          </p>
         </div>
       </div>
 
@@ -115,8 +120,9 @@ export default function PasskeySettings({
           Face ID
         </h4>
         <p className="zugang__hint">
-          Mehrere Geräte möglich. Der Schlüssel bleibt auf dem Gerät, hier liegt nur der
-          öffentliche Teil.
+          {en
+            ? "Several devices possible. The key stays on the device, only the public part is here."
+            : "Mehrere Geräte möglich. Der Schlüssel bleibt auf dem Gerät, hier liegt nur der öffentliche Teil."}
         </p>
 
         {passkeys.length > 0 ? (
@@ -126,40 +132,35 @@ export default function PasskeySettings({
                 <span className="zugang__main">
                   <strong>{passkey.label}</strong>
                   <span className="zugang__small">
-                    eingerichtet {dateTime(passkey.createdAt)} · zuletzt genutzt{" "}
-                    {dateTime(passkey.lastUsedAt)}
+                    {en ? "set up" : "eingerichtet"} {dateTime(passkey.createdAt, en)} · {en ? "last used" : "zuletzt genutzt"}{" "}
+                    {dateTime(passkey.lastUsedAt, en)}
                   </span>
                 </span>
                 <form action={deletePasskeyAction}>
                   <input type="hidden" name="id" value={passkey.id} />
-                  <SekundaerKnopf type="submit"  className="zugang__smallbtn">
-                    Löschen
+                  <SekundaerKnopf type="submit" className="zugang__smallbtn">
+                    {en ? "Delete" : "Löschen"}
                   </SekundaerKnopf>
                 </form>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="zugang__empty">Noch kein Face ID auf diesem Konto.</p>
+          <p className="zugang__empty">{en ? "No Face ID on this account yet." : "Noch kein Face ID auf diesem Konto."}</p>
         )}
 
         <div className="zugang__register">
           <label className="zugang__field">
-            <span>Name des Geräts (optional)</span>
+            <span>{en ? "Device name (optional)" : "Name des Geräts (optional)"}</span>
             <input
               value={label}
               onChange={(event) => setLabel(event.target.value)}
-              placeholder="z. B. iPhone Nico"
+              placeholder={en ? "e.g. iPhone Nico" : "z. B. iPhone Nico"}
               maxLength={40}
             />
           </label>
-          <PrimaerKnopf
-            type="button"
-            
-            onClick={registerPasskey}
-            disabled={busy}
-          >
-            {busy ? "Face ID fragt" : "Face ID einrichten"}
+          <PrimaerKnopf type="button" onClick={registerPasskey} disabled={busy}>
+            {busy ? (en ? "Face ID asks" : "Face ID fragt") : en ? "Set up Face ID" : "Face ID einrichten"}
           </PrimaerKnopf>
         </div>
         {message ? (
@@ -171,24 +172,24 @@ export default function PasskeySettings({
 
       <section className="zugang__block" aria-labelledby="devices-title">
         <h4 className="zugang__subtitle" id="devices-title">
-          Angemeldete Geräte
+          {en ? "Signed-in devices" : "Angemeldete Geräte"}
         </h4>
         {devices.length === 0 ? (
-          <p className="zugang__empty">Keine aktive Sitzung.</p>
+          <p className="zugang__empty">{en ? "No active session." : "Keine aktive Sitzung."}</p>
         ) : (
           <ul className="zugang__list">
             {devices.map((device) => (
               <li key={device.id} className="zugang__row">
                 <span className="zugang__main">
-                  <strong>{device.deviceName ?? "Gerät"}</strong>
+                  <strong>{device.deviceName ?? (en ? "Device" : "Gerät")}</strong>
                   <span className="zugang__small">
-                    zuletzt {dateTime(device.lastUsedAt)} · 30 Tage
+                    {en ? "last" : "zuletzt"} {dateTime(device.lastUsedAt, en)} · {en ? "30 days" : "30 Tage"}
                   </span>
                 </span>
                 <form action={signOutDeviceAction}>
                   <input type="hidden" name="id" value={device.id} />
-                  <SekundaerKnopf type="submit"  className="zugang__smallbtn">
-                    Abmelden
+                  <SekundaerKnopf type="submit" className="zugang__smallbtn">
+                    {en ? "Sign out" : "Abmelden"}
                   </SekundaerKnopf>
                 </form>
               </li>
@@ -199,66 +200,64 @@ export default function PasskeySettings({
 
       <section className="zugang__block" aria-labelledby="phrase-title">
         <h4 className="zugang__subtitle" id="phrase-title">
-          Sicherheitswort
+          {en ? "Security word" : "Sicherheitswort"}
         </h4>
         <p className="zugang__hint">
-          Nur für Admin-Sachen: Zurücksetzen, Rollen, fremde Codes, Sicherung
-          wiederherstellen. Nicht beim Anmelden. 12 bis 64 Zeichen, Leerzeichen
-          und Umlaute sind erlaubt.
+          {en
+            ? "Only for admin actions: reset, roles, other codes, restore backup. Not at sign-in. 12 to 64 characters, spaces allowed."
+            : "Nur für Admin-Sachen: Zurücksetzen, Rollen, fremde Codes, Sicherung wiederherstellen. Nicht beim Anmelden. 12 bis 64 Zeichen, Leerzeichen und Umlaute sind erlaubt."}
         </p>
         {hasPhrase ? (
           <p className="zugang__small">
-            Gesetzt am {dateTime(phraseSetAt)}. Das Wort wird nie angezeigt.
+            {en ? `Set on ${dateTime(phraseSetAt, en)}. The word is never shown.` : `Gesetzt am ${dateTime(phraseSetAt)}. Das Wort wird nie angezeigt.`}
           </p>
         ) : (
-          <p className="zugang__message">Noch kein Sicherheitswort gesetzt.</p>
+          <p className="zugang__message">{en ? "No security word set yet." : "Noch kein Sicherheitswort gesetzt."}</p>
         )}
 
         <form action={phraseAction} className="zugang__form">
           {hasPhrase ? (
             <label className="zugang__field">
-              <span>Bisheriges Sicherheitswort</span>
-              <input
-                type="password"
-                name="currentPhrase"
-                autoComplete="current-password"
-                required
-                maxLength={64}
-              />
+              <span>{en ? "Current security word" : "Bisheriges Sicherheitswort"}</span>
+              <input type="password" name="currentPhrase" autoComplete="current-password" required maxLength={64} />
             </label>
           ) : null}
           <label className="zugang__field">
-            <span>{hasPhrase ? "Neues Sicherheitswort" : "Sicherheitswort"}</span>
-            <input
-              type="password"
-              name="phrase"
-              autoComplete="new-password"
-              minLength={12}
-              maxLength={64}
-              required
-            />
+            <span>
+              {en
+                ? hasPhrase
+                  ? "New security word"
+                  : "Security word"
+                : hasPhrase
+                  ? "Neues Sicherheitswort"
+                  : "Sicherheitswort"}
+            </span>
+            <input type="password" name="phrase" autoComplete="new-password" minLength={12} maxLength={64} required />
           </label>
           <label className="zugang__field">
-            <span>Wiederholen</span>
-            <input
-              type="password"
-              name="repeat"
-              autoComplete="new-password"
-              minLength={12}
-              maxLength={64}
-              required
-            />
+            <span>{en ? "Repeat" : "Wiederholen"}</span>
+            <input type="password" name="repeat" autoComplete="new-password" minLength={12} maxLength={64} required />
           </label>
-          <PrimaerKnopf type="submit"  disabled={phrasePending}>
-            {phrasePending ? "Wird gespeichert" : hasPhrase ? "Sicherheitswort ändern" : "Sicherheitswort setzen"}
+          <PrimaerKnopf type="submit" disabled={phrasePending}>
+            {phrasePending
+              ? en
+                ? "Saving"
+                : "Wird gespeichert"
+              : en
+                ? hasPhrase
+                  ? "Change security word"
+                  : "Set security word"
+                : hasPhrase
+                  ? "Sicherheitswort ändern"
+                  : "Sicherheitswort setzen"}
           </PrimaerKnopf>
         </form>
 
         {phraseState?.ok ? (
           <div className="zugang__recovery" role="status">
             <p>
-              <strong>Notfall-Code – nur jetzt sichtbar.</strong> Einmal notieren. Er setzt
-              das Sicherheitswort zurück.
+              <strong>{en ? "Recovery code – only visible now." : "Notfall-Code – nur jetzt sichtbar."}</strong>{" "}
+              {en ? "Write it down once. It resets the security word." : "Einmal notieren. Er setzt das Sicherheitswort zurück."}
             </p>
             <code>{phraseState.recoveryCode}</code>
           </div>
@@ -270,42 +269,28 @@ export default function PasskeySettings({
         ) : null}
 
         <details className="zugang__details">
-          <summary>Mit Notfall-Code zurücksetzen</summary>
+          <summary>{en ? "Reset with recovery code" : "Mit Notfall-Code zurücksetzen"}</summary>
           <form action={recoveryAction} className="zugang__form">
             <label className="zugang__field">
-              <span>Notfall-Code</span>
+              <span>{en ? "Recovery code" : "Notfall-Code"}</span>
               <input name="recoveryCode" autoComplete="one-time-code" required maxLength={40} />
             </label>
             <label className="zugang__field">
-              <span>Neues Sicherheitswort</span>
-              <input
-                type="password"
-                name="phrase"
-                autoComplete="new-password"
-                minLength={12}
-                maxLength={64}
-                required
-              />
+              <span>{en ? "New security word" : "Neues Sicherheitswort"}</span>
+              <input type="password" name="phrase" autoComplete="new-password" minLength={12} maxLength={64} required />
             </label>
             <label className="zugang__field">
-              <span>Wiederholen</span>
-              <input
-                type="password"
-                name="repeat"
-                autoComplete="new-password"
-                minLength={12}
-                maxLength={64}
-                required
-              />
+              <span>{en ? "Repeat" : "Wiederholen"}</span>
+              <input type="password" name="repeat" autoComplete="new-password" minLength={12} maxLength={64} required />
             </label>
-            <SekundaerKnopf type="submit"  disabled={recoveryPending}>
-              {recoveryPending ? "Wird geprüft" : "Zurücksetzen"}
+            <SekundaerKnopf type="submit" disabled={recoveryPending}>
+              {recoveryPending ? (en ? "Checking" : "Wird geprüft") : en ? "Reset" : "Zurücksetzen"}
             </SekundaerKnopf>
           </form>
           {recoveryState?.ok ? (
             <div className="zugang__recovery" role="status">
               <p>
-                <strong>Neuer Notfall-Code – nur jetzt sichtbar.</strong>
+                <strong>{en ? "New recovery code – only visible now." : "Neuer Notfall-Code – nur jetzt sichtbar."}</strong>
               </p>
               <code>{recoveryState.recoveryCode}</code>
             </div>

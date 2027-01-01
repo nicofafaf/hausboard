@@ -9,6 +9,8 @@ import Begruessung from "@/components/begruessung/Begruessung";
 import WochenzielBalken from "@/components/haushalt/WochenzielBalken";
 import type { FigurWerte } from "@/lib/figur";
 import { mitWerten } from "@/lib/i18n/sprache";
+import { bereichName } from "@/lib/i18n/ui";
+import type { Sprache } from "@/lib/i18n/texte";
 
 export interface StartTexte {
   titel: string;
@@ -60,6 +62,7 @@ export default function HandyStart({
   spieleabend,
   wochenziel,
   texte,
+  sprache = "de",
 }: {
   dateLabel: string;
   status: string;
@@ -82,6 +85,8 @@ export default function HandyStart({
   wochenziel?: { ziel: number; geschafft: number; prozent: number; text: string; offen: number };
   /** W7 P2: Texte in der gewählten Sprache (Vorgabe Deutsch). */
   texte?: StartTexte;
+  /** W8 P1: Bereichsnamen und Leiste in der gewählten Sprache. */
+  sprache?: Sprache;
 }) {
   return (
     <main className="hstart" data-hstart aria-label={texte?.ariaStart ?? "HausBoard Start"}>
@@ -195,7 +200,7 @@ export default function HandyStart({
                     loading="lazy"
                     decoding="async"
                   />
-                  <span className="hstart__label">{area.titel}</span>
+                  <span className="hstart__label">{bereichName(sprache, area.slug)}</span>
                 </span>
               </Link>
             </li>
@@ -203,7 +208,7 @@ export default function HandyStart({
         </ul>
       </nav>
 
-      <HandyStartNav />
+      <HandyStartNav sprache={sprache} />
 
       {tagKey && figur ? (
         <Begruessung

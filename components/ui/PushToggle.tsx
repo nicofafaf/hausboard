@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSprache } from "@/components/i18n/useSprache";
 
 type PushState =
   | "loading"
@@ -40,6 +41,8 @@ function isStandalone(): boolean {
  * dass Push erst nach „Zum Home-Bildschirm hinzufügen“ und Erlauben geht.
  */
 export default function PushToggle({ publicKey }: { publicKey: string | null }) {
+  const sprache = useSprache();
+  const en = sprache === "en";
   const [state, setState] = useState<PushState>("loading");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -108,7 +111,7 @@ export default function PushToggle({ publicKey }: { publicKey: string | null }) 
       const permission = await Notification.requestPermission();
       if (permission !== "granted") {
         setState(permission === "denied" ? "denied" : "off");
-        setMessage("Ohne Erlaubnis kann HausBoard dich nicht benachrichtigen.");
+        setMessage(en ? "Without permission HausBoard cannot notify you." : "Ohne Erlaubnis kann HausBoard dich nicht benachrichtigen.");
         return;
       }
 
@@ -122,12 +125,12 @@ export default function PushToggle({ publicKey }: { publicKey: string | null }) 
       const saved = await saveOnServer(subscription);
       if (!saved) {
         await subscription.unsubscribe().catch(() => undefined);
-        throw new Error("Das Gerät konnte nicht angemeldet werden.");
+        throw new Error(en ? "The device could not be registered." : "Das Gerät konnte nicht angemeldet werden.");
       }
       setState("on");
     } catch (error) {
       setState("error");
-      setMessage(error instanceof Error ? error.message : "Das hat nicht geklappt.");
+      setMessage(error instanceof Error ? error.message : en ? "That did not work." : "Das hat nicht geklappt.");
     } finally {
       setBusy(false);
     }
@@ -145,12 +148,12 @@ export default function PushToggle({ publicKey }: { publicKey: string | null }) 
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ endpoint: subscription.endpoint }),
         });
-        if (!response.ok) throw new Error("Das Abo konnte nicht entfernt werden.");
+        if (!response.ok) throw new Error(en ? "The subscription could not be removed." : "Das Abo konnte nicht entfernt werden.");
         await subscription.unsubscribe();
       }
       setState("off");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Das hat nicht geklappt.");
+      setMessage(error instanceof Error ? error.message : en ? "That did not work." : "Das hat nicht geklappt.");
     } finally {
       setBusy(false);
     }
@@ -159,20 +162,22 @@ export default function PushToggle({ publicKey }: { publicKey: string | null }) 
   const switchable = state === "off" || state === "on";
   const line =
     state === "loading"
-      ? "Gerät wird geprüft"
+      ? en ? "Checking device" : "Gerät wird geprüft"
       : state === "unconfigured"
-        ? "Push ist auf dem Server noch nicht eingerichtet."
+        ? en ? "Push is not set up on the server yet." : "Push ist auf dem Server noch nicht eingerichtet."
         : state === "unsupported"
-          ? "Dieser Browser kann keine Push-Nachrichten empfangen."
+          ? en ? "This browser cannot receive push messages." : "Dieser Browser kann keine Push-Nachrichten empfangen."
           : state === "ios"
-            ? "Auf dem iPhone geht Push erst, wenn du HausBoard zum Home-Bildschirm hinzufügst: Teilen, Zum Home-Bildschirm, Hinzufügen. Öffne die App dann über das neue Symbol und tippe auf Erlauben."
+            ? en
+              ? "On iPhone push only works after adding HausBoard to the home screen: Share, Add to Home Screen, Add. Then open the app from the new icon and tap Allow."
+              : "Auf dem iPhone geht Push erst, wenn du HausBoard zum Home-Bildschirm hinzufügst: Teilen, Zum Home-Bildschirm, Hinzufügen. Öffne die App dann über das neue Symbol und tippe auf Erlauben."
             : state === "denied"
-              ? "Benachrichtigungen sind blockiert. Erlaube sie in den Browser-Einstellungen und lade die Seite neu."
+              ? en ? "Notifications are blocked. Allow them in the browser settings and reload the page." : "Benachrichtigungen sind blockiert. Erlaube sie in den Browser-Einstellungen und lade die Seite neu."
               : state === "on"
-                ? "Dieses Gerät ist angemeldet."
+                ? en ? "This device is registered." : "Dieses Gerät ist angemeldet."
                 : state === "off"
-                  ? "Dieses Gerät ist nicht angemeldet."
-                  : "Das Gerät konnte nicht geprüft werden.";
+                  ? en ? "This device is not registered." : "Dieses Gerät ist nicht angemeldet."
+                  : en ? "The device could not be checked." : "Das Gerät konnte nicht geprüft werden.";
 
   return (
     <div className="push">
@@ -196,14 +201,14 @@ export default function PushToggle({ publicKey }: { publicKey: string | null }) 
           <span className="push__track" aria-hidden="true">
             <span className="push__thumb" />
           </span>
-          <span className="push__switchlabel">Benachrichtigungen</span>
+          <span className="push__switchlabel">{en ? "Notifications" : "Benachrichtigungen"}</span>
           <span className="push__switchstate">
-            {busy ? "Wird geprüft" : state === "on" ? "An" : "Aus"}
+            {busy ? (en ? "Checking" : "Wird geprüft") : state === "on" ? (en ? "On" : "An") : en ? "Off" : "Aus"}
           </span>
         </button>
       ) : null}
 
-      <p className="panel__hint">Gilt für dieses Gerät und deine Person.</p>
+      <p className="panel__hint">{en ? "Applies to this device and your person." : "Gilt für dieses Gerät und deine Person."}</p>
     </div>
   );
 }

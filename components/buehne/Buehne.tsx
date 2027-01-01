@@ -12,6 +12,8 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 
 import Figur from "@/components/game/juice/Figur";
 import Siegel from "@/components/game/juice/Siegel";
 import { AREAS, areaFor, type AreaId } from "@/lib/shell/areas";
+import { bereichName } from "@/lib/i18n/ui";
+import { useSprache } from "@/components/i18n/useSprache";
 import { figurFuerPlatz } from "@/lib/game/figuren";
 import { spieleMoment } from "@/lib/game/juice";
 import "@/components/game/juice/juice.css";
@@ -63,6 +65,9 @@ export default function Buehne({
   const tabs = currentTab === "mehr" ? [...BEREICHE, MEHR_TAB] : BEREICHE;
   const alle = reihen.flatMap((reihe) => reihe.karten);
   const istSalon = bereich === "spiele";
+
+  // W8 P1: Bereichs-Tabs und Tastenhinweise in der gewählten Sprache.
+  const sprache = useSprache();
 
   // Index in der flachen Kartenliste; 0 ist die erste Karte.
   const [aktiv, setAktiv] = useState(0);
@@ -228,7 +233,7 @@ export default function Buehne({
       </div>
 
       <header className="bp__top">
-        <h1 className="bp__sr">{titelFor(bereich)}</h1>
+        <h1 className="bp__sr">{bereichName(sprache, titelFor(bereich))}</h1>
         <nav className="bp__tabs" aria-label="Bereiche">
           {tabs.map((b) => {
             const istCurrent = b.key === currentTab;
@@ -239,7 +244,7 @@ export default function Buehne({
                 className={istCurrent ? "bp__tab is-current" : "bp__tab"}
                 aria-current={istCurrent ? "page" : undefined}
               >
-                {b.label}
+                {bereichName(sprache, b.label)}
               </Link>
             );
           })}
@@ -253,11 +258,11 @@ export default function Buehne({
         <span className="bp__keygroup">
           <kbd className="bp__key">←</kbd>
           <kbd className="bp__key">→</kbd>
-          <span>wählen</span>
+          <span>{sprache === "en" ? "select" : "wählen"}</span>
         </span>
         <span className="bp__keygroup">
           <kbd className="bp__key">Enter</kbd>
-          <span>öffnen</span>
+          <span>{sprache === "en" ? "open" : "öffnen"}</span>
         </span>
       </footer>
     </main>

@@ -7,6 +7,8 @@ import { moreNav, primaryNav, TV_ACTION, type NavItem } from "@/lib/shell/nav";
 import { areaForPath } from "@/lib/shell/areas";
 import InstallHint from "@/components/ui/InstallHint";
 import { Icon, iconForHref, type IconName } from "@/components/ui/hb/Icon";
+import { navLabel } from "@/lib/i18n/ui";
+import { useSprache } from "@/components/i18n/useSprache";
 import DesktopRail from "./DesktopRail";
 
 function isActive(pathname: string, href: string): boolean {
@@ -33,6 +35,7 @@ export default function BottomNav({
   activeHref: string;
 }) {
   const pathname = usePathname() ?? "/";
+  const sprache = useSprache();
   const primary = primaryNav(items);
   const more = moreNav(items);
   const [open, setOpen] = useState(false);
@@ -69,11 +72,11 @@ export default function BottomNav({
   return (
     <>
       <DesktopRail />
-      <Link className="bottomnav__tv" href={TV_ACTION.href} aria-label={TV_ACTION.label}>
+      <Link className="bottomnav__tv" href={TV_ACTION.href} aria-label={navLabel(sprache, TV_ACTION.label)}>
         <Icon name={TV_ACTION.icon} size={20} />
-        <span>{TV_ACTION.label}</span>
+        <span>{navLabel(sprache, TV_ACTION.label)}</span>
       </Link>
-      <nav className="bottomnav" aria-label="Bereiche">
+      <nav className="bottomnav" aria-label={navLabel(sprache, "Bereiche")}>
         {primary.map((item) => {
           const active = isActive(pathname, item.href) || item.href === activeHref;
           return (
@@ -84,7 +87,7 @@ export default function BottomNav({
               aria-current={active ? "page" : undefined}
             >
               <Icon name={(item.icon ?? iconForHref(item.href)) as IconName} />
-              <span>{item.label}</span>
+              <span>{navLabel(sprache, item.label)}</span>
             </Link>
           );
         })}
@@ -98,7 +101,7 @@ export default function BottomNav({
             onClick={() => setOpen(true)}
           >
             <Icon name="grid" />
-            <span>Mehr</span>
+            <span>{navLabel(sprache, "Mehr")}</span>
           </button>
         ) : null}
       </nav>
@@ -116,7 +119,7 @@ export default function BottomNav({
           />
           <aside
             className="moreband__panel"
-            aria-label="Mehr"
+            aria-label={navLabel(sprache, "Mehr")}
             onPointerDown={(event) => {
               drag.current = { x: event.clientX, y: event.clientY };
             }}
@@ -133,18 +136,18 @@ export default function BottomNav({
             }}
           >
             <div className="moreband__head">
-              <p className="moreband__title">Mehr</p>
+              <p className="moreband__title">{navLabel(sprache, "Mehr")}</p>
               <button
                 type="button"
                 className="moreband__close"
-                aria-label="Mehr schließen"
+                aria-label={navLabel(sprache, "Mehr schließen")}
                 tabIndex={open ? 0 : -1}
                 onClick={close}
               >
                 <Icon name="close" />
               </button>
             </div>
-            <nav className="moreband__list" aria-label="Weitere Bereiche">
+            <nav className="moreband__list" aria-label={navLabel(sprache, "Weitere Bereiche")}>
               {more.map((item, index) => {
                 const active = isActive(pathname, item.href) || item.href === activeHref;
                 return (
@@ -158,7 +161,7 @@ export default function BottomNav({
                     onClick={() => setOpen(false)}
                   >
                     <Icon name={item.icon} />
-                    <span>{item.label}</span>
+                    <span>{navLabel(sprache, item.label)}</span>
                     <span className="moreband__arrow" aria-hidden>
                       <Icon name="chevron-right" size={20} />
                     </span>
@@ -167,7 +170,7 @@ export default function BottomNav({
               })}
             </nav>
             <InstallHint inline />
-            <p className="moreband__hint">Wischen oder daneben tippen schließt.</p>
+            <p className="moreband__hint">{navLabel(sprache, "Wischen oder daneben tippen schließt.")}</p>
           </aside>
         </div>
       ) : null}

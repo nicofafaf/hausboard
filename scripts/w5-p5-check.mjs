@@ -27,6 +27,7 @@ const sched = ohneKommentare(read("lib/push/scheduler.ts"));
 const prefs = ohneKommentare(read("lib/push/prefs.ts"));
 const actions = ohneKommentare(read("lib/push/actions.ts"));
 const repo = ohneKommentare(read("lib/repo.ts"));
+const texte = ohneKommentare(read("lib/i18n/texte.ts"));
 const form = ohneKommentare(read("components/settings/PushTriggerForm.tsx"));
 const schema = read("prisma/schema.prisma");
 const migration = read("prisma/migrations/20270102100000_push_erinnerung18/migration.sql");
@@ -38,7 +39,7 @@ check("Versand nur für eigene offene Aufgaben, ohne Urlaub/Abwesenheit und ohne
 check("Kurzer Text ohne Emojis", /Noch \$\{zahl\} offen:/.test(lib) && !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(lib + send));
 check("Scheduler ruft den 18-Uhr-Versand auf", /deliverErinnerung18Push/.test(sched) && /void deliverErinnerung18Push\(\)\.catch/.test(sched));
 check("Einstellung in DB: Spalte, Migration, Vorlesen und Speichern", /erinnerung18 Boolean @default\(true\)/.test(schema) && /ALTER TABLE "PushPref" ADD COLUMN "erinnerung18" BOOLEAN NOT NULL DEFAULT true/.test(migration) && /erinnerung18: row\?\.erinnerung18 \?\? true/.test(repo) && /erinnerung18: prefs\.erinnerung18 !== false/.test(repo));
-check("Schalter im Handy-Formular, nur eigene Person", /name="erinnerung18"/.test(form) && /Erinnerung 18 Uhr/.test(form) && /data-push-erinnerung18/.test(form) && /savePushTriggersAction/.test(actions) && /formData\.has\("erinnerung18"\)/.test(actions));
+check("Schalter im Handy-Formular, nur eigene Person", /name="erinnerung18"/.test(form) && (/Erinnerung 18 Uhr/.test(form) || /push\.erinnerung18/.test(form)) && /Erinnerung 18 Uhr/.test(texte) && /data-push-erinnerung18/.test(form) && /savePushTriggersAction/.test(actions) && /formData\.has\("erinnerung18"\)/.test(actions));
 
 const result = spawnSync(
   "npx",

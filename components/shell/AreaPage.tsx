@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { cookies } from "next/headers";
+import { leseSprache, SPRACHE_COOKIE, t } from "@/lib/i18n/sprache";
 import CardRow from "./CardRow";
 import { buildAreaPage, type AreaPageContent } from "@/lib/shell/page";
 
@@ -7,7 +9,7 @@ import { buildAreaPage, type AreaPageContent } from "@/lib/shell/page";
  * Die Hülle für jeden Bereich: Kopf, Bühne, Reihe, Fuß – in dieser Reihenfolge.
  * Sie bekommt Inhalte und kennt den Bereich selbst nicht.
  */
-export default function AreaPage({
+export default async function AreaPage({
   content,
   stage,
   action,
@@ -18,6 +20,7 @@ export default function AreaPage({
   action?: ReactNode;
 }) {
   const page = buildAreaPage(content);
+  const sprache = leseSprache((await cookies()).get(SPRACHE_COOKIE)?.value);
 
   return (
     <div className="areapage">
@@ -26,7 +29,7 @@ export default function AreaPage({
           return (
             <header className="areapage__head" key={section}>
               <Link className="areapage__back" href={page.backHref}>
-                <span aria-hidden>‹</span> Zurück
+                <span aria-hidden>‹</span> {t(sprache, "nav.zurueck")}
               </Link>
               <h1 className="areapage__title">{page.title}</h1>
               <p className="areapage__sentence">{page.sentence}</p>
@@ -36,7 +39,7 @@ export default function AreaPage({
 
         if (section === "buehne") {
           return (
-            <section className="areapage__stage" aria-label={`${page.title}: das Wichtigste`} key={section}>
+            <section className="areapage__stage" aria-label={`${page.title}: ${t(sprache, "nav.dasWichtigste")}`} key={section}>
               {stage}
             </section>
           );
@@ -44,8 +47,8 @@ export default function AreaPage({
 
         if (section === "reihe") {
           return (
-            <section className="areapage__row" key={section} aria-label={`${page.title}: weiter`}>
-              <CardRow cards={page.cards} label={`${page.title}: Karten`} />
+            <section className="areapage__row" key={section} aria-label={`${page.title}: ${t(sprache, "nav.weiter")}`}>
+              <CardRow cards={page.cards} label={`${page.title}: ${t(sprache, "nav.karten")}`} />
             </section>
           );
         }

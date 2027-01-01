@@ -5,6 +5,8 @@ import BottomNav from "./BottomNav";
 import StageClock from "./StageClock";
 import { Icon, type IconName } from "@/components/ui/hb/Icon";
 import { BrandMark, BrandWordmark } from "@/components/brand";
+import { navLabel } from "@/lib/i18n/ui";
+import type { Sprache } from "@/lib/i18n/texte";
 
 /**
  * Kopf und Leiste der Bühne – dieselben Markup-Klassen für Bühne und
@@ -14,10 +16,12 @@ export function StageHead({
   title,
   context,
   icon,
+  sprache = "de",
 }: {
   title: string;
   context?: ReactNode;
   icon?: IconName;
+  sprache?: Sprache;
 }) {
   return (
     <header className="stage__head">
@@ -28,9 +32,9 @@ export function StageHead({
         <span className="stage__brandtitle"><span aria-hidden>·</span> {title}</span>
       </p>
       <div className="stage__context">{context}</div>
-      <Link className="stage__connect" href="/verbinden" aria-label="Verbinden">
+      <Link className="stage__connect" href="/verbinden" aria-label={navLabel(sprache, "Verbinden")}>
         <Icon name="link" size={18} />
-        <span>Verbinden</span>
+        <span>{navLabel(sprache, "Verbinden")}</span>
       </Link>
       <StageClock />
     </header>

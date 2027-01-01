@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { AREAS, areaForPath } from "@/lib/shell/areas";
+import { bereichName, navLabel } from "@/lib/i18n/ui";
+import { useSprache } from "@/components/i18n/useSprache";
 import "./tv-area-bar.css";
 
 /**
@@ -13,6 +15,7 @@ import "./tv-area-bar.css";
  */
 export default function TvAreaBar() {
   const pathname = usePathname() ?? "/";
+  const sprache = useSprache();
   const activeArea = areaForPath(pathname);
   // Der Start /tv hat seine eigene Kartenreihe; dort keine zweite Leiste.
   const istStart = pathname === "/tv" || pathname.startsWith("/tv/koppeln");
@@ -26,7 +29,7 @@ export default function TvAreaBar() {
   if (istStart) return null;
 
   return (
-    <nav className="tvbar" aria-label="Bereiche">
+    <nav className="tvbar" aria-label={navLabel(sprache, "Bereiche")}>
       {[...AREAS]
         .sort((a, b) => a.order - b.order)
         .map((area) => {
@@ -39,7 +42,7 @@ export default function TvAreaBar() {
               className={active ? "tvbar__item is-active" : "tvbar__item"}
               aria-current={active ? "page" : undefined}
             >
-              <span className="tvbar__label">{area.title}</span>
+              <span className="tvbar__label">{bereichName(sprache, area.id)}</span>
             </Link>
           );
         })}

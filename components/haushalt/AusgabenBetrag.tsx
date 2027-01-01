@@ -8,6 +8,8 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { setzeAufgabeKostenAction, setzeEinkaufKostenAction } from "@/lib/haushalt/ausgabenActions";
 import { centsZuEingabe } from "@/lib/haushalt/ausgaben";
+import { t } from "@/lib/i18n/sprache";
+import type { Sprache } from "@/lib/i18n/texte";
 import "./ausgaben-betrag.css";
 
 export default function AusgabenBetrag({
@@ -15,13 +17,17 @@ export default function AusgabenBetrag({
   id,
   titel,
   cents,
+  sprache = "de",
 }: {
   art: "aufgabe" | "einkauf";
   id: string;
   titel: string;
   cents: number | null;
+  /** W8 P1: Formulartexte in der gewählten Sprache. */
+  sprache?: Sprache;
 }) {
   const router = useRouter();
+  const tr = (key: string) => t(sprache, key);
   const [wert, setWert] = useState(() => centsZuEingabe(cents));
   const [fehler, setFehler] = useState<string | null>(null);
   const [fertig, setFertig] = useState(false);
@@ -59,7 +65,7 @@ export default function AusgabenBetrag({
     >
       <label className="ausgabebetrag__label" htmlFor={feldId}>
         <span className="ausgabebetrag__titel">{titel}</span>
-        <span className="ausgabebetrag__hinweis">Kosten in Euro</span>
+        <span className="ausgabebetrag__hinweis">{tr("betrag.kosten")}</span>
       </label>
       <div className="ausgabebetrag__zeile">
         <input
@@ -77,7 +83,7 @@ export default function AusgabenBetrag({
           }}
         />
         <button type="submit" className="ausgabebetrag__knopf" disabled={pending}>
-          {pending ? "Speichert" : "Speichern"}
+          {pending ? tr("betrag.speichert") : tr("betrag.speichern")}
         </button>
       </div>
       {fehler ? (
@@ -87,7 +93,7 @@ export default function AusgabenBetrag({
       ) : null}
       {fertig && !fehler ? (
         <p className="ausgabebetrag__ok" role="status">
-          Gespeichert.
+          {tr("betrag.gespeichert")}
         </p>
       ) : null}
     </form>

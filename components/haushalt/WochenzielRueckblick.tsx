@@ -1,4 +1,6 @@
 import type { RueckblickPerson } from "@/lib/haushalt/wochenzielRueckblick";
+import { t } from "@/lib/i18n/sprache";
+import type { Sprache } from "@/lib/i18n/texte";
 import "./wochenziel-rueckblick.css";
 
 /**
@@ -9,15 +11,17 @@ export default function WochenzielRueckblick({
   zeilen,
   satz,
   erreicht,
+  sprache = "de",
 }: {
   zeilen: RueckblickPerson[];
   satz: string;
   erreicht: number;
+  sprache?: Sprache;
 }) {
   if (zeilen.length === 0) return null;
   return (
     <section className="wzrueck" data-wochenziel-rueckblick data-wochenziel-erreicht={erreicht}>
-      <h2 className="wzrueck__titel">Wochenziel</h2>
+      <h2 className="wzrueck__titel">{t(sprache, "wochenziel.titel")}</h2>
       {zeilen.map((zeile) => (
         <div
           key={zeile.id}

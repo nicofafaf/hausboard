@@ -47,9 +47,10 @@ export function auftrittErlaubt(reducedMotion: boolean, schonGesehen: boolean, d
   return true;
 }
 
-/** Ein kurzer, ruhiger Satz. */
-export function auftrittSatz(name?: string | null): string {
+/** Ein kurzer, ruhiger Satz; W8 P1: auch auf Englisch. */
+export function auftrittSatz(name?: string | null, sprache: "de" | "en" = "de"): string {
   const sauber = (name ?? "").trim();
+  if (sprache === "en") return sauber ? `All set, ${sauber}.` : "All set.";
   return sauber ? `Alles bereit, ${sauber}.` : "Alles bereit.";
 }
 
