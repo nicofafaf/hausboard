@@ -106,7 +106,8 @@ try {
     const erwartet = titelText.includes("Nico") && titelText.includes("Selina");
     check("Tausch zeigt Nico → Selina", erwartet);
     const btnNico = row.locator('button[type="submit"]').first();
-    await btnNico.click();
+    // Klick per DOM, damit ein schnelles Neu-Rendern der Server-Action nicht mit Playwrights Klick-Warten kollidiert.
+    await btnNico.evaluate((el) => (el).click());
     await admin
       .waitForFunction(
         () => (document.querySelector("[data-tausch-stand]")?.textContent ?? "").includes("Wartet auf"),
@@ -128,7 +129,7 @@ try {
       const btnSelina = rowS.locator('button[type="submit"]').first();
       const label = ((await btnSelina.innerText()) || "").trim();
       check("Selina-Knopf heißt Annehmen", label === "Annehmen", label);
-      await btnSelina.click();
+      await btnSelina.evaluate((el) => (el).click());
       await selinaPage
         .waitForFunction(() => !document.querySelector("[data-tausch-row]"), null, { timeout: 8000 })
         .catch(() => {});
