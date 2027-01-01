@@ -93,16 +93,21 @@ body.has-tvbar .tvof {
   display: inline-flex;
   align-items: center;
   gap: 18px;
+  min-width: 56px;
   min-height: 56px;
+  padding: 0 10px;
+  margin-left: -10px;
   color: var(--tvof-light);
   text-decoration: none;
+  border-radius: 12px;
   outline: none;
 }
 
-.tvof__brand:focus,
-.tvof__brand:focus-visible {
-  outline: none !important;
-  box-shadow: none !important;
+/* W6 P5: sichtbarer Fokusring und Ziel ≥ 56 px auch für die Marke. */
+.tvof__brand:focus-visible,
+.tvof__brand:focus {
+  outline: 3px solid var(--tvof-brass);
+  outline-offset: 3px;
 }
 
 .tvof__mark {

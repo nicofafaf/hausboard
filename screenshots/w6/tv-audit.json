@@ -1,0 +1,1484 @@
+{
+  "generatedAt": "2027-01-01T07:44:53.778Z",
+  "viewport": "1280x720",
+  "checker": "scripts/w6-p5-check.mjs",
+  "limits": {
+    "fontPx": 28,
+    "targetPx": 56,
+    "contrast": "4.5:1"
+  },
+  "routes": [
+    {
+      "route": "/tv",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 30,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 4,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 184,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "button",
+          "visible": true,
+          "label": "Hallo."
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "a",
+        "cls": "tvd__ziel is-focus",
+        "label": "Haus",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      }
+    },
+    {
+      "route": "/tv/activity",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/activity",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 20,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 9,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 237,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "button",
+          "visible": true,
+          "label": "01Neue Partie"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "button",
+        "cls": "act-menu__item",
+        "label": "02So geht's",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      }
+    },
+    {
+      "route": "/tv/budget",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/budget",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 34,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 9,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 237,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "a",
+          "visible": true,
+          "label": "0 EinträgeAusgegeben0,00 €Kein"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "a",
+        "cls": "tvbar__item",
+        "label": "Heute",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "none"
+      }
+    },
+    {
+      "route": "/tv/buehne",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/buehne",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 26,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 10,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 190,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "a",
+          "visible": true,
+          "label": "HeuteÜbersicht"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "a",
+        "cls": "tvbar__item is-active",
+        "label": "Heute",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "none"
+      }
+    },
+    {
+      "route": "/tv/chronik",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/chronik",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 20,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 5,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 237,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "a",
+          "visible": true,
+          "label": "Heute"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "a",
+        "cls": "tvbar__item",
+        "label": "Alltag",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "none"
+      }
+    },
+    {
+      "route": "/tv/einkauf",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/einkauf",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 17,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 10,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 180,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "button",
+          "visible": true,
+          "label": "Milch2 l"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "a",
+        "cls": "tveinkauf__zurueck",
+        "label": "Zurück",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      }
+    },
+    {
+      "route": "/tv/einstellungen",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/einstellungen",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 26,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 5,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 237,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "a",
+          "visible": true,
+          "label": "Heute"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "a",
+        "cls": "tvbar__item",
+        "label": "Alltag",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "none"
+      }
+    },
+    {
+      "route": "/tv/erinnerung",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/erinnerung",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 19,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 5,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 237,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "a",
+          "visible": true,
+          "label": "Heute"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "a",
+        "cls": "tvbar__item is-active",
+        "label": "Alltag",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "none"
+      }
+    },
+    {
+      "route": "/tv/erinnerung/abend",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/erinnerung/abend",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 37,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 6,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 237,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "button",
+          "visible": true,
+          "label": "FeierabendGemeinsam5 Aufgaben"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "a",
+        "cls": "tvbar__item",
+        "label": "Heute",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "none"
+      }
+    },
+    {
+      "route": "/tv/essen",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/essen",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 28,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 10,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 227,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "a",
+          "visible": true,
+          "label": "AlltagGratis"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "a",
+        "cls": "tvbar__item",
+        "label": "Heute",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "none"
+      }
+    },
+    {
+      "route": "/tv/essen/duell",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/essen/duell",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 21,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 5,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 237,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "section",
+          "visible": true,
+          "label": "Koch-DuellNoch kein Duell.Zwei"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "a",
+        "cls": "tvbar__item",
+        "label": "Heute",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "none"
+      }
+    },
+    {
+      "route": "/tv/essen/rad",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/essen/rad",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 9,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 6,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 151,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "button",
+          "visible": true,
+          "label": "Zurück"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "a",
+        "cls": "tvbar__item",
+        "label": "Heute",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "none"
+      }
+    },
+    {
+      "route": "/tv/essen/sammlung",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/essen/sammlung",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 52,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 14,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 81,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "article",
+          "visible": true,
+          "label": "Adas Polo – Linsenreis mit Ros"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "article",
+        "cls": "tvka-card tvsam__card is-unseen is-activ",
+        "label": "Affogato al CaffèAlltag35 Min.",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "none"
+      }
+    },
+    {
+      "route": "/tv/familieparty",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/familieparty",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 26,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 9,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 237,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "a",
+          "visible": true,
+          "label": "FamiliePartyLobby öffnen · Cod"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "a",
+        "cls": "tvbar__item",
+        "label": "Heute",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "none"
+      }
+    },
+    {
+      "route": "/tv/figur",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/figur",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 14,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 10,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 123,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "button",
+          "visible": true,
+          "label": "Stehen"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "button",
+        "cls": "tvf__pose",
+        "label": "Winken",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      }
+    },
+    {
+      "route": "/tv/haus",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/haus",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 29,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 10,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 229,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "a",
+          "visible": true,
+          "label": "Küche6 offen"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "a",
+        "cls": "tvbar__item",
+        "label": "Heute",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "none"
+      }
+    },
+    {
+      "route": "/tv/kisten",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/kisten",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 30,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 9,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 237,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "a",
+          "visible": true,
+          "label": "Nachttischkiste10 TalerSchnell"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "a",
+        "cls": "tvbar__item",
+        "label": "Heute",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "none"
+      }
+    },
+    {
+      "route": "/tv/kopfgeld",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/kopfgeld",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 38,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 12,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 166,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "button",
+          "visible": true,
+          "label": "Standard 36"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "button",
+        "cls": "kftv__segment",
+        "label": "Blitz 20",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      }
+    },
+    {
+      "route": "/tv/koppeln",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/koppeln",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 14,
+        "imageBgCount": 4,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 1,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 246,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "button",
+          "visible": true,
+          "label": "Gast freigeben"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "button",
+        "cls": "tvpair__guestbtn",
+        "label": "Gast freigeben",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      }
+    },
+    {
+      "route": "/tv/lobby",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/lobby",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 25,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 6,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 237,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "button",
+          "visible": true,
+          "label": "Lobby schließen"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "a",
+        "cls": "tvbar__item",
+        "label": "Heute",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "none"
+      }
+    },
+    {
+      "route": "/tv/muell",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/muell",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 26,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 9,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 237,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "a",
+          "visible": true,
+          "label": "RestmüllKein Termin"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "a",
+        "cls": "tvbar__item",
+        "label": "Heute",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "none"
+      }
+    },
+    {
+      "route": "/tv/nullstunde",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/nullstunde",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 46,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 15,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 88,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "button",
+          "visible": true,
+          "label": "An"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "button",
+        "cls": "nstv__segment",
+        "label": "Aus",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      }
+    },
+    {
+      "route": "/tv/offen",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/offen",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 41,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 6,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 237,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "a",
+          "visible": true,
+          "label": "HAUSBOARD"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "a",
+        "cls": "tvbar__item",
+        "label": "Heute",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "none"
+      }
+    },
+    {
+      "route": "/tv/pack",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/pack",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 19,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 5,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 237,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "a",
+          "visible": true,
+          "label": "Heute"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "a",
+        "cls": "tvbar__item",
+        "label": "Alltag",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "none"
+      }
+    },
+    {
+      "route": "/tv/rueckblick",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/rueckblick",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 24,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 8,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 237,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "a",
+          "visible": true,
+          "label": "Punkte0 Punkte · 0 erledigt"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "a",
+        "cls": "tvbar__item",
+        "label": "Heute",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "none"
+      }
+    },
+    {
+      "route": "/tv/schwarzmarkt",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/schwarzmarkt",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 42,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 13,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 134,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "button",
+          "visible": true,
+          "label": "Standard"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "button",
+        "cls": "smtv__segment",
+        "label": "Blitz",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      }
+    },
+    {
+      "route": "/tv/sonntag",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/sonntag",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 26,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 9,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 237,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "a",
+          "visible": true,
+          "label": "Abschluss0 Taler gutgeschriebe"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "a",
+        "cls": "tvbar__item",
+        "label": "Heute",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "none"
+      }
+    },
+    {
+      "route": "/tv/sonntag/ritual",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/sonntag/ritual",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 36,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 11,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 130,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "button",
+          "visible": true,
+          "label": "Abschluss"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "button",
+        "cls": "tvka-card stv-card is-active",
+        "label": "Rückblick",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "none"
+      }
+    },
+    {
+      "route": "/tv/spiele",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/spiele",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 22,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 12,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 237,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "a",
+          "visible": true,
+          "label": "PARTYSPIELFamiliePartyStartet "
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "a",
+        "cls": "tvbar__item",
+        "label": "Heute",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "none"
+      }
+    },
+    {
+      "route": "/tv/timer",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/timer",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 18,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 15,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 94,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "a",
+          "visible": true,
+          "label": "Heute"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "a",
+        "cls": "tvbar__item",
+        "label": "Alltag",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "none"
+      }
+    },
+    {
+      "route": "/tv/uebersicht",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/uebersicht",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 50,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 21,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 83,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "a",
+          "visible": true,
+          "label": "FernbedienungNicht gekoppelt"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "a",
+        "cls": "tvbar__item",
+        "label": "Heute",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "none"
+      }
+    },
+    {
+      "route": "/tv/ziele",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/ziele",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 15,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 6,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 160,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "a",
+          "visible": true,
+          "label": "Zurück"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "a",
+        "cls": "tvbar__item",
+        "label": "Heute",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "none"
+      }
+    },
+    {
+      "route": "/tv/zug",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/zug",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 24,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 8,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 237,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "a",
+          "visible": true,
+          "label": "NicoNoch nicht gezogen · Frei"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "a",
+        "cls": "tvbar__item",
+        "label": "Heute",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "none"
+      }
+    },
+    {
+      "route": "/tv/zug/ziehen",
+      "result": "OK",
+      "reasons": [],
+      "finalPath": "/tv/zug/ziehen",
+      "status": 200,
+      "hint": null,
+      "pageErrors": [],
+      "data": {
+        "status": null,
+        "textCount": 26,
+        "imageBgCount": 0,
+        "smallFonts": [],
+        "smallFontCount": 0,
+        "minFont": 28,
+        "lowContrast": [],
+        "lowContrastCount": 0,
+        "targetCount": 5,
+        "smallTargets": [],
+        "smallTargetCount": 0,
+        "minTarget": {
+          "w": 237,
+          "h": 56
+        },
+        "focusStart": {
+          "tag": "article",
+          "visible": true,
+          "label": "NicoWartet auf den Zug"
+        },
+        "scrollW": 1280,
+        "scrollH": 720,
+        "innerW": 1280,
+        "innerH": 720
+      },
+      "ring": {
+        "ok": true,
+        "tag": "a",
+        "cls": "tvbar__item",
+        "label": "Heute",
+        "outline": "solid 3px rgb(201, 162, 39)",
+        "shadow": "none"
+      }
+    }
+  ],
+  "skippedDynamic": [
+    "/tv/essen/[box]"
+  ],
+  "summary": {
+    "routes": 34,
+    "passed": 34,
+    "failed": 0,
+    "skipped": 0,
+    "deviations": 0
+  }
+}

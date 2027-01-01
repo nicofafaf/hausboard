@@ -10,6 +10,7 @@ import TvRemoteBridge from "@/components/tv/TvRemoteBridge";
 import TvIdleRest from "@/components/tv/TvIdleRest";
 import TvConnectHost from "@/components/connect/TvConnectHost";
 import TvSpielUebergang from "@/components/tv/TvSpielUebergang";
+import TvFokusStart from "@/components/tv/TvFokusStart";
 import "./tv-base.css";
 import "./tv-aufgabe.css";
 import "./tv-wave-i.css";
@@ -32,6 +33,7 @@ export default function TvLayout({ children }: { children: React.ReactNode }) {
       <div className="tv-leinwand">
         <div className="tv-shell tv-route">
           <TvBackMemory />
+          <TvFokusStart />
           <TvKeys />
           <TvAreaBar />
           <div className="tv-shell__main">
