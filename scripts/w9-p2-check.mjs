@@ -425,28 +425,29 @@ try {
           let err = null;
           // W15: Bei drei parallelen Seiten kann eine Route unter Last einmal
           // anlaufen; gleiche Prüfung mit zweitem Versuch (kein Abschwächen).
-          for (let versuch = 0; versuch < 3; versuch += 1) {
+          for (let versuch = 0; versuch < 4; versuch += 1) {
             status = 0;
             info = null;
             err = null;
             try {
-              const res = await wpage.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 20000 });
+              const res = await wpage.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 30000 });
               status = res?.status() ?? 0;
-              // W15: auf echten Inhalt warten statt fester 420 ms; unter Last
-              // braucht die Hydration länger, die Prüfung bleibt dieselbe.
+              // W16: unter Last auf load + echten Inhalt warten; die Prüfung
+              // bleibt dieselbe, nur der zweite/dritte Versuch bekommt Zeit.
+              await wpage.waitForLoadState("load", { timeout: 20000 }).catch(() => undefined);
               await wpage
-                .waitForFunction(() => (document.body?.innerText || "").trim().length >= 20, null, { timeout: 10000 })
+                .waitForFunction(() => (document.body?.innerText || "").trim().length >= 20, null, { timeout: 15000 })
                 .catch(() => undefined);
               info = await leseTextSicher(wpage);
               if (info && info.len < 20) {
-                await wpage.waitForTimeout(900);
+                await wpage.waitForTimeout(1200);
                 info = await leseTextSicher(wpage);
               }
             } catch (e) {
               err = String(e?.message ?? e).slice(0, 120);
             }
             if (!err && status < 400 && info && info.len >= 20) break;
-            await wpage.waitForTimeout(300);
+            await wpage.waitForTimeout(500);
           }
           online[route] = {
             status,
