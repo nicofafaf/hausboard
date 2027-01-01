@@ -56,13 +56,15 @@ const HIDE_WELCOME = (dayKey) => {
 };
 const hideWelcome = (ctx) => ctx.addInitScript(HIDE_WELCOME, HEUTE);
 
-const { base, states, env, cleanup } = await startTvCheck({
+const { base, swPfad, states, env, cleanup } = await startTvCheck({
   stateSpecs: { W7_ADMIN: "admin" },
+  swKopie: true,
 });
 
 let browser;
 let swOriginal = null;
-const swPath = path.join(ROOT, "public", "sw.js");
+let swPath = path.join(ROOT, "public", "sw.js");
+if (swPfad) swPath = swPfad;
 
 async function waitController(page) {
   const has = await page

@@ -84,6 +84,16 @@ const ROUTES = [
   ["/essen/kisten/staffel", "Kistenstaffel"],
   ["/essen/kisten/alltag", "Kiste Alltag"],
   ["/essen/duell", "Koch-Duell"],
+  // W11 P1: FamilieParty-Pad in allen Zuständen (nur mit Prüfflag HAUSBOARD_TEST_DIALOGE=1).
+  ["/familieparty/pad?zustand=live", "FamilieParty-Pad live"],
+  ["/familieparty/pad?zustand=gabelung", "FamilieParty-Pad Gabelung"],
+  ["/familieparty/pad?zustand=zoll", "FamilieParty-Pad Zoll"],
+  ["/familieparty/pad?zustand=duell", "FamilieParty-Pad Duell"],
+  ["/familieparty/pad?zustand=duell-ergebnis", "FamilieParty-Pad Duellergebnis"],
+  ["/familieparty/pad?zustand=duell-sieg", "FamilieParty-Pad Duellsieg"],
+  ["/familieparty/pad?zustand=finale", "FamilieParty-Pad Finale"],
+  ["/familieparty/pad?zustand=ergebnis", "FamilieParty-Pad Ergebnis"],
+  ["/familieparty/pad?zustand=minigame", "FamilieParty-Pad Minigame"],
 ];
 
 // W9 P1: TV-Screens im English-Modus (eigener Kontext mit TV-Anmeldung).
@@ -133,6 +143,23 @@ const TV_ROUTES = [
   ["/tv/nullstunde?test_dialog=nullstunde-protokoll", "TV-Nullstunde Protokoll"],
   ["/tv/schwarzmarkt?test_dialog=schwarzmarkt-lauf", "TV-Schwarzmarkt läuft"],
   ["/tv/schwarzmarkt?test_dialog=schwarzmarkt-wertung", "TV-Schwarzmarkt Wertung"],
+  // W11 P1: FamilieParty-Livebildschirm, tiefe Kopfgeld-/Trink-Zustände und weitere TV-Zustände.
+  ["/tv/familieparty?test_dialog=familieparty-live", "TV-FamilieParty live"],
+  ["/tv/familieparty?test_dialog=familieparty-gabelung", "TV-FamilieParty Gabelung"],
+  ["/tv/familieparty?test_dialog=familieparty-zoll", "TV-FamilieParty Zoll"],
+  ["/tv/familieparty?test_dialog=familieparty-duell", "TV-FamilieParty Duell"],
+  ["/tv/familieparty?test_dialog=familieparty-duell-ergebnis", "TV-FamilieParty Duellergebnis"],
+  ["/tv/familieparty?test_dialog=familieparty-duell-sieg", "TV-FamilieParty Duellsieg"],
+  ["/tv/familieparty?test_dialog=familieparty-finale", "TV-FamilieParty Finale"],
+  ["/tv/familieparty?test_dialog=familieparty-ergebnis", "TV-FamilieParty Ergebnis"],
+  ["/tv/familieparty?test_dialog=familieparty-minigame", "TV-FamilieParty Minigame"],
+  ["/tv/kopfgeld?test_dialog=kopfgeld-trink", "TV-Kopfgeld Trinken"],
+  ["/tv/kopfgeld?test_dialog=kopfgeld-duell", "TV-Kopfgeld Duell"],
+  ["/tv/kopfgeld?test_dialog=kopfgeld-duell-ergebnis", "TV-Kopfgeld Duellergebnis"],
+  ["/tv/figur?test_dialog=figur-pose", "TV-Figur Pose"],
+  ["/tv/koppeln?test_dialog=koppeln-code", "TV-Koppeln Code"],
+  ["/tv/lobby?test_dialog=lobby-spieler", "TV-Lobby Spieler"],
+  ["/tv/timer?test_dialog=timer-lauf", "TV-Timer laufend"],
 ];
 
 // Deutsche Oberflächenwörter. Wörter, die im Englischen gleich heißen
@@ -195,6 +222,16 @@ function inhaltsAllowlist() {
     const src = read(file);
     for (const m of src.matchAll(/"([^"\n]{4,})"/g)) out.add(m[1]);
   }
+  // W11 P1: FamilieParty-Spielinhalte (Handkarten, Ereigniskarten, Gegenstände,
+  // Orts- und Wirkungstexte) sind Nutzerinhalt wie Gerichte, keine Oberfläche.
+  for (const file of ["lib/familieparty/handkarten.ts", "lib/familieparty/cards.ts", "lib/familieparty/ereignis-karten.ts", "lib/familieparty/items.ts"]) {
+    const src = read(file);
+    for (const m of src.matchAll(/"([^"\n]{4,})"/g)) out.add(m[1]);
+  }
+  for (const file of ["lib/familieparty/design.ts"]) {
+    const src = read(file);
+    for (const m of src.matchAll(/(?:name|effect|title|beschreibung):\s*"([^"\n]{4,})"/g)) out.add(m[1]);
+  }
   // Aufgaben-Titel der Pakete: alle Zeichenketten in aufgabe(...)- und paket(...)-Aufrufen sind Inhalte.
   for (const file of ["lib/vorlagen/catalog.ts", "lib/vorlagen/pakete.ts"]) {
     for (const row of read(file).split("\n")) {
@@ -242,10 +279,46 @@ const { base, states, cleanup } = await startTvCheck({
 const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
 const allow = inhaltsAllowlist();
 const quellen = quellenIndex();
-const reste = [];
-const pageReports = [];
 
-try {
+// W11 P4: Die Seiten werden parallel in eigenen Browser-Kontexten gescannt.
+// Jeder Arbeiter hat einen eigenen Admin- und TV-Kontext (gleiche Einstellungen
+// wie früher); die Reihenfolge der Ausgabe bleibt die Reihenfolge von ROUTES
+// und TV_ROUTES. Mit W8_SCAN_ARBEITER lässt sich die Zahl der Arbeiter setzen.
+const ARBEITER = Math.max(1, Math.min(8, Number(process.env.W8_SCAN_ARBEITER ?? 5) || 5));
+const ADMIN_TIEFEN = new Set(["/personen", "/verbinden", "/tag", "/essen", "/essen/sammlung", "/haus"]);
+const scanNaechte = [
+  ...ROUTES.map(([route, name]) => ({ art: "admin", route, name })),
+  ...TV_ROUTES.map(([route, name]) => ({ art: "tv", route, name })),
+];
+const scanErgebnisse = new Array(scanNaechte.length);
+
+function bereinige(text) {
+  let cleaned = text
+    .replace(/HausBoard/g, " ")
+    .replace(/\b\d{1,2}\.\d{1,2}\.\d{2,4}\b/g, " ")
+    // W10 P1: Zylinder-Hinweise sind Rätselinhalt (dynamische Sätze aus lib/nullstunde/hinweise.ts).
+    .replace(/Zylinder \d+[^.]{0,80}\./g, " ")
+    .replace(/Alle Zylinder ergeben zusammen \d+\./g, " ");
+  // Inhaltsdaten entfernen (längste zuerst).
+  for (const item of allow) {
+    if (item.length >= 3 && cleaned.includes(item)) cleaned = cleaned.split(item).join(" ");
+  }
+  return cleaned;
+}
+
+function sammleTreffer(route, cleaned) {
+  const hits = new Set();
+  for (const m of cleaned.matchAll(WORT_RE)) hits.add(m[1]);
+  const resteListe = [];
+  for (const hit of hits) {
+    const pos = cleaned.indexOf(hit);
+    const snippet = cleaned.slice(Math.max(0, pos - 28), Math.min(cleaned.length, pos + hit.length + 28)).replace(/\s+/g, " ").trim();
+    resteListe.push({ route, wort: hit, ausschnitt: snippet, quelle: quellen.get(hit) ?? "?" });
+  }
+  return { hits: [...hits], resteListe };
+}
+
+async function neuerAdminKontext() {
   const ctx = await browser.newContext({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
@@ -266,70 +339,18 @@ try {
       // Ohne Speicher bleibt der erste Besuch sichtbar.
     }
   });
-  const page = await ctx.newPage();
-  let shots = 0;
+  return ctx;
+}
 
-  for (const [route, name] of ROUTES) {
-    const res = await page.goto(`${base}${route}`, { waitUntil: "domcontentloaded" });
-    await page.waitForTimeout(1200);
-    // Aufklappbare Details öffnen, damit auch ihre Texte sichtbar werden.
-    await page.evaluate(() => {
-      document.querySelectorAll("details").forEach((d, i) => {
-        if (i < 12) d.open = true;
-      });
-    });
-    // W10 P1: Haus 3D – einen Raum wählen, damit die Detailkarte sichtbar wird.
-    if (route === "/haus/3d") {
-      const raumKnopf = page.locator(".h3d__rowbtn").first();
-      if ((await raumKnopf.count()) > 0) {
-        await raumKnopf.click({ force: true }).catch(() => {});
-        await page.waitForTimeout(300);
-      }
-    }
-    await page.waitForTimeout(150);
-    const text = await page.evaluate(() => document.body.innerText || "");
-    let cleaned = text
-      .replace(/HausBoard/g, " ")
-      .replace(/\b\d{1,2}\.\d{1,2}\.\d{2,4}\b/g, " ")
-      // W10 P1: Zylinder-Hinweise sind Rätselinhalt (dynamische Sätze aus lib/nullstunde/hinweise.ts).
-      .replace(/Zylinder \d+[^.]{0,80}\./g, " ")
-      .replace(/Alle Zylinder ergeben zusammen \d+\./g, " ");
-    // Inhaltsdaten entfernen (längste zuerst).
-    for (const item of allow) {
-      if (item.length >= 3 && cleaned.includes(item)) cleaned = cleaned.split(item).join(" ");
-    }
-    const hits = new Set();
-    for (const m of cleaned.matchAll(WORT_RE)) hits.add(m[1]);
-    const snippets = [];
-    for (const hit of hits) {
-      const pos = cleaned.indexOf(hit);
-      const snippet = cleaned.slice(Math.max(0, pos - 28), Math.min(cleaned.length, pos + hit.length + 28)).replace(/\s+/g, " ").trim();
-      const quelle = quellen.get(hit) ?? "?";
-      reste.push({ route, wort: hit, ausschnitt: snippet, quelle });
-      snippets.push(`${hit} @ ${quelle}`);
-    }
-    pageReports.push({ route, name, status: res?.status() ?? null, treffer: [...hits], anzahl: hits.size });
-    if (route === "/" || route === "/mehr") {
-      await page.screenshot({ path: path.join(ROOT, "screenshots", "w8", `handy-en-${route === "/" ? "start" : "mehr"}-390x844.png`) });
-      shots += 1;
-    }
-    if (["/personen", "/verbinden", "/tag", "/essen", "/essen/sammlung", "/haus"].includes(route)) {
-      const datei = `${route === "/" ? "start" : route.replace(/^\//, "").replace(/\//g, "-")}-en-390x844.png`;
-      await page.screenshot({ path: path.join(ROOT, "screenshots", "w9", `w9-p1-${datei}`) });
-      shots += 1;
-    }
-  }
-  await ctx.close();
-
-  // W9 P1: TV-Screens im English-Modus.
-  const tvCtx = await browser.newContext({
+async function neuerTvKontext() {
+  const ctx = await browser.newContext({
     viewport: { width: 1280, height: 720 },
     storageState: states.W8_TV,
   });
-  await tvCtx.addCookies([
+  await ctx.addCookies([
     { name: "hausboard.sprache", value: "en", domain: "127.0.0.1", path: "/", expires: Math.floor(Date.now() / 1000) + 3600 },
   ]);
-  await tvCtx.addInitScript(() => {
+  await ctx.addInitScript(() => {
     try {
       window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
       window.localStorage.setItem("hausboard.auftritt.tv.v1", "1");
@@ -338,50 +359,146 @@ try {
       // Ohne Speicher bleibt der erste Besuch sichtbar.
     }
   });
-  const tvPage = await tvCtx.newPage();
-  for (const [route, name] of TV_ROUTES) {
-    let res = null;
+  return ctx;
+}
+
+// W11: Unter Last (mehrere Arbeiter) kann das gestreamte HTML erst nach der
+// ersten Ankunft vollständig umgeschaltet sein. Deshalb warten, bis der sichtbare
+// Text zweimal hintereinander gleich bleibt (höchstens 4 s zusätzlich).
+async function warteAufStabilenText(page, startMs = 700) {
+  await page.waitForTimeout(startMs);
+  let letzter = "";
+  let gleich = 0;
+  for (let i = 0; i < 20 && gleich < 2; i += 1) {
+    const text = await page.evaluate(() => document.body.innerText || "").catch(() => "");
+    if (text && text === letzter) gleich += 1;
+    else {
+      letzter = text;
+      gleich = 0;
+    }
+    if (gleich < 2) await page.waitForTimeout(200);
+  }
+}
+
+async function geheZu(page, route) {
+  // W11: Unter Last kann ein Seitenaufruf länger dauern; großzügiger Timeout und ein zweiter Versuch.
+  for (let versuch = 0; versuch < 2; versuch += 1) {
     try {
-      res = await tvPage.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 25000 });
-    } catch {
-      pageReports.push({ route, name, status: null, treffer: [], anzahl: 0, hinweis: "nicht erreichbar" });
-      continue;
-    }
-    await tvPage.waitForTimeout(1400);
-    const text = await tvPage.evaluate(() => document.body.innerText || "");
-    let cleaned = text
-      .replace(/HausBoard/g, " ")
-      .replace(/\b\d{1,2}\.\d{1,2}\.\d{2,4}\b/g, " ")
-      // W10 P1: Zylinder-Hinweise sind Rätselinhalt (dynamische Sätze aus lib/nullstunde/hinweise.ts).
-      .replace(/Zylinder \d+[^.]{0,80}\./g, " ")
-      .replace(/Alle Zylinder ergeben zusammen \d+\./g, " ");
-    for (const item of allow) {
-      if (item.length >= 3 && cleaned.includes(item)) cleaned = cleaned.split(item).join(" ");
-    }
-    const hits = new Set();
-    for (const m of cleaned.matchAll(WORT_RE)) hits.add(m[1]);
-    const snippets = [];
-    for (const hit of hits) {
-      const pos = cleaned.indexOf(hit);
-      const snippet = cleaned.slice(Math.max(0, pos - 28), Math.min(cleaned.length, pos + hit.length + 28)).replace(/\s+/g, " ").trim();
-      const quelle = quellen.get(hit) ?? "?";
-      reste.push({ route, wort: hit, ausschnitt: snippet, quelle });
-      snippets.push(`${hit} @ ${quelle}`);
-    }
-    pageReports.push({ route, name: `${name} TV`, status: res?.status() ?? null, treffer: [...hits], anzahl: hits.size });
-    if (route === "/tv" || route === "/tv/uebersicht") {
-      await tvPage.screenshot({ path: path.join(ROOT, "screenshots", "w9", `w9-p1-tv-${route === "/tv" ? "start" : "uebersicht"}-1280x720.png`) });
-    }
-    // W10 P1: Belege für die Spiel-Screens (laufend, Protokoll, Wertung, FamilieParty-Szenen).
-    if (route.includes("test_dialog=") || route.includes("szene=")) {
-      const datei = route.replace(/^\/tv\//, "").replace(/[?=&]/g, "-");
-      await tvPage.screenshot({ path: path.join(ROOT, "screenshots", "w10", `w10-p1-${datei}-1280x720.png`) });
+      return await page.goto(`${base}${route}`, { waitUntil: "load", timeout: 60000 });
+    } catch (error) {
+      if (versuch === 1) throw error;
+      await page.waitForTimeout(500);
     }
   }
-  await tvCtx.close();
+  return null;
+}
+
+async function scanneAdmin(page, route, name) {
+  const res = await geheZu(page, route);
+  await warteAufStabilenText(page);
+  // Aufklappbare Details öffnen, damit auch ihre Texte sichtbar werden.
+  await page.evaluate(() => {
+    document.querySelectorAll("details").forEach((d, i) => {
+      if (i < 12) d.open = true;
+    });
+  });
+  // W10 P1: Haus 3D – einen Raum wählen, damit die Detailkarte sichtbar wird.
+  if (route === "/haus/3d") {
+    const raumKnopf = page.locator(".h3d__rowbtn").first();
+    if ((await raumKnopf.count()) > 0) {
+      await raumKnopf.click({ force: true }).catch(() => {});
+      await page.waitForTimeout(300);
+    }
+  }
+  await page.waitForTimeout(150);
+  const text = await page.evaluate(() => document.body.innerText || "");
+  const { hits, resteListe } = sammleTreffer(route, bereinige(text));
+  if (route === "/" || route === "/mehr") {
+    await page.screenshot({ path: path.join(ROOT, "screenshots", "w8", `handy-en-${route === "/" ? "start" : "mehr"}-390x844.png`) });
+  }
+  if (ADMIN_TIEFEN.has(route)) {
+    const datei = `${route.replace(/^\//, "").replace(/\//g, "-")}-en-390x844.png`;
+    await page.screenshot({ path: path.join(ROOT, "screenshots", "w9", `w9-p1-${datei}`) });
+  }
+  return {
+    report: { route, name, status: res?.status() ?? null, treffer: hits, anzahl: hits.length },
+    reste: resteListe,
+  };
+}
+
+async function scanneTv(page, route, name) {
+  let res = null;
+  try {
+    res = await geheZu(page, route);
+  } catch {
+    return { report: { route, name: `${name} TV`, status: null, treffer: [], anzahl: 0, hinweis: "nicht erreichbar" }, reste: [] };
+  }
+  await warteAufStabilenText(page, 900);
+  const text = await page.evaluate(() => document.body.innerText || "");
+  const { hits, resteListe } = sammleTreffer(route, bereinige(text));
+  if (route === "/tv" || route === "/tv/uebersicht") {
+    await page.screenshot({ path: path.join(ROOT, "screenshots", "w9", `w9-p1-tv-${route === "/tv" ? "start" : "uebersicht"}-1280x720.png`) });
+  }
+  // W10 P1: Belege für die Spiel-Screens (laufend, Protokoll, Wertung, FamilieParty-Szenen).
+  if (route.includes("test_dialog=") || route.includes("szene=")) {
+    const datei = route.replace(/^\/tv\//, "").replace(/[?=&]/g, "-");
+    await page.screenshot({ path: path.join(ROOT, "screenshots", "w10", `w10-p1-${datei}-1280x720.png`) });
+  }
+  return {
+    report: { route, name: `${name} TV`, status: res?.status() ?? null, treffer: hits, anzahl: hits.length },
+    reste: resteListe,
+  };
+}
+
+const scanStart = Date.now();
+try {
+  const arbeiterListe = [];
+  for (let nr = 0; nr < Math.min(ARBEITER, scanNaechte.length); nr += 1) {
+    arbeiterListe.push(
+      (async () => {
+        let adminCtx = null;
+        let tvCtx = null;
+        try {
+          for (let i = nr; i < scanNaechte.length; i += Math.min(ARBEITER, scanNaechte.length)) {
+            const auftrag = scanNaechte[i];
+            if (auftrag.art === "admin") {
+              if (!adminCtx) adminCtx = await neuerAdminKontext();
+              const page = await adminCtx.newPage();
+              try {
+                scanErgebnisse[i] = await scanneAdmin(page, auftrag.route, auftrag.name);
+              } finally {
+                await page.close().catch(() => undefined);
+              }
+            } else {
+              if (!tvCtx) tvCtx = await neuerTvKontext();
+              const page = await tvCtx.newPage();
+              try {
+                scanErgebnisse[i] = await scanneTv(page, auftrag.route, auftrag.name);
+              } finally {
+                await page.close().catch(() => undefined);
+              }
+            }
+          }
+        } finally {
+          await adminCtx?.close().catch(() => undefined);
+          await tvCtx?.close().catch(() => undefined);
+        }
+      })(),
+    );
+  }
+  await Promise.all(arbeiterListe);
 } finally {
   await browser.close();
   await cleanup();
+}
+const scanDauerS = ((Date.now() - scanStart) / 1000).toFixed(1);
+
+const reste = [];
+const pageReports = [];
+for (const ergebnis of scanErgebnisse) {
+  if (!ergebnis) continue;
+  pageReports.push(ergebnis.report);
+  for (const r of ergebnis.reste) reste.push(r);
 }
 
 console.log(lines.join("\n"));
@@ -394,6 +511,7 @@ for (const r of reste) {
   console.log(`  REST ${r.route}: „${r.wort}“ – „${r.ausschnitt}“ → ${r.quelle}`);
 }
 console.log(`\nScreenshots: ${pageReports.filter((r) => r.route === "/" || r.route === "/mehr").length ? "screenshots/w8/handy-en-start-390x844.png, handy-en-mehr-390x844.png" : "keine"}`);
+console.log(`\nScan: ${scanDauerS} s mit ${Math.min(ARBEITER, scanNaechte.length)} Arbeitern (${scanNaechte.length} Seiten)`);
 console.log(`\nW8 P1: ${reste.length} Reste`);
 
 if (failures.length > 0 || reste.length > 0) {

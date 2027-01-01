@@ -423,7 +423,7 @@ async function ping(base) {
   }
 }
 
-async function startServer(testfehler) {
+async function startServer(testfehler, swKopie = false) {
   const db = await ensureDatabase();
   await ensureBuild();
   const port = await freePort();
@@ -441,10 +441,41 @@ async function startServer(testfehler) {
   if (testfehler) env.HAUSBOARD_FERNBED_TESTFEHLER = "1";
   else delete env.HAUSBOARD_FERNBED_TESTFEHLER;
 
+  // W11: Eigene Kopie von public/sw.js je Prüflauf, damit Update-Proben
+  // mehrerer Skripte parallel laufen können, ohne sich die Datei zu überschreiben
+  // und ohne dass andere Skripte (z. B. w6-p2) die geänderte sw.js lesen.
+  let serverRoot = ROOT;
+  let swPfad = path.join(ROOT, "public", "sw.js");
+  if (swKopie) {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "hausboard-sw-"));
+    for (const eintrag of fs.readdirSync(ROOT)) {
+      if (["public", "tmp", ".git", "screenshots", "store", "docs"].includes(eintrag)) continue;
+      try {
+        fs.symlinkSync(path.join(ROOT, eintrag), path.join(tmp, eintrag));
+      } catch {
+        // Nicht verlinkbare Einträge überspringen.
+      }
+    }
+    const pub = path.join(tmp, "public");
+    fs.mkdirSync(pub);
+    for (const eintrag of fs.readdirSync(path.join(ROOT, "public"))) {
+      if (eintrag === "sw.js") continue;
+      try {
+        fs.symlinkSync(path.join(ROOT, "public", eintrag), path.join(pub, eintrag));
+      } catch {
+        // egal
+      }
+    }
+    fs.copyFileSync(path.join(ROOT, "public", "sw.js"), path.join(pub, "sw.js"));
+    serverRoot = tmp;
+    swPfad = path.join(pub, "sw.js");
+    registerCleanup({ sync: () => fs.rmSync(tmp, { recursive: true, force: true }) });
+  }
+
   log(`Starte Prüf-Server auf ${base}${testfehler ? " (mit Testfehler-Weg)" : ""} …`);
   const tail = [];
   const child = spawn(process.execPath, [NEXT_BIN, "start", "-H", "127.0.0.1", "-p", String(port)], {
-    cwd: ROOT,
+    cwd: serverRoot,
     env,
     stdio: ["ignore", "pipe", "pipe"],
     detached: process.platform !== "win32",
@@ -493,7 +524,7 @@ async function startServer(testfehler) {
       const res = await fetch(`${base}/fernbedienung`, { redirect: "manual", signal: AbortSignal.timeout(3000) });
       if (res.status < 500) {
         log("Prüf-Server ist bereit.");
-        return { base, child, killGroup };
+        return { base, child, killGroup, swPfad };
       }
     } catch {
       // Server startet noch.
@@ -589,7 +620,7 @@ async function createState(kind) {
  *        wird ihr Wert benutzt und nichts angelegt.
  * @returns {Promise<{base: string, states: Record<string,string>, env: {DATABASE_URL: string, SESSION_SECRET: string}, cleanup: () => Promise<void>}>}
  */
-export async function startTvCheck({ testfehler = false, chromium: needChromium = true, stateSpecs = {} } = {}) {
+export async function startTvCheck({ testfehler = false, chromium: needChromium = true, stateSpecs = {}, swKopie = false } = {}) {
   loadDotEnv();
   let base = process.env.BASE ? process.env.BASE.replace(/\/$/, "") : null;
   let ownServer = null;
@@ -610,7 +641,7 @@ export async function startTvCheck({ testfehler = false, chromium: needChromium 
   }
 
   if (!base) {
-    ownServer = await startServer(testfehler);
+    ownServer = await startServer(testfehler, swKopie);
     base = ownServer.base;
   }
 
@@ -628,6 +659,7 @@ export async function startTvCheck({ testfehler = false, chromium: needChromium 
 
   return {
     base,
+    swPfad: ownServer?.swPfad ?? path.join(ROOT, "public", "sw.js"),
     states,
     env: {
       DATABASE_URL: dbInfo?.url ?? process.env.DATABASE_URL ?? "",

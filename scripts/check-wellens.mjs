@@ -346,7 +346,7 @@ if (sequenziell) {
       : "sequenziell, weil der Build veraltet ist (einmal neu bauen, kein paralleles Bauen)";
   modusText = `nacheinander (${grund})`;
 } else {
-  modusText = `parallel, bis ${nebenlaeufigkeit} übrige Skripte, SW-Skripte zusammen mit sw-Sperre`;
+  modusText = `parallel, bis ${nebenlaeufigkeit} übrige Skripte, alle parallel, SW-Skripte mit eigener sw.js-Kopie`;
 }
 console.log(`Wellen-Prüfung: ${liste.length} Skripte (${wellenNamen.join(", ")}) ${modusText}.`);
 console.log("");
@@ -401,6 +401,8 @@ async function main() {
     .filter((p) => p.gruppe !== "sw")
     .sort((a, b) => startGewicht(b.eintrag) - startGewicht(a.eintrag) || a.index - b.index);
 
+  // W11: SW-Skripte laufen parallel; jeder Prüflauf hat eine eigene Kopie von
+  // public/sw.js im temporären Serverwurzelverzeichnis (startTvCheck swKopie).
   const swStrang = Promise.all(
     swListe.map(async (p) => {
       const res = await laufeSkript(p.eintrag, env);

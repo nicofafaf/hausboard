@@ -37,8 +37,9 @@ function pruefe(name, ok, info) {
   console.log(`${ok ? "OK  " : "FAIL"} ${name}${info ? ` · ${info}` : ""}`);
 }
 
-const { base, states, cleanup } = await startTvCheck({
+const { base, swPfad, states, cleanup } = await startTvCheck({
   stateSpecs: { W8_ADMIN: "admin", W8_TV: "tv" },
+  swKopie: true,
 });
 
 const HEUTE = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
@@ -56,7 +57,8 @@ const HIDE_ON_START = (dayKey) => {
   }
 };
 
-const swPath = path.join(ROOT, "public", "sw.js");
+let swPath = path.join(ROOT, "public", "sw.js");
+if (swPfad) swPath = swPfad;
 let swOriginal = null;
 let browser;
 
