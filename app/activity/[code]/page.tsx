@@ -61,6 +61,16 @@ export default async function ActivityRoomPage({
     const joined = addActivityPlayer(code, { id: meId, name, guest });
     if (joined.room && joined.room.players.some((player) => player.id === meId)) {
       room = joined.room;
+    } else if (joined.error === "Warte, bis die Runde zu Ende ist.") {
+      return (
+        <div className="act-page">
+          <main className="act-hand" data-act-waiting>
+            <h1 className="act-hand__title">Warte, bis die Runde zu Ende ist.</h1>
+            <p className="act-hand__hint">Die Lobby öffnet wieder, sobald die Partie beendet ist.</p>
+          </main>
+          <ConnectBoundBar />
+        </div>
+      );
     } else {
       return (
         <div className="act-page">

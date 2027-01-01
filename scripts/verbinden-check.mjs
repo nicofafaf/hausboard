@@ -6,9 +6,10 @@
  * 1. Activity: Der TV zeigt von selbst einen Code mit QR. Nico tippt den Code
  *    am Handy ein (kein weiterer Klick) und ist in unter 2 s bereit. Selina
  *    tippt denselben Code und landet automatisch im anderen Team. Nach kurzem
- *    Countdown startet die Partie ohne Tippen. Ein Gast kommt später dazu und
- *    landet automatisch im kleinsten Team, der TV-Code bleibt gültig.
- *    Eine neue Runde bringt einen neuen Code; der alte wird abgelehnt.
+ *    Countdown startet die Partie ohne Tippen. Ein Gast wird während der
+ *    Partie ruhig abgewiesen („Warte, bis die Runde zu Ende ist.“), der
+ *    TV-Code bleibt gültig. Eine neue Runde bringt einen neuen Code; der alte
+ *    wird abgelehnt.
  * 2. Spiel (Reaktionsduell): Code eingeben, direkt in der Runde, Auto-Start,
  *    Gast ohne Namensformular auch später dabei.
  * 3. Fernbedienung, Bühne, Erinnerung, Zug: Code direkt an der Steuerung,
@@ -246,17 +247,21 @@ try {
   check("Activity: auch im Spiel keine Raumcode- oder TV-Hinweise", selinaBadPlay.length === 0, selinaBadPlay.join(","));
   await selinaPhone.screenshot({ path: path.join(OUT, "direkt-03-handy-activity-selina-390.png") });
 
-  // Späteres Handy (Gast) kommt dazu, Code bleibt gültig.
+  // Späteres Handy (Gast) wird während der Partie abgelehnt, Code bleibt gültig.
   await sleep(500);
-  const lateMs = await typeCode(guestPhone, codeA, ".act-hand");
-  measurements.activityLateJoinMs = lateMs;
-  check("Activity: späteres Handy kommt in der laufenden Runde an", guestPhone.url().endsWith(`/activity/${activityCode}`), guestPhone.url());
-  await guestPhone.locator('[data-act-phase="spiel"]').waitFor({ state: "attached", timeout: 5000 });
-  const guestWho = await guestPhone.locator(".act-hand__who").innerText();
-  check("Activity: Gast bekommt Standardnamen ohne Eingabe", /Gast/.test(guestWho), guestWho);
-  check("Activity: Gast landet automatisch im kleinsten Team", /Gast · Team Messing/.test(guestWho), guestWho);
+  const lateBegin = Date.now();
+  await guestPhone.goto(`${BASE}/verbinden?code=${codeA}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await guestPhone.locator(".verbinden__error").waitFor({ state: "visible", timeout: 15000 });
+  const lateMs = Date.now() - lateBegin;
+  const lateText = (await guestPhone.locator(".verbinden__error").innerText()).replace(/\s+/g, " ").trim();
+  measurements.activityLateRejectMs = lateMs;
+  check(
+    "Activity: späteres Handy wird während der Partie ruhig abgelehnt",
+    guestPhone.url().includes("/verbinden") && lateText === "Warte, bis die Runde zu Ende ist.",
+    `${guestPhone.url()} · ${lateText}`,
+  );
   check("Activity: TV-Code bleibt während der laufenden Runde gültig und sichtbar", (await tvCode()) === codeA, codeA);
-  await guestPhone.screenshot({ path: path.join(OUT, "direkt-04-handy-activity-gast-spaet-390.png") });
+  await guestPhone.screenshot({ path: path.join(OUT, "direkt-04-handy-activity-gast-wartet-390.png") });
 
   // Neue Runde am TV: neuer Code, alter wird abgelehnt.
   const newRes = await tv.request.post(`${BASE}/api/activity/new`);

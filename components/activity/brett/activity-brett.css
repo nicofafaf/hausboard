@@ -2747,23 +2747,3 @@
     min-height: 56px;
   }
 }
-
-/* Mitglieder und Punkte je Teamkarte (auch für späte Beitritte mit 0 Punkten). */
-.act-brett__teammitglieder {
-  margin: 0;
-  color: #c9a227;
-  font-size: 28px;
-  font-weight: 500;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-/* Auf flachen TV-Bildschirmen hat die Teamkarte Platz für Namen, Feld und
-   Mitglieder; der Abstand steht weiter im DOM, wird hier aber ausgeblendet. */
-@media (max-height: 520px) {
-  .act-brett__teamabstand {
-    display: none;
-  }
-}

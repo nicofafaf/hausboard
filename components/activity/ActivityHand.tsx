@@ -26,7 +26,7 @@ import { ACTIVITY_REGELN } from "@/lib/activity/regeln";
 import { ACTIVITY_FELD_LABEL, activityFeldTyp } from "@/lib/activity/brett";
 import { APP_VERSION_LABEL } from "@/lib/version";
 import { vibriere } from "@/lib/game/haptik";
-import { getActivityFingerprint, readActivityFigur, writeActivityFigur } from "@/lib/connect/device";
+import { readActivityFigur, writeActivityFigur } from "@/lib/connect/device";
 import { useActivityRoom } from "./useActivityRoom";
 import ActivityKartenruecken from "./ActivityKartenruecken";
 
@@ -85,11 +85,6 @@ export default function ActivityHand({
   const [begriffSichtbar, setBegriffSichtbar] = useState(false);
   const [gegnerSichtbar, setGegnerSichtbar] = useState(false);
   const rulesRef = useRef<HTMLDetailsElement>(null);
-  // Fingerabdruck dieses Handys: ein Neuladen bleibt dieselbe Person, ein
-  // zweiter Tab mit demselben Handy erzeugt keine zweite Spielfigur.
-  useEffect(() => {
-    getActivityFingerprint();
-  }, []);
   const gegnerTermId = current.gegnerTerm?.id ?? null;
   useEffect(() => {
     setGegnerSichtbar(false);
@@ -311,11 +306,10 @@ export default function ActivityHand({
       return;
     }
     if (!inCurrentTeam || current.presenter || current.term || pending) return;
-    if (me?.lateJoin) return;
     if (claimedTurn.current === turnKey) return;
     claimedTurn.current = turnKey;
     void call({ action: "claim" });
-  }, [call, current.phase, current.presenter, current.term, inCurrentTeam, me?.lateJoin, pending, turnKey]);
+  }, [call, current.phase, current.presenter, current.term, inCurrentTeam, pending, turnKey]);
 
   // Zuschauer: kein Begriff, keine Punkte, kein Team – nur die ruhige Rolle.
   if (!me) {
@@ -455,63 +449,6 @@ export default function ActivityHand({
         <p className="act-hand__vorschau" data-act-hand-vorschau>
           {current.vorschau.text}
         </p>
-      ) : null}
-
-      {current.phase === "spiel" && me?.lateJoin ? (
-        <section className="act-hand__latejoin" data-act-late-join aria-live="polite">
-          <p className="act-hand__latejointext" data-act-late-join-text>
-            Du bist dabei, {myTeam?.name ?? "Team"}. Du zeichnest/errätst in der nächsten Runde.
-          </p>
-          <div className="act-hand__latejoinrow" role="group" aria-label="Figur und Farbe ändern">
-            <button
-              type="button"
-              className="act-hand__latebtn"
-              data-act-late-figur
-              disabled={pending}
-              onClick={() => {
-                const currentFigur = me.figur;
-                const start = ACTIVITY_FIGUREN.findIndex((entry) => entry.key === currentFigur);
-                const belegt = new Set(current.players.map((player) => player.figur));
-                let next = currentFigur;
-                for (let step = 1; step <= ACTIVITY_FIGUREN.length; step += 1) {
-                  const kandidat = ACTIVITY_FIGUREN[(start + step + ACTIVITY_FIGUREN.length) % ACTIVITY_FIGUREN.length]!;
-                  if (!belegt.has(kandidat.key) || kandidat.key === currentFigur) {
-                    next = kandidat.key;
-                    break;
-                  }
-                }
-                setFigurWahl(next);
-                writeActivityFigur(next);
-                void call({ action: "figur", figur: next, farbe: me.farbe });
-              }}
-            >
-              Figur: {activityFigurInfo(me.figur).label}
-            </button>
-            <button
-              type="button"
-              className="act-hand__latebtn"
-              data-act-late-farbe
-              disabled={pending}
-              onClick={() => {
-                const currentFarbe = me.farbe;
-                const start = ACTIVITY_FARBEN.findIndex((entry) => entry.key === currentFarbe);
-                const belegt = new Set(current.players.map((player) => player.farbe));
-                let next = currentFarbe;
-                for (let step = 1; step <= ACTIVITY_FARBEN.length; step += 1) {
-                  const kandidat = ACTIVITY_FARBEN[(start + step + ACTIVITY_FARBEN.length) % ACTIVITY_FARBEN.length]!;
-                  if (!belegt.has(kandidat.key) || kandidat.key === currentFarbe) {
-                    next = kandidat.key;
-                    break;
-                  }
-                }
-                setFarbeWahl(next);
-                void call({ action: "figur", figur: me.figur, farbe: next });
-              }}
-            >
-              Farbe: {activityFarbeInfo(me.farbe).label}
-            </button>
-          </div>
-        </section>
       ) : null}
 
       {current.phase === "lobby" ? (
@@ -1396,11 +1333,8 @@ export default function ActivityHand({
         </section>
       ) : null}
 
-      {current.phase === "lobby" || (current.phase === "spiel" && me?.lateJoin) ? (
+      {current.phase === "lobby" ? (
         <section className="act-hand__teamwahl" data-act-team-switch aria-label="Team wählen">
-          {current.phase === "spiel" ? (
-            <p className="act-hand__teamwahlhinweis">Team wechseln – ein Tipp genügt.</p>
-          ) : null}
           <div className="act-hand__teamlist act-hand__teamlist--gross" role="group" aria-label="Team wählen">
             {current.teams.map((team) => {
               const mine = me?.teamId === team.id;

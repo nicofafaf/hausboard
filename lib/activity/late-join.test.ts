@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   createActivityRoom,
+  endActivityGame,
   joinActivity,
   publicActivity,
+  returnBoardToLobby,
   setActivityFigur,
   setActivityTeam,
   startActivity,
@@ -30,41 +32,63 @@ function laufendePartie(): ActivityRoom {
   return room;
 }
 
-describe("Activity: später Beitritt mitten in der Partie", () => {
-  it("nimmt sofort als Spieler auf, mit freier Figur/Farbe, 0 Punkten und Team", () => {
+function lobby(): ActivityRoom {
+  let room = createActivityRoom(TV, "4321", T0);
+  room = { ...room, players: [], hostId: TV.id, hold: true };
+  return joinActivity(room, NICO, T0);
+}
+
+describe("Activity: Beitritt nur in der Lobby", () => {
+  it("lehnt ein neues Handy während der Partie ruhig ab und legt niemanden an", () => {
     const room = laufendePartie();
-    const late = joinActivity(room, CLARA, T0 + 5000);
-    const clara = late.players.find((player) => player.id === CLARA.id);
-    expect(clara).toMatchObject({ name: "Clara", punkte: 0, feld: 0, bereit: true, lateJoin: true });
-    expect(clara?.figur).toBe("kiesel");
-    expect(clara?.farbe).toBe("grau");
-    expect(clara?.teamId).toBe("t1");
-    const me = publicActivity(late, "play", T0 + 5000, CLARA.id).me;
-    expect(me?.lateJoin).toBe(true);
-    expect(me?.punkte).toBe(0);
-    expect(me?.isPresenter).toBe(false);
+    expect(() => joinActivity(room, CLARA, T0 + 5000)).toThrow(
+      "Warte, bis die Runde zu Ende ist.",
+    );
+    expect(room.players.map((player) => player.id)).toEqual([NICO.id, BEN.id]);
+    expect(publicActivity(room, "play", T0 + 5000, CLARA.id).me).toBeNull();
+    // Wer schon dabei ist, bleibt auch nach dem Neuladen dieselbe Person.
+    const reload = joinActivity(room, NICO, T0 + 5100);
+    expect(reload.players.map((player) => player.id)).toEqual([NICO.id, BEN.id]);
   });
 
-  it("Figur, Farbe und Team lassen sich danach in einem Schritt ändern", () => {
-    const room = joinActivity(laufendePartie(), CLARA, T0 + 5000);
-    const figur = setActivityFigur(room, CLARA.id, "kompass", "rost", T0 + 5100);
-    expect(figur.players.find((player) => player.id === CLARA.id)).toMatchObject({
+  it("sperrt Figur, Farbe und Teamwechsel während der Partie", () => {
+    const room = laufendePartie();
+    expect(() => setActivityFigur(room, NICO.id, "kompass", "rost", T0 + 5100)).toThrow(
+      /Lobby/,
+    );
+    expect(() => setActivityTeam(room, NICO.id, "t2", T0 + 5200)).toThrow(/Lobby/);
+    // Auch in der Team-Partie gilt: Teamwechsel nur in der Lobby.
+    expect(() => setActivityTeam({ ...room, party: true }, NICO.id, "t2", T0 + 5300)).toThrow(
+      /Lobby/,
+    );
+  });
+
+  it("öffnet die Lobby nach dem Rundenende und nimmt sofort auf", () => {
+    const room = laufendePartie();
+    const ended = endActivityGame(room, TV.id, T0 + 6000);
+    expect(ended.phase).toBe("ergebnis");
+    expect(() => joinActivity(ended, CLARA, T0 + 6100)).toThrow(/beendet/);
+    const opened = returnBoardToLobby(ended, TV.id, T0 + 7000);
+    expect(opened.phase).toBe("lobby");
+    const joined = joinActivity(opened, CLARA, T0 + 7100);
+    const clara = joined.players.find((player) => player.id === CLARA.id);
+    expect(clara).toMatchObject({ name: "Clara", punkte: 0, feld: 0, bereit: false });
+    expect(clara?.teamId).toBe("t1");
+    expect(joined.players).toHaveLength(3);
+    const ready = setActivityFigur(joined, CLARA.id, "kompass", "rost", T0 + 7200);
+    expect(ready.players.find((player) => player.id === CLARA.id)).toMatchObject({
       figur: "kompass",
       farbe: "rost",
-      lateJoin: true,
+      bereit: true,
     });
-    const team = setActivityTeam(figur, CLARA.id, "t2", T0 + 5200);
-    expect(team.players.find((player) => player.id === CLARA.id)?.teamId).toBe("t2");
-    // Wer schon vor der Partie dabei war, bleibt beim Figurenwechsel geschützt.
-    expect(() => setActivityFigur(laufendePartie(), NICO.id, "kompass", "rost", T0 + 5300)).toThrow();
   });
 
-  it("vergibt Gastnamen eindeutig und legt dasselbe Handy nicht doppelt an", () => {
-    const room = laufendePartie();
-    const first = joinActivity(room, { id: "g:gast-a", name: "Gast", guest: true }, T0 + 5000);
-    const second = joinActivity(first, { id: "g:gast-b", name: "Gast", guest: true }, T0 + 5100);
-    expect(second.players.map((player) => player.name)).toEqual(["Nico", "Ben", "Gast", "Gast 2"]);
-    const reload = joinActivity(second, { id: "g:gast-a", name: "Gast", guest: true }, T0 + 5200);
-    expect(reload.players).toHaveLength(4);
+  it("vergibt Gastnamen in der Lobby eindeutig und legt dasselbe Handy nicht doppelt an", () => {
+    const room = lobby();
+    const first = joinActivity(room, { id: "g:gast-a", name: "Gast", guest: true }, T0);
+    const second = joinActivity(first, { id: "g:gast-b", name: "Gast", guest: true }, T0 + 100);
+    expect(second.players.map((player) => player.name)).toEqual(["Nico", "Gast", "Gast 2"]);
+    const reload = joinActivity(second, { id: "g:gast-a", name: "Gast", guest: true }, T0 + 200);
+    expect(reload.players).toHaveLength(3);
   });
 });

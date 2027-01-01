@@ -438,6 +438,9 @@ export async function redeemConnectCode(options: {
         guest: identity.viewerRole === "GUEST",
       });
       if (!joined.room || joined.room.closed || joined.error) {
+        if (joined.error === "Warte, bis die Runde zu Ende ist.") {
+          return { ok: false, status: 409, reason: "running" };
+        }
         return { ok: false, status: 410, reason: "ended" };
       }
     }

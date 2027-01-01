@@ -108,12 +108,14 @@ describe("Activity: Lobby und Teams", () => {
     expect(() => renameActivityTeam(room, HOST.id, "t1", "   ", T0)).toThrow();
   });
 
-  it("lässt ein weiteres Handy auch in der laufenden Runde ins kleinste Team", () => {
+  it("lässt ein weiteres Handy während der laufenden Runde nicht hinein", () => {
     const room = startedRoom();
-    const joined = joinActivity(room, LUKAS, T0 + 2000);
-    expect(joined.players.find((player) => player.id === LUKAS.id)?.teamId).toBe("t1");
+    expect(() => joinActivity(room, LUKAS, T0 + 2000)).toThrow(
+      "Warte, bis die Runde zu Ende ist.",
+    );
+    expect(room.players.map((player) => player.id)).toEqual([HOST.id, SELINA.id]);
     // Wer schon dabei ist, bleibt dabei und wird nicht doppelt eingetragen.
-    expect(joinActivity(joined, SELINA, T0 + 2000).players).toHaveLength(3);
+    expect(joinActivity(room, SELINA, T0 + 2000).players).toHaveLength(2);
   });
 });
 

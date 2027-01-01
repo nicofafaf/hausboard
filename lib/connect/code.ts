@@ -103,7 +103,7 @@ export const CONNECT_ERROR_TEXT: Record<ConnectErrorKey, string> = {
   expired: "Der Code ist abgelaufen. Der TV zeigt jetzt einen neuen Code.",
   ended: "Die Runde ist beendet. Der TV zeigt jetzt einen neuen Code.",
   full: "Die Lobby ist voll.",
-  running: "Die Runde läuft bereits.",
+  running: "Warte, bis die Runde zu Ende ist.",
   locked: "Der TV ist für Gäste gesperrt. Ein Bewohner kann ihn freigeben.",
   offline: "Keine Verbindung. Prüfe dein Netz und versuche es erneut.",
   unauthenticated: "Melde dich zuerst an.",

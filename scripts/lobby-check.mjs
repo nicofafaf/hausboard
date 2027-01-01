@@ -8,7 +8,7 @@
  *    ohne weiteren Klick in der Runde, Team Messing.
  * 3. Handy 2 (Selina) tippt denselben Code, automatisch Team Licht.
  * 4. Countdown 3 s → Partie startet von selbst (TV zeigt die Bühne).
- * 5. Handy 3 und 4 kommen mitten in der Runde dazu, Code bleibt gültig.
+ * 5. Handy 3 und 4 werden während der Partie ruhig abgewiesen, Code bleibt gültig.
  * 6. Handy neu laden bleibt verbunden.
  * 7. Lobby schließen trennt alle, alter Code wird abgelehnt.
  * 8. Kein alter Lobby-Text, sichtbare Version, no-store-Header.
@@ -277,26 +277,35 @@ try {
   await tv.waitForTimeout(500);
   await tv.screenshot({ path: path.join(OUT, "07-tv-partie-laeuft-1920.png") });
 
-  // ===== 5. Handy 3 und 4 kommen später dazu ================================
+  // ===== 5. Handy 3 und 4 werden während der Partie abgewiesen =============
   const stateBefore = await (await tvCtx.request.get(`${BASE}/api/lobby/state`)).json();
   const playingCode = stateBefore?.lobby?.code;
   check("TV: Lobby-Code bleibt in der Runde gültig", playingCode === code, `${playingCode}`);
   if (lukasToken) {
-    await typeCode(lukasPhone, code, ".act-hand");
-    if (!lukasPhone.url().endsWith(`/activity/${code}`)) {
-      await lukasPhone.locator(".act-hand").waitFor({ state: "visible", timeout: 8000 });
-    }
-    const lukasText = await lukasPhone.locator("body").innerText();
-    check("Handy 3: kommt mitten in der Runde dazu", lukasPhone.url().endsWith(`/activity/${code}`) && /Lukas/.test(lukasText), lukasText.slice(0, 80).replace(/\n/g, " "));
+    await lukasPhone.goto(`${BASE}/verbinden?code=${code}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+    await lukasPhone.locator(".verbinden__error").waitFor({ state: "visible", timeout: 10000 });
+    const lukasText = (await lukasPhone.locator(".verbinden__error").innerText()).replace(/\s+/g, " ").trim();
+    check(
+      "Handy 3: wird mitten in der Runde ruhig abgewiesen",
+      lukasPhone.url().includes("/verbinden") && lukasText === "Warte, bis die Runde zu Ende ist.",
+      `${lukasPhone.url()} · ${lukasText}`,
+    );
   }
-  const guestMs = await typeCode(guestPhone, code, ".act-hand");
-  const guestText = await guestPhone.locator("body").innerText();
-  check("Handy 4 (Gast): kommt später dazu, stiller Name Gast", guestPhone.url().endsWith(`/activity/${code}`) && /Gast/.test(guestText) && guestMs < 3000, `${guestMs} ms`);
-  await guestPhone.screenshot({ path: path.join(OUT, "08-handy-gast-spaet-390.png") });
+  const guestBegin = Date.now();
+  await guestPhone.goto(`${BASE}/verbinden?code=${code}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await guestPhone.locator(".verbinden__error").waitFor({ state: "visible", timeout: 10000 });
+  const guestMs = Date.now() - guestBegin;
+  const guestText = (await guestPhone.locator(".verbinden__error").innerText()).replace(/\s+/g, " ").trim();
+  check(
+    "Handy 4 (Gast): wird während der Partie ruhig abgewiesen",
+    guestPhone.url().includes("/verbinden") && guestText === "Warte, bis die Runde zu Ende ist." && guestMs < 3000,
+    `${guestMs} ms · ${guestText}`,
+  );
+  await guestPhone.screenshot({ path: path.join(OUT, "08-handy-gast-wartet-390.png") });
   await tv.waitForTimeout(1200);
   const stateAfter = await (await tvCtx.request.get(`${BASE}/api/lobby/state`)).json();
   const lateDevices = stateAfter?.lobby?.devices ?? [];
-  check("TV: 4 Geräte verbunden, Teams verteilt", lateDevices.length === 4 && lateDevices.every((d) => Boolean(d.teamName)), JSON.stringify(lateDevices.map((d) => [d.name, d.teamName])));
+  check("TV: 2 Geräte verbunden, keine Spätbeitritte angelegt", lateDevices.length === 2 && lateDevices.every((d) => Boolean(d.teamName)), JSON.stringify(lateDevices.map((d) => [d.name, d.teamName])));
 
   // ===== 6. Handy neu laden bleibt verbunden ================================
   await nicoPhone.reload({ waitUntil: "domcontentloaded" });

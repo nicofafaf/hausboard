@@ -1,0 +1,187 @@
+{
+  "results": [
+    {
+      "sentence": "TV-Lobby: Code und QR sind bereit.",
+      "ok": true,
+      "detail": {
+        "code": "4659",
+        "qrText": "http://127.0.0.1:40337/verbinden?code=4659"
+      }
+    },
+    {
+      "sentence": "Lobby: Nico und Ben sind mit einem Tipp dabei.",
+      "ok": true,
+      "detail": [
+        "Nico:t1:funke:messing",
+        "Ben:t2:feder:licht"
+      ]
+    },
+    {
+      "sentence": "TV während der Partie: QR bleibt sichtbar und geladen, Text ≥ 28 px, Ziele ≥ 56 px, keine Überlappung, kein Overflow.",
+      "ok": true,
+      "detail": {
+        "tvSpiel": {
+          "qrVisible": true,
+          "qrImgLoaded": true,
+          "qrCode": "4659",
+          "qrRect": {
+            "w": 98,
+            "h": 124
+          },
+          "phase": "spiel"
+        },
+        "tvMess": {
+          "minFont": 28,
+          "minFontText": "Ende",
+          "minTargetW": 111,
+          "minTargetH": 56,
+          "targets": 2,
+          "overlaps": 0,
+          "ausserhalb": 0,
+          "scrollW": 1280,
+          "scrollH": 450,
+          "innerW": 1280,
+          "innerH": 450
+        }
+      }
+    },
+    {
+      "sentence": "Handy-Scan während der Partie: ruhige Meldung „Warte, bis die Runde zu Ende ist.“, kein Spieler angelegt.",
+      "ok": true,
+      "detail": {
+        "url": "http://127.0.0.1:40337/verbinden?code=4659",
+        "warteText": "Warte, bis die Runde zu Ende ist.",
+        "text": "HAUSBOARD 01:44 Verbinden Code Warte, bis die Runde zu Ende ist. v2026-12-27.4"
+      }
+    },
+    {
+      "sentence": "Handy-Warteansicht 390×844: Text ≥ 16 px, Ziele ≥ 44 px, keine Überlappung, kein Querscrollen.",
+      "ok": true,
+      "detail": {
+        "minFont": 16,
+        "minFontText": "HAUSBOARD",
+        "minTargetW": null,
+        "minTargetH": null,
+        "targets": 0,
+        "overlaps": 0,
+        "ausserhalb": 0,
+        "scrollW": 390,
+        "scrollH": 844,
+        "innerW": 390,
+        "innerH": 844
+      }
+    },
+    {
+      "sentence": "Während der Partie bleibt die Spielerliste unverändert: Mara ist nicht dabei.",
+      "ok": true,
+      "detail": [
+        "Nico",
+        "Ben"
+      ]
+    },
+    {
+      "sentence": "Nach dem Rundenende ist die Lobby wieder offen (Phase lobby, Code bleibt).",
+      "ok": true,
+      "detail": {
+        "phase": "lobby",
+        "code": "4659",
+        "players": [
+          "Nico",
+          "Ben"
+        ]
+      }
+    },
+    {
+      "sentence": "Nach dem Rundenende: Mara scannt denselben QR und ist sofort dabei, mit eigener Figur und Farbe.",
+      "ok": true,
+      "detail": [
+        "Nico:t1:funke:messing:true",
+        "Ben:t2:feder:licht:true",
+        "Mara:t1:kiesel:grau:false"
+      ]
+    },
+    {
+      "sentence": "Lobby am Handy: Figur, Farbe und Team ändern sich mit je einem Tipp; Gast sieht keine Leitungs-Knöpfe.",
+      "ok": true,
+      "detail": {
+        "vorher": {
+          "figur": "kiesel",
+          "farbe": "grau",
+          "team": "t1"
+        },
+        "nachher": {
+          "figur": "kompass",
+          "farbe": "rost",
+          "team": "t2"
+        },
+        "adminDa": 0
+      }
+    },
+    {
+      "sentence": "Handy-Lobby 390×844: Text ≥ 16 px, Ziele ≥ 44 px, keine Überlappung, kein Querscrollen.",
+      "ok": true,
+      "detail": {
+        "minFont": 16,
+        "minFontText": "Bereit",
+        "minTargetW": 118,
+        "minTargetH": 48,
+        "targets": 15,
+        "overlaps": 0,
+        "ausserhalb": 0,
+        "scrollW": 390,
+        "scrollH": 844,
+        "innerW": 390,
+        "innerH": 844
+      }
+    }
+  ],
+  "tv": {
+    "minFont": 28,
+    "minFontText": "Ende",
+    "minTargetW": 111,
+    "minTargetH": 56,
+    "targets": 2,
+    "overlaps": 0,
+    "ausserhalb": 0,
+    "scrollW": 1280,
+    "scrollH": 450,
+    "innerW": 1280,
+    "innerH": 450
+  },
+  "handyWarte": {
+    "minFont": 16,
+    "minFontText": "HAUSBOARD",
+    "minTargetW": null,
+    "minTargetH": null,
+    "targets": 0,
+    "overlaps": 0,
+    "ausserhalb": 0,
+    "scrollW": 390,
+    "scrollH": 844,
+    "innerW": 390,
+    "innerH": 844
+  },
+  "handyLobby": {
+    "minFont": 16,
+    "minFontText": "Bereit",
+    "minTargetW": 118,
+    "minTargetH": 48,
+    "targets": 15,
+    "overlaps": 0,
+    "ausserhalb": 0,
+    "scrollW": 390,
+    "scrollH": 844,
+    "innerW": 390,
+    "innerH": 844
+  },
+  "tvSpiel": {
+    "qrVisible": true,
+    "qrImgLoaded": true,
+    "qrCode": "4659",
+    "qrRect": {
+      "w": 98,
+      "h": 124
+    },
+    "phase": "spiel"
+  }
+}

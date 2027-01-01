@@ -130,7 +130,7 @@ describe("Activity: Figur, Farbe und Bereit", () => {
     expect(activityCanStart(readyLate)).toBe(true);
   });
 
-  it("lässt während der Partie niemanden Figur und Farbe ändern, Spätkommer spielen mit", () => {
+  it("lässt während der Partie niemanden Figur und Farbe ändern oder neu einsteigen", () => {
     let room = tvLobby();
     room = joinActivity(room, NICO, T0);
     room = joinActivity(room, SELINA, T0);
@@ -140,10 +140,9 @@ describe("Activity: Figur, Farbe und Bereit", () => {
     expect(() => setActivityFigur(started, NICO.id, "tinte", "grau", T0 + 200)).toThrow(
       /Lobby/,
     );
-    const joined = joinActivity(started, LUKAS, T0 + 200);
-    const lukas = joined.players.find((player) => player.id === LUKAS.id)!;
-    expect(lukas.bereit).toBe(true);
-    expect(isActivityFigur(lukas.figur)).toBe(true);
-    expect(isActivityFarbe(lukas.farbe)).toBe(true);
+    expect(() => joinActivity(started, LUKAS, T0 + 200)).toThrow(
+      /Warte, bis die Runde zu Ende ist/,
+    );
+    expect(started.players.map((player) => player.id)).toEqual([NICO.id, SELINA.id]);
   });
 });
