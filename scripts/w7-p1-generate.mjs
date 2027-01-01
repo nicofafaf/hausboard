@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 /**
- * Welle W7 P1: Store-Paket erzeugen.
+ * Welle W7 P1 / W8 P2: Store-Paket erzeugen.
  *
  * Erzeugt aus den Marken-Dateien und dem öffentlichen Demo-Raum `/demo`:
- *  - store/icon-1024.png            (1024×1024 App-Icon, #0b0d10 + Messing)
- *  - store/feature-grafik.png       (1024×500, dunkler Grund, Logo) 
- *  - store/screenshots/handy-1..3.png (1242×2688, Ansicht 414×896 mit Faktor 3)
- *  - store/screenshots/tv-1..3.png    (1920×1080, Ansicht 1280×720 mit Faktor 1,5)
+ *  - store/icon-1024.png               (1024×1024 App-Icon, #0b0d10 + Messing)
+ *  - store/feature-grafik.png          (1024×500, dunkler Grund, Logo)
+ *  - store/screenshots/handy-1..3.png     (1242×2688, Deutsch, Ansicht 414×896 mit Faktor 3)
+ *  - store/screenshots/handy-en-1..3.png  (1242×2688, English)
+ *  - store/screenshots/tv-1..3.png        (1920×1080, Deutsch, im dunklen Rahmen)
+ *  - store/screenshots/tv-en-1..3.png     (1920×1080, English, im dunklen Rahmen)
  *
  * Aufruf: node scripts/w7-p1-generate.mjs
  * Braucht die gebaute App (.next) und Chromium (startTvCheck).
@@ -76,7 +78,8 @@ async function position(page, anker) {
     }
     const el = document.querySelector(sel);
     if (el) {
-      const y = el.getBoundingClientRect().top + window.scrollY - 24;
+      const karte = el.closest(".store__karte") ?? el;
+      const y = karte.getBoundingClientRect().top + window.scrollY - 24;
       window.scrollTo(0, Math.max(0, y));
     }
   }, anker);
@@ -88,34 +91,85 @@ async function position(page, anker) {
   }));
 }
 
-const plan = [
-  { endung: "1", handy: null, tv: null },
-  { endung: "2", handy: ".store__karte:nth-of-type(2)", tv: ".store__karte:nth-of-type(4)" },
-  { endung: "3", handy: ".store__karte:nth-of-type(3)", tv: ".store__karte:last-of-type" },
+const SPRACHEN = [
+  { code: "de", zusatz: "" },
+  { code: "en", zusatz: "-en" },
 ];
 
+// Drei ruhige Stationen: oben, Fotos, Kosten im Monat.
+const STATIONEN = [null, "[data-demo-fotos]", "[data-demo-kosten]"];
+
+const RAHMEN_BREITE = 1680;
+const RAHMEN_HOEHE = 945;
+
+/** Setzt den TV-Screenshot in einen dunklen 1920×1080-Rahmen mit Untertitel. */
+async function rahmen(page, innerBuffer, sprache) {
+  const label = sprache === "en" ? "HausBoard on TV" : "HausBoard am Fernseher";
+  const daten = innerBuffer.toString("base64");
+  await page.setContent(
+    `<!doctype html><html><head><style>
+      *{box-sizing:border-box;margin:0;padding:0}
+      html,body{width:1920px;height:1080px;background:#0b0d10;color:#f2efe9;font-family:"Inter Tight","Inter",ui-sans-serif,system-ui,sans-serif}
+      .b{position:relative;width:1920px;height:1080px;background:#0b0d10}
+      .r{position:absolute;left:120px;top:46px;width:${RAHMEN_BREITE}px;height:${RAHMEN_HOEHE}px;border:2px solid rgba(201,162,39,0.55);border-radius:16px;overflow:hidden;background:#0b0d10}
+      .r img{display:block;width:100%;height:100%;object-fit:cover}
+      .u{position:absolute;left:0;right:0;top:1016px;text-align:center;color:#9aa3ad;font-size:26px;letter-spacing:0.04em}
+    </style></head><body><div class="b"><div class="r"><img alt="" src="data:image/png;base64,${daten}"></div><div class="u">${label}</div></div></body></html>`,
+    { waitUntil: "load" },
+  );
+  await page.waitForTimeout(150);
+  return page.screenshot({ type: "png" });
+}
+
 try {
-  for (const geraet of [
-    { name: "handy", viewport: { width: 414, height: 896 }, scale: 3 },
-    { name: "tv", viewport: { width: 1280, height: 720 }, scale: 1.5 },
-  ]) {
+  // --- Handy: 414×896 mit Faktor 3 = 1242×2688 ---
+  for (const sprache of SPRACHEN) {
     const ctx = await browser.newContext({
-      viewport: geraet.viewport,
-      deviceScaleFactor: geraet.scale,
-      isMobile: geraet.name === "handy",
-      hasTouch: geraet.name === "handy",
+      viewport: { width: 414, height: 896 },
+      deviceScaleFactor: 3,
+      isMobile: true,
+      hasTouch: true,
     });
+    await ctx.addCookies([
+      { name: "hausboard.sprache", value: sprache.code, domain: "127.0.0.1", path: "/", expires: Math.floor(Date.now() / 1000) + 3600 },
+    ]);
     const page = await ctx.newPage();
     await page.goto(`${base}/demo`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector("[data-demo]", { timeout: 20000 });
-    await page.waitForTimeout(500);
-    for (const step of plan) {
-      const anker = geraet.name === "handy" ? step.handy : step.tv;
-      const m = await position(page, anker);
-      if (m.ueberlauf) throw new Error(`Überlauf in ${geraet.name}-${step.endung}: ${m.scrollWidth} > ${m.innerWidth}`);
-      const datei = path.join(SHOTS, `${geraet.name}-${step.endung}.png`);
-      await page.screenshot({ path: datei });
-      console.log(`geschrieben: store/screenshots/${geraet.name}-${step.endung}.png`);
+    await page.waitForTimeout(600);
+    for (let i = 0; i < STATIONEN.length; i += 1) {
+      const m = await position(page, STATIONEN[i]);
+      if (m.ueberlauf) throw new Error(`Überlauf in handy${sprache.zusatz}-${i + 1}: ${m.scrollWidth} > ${m.innerWidth}`);
+      const name = `handy${sprache.zusatz}-${i + 1}.png`;
+      await page.screenshot({ path: path.join(SHOTS, name) });
+      console.log(`geschrieben: store/screenshots/${name}`);
+    }
+    await ctx.close();
+  }
+
+  // --- TV: Inhalt 1680×945 im dunklen Rahmen, Ausgabe 1920×1080 ---
+  for (const sprache of SPRACHEN) {
+    const ctx = await browser.newContext({
+      viewport: { width: RAHMEN_BREITE, height: RAHMEN_HOEHE },
+      deviceScaleFactor: 1,
+    });
+    await ctx.addCookies([
+      { name: "hausboard.sprache", value: sprache.code, domain: "127.0.0.1", path: "/", expires: Math.floor(Date.now() / 1000) + 3600 },
+    ]);
+    const page = await ctx.newPage();
+    await page.goto(`${base}/demo`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector("[data-demo]", { timeout: 20000 });
+    await page.waitForTimeout(600);
+    const rahmenPage = await ctx.newPage();
+    await rahmenPage.setViewportSize({ width: 1920, height: 1080 });
+    for (let i = 0; i < STATIONEN.length; i += 1) {
+      const m = await position(page, STATIONEN[i]);
+      if (m.ueberlauf) throw new Error(`Überlauf in tv${sprache.zusatz}-${i + 1}: ${m.scrollWidth} > ${m.innerWidth}`);
+      const innen = await page.screenshot({ type: "png" });
+      const aussen = await rahmen(rahmenPage, innen, sprache.code);
+      const name = `tv${sprache.zusatz}-${i + 1}.png`;
+      fs.writeFileSync(path.join(SHOTS, name), aussen);
+      console.log(`geschrieben: store/screenshots/${name}`);
     }
     await ctx.close();
   }
@@ -131,9 +185,15 @@ for (const rel of [
   "store/screenshots/handy-1.png",
   "store/screenshots/handy-2.png",
   "store/screenshots/handy-3.png",
+  "store/screenshots/handy-en-1.png",
+  "store/screenshots/handy-en-2.png",
+  "store/screenshots/handy-en-3.png",
   "store/screenshots/tv-1.png",
   "store/screenshots/tv-2.png",
   "store/screenshots/tv-3.png",
+  "store/screenshots/tv-en-1.png",
+  "store/screenshots/tv-en-2.png",
+  "store/screenshots/tv-en-3.png",
 ]) {
   const meta = await sharp(path.join(ROOT, rel)).metadata();
   console.log(`${rel}: ${meta.width}×${meta.height}`);

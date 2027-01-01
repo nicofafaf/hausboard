@@ -36,7 +36,8 @@ describe("Demo-Daten", () => {
     expect(DEMO_PERSONEN).toHaveLength(3);
     expect(DEMO_AUFGABEN.length).toBeGreaterThanOrEqual(5);
     expect(DEMO_EINKAUF).toHaveLength(4);
-    expect(DEMO_AUFGABEN.every((a) => a.titel.trim().length > 0 && a.punkte > 0)).toBe(true);
+    expect(DEMO_AUFGABEN.every((a) => a.raumKey.trim().length > 0 && a.punkte > 0)).toBe(true);
+    expect(DEMO_EINKAUF.every((e) => e.nameKey.trim().length > 0 && e.menge.trim().length > 0)).toBe(true);
   });
 
   it("Fortschritt ist ruhig gedeckelt", () => {

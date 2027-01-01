@@ -334,3 +334,94 @@
     animation: none !important;
   }
 }
+
+/* W8 P2: Fotos und Kosten im Demo-Raum. Palette, ruhig, keine Neonen. */
+
+.store__fotos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.store__foto {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.store__foto img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  border-radius: 10px;
+  background: #0b0d10;
+}
+
+.store__foto-name {
+  margin-top: 4px;
+  color: #f2efe9;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.store__foto-ort {
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.store__kosten {
+  display: flex;
+  flex-direction: column;
+}
+
+.store__kostenzeile {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(154, 163, 173, 0.22);
+}
+
+.store__kostenzeile--summe {
+  border-top: 2px solid #c9a227;
+  border-bottom: 0;
+  margin-top: 4px;
+}
+
+.store__betrag {
+  color: #f2efe9;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Liberation Serif",
+    "DejaVu Serif", "Times New Roman", serif;
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.store__betrag--summe {
+  color: #c9a227;
+  font-size: 34px;
+}
+
+.store__meta--links {
+  text-align: left;
+}
+
+@media (max-width: 420px) {
+  .store__betrag {
+    font-size: 22px;
+  }
+
+  .store__betrag--summe {
+    font-size: 28px;
+  }
+}

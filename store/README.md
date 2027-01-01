@@ -21,3 +21,13 @@ node scripts/w7-p1-check.mjs
 ```
 
 Der Generator braucht die gebaute App (`.next`) und Chromium (er nutzt denselben Prüf-Aufbau wie die TV-Checks).
+
+## Sprache und Rahmen (W8 P2)
+
+- `node scripts/w7-p1-generate.mjs` erzeugt das Paket aus dem Demo-Raum `/demo`:
+  - Icon `icon-1024.png` und `feature-grafik.png` (1024×500),
+  - Handy-Screenshots 1242×2688 auf Deutsch (`handy-1..3.png`) und Englisch (`handy-en-1..3.png`),
+  - TV-Screenshots 1920×1080 auf Deutsch (`tv-1..3.png`) und Englisch (`tv-en-1..3.png`),
+    im dunklen Rahmen mit Untertitel „HausBoard am Fernseher“ / „HausBoard on TV“.
+- Der Demo-Raum zeigt Fotos (ein Testfoto je Person) und Beispielkosten (Summe 134,80 € / €134.80).
+- Store-Texte liegen in `store/texte/de.json` und `store/texte/en.json`; die Demo-Texte in `lib/store/demoTexte.ts`.

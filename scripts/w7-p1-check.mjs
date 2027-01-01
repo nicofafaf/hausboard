@@ -37,9 +37,15 @@ const bilder = [
   ["store/screenshots/handy-1.png", 1242, 2688],
   ["store/screenshots/handy-2.png", 1242, 2688],
   ["store/screenshots/handy-3.png", 1242, 2688],
+  ["store/screenshots/handy-en-1.png", 1242, 2688],
+  ["store/screenshots/handy-en-2.png", 1242, 2688],
+  ["store/screenshots/handy-en-3.png", 1242, 2688],
   ["store/screenshots/tv-1.png", 1920, 1080],
   ["store/screenshots/tv-2.png", 1920, 1080],
   ["store/screenshots/tv-3.png", 1920, 1080],
+  ["store/screenshots/tv-en-1.png", 1920, 1080],
+  ["store/screenshots/tv-en-2.png", 1920, 1080],
+  ["store/screenshots/tv-en-3.png", 1920, 1080],
 ];
 for (const [rel, w, h] of bilder) {
   const g = pngGroesse(rel);
@@ -88,7 +94,8 @@ pruefe("Generator nutzt startTvCheck", generator.includes("startTvCheck"));
 pruefe("Generator erzeugt Icon 1024×1024", generator.includes("icon-1024.png") && generator.includes("1024, 1024"));
 pruefe("Generator erzeugt Feature-Grafik 1024×500", generator.includes("feature-grafik.png") && generator.includes("1024"));
 pruefe("Generator erzeugt Handy- und TV-Screenshots", generator.includes("1242") || generator.includes("414, height: 896") , "Handy 414×896 mit Faktor 3");
-pruefe("Generator erzeugt TV 1920×1080", generator.includes("1280, height: 720") && generator.includes("1.5"));
+pruefe("Generator erzeugt TV 1920×1080 im Rahmen", generator.includes("1920") && generator.includes("1680") && generator.includes("945"), "Inhalt 1680×945 im 1920×1080-Rahmen");
+pruefe("Generator erzeugt beide Sprachen", generator.includes("de") && generator.includes("en") && generator.includes("hausboard.sprache") && generator.includes("-en"));
 pruefe("Generator prüft waagerechten Überlauf", generator.includes("scrollWidth") && generator.includes("ueberlauf"));
 pruefe("README vorhanden", fs.existsSync(path.join(ROOT, "store/README.md")));
 
