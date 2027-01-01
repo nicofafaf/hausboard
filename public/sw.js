@@ -1,5 +1,48 @@
-/* HausBoard-Service-Worker: macht die App installierbar und bereitet Push vor. */
-const CACHE_NAME = "hausboard-shell-v2";
+/* HausBoard-Service-Worker: macht die App installierbar, hält Start und
+   Einkauf offline bereit und bereitet Push vor. */
+const CACHE_NAME = "hausboard-shell-v3";
+
+/* W6 P2: Nur diese beiden Seiten dürfen als letzter guter Stand offline
+   erscheinen. Alles andere (APIs, Activity, Lobby, TV, Spiele) geht immer
+   direkt ins Netz. */
+const SHELL_PATHS = ["/", "/einkauf"];
+
+const OFFLINE_HTML = `<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0d10">
+<title>HausBoard</title>
+<style>
+  html, body { margin: 0; min-height: 100%; background: #0b0d10; color: #f2efe9; }
+  body { display: flex; align-items: center; justify-content: center; min-height: 100vh;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; padding: 24px; box-sizing: border-box; }
+  main { max-width: 28rem; text-align: center; }
+  h1 { font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; font-weight: 400; font-size: 2rem; margin: 0 0 12px; }
+  p { color: #9aa3ad; font-size: 1.125rem; line-height: 1.5; margin: 0 0 24px; }
+  a { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px;
+    border-radius: 16px; background: #c9a227; color: #0b0d10; text-decoration: none; font-size: 1.125rem; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+<h1>Offline</h1>
+<p>Kein Netz. Sobald die Verbindung zurück ist, lädt HausBoard den aktuellen Stand.</p>
+<a href="/">Erneut versuchen</a>
+</main>
+</body>
+</html>`;
+
+function normalisierePfad(pathname) {
+  if (!pathname) return "/";
+  if (pathname.length > 1 && pathname.endsWith("/")) return pathname.slice(0, -1);
+  return pathname || "/";
+}
+
+function istShellPfad(pathname) {
+  return SHELL_PATHS.includes(normalisierePfad(pathname));
+}
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -15,9 +58,39 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-/* Kein Caching: Die App rechnet serverseitig, ein alter Stand wäre schlimmer
-   als eine ehrliche Netzwerkfehlermeldung. Activity, Lobby, Verbinden und alle
-   APIs gehen immer direkt ins Netz – nie aus einem Cache. */
+/* Start und Einkauf: erst Netz, dann letzter guter Stand aus dem Cache,
+   sonst die ruhige Offline-Seite. Nie ein alter Stand ohne Hinweis.
+   Activity, Lobby, Verbinden, TV, Spiele und alle APIs gehen immer direkt
+   ins Netz – nie aus einem Cache. */
+async function shellAntwort(request) {
+  const url = new URL(request.url);
+  const key = normalisierePfad(url.pathname);
+  try {
+    const antwort = await fetch(request);
+    if (antwort && antwort.ok) {
+      try {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(key, antwort.clone());
+      } catch {
+        // Ohne Cache bleibt die Antwort trotzdem gültig.
+      }
+    }
+    return antwort;
+  } catch {
+    try {
+      const cache = await caches.open(CACHE_NAME);
+      const altar = await cache.match(key);
+      if (altar) return altar;
+    } catch {
+      // Kein Cache verfügbar.
+    }
+    return new Response(OFFLINE_HTML, {
+      status: 200,
+      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  }
+}
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -31,12 +104,15 @@ self.addEventListener("fetch", (event) => {
   const fresh =
     url.pathname === "/verbinden" ||
     url.pathname.startsWith("/activity") ||
-    url.pathname.startsWith("/tv/lobby") ||
-    url.pathname.startsWith("/tv/activity") ||
+    url.pathname.startsWith("/tv") ||
     url.pathname.startsWith("/spiele/") ||
     url.pathname.startsWith("/api/");
   if (fresh) {
     event.respondWith(fetch(request, { cache: "no-store" }));
+    return;
+  }
+  if (request.mode === "navigate" && istShellPfad(url.pathname)) {
+    event.respondWith(shellAntwort(request));
   }
 });
 

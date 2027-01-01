@@ -59,6 +59,14 @@ const REIHEN: BuehneReihe[] = [
         art: "/art/karten/einstellungen-v2.jpg",
         bg: BG,
       },
+      {
+        slug: "datenschutz",
+        titel: "Datenschutz",
+        hinweis: "Ohne Tracking",
+        href: "/datenschutz",
+        art: "/art/karten/einstellungen-v2.jpg",
+        bg: BG,
+      },
     ],
   },
 ];

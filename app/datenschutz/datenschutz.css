@@ -1,0 +1,74 @@
+/* W6 P2: Datenschutzseite, ruhig, Palette #0b0d10/#c9a227/#f2efe9/#9aa3ad. */
+
+.dseite {
+  min-height: 100vh;
+  padding: 32px 20px 48px;
+  background: #0b0d10;
+  color: #f2efe9;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.dseite__text {
+  max-width: 38rem;
+  margin: 0 auto;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.dseite__marke {
+  margin: 0 0 20px;
+  color: #c9a227;
+  font-size: 15px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.dseite__titel {
+  margin: 0 0 10px;
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-weight: 400;
+  font-size: 44px;
+  line-height: 1.05;
+  color: #f2efe9;
+}
+
+.dseite__lead {
+  margin: 0 0 28px;
+  color: #9aa3ad;
+  font-size: 18px;
+}
+
+.dseite__h2 {
+  margin: 26px 0 8px;
+  color: #c9a227;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dseite__text p {
+  margin: 0 0 12px;
+  color: #f2efe9;
+}
+
+.dseite__fuss {
+  margin-top: 32px;
+}
+
+.dseite__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid #c9a227;
+  border-radius: 14px;
+  color: #f2efe9;
+  font-size: 16px;
+  text-decoration: none;
+}
+
+.dseite__link:focus-visible {
+  outline: 3px solid #c9a227;
+  outline-offset: 2px;
+}

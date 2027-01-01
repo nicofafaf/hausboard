@@ -23,6 +23,7 @@ import TextFloor from "@/components/shell/TextFloor";
 import ZustandProbe from "@/components/ui/ZustandProbe";
 import OfflineGate from "@/components/ui/OfflineGate";
 import FirstVisitWelcome from "@/components/brand/FirstVisitWelcome";
+import UpdateHinweis from "@/components/shell/UpdateHinweis";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -134,6 +135,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </div>
         <FirstVisitWelcome />
         <ZustandProbe enabled={viewer !== null || hasTvSession} />
+        <UpdateHinweis />
         <OfflineGate />
       </body>
     </html>

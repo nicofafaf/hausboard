@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Fehler, PrimaerKnopf } from "@/components/ui/hb";
+import OfflineStreifen from "@/components/shell/OfflineStreifen";
+import { istOfflineHuelle } from "@/lib/pwa/offline";
 import "./OfflineGate.css";
 
 /**
@@ -36,6 +38,10 @@ export default function OfflineGate() {
   // Am TV zeigt TvNetzHinweis die Ansage in 28 px (der TV-Rahmen überschreibt
   // sonst diese Vollbild-Fläche) und lädt nach der Rückkehr die Daten neu.
   if (!offline || pathname === "/fernbedienung/steuern" || pathname.startsWith("/tv")) return null;
+
+  // W6 P2: Start und Einkauf bleiben als letzter guter Stand stehen, darüber
+  // nur ein ruhiger Streifen statt der vollen Fehlerfläche.
+  if (istOfflineHuelle(pathname)) return <OfflineStreifen />;
 
   const retry = () => {
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
