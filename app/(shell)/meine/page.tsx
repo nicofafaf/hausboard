@@ -10,17 +10,17 @@ import { buildMyTasks } from "@/lib/haushalt/meine";
 import { isPausedOn } from "@/lib/haushalt/rotation";
 import { residents } from "@/lib/haushalt/residents";
 import {
-  answerHandoverAction,
   endAbsenceAction,
   setAbsenceAction,
 } from "@/lib/haushalt/actions";
 import {
   countJokers,
-  listOpenHandovers,
   listPendingConfirmations,
   loadSnapshot,
   settlePendingCompletions,
 } from "@/lib/repo";
+import TauschAnfrage from "@/components/haushalt/TauschAnfrage";
+import { ladeOffeneTausche } from "@/lib/haushalt/tauschDaten";
 
 export const dynamic = "force-dynamic";
 
@@ -38,9 +38,9 @@ export default async function MyTasksPage() {
   await settlePendingCompletions();
   const snapshot = await loadSnapshot(dayKey);
   const view = buildMyTasks(snapshot, viewer.personId, dayKey);
-  const [jokers, handovers, pending] = await Promise.all([
+  const [jokers, tausche, pending] = await Promise.all([
     countJokers(viewer.personId),
-    listOpenHandovers(viewer.personId),
+    ladeOffeneTausche(viewer.personId),
     listPendingConfirmations(viewer.personId),
   ]);
   const activePeople = residents(snapshot.people);
@@ -83,35 +83,13 @@ export default async function MyTasksPage() {
         ) : null}
       </section>
 
-      {handovers.length > 0 ? (
+      {tausche.length > 0 ? (
         <Karte as="section">
           <div className="review__head">
-            <h2 className="panel__title"><Icon name="bell" size={20} /> Anfragen an dich</h2>
-            <span className="review__label">{handovers.length}</span>
+            <h2 className="panel__title"><Icon name="bell" size={20} /> Tausch</h2>
+            <span className="review__label">{tausche.length}</span>
           </div>
-          <ul className="confirm-list">
-            {handovers.map((handover) => (
-              <li key={handover.id} className="confirm-row">
-                <p className="confirm-row__meta">Jemand fragt, ob du eine Aufgabe übernimmst.</p>
-                <div className="confirm-row__actions">
-                  <form action={answerHandoverAction} className="inline">
-                    <input type="hidden" name="handoverId" value={handover.id} />
-                    <input type="hidden" name="answer" value="accept" />
-                    <PrimaerKnopf type="submit">
-                      Übernehmen
-                    </PrimaerKnopf>
-                  </form>
-                  <form action={answerHandoverAction} className="inline">
-                    <input type="hidden" name="handoverId" value={handover.id} />
-                    <input type="hidden" name="answer" value="decline" />
-                    <SekundaerKnopf type="submit">
-                      Nein
-                    </SekundaerKnopf>
-                  </form>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <TauschAnfrage anfragen={tausche} personId={viewer.personId} />
         </Karte>
       ) : null}
 

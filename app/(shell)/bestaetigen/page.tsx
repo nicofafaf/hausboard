@@ -7,6 +7,8 @@ import { todayKey } from "@/lib/date";
 import { pendingSinceLabel } from "@/lib/haushalt/confirm";
 import { confirmTaskAction, rejectTaskAction } from "@/lib/haushalt/actions";
 import { listNotices, listPendingConfirmations, settlePendingCompletions } from "@/lib/repo";
+import TauschAnfrage from "@/components/haushalt/TauschAnfrage";
+import { ladeOffeneTausche } from "@/lib/haushalt/tauschDaten";
 
 export const dynamic = "force-dynamic";
 
@@ -16,9 +18,10 @@ export const metadata = { title: "Bestätigen · HausBoard" };
 export default async function ConfirmPage() {
   const viewer = await requireHouseholdPage();
   await settlePendingCompletions();
-  const [rows, notices] = await Promise.all([
+  const [rows, notices, tausche] = await Promise.all([
     listPendingConfirmations(viewer.personId),
     listNotices(4),
+    ladeOffeneTausche(viewer.personId),
   ]);
   const now = Date.now();
 
@@ -101,6 +104,16 @@ export default async function ConfirmPage() {
 
       {rows.length === 0 ? (
         <Leer title="Nichts offen." text="Sobald jemand fertig meldet, steht es hier." symbol="check" />
+      ) : null}
+
+      {tausche.length > 0 ? (
+        <Karte as="section">
+          <div className="review__head">
+            <h2 className="panel__title"><Icon name="bell" size={20} /> Tausch</h2>
+            <span className="review__label">{tausche.length}</span>
+          </div>
+          <TauschAnfrage anfragen={tausche} personId={viewer.personId} />
+        </Karte>
       ) : null}
 
       {notices.length > 0 ? (

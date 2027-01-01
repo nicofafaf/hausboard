@@ -4,6 +4,7 @@ import EssenShell from "@/components/essen/EssenShell";
 import { requireFamily } from "@/lib/auth";
 import { todayKey, weekKeyOf } from "@/lib/date";
 import { loadChronik } from "@/lib/mythic/chronik";
+import { ladeTauschChronik } from "@/lib/haushalt/tauschDaten";
 import "../essen/essen.css";
 import "../wochenpack.css";
 import "./chronik.css";
@@ -29,7 +30,7 @@ function dateLabel(iso: string): string {
 /** Hauschronik am Handy: ruhige Liste, lesbar in Daumenhöhe. */
 export default async function ChronikPage() {
   await requireFamily();
-  const entries = await loadChronik();
+  const [entries, tauschEintraege] = await Promise.all([loadChronik(), ladeTauschChronik(5)]);
   const weekKey = weekKeyOf(todayKey());
 
   return (
@@ -59,6 +60,16 @@ export default async function ChronikPage() {
             ))}
           </ol>
         )}
+        {tauschEintraege.length > 0 ? (
+          <Karte as="section" className="chronik__tausch" data-chronik-tausch>
+            <h2 className="panel__title">Tausch</h2>
+            <ul className="chronik__tausch-liste">
+              {tauschEintraege.map((text) => (
+                <li key={text}>{text}</li>
+              ))}
+            </ul>
+          </Karte>
+        ) : null}
         <SekundaerKnopf href="/tv/chronik" className="chronik__tvlink">
           <Icon name="tv" size={18} /> Große Ansicht am TV
         </SekundaerKnopf>

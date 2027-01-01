@@ -435,6 +435,9 @@ model TaskHandover {
   fromPersonId String
   toPersonId   String
   status       String    @default("PENDING") // PENDING | ACCEPTED | DECLINED
+  /// W5 P7: beide Personen bestätigen; erst dann wechselt die Zuständigkeit.
+  fromConfirmedAt DateTime?
+  toConfirmedAt   DateTime?
   createdAt    DateTime  @default(now())
   resolvedAt   DateTime?
 
