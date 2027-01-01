@@ -267,6 +267,22 @@
   color: #f2efe9;
 }
 
+/* W5 P8: ruhige Zeile „im Urlaub" unter der Zuhause-Reihe, über beide Spalten. */
+.tvd__urlaub {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+}
+
+.tvd__urlaub-zeile {
+  margin: 0;
+  color: #9aa3ad;
+  font-size: 28px;
+  line-height: 1.15;
+}
+
 .tvd__essen {
   display: flex;
   flex-direction: column;

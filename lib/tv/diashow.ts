@@ -25,6 +25,7 @@ import { figurAusPerson, type FigurWerte } from "@/lib/figur";
 import { buildTagesansage, istSpielabendTag, type Tagesansage } from "@/lib/tv/tagesansage";
 import { ladeSpieleabendTage, SPIELEABEND_STANDARD } from "@/lib/haushalt/spieleabend";
 import { ladeZuhause } from "@/lib/tv/zuhause";
+import { urlaubZeilen, type UrlaubZeile } from "@/lib/haushalt/urlaub";
 import { ladeTagesessen, type Tagesessen } from "@/lib/tv/tagesessen";
 
 export type DiaSlideId =
@@ -109,6 +110,8 @@ export interface DiaData {
   tagesessen: Tagesessen | null;
   /** W4 P1: alle Haushaltsfiguren für die Begrüßung am TV. */
   figuren: DiaHomePerson[];
+  /** W5 P8: ruhige Zeile „im Urlaub" für abwesende Personen. */
+  urlaub: UrlaubZeile[];
 }
 
 const FIXED_COLUMNS = ["Nico", "Selina", "Lukas"];
@@ -246,6 +249,10 @@ export async function loadTvDiashow(dayKey: DayKey = todayKey(), options: LoadDi
   const tagesessen = await ladeTagesessen(dayKey);
   // W5 P3: Spieleabend am eingestellten Wochentag.
   const spieleabendTage = (await ladeSpieleabendTage()) ?? [...SPIELEABEND_STANDARD];
+  // W5 P8: Abwesende (Urlaub, krank, unterwegs) als ruhige Zeile.
+  const urlaub: UrlaubZeile[] = guestId
+    ? urlaubZeilen(pauses, residents(people).filter((person) => person.id === guestId), dayKey)
+    : urlaubZeilen(pauses, residents(people), dayKey);
   // W4 P1: Begrüßung am TV mit allen Haushaltsfiguren.
   const figuren: DiaHomePerson[] = (guestId ? people.filter((person) => person.id === guestId) : residents(people))
     .slice(0, 6)
@@ -363,6 +370,7 @@ export async function loadTvDiashow(dayKey: DayKey = todayKey(), options: LoadDi
     ansage,
     tagesessen,
     figuren,
+    urlaub,
   };
 }
 

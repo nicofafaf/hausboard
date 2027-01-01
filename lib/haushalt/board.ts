@@ -185,7 +185,11 @@ export function buildTaskViews(
       // Wartet eine Meldung auf Bestätigung, verlässt sie die offene Liste.
       due: evaluation.due && !pending,
       // Private Aufgaben werden nie als überfällig gezeigt; Freigegebenes auch nicht.
-      overdue: voluntary || released ? false : evaluation.overdue,
+      // W5 P8: Wer im Urlaub ist, sammelt keinen Rückstand an.
+      overdue:
+        voluntary || released || (assignee !== null && isPausedOn(assignee.id, snapshot.pauses, snapshot.dayKey))
+          ? false
+          : evaluation.overdue,
       daysSince: evaluation.daysSince,
       statusReason: rejected && completion?.rejectReason
         ? `Nacharbeit: ${completion.rejectReason}`

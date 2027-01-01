@@ -392,6 +392,15 @@ export default function TvDiashow({ data }: { data: DiaData }) {
                         </div>
                       ))
                     )}
+                    {data.urlaub.length > 0 ? (
+                      <div className="tvd__urlaub" data-tvh-urlaub>
+                        {data.urlaub.map((person) => (
+                          <p key={person.id} className="tvd__urlaub-zeile" data-tvh-urlaub-person={person.id}>
+                            {person.name} · {person.label}
+                          </p>
+                        ))}
+                      </div>
+                    ) : null}
                   </div>
                   <div className="tvd__essen" data-tvh-essen>
                     {data.tagesessen ? (

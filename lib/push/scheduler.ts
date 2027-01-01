@@ -20,6 +20,7 @@ import { deliverEveningPush, EVENING_RUN_KIND, EVENING_RUN_PERSON } from "./even
 import { deliverTriggerPush } from "./triggerSend";
 import { buildPushDrafts, type PushDraft } from "./notifications";
 import { enabledKinds, isDueAt, normalizeMinute, type PushPrefs } from "./prefs";
+import { isPausedOn } from "@/lib/haushalt/rotation";
 
 /**
  * Ein Versandlauf. Jede Person bekommt ihre Anlässe zu ihrer Uhrzeit, je Tag
@@ -162,6 +163,8 @@ export async function deliverPush(nowDate: Date = new Date()): Promise<PushTickR
     };
     const dueNow = isDueAt(prefs.minute, minuteOfDay);
     if (!dueNow && !mondayPack) continue;
+    // W5 P8: Wer im Urlaub oder abwesend ist, bekommt keine Erinnerungen.
+    if (isPausedOn(personId, snapshot.pauses, dayKey)) continue;
 
     // Nur eigene Aufgaben: der gemeinsame Pool wäre am Abend keine ruhige Zahl.
     const openTasks = buildMyTasks(snapshot, personId, dayKey).today.length;

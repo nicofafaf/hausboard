@@ -14,6 +14,7 @@ import CreateGuestForm from "@/components/people/CreateGuestForm";
 import CreatePersonForm from "@/components/people/CreatePersonForm";
 import CodeChangeForm from "@/components/settings/CodeChangeForm";
 import SecurityGate from "@/components/settings/SecurityGate";
+import UrlaubForm from "@/components/haushalt/UrlaubForm";
 import { requireAdminPage } from "@/lib/auth";
 import { ROLE_LABEL, ROLES, type Role } from "@/lib/access";
 import { listPeople, listSpecialDays } from "@/lib/repo";
@@ -101,6 +102,17 @@ export default async function PeoplePage({
   for (const change of changes) {
     if (!lastChange.has(change.personId)) lastChange.set(change.personId, change.createdAt);
   }
+  // W5 P8: Urlaub/Abwesenheit je Person (bestehende Pausen-Tabelle).
+  const haushalt = people.filter((person) => person.role === "ADMIN" || person.role === "FAMILY");
+  const pausen = await prisma.personPause.findMany({ orderBy: [{ startsOn: "desc" }] });
+  const urlaubEintraege = pausen.map((pause) => ({
+    id: pause.id,
+    personId: pause.personId,
+    name: people.find((person) => person.id === pause.personId)?.name ?? pause.personId,
+    kind: pause.kind,
+    startsOn: pause.startsOn,
+    endsOn: pause.endsOn,
+  }));
 
   return (
     <DetailPage
@@ -136,6 +148,12 @@ export default async function PeoplePage({
         <CreatePersonForm />
       </div>
       <CreateGuestForm />
+
+      <UrlaubForm
+        personen={haushalt.map((person) => ({ id: person.id, name: person.name }))}
+        eintraege={urlaubEintraege}
+        dayKey={dayKey}
+      />
 
       <Karte as="section" aria-label="Personen">
         {people.length === 0 ? (
