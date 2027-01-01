@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2027-01-01T01:14:48.485Z",
-  "base": "http://127.0.0.1:46765",
+  "generatedAt": "2027-01-01T01:28:32.801Z",
+  "base": "http://127.0.0.1:38523",
   "ok": true,
   "measurements": {
     "handy-auswahl": {
@@ -176,7 +176,7 @@
     {
       "name": "TV-Lobby: öffnet mit vierstelligem Code",
       "ok": true,
-      "detail": "7819"
+      "detail": "1087"
     },
     {
       "name": "Handy: Figur- und Farbauswahl mit sechs Figuren und sechs Farben",
@@ -236,7 +236,7 @@
     {
       "name": "Zweites Handy: sieht Selinas Stand mit Figur Feder, Farbe Messing und bereit",
       "ok": true,
-      "detail": "{\"id\":\"g:cmycavqfj0001opdljbuqp9n6\",\"name\":\"Selina\",\"teamId\":\"t1\",\"online\":true,\"figur\":\"feder\",\"farbe\":\"messing\",\"bereit\":true,\"feld\":0,\"punkte\":0,\"test\":false,\"ohneHandy\":false}"
+      "detail": "{\"id\":\"g:cmycbd3jw0001opqq5kkfg02m\",\"name\":\"Selina\",\"teamId\":\"t1\",\"online\":true,\"figur\":\"feder\",\"farbe\":\"messing\",\"bereit\":true,\"feld\":0,\"punkte\":0,\"test\":false,\"ohneHandy\":false}"
     },
     {
       "name": "reduced motion: Übergänge aus",
@@ -264,9 +264,29 @@
       "detail": "{\"felder\":32,\"figuren\":[{\"name\":\"Wettmeister\",\"farbe\":\"messing\",\"position\":\"1\",\"aktiv\":true,\"bild\":true,\"w\":38,\"h\":38},{\"name\":\"Kleine Flamme\",\"farbe\":\"rost\",\"position\":\"1\",\"aktiv\":false,\"bild\":true,\"w\":38,\"h\":38}]}"
     },
     {
+      "name": "TV 1920x1080: alle drei Risikostufen vollständig sichtbar, kein Überlauf unten",
+      "ok": true,
+      "detail": "{\"count\":3,\"steps\":[{\"text\":\"33 Punkte · 3 Schritte\",\"x\":302,\"y\":950,\"w\":277,\"h\":97,\"r\":579,\"b\":1047},{\"text\":\"44 Punkte · 4 Schritte\",\"x\":591,\"y\":950,\"w\":275,\"h\":97,\"r\":866,\"b\":1047},{\"text\":\"55 Punkte · 5 Schritte\",\"x\":878,\"y\":950,\"w\":273,\"h\":97,\"r\":1151,\"b\":1047}],\"box\":{\"x\":273,\"y\":772,\"w\":907,\"h\":289,\"r\":1180,\"b\":1062},\"mitte\":{\"x\":26,\"y\":768,\"w\":1400,\"h\":298,\"r\":1426,\"b\":1066},\"allVisible\":true,\"allInMitte\":true,\"boxInMitte\":true,\"overflowBottom\":0,\"overflowRight\":0,\"docScrollH\":1080,\"innerH\":1080}"
+    },
+    {
+      "name": "TV 1280x720: alle drei Risikostufen vollständig sichtbar, kein Überlauf unten",
+      "ok": true,
+      "detail": "{\"count\":3,\"steps\":[{\"text\":\"33 Punkte · 3 Schritte\",\"x\":70,\"y\":604,\"w\":273,\"h\":97,\"r\":343,\"b\":701},{\"text\":\"44 Punkte · 4 Schritte\",\"x\":351,\"y\":604,\"w\":271,\"h\":97,\"r\":622,\"b\":701},{\"text\":\"55 Punkte · 5 Schritte\",\"x\":630,\"y\":604,\"w\":269,\"h\":97,\"r\":899,\"b\":701}],\"box\":{\"x\":53,\"y\":521,\"w\":863,\"h\":185,\"r\":916,\"b\":706},\"mitte\":{\"x\":20,\"y\":518,\"w\":929,\"h\":191,\"r\":949,\"b\":709},\"allVisible\":true,\"allInMitte\":true,\"boxInMitte\":true,\"overflowBottom\":0,\"overflowRight\":0,\"docScrollH\":720,\"innerH\":720}"
+    },
+    {
+      "name": "TV 1280x720: Risikostufen nicht gequetscht, Ziele mindestens 56 px",
+      "ok": true,
+      "detail": "[{\"text\":\"33 Punkte · 3 Schritte\",\"x\":70,\"y\":604,\"w\":273,\"h\":97,\"r\":343,\"b\":701},{\"text\":\"44 Punkte · 4 Schritte\",\"x\":351,\"y\":604,\"w\":271,\"h\":97,\"r\":622,\"b\":701},{\"text\":\"55 Punkte · 5 Schritte\",\"x\":630,\"y\":604,\"w\":269,\"h\":97,\"r\":899,\"b\":701}]"
+    },
+    {
       "name": "TV: Klassik-Runde startet mit der Risikowahl",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "Handy: drei Risikostufen als Klickziele mindestens 56 px",
+      "ok": true,
+      "detail": "[{\"stufe\":\"3\",\"w\":147,\"h\":72},{\"stufe\":\"4\",\"w\":147,\"h\":72},{\"stufe\":\"5\",\"w\":147,\"h\":72}]"
     },
     {
       "name": "Handy: verdeckte Handkarte mit großem Kartenrücken und „Begriff zeigen“",
@@ -281,7 +301,7 @@
     {
       "name": "Handy: Begriff und Kategorie stehen auf der Handkarte, der TV zeigt den Begriff nie",
       "ok": true,
-      "detail": "{\"begriff\":\"Zunge herausstrecken\",\"handyKategorie\":\"PANTOMIME\",\"tvKategorie\":\"Pantomime\"}"
+      "detail": "{\"begriff\":\"Reifen wechseln\",\"handyKategorie\":\"PANTOMIME\",\"tvKategorie\":\"Pantomime\"}"
     },
     {
       "name": "CSS activity-menu.css: kein :has()",

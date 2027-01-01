@@ -2238,6 +2238,21 @@
     padding: 6px 16px;
     border-radius: 14px;
   }
+  /* 1280×720: Die Bühnenmitte ist nur rund 191 px hoch. Die Risikobox nutzt
+     deshalb die volle Breite, die drei Stufen bleiben in einer Reihe und die
+     senkrechten Abstände werden enger. Text bleibt bei 28 px, die Stufen
+     behalten ihre 97 px Höhe (kein Transform, kein Quetschen). */
+  .act-brett__spielmitte .act-brett__wurfbox--risiko {
+    max-width: 100%;
+    padding: 4px 16px;
+  }
+  .act-brett__wurfbox--risiko .act-brett__risikoleiste {
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .act-brett__wurfbox--risiko .act-brett__risikostufe {
+    padding: 8px 12px;
+  }
   .act-brett__spielmitte .act-brett__wurfkicker,
   .act-brett__spielmitte .act-brett__dielabel,
   .act-brett__spielmitte .act-brett__kartenruecken,

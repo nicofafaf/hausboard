@@ -235,6 +235,39 @@ const TV_MEASURE = () => {
   };
 };
 
+const RISIKO_MEASURE = () => {
+  const box = document.querySelector("[data-act-tv-step='risiko']");
+  const mitte = box?.closest(".act-brett__spielmitte");
+  const steps = [...document.querySelectorAll("[data-act-tv-step='risiko'] .act-brett__risikostufe")];
+  const rect = (el) => {
+    const r = el.getBoundingClientRect();
+    return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), r: Math.round(r.right), b: Math.round(r.bottom) };
+  };
+  const stepRects = steps.map((el) => ({ text: (el.textContent ?? "").trim().replace(/\s+/g, " "), ...rect(el) }));
+  const boxRect = box ? rect(box) : null;
+  const mitteRect = mitte ? rect(mitte) : null;
+  const unten = Math.min(innerHeight, mitteRect?.b ?? innerHeight);
+  const maxBottom = Math.max(0, ...stepRects.map((s) => s.b), boxRect?.b ?? 0);
+  const maxRight = Math.max(0, ...stepRects.map((s) => s.r), boxRect?.r ?? 0);
+  return {
+    count: steps.length,
+    steps: stepRects,
+    box: boxRect,
+    mitte: mitteRect,
+    allVisible: stepRects.length === 3 && stepRects.every((s) => s.x >= 0 && s.y >= 0 && s.r <= innerWidth + 0.5 && s.b <= innerHeight + 0.5),
+    allInMitte:
+      !!mitteRect &&
+      stepRects.length === 3 &&
+      stepRects.every((s) => s.x >= mitteRect.x - 0.5 && s.r <= mitteRect.r + 0.5 && s.y >= mitteRect.y - 0.5 && s.b <= mitteRect.b + 0.5),
+    boxInMitte:
+      !!mitteRect && !!boxRect && boxRect.x >= mitteRect.x - 0.5 && boxRect.r <= mitteRect.r + 0.5 && boxRect.y >= mitteRect.y - 0.5 && boxRect.b <= mitteRect.b + 0.5,
+    overflowBottom: Math.round(Math.max(0, maxBottom - unten)),
+    overflowRight: Math.round(Math.max(0, maxRight - innerWidth)),
+    docScrollH: document.documentElement.scrollHeight,
+    innerH: innerHeight,
+  };
+};
+
 const HAND_MEASURE = () => {
   const root = document.querySelector(".act-page");
   if (!root) return { missing: true };
@@ -789,12 +822,35 @@ try {
       brett.figuren.filter((f) => f.aktiv).length === 1,
     JSON.stringify(brett),
   );
+  // Beide TV-Größen werden in der Klassik-Risikophase gemessen.
+  await tv.waitForSelector("[data-act-tv-step='risiko']", { timeout: 15000 });
+  await tv1280.waitForSelector("[data-act-tv-step='risiko']", { timeout: 15000 });
   await tv.waitForTimeout(350);
   checkTv("tv-1920-brett", await tv.evaluate(TV_MEASURE));
   await tv.screenshot({ path: path.join(OUT, "10-tv-brett-figuren-1920x1080.png") });
+  await tv1280.waitForTimeout(350);
+  checkTv("tv-1280-brett", await tv1280.evaluate(TV_MEASURE));
+  await tv1280.screenshot({ path: path.join(OUT, "11-tv-brett-figuren-1280x720.png") });
+
+  const risiko1920 = await tv.evaluate(RISIKO_MEASURE);
+  check(
+    "TV 1920x1080: alle drei Risikostufen vollständig sichtbar, kein Überlauf unten",
+    risiko1920.allVisible && risiko1920.allInMitte && risiko1920.boxInMitte && risiko1920.overflowBottom === 0 && risiko1920.overflowRight === 0 && risiko1920.docScrollH <= risiko1920.innerH,
+    JSON.stringify(risiko1920),
+  );
+  const risiko1280 = await tv1280.evaluate(RISIKO_MEASURE);
+  check(
+    "TV 1280x720: alle drei Risikostufen vollständig sichtbar, kein Überlauf unten",
+    risiko1280.allVisible && risiko1280.allInMitte && risiko1280.boxInMitte && risiko1280.overflowBottom === 0 && risiko1280.overflowRight === 0 && risiko1280.docScrollH <= risiko1280.innerH,
+    JSON.stringify(risiko1280),
+  );
+  check(
+    "TV 1280x720: Risikostufen nicht gequetscht, Ziele mindestens 56 px",
+    risiko1280.steps.length === 3 && risiko1280.steps.every((s) => s.w >= 56 && s.h >= 56),
+    JSON.stringify(risiko1280.steps),
+  );
 
   // Aktive Person wählt Risiko 3; danach steht die verdeckte Handkarte bereit.
-  await tv.waitForSelector("[data-act-tv-step='risiko']", { timeout: 15000 });
   let risikoPhone = null;
   for (let i = 0; i < 30 && !risikoPhone; i += 1) {
     if (await phone1.locator("[data-act-risiko='3']").isVisible().catch(() => false)) risikoPhone = phone1;
@@ -802,15 +858,19 @@ try {
     else await tv.waitForTimeout(150);
   }
   check("TV: Klassik-Runde startet mit der Risikowahl", Boolean(risikoPhone));
+  const risikoZiele = await risikoPhone.locator("[data-act-risiko]").evaluateAll((els) =>
+    els.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { stufe: el.getAttribute("data-act-risiko"), w: Math.round(r.width), h: Math.round(r.height) };
+    }),
+  );
+  check(
+    "Handy: drei Risikostufen als Klickziele mindestens 56 px",
+    risikoZiele.length === 3 && risikoZiele.every((t) => t.w >= 56 && t.h >= 56),
+    JSON.stringify(risikoZiele),
+  );
   await risikoPhone.locator("[data-act-risiko='3']").click();
   await tv.waitForSelector("[data-act-tv-step='karte']", { timeout: 12000 });
-  // 1280×720 wird in der Kartenphase gemessen. In der Risikophase schneidet die
-  // Risikoleiste unten ab; das ist ein offener Oberflächenpunkt und wird hier
-  // nicht durch eine Produktänderung verdeckt.
-  await tv1280.waitForSelector("[data-act-tv-step='karte']", { timeout: 12000 });
-  await tv1280.waitForTimeout(450);
-  checkTv("tv-1280-brett", await tv1280.evaluate(TV_MEASURE));
-  await tv1280.screenshot({ path: path.join(OUT, "11-tv-brett-figuren-1280x720.png") });
   const presenter =
     risikoPhone === phone1 ? phone1 : phone2;
   await presenter.locator("[data-act-kartenruecken]").waitFor({ state: "visible", timeout: 15000 });
