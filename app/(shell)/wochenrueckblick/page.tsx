@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import FigurSvg from "@/components/figur/FigurSvg";
 import { requireHouseholdPage } from "@/lib/auth";
 import { isDayKey, todayKey } from "@/lib/date";
 import { ladeRueckblick } from "@/lib/haushalt/wochenStatistik";
+import { figurAusPerson, type FigurWerte } from "@/lib/figur";
+import { loadSnapshot } from "@/lib/repo";
 import {
   SPIEL_NAMEN,
   chronikTagKurz,
@@ -17,6 +20,8 @@ export const metadata: Metadata = { title: "Sonntagsrückblick · HausBoard" };
 /**
  * Sonntagsrückblick am Handy. Alle Werte kommen aus der gespeicherten
  * Wochenstatistik; ohne gespeicherte laufende Woche wird die Vorwoche gezeigt.
+ * Welle W4: Figuren der Personen aus der Figuren-Werkstatt, klare Zahlen in
+ * einer ruhigen Reihe und ein stiller Abschluss.
  */
 export default async function WochenrueckblickPage({
   searchParams,
@@ -30,6 +35,7 @@ export default async function WochenrueckblickPage({
   const ansicht = await ladeRueckblick(tag);
   const stats = ansicht.stats;
   const kw = stats.weekKey.split("-W")[1] ?? stats.weekKey;
+
   // Spiel-Chronik der Woche: nur Haushaltspersonen, Gäste nie.
   let spiele: ChronikEintrag[] = [];
   try {
@@ -37,6 +43,26 @@ export default async function WochenrueckblickPage({
   } catch {
     // Ohne Chronik bleibt der Block ruhig leer.
   }
+
+  // Figuren der Personen: dieselben Reglerwerte wie in der Werkstatt (W3).
+  const figuren = new Map<string, FigurWerte>();
+  try {
+    const snapshot = await loadSnapshot(stats.to);
+    for (const person of snapshot.people) {
+      figuren.set(person.id, figurAusPerson(person));
+    }
+  } catch {
+    // Ohne Snapshot zeigt FigurSvg die ruhige Standardfigur.
+  }
+  const figurFuer = (personId: string): FigurWerte => figuren.get(personId) ?? figurAusPerson(null);
+
+  const besteSerie = stats.people.reduce((max, person) => Math.max(max, person.streak), 0);
+  const ruhigerAbschluss =
+    stats.totalDone === 0
+      ? "Diese Woche blieb ruhig. Nächste Woche zählt wieder jeder Handgriff."
+      : stats.totalDone === 1
+        ? "Eine Sache geschafft. Das reicht für einen guten Wochenabschluss."
+        : `${stats.totalDone} Sachen geschafft. Ein guter Wochenabschluss.`;
 
   return (
     <main
@@ -58,28 +84,64 @@ export default async function WochenrueckblickPage({
           </p>
         </header>
 
+        <section className="rueckblick__zahlen" aria-label="Zahlen der Woche" data-rueckblick-zahlen>
+          <div className="rueckblick__zahlblock rueckblick__zahlblock--gross">
+            <span className="rueckblick__zahl" data-rueckblick-geschafft>
+              {stats.totalDone}
+            </span>
+            <span className="rueckblick__zahllabel">geschafft</span>
+          </div>
+          <div className="rueckblick__zahlblock">
+            <span className="rueckblick__zahl" data-rueckblick-punkte-gesamt>
+              {stats.totalPoints}
+            </span>
+            <span className="rueckblick__zahllabel">Punkte</span>
+          </div>
+          <div className="rueckblick__zahlblock">
+            <span className="rueckblick__zahl" data-rueckblick-serie-beste>
+              {besteSerie}
+            </span>
+            <span className="rueckblick__zahllabel">{besteSerie === 1 ? "Woche in Folge" : "Wochen in Folge"}</span>
+          </div>
+          <div className="rueckblick__zahlblock">
+            <span className="rueckblick__zahl" data-rueckblick-taler>
+              {stats.totalTaler}
+            </span>
+            <span className="rueckblick__zahllabel">Taler gesamt</span>
+          </div>
+        </section>
+
         <section className="rueckblick__block">
-          <h2 className="rueckblick__untertitel">Geschafft diese Woche</h2>
-          <p className="rueckblick__zahl" data-rueckblick-geschafft>
-            {stats.totalDone}
+          <h2 className="rueckblick__untertitel">Wer was geschafft hat</h2>
+          {stats.people.length === 0 ? (
+            <p className="rueckblick__wert">Niemand eingetragen.</p>
+          ) : (
+            <ul className="rueckblick__liste" data-rueckblick-personen>
+              {stats.people.map((person) => (
+                <li
+                  key={person.personId}
+                  className="rueckblick__zeile rueckblick__zeile--person"
+                  data-rueckblick-person={person.personId}
+                  data-rueckblick-done={person.done}
+                  data-rueckblick-punkte={person.points}
+                  data-rueckblick-serie={person.streak}
+                >
+                  <span className="rueckblick__figur" aria-hidden="true">
+                    <FigurSvg figur={figurFuer(person.personId)} pose="stehen" />
+                  </span>
+                  <span className="rueckblick__person-text">
+                    <span className="rueckblick__name">{person.name}</span>
+                    <span className="rueckblick__wert">
+                      {person.done} geschafft · {person.points} Punkte · Serie {person.streak}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="rueckblick__wert rueckblick__top" data-rueckblick-top>
+            {stats.topName ? `Am meisten geschafft: ${stats.topName} (${stats.topDone} Mal)` : "Am meisten geschafft: Niemand"}
           </p>
-          <ul className="rueckblick__liste">
-            {stats.people.map((person) => (
-              <li
-                key={person.personId}
-                className="rueckblick__zeile"
-                data-rueckblick-person={person.personId}
-                data-rueckblick-done={person.done}
-                data-rueckblick-punkte={person.points}
-                data-rueckblick-serie={person.streak}
-              >
-                <span className="rueckblick__name">{person.name}</span>
-                <span className="rueckblick__wert">
-                  {person.done} geschafft · {person.points} Punkte · Serie {person.streak}
-                </span>
-              </li>
-            ))}
-          </ul>
         </section>
 
         <section className="rueckblick__block" data-rueckblick-spiele>
@@ -118,20 +180,6 @@ export default async function WochenrueckblickPage({
         </section>
 
         <section className="rueckblick__block">
-          <h2 className="rueckblick__untertitel">Taler gesamt</h2>
-          <p className="rueckblick__zahl" data-rueckblick-taler>
-            {stats.totalTaler}
-          </p>
-        </section>
-
-        <section className="rueckblick__block">
-          <h2 className="rueckblick__untertitel">Am meisten geschafft</h2>
-          <p className="rueckblick__wert" data-rueckblick-top>
-            {stats.topName ? `${stats.topName} (${stats.topDone} Mal)` : "Niemand"}
-          </p>
-        </section>
-
-        <section className="rueckblick__block">
           <h2 className="rueckblick__untertitel">Nächste Woche steht an</h2>
           {stats.nextWeek.length === 0 ? (
             <p className="rueckblick__wert" data-rueckblick-naechste>
@@ -147,6 +195,11 @@ export default async function WochenrueckblickPage({
             </ul>
           )}
         </section>
+
+        <footer className="rueckblick__abschluss" data-rueckblick-abschluss>
+          <span className="rueckblick__abschluss-strich" aria-hidden="true" />
+          <p className="rueckblick__abschluss-text">{ruhigerAbschluss}</p>
+        </footer>
       </article>
     </main>
   );
