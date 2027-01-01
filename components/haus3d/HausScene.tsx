@@ -26,6 +26,7 @@ import {
 import type { Haus3dDevice, Haus3dFloor, Haus3dRoom } from "@/lib/haus3d/model";
 import { HAUS3D_PALETTE } from "@/lib/haus3d/model";
 import { HAUS_LEUCHTE, raumLeuchte } from "@/lib/haus3d/leuchte";
+import type { HausTagesLicht } from "@/lib/haus3d/licht";
 import {
   HAUS_BAUTEILE,
   HAUS_FIGUREN,
@@ -1374,6 +1375,7 @@ function FloorScene({
   animate,
   lod,
   reaktion,
+  tageslicht,
 }: {
   floor: Haus3dFloor;
   selectedId: string | null;
@@ -1381,6 +1383,8 @@ function FloorScene({
   animate: boolean;
   lod: HausLod;
   reaktion: AktiveReaktion | null;
+  /** Welle W4: Tageslicht-Stimmung; ohne Angabe gilt die feste Abendsetzung. */
+  tageslicht?: HausTagesLicht | null;
 }) {
   const cols = Math.max(1, ...floor.rooms.map((room) => room.col + room.w));
   const rows = Math.max(1, ...floor.rooms.map((room) => room.row + room.h));
@@ -1401,16 +1405,19 @@ function FloorScene({
     <>
       <hemisphereLight
         args={[
-          hexToNumber(HAUS_LICHT.hemi.sky),
-          hexToNumber(HAUS_LICHT.hemi.ground),
-          HAUS_LICHT.hemi.intensity,
+          hexToNumber(tageslicht ? tageslicht.hemiSky : HAUS_LICHT.hemi.sky),
+          hexToNumber(tageslicht ? tageslicht.hemiGround : HAUS_LICHT.hemi.ground),
+          tageslicht ? tageslicht.hemiIntensity : HAUS_LICHT.hemi.intensity,
         ]}
       />
-      <ambientLight color={hexToNumber(HAUS_LICHT.ambient.color)} intensity={HAUS_LICHT.ambient.intensity} />
+      <ambientLight
+        color={hexToNumber(tageslicht ? tageslicht.ambientColor : HAUS_LICHT.ambient.color)}
+        intensity={tageslicht ? tageslicht.ambientIntensity : HAUS_LICHT.ambient.intensity}
+      />
       <directionalLight
         position={HAUS_LICHT.key.position}
-        intensity={HAUS_LICHT.key.intensity}
-        color={hexToNumber(HAUS_LICHT.key.color)}
+        intensity={tageslicht ? tageslicht.keyIntensity : HAUS_LICHT.key.intensity}
+        color={hexToNumber(tageslicht ? tageslicht.keyColor : HAUS_LICHT.key.color)}
         castShadow
         shadow-mapSize-width={HAUS_LICHT.shadow.mapSize}
         shadow-mapSize-height={HAUS_LICHT.shadow.mapSize}
@@ -1425,8 +1432,8 @@ function FloorScene({
       />
       <directionalLight
         position={HAUS_LICHT.fill.position}
-        intensity={HAUS_LICHT.fill.intensity}
-        color={hexToNumber(HAUS_LICHT.fill.color)}
+        intensity={tageslicht ? tageslicht.fillIntensity : HAUS_LICHT.fill.intensity}
+        color={hexToNumber(tageslicht ? tageslicht.fillColor : HAUS_LICHT.fill.color)}
       />
       <CameraRig cols={cols} rows={rows} floor={floor} selectedId={selectedId} animate={animate} />
       {/* Grundfläche unter der Ebene */}
@@ -1525,6 +1532,8 @@ export interface HausSceneProps {
   lod?: HausLod;
   /** Meldet, sobald die Szene gezeichnet und benutzbar ist. */
   onReady?: () => void;
+  /** Welle W4: Tageslicht-Stimmung am TV-Haus. */
+  tageslicht?: HausTagesLicht | null;
 }
 
 export default function HausScene({
@@ -1537,6 +1546,7 @@ export default function HausScene({
   labels = "all",
   lod = "low",
   onReady,
+  tageslicht = null,
 }: HausSceneProps) {
   const labelData = useMemo(() => {
     if (labels === "none") return [];
@@ -1644,6 +1654,7 @@ export default function HausScene({
       className="h3d-canvas-wrap"
       data-haus-licht={HAUS_LICHT.id}
       data-haus-licht-werte={lichtSignatur()}
+      data-haus-tageslicht={tageslicht ? tageslicht.phase : ""}
       data-haus-materialien={HAUS_BAUTEILE.join(",")}
       data-haus-material-werte={materialienSignatur()}
       data-haus-figuren={figurenSignatur()}
@@ -1667,6 +1678,7 @@ export default function HausScene({
           animate={animate}
           lod={lod}
           reaktion={reaktion}
+          tageslicht={tageslicht}
         />
         <LabelProjector positionsRef={labelPositions} labelEls={labelEls} />
       </Canvas>

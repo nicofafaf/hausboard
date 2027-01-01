@@ -391,3 +391,43 @@
   left: 0;
   will-change: transform;
 }
+
+/* Welle W4: Tageslicht-Stimmung. Das Bild wechselt ruhig zwischen Morgen, Tag,
+   Abend und Nacht; die Raumbeschriftungen bleiben davon unberührt. Bei
+   reduzierter Bewegung gibt es keinen Übergang. Kein Neon, kein Blau. */
+.h3tv__canvas canvas {
+  position: relative;
+  z-index: 1;
+  filter: var(--h3-licht-filter, none);
+  transition: filter var(--h3-licht-uebergang, 1800ms) ease;
+}
+
+.h3tv__stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: var(--h3-licht-schleier, #0b0d10);
+  opacity: var(--h3-licht-deckung, 0);
+  transition:
+    opacity var(--h3-licht-uebergang, 1800ms) ease,
+    background-color var(--h3-licht-uebergang, 1800ms) ease;
+}
+
+.h3tv.is-ruhig .h3tv__canvas canvas,
+.h3tv.is-ruhig .h3tv__stage::after {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h3tv__canvas canvas,
+  .h3tv__stage::after {
+    transition: none;
+  }
+}
+
+/* Die Raumbeschriftung liegt über dem Lichtschleier und bleibt klar lesbar. */
+.h3tv__canvas .h3d-labels {
+  z-index: 4;
+}

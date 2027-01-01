@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Icon } from "@/components/ui/hb";
 import type { Haus3dDevice, Haus3dRoom, Haus3dView } from "@/lib/haus3d/model";
 import {
@@ -12,6 +12,7 @@ import {
 } from "@/lib/haus3d/model";
 import Haus3dStage from "./Haus3dStage";
 import { REAKTION_EVENT, type HausReaktion } from "@/lib/haus3d/reaktion";
+import { berlinerMinute, hausTagesLicht, type HausTagesLicht } from "@/lib/haus3d/licht";
 import TvClock from "@/components/tv/TvClock";
 
 type Haus3dFloorLike = Haus3dView["floors"][number];
@@ -46,6 +47,32 @@ export default function Haus3dTv({ view }: { view: Haus3dView }) {
   const [detailOpen, setDetailOpen] = useState(false);
   const overviewRef = useRef<HTMLDivElement | null>(null);
   const [overviewRows, setOverviewRows] = useState<number | null>(null);
+
+  // Welle W4: Tageslicht am TV-Haus. Die Uhrzeit kommt aus Europe/Berlin und
+  // wird jede halbe Minute neu gelesen; der Übergang bleibt ruhig, bei
+  // reduzierter Bewegung wechselt das Licht ohne Übergang.
+  const [tagesMinute, setTagesMinute] = useState<number | null>(null);
+  const [ruhig, setRuhig] = useState(false);
+  useEffect(() => {
+    const tick = () => setTagesMinute(berlinerMinute(new Date()));
+    tick();
+    const id = window.setInterval(tick, 30_000);
+    return () => window.clearInterval(id);
+  }, []);
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const apply = () => setRuhig(Boolean(query.matches));
+    apply();
+    query.addEventListener?.("change", apply);
+    return () => query.removeEventListener?.("change", apply);
+  }, []);
+  const tageslicht: HausTagesLicht | null = tagesMinute === null ? null : hausTagesLicht(tagesMinute);
+  const lichtStil = {
+    "--h3-licht-filter": `brightness(${tageslicht?.helligkeit ?? 1}) saturate(${tageslicht?.saettigung ?? 1})`,
+    "--h3-licht-schleier": tageslicht?.schleier ?? "#0b0d10",
+    "--h3-licht-deckung": String(tageslicht?.schleierDeckung ?? 0),
+    "--h3-licht-uebergang": `${ruhig ? 0 : tageslicht?.uebergangMs ?? 0}ms`,
+  } as CSSProperties;
 
   const floor = view.floors[floorIndex] ?? view.floors[0];
 
@@ -196,7 +223,14 @@ export default function Haus3dTv({ view }: { view: Haus3dView }) {
   );
 
   return (
-    <section className="h3tv" aria-label="Haus in 3D">
+    <section
+      className={ruhig ? "h3tv is-ruhig" : "h3tv"}
+      aria-label="Haus in 3D"
+      data-haus-tageslicht={tageslicht ? tageslicht.phase : ""}
+      data-haus-tageslicht-label={tageslicht ? tageslicht.label : ""}
+      data-haus-ruhig={ruhig ? "true" : "false"}
+      style={lichtStil}
+    >
       <header className="h3tv__head">
         <div className="h3tv__headline">
           <p className="h3tv__kicker"><Icon name="house3d" size={26} variant="filled" /> Haus 3D</p>
@@ -236,6 +270,7 @@ export default function Haus3dTv({ view }: { view: Haus3dView }) {
             className="h3tv__canvas"
             dpr={1}
             labels="selected"
+            tageslicht={tageslicht}
             fallback={<TvFallback floor={floor} />}
           />
         </div>

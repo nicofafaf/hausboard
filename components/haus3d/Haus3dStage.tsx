@@ -8,6 +8,7 @@
 import dynamic from "next/dynamic";
 import { Component, useCallback, useEffect, useState, type ReactNode } from "react";
 import type { Haus3dFloor } from "@/lib/haus3d/model";
+import type { HausTagesLicht } from "@/lib/haus3d/licht";
 import type { HausSceneProps } from "./HausScene";
 
 const Scene = dynamic(() => import("./HausScene"), {
@@ -41,6 +42,8 @@ export interface Haus3dStageProps {
   antialias?: boolean;
   /** Beschriftung: alle Räume am Handy, nur die Auswahl am TV. */
   labels?: "all" | "selected" | "none";
+  /** Welle W4: Tageslicht-Stimmung (nur am TV-Haus gesetzt). */
+  tageslicht?: HausTagesLicht | null;
 }
 
 export default function Haus3dStage({
@@ -53,6 +56,7 @@ export default function Haus3dStage({
   dpr,
   antialias,
   labels = "all",
+  tageslicht = null,
 }: Haus3dStageProps) {
   const [state, setState] = useState({ mounted: false, webgl: false, reduced: false, failed: false, ready: false });
   const markReady = useCallback(() => {
@@ -95,6 +99,7 @@ export default function Haus3dStage({
     labels,
     lod: lowDetail ? "low" : "high",
     onReady: markReady,
+    tageslicht,
     ...(dpr ? { dpr } : lowDetail ? { dpr: [1, 1.1] } : {}),
     ...(antialias !== undefined ? { antialias } : {}),
   };
