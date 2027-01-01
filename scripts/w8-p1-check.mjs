@@ -425,6 +425,129 @@ function quelleFuer(wort) {
 // W12 P4: 4 Arbeiter statt 5 gemessen (116 Seiten: 57,1 s statt 62,9 s, keine Timeouts);
 // W8_SCAN_ARBEITER überschreibt die Zahl weiterhin.
 const ARBEITER = Math.max(1, Math.min(8, Number(process.env.W8_SCAN_ARBEITER ?? 8) || 8));
+// W16 P1: gemessene Seitendauern (ms, Einzellauf 8 Arbeiter) für die
+// LPT-Verteilung; neue/geänderte Routen fallen auf die Heuristik zurück.
+const ERFAHRUNG_MS = {
+  "/tv/familieparty?test_dialog=familieparty-duell-sieg": 9121,
+  "/tv/familieparty?test_dialog=familieparty-live": 8560,
+  "/tv/familieparty?test_dialog=familieparty-duell": 7457,
+  "/tv/familieparty?test_dialog=familieparty-duell-ergebnis": 6849,
+  "/tv/familieparty?test_dialog=familieparty-zug": 6459,
+  "/tv/familieparty?test_dialog=familieparty-ergebnis": 6449,
+  "/tv/familieparty?test_dialog=familieparty-zoll": 6107,
+  "/tv/familieparty?test_dialog=familieparty-minigame-zweirad": 5663,
+  "/tv/familieparty?test_dialog=familieparty-minigame-glocken": 5249,
+  "/tv/familieparty?test_dialog=familieparty-minigame-boot": 5089,
+  "/tv/familieparty?test_dialog=familieparty-minigame-heilbronn-schleuse": 4943,
+  "/tv/familieparty?test_dialog=familieparty-minigame-labor": 4939,
+  "/tv/familieparty?test_dialog=familieparty-minigame-turm": 4782,
+  "/tv/familieparty?test_dialog=familieparty-minigame": 4629,
+  "/tv/figur?test_dialog=figur-pose": 4502,
+  "/tv/schwarzmarkt?test_dialog=schwarzmarkt-lauf": 4210,
+  "/essen/kisten/alltag": 4183,
+  "/tag": 3386,
+  "/tv/familieparty?test_dialog=familieparty-minigame-horkheim": 3186,
+  "/": 3171,
+  "/tv/schwarzmarkt?test_dialog=schwarzmarkt-wertung": 3105,
+  "/tv/nullstunde?test_dialog=nullstunde-lauf": 3081,
+  "/tv/kopfgeld?test_dialog=kopfgeld-finale": 3075,
+  "/haus/3d": 3070,
+  "/personen": 2968,
+  "/tv/familieparty?test_dialog=familieparty-live&brett=2d": 2792,
+  "/tv/essen/alltag": 2777,
+  "/essen/kisten": 2729,
+  "/essen/sammlung": 2644,
+  "/essen/duell": 2596,
+  "/tv/familieparty?test_dialog=familieparty-gabelung": 2578,
+  "/tv/figur": 2526,
+  "/einstellungen": 2468,
+  "/familieparty/pad?zustand=minigame-karte": 2417,
+  "/wochenrueckblick": 2350,
+  "/tv/kopfgeld?test_dialog=kopfgeld-lauf": 2330,
+  "/mehr": 2262,
+  "/familieparty": 2206,
+  "/tv/familieparty?test_dialog=familieparty-minigame-race": 2174,
+  "/tv/kopfgeld?test_dialog=kopfgeld-duell": 2171,
+  "/tv/familieparty?test_dialog=familieparty-minigame-flagship": 2137,
+  "/familieparty/pad?zustand=gabelung": 2123,
+  "/tv/schwarzmarkt": 2107,
+  "/tv/familieparty?test_dialog=familieparty-tv&szene=einstellungen": 2093,
+  "/familieparty/pad?zustand=minigame-race": 2089,
+  "/familieparty/pad?zustand=duell": 2065,
+  "/tv/familieparty?test_dialog=familieparty-tv&szene=einzelspiel": 1984,
+  "/haus": 1963,
+  "/tv/timer?test_dialog=timer-lauf": 1946,
+  "/tv/kopfgeld?test_dialog=kopfgeld-trink": 1930,
+  "/tv/muell": 1896,
+  "/familieparty/pad?zustand=minigame-labor": 1891,
+  "/tv/uebersicht": 1876,
+  "/woche": 1862,
+  "/tv/familieparty?test_dialog=familieparty-finale": 1851,
+  "/tv/lobby?test_dialog=lobby-spieler": 1796,
+  "/tv/familieparty?test_dialog=familieparty-tv": 1782,
+  "/tv/zug": 1781,
+  "/tv/budget": 1770,
+  "/familieparty/pad?zustand=zug": 1763,
+  "/tv/koppeln?test_dialog=koppeln-code": 1743,
+  "/familieparty/pad?zustand=minigame-turm": 1742,
+  "/tv/familieparty?test_dialog=familieparty-minigame-karte": 1740,
+  "/familieparty/pad?zustand=live": 1729,
+  "/essen/budget": 1697,
+  "/tv/kopfgeld": 1675,
+  "/familieparty/pad?zustand=zoll": 1666,
+  "/essen/rueckblick": 1641,
+  "/tv": 1641,
+  "/familieparty/pad?zustand=duell-sieg": 1628,
+  "/tv/koppeln": 1628,
+  "/tv/erinnerung": 1620,
+  "/tv/zug/ziehen": 1614,
+  "/tv/essen/duell": 1582,
+  "/familieparty/pad?zustand=duell-ergebnis": 1562,
+  "/tv/chronik": 1529,
+  "/tv/kisten": 1512,
+  "/familieparty/spiel/sofort": 1511,
+  "/tv/lobby": 1481,
+  "/familieparty/pad?zustand=minigame-heilbronn-schleuse": 1467,
+  "/familieparty/pad?zustand=minigame-glocken": 1461,
+  "/tv/sonntag/ritual": 1433,
+  "/vorlagen": 1429,
+  "/essen": 1429,
+  "/einkauf": 1410,
+  "/tv/nullstunde?test_dialog=nullstunde-protokoll": 1409,
+  "/tv/essen/rad": 1400,
+  "/tv/activity": 1370,
+  "/tv/pack": 1365,
+  "/tv/timer": 1355,
+  "/tv/kopfgeld?test_dialog=kopfgeld-duell-ergebnis": 1346,
+  "/tv/essen/sammlung": 1345,
+  "/tv/einkauf": 1340,
+  "/essen/bon": 1299,
+  "/tv/sonntag": 1296,
+  "/tv/essen": 1290,
+  "/tv/buehne": 1267,
+  "/tv/ziele": 1249,
+  "/familieparty/pad?zustand=minigame-flagship": 1237,
+  "/tv/rueckblick": 1230,
+  "/tv/offen": 1205,
+  "/familieparty/pad?zustand=minigame-zweirad": 1197,
+  "/familieparty/pad?zustand=ergebnis": 1193,
+  "/tv/erinnerung/abend": 1180,
+  "/tv/spiele": 1153,
+  "/familieparty/pad?zustand=minigame-boot": 1147,
+  "/ausgaben": 1144,
+  "/tv/nullstunde": 1125,
+  "/familieparty/pad?zustand=minigame-horkheim": 1104,
+  "/tv/haus": 1093,
+  "/tv/einstellungen": 1092,
+  "/essen/kisten/staffel": 1048,
+  "/tv/familieparty": 994,
+  "/test-dialoge?test_dialog=fehler": 919,
+  "/verbinden": 877,
+  "/familieparty/pad?zustand=finale": 832,
+  "/familieparty/pad?zustand=minigame": 788,
+  "/haus/kueche": 727
+};
+
 const ADMIN_TIEFEN = new Set(["/personen", "/verbinden", "/tag", "/essen", "/essen/sammlung", "/haus"]);
 const scanNaechte = [
   ...ROUTES.map(([route, name]) => ({ art: "admin", route, name })),
@@ -505,35 +628,32 @@ async function neuerTvKontext(breite = 1280, hoehe = 720) {
 // W11: Unter Last (mehrere Arbeiter) kann das gestreamte HTML erst nach der
 // ersten Ankunft vollständig umgeschaltet sein. Deshalb warten, bis der sichtbare
 // Text zweimal hintereinander gleich bleibt (höchstens 4 s zusätzlich).
-async function warteAufStabilenText(page, startMs = 150) {
-  // W15 P4: auf echten Endtext warten statt fester langer Vorlauf. Unter Last
-  // kann die Hydration/Übersetzung später kommen; deshalb Schrift bereit,
-  // Netzwerk möglichst ruhig und den Text mindestens 400 ms unverändert
-  // (drei gleiche Proben im 200-ms-Takt), höchstens 10 s.
-  // W15: Unter hoher VM-Last kann der HTML-Stream/die Hydration später fertig
-  // werden. Deshalb zuerst das echte load-Ereignis abwarten, dann Netzwerkruhe.
+async function warteAufStabilenText(page, startMs = 80) {
+  // W16 P1: load-Ereignis (HTML-Stream und Skripte fertig) + Schriften + zwei
+  // gleiche Textproben im 120-ms-Takt. Die frühere zusätzliche networkidle-
+  // Wartezeit kostete je Seite bis zu 700 ms, ohne mehr zu prüfen; Zwischen-
+  // stände mit Ladeplatzhalter bleiben ausgeschlossen.
   await page.waitForLoadState("load", { timeout: 30000 }).catch(() => undefined);
-  await page
-    .waitForLoadState("networkidle", { timeout: 700 })
-    .catch(() => undefined);
   await page
     .evaluate(async () => {
       if (document.fonts && document.fonts.ready) await document.fonts.ready.catch(() => undefined);
     })
     .catch(() => undefined);
-  await page.waitForTimeout(startMs);
+  if (startMs > 0) await page.waitForTimeout(startMs);
   let letzter = "";
   let gleich = 0;
-  for (let i = 0; i < 50 && gleich < 2; i += 1) {
+  for (let i = 0; i < 50 && gleich < 3; i += 1) {
     const text = await page.evaluate(() => document.body.innerText || "").catch(() => "");
-    // Zwischenstände mit Ladeplatzhalter sind kein gültiger Endtext.
     const ladeText = /wird geladen|Loading/i.test(text);
-    if (text && !ladeText && text === letzter) gleich += 1;
+    // W16 P1: Seiten mit Uhr/Countdown wechseln nur Ziffern; für die Stabilität
+    // zählt der Text ohne Zahlen, damit der Scan nicht 9 s auf einen Tick wartet.
+    const normalisiert = text.replace(/\d+/g, "0").replace(/\s+/g, " ").trim();
+    if (normalisiert && !ladeText && normalisiert === letzter) gleich += 1;
     else {
-      letzter = text;
+      letzter = normalisiert;
       gleich = 0;
     }
-    if (gleich < 2) await page.waitForTimeout(200);
+    if (gleich < 3) await page.waitForTimeout(150);
   }
 }
 
@@ -551,8 +671,13 @@ async function geheZu(page, route) {
 }
 
 async function scanneAdmin(page, route, name) {
+  const t0 = Date.now();
   const res = await geheZu(page, route);
+  const tNav = Date.now() - t0;
+  const t1 = Date.now();
   await warteAufStabilenText(page);
+  const tWarten = Date.now() - t1;
+  const t2 = Date.now();
   // Aufklappbare Details öffnen, damit auch ihre Texte sichtbar werden.
   await page.evaluate(() => {
     document.querySelectorAll("details").forEach((d, i) => {
@@ -567,17 +692,22 @@ async function scanneAdmin(page, route, name) {
       await page.waitForTimeout(300);
     }
   }
-  await page.waitForTimeout(150);
+  const tSpezial = Date.now() - t2;
+  const t3 = Date.now();
   let text = await page.evaluate(() => document.body.innerText || "");
+  const tText = Date.now() - t3;
   let treffer = sammleTreffer(route, bereinige(text));
   // W12: Unter Last kann ein Rest aus einem Zwischenstand stammen; einmal neu laden.
+  let wiederholt = false;
   if (treffer.resteListe.length > 0) {
+    wiederholt = true;
     await page.waitForTimeout(600);
     await geheZu(page, route);
     await warteAufStabilenText(page, 150);
     text = await page.evaluate(() => document.body.innerText || "");
     treffer = sammleTreffer(route, bereinige(text));
   }
+  const t4 = Date.now();
   const { hits, resteListe } = treffer;
   if (route === "/" || route === "/mehr") {
     await page.screenshot({ path: path.join(ROOT, "screenshots", "w8", `handy-en-${route === "/" ? "start" : "mehr"}-390x844.png`) });
@@ -586,20 +716,28 @@ async function scanneAdmin(page, route, name) {
     const datei = `${route.replace(/^\//, "").replace(/\//g, "-")}-en-390x844.png`;
     await page.screenshot({ path: path.join(ROOT, "screenshots", "w9", `w9-p1-${datei}`) });
   }
+  const tScreenshot = Date.now() - t4;
+  const gesamt = Date.now() - t0;
   return {
     report: { route, name, status: res?.status() ?? null, treffer: hits, anzahl: hits.length },
     reste: resteListe,
+    zeiten: { route, art: "admin", nav: tNav, warten: tWarten, spezial: tSpezial, text: tText, screenshot: tScreenshot, gesamt, wiederholt },
   };
 }
 
 async function scanneTv(page, route, name) {
+  const t0 = Date.now();
   let res = null;
   try {
     res = await geheZu(page, route);
   } catch {
     return { report: { route, name: `${name} TV`, status: null, treffer: [], anzahl: 0, hinweis: "nicht erreichbar" }, reste: [] };
   }
-  await warteAufStabilenText(page, 150);
+  const tNav = Date.now() - t0;
+  const t1 = Date.now();
+  await warteAufStabilenText(page, 80);
+  const tWarten = Date.now() - t1;
+  const t2 = Date.now();
   // W12 P2: Beleg, dass das Brett im Headless-Lauf sichtbar ist (SVG-Felder/Figuren).
   // (Wartefrist unten bewusst großzügig, damit der Watchdog auch unter Last greift.)
   let brettSichtbar = null;
@@ -621,15 +759,21 @@ async function scanneTv(page, route, name) {
       };
     });
   }
+  const tSpezial = Date.now() - t2;
+  const t3 = Date.now();
   let text = await page.evaluate(() => document.body.innerText || "");
+  const tText = Date.now() - t3;
   let treffer = sammleTreffer(route, bereinige(text));
+  let wiederholt = false;
   if (treffer.resteListe.length > 0) {
+    wiederholt = true;
     await page.waitForTimeout(600);
     await geheZu(page, route);
     await warteAufStabilenText(page, 150);
     text = await page.evaluate(() => document.body.innerText || "");
     treffer = sammleTreffer(route, bereinige(text));
   }
+  const t4 = Date.now();
   const { hits, resteListe } = treffer;
   if (route.includes("brett=2d")) {
     await page.screenshot({ path: path.join(ROOT, "screenshots", "w12", "w12-p2-brett-2d-1280x720.png") });
@@ -644,9 +788,12 @@ async function scanneTv(page, route, name) {
     const datei = route.replace(/^\/tv\//, "").replace(/[?=&]/g, "-");
     await page.screenshot({ path: path.join(ROOT, "screenshots", "w10", `w10-p1-${datei}-1280x720.png`) });
   }
+  const tScreenshot = Date.now() - t4;
+  const gesamt = Date.now() - t0;
   return {
     report: { route, name: `${name} TV`, status: res?.status() ?? null, treffer: hits, anzahl: hits.length, ...(brettSichtbar ? { brett: brettSichtbar } : {}) },
     reste: resteListe,
+    zeiten: { route, art: "tv", nav: tNav, warten: tWarten, spezial: tSpezial, text: tText, screenshot: tScreenshot, gesamt, wiederholt },
   };
 }
 
@@ -687,15 +834,41 @@ try {
       await ctx1920.close().catch(() => undefined);
     }
   })();
+  // W16 P1: LPT-Verteilung – schwere Seiten zuerst, jeder Auftrag geht an den
+  // Arbeiter mit der kleinsten bisherigen Last (statt fester Rundlauf-Reihenfolge).
+  const anzahlArbeiter = Math.min(ARBEITER, scanNaechte.length);
+  const schwereGewicht = (auftrag) => {
+    const r = auftrag.route;
+    if (ERFAHRUNG_MS[r]) return ERFAHRUNG_MS[r];
+    let g = 1;
+    if (r.includes("test_dialog=") || r.includes("szene=")) g = 8;
+    if (r.includes("brett=2d") || r.includes("brett=3d") || r.includes("familieparty-live") || r.includes("minigame")) g = Math.max(g, 10);
+    if (r.includes("/familieparty") || r.includes("/spiele/familieparty")) g = Math.max(g, 6);
+    if (auftrag.art === "tv") g += 4;
+    if (r === "/haus/3d" || r.startsWith("/dev/")) g += 3;
+    return g;
+  };
+  const auftraegeSortiert = scanNaechte
+    .map((auftrag, index) => ({ auftrag, index, gewicht: schwereGewicht(auftrag) }))
+    .sort((a, b) => b.gewicht - a.gewicht || a.index - b.index);
+  const lastArbeiter = new Array(anzahlArbeiter).fill(0);
+  const zuordnung = Array.from({ length: anzahlArbeiter }, () => []);
+  for (const eintrag of auftraegeSortiert) {
+    let ziel = 0;
+    for (let nr = 1; nr < anzahlArbeiter; nr += 1) {
+      if (lastArbeiter[nr] < lastArbeiter[ziel]) ziel = nr;
+    }
+    zuordnung[ziel].push(eintrag);
+    lastArbeiter[ziel] += eintrag.gewicht;
+  }
   const arbeiterListe = [];
-  for (let nr = 0; nr < Math.min(ARBEITER, scanNaechte.length); nr += 1) {
+  for (let nr = 0; nr < anzahlArbeiter; nr += 1) {
     arbeiterListe.push(
       (async () => {
         let adminCtx = null;
         let tvCtx = null;
         try {
-          for (let i = nr; i < scanNaechte.length; i += Math.min(ARBEITER, scanNaechte.length)) {
-            const auftrag = scanNaechte[i];
+          for (const { auftrag, index: i } of zuordnung[nr]) {
             if (auftrag.art === "admin") {
               if (!adminCtx) adminCtx = await neuerAdminKontext();
               const page = await adminCtx.newPage();
@@ -730,11 +903,30 @@ const scanDauerS = ((Date.now() - scanStart) / 1000).toFixed(1);
 
 const reste = [];
 const pageReports = [];
+const seitenZeiten = [];
 for (const ergebnis of scanErgebnisse) {
   if (!ergebnis) continue;
   pageReports.push(ergebnis.report);
   for (const r of ergebnis.reste) reste.push(r);
+  if (ergebnis.zeiten) seitenZeiten.push(ergebnis.zeiten);
 }
+function statistikWerte(werte) {
+  if (werte.length === 0) return { summe: 0, mittel: 0, median: 0, p90: 0 };
+  const sortiert = [...werte].sort((a, b) => a - b);
+  const summe = sortiert.reduce((a, b) => a + b, 0);
+  const median = sortiert[Math.floor(sortiert.length / 2)];
+  const p90 = sortiert[Math.min(sortiert.length - 1, Math.floor(sortiert.length * 0.9))];
+  return { summe, mittel: Math.round(summe / sortiert.length), median, p90 };
+}
+const zeitenStatistik = statistikWerte(seitenZeiten.map((z) => z.gesamt));
+const zeitenSumme = {
+  nav: seitenZeiten.reduce((a, z) => a + z.nav, 0),
+  warten: seitenZeiten.reduce((a, z) => a + z.warten, 0),
+  spezial: seitenZeiten.reduce((a, z) => a + z.spezial, 0),
+  text: seitenZeiten.reduce((a, z) => a + z.text, 0),
+  screenshot: seitenZeiten.reduce((a, z) => a + z.screenshot, 0),
+};
+const langsamsteSeiten = [...seitenZeiten].sort((a, b) => b.gesamt - a.gesamt).slice(0, 20);
 
 if (brett1920) {
   check(
@@ -784,6 +976,26 @@ try {
         quellenindex: q
           ? { quelle: q.quelle, dauerMs: q.dauerMs, anzahl: q.anzahl, schluessel: q.schluessel }
           : null,
+        seitenzeiten: {
+          statistik: zeitenStatistik,
+          summeKategorien: zeitenSumme,
+          top20: langsamsteSeiten.map((z) => ({ route: z.route, art: z.art, gesamt: z.gesamt })),
+        },
+      },
+      null,
+      2,
+    ),
+  );
+  fs.writeFileSync(
+    path.join(ROOT, "screenshots", "w10", "w10-p1-seitenzeiten.json"),
+    JSON.stringify(
+      {
+        generatedAt: new Date().toISOString(),
+        scanDauerS: Number(scanDauerS),
+        arbeiter: Math.min(ARBEITER, scanNaechte.length),
+        statistik: zeitenStatistik,
+        summeKategorien: zeitenSumme,
+        seiten: [...seitenZeiten].sort((a, b) => b.gesamt - a.gesamt),
       },
       null,
       2,
@@ -791,6 +1003,18 @@ try {
   );
 } catch {
   // Ergebnisdatei ist nur Beleg; der Prüflauf hängt nicht davon ab.
+}
+console.log(
+  `\nSeitenzeiten (${seitenZeiten.length} Seiten): Summe=${zeitenStatistik.summe} ms, Mittel=${zeitenStatistik.mittel} ms, Median=${zeitenStatistik.median} ms, p90=${zeitenStatistik.p90} ms`,
+);
+console.log(
+  `Aufwand nach Kategorie (Summe): nav=${zeitenSumme.nav} ms, warten=${zeitenSumme.warten} ms, spezial=${zeitenSumme.spezial} ms, text=${zeitenSumme.text} ms, screenshot=${zeitenSumme.screenshot} ms`,
+);
+console.log("Top 20 langsamste Seiten:");
+for (const z of langsamsteSeiten) {
+  console.log(
+    `  ${String(z.gesamt).padStart(5)} ms  ${z.art.padEnd(5)} ${z.route}  (nav=${z.nav}, warten=${z.warten}, spezial=${z.spezial}, text=${z.text}, shot=${z.screenshot}${z.wiederholt ? ", wiederholt" : ""})`,
+  );
 }
 console.log(`\nScan: ${scanDauerS} s mit ${Math.min(ARBEITER, scanNaechte.length)} Arbeitern (${scanNaechte.length} Seiten)`);
 console.log(`\nW8 P1: ${reste.length} Reste`);
