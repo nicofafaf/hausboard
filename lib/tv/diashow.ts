@@ -106,6 +106,8 @@ export interface DiaData {
   ansage: Tagesansage;
   /** W4 P5: heutiges Gericht aus dem Wochenpack als große Karte. */
   tagesessen: Tagesessen | null;
+  /** W4 P1: alle Haushaltsfiguren für die Begrüßung am TV. */
+  figuren: DiaHomePerson[];
 }
 
 const FIXED_COLUMNS = ["Nico", "Selina", "Lukas"];
@@ -241,6 +243,10 @@ export async function loadTvDiashow(dayKey: DayKey = todayKey(), options: LoadDi
   }
   // W4 P5: Tagesessen aus dem Wochenpack.
   const tagesessen = await ladeTagesessen(dayKey);
+  // W4 P1: Begrüßung am TV mit allen Haushaltsfiguren.
+  const figuren: DiaHomePerson[] = (guestId ? people.filter((person) => person.id === guestId) : residents(people))
+    .slice(0, 6)
+    .map((person) => ({ id: person.id, name: person.name, figur: figurAusPerson(person) }));
 
   const heuteRows = guestId
     ? open.filter((task) => task.assigneeId === guestId || task.ownerIds.includes(guestId))
@@ -353,6 +359,7 @@ export async function loadTvDiashow(dayKey: DayKey = todayKey(), options: LoadDi
     rueckblick,
     ansage,
     tagesessen,
+    figuren,
   };
 }
 

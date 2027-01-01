@@ -551,7 +551,7 @@ export default function TvDiashow({ data }: { data: DiaData }) {
       <Begruessung
         geraet="tv"
         tagKey={data.dayKey}
-        personen={data.home.map((person) => ({ id: person.id, name: person.name, figur: person.figur }))}
+        personen={data.figuren.map((person) => ({ id: person.id, name: person.name, figur: person.figur }))}
         autoSchliessenMs={12000}
       />
     </main>
