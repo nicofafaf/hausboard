@@ -8,6 +8,21 @@ import FigurSvg from "@/components/figur/FigurSvg";
 import Begruessung from "@/components/begruessung/Begruessung";
 import WochenzielBalken from "@/components/haushalt/WochenzielBalken";
 import type { FigurWerte } from "@/lib/figur";
+import { mitWerten } from "@/lib/i18n/sprache";
+
+export interface StartTexte {
+  titel: string;
+  ariaStart: string;
+  figur: string;
+  figurOeffnen: string;
+  spieleabend: string;
+  serie1: string;
+  serieN: string;
+  zuhause: string;
+  bereiche: string;
+  tvSteuern: string;
+  wochenzielVon?: string;
+}
 import "./handy-start.css";
 
 /**
@@ -44,6 +59,7 @@ export default function HandyStart({
   serie,
   spieleabend,
   wochenziel,
+  texte,
 }: {
   dateLabel: string;
   status: string;
@@ -64,9 +80,11 @@ export default function HandyStart({
   spieleabend?: boolean;
   /** W5 P6: Wochenziel-Fortschritt (Ziel 0 = kein Ziel, keine Anzeige). */
   wochenziel?: { ziel: number; geschafft: number; prozent: number; text: string; offen: number };
+  /** W7 P2: Texte in der gewählten Sprache (Vorgabe Deutsch). */
+  texte?: StartTexte;
 }) {
   return (
-    <main className="hstart" data-hstart aria-label="HausBoard Start">
+    <main className="hstart" data-hstart aria-label={texte?.ariaStart ?? "HausBoard Start"}>
       <div className="hstart__backdrop" aria-hidden="true">
         <img
           className="hstart__bgimg"
@@ -88,32 +106,36 @@ export default function HandyStart({
           <span className="hstart__word">HAUSBOARD</span>
         </p>
         <TvClock className="hstart__clock" />
-        <Link className="hstart__tvbtn" href={TV_ACTION.href} aria-label={TV_ACTION.label}>
+        <Link className="hstart__tvbtn" href={TV_ACTION.href} aria-label={texte?.tvSteuern ?? TV_ACTION.label}>
           <Icon name={TV_ACTION.icon} size={20} />
-          <span>{TV_ACTION.label}</span>
+          <span>{texte?.tvSteuern ?? TV_ACTION.label}</span>
         </Link>
       </header>
 
       <section className="hstart__hero">
         <p className="hstart__date">{dateLabel}</p>
-        <h1 className="hstart__title">Heute</h1>
+        <h1 className="hstart__title">{texte?.titel ?? "Heute"}</h1>
         <span className="hstart__rule" aria-hidden="true" />
         <p className="hstart__status" role="status">
           {status}
         </p>
         {spieleabend ? (
           <p className="hstart__spieleabend" data-hstart-spieleabend>
-            Spieleabend heute
+            {texte?.spieleabend ?? "Spieleabend heute"}
           </p>
         ) : null}
         {serie && serie > 0 ? (
           <p className="hstart__serie" data-hstart-serie>
-            {serie === 1 ? "Serie: 1 Tag" : `Serie: ${serie} Tage`}
+            {serie === 1 ? (texte?.serie1 ?? "Serie: 1 Tag") : texte?.serieN ? mitWerten(texte.serieN, { n: serie }) : `Serie: ${serie} Tage`}
           </p>
         ) : null}
         {wochenziel && wochenziel.ziel > 0 ? (
           <div className="hstart__wochenziel" data-hstart-wochenziel>
-            <WochenzielBalken ziel={wochenziel.ziel} geschafft={wochenziel.geschafft} />
+            {texte?.wochenzielVon ? (
+              <WochenzielBalken ziel={wochenziel.ziel} geschafft={wochenziel.geschafft} vonText={texte.wochenzielVon} />
+            ) : (
+              <WochenzielBalken ziel={wochenziel.ziel} geschafft={wochenziel.geschafft} />
+            )}
           </div>
         ) : null}
         {feldHref ? (
@@ -126,17 +148,17 @@ export default function HandyStart({
           </p>
         )}
         {figur ? (
-          <Link className="hstart__figur" href="/figur" data-hstart-figur aria-label="Figur öffnen">
+          <Link className="hstart__figur" href="/figur" data-hstart-figur aria-label={texte?.figurOeffnen ?? "Figur öffnen"}>
             <span className="hstart__figur-bild" aria-hidden="true">
               <FigurSvg figur={figur} pose="stehen" />
             </span>
-            <span className="hstart__figur-name">Figur</span>
+            <span className="hstart__figur-name">{texte?.figur ?? "Figur"}</span>
           </Link>
         ) : null}
       </section>
 
       {zuhause && zuhause.length > 0 ? (
-        <div className="hstart__zuhause" data-hstart-zuhause aria-label="Zuhause">
+        <div className="hstart__zuhause" data-hstart-zuhause aria-label={texte?.zuhause ?? "Zuhause"}>
           <ul className="hstart__zuhause-liste">
             {zuhause.map((person) => (
               <li key={person.id} className="hstart__zuhause-person">
@@ -150,7 +172,7 @@ export default function HandyStart({
         </div>
       ) : null}
 
-      <nav className="hstart__stage" aria-label="Bereiche">
+      <nav className="hstart__stage" aria-label={texte?.bereiche ?? "Bereiche"}>
         <ul className="hstart__row" role="list">
           {KARTEN.map((area) => (
             <li key={area.slug} className={area.aktiv ? "hstart__item is-active" : "hstart__item"}>

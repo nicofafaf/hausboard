@@ -1,6 +1,9 @@
 "use client";
 
 import { useHausAudio } from "@/lib/audio/useHausAudio";
+import { leseSprache, spracheImBrowser, t } from "@/lib/i18n/sprache";
+import type { Sprache } from "@/lib/i18n/texte";
+import { useEffect, useState } from "react";
 
 /**
  * Der Schalter „Töne“ in den Einstellungen: ein echter Button mit
@@ -9,6 +12,15 @@ import { useHausAudio } from "@/lib/audio/useHausAudio";
  */
 export default function AudioSwitch({ className }: { className?: string }) {
   const { an, setAn } = useHausAudio();
+  // W7 P2: Sprache aus dem eigenen Cookie (Vorgabe Deutsch).
+  const [sprache, setSprache] = useState<Sprache>("de");
+  useEffect(() => {
+    try {
+      setSprache(leseSprache(spracheImBrowser()));
+    } catch {
+      setSprache("de");
+    }
+  }, []);
 
   const toggle = () => {
     const next = !an;
@@ -25,23 +37,21 @@ export default function AudioSwitch({ className }: { className?: string }) {
   return (
     <div className={["hb-ton", an ? "is-on" : "is-off", className].filter(Boolean).join(" ")}>
       <div className="hb-ton__text">
-        <p className="hb-ton__title">Töne</p>
-        <p className="hb-ton__hint">
-          Kurze, leise Töne bei Aufgaben, Talern, Kisten und Spielrunden. Gilt auf diesem Gerät.
-        </p>
+        <p className="hb-ton__title">{t(sprache, "ton.titel")}</p>
+        <p className="hb-ton__hint">{t(sprache, "ton.hinweis")}</p>
       </div>
       <button
         type="button"
         role="switch"
         aria-checked={an}
-        aria-label="Töne"
+        aria-label={t(sprache, "ton.titel")}
         data-hb-ton-schalter="true"
         data-hb-ton-an={an ? "true" : "false"}
         className="hb-ton__switch"
         onClick={toggle}
       >
         <span className="hb-ton__knob" aria-hidden="true" />
-        <span className="hb-ton__state">{an ? "an" : "aus"}</span>
+        <span className="hb-ton__state">{an ? t(sprache, "ton.an") : t(sprache, "ton.aus")}</span>
       </button>
     </div>
   );

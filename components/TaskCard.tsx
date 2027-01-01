@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { Erfolg, Icon, Karte, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import HandOverForm from "@/components/haushalt/HandOverForm";
 import FotoBeweis from "@/components/haushalt/FotoBeweis";
@@ -15,6 +16,7 @@ import type { TaskView } from "@/lib/haushalt/board";
 import { formatDate, todayKey } from "@/lib/date";
 import { talerForPoints } from "@/lib/taler/rules";
 import type { PersonRecord } from "@/lib/types";
+import { leseSprache, mitWerten, SPRACHE_COOKIE, t } from "@/lib/i18n/sprache";
 
 interface TaskCardProps {
   task: TaskView;
@@ -36,7 +38,7 @@ interface TaskCardProps {
   guestTake?: boolean;
 }
 
-export default function TaskCard({
+export default async function TaskCard({
   task,
   people,
   viewerId,
@@ -49,6 +51,13 @@ export default function TaskCard({
   readOnly = false,
   guestTake = false,
 }: TaskCardProps) {
+  // W7 P2: Sprache aus dem eigenen Cookie; Vorgabe Deutsch.
+  const sprache = leseSprache((await cookies()).get(SPRACHE_COOKIE)?.value);
+  const tr = (key: string, werte?: Record<string, string | number>) => {
+    const text = t(sprache, key);
+    return werte ? mitWerten(text, werte) : text;
+  };
+  const punkteText = task.points === 1 ? tr("task.punkt1") : mitWerten(tr("task.punkte"), { n: task.points });
   const done = task.completedInPeriod;
   // on_use gibt es nur nach Auslösen – vorher nur "Nach Bedarf auslösen".
   const canComplete = !task.isOnUse || Boolean(task.onUseRequestId);
@@ -86,17 +95,21 @@ export default function TaskCard({
         </h3>
         {showDetails && task.details ? <p className="task__details">{task.details}</p> : null}
         {task.rejectReason ? (
-          <p className="task__rework">Nacharbeit: {task.rejectReason}</p>
+          <p className="task__rework">{tr("task.nacharbeit", { grund: task.rejectReason })}</p>
         ) : null}
       </header>
 
       {showSuccess ? (
         <Erfolg
-          title="Erledigt."
+          title={tr("task.erfolgTitel")}
           text={
             task.points > 0
-              ? `+${task.points} ${task.points === 1 ? "Punkt" : "Punkte"} · +${talerForPoints(task.points)} Taler gutgeschrieben.`
-              : "Für diese Aufgabe gibt es keine Punkte."
+              ? tr("task.erfolgPunkte", {
+                  p: task.points,
+                  punkte: task.points === 1 ? "Punkt" : tr("task.punkte", { n: task.points }),
+                  t: talerForPoints(task.points),
+                })
+              : tr("task.erfolgKeine")
           }
           symbol="trophy"
         />
@@ -105,24 +118,26 @@ export default function TaskCard({
       {compact ? null : (
         <ul className="tags">
           <li className={done ? "tag tag--success" : "tag"}>
-            {done ? "erledigt" : task.statusLabel}
+            {done ? tr("task.erledigt") : task.statusLabel}
           </li>
           <li className="tag">{task.rhythmLabel}</li>
-          {showWeek ? <li className="tag">KW {task.weekNumber}</li> : null}
-          {task.voluntary ? <li className="tag tag--private">freiwillig</li> : null}
+          {showWeek ? <li className="tag">{tr("task.kw", { n: task.weekNumber })}</li> : null}
+          {task.voluntary ? <li className="tag tag--private">{tr("task.freiwillig")}</li> : null}
           {!readOnly && !guestTake && task.points > 0 ? (
-            <li className="tag tag--points">{task.points} Punkte</li>
+            <li className="tag tag--points">{punkteText}</li>
           ) : null}
           <li className="tag tag--quiet">
             {task.lastCompletedOn
-              ? `zuletzt ${task.lastCompletedByName ? `${task.lastCompletedByName} · ` : ""}${formatDate(task.lastCompletedOn)}`
-              : "noch nie erledigt"}
+              ? tr("task.zuletzt", {
+                  rest: `${task.lastCompletedByName ? `${task.lastCompletedByName} · ` : ""}${formatDate(task.lastCompletedOn)}`,
+                })
+              : tr("task.nochNie")}
           </li>
-          {task.dueOn ? <li className="tag">fällig {formatDate(task.dueOn)}</li> : null}
+          {task.dueOn ? <li className="tag">{tr("task.faellig", { datum: formatDate(task.dueOn) })}</li> : null}
           {task.assigneeName ? <li className="tag tag--assignee">{task.assigneeName}</li> : null}
-          {task.overdue ? <li className="tag tag--warn">überfällig</li> : null}
+          {task.overdue ? <li className="tag tag--warn">{tr("task.ueberfaellig")}</li> : null}
           {task.isOnUse && task.onUseRequestId && !done ? (
-            <li className="tag tag--warn">angefordert</li>
+            <li className="tag tag--warn">{tr("task.angefordert")}</li>
           ) : null}
         </ul>
       )}
@@ -137,11 +152,11 @@ export default function TaskCard({
         {compact ? (
           <span className="task__status">
             <Icon name={done ? "check" : task.overdue ? "warn" : "clock"} size={14} variant="small" />{" "}
-            {done ? "erledigt" : task.overdue ? "überfällig" : task.statusLabel}
-            {task.points > 0 ? ` · ${task.points} Punkte` : ""}
+            {done ? tr("task.erledigt") : task.overdue ? tr("task.ueberfaellig") : task.statusLabel}
+            {task.points > 0 ? ` · ${punkteText}` : ""}
             {task.assigneeName ? ` · ${task.assigneeName}` : ""}
-            {task.lastCompletedByName ? ` · zuletzt ${task.lastCompletedByName}` : ""}
-            {task.isOnUse && task.onUseRequestId && !done ? " · angefordert" : ""}
+            {task.lastCompletedByName ? ` · ${tr("task.zuletzt", { rest: task.lastCompletedByName })}` : ""}
+            {task.isOnUse && task.onUseRequestId && !done ? ` · ${tr("task.angefordert")}` : ""}
           </span>
         ) : null}
         {done && !guestTake ? (
@@ -153,18 +168,18 @@ export default function TaskCard({
               value={task.completedOccurrenceKey ?? task.occurrenceKey}
             />
             <SekundaerKnopf type="submit">
-              Rückgängig
+              {tr("task.rueckgaengig")}
             </SekundaerKnopf>
           </form>
         ) : task.status === "pending" ? (
-          <span className="task__status">wartet auf Bestätigung</span>
+          <span className="task__status">{tr("task.wartet")}</span>
         ) : canComplete && !guestTake ? (
           <AbschlussKnopf
             taskId={task.id}
             personId={viewerId}
             title={task.title}
             points={task.points}
-            label={task.scope === "SHARED" ? "Fertig melden" : "Erledigt"}
+            label={task.scope === "SHARED" ? tr("task.fertigMelden") : tr("task.erledigtKnopf")}
           />
         ) : null}
 
@@ -172,7 +187,7 @@ export default function TaskCard({
           <form action={takeTaskAction} className="inline">
             <input type="hidden" name="taskId" value={task.id} />
             <SekundaerKnopf type="submit">
-              Nehmen
+              {tr("task.nehmen")}
             </SekundaerKnopf>
           </form>
         ) : null}
@@ -181,14 +196,14 @@ export default function TaskCard({
           <form action={redeemJokerAction} className="inline">
             <input type="hidden" name="taskId" value={task.id} />
             <SekundaerKnopf type="submit">
-              Joker
+              {tr("task.joker")}
             </SekundaerKnopf>
           </form>
         ) : null}
 
         {!guestTake && !compact && !done && task.status !== "pending" && tradePeople.length > 0 ? (
           <details className="task__trade">
-            <summary>Tauschen</summary>
+            <summary>{tr("task.tauschen")}</summary>
             <TradeForm taskId={task.id} people={tradePeople} />
           </details>
         ) : null}
@@ -198,21 +213,21 @@ export default function TaskCard({
             <input type="hidden" name="taskId" value={task.id} />
             <input type="hidden" name="personId" value={viewerId} />
             <SekundaerKnopf type="submit">
-              Nach Bedarf auslösen
+              {tr("task.nachBedarf")}
             </SekundaerKnopf>
           </form>
         ) : null}
 
         {guestTake ? (
           done ? (
-            <span className="task__status">erledigt</span>
+            <span className="task__status">{tr("task.erledigt")}</span>
           ) : task.status === "pending" ? (
-            <span className="task__status">wartet auf Bestätigung</span>
+            <span className="task__status">{tr("task.wartet")}</span>
           ) : (
             <form action={completeGuestTaskAction} className="inline">
               <input type="hidden" name="taskId" value={task.id} />
               <PrimaerKnopf type="submit">
-                Übernehmen
+                {tr("task.uebernehmen")}
               </PrimaerKnopf>
             </form>
           )

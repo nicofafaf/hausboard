@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import Buehne, { type BuehneReihe } from "@/components/buehne/Buehne";
 import BetaHinweis from "@/components/store/BetaHinweis";
+import SpracheSchalter from "@/components/store/SpracheSchalter";
 import { requireHouseholdPage } from "@/lib/auth";
 import { leseSprache, SPRACHE_COOKIE } from "@/lib/i18n/sprache";
 
@@ -99,5 +100,16 @@ export default async function MehrPage() {
   await requireHouseholdPage();
   const store = await cookies();
   const sprache = leseSprache(store.get(SPRACHE_COOKIE)?.value);
-  return <Buehne bereich="mehr" reihen={REIHEN} fuss={<BetaHinweis sprache={sprache} />} />;
+  return (
+    <Buehne
+      bereich="mehr"
+      reihen={REIHEN}
+      fuss={
+        <div className="mehr-fuss">
+          <SpracheSchalter sprache={sprache} />
+          <BetaHinweis sprache={sprache} />
+        </div>
+      }
+    />
+  );
 }

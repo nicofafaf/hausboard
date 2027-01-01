@@ -1,4 +1,6 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
+import SpracheSchalter from "@/components/store/SpracheSchalter";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 import AutoSaveForm from "@/components/settings/AutoSaveForm";
 import CodeChangeForm from "@/components/settings/CodeChangeForm";
@@ -68,6 +70,7 @@ import {
   spieleabendAuswahlWert,
 } from "@/lib/haushalt/spieleabend";
 import { AREA_NAV } from "@/lib/shell/nav";
+import { leseSprache, mitWerten, SPRACHE_COOKIE, t } from "@/lib/i18n/sprache";
 import "@/components/settings/codechange.css";
 import "./einstellungen.css";
 
@@ -87,6 +90,12 @@ export default async function SettingsPage({
 }) {
   const viewer = await requireHouseholdPage();
   const params = await searchParams;
+  // W7 P2: Sprache aus dem eigenen Cookie; Vorgabe Deutsch.
+  const sprache = leseSprache((await cookies()).get(SPRACHE_COOKIE)?.value);
+  const tr = (key: string, werte?: Record<string, string | number>) => {
+    const text = t(sprache, key);
+    return werte ? mitWerten(text, werte) : text;
+  };
   const people = residents(await listPeople());
   const avatarSeed =
     people.find((person) => person.id === viewer.personId)?.avatarSeed ?? null;
@@ -148,69 +157,70 @@ export default async function SettingsPage({
 
   return (
     <DetailPage
-      title="Einstellungen"
+      title={tr("set.titel")}
       icon="settings"
       context={<p className="stage__day">{viewer.name}</p>}
       nav={AREA_NAV}
       activeHref="/einstellungen"
       back={{ href: "/" }}
-      action={<Link href="/verwalten">Einrichten</Link>}
+      action={<Link href="/verwalten">{tr("set.einrichten")}</Link>}
     >
       <div className="settings">
         <Leiste
-          ariaLabel="Sprungleiste Einstellungen"
+          ariaLabel={tr("set.jumpleiste")}
           className="settings-jump"
           items={[
-            { id: "verwaltung", label: "Einrichten", href: "/verwalten", symbol: "settings" },
-            { id: "haushalt", label: "Haushalt", href: "#settings-haushalt", symbol: "home" },
-            { id: "personen", label: "Personen", href: "#settings-personen", symbol: "user" },
-            { id: "push", label: "Benachrichtigungen", href: "#settings-benachrichtigungen", symbol: "bell" },
-            { id: "kisten", label: "Kisten und Essen", href: "#settings-kisten", symbol: "chest" },
-            { id: "anzeige", label: "Anzeige", href: "#settings-anzeige", symbol: "tv" },
-            { id: "daten", label: "Daten", href: "#settings-daten", symbol: "box" },
+            { id: "verwaltung", label: tr("set.einrichten"), href: "/verwalten", symbol: "settings" },
+            { id: "haushalt", label: tr("set.haushalt"), href: "#settings-haushalt", symbol: "home" },
+            { id: "personen", label: tr("set.personen"), href: "#settings-personen", symbol: "user" },
+            { id: "push", label: tr("set.benachrichtigungen"), href: "#settings-benachrichtigungen", symbol: "bell" },
+            { id: "kisten", label: tr("set.kisten"), href: "#settings-kisten", symbol: "chest" },
+            { id: "anzeige", label: tr("set.anzeige"), href: "#settings-anzeige", symbol: "tv" },
+            { id: "sprache", label: tr("set.sprache"), href: "#settings-sprache", symbol: "info" },
+            { id: "daten", label: tr("set.daten"), href: "#settings-daten", symbol: "box" },
           ]}
         />
-        {params.ok === "sicherung" ? <Erfolg title="Sicherung geschrieben." /> : null}
-        {params.ok === "wiederhergestellt" ? <Erfolg title="Sicherung wiederhergestellt." /> : null}
-        {params.ok === "json-import" ? <Erfolg title="JSON-Sicherung eingelesen." /> : null}
+        {params.ok === "sicherung" ? <Erfolg title={tr("set.sicherungGeschrieben")} /> : null}
+        {params.ok === "wiederhergestellt" ? <Erfolg title={tr("set.sicherungWiederhergestellt")} /> : null}
+        {params.ok === "json-import" ? <Erfolg title={tr("set.jsonEingelesen")} /> : null}
         {params.fehler === "json-import" ? (
           <Fehler
-            title="JSON-Sicherung nicht eingelesen."
-            text="Die Datei ist keine gültige HausBoard-Sicherung oder konnte nicht übernommen werden."
+            title={tr("set.jsonNicht")}
+            text={tr("set.jsonText")}
           />
         ) : null}
-        {params.ok === "gast" ? <Erfolg title="Haus-Info gespeichert." /> : null}
+        {params.ok === "gast" ? <Erfolg title={tr("set.gastGespeichert")} /> : null}
         {params.fehler === "wiederherstellen" ? (
           <Fehler
-            title="Sicherung nicht wiederhergestellt."
-            text="Die Sicherung konnte nicht wiederhergestellt werden."
+            title={tr("set.nichtWiederhergestellt")}
+            text={tr("set.nichtWiederhergestelltText")}
           />
         ) : null}
 
         <Karte as="section" id="settings-haushalt" className="settings-card" aria-labelledby="household-title">
           <h2 className="settings-title" id="household-title">
-            Haushalt
+            {tr("set.haushalt")}
           </h2>
           <AutoSaveForm
             action={saveHouseholdSettingsAction}
             className="settings-form settings-form--household"
-            label="Haushalt"
+            label={tr("set.haushalt")}
           >
             <fieldset className="settings-fieldset" disabled={!editable}>
               <label className="settings-field">
-                <span>Name</span>
+                <span>{tr("set.name")}</span>
                 <input name="name" defaultValue={household.name} maxLength={80} />
               </label>
               <label className="settings-field settings-field--wide">
-                <span>Adresse</span>
+                <span>{tr("set.adresse")}</span>
                 <input name="address" defaultValue={household.address} maxLength={160} />
               </label>
               <label className="settings-field">
-                <span>Müllabfuhr</span>
+                <span>{tr("set.muellabfuhr")}</span>
                 <input name="waste" defaultValue={household.waste} maxLength={120} />
               </label>
               <label className="settings-field">
-                <span>Zeitzone</span>
+                <span>{tr("set.zeitzone")}</span>
                 <select name="timeZone" defaultValue={household.timeZone}>
                   <option value="Europe/Berlin">Europe/Berlin</option>
                   <option value="Europe/Vienna">Europe/Vienna</option>
@@ -220,11 +230,11 @@ export default async function SettingsPage({
             </fieldset>
           </AutoSaveForm>
           <div className="settings-links">
-            <Link href="/muell" className="settings-link"><Icon name="trash" size={18} /> Müllplan</Link>
-            <Link href="/kalender" className="settings-link"><Icon name="calendar" size={18} /> {token ? "Kalender-Adresse" : "Kalender-Adresse erzeugen"}</Link>
+            <Link href="/muell" className="settings-link"><Icon name="trash" size={18} /> {tr("set.muellplan")}</Link>
+            <Link href="/kalender" className="settings-link"><Icon name="calendar" size={18} /> {token ? tr("set.kalenderAdresse") : tr("set.kalenderErzeugen")}</Link>
             {editable ? (
               <details className="settings-details">
-                <summary>Haus-Info für Gäste</summary>
+                <summary>{tr("set.hausInfo")}</summary>
                 <form action={saveGuestInfoAction} className="settings-guest">
                   {GUEST_INFO_FIELDS.map((field) => (
                     <label key={field.key} className="settings-field">
@@ -236,7 +246,7 @@ export default async function SettingsPage({
                       />
                     </label>
                   ))}
-                  <SekundaerKnopf type="submit">Speichern</SekundaerKnopf>
+                  <SekundaerKnopf type="submit">{tr("set.speichern")}</SekundaerKnopf>
                 </form>
               </details>
             ) : null}
@@ -245,7 +255,7 @@ export default async function SettingsPage({
 
         <Karte as="section" id="settings-personen" className="settings-card" aria-labelledby="people-title">
           <h2 className="settings-title" id="people-title">
-            Personen
+            {tr("set.personen")}
           </h2>
           <div className="settings-people">
             {people.map((person, index) => {
@@ -269,7 +279,7 @@ export default async function SettingsPage({
                   </div>
                   <fieldset className="settings-fieldset" disabled={!editable}>
                     <label className="settings-field">
-                      <span>Rolle</span>
+                      <span>{tr("set.rolle")}</span>
                       <select name="role" defaultValue={person.role}>
                         <option value="ADMIN">Admin</option>
                         <option value="FAMILY">Familie</option>
@@ -278,11 +288,11 @@ export default async function SettingsPage({
                       </select>
                     </label>
                     <label className="settings-field">
-                      <span>Farbe</span>
+                      <span>{tr("set.farbe")}</span>
                       <input type="color" name="color" defaultValue={profile.color} />
                     </label>
                     <label className="settings-field">
-                      <span>Geburtstag</span>
+                      <span>{tr("set.geburtstag")}</span>
                       <input
                         name="birthday"
                         defaultValue={
@@ -296,27 +306,27 @@ export default async function SettingsPage({
                     <FoodChipInput
                       personId={person.id}
                       kind="dislikes"
-                      label="Abneigungen"
+                      label={tr("set.abneigungen")}
                       initial={
                         person.dislikes.length > 0
                           ? person.dislikes
                           : profile.dislikes.split(/[,;]/).map((entry) => entry.trim()).filter(Boolean)
                       }
-                      placeholder="Zutat, z. B. Pilze"
+                      placeholder={tr("set.abneigungenPlaceholder")}
                     />
                     <FoodChipInput
                       personId={person.id}
                       kind="allergies"
-                      label="Allergien"
+                      label={tr("set.allergien")}
                       initial={
                         person.allergies.length > 0
                           ? person.allergies
                           : profile.allergies.split(/[,;]/).map((entry) => entry.trim()).filter(Boolean)
                       }
-                      placeholder="Zutat, z. B. Nüsse"
+                      placeholder={tr("set.allergienPlaceholder")}
                     />
                     <SekundaerKnopf type="submit" className="settings-person__save">
-                      Allergien und Abneigungen speichern
+                      {tr("set.allergienSpeichern")}
                     </SekundaerKnopf>
                     <label className="settings-check">
                       <input
@@ -324,7 +334,7 @@ export default async function SettingsPage({
                         name="notifications"
                         defaultChecked={person.getsReminders}
                       />
-                      <span>Benachrichtigungen</span>
+                      <span>{tr("set.benachrichtigungenCheck")}</span>
                     </label>
                   </fieldset>
                 </AutoSaveForm>
@@ -352,9 +362,9 @@ export default async function SettingsPage({
             phraseSetAt={phraseStatus.setAt?.toISOString() ?? null}
           />
           <div className="settings-links">
-            <Link href="/figur" className="settings-link"><Icon name="user" size={18} /> Figur ändern</Link>
+            <Link href="/figur" className="settings-link"><Icon name="user" size={18} /> {tr("set.figurAendern")}</Link>
             <details className="settings-details">
-              <summary>Dein Code</summary>
+              <summary>{tr("set.deinCode")}</summary>
               <CodeChangeForm
                 personId={viewer.personId}
                 personName={viewer.name}
@@ -366,7 +376,7 @@ export default async function SettingsPage({
 
         <Karte as="section" id="settings-benachrichtigungen" className="settings-card" aria-labelledby="push-title">
           <h2 className="settings-title" id="push-title">
-            Benachrichtigungen
+            {tr("set.benachrichtigungen")}
           </h2>
           <PushToggle publicKey={publicKey} />
           <PushTriggerForm prefs={viewerPrefs} />
@@ -374,17 +384,17 @@ export default async function SettingsPage({
 
         <Karte as="section" className="settings-card" aria-labelledby="notifications-title">
           <h2 className="settings-title" id="notifications-title">
-            Benachrichtigungen für alle
+            {tr("set.benachrichtigungenAlle")}
           </h2>
           <AutoSaveForm
             action={saveNotificationSettingsAction}
             className="settings-form settings-form--wide"
-            label="Benachrichtigungen"
+            label={tr("set.benachrichtigungen")}
           >
             <fieldset className="settings-fieldset" disabled={!editable}>
               <label className="settings-check">
                 <input type="checkbox" name="mealPack" defaultChecked={all("mealPack")} />
-                <span>Essenspack Montag</span>
+                <span>{tr("set.essenspack")}</span>
               </label>
               <label className="settings-check">
                 <input
@@ -392,22 +402,22 @@ export default async function SettingsPage({
                   name="shoppingDone"
                   defaultChecked={all("shoppingDone")}
                 />
-                <span>Einkaufsliste fertig</span>
+                <span>{tr("set.einkaufFertig")}</span>
               </label>
               <label className="settings-check">
                 <input type="checkbox" name="waste" defaultChecked={all("waste")} />
-                <span>Müll am Vorabend</span>
+                <span>{tr("set.muellVorabend")}</span>
               </label>
               <label className="settings-check">
                 <input type="checkbox" name="tasks" defaultChecked={all("tasks")} />
-                <span>Offene Aufgaben am Abend</span>
+                <span>{tr("set.offeneAufgaben")}</span>
               </label>
               <label className="settings-check">
                 <input type="checkbox" name="tv" defaultChecked={tv.enabled} />
-                <span>TV-Ansagen</span>
+                <span>{tr("set.tvAnsagen")}</span>
               </label>
               <label className="settings-field" data-settings-spieleabend>
-                <span>Spieleabend</span>
+                <span>{tr("set.spieleabend")}</span>
                 <select name="spieleabend" defaultValue={spieleabendWert}>
                   {SPIELEABEND_AUSWAHL.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -417,15 +427,15 @@ export default async function SettingsPage({
                 </select>
               </label>
               <label className="settings-field">
-                <span>TV von</span>
+                <span>{tr("set.tvVon")}</span>
                 <input type="time" name="tvFrom" defaultValue={minuteToTime(tv.fromMinute)} />
               </label>
               <label className="settings-field">
-                <span>TV bis</span>
+                <span>{tr("set.tvBis")}</span>
                 <input type="time" name="tvTo" defaultValue={minuteToTime(tv.toMinute)} />
               </label>
               <label className="settings-field">
-                <span>TV-Lautstärke {Math.round(tv.volume * 100)} %</span>
+                <span>{tr("set.tvLautstaerke", { p: Math.round(tv.volume * 100) })}</span>
                 <input
                   type="range"
                   name="tvVolume"
@@ -441,24 +451,24 @@ export default async function SettingsPage({
 
         <Karte as="section" id="settings-kisten" className="settings-card" aria-labelledby="boxes-title">
           <h2 className="settings-title" id="boxes-title">
-            Kisten und Essen
+            {tr("set.kisten")}
           </h2>
           <AutoSaveForm
             action={saveBoxSettingsAction}
             className="settings-form"
-            label="Kisten und Essen"
+            label={tr("set.kisten")}
           >
             <fieldset className="settings-fieldset" disabled={!editable}>
               <div className="settings-static">
-                <span>Züge pro Woche</span>
+                <span>{tr("set.zuege")}</span>
                 <strong>{WEEK_PACK_SIZE}</strong>
               </div>
               <div className="settings-static">
-                <span>Alltagskiste</span>
-                <strong>Gratis</strong>
+                <span>{tr("set.alltagskiste")}</span>
+                <strong>{tr("set.gratis")}</strong>
               </div>
               <label className="settings-field">
-                <span>Feierabendkiste (€)</span>
+                <span>{tr("set.feierabend")}</span>
                 <input
                   type="number"
                   name="eveningPrice"
@@ -468,7 +478,7 @@ export default async function SettingsPage({
                 />
               </label>
               <label className="settings-field">
-                <span>Festtagskiste (€)</span>
+                <span>{tr("set.festtag")}</span>
                 <input
                   type="number"
                   name="feastPrice"
@@ -479,7 +489,7 @@ export default async function SettingsPage({
               </label>
               <label className="settings-check">
                 <input type="checkbox" name="sundayDuel" defaultChecked={boxes.sundayDuel} />
-                <span>Koch-Duell am Sonntag</span>
+                <span>{tr("set.kochDuell")}</span>
               </label>
             </fieldset>
           </AutoSaveForm>
@@ -487,23 +497,23 @@ export default async function SettingsPage({
 
         <Karte as="section" id="settings-anzeige" className="settings-card" aria-labelledby="display-title">
           <h2 className="settings-title" id="display-title">
-            Anzeige
+            {tr("set.anzeige")}
           </h2>
           <AudioSwitch />
           <DisplaySync sound={display.sound} reduceMotion={display.reduceMotion} />
           <AutoSaveForm
             action={saveDisplaySettingsAction}
             className="settings-form"
-            label="Anzeige"
+            label={tr("set.anzeige")}
           >
             <fieldset className="settings-fieldset" disabled={!editable}>
               <label className="settings-check" hidden style={{ display: "none" }}>
                 <input type="checkbox" name="sound" defaultChecked={display.sound} />
-                <span>Ton (alt)</span>
+                <span>{tr("set.tonAlt")}</span>
               </label>
               <label className="settings-check">
                 <input type="checkbox" name="mealSound" defaultChecked={display.mealSound} />
-                <span>Ton beim Ziehen (je Stufe)</span>
+                <span>{tr("set.tonZiehen")}</span>
               </label>
               <label className="settings-check">
                 <input
@@ -511,10 +521,10 @@ export default async function SettingsPage({
                   name="reduceMotion"
                   defaultChecked={display.reduceMotion}
                 />
-                <span>Bewegung reduzieren</span>
+                <span>{tr("set.bewegung")}</span>
               </label>
               <label className="settings-field">
-                <span>Schriftgröße TV</span>
+                <span>{tr("set.schriftgroesse")}</span>
                 <select name="tvFontSize" defaultValue={String(display.tvFontSize)}>
                   <option value="100">100 %</option>
                   <option value="125">125 %</option>
@@ -522,7 +532,7 @@ export default async function SettingsPage({
                 </select>
               </label>
               <label className="settings-field">
-                <span>Helligkeit der Karten ({display.cardBrightness} %)</span>
+                <span>{tr("set.helligkeit", { p: display.cardBrightness })}</span>
                 <input
                   type="range"
                   name="cardBrightness"
@@ -538,31 +548,39 @@ export default async function SettingsPage({
 
         <Karte as="section" id="settings-klang" className="settings-card" aria-labelledby="klang-title">
           <h2 className="settings-title" id="klang-title">
-            Klang und Haptik
+            {tr("set.klangHaptik")}
           </h2>
           <KlangHaptikForm />
         </Karte>
 
+        <Karte as="section" id="settings-sprache" className="settings-card" aria-labelledby="language-title">
+          <h2 className="settings-title" id="language-title">
+            {tr("set.sprache")}
+          </h2>
+          <SpracheSchalter sprache={sprache} />
+          <p className="settings-hint">{tr("sprache.hinweis")}</p>
+        </Karte>
+
         <Karte as="section" id="settings-daten" className="settings-card" aria-labelledby="data-title">
           <h2 className="settings-title" id="data-title">
-            Daten
+            {tr("set.daten")}
           </h2>
           {editable ? (
             <>
               <form action={runBackupAction} className="settings-actions">
-                <PrimaerKnopf type="submit">Sicherung jetzt erstellen</PrimaerKnopf>
+                <PrimaerKnopf type="submit">{tr("set.sicherungErstellen")}</PrimaerKnopf>
                 <a className="hb-btn hb-btn--secondary" href="/api/sicherung/json">
-                  JSON exportieren
+                  {tr("set.jsonExport")}
                 </a>
-                <SekundaerKnopf href="/einstellungen">Zurücksetzen</SekundaerKnopf>
-                <SekundaerKnopf href="/papierkorb">Papierkorb</SekundaerKnopf>
+                <SekundaerKnopf href="/einstellungen">{tr("set.zuruecksetzen")}</SekundaerKnopf>
+                <SekundaerKnopf href="/papierkorb">{tr("set.papierkorb")}</SekundaerKnopf>
               </form>
               <form action={importJsonBackupAction} className="settings-actions">
                 <label className="settings-field">
-                  <span>JSON-Sicherung einlesen</span>
+                  <span>{tr("set.jsonEinlesenLabel")}</span>
                   <input type="file" name="file" accept=".json,application/json" required />
                 </label>
-                <SekundaerKnopf type="submit">JSON einlesen</SekundaerKnopf>
+                <SekundaerKnopf type="submit">{tr("set.jsonEinlesen")}</SekundaerKnopf>
               </form>
 
               {backups.length > 0 ? (
@@ -576,24 +594,24 @@ export default async function SettingsPage({
                       </div>
                       <form action={restoreBackupAction}>
                         <input type="hidden" name="name" value={entry.name} />
-                        <SekundaerKnopf type="submit">Wiederherstellen</SekundaerKnopf>
+                        <SekundaerKnopf type="submit">{tr("set.wiederherstellen")}</SekundaerKnopf>
                       </form>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <Leer title="Noch keine Sicherung." text="Erstelle oben eine Sicherung." symbol="box" />
+                <Leer title={tr("set.nochKeineSicherung")} text={tr("set.sicherungText")} symbol="box" />
               )}
             </>
           ) : null}
 
           <div className="settings-actions settings-actions--account">
-            <SekundaerKnopf href="/konto">Konto löschen</SekundaerKnopf>
+            <SekundaerKnopf href="/konto">{tr("set.kontoLoeschen")}</SekundaerKnopf>
             <form action={logoutAction}>
-              <SekundaerKnopf type="submit">Abmelden</SekundaerKnopf>
+              <SekundaerKnopf type="submit">{tr("set.abmelden")}</SekundaerKnopf>
             </form>
             <form action={logoutAllAction}>
-              <SekundaerKnopf type="submit">Alle Geräte abmelden</SekundaerKnopf>
+              <SekundaerKnopf type="submit">{tr("set.alleGeraete")}</SekundaerKnopf>
             </form>
           </div>
         </Karte>

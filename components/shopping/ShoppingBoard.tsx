@@ -14,6 +14,46 @@ import {
   shoppingProgressLabel,
   type ShoppingItemView,
 } from "@/lib/haushalt/shopping";
+import { mitWerten } from "@/lib/i18n/sprache";
+
+/** W7 P2: Texte der Einkaufsliste in der gewählten Sprache (Vorgabe Deutsch). */
+export interface BoardTexte {
+  ariaListe: string;
+  hinweis: string;
+  allesErledigt: string;
+  nochNichts: string;
+  allesText: string;
+  leerText: string;
+  dringend: string;
+  erledigt1: string;
+  erledigtN: string;
+  aufraeumen: string;
+  geloescht: string;
+  rueckgaengig: string;
+  ariaErledigt: string;
+  ariaOeffnen: string;
+  zaehlerLeer: string;
+  zaehler: string;
+}
+
+const BOARD_DE: BoardTexte = {
+  ariaListe: "Einkaufsliste",
+  hinweis: "Tippen hakt ab. Wischen löscht.",
+  allesErledigt: "Alles erledigt.",
+  nochNichts: "Noch nichts auf der Liste.",
+  allesText: "Nichts mehr offen. Neue Dinge trägst du oben ein.",
+  leerText: "Trag oben ein, was fehlt. Danach kannst du es hier abhaken.",
+  dringend: "Dringend",
+  erledigt1: "Erledigt · 1 Ding",
+  erledigtN: "Erledigt · {n} Dinge",
+  aufraeumen: "Aufräumen",
+  geloescht: "{name} gelöscht",
+  rueckgaengig: "Rückgängig",
+  ariaErledigt: "{name} erledigt",
+  ariaOeffnen: "{name} wieder öffnen",
+  zaehlerLeer: "Liste leer",
+  zaehler: "noch {b} von {t}",
+};
 
 function formData(id: string, extra: Record<string, string> = {}): FormData {
   const data = new FormData();
@@ -29,12 +69,14 @@ function ShoppingRow({
   onDelete,
   flash = false,
   readOnly = false,
+  texte = BOARD_DE,
 }: {
   item: ShoppingItemView;
   onToggle: (item: ShoppingItemView) => void;
   onDelete: (item: ShoppingItemView) => void;
   flash?: boolean;
   readOnly?: boolean;
+  texte?: BoardTexte;
 }) {
   const start = useRef<{ x: number; y: number } | null>(null);
   const delta = useRef(0);
@@ -115,7 +157,7 @@ function ShoppingRow({
       <button
         type="button"
         className="shopnow__main"
-        aria-label={item.done ? `${item.name} wieder öffnen` : `${item.name} erledigt`}
+        aria-label={mitWerten(item.done ? texte.ariaOeffnen : texte.ariaErledigt, { name: item.name })}
         disabled={readOnly}
         onClick={() => onToggle(item)}
       >
@@ -126,7 +168,7 @@ function ShoppingRow({
           <span className="shopnow__name">{item.name}</span>
           {item.quantity ? <span className="shopnow__qty">{item.quantity}</span> : null}
         </span>
-        {item.priority && !item.done ? <span className="shopnow__urgent">Dringend</span> : null}
+        {item.priority && !item.done ? <span className="shopnow__urgent">{texte.dringend}</span> : null}
       </button>
     </li>
   );
@@ -142,13 +184,16 @@ export default function ShoppingBoard({
   counterLabel,
   flashMs = 900,
   hideHead = false,
+  texte,
 }: {
   items: ShoppingItemView[];
   readOnly?: boolean;
   counterLabel?: string;
   flashMs?: number;
   hideHead?: boolean;
+  texte?: BoardTexte;
 }) {
+  const B = texte ?? BOARD_DE;
   const router = useRouter();
   const [local, setLocal] = useState(items);
   const [undo, setUndo] = useState<ShoppingItemView | null>(null);
@@ -236,24 +281,25 @@ export default function ShoppingBoard({
     .filter((entry): entry is ShoppingItemView => Boolean(entry));
 
   return (
-    <section className="shopnow" aria-label="Einkaufsliste">
+    <section className="shopnow" aria-label={B.ariaListe}>
       {hideHead ? null : (
         <div className="shopnow__head">
           <p className="shopnow__count">
-            {counterLabel ?? shoppingProgressLabel(groups.openCount, groups.totalCount)}
+            {counterLabel ??
+              (texte
+                ? groups.totalCount === 0
+                  ? texte.zaehlerLeer
+                  : mitWerten(texte.zaehler, { b: groups.openCount, t: groups.totalCount })
+                : shoppingProgressLabel(groups.openCount, groups.totalCount))}
           </p>
-          {readOnly ? null : <p className="shopnow__hint">Tippen hakt ab. Wischen löscht.</p>}
+          {readOnly ? null : <p className="shopnow__hint">{B.hinweis}</p>}
         </div>
       )}
 
       {groups.open.length === 0 ? (
         <Leer
-          title={groups.doneCount > 0 ? "Alles erledigt." : "Noch nichts auf der Liste."}
-          text={
-            groups.doneCount > 0
-              ? "Nichts mehr offen. Neue Dinge trägst du oben ein."
-              : "Trag oben ein, was fehlt. Danach kannst du es hier abhaken."
-          }
+          title={groups.doneCount > 0 ? B.allesErledigt : B.nochNichts}
+          text={groups.doneCount > 0 ? B.allesText : B.leerText}
           symbol="list"
         />
       ) : (
@@ -268,6 +314,7 @@ export default function ShoppingBoard({
                   onToggle={toggle}
                   onDelete={remove}
                   readOnly={readOnly}
+                  texte={B}
                 />
               ))}
             </ul>
@@ -284,6 +331,7 @@ export default function ShoppingBoard({
               onToggle={() => undefined}
               onDelete={() => undefined}
               flash
+              texte={B}
             />
           ))}
         </ul>
@@ -292,12 +340,11 @@ export default function ShoppingBoard({
       {groups.doneCount > 0 ? (
         <details className="shopnow__done">
           <summary>
-            Erledigt · {groups.doneCount}
-            {groups.doneCount === 1 ? " Ding" : " Dinge"}
+            {groups.doneCount === 1 ? B.erledigt1 : mitWerten(B.erledigtN, { n: groups.doneCount })}
           </summary>
           <ul className="shopnow__items">
             {groups.done.map((item) => (
-              <ShoppingRow key={item.id} item={item} onToggle={toggle} onDelete={remove} />
+              <ShoppingRow key={item.id} item={item} onToggle={toggle} onDelete={remove} texte={B} />
             ))}
           </ul>
           {readOnly ? null : (
@@ -312,7 +359,7 @@ export default function ShoppingBoard({
                 });
               }}
             >
-              Aufräumen
+              {B.aufraeumen}
             </button>
           )}
         </details>
@@ -320,9 +367,9 @@ export default function ShoppingBoard({
 
       {undo ? (
         <div className="shopnow__undo" role="status">
-          <span>{undo.name} gelöscht</span>
+          <span>{mitWerten(B.geloescht, { name: undo.name })}</span>
           <button type="button" onClick={restore}>
-            Rückgängig
+            {B.rueckgaengig}
           </button>
         </div>
       ) : null}

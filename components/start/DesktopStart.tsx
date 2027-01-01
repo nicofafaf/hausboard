@@ -18,6 +18,8 @@ import { heroBild } from "@/lib/bild/hero";
 import FigurSvg from "@/components/figur/FigurSvg";
 import Begruessung from "@/components/begruessung/Begruessung";
 import type { FigurWerte } from "@/lib/figur";
+import { mitWerten } from "@/lib/i18n/sprache";
+import type { StartTexte } from "@/components/start/HandyStart";
 import "./desktop-start.css";
 
 /** Die fünf Startkarten kommen aus dem Bereichsmodell in lib/shell/areas.ts. */
@@ -43,6 +45,7 @@ export default function DesktopStart({
   name,
   zuhause,
   spieleabend,
+  texte,
 }: {
   dateLabel: string;
   status: string;
@@ -57,6 +60,8 @@ export default function DesktopStart({
   zuhause?: Array<{ id: string; name: string; figur: FigurWerte }>;
   /** W5 P3: heute ist Spieleabend. */
   spieleabend?: boolean;
+  /** W7 P2: Texte in der gewählten Sprache (Vorgabe Deutsch). */
+  texte?: StartTexte;
 }) {
   const [aktiv, setAktiv] = useState(0);
   const refs = useRef<Array<HTMLAnchorElement | null>>([]);
@@ -106,7 +111,7 @@ export default function DesktopStart({
       className="dstart"
       data-dstart
       data-dstart-active={KARTEN[aktiv].slug}
-      aria-label="HausBoard Start"
+      aria-label={texte?.ariaStart ?? "HausBoard Start"}
     >
       <div className="dstart__top">
         <section className="dstart__hero">
@@ -120,7 +125,7 @@ export default function DesktopStart({
 
           <div className="dstart__copy">
             <p className="dstart__date">{dateLabel}</p>
-            <h1 className="dstart__title">Heute</h1>
+            <h1 className="dstart__title">{texte?.titel ?? "Heute"}</h1>
             <span className="dstart__rule" aria-hidden="true" />
             <p className="dstart__status" role="status">
               {status}
@@ -130,7 +135,7 @@ export default function DesktopStart({
             </p>
             {spieleabend ? (
               <p className="dstart__spieleabend" data-dstart-spieleabend>
-                Spieleabend heute
+                {texte?.spieleabend ?? "Spieleabend heute"}
               </p>
             ) : null}
           </div>
@@ -150,18 +155,18 @@ export default function DesktopStart({
           />
           <div className="dstart__artscrim" aria-hidden="true" />
           {figur ? (
-            <Link className="dstart__figur" href="/figur" data-dstart-figur aria-label="Figur öffnen">
+            <Link className="dstart__figur" href="/figur" data-dstart-figur aria-label={texte?.figurOeffnen ?? "Figur öffnen"}>
               <span className="dstart__figur-bild" aria-hidden="true">
                 <FigurSvg figur={figur} pose="stehen" />
               </span>
-              <span className="dstart__figur-name">Figur</span>
+              <span className="dstart__figur-name">{texte?.figur ?? "Figur"}</span>
             </Link>
           ) : null}
         </div>
       </div>
 
       {zuhause && zuhause.length > 0 ? (
-        <div className="dstart__zuhause" data-dstart-zuhause aria-label="Zuhause">
+        <div className="dstart__zuhause" data-dstart-zuhause aria-label={texte?.zuhause ?? "Zuhause"}>
           <ul className="dstart__zuhause-liste">
             {zuhause.map((person) => (
               <li key={person.id} className="dstart__zuhause-person">
@@ -175,7 +180,7 @@ export default function DesktopStart({
         </div>
       ) : null}
 
-      <nav className="dstart__stage" aria-label="Bereiche">
+      <nav className="dstart__stage" aria-label={texte?.bereiche ?? "Bereiche"}>
         <ul className="dstart__row" role="list">
           {KARTEN.map((area, index) => {
             const istAktiv = index === aktiv;

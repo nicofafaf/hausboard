@@ -1,4 +1,5 @@
 import { fortschritt } from "@/lib/haushalt/wochenziel";
+import { mitWerten } from "@/lib/i18n/sprache";
 import "./wochenziel.css";
 
 /**
@@ -12,6 +13,7 @@ export default function WochenzielBalken({
   name,
   gross = false,
   className,
+  vonText,
 }: {
   ziel: number;
   geschafft: number;
@@ -19,9 +21,12 @@ export default function WochenzielBalken({
   name?: string;
   gross?: boolean;
   className?: string;
+  /** W7 P2: Vorlage für „{a} von {b}“ in der gewählten Sprache. */
+  vonText?: string;
 }) {
   const wert = fortschritt(geschafft, ziel);
   if (wert.ziel <= 0 && !name) return null;
+  const text = vonText ? mitWerten(vonText, { a: wert.geschafft, b: wert.ziel }) : wert.text;
   const klassen = ["wziel", gross ? "wziel--tv" : "", className].filter(Boolean).join(" ");
   return (
     <div
@@ -33,7 +38,7 @@ export default function WochenzielBalken({
       <div className="wziel__kopf">
         {name ? <span className="wziel__name">{name}</span> : null}
         <span className="wziel__text" data-wochenziel-text>
-          {wert.text}
+          {text}
         </span>
       </div>
       <div
@@ -42,7 +47,7 @@ export default function WochenzielBalken({
         aria-valuemin={0}
         aria-valuemax={Math.max(1, wert.ziel)}
         aria-valuenow={Math.min(wert.geschafft, Math.max(1, wert.ziel))}
-        aria-valuetext={`Wochenziel ${wert.text}`}
+        aria-valuetext={`Wochenziel ${text}`}
         aria-label={name ? `Wochenziel ${name}` : "Wochenziel"}
       >
         <span className="wziel__fill" style={{ width: `${wert.prozent}%` }} />

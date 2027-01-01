@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import GuestHome from "@/components/guest/GuestHome";
 import LobbyResumeGate from "@/components/connect/LobbyResumeGate";
@@ -22,6 +23,7 @@ import { ladeSerie } from "@/lib/haushalt/serie";
 import { ladeWochenzielFortschritt } from "@/lib/haushalt/wochenziel";
 import { ladeSpieleabendTage, spieleabendHeute, SPIELEABEND_STANDARD } from "@/lib/haushalt/spieleabend";
 import { readWeekDrawState } from "@/lib/zug/server";
+import { leseSprache, mitWerten, SPRACHE_COOKIE, t } from "@/lib/i18n/sprache";
 
 export const dynamic = "force-dynamic";
 
@@ -113,8 +115,24 @@ export default async function TodayStartPage({
     muell,
   });
 
+  // W7 P2: Sprache aus dem eigenen Cookie; Vorgabe Deutsch.
+  const sprache = leseSprache((await cookies()).get(SPRACHE_COOKIE)?.value);
+  const startTexte = {
+    titel: t(sprache, "start.titel"),
+    ariaStart: t(sprache, "start.ariaStart"),
+    figur: t(sprache, "start.figur"),
+    figurOeffnen: t(sprache, "start.figurOeffnen"),
+    spieleabend: t(sprache, "start.spieleabend"),
+    serie1: t(sprache, "start.serie1"),
+    serieN: t(sprache, "start.serieN"),
+    zuhause: t(sprache, "start.zuhause"),
+    bereiche: t(sprache, "start.bereiche"),
+    tvSteuern: t(sprache, "start.tvSteuern"),
+    wochenzielVon: t(sprache, "start.wochenzielVon"),
+  };
+
   const openToday = view.today.length;
-  const dateLabel = new Intl.DateTimeFormat("de-DE", {
+  const dateLabel = new Intl.DateTimeFormat(sprache === "en" ? "en-GB" : "de-DE", {
     timeZone: "UTC",
     weekday: "long",
     day: "numeric",
@@ -122,20 +140,22 @@ export default async function TodayStartPage({
   }).format(keyToUtc(dayKey));
   const taskSentence =
     openToday === 0
-      ? "Heute ist nichts offen."
+      ? t(sprache, "start.heuteNichts")
       : openToday === 1
-        ? "Heute ist 1 Aufgabe offen."
-        : `Heute sind ${openToday} Aufgaben offen.`;
+        ? t(sprache, "start.heute1")
+        : mitWerten(t(sprache, "start.heuteN"), { n: openToday });
   const wasteSentence = muell.next
-    ? `Müll ${muell.next.when.toLowerCase()}: ${muellKindsText(muell.next)}.`
+    ? mitWerten(t(sprache, "start.muellZeile"), { when: muell.next.when.toLowerCase(), kinds: muellKindsText(muell.next) })
     : muell.configured
-      ? "Keine kommenden Mülltermine."
-      : "Keine Mülltermine gepflegt.";
+      ? t(sprache, "start.muellKommt")
+      : t(sprache, "start.muellLeer");
   const status = `${taskSentence} ${wasteSentence}`;
   const field =
     openToday === 0
-      ? "Alles erledigt"
-      : `${openToday} ${openToday === 1 ? "Aufgabe" : "Aufgaben"} offen`;
+      ? t(sprache, "start.allesErledigt")
+      : openToday === 1
+        ? mitWerten(t(sprache, "start.aufgabeOffen"), { n: openToday })
+        : mitWerten(t(sprache, "start.aufgabenOffen"), { n: openToday });
 
   // Dieselbe Figur wie in der Figuren-Werkstatt: W3-JSON, sonst alter Seed.
   const eigenePerson = snapshot.people.find((person) => person.id === viewer.personId) ?? null;
@@ -166,6 +186,7 @@ export default async function TodayStartPage({
         name={viewer.name}
         zuhause={zuhause}
         spieleabend={spieleabend}
+        texte={startTexte}
       />
       <HandyStart
         dateLabel={dateLabel}
@@ -180,6 +201,7 @@ export default async function TodayStartPage({
         serie={serie}
         spieleabend={spieleabend}
         wochenziel={wochenziel}
+        texte={startTexte}
       />
     </>
   );
