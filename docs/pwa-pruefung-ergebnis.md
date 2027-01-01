@@ -5,8 +5,11 @@ Modus: **Chromium-Emulation im Harness** (Produktions-Build, eigene Datenbank, P
 Aufbau seit W12 P3: **30 Prüfpunkte** (17 Browser-Prüfungen + 13 vorbereitete Geräte-Prüfpunkte: Abweichung G1–G10, Vollständigkeit iPhone, Vollständigkeit Android, Abgleich mit dem Skript-Protokoll; leer = nicht am Gerät getestet). Dauer und Endstand des letzten Laufs stehen im Laufprotokoll `screenshots/wellen/` und in der Laufausgabe von `node scripts/w9-p2-check.mjs`.
 
 > **Am echten Gerät:** Siehe „Geräte-Checkliste in 20 Minuten“ unten und das
-> Protokollformular `docs/pwa-geraeteprotokoll.md`. Hier steht nur, was das
-> Skript ohne Gerät gemessen hat. Am Gerät getestet ist noch nichts.
+> Protokollformular `docs/pwa-geraeteprotokoll.md` (dort neu: „Messkarte: in
+> 5 Minuten zum ersten Wert“, „Messkarte G1–G10“ mit JSON-Feld und
+> Kopiervorlage). Hier steht nur, was das Skript ohne Gerät gemessen hat. Am
+> Gerät getestet ist noch nichts; alle Werte in
+> `docs/pwa-geraetemessungen.json` bleiben offen.
 
 ## Geräte-Checkliste in 20 Minuten (am echten Gerät)
 

@@ -45,8 +45,9 @@ Jede Zeile G1–G10 einmal am iPhone und einmal am Android durchgehen. Kurz
 tippen, kurz schauen, Ergebnis in die passende Tabelle eintragen:
 **B** = bestanden, **NB** = nicht bestanden, **NZ** = nicht zutreffend.
 Bei NB den Abweichungstext kurz dazuschreiben (was hast du getippt, was war
-zu sehen). Die 7 Minuten je Gerät sind mit den Zeiten unten knapp 4½ Minuten
-Prüfschritte plus 2½ Minuten Reserve für Installieren und Wartezeiten.
+zu sehen). Die 7 Minuten je Gerät sind mit den Zeiten unten gut 4 Minuten
+Prüfschritte (4 min 10 s) plus knapp 3 Minuten Reserve für Installieren und
+Wartezeiten.
 
 | Zeile | Zeit | Was du tippst | Was du sehen musst |
 |---|---|---|---|
@@ -98,6 +99,101 @@ getestet ist (`messungen: {}`). Ein Eintrag dort heißt: am Gerät geprüft,
 Ergebnis siehe `ergebnis` und `abweichung`. Das Skript zählt 13 vorbereitete
 Geräte-Prüfpunkte (10 Abweichungen + 2 Vollständigkeiten + 1 Abgleich); mit den
 17 Browser-Prüfungen sind es 30 Prüfpunkte.
+
+## Messkarte: in 5 Minuten zum ersten Wert
+
+Es gibt **keine Zahlenfelder** in `docs/pwa-geraetemessungen.json`. Ein
+„Wert“ ist immer das Ergebnis **B**, **NB** oder **NZ** mit Datum, Gerät und
+Version. Ladezeiten oder Sekunden werden hier nicht verlangt und nicht
+eingetragen. Nichts schätzen: nur eintragen, was du am Gerät gesehen hast.
+
+So ist der erste Eintrag in wenigen Minuten fertig:
+
+1. **Vorbereiten (1 min):** Handy mit Netz nehmen, `https://hausnsu.de` im
+   Browser öffnen und anmelden. Datum (JJJJ-MM-TT), Modell, Systemversion und
+   Browser notieren.
+2. **G1 messen (1 min):** Seite über Teilen → „Zum Home-Bildschirm“
+   (iPhone) bzw. Menü → „App installieren“ (Android) installieren. App über
+   das neue Symbol öffnen. Siehst du ein eigenes Fenster ohne Adressleiste und
+   bist du angemeldet? Dann ist das Ergebnis `B`, sonst `NB`.
+3. **Eintragen (2 min):** In `docs/pwa-geraetemessungen.json` unter
+   `messungen` den Schlüssel `"G1"` mit einem Eintrag anlegen (Kopiervorlage
+   unten). `geraet` muss „iPhone“ bzw. „Android“ enthalten, z. B.
+   `"iPhone 15"` oder `"Pixel 8 / Android"`. Speichern.
+4. **Prüfen (30 s):** Im Projektordner `node -e
+   "JSON.parse(require('fs').readFileSync('docs/pwa-geraetemessungen.json','utf8'));
+   console.log('JSON ok')"` ausführen. Erst dann weiter mit G2.
+
+Wichtig: Sobald du eine Zeile eines Geräts eingetragen hast, erwartet
+`node scripts/w9-p2-check.mjs` für dieses Gerät **alle zehn Zeilen G1–G10**.
+Bis dahin bleibt der Vollständigkeits-Punkt rot – das ist gewollt und kein
+Fehler. Trage deshalb erst alle zehn Zeilen eines Geräts ein und starte das
+Skript dann. Der Abgleich (`abgleich`) kommt zuletzt.
+
+## Messkarte G1–G10: was du tust und was du einträgst
+
+Für jede Zeile: Ergebnis in die Tabelle unten schreiben **und** in
+`docs/pwa-geraetemessungen.json` unter `messungen.G…` als Listeneintrag
+ablegen. Ein Gerät, das nicht geprüft wurde, bekommt keinen Eintrag.
+
+| Zeile | Schritte am Gerät | Beobachten / entscheiden | Feld in der JSON | Format / gültige Werte |
+|---|---|---|---|---|
+| G1 | `https://hausnsu.de` im Browser öffnen, anmelden. iPhone: Teilen → „Zum Home-Bildschirm“ → „Hinzufügen“. Android: Menü (drei Punkte) → „App installieren“ (oder „Zum Startbildschirm hinzufügen“). Dann über das neue Symbol starten. | Eigenes Fenster ohne Adressleiste, angemeldet → `B`; sonst `NB` mit kurzem Text, was zu sehen war. | `messungen.G1[] = { datum, geraet, version, ergebnis, abweichung }` | `datum`: `JJJJ-MM-TT`; `geraet`: Text mit „iPhone“ oder „Android“; `version`: z. B. `iOS 18.1` / `Android 15` / Browser; `ergebnis`: `B`, `NB` oder `NZ`; `abweichung`: bei `B` und `NZ` leer `""`, bei `NB` kurzer Text |
+| G2 | In der App `https://hausnsu.de/` ansehen und 15 s warten. | Aufgaben und Navigation sind da, nichts bleibt leer oder lädt endlos → `B`; sonst `NB`. | `messungen.G2[]` | wie G1 |
+| G3 | In der App zu `https://hausnsu.de/einkauf` wechseln, warten bis die Liste da ist. App schließen (App-Umschalter) und über das Symbol neu öffnen. | Liste war sichtbar; nach dem Neustart erscheint die Startseite → `B`; sonst `NB`. | `messungen.G3[]` | wie G1 |
+| G4 | Flugmodus einschalten (iPhone: Kontrollzentrum → Flugzeug; Android: Schnelleinstellungen → Flugzeug). App ganz schließen, über das Symbol neu öffnen. | Letzter Stand oder ruhige Seite „Offline – Kein Netz …“, kein Browser-Fehlerbild → `B`; sonst `NB`. | `messungen.G4[]` | wie G1 |
+| G5 | In der App zu `https://hausnsu.de/einkauf` wechseln. | Zuletzt geladene Liste bleibt sichtbar, oben der Streifen „Offline – letzter Stand“ → `B`; sonst `NB` (leerer Bildschirm oder fehlender Streifen in `abweichung` nennen). | `messungen.G5[]` | wie G1 |
+| G6 | In der App einen Artikel abhaken. | Haken reagiert ruhig, keine Fehlermeldung, Stand wird offline nicht gespeichert → `B`; sonst `NB`. | `messungen.G6[]` | wie G1 |
+| G7 | Flugmodus ausschalten. App neu laden (herunterziehen oder schließen und öffnen). | Aktueller Stand erscheint, Offline-Streifen ist weg → `B`; sonst `NB`. | `messungen.G7[]` | wie G1 |
+| G8 | App geöffnet lassen. Zweite Person rollt **neue Fassung 1** aus (neuer Build, Cache-Name in `public/sw.js` erhöht). Bis 15 s warten. Erscheint kein Banner: App schließen, online neu öffnen, wieder bis 15 s warten. Auf „Später“ tippen. | Banner „Neue Fassung bereit.“ mit „Neu laden“ und „Später“; nach „Später“ ist das Banner weg und die Seite lädt nicht neu → `B`; sonst `NB`. Keine neue Fassung verfügbar → `NZ` (Grund nur in die Tabelle/Notizen, in der JSON `abweichung` leer). | `messungen.G8[]` | wie G1; `NZ` nur mit leerem `abweichung` |
+| G9 | Zweite Person rollt **neue Fassung 2** aus. Bis 15 s warten, auf „Neu laden“ tippen. | Banner erscheint erneut; nach „Neu laden“ lädt die Seite neu, neue Fassung aktiv, Banner weg → `B`; sonst `NB`. Keine zweite Fassung → `NZ`. | `messungen.G9[]` | wie G1; `NZ` nur mit leerem `abweichung` |
+| G10 | Während der 15-s-Wartezeit aus G8/G9 auf Fernseher oder Rechner `https://hausnsu.de/tv` öffnen und einige Sekunden offen lassen. | TV zeigt keinen Update-Hinweis → `B`; Hinweis sichtbar → `NB` mit Text. Kein TV/Rechner da → `NZ`. | `messungen.G10[]` | wie G1; `NZ` nur mit leerem `abweichung` |
+
+### So trägst du einen Eintrag ein (Kopiervorlage)
+
+In `docs/pwa-geraetemessungen.json` steht oben `"messungen": {}`. Für den
+ersten Eintrag `messungen` so ersetzen (alle `<…>` durch deine Werte
+ersetzen; die spitzen Klammern und das Beispiel sind Platzhalter):
+
+```json
+"messungen": {
+  "G1": [
+    {
+      "datum": "<JJJJ-MM-TT>",
+      "geraet": "<z. B. iPhone 15 oder Pixel 8 / Android>",
+      "version": "<z. B. iOS 18.1 oder Android 15>",
+      "ergebnis": "<B|NB|NZ>",
+      "abweichung": "<bei B/NZ leer, bei NB kurzer Text>"
+    }
+  ]
+}
+```
+
+Weitere Zeilen (G2–G10) genauso als eigene Schlüssel in `messungen` anlegen.
+Beide Geräte kommen in **dieselbe** Liste je Zeile, z. B. `messungen.G1`
+enthält zwei Einträge (iPhone und Android). Die Datei muss gültiges JSON
+bleiben: keine Kommentare, kein Komma nach dem letzten Eintrag, Umlaute in
+UTF-8. Danach prüfen:
+
+```bash
+node -e "JSON.parse(require('fs').readFileSync('docs/pwa-geraetemessungen.json','utf8')); console.log('JSON ok')"
+```
+
+### Abgleich eintragen (zuletzt)
+
+Unter `abgleich` genau drei Felder ausfüllen:
+
+| Feld | Erlaubte Werte | Wann |
+|---|---|---|
+| `abweichend` | `"ja"` oder `"nein"` | `"ja"`, wenn eine Zeile am Gerät anders war als das Skript-Protokoll; sonst `"nein"`. |
+| `zeile` | `"G1"` bis `"G10"` oder `""` | Nur bei `"ja"`: die abweichende Zeile; sonst leer. |
+| `skriptDatum` | `JJJJ-MM-TT` | Datum des Skriptlaufs `node scripts/w9-p2-check.mjs` (heute). |
+
+Regeln des Skripts: `abweichend: "nein"` ist nur grün, wenn kein Eintrag
+`NB` oder einen Abweichungstext hat. `abweichend: "ja"` braucht eine Zeile
+G1–G10; ein `NB`-Eintrag bleibt trotzdem rot, bis der Fehler behoben und neu
+gemessen ist. Ein `NZ` mit Grund in der Tabelle ist grün, solange in der JSON
+`abweichung` leer bleibt.
 
 ## Kopf
 
