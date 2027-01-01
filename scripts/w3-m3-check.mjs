@@ -26,7 +26,7 @@ function read(rel) {
 const ohneKommentare = (text) => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 
 const editor = read("components/figur/FigurWerkstatt.tsx");
-const css = read("app/figur-werkstatt.css") + read("app/figur-w3.css");
+const css = read("app/(shell)/figur/figur-werkstatt.css") + read("app/figur-w3.css");
 const actions = read("lib/figurActions.ts");
 const migration = read("prisma/migrations/20270101120000_figur_werkstatt/migration.sql");
 const repo = read("lib/repo.ts");

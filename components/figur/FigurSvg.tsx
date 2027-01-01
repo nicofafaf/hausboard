@@ -11,6 +11,7 @@ import {
   kleidungsfarbe,
   oberteilDef,
   schuhfarbe,
+  serialisiereFigur,
   type FigurWerte,
   type PoseId,
 } from "@/lib/figur";
@@ -249,6 +250,7 @@ export default function FigurSvg({ figur, pose = "stehen", teamfarbe = null, cla
       aria-hidden={label ? undefined : true}
       focusable="false"
       data-figur-svg=""
+      data-figur-json={serialisiereFigur(figur)}
     >
       <ellipse cx="60" cy="193" rx="30" ry="4" fill="#000000" opacity="0.32" />
       <g

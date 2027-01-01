@@ -7,7 +7,7 @@
  */
 import { useEffect, useState } from "react";
 import FigurBuehne from "@/components/figur/FigurBuehne";
-import { POSEN, type FigurWerte, type PoseId } from "@/lib/figur";
+import { POSEN, serialisiereFigur, type FigurWerte, type PoseId } from "@/lib/figur";
 
 export interface TvFigurEintrag {
   id: string;
@@ -68,7 +68,7 @@ export default function TvFigurBuehne({ figuren }: { figuren: TvFigurEintrag[] }
       </div>
       <ul className="tvf__namen" aria-label="Namen">
         {figuren.map((entry) => (
-          <li key={entry.id} className="tvf__name">
+          <li key={entry.id} className="tvf__name" data-figur-json={serialisiereFigur(entry.figur)}>
             {entry.name}
           </li>
         ))}
