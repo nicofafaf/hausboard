@@ -5265,6 +5265,18 @@ body.r-stage .footer {
   padding-top: 12px;
 }
 
+.guest-home__figur {
+  display: block;
+  width: 120px;
+  height: 160px;
+  margin: 0 auto 8px;
+}
+
+.guest-home__figur .figur-svg {
+  width: 100%;
+  height: 100%;
+}
+
 .guest-home__photo {
   width: 84px;
   height: 84px;

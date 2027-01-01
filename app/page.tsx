@@ -50,26 +50,46 @@ export default async function TodayStartPage({
 
   // Kurzlebige Lobby-Gäste (ohne Familiencode) sehen nur ihre Rolle: zurück
   // zur Lobby bzw. zum Codefeld. Gäste mit Familien-Gastcode behalten ihren Start.
+  const dayKey = todayKey();
   if (viewer.kind === "guest") {
     if (!viewer.hasGuestCode) redirect("/verbinden");
     return (
       <>
         <LobbyResumeGate />
-        <GuestHome name="Gast" photo={null} />
+        <GuestHome
+          name="Gast"
+          photo={null}
+          figur={figurAusPerson(null)}
+          tagKey={dayKey}
+          personId={viewer.sessionId}
+        />
       </>
     );
   }
   if (viewer.role === "TV") redirect("/tv");
   if (viewer.role === "GUEST") {
+    // W4 P8: Gäste sehen nur ihre eigenen Sachen, mit ihrer eigenen Figur.
+    let gastFigur = figurAusPerson(null);
+    try {
+      const gastSnapshot = await loadSnapshot(dayKey);
+      gastFigur = figurAusPerson(gastSnapshot.people.find((person) => person.id === viewer.personId) ?? null);
+    } catch {
+      // Ohne Daten bleibt die ruhige Standardfigur.
+    }
     return (
       <>
         <LobbyResumeGate />
-        <GuestHome name={viewer.name} photo={viewer.photo} />
+        <GuestHome
+          name={viewer.name}
+          photo={viewer.photo}
+          figur={gastFigur}
+          tagKey={dayKey}
+          personId={viewer.personId}
+        />
       </>
     );
   }
 
-  const dayKey = todayKey();
   await settlePendingCompletions();
 
   const [snapshot, drawState, muell, account] = await Promise.all([
