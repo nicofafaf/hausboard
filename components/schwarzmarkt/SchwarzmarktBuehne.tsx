@@ -8,6 +8,8 @@
  */
 import dynamic from "next/dynamic";
 import { Component, useEffect, useState, type ReactNode } from "react";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 import type { SmPhase, SmReveal } from "@/lib/schwarzmarkt/types";
 import { SchlossSymbol } from "./SchwarzmarktSymbole";
 import "./schwarzmarkt-buehne.css";
@@ -38,6 +40,7 @@ export interface BuehneProps {
 const REGEN = Array.from({ length: 14 }, (_, i) => i);
 
 export default function SchwarzmarktBuehne(props: BuehneProps) {
+  const s = sFuer(useSprache());
   const [webgl, setWebgl] = useState(false);
   const { phase, reveal, jetzt, reduziert } = props;
 
@@ -135,11 +138,11 @@ export default function SchwarzmarktBuehne(props: BuehneProps) {
       {scharf && revealMs >= 2600 ? <div className="smb__alarm" aria-hidden="true" data-sm-alarm /> : null}
 
       <div className="smb__platz smb__platz--geber">
-        <span className="smb__platzlabel">Geber</span>
+        <span className="smb__platzlabel">{s("Geber")}</span>
         <span className="smb__platzname">{props.geberName ?? "—"}</span>
       </div>
       <div className="smb__platz smb__platz--ziel">
-        <span className="smb__platzlabel">Ziel</span>
+        <span className="smb__platzlabel">{s("Ziel")}</span>
         <span className="smb__platzname">{props.zielName ?? "—"}</span>
       </div>
 
@@ -156,21 +159,23 @@ export default function SchwarzmarktBuehne(props: BuehneProps) {
 
         {vernichtet && !reduziert ? (
           <div className="smb__stempel" aria-hidden="true">
-            Vernichtet
+            {s("Vernichtet")}
           </div>
         ) : null}
       </div>
 
       <div className="smb__fuss">
         {phase === "KOFFER_INSIGHT" ? (
-          <p className="smb__fusstext">Der Geber prüft den Koffer am Handy.</p>
+          <p className="smb__fusstext">{s("Der Geber prüft den Koffer am Handy.")}</p>
         ) : phase === "OFFER_DECISION" ? (
           <p className="smb__fusstext">
-            Seitenwetten: {props.wettenAnzahl} {props.wettenAnzahl === 1 ? "Wette" : "Wetten"} liegen.
+            {s(props.wettenAnzahl === 1 ? "Seitenwetten: {n} Wette liegt." : "Seitenwetten: {n} Wetten liegen.", {
+              n: props.wettenAnzahl,
+            })}
           </p>
         ) : revealAktiv ? (
           <p className="smb__fusstext">
-            {stille ? "Stille." : offen ? (reveal?.opferName ? `Beim Koffer: ${reveal.opferName}` : "Koffer geöffnet.") : ""}
+            {stille ? s("Stille.") : offen ? (reveal?.opferName ? s("Beim Koffer: {x}", { x: reveal.opferName }) : s("Koffer geöffnet.")) : ""}
           </p>
         ) : null}
       </div>

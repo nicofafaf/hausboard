@@ -19,6 +19,8 @@ import FamiliePartyTv from "@/components/familieparty/FamiliePartyTv";
 import FamiliePartyPad from "@/components/familieparty/FamiliePartyPad";
 import { BrandCorner } from "@/components/brand";
 import styles from "./FamiliePartyStage.module.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -56,6 +58,7 @@ function useSound() {
 }
 
 function useFullscreen() {
+  const s = sFuer(useSprache());
   const [full, setFull] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -74,10 +77,10 @@ function useFullscreen() {
       if (target.requestFullscreen) {
         await target.requestFullscreen();
       } else {
-        setError("Die Bühne füllt das Fenster.");
+        setError(s("Die Bühne füllt das Fenster."));
       }
     } catch {
-      setError("Vollbild ist hier nicht verfügbar. Die Bühne bleibt im Fenster.");
+      setError(s("Vollbild ist hier nicht verfügbar. Die Bühne bleibt im Fenster."));
     }
   };
   return { full, error, toggle };
@@ -102,6 +105,7 @@ export default function FamiliePartyStage({
     armHausAudio();
   }, []);
 
+  const s = sFuer(useSprache());
   const reduced = useReducedMotion();
   const sound = useSound();
   const fullscreen = useFullscreen();
@@ -191,13 +195,13 @@ export default function FamiliePartyStage({
         <BrandCorner className={styles.corner} />
         {scene !== "start" && !live ? (
           <button type="button" className={styles.back} onClick={() => go("start")}>
-            <Icon name="chevron-left" size={22} /> Menü
+            <Icon name="chevron-left" size={22} /> {s("Menü")}
           </button>
         ) : null}
       </div>
       {live ? (
         <button type="button" className={styles.liveBack} onClick={() => go("start")}>
-          <Icon name="chevron-left" size={22} /> Menü
+          <Icon name="chevron-left" size={22} /> {s("Menü")}
         </button>
       ) : null}
 
@@ -246,10 +250,10 @@ export default function FamiliePartyStage({
             className={styles.chromeButton}
             onClick={sound.toggle}
             aria-pressed={sound.on}
-            aria-label={sound.on ? "Ton ausschalten" : "Ton einschalten"}
+            aria-label={s(sound.on ? "Ton ausschalten" : "Ton einschalten")}
           >
             <span aria-hidden><Icon name={sound.on ? "check" : "close"} size={18} /></span>
-            <small>{sound.on ? "Ton" : "Stumm"}</small>
+            <small>{s(sound.on ? "Ton" : "Stumm")}</small>
           </button>
         ) : null}
         <button
@@ -257,10 +261,10 @@ export default function FamiliePartyStage({
           className={styles.chromeButton}
           onClick={fullscreen.toggle}
           aria-pressed={fullscreen.full}
-          aria-label={fullscreen.full ? "Vollbild verlassen" : "Vollbild öffnen"}
+          aria-label={s(fullscreen.full ? "Vollbild verlassen" : "Vollbild öffnen")}
         >
           <span aria-hidden>▢</span>
-          <small>{fullscreen.full ? "Bild" : "Vollbild"}</small>
+          <small>{s(fullscreen.full ? "Bild" : "Vollbild")}</small>
         </button>
       </div>
 
@@ -287,36 +291,37 @@ function StartScene({
   onSingle: () => void;
   onSettings: () => void;
 }) {
+  const s = sFuer(useSprache());
   return (
     <section className={styles.start} aria-labelledby="fp-stage-title">
-      <p className={styles.kicker}>Ein Abend in Neckarsulm</p>
+      <p className={styles.kicker}>{s("Ein Abend in Neckarsulm")}</p>
       <h1 id="fp-stage-title" className={styles.title}>
         FamilieParty
       </h1>
       <p className={styles.lead}>
-        Eine Stadtkarte, sechs Plätze, ein gemeinsamer Weg bis zur Schleuse.
-        {viewerName ? ` Willkommen, ${viewerName}.` : ""}
+        {s("Eine Stadtkarte, sechs Plätze, ein gemeinsamer Weg bis zur Schleuse.")}
+        {viewerName ? ` ${s("Willkommen, {x}.", { x: viewerName })}` : ""}
       </p>
       <div className={styles.startGrid}>
         <Link className={styles.bigButton} href={lobbyHref} data-fp-lobby-open>
-          <strong>Partie starten</strong>
-          <small>{view === "tv" ? "Lobby öffnen" : "Code vom TV eingeben"}</small>
+          <strong>{s("Partie starten")}</strong>
+          <small>{s(view === "tv" ? "Lobby öffnen" : "Code vom TV eingeben")}</small>
         </Link>
         <Link className={styles.bigButton} href="/familieparty#fp-uebung">
-          <strong>Übungsrunde</strong>
-          <small>Ohne Einsatz probieren</small>
+          <strong>{s("Übungsrunde")}</strong>
+          <small>{s("Ohne Einsatz probieren")}</small>
         </Link>
         <button type="button" className={styles.bigButton} onClick={onSingle}>
-          <strong>Einzelspiel</strong>
-          <small>Wo liegt was?</small>
+          <strong>{s("Einzelspiel")}</strong>
+          <small>{s("Wo liegt was?")}</small>
         </button>
         <Link className={styles.bigButton} href="/familieparty/spiel/sofort">
-          <strong>Sofortspiel</strong>
-          <small>Ein Spiel, keine Partie</small>
+          <strong>{s("Sofortspiel")}</strong>
+          <small>{s("Ein Spiel, keine Partie")}</small>
         </Link>
         <button type="button" className={styles.bigButton} onClick={onSettings}>
-          <strong>Einstellungen</strong>
-          <small>Ton, Bild, Bewegung</small>
+          <strong>{s("Einstellungen")}</strong>
+          <small>{s("Ton, Bild, Bewegung")}</small>
         </button>
       </div>
     </section>
@@ -338,6 +343,7 @@ function StageRoom({
   viewerName: string | null;
   onLive?: (live: boolean) => void;
 }) {
+  const s = sFuer(useSprache());
   const room = useRoom(code, view, initial);
   const meId =
     viewerId ?? room.players.find((player) => player.name === viewerName)?.id ?? null;
@@ -363,10 +369,10 @@ function StageRoom({
               />
             ) : (
               <section className={styles.panel}>
-                <p className={styles.kicker}>Dein Platz</p>
-                <h2>Du bist noch nicht in dieser Runde.</h2>
+                <p className={styles.kicker}>{s("Dein Platz")}</p>
+                <h2>{s("Du bist noch nicht in dieser Runde.")}</h2>
                 <p className={styles.leadSmall}>
-                  Tritt mit dem Code {code} bei. Am TV läuft die Stadtkarte weiter.
+                  {s("Tritt mit dem Code {x} bei. Am TV läuft die Stadtkarte weiter.", { x: code })}
                 </p>
               </section>
             )}
@@ -378,12 +384,12 @@ function StageRoom({
 
   return (
     <section className={styles.panel} aria-labelledby="fp-stage-wait">
-      <p className={styles.kicker}>Lobby</p>
-      <h2 id="fp-stage-wait">Die Lobby ist am Fernseher.</h2>
-      <p className={styles.leadSmall}>Tritt mit dem Code vom TV bei.</p>
+      <p className={styles.kicker}>{s("Lobby")}</p>
+      <h2 id="fp-stage-wait">{s("Die Lobby ist am Fernseher.")}</h2>
+      <p className={styles.leadSmall}>{s("Tritt mit dem Code vom TV bei.")}</p>
       <div className={styles.actions}>
         <Link className={styles.primaryButton} href="/verbinden">
-          Verbinden
+          {s("Verbinden")}
         </Link>
       </div>
     </section>
@@ -407,46 +413,47 @@ function SettingsScene({
   onFullscreen: () => void;
   onBack: () => void;
 }) {
+  const s = sFuer(useSprache());
   return (
     <section className={styles.panel} aria-labelledby="fp-stage-settings">
       <div className={styles.panelHead}>
         <div>
-          <p className={styles.kicker}>Bühne</p>
-          <h2 id="fp-stage-settings">Einstellungen</h2>
+          <p className={styles.kicker}>{s("Bühne")}</p>
+          <h2 id="fp-stage-settings">{s("Einstellungen")}</h2>
         </div>
-        <span className={styles.panelStep}>Am Rand</span>
+        <span className={styles.panelStep}>{s("Am Rand")}</span>
       </div>
       <div className={styles.settingList}>
         <div className={styles.setting}>
           <span>
-            <strong>Ton</strong>
-            <small>{soundOn ? "an" : "aus"}</small>
+            <strong>{s("Ton")}</strong>
+            <small>{s(soundOn ? "an" : "aus")}</small>
           </span>
           <button type="button" className={styles.toggle} onClick={onSound} aria-pressed={soundOn}>
-            {soundOn ? "Aus" : "An"}
+            {s(soundOn ? "Aus" : "An")}
           </button>
         </div>
         <div className={styles.setting}>
           <span>
-            <strong>Vollbild</strong>
-            <small>{full ? "Bühne füllt den Bildschirm" : "Fenster"}</small>
+            <strong>{s("Vollbild")}</strong>
+            <small>{s(full ? "Bühne füllt den Bildschirm" : "Fenster")}</small>
           </span>
           <button type="button" className={styles.toggle} onClick={onFullscreen} aria-pressed={full}>
-            {full ? "Verlassen" : "Öffnen"}
+            {s(full ? "Verlassen" : "Öffnen")}
           </button>
         </div>
         <div className={styles.setting}>
           <span>
-            <strong>Bewegung</strong>
-            <small>{reduced ? "reduziert · nur Blende" : "Kamera folgt der Szene"}</small>
+            <strong>{s("Bewegung")}</strong>
+            <small>{s(reduced ? "reduziert · nur Blende" : "Kamera folgt der Szene")}</small>
           </span>
-          <span className={styles.settingValue}>{reduced ? "reduziert" : "normal"}</span>
+          <span className={styles.settingValue}>{s(reduced ? "reduziert" : "normal")}</span>
         </div>
       </div>
       {fullError ? <p className={styles.hint}>{fullError}</p> : null}
       <div className={styles.actions}>
         <button type="button" className={styles.primaryButton} onClick={onBack}>
-          Zurück zum Start
+          {s("Zurück zum Start")}
         </button>
       </div>
     </section>
@@ -454,24 +461,25 @@ function SettingsScene({
 }
 
 function SingleScene({ onBack }: { onBack: () => void }) {
+  const s = sFuer(useSprache());
   return (
     <section className={styles.panel} aria-labelledby="fp-stage-single">
       <div className={styles.panelHead}>
         <div>
-          <p className={styles.kicker}>Einzelspiel</p>
-          <h2 id="fp-stage-single">Wo liegt was?</h2>
+          <p className={styles.kicker}>{s("Einzelspiel")}</p>
+          <h2 id="fp-stage-single">{s("Wo liegt was?")}</h2>
         </div>
-        <span className={styles.panelStep}>Karte</span>
+        <span className={styles.panelStep}>{s("Karte")}</span>
       </div>
       <p className={styles.leadSmall}>
-        Foto ansehen, Fahne setzen, Distanz messen. Fünf Orte, keine Wertung, kein Eintrag.
+        {s("Foto ansehen, Fahne setzen, Distanz messen. Fünf Orte, keine Wertung, kein Eintrag.")}
       </p>
       <div className={styles.actions}>
         <button type="button" className={styles.quietButton} onClick={onBack}>
-          Zurück
+          {s("Zurück")}
         </button>
         <Link className={styles.primaryButton} href="/wo-liegt-was">
-          Einzelspiel öffnen
+          {s("Einzelspiel öffnen")}
         </Link>
       </div>
     </section>

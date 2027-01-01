@@ -29,7 +29,7 @@ export const metadata: Metadata = { title: "Erinnerung · TV · HausBoard" };
 /** Ruhige TV-Erinnerung als eigene Route – kein Overlay über dem Haus. */
 export default async function TvReminderPage() {
   await requireTvPage();
-  const { s } = await serverS();
+  const { s, sprache } = await serverS();
   const current = now();
   const zeit = berlinTime(current);
   // Am Abend gilt das Ritual (Wochenstart/Tagesabschluss); außerhalb der
@@ -85,7 +85,7 @@ export default async function TvReminderPage() {
       <TvReminder
       kind={window.kind}
       time={formatClock(current)}
-      dateLabel={formatLongDate(window.dayKey)}
+      dateLabel={formatLongDate(window.dayKey, sprache)}
       weekly={window.kind === "wochenstart" ? buildWeekStart(snapshot, window.dayKey) : null}
       daily={window.kind === "tagesabschluss" ? buildDailyClose(snapshot, null) : null}
       wasteKarten={wasteKarten}

@@ -16,6 +16,7 @@ import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useState, type KeyboardEvent } from "react";
 import { heroBild } from "@/lib/bild/hero";
+import { useSprache } from "@/components/i18n/useSprache";
 import "./tv-keyart.css";
 
 /** Merkt sich den Rückweg wie TvPackStart/TvSonntagStart (TvBackMemory). */
@@ -60,12 +61,13 @@ export function uhrzeitJetzt(): string {
   }).format(new Date());
 }
 
-export function datumKurzJetzt(): string {
-  const weekday = new Intl.DateTimeFormat("de-DE", {
+export function datumKurzJetzt(sprache: "de" | "en" = "de"): string {
+  const locale = sprache === "en" ? "en-GB" : "de-DE";
+  const weekday = new Intl.DateTimeFormat(locale, {
     timeZone: "Europe/Berlin",
     weekday: "long",
   }).format(new Date());
-  const dayMonth = new Intl.DateTimeFormat("de-DE", {
+  const dayMonth = new Intl.DateTimeFormat(locale, {
     timeZone: "Europe/Berlin",
     day: "2-digit",
     month: "2-digit",
@@ -73,8 +75,8 @@ export function datumKurzJetzt(): string {
   return `${weekday}, ${dayMonth}`;
 }
 
-export function datumLangJetzt(): string {
-  return new Intl.DateTimeFormat("de-DE", {
+export function datumLangJetzt(sprache: "de" | "en" = "de"): string {
+  return new Intl.DateTimeFormat(sprache === "en" ? "en-GB" : "de-DE", {
     timeZone: "Europe/Berlin",
     weekday: "long",
     day: "numeric",
@@ -148,6 +150,7 @@ export default function TvKeyart({
   footer,
   onKeyDown,
 }: TvKeyartProps) {
+  const sprache = useSprache();
   const [uhr, setUhr] = useState("--:--");
   const [datum, setDatum] = useState("");
   const zurueckRoh = useTvKeyartBack();
@@ -165,12 +168,12 @@ export default function TvKeyart({
   useEffect(() => {
     const tick = () => {
       setUhr(uhrzeitJetzt());
-      setDatum(klassisch ? datumLangJetzt() : datumKurzJetzt());
+      setDatum(klassisch ? datumLangJetzt(sprache) : datumKurzJetzt(sprache));
     };
     tick();
     const id = window.setInterval(tick, 10_000);
     return () => window.clearInterval(id);
-  }, [klassisch]);
+  }, [klassisch, sprache]);
 
   // Rückweg auch dann, wenn kein Inhalt den Fokus hält (z. B. Leerzustand).
   // In der Capture-Phase am Fenster, damit der Rückweg Vorrang vor dem

@@ -13,6 +13,7 @@ import { canSeeTv } from "@/lib/access";
 import { getTvPageViewer, getViewer } from "@/lib/auth";
 import { currentLobby } from "@/lib/lobby/service";
 import { serverS } from "@/lib/i18n/seite";
+import { testDialogAus } from "@/lib/test/dialoge";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "FamilieParty · TV · HausBoard" };
@@ -25,7 +26,7 @@ export const metadata: Metadata = { title: "FamilieParty · TV · HausBoard" };
 export default async function TvFamiliePartyPage({
   searchParams,
 }: {
-  searchParams: Promise<{ code?: string; debug?: string }>;
+  searchParams: Promise<{ code?: string; debug?: string; test_dialog?: string | string[] | string[][] }>;
 }) {
   const tvViewer = await getTvPageViewer();
   if (!tvViewer) redirect("/tv");
@@ -33,6 +34,20 @@ export default async function TvFamiliePartyPage({
 
   const { s } = await serverS();
   const params = await searchParams;
+  // W10 P1: Nur mit Prüfflag (HAUSBOARD_TEST_DIALOGE=1) zeigt der TV die Bühne
+  // (Start, Einstellungen, Einzelspiel) auch ohne laufende Partie für den Sprachscan.
+  if (testDialogAus(params.test_dialog, ["familieparty-tv"])) {
+    return (
+      <TvFamiliePartyStage
+        viewerName={null}
+        viewerGuest={false}
+        viewerId={null}
+        view="tv"
+        initialCode={null}
+        initialRoom={null}
+      />
+    );
+  }
   const requested = (params.code ?? "").replace(/\D/g, "").slice(0, 6);
   const requestedRoom = requested ? getRoom(requested) : null;
 
@@ -73,7 +88,14 @@ export default async function TvFamiliePartyPage({
   const karten: FamiliePartyKarte[] = tiles.map((tile) => ({
     slug: tile.id,
     titel: s(tile.name),
-    zustand: tile.id === "partie" ? s("Lobby öffnen · Code und QR am TV") : s(tile.state),
+    zustand:
+      tile.id === "partie"
+        ? s("Lobby öffnen · Code und QR am TV")
+        : tile.id === "uebung"
+          ? s("{n} Minispiele · 20 Minuten · ohne Einsatz", { n: familyMinigameCatalog().length })
+          : tile.id === "sofort"
+            ? s("Ein Minispiel · ohne Brett und ohne Taler")
+            : s("Einzelspiel · ohne Raum und Code"),
     href: hrefs[tile.id] ?? "/tv/lobby?kind=spiel",
     symbol: tile.id,
   }));

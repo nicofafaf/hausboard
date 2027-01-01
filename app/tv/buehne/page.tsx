@@ -48,7 +48,7 @@ export default async function TvBuehnePage() {
   return (
     <>
       <TvPagePresence stage="heute" title="Bühne" hint={status || "Bühne"} />
-      <TvBuehneStart titel={s("Bühne")} status={status} feld={feld} karten={EINTRAEGE.map((k) => ({ ...k, titel: s(k.titel) }))} />
+      <TvBuehneStart titel={s("Bühne")} status={status} feld={feld} karten={EINTRAEGE.map((k) => ({ ...k, titel: s(k.titel), zustand: s(k.zustand) }))} />
     </>
   );
 }

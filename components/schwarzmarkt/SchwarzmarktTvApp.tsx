@@ -175,9 +175,9 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
           | { ok?: boolean; error?: string | null; sicht?: SmTvSicht | null }
           | null;
         if (data?.sicht) setState(data.sicht);
-        if (!res.ok || data?.ok === false) setError(data?.error ?? "Das hat nicht geklappt.");
+        if (!res.ok || data?.ok === false) setError(data?.error ?? s("Das hat nicht geklappt."));
       } catch {
-        setError("Der Fernseher erreicht den Server gerade nicht.");
+        setError(s("Der Fernseher erreicht den Server gerade nicht."));
       } finally {
         setBusy(false);
       }
@@ -193,14 +193,14 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
       const res = await fetch("/api/schwarzmarkt/new", { method: "POST" });
       const data = (await res.json().catch(() => null)) as { code?: string; error?: string } | null;
       if (!res.ok || !data?.code) {
-        setError(data?.error ?? "Neue Runde nicht möglich.");
+        setError(data?.error ?? s("Neue Runde nicht möglich."));
         return;
       }
       setEnded(false);
       setState(null);
       setLobbyCode(data.code);
     } catch {
-      setError("Der Fernseher erreicht den Server gerade nicht.");
+      setError(s("Der Fernseher erreicht den Server gerade nicht."));
     } finally {
       setBusy(false);
     }
@@ -219,7 +219,7 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
       setState(null);
       setEnded(true);
     } catch {
-      setError("Der Fernseher erreicht den Server gerade nicht.");
+      setError(s("Der Fernseher erreicht den Server gerade nicht."));
     } finally {
       setBusy(false);
     }
@@ -301,18 +301,18 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
       data-sm-ton
       data-stumm={stumm ? "1" : "0"}
     >
-      {stumm ? "Ton aus" : "Ton an"}
+      {s(stumm ? "Ton aus" : "Ton an")}
     </button>
   );
 
   if (!lobbyCode) {
     return (
-      <main className="smtv" ref={rootRef} aria-label="Schwarzmarkt">
+      <main className="smtv" ref={rootRef} aria-label={s("Schwarzmarkt")}>
         <div className="smtv__bg" aria-hidden="true" />
         <div className="smtv__warte">
-          <p className="smtv__kicker">HAUSBOARD · SCHWARZMARKT</p>
-          <h1 className="smtv__wartetitel">Schwarzmarkt</h1>
-          <p className="smtv__wartetext">Die Lobby wird geöffnet.</p>
+          <p className="smtv__kicker">{s("HAUSBOARD · SCHWARZMARKT")}</p>
+          <h1 className="smtv__wartetitel">{s("Schwarzmarkt")}</h1>
+          <p className="smtv__wartetext">{s("Die Lobby wird geöffnet.")}</p>
           <button type="button" className="smtv__btn smtv__btn--gold" disabled={busy} onClick={() => void neueRunde()}>
             {s("Neue Runde")}
           </button>
@@ -323,19 +323,19 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
 
   if (!sicht) {
     return (
-      <main className="smtv" ref={rootRef} aria-label="Schwarzmarkt">
+      <main className="smtv" ref={rootRef} aria-label={s("Schwarzmarkt")}>
         <div className="smtv__bg" aria-hidden="true" />
         {ended ? (
           <div className="smtv__warte" data-sm-ende>
-            <p className="smtv__kicker">HAUSBOARD · SCHWARZMARKT</p>
-            <h1 className="smtv__wartetitel">Runde beendet</h1>
-            <p className="smtv__wartetext">Der Code gilt nicht mehr.</p>
+            <p className="smtv__kicker">{s("HAUSBOARD · SCHWARZMARKT")}</p>
+            <h1 className="smtv__wartetitel">{s("Runde beendet")}</h1>
+            <p className="smtv__wartetext">{s("Der Code gilt nicht mehr.")}</p>
             <div className="smtv__warteaktionen">
               <button type="button" className="smtv__btn smtv__btn--gold" disabled={busy} onClick={() => void neueRunde()}>
                 {s("Neue Runde")}
               </button>
               <Link href="/tv/spiele" className="smtv__btn">
-                TV-Spiele
+                {s("TV-Spiele")}
               </Link>
             </div>
             {error ? (
@@ -346,9 +346,9 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
           </div>
         ) : (
           <div className="smtv__warte">
-            <p className="smtv__kicker">HAUSBOARD · SCHWARZMARKT</p>
-            <h1 className="smtv__wartetitel">Schwarzmarkt</h1>
-            <p className="smtv__wartetext">Die Runde wird geladen.</p>
+            <p className="smtv__kicker">{s("HAUSBOARD · SCHWARZMARKT")}</p>
+            <h1 className="smtv__wartetitel">{s("Schwarzmarkt")}</h1>
+            <p className="smtv__wartetext">{s("Die Runde wird geladen.")}</p>
           </div>
         )}
       </main>
@@ -367,30 +367,30 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
       if (laenge === settings.laenge && edition === settings.edition) return;
       void tvAction({ type: "SET_SETTINGS", laenge, edition });
     };
-    const regelText = `${formatiereGeld(regeln.startgeld)} · ${regeln.leben} Leben · ${
-      settings.laenge === "BLITZ" ? `${regeln.maxRunden} Runden` : `bis einer lebt, höchstens ${regeln.maxRunden} Runden`
-    }${settings.edition === "TRINK" ? " · Trink-Edition" : ""}`;
+    const regelText = `${formatiereGeld(regeln.startgeld)} · ${s("{n} Leben", { n: regeln.leben })} · ${
+      settings.laenge === "BLITZ" ? s("{n} Runden", { n: regeln.maxRunden }) : s("bis einer lebt, höchstens {n} Runden", { n: regeln.maxRunden })
+    }${settings.edition === "TRINK" ? s(" · Trink-Edition") : ""}`;
     return (
-      <main className="smtv" ref={rootRef} aria-label="Schwarzmarkt Lobby" data-sm-status="LOBBY">
+      <main className="smtv" ref={rootRef} aria-label={s("Schwarzmarkt Lobby")} data-sm-status="LOBBY">
         <SmMotiv pfad="/kulissen/schwarzmarkt/schwarzmarkt-menue.jpg" lcp klasse="is-menue" />
         <div className="smtv__lobby">
           <section className="smtv__lobbylinks">
-            <p className="smtv__kicker">HAUSBOARD · SCHWARZMARKT</p>
-            <h1 className="smtv__titelgross">SCHWARZMARKT</h1>
+            <p className="smtv__kicker">{s("HAUSBOARD · SCHWARZMARKT")}</p>
+            <h1 className="smtv__titelgross">{s("SCHWARZMARKT")}</h1>
             <span className="smtv__strich" aria-hidden="true" />
-            <p className="smtv__claim">Ein Koffer. Drei Leben. Jeder Bluff hat einen Preis.</p>
+            <p className="smtv__claim">{s("Ein Koffer. Drei Leben. Jeder Bluff hat einen Preis.")}</p>
 
             <div className="smtv__codepanel">
               <div>
-                <p className="smtv__codelabel">Runden-Code</p>
+                <p className="smtv__codelabel">{s("Runden-Code")}</p>
                 <p className="smtv__code" data-sm-code>
                   {lobbyCode}
                 </p>
-                <p className="smtv__codeurl">Auf hausnsu.de/verbinden eingeben</p>
+                <p className="smtv__codeurl">{s("Auf hausnsu.de/verbinden eingeben")}</p>
               </div>
               <div className="smtv__qr">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/api/qr?text=${encodeURIComponent(qrText)}`} alt={`QR-Code zu ${qrText}`} />
+                <img src={`/api/qr?text=${encodeURIComponent(qrText)}`} alt={s("QR-Code zu {x}", { x: qrText })} />
               </div>
             </div>
           </section>
@@ -398,9 +398,9 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
           <section className="smtv__lobbyrechts">
             <div className="smtv__spielerbox">
               <div className="smtv__boxkopf">
-                <h2>Spieler</h2>
+                <h2>{s("Spieler")}</h2>
                 <p>
-                  {spieler.length} von {SM_MAX_PLAYERS} · ab {SM_MIN_PLAYERS}
+                  {s("{n} von {m} · ab {k}", { n: spieler.length, m: SM_MAX_PLAYERS, k: SM_MIN_PLAYERS })}
                 </p>
               </div>
               <div className="smtv__sitze">
@@ -413,15 +413,15 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
                 {Array.from({ length: frei }, (_, i) => (
                   <div key={`frei-${i}`} className="smtv__sitz is-frei">
                     <span className="smtv__sitzleer" aria-hidden="true" />
-                    <span className="smtv__sitzname">Frei</span>
+                    <span className="smtv__sitzname">{s("Frei")}</span>
                   </div>
                 ))}
               </div>
             </div>
 
             <div className="smtv__einstellungen">
-              <div className="smtv__einstellung" role="group" aria-label="Länge">
-                <p className="smtv__einstellabel">Länge</p>
+              <div className="smtv__einstellung" role="group" aria-label={s("Länge")}>
+                <p className="smtv__einstellabel">{s("Länge")}</p>
                 <div className="smtv__segmente">
                   <button
                     type="button"
@@ -441,12 +441,12 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
                     data-sm-laenge="BLITZ"
                     onClick={() => setze("BLITZ", settings.edition)}
                   >
-                    Blitz
+                    {s("Blitz")}
                   </button>
                 </div>
               </div>
               <div className="smtv__einstellung" role="group" aria-label={s("Edition")}>
-                <p className="smtv__einstellabel">Edition</p>
+                <p className="smtv__einstellabel">{s("Edition")}</p>
                 <div className="smtv__segmente">
                   <button
                     type="button"
@@ -466,7 +466,7 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
                     data-sm-edition="TRINK"
                     onClick={() => setze(settings.laenge, "TRINK")}
                   >
-                    Trink
+                    {s("Trink")}
                   </button>
                 </div>
               </div>
@@ -490,7 +490,7 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
                 data-sm-start
                 onClick={() => void tvAction({ type: "START" })}
               >
-                Spiel starten
+                {s("Spiel starten")}
               </button>
               <div className="smtv__nebenaktionen">
                 <button type="button" className="smtv__btn" disabled={busy} data-sm-neue-runde onClick={() => void neueRunde()}>
@@ -526,16 +526,16 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
         <KofferSymbol size={44} />
         <div>
           <p className="smtv__kicker">HAUSBOARD</p>
-          <h1 className="smtv__titel">SCHWARZMARKT</h1>
+          <h1 className="smtv__titel">{s("SCHWARZMARKT")}</h1>
         </div>
       </div>
       <p className="smtv__meta">
-        Runde {sicht.runde} · {PHASE_LABEL[sicht.phase ?? "KOFFER_INSIGHT"]} · Code <span data-sm-code>{lobbyCode}</span>
+        {s("Runde {n}", { n: sicht.runde })} · {s(PHASE_LABEL[sicht.phase ?? "KOFFER_INSIGHT"])} · {s("Code")} <span data-sm-code>{lobbyCode}</span>
       </p>
       <div className="smtv__uhrblock">
         {sicht.phase !== "GAME_OVER" ? (
           <div className="smtv__uhrtext">
-            <span className="smtv__uhrlabel">Zeit</span>
+            <span className="smtv__uhrlabel">{s("Zeit")}</span>
             <span className={`smtv__uhr${restMs <= 5000 && restMs > 0 ? " is-kritisch" : ""}`} data-sm-timer aria-live="off">
               {restText(restMs)}
             </span>
@@ -549,42 +549,42 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
   const spielerSeite = (
     <aside className="smtv__seite" aria-label={s("Spieler")}>
       <ul className="smtv__spielerliste">
-        {spielerListe.map((s) => {
-          const tag = s.ausgeschieden
-            ? "Wett-Jury"
-            : s.rolleInRunde === "GEBER"
-              ? "Geber"
-              : s.rolleInRunde === "ZIEL"
-                ? "Ziel"
+        {spielerListe.map((p) => {
+          const tag = p.ausgeschieden
+            ? s("Wett-Jury")
+            : p.rolleInRunde === "GEBER"
+              ? s("Geber")
+              : p.rolleInRunde === "ZIEL"
+                ? s("Ziel")
                 : "";
-          const maxPatronen = Math.max(3, s.leben);
+          const maxPatronen = Math.max(3, p.leben);
           return (
             <li
-              key={s.id}
-              className={`smtv__spieler${s.rolleInRunde ? " is-aktiv" : ""}${s.ausgeschieden ? " is-aus" : ""}${
-                !s.verbunden ? " is-weg" : ""
+              key={p.id}
+              className={`smtv__spieler${p.rolleInRunde ? " is-aktiv" : ""}${p.ausgeschieden ? " is-aus" : ""}${
+                !p.verbunden ? " is-weg" : ""
               }`}
-              data-sm-spieler={s.id}
-              data-leben={s.leben}
-              data-ausgeschieden={s.ausgeschieden ? "1" : "0"}
-              data-rolle={s.rolleInRunde ?? ""}
+              data-sm-spieler={p.id}
+              data-leben={p.leben}
+              data-ausgeschieden={p.ausgeschieden ? "1" : "0"}
+              data-rolle={p.rolleInRunde ?? ""}
             >
               <span className="smtv__avatar" aria-hidden="true">
-                {initial(s.name)}
+                {initial(p.name)}
               </span>
               <div className="smtv__ptext">
                 <p className="smtv__pname">
-                  <span>{s.name}</span>
-                  {tag ? <span className={`smtv__tag${s.ausgeschieden ? " is-aus" : ""}`}>{tag}</span> : null}
+                  <span>{p.name}</span>
+                  {tag ? <span className={`smtv__tag${p.ausgeschieden ? " is-aus" : ""}`}>{tag}</span> : null}
                 </p>
                 <p className="smtv__pgeld">
-                  <span data-sm-geld={s.id}>{formatiereGeld(s.geld)}</span>
-                  <span className="smtv__patronen" role="img" aria-label={`${s.leben} Leben`}>
+                  <span data-sm-geld={p.id}>{formatiereGeld(p.geld)}</span>
+                  <span className="smtv__patronen" role="img" aria-label={s("{n} Leben", { n: p.leben })}>
                     {Array.from({ length: maxPatronen }, (_, i) => (
-                      <PatroneSymbol key={i} size={22} an={i < s.leben} />
+                      <PatroneSymbol key={i} size={22} an={i < p.leben} />
                     ))}
                   </span>
-                  {trink ? <span className="smtv__schluck">{s.schluckeGesamt}</span> : null}
+                  {trink ? <span className="smtv__schluck">{p.schluckeGesamt}</span> : null}
                 </p>
               </div>
             </li>
@@ -604,7 +604,7 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
       <main
         className="smtv"
         ref={rootRef}
-        aria-label="Schwarzmarkt Siegerehrung"
+        aria-label={s("Schwarzmarkt Siegerehrung")}
         data-sm-status="ENDE"
         data-sm-phase="GAME_OVER"
         data-sm-gewinner={ende.gewinnerId}
@@ -613,14 +613,14 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
         {kopfzeile}
         <section className="smtv__ende" data-sm-ende>
           <div className="smtv__endelinks">
-            <p className="smtv__kicker">SCHWARZMARKT · SIEGEREHRUNG</p>
+            <p className="smtv__kicker">{s("SCHWARZMARKT · SIEGEREHRUNG")}</p>
             <h2 className="smtv__endetitel" data-sm-gewinner-name>
-              {ende.gewinnerName} gewinnt.
+              {s("{n} gewinnt.", { n: ende.gewinnerName })}
             </h2>
             <p className="smtv__endegrund">
-              {ende.grund === "LETZTER" ? "Letzter Lebender." : "Höchste Summe nach dem Rundenlimit."}
+              {s(ende.grund === "LETZTER" ? "Letzter Lebender." : "Höchste Summe nach dem Rundenlimit.")}
             </p>
-            <div className="smtv__podium" role="list" aria-label="Podium">
+            <div className="smtv__podium" role="list" aria-label={s("Podium")}>
               {podium.map(({ platz, eintrag }) => (
                 <div
                   key={platz}
@@ -634,22 +634,28 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
                 </div>
               ))}
             </div>
-            <ul className="smtv__awards" aria-label="MVP-Auszeichnungen">
+            <ul className="smtv__awards" aria-label={s("MVP-Auszeichnungen")}>
               {ende.awards.length === 0 ? (
-                <li className="smtv__award is-leer">Keine Auszeichnung in dieser Partie.</li>
+                <li className="smtv__award is-leer">{s("Keine Auszeichnung in dieser Partie.")}</li>
               ) : (
                 ende.awards.map((a) => (
                   <li key={a.id} className="smtv__award" data-sm-award={a.id}>
-                    <span className="smtv__awardtitel">{a.titel}</span>
+                    <span className="smtv__awardtitel">{s(a.titel)}</span>
                     <span className="smtv__awardname">{a.name}</span>
-                    <span className="smtv__awardtext">{a.text}</span>
+                    <span className="smtv__awardtext">
+                      {a.id === "EISKALTER"
+                        ? s("{n}× eiskalt selbst angenommen", { n: a.wert })
+                        : a.id === "WITWENMACHERIN"
+                          ? s("{n}× scharfen Koffer zugestellt", { n: a.wert })
+                          : s("{x} auf Seitenwetten gesetzt", { x: formatiereGeld(a.wert) })}
+                    </span>
                   </li>
                 ))
               )}
             </ul>
           </div>
           <div className="smtv__enderechts">
-            <h3 className="smtv__rangtitel">Vermögensrangliste</h3>
+            <h3 className="smtv__rangtitel">{s("Vermögensrangliste")}</h3>
             <ol className="smtv__rangliste" data-sm-rangliste>
               {ende.rangliste.map((r) => (
                 <li key={r.spielerId} className={r.istGewinner ? "is-sieger" : ""} data-sm-rang={r.platz}>
@@ -667,45 +673,47 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
                 data-sm-nochmal
                 onClick={() => void tvAction({ type: "NOCHMAL" })}
               >
-                Nochmal
+                {s("Nochmal")}
               </button>
               <button type="button" className="smtv__btn" disabled={busy} data-sm-neue-runde onClick={() => void neueRunde()}>
                 {s("Neue Runde")}
               </button>
               <Link href="/tv/spiele" className="smtv__btn">
-                TV-Spiele
+                {s("TV-Spiele")}
               </Link>
             </div>
           </div>
         </section>
         {abendOffen ? (
-          <section className="smtv__abend" data-sm-abend data-sm-abend-partie={sicht.abend.partie} aria-label="Abendwertung">
-            <p className="smtv__kicker">SCHWARZMARKT · ABENDWERTUNG</p>
+          <section className="smtv__abend" data-sm-abend data-sm-abend-partie={sicht.abend.partie} aria-label={s("Abendwertung")}>
+            <p className="smtv__kicker">{s("SCHWARZMARKT · ABENDWERTUNG")}</p>
             <p className="smtv__abendmeta">
-              Partie {sicht.abend.partie} · {sicht.abend.partien.length} {sicht.abend.partien.length === 1 ? "Partie" : "Partien"} am Abend
+              {sicht.abend.partien.length === 1
+                ? s("Partie {n} · {m} Partie am Abend", { n: sicht.abend.partie, m: sicht.abend.partien.length })
+                : s("Partie {n} · {m} Partien am Abend", { n: sicht.abend.partie, m: sicht.abend.partien.length })}
             </p>
             <ul className="smtv__abendliste">
               <li className="smtv__abendkopf" aria-hidden="true">
-                <span>Person</span>
-                <span>Verdient</span>
-                <span>Ausgegeben</span>
-                <span>Netto</span>
+                <span>{s("Person")}</span>
+                <span>{s("Verdient")}</span>
+                <span>{s("Ausgegeben")}</span>
+                <span>{s("Netto")}</span>
               </li>
-              {sicht.abend.spieler.map((s) => (
-                <li key={s.spielerId} data-sm-abend-spieler={s.spielerId}>
+              {sicht.abend.spieler.map((p) => (
+                <li key={p.spielerId} data-sm-abend-spieler={p.spielerId}>
                   <span className="smtv__abendname">
-                    {s.name}
-                    {s.siege > 0 ? ` · ${s.siege} ${s.siege === 1 ? "Sieg" : "Siege"}` : ""}
+                    {p.name}
+                    {p.siege > 0 ? ` · ${p.siege} ${s(p.siege === 1 ? "Sieg" : "Siege")}` : ""}
                   </span>
                   <span className="smtv__abendwert" data-sm-abend-verdient>
-                    +{formatiereGeld(s.verdient)}
+                    +{formatiereGeld(p.verdient)}
                   </span>
                   <span className="smtv__abendwert" data-sm-abend-ausgegeben>
-                    −{formatiereGeld(s.ausgegeben)}
+                    −{formatiereGeld(p.ausgegeben)}
                   </span>
                   <span className="smtv__abendnetto" data-sm-abend-netto>
-                    {s.netto < 0 ? "−" : "+"}
-                    {formatiereGeld(Math.abs(s.netto))}
+                    {p.netto < 0 ? "−" : "+"}
+                    {formatiereGeld(Math.abs(p.netto))}
                   </span>
                 </li>
               ))}
@@ -715,8 +723,12 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
               data-sm-abend-handel={sicht.abend.besterHandel ? sicht.abend.besterHandel.spielerId : "keiner"}
             >
               {sicht.abend.besterHandel
-                ? `Bester Handel: ${sicht.abend.besterHandel.name}, +${formatiereGeld(sicht.abend.besterHandel.betrag)} (${sicht.abend.besterHandel.text})`
-                : "Bester Handel: keiner"}
+                ? s("Bester Handel: {n}, +{b} ({t})", {
+                    n: sicht.abend.besterHandel.name,
+                    b: formatiereGeld(sicht.abend.besterHandel.betrag),
+                    t: sicht.abend.besterHandel.text,
+                  })
+                : s("Bester Handel: keiner")}
             </p>
             <button
               type="button"
@@ -724,7 +736,7 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
               data-sm-abend-weiter
               onClick={() => setAbendOffen(false)}
             >
-              Zur Siegerehrung
+              {s("Zur Siegerehrung")}
             </button>
           </section>
         ) : null}
@@ -750,27 +762,27 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
   if (phase === "KOFFER_INSIGHT") {
     statusInhalt = (
       <div className="smtv__status" data-sm-statuszeile>
-        <h2 className="smtv__statustitel">{geberName} prüft den Koffer.</h2>
-        <p className="smtv__statustext">Ziel wählen am Handy. Der Inhalt bleibt geheim.</p>
+        <h2 className="smtv__statustitel">{s("{x} prüft den Koffer.", { x: geberName })}</h2>
+        <p className="smtv__statustext">{s("Ziel wählen am Handy. Der Inhalt bleibt geheim.")}</p>
       </div>
     );
   } else if (phase === "OFFER_DECISION") {
     const zielHat = angebot?.zielEntscheidung ?? null;
     const geberHat = angebot?.geberEntscheidung ?? null;
-    let titel = `${zielName}, deine Entscheidung.`;
-    let text = "Annehmen oder zurückschieben. Die Seitenwetten laufen.";
+    let titel = s("{x}, deine Entscheidung.", { x: zielName });
+    let text = s("Annehmen oder zurückschieben. Die Seitenwetten laufen.");
     if (zielHat === "ANNEHMEN") {
-      titel = `${zielName} nimmt den Koffer an.`;
-      text = "Der Koffer bleibt beim Ziel.";
+      titel = s("{x} nimmt den Koffer an.", { x: zielName });
+      text = s("Der Koffer bleibt beim Ziel.");
     } else if (zielHat === "ZURUECKSCHIEBEN" && geberHat === null) {
-      titel = `${zielName} schiebt zurück: ${formatiereGeld(angebot?.preis ?? 0)}.`;
-      text = `${geberName} entscheidet: selbst annehmen oder zahlen.`;
+      titel = s("{x} schiebt zurück: {b}.", { x: zielName, b: formatiereGeld(angebot?.preis ?? 0) });
+      text = s("{y} entscheidet: selbst annehmen oder zahlen.", { y: geberName });
     } else if (zielHat === "ZURUECKSCHIEBEN" && geberHat === "ANNEHMEN") {
-      titel = `${geberName} nimmt den Koffer selbst an.`;
-      text = "Der Koffer bleibt beim Geber.";
+      titel = s("{x} nimmt den Koffer selbst an.", { x: geberName });
+      text = s("Der Koffer bleibt beim Geber.");
     } else if (zielHat === "ZURUECKSCHIEBEN" && geberHat === "ZAHLEN") {
-      titel = `${geberName} zahlt ${formatiereGeld(angebot?.preis ?? 0)}.`;
-      text = "Der Koffer wird vernichtet.";
+      titel = s("{x} zahlt {b}.", { x: geberName, b: formatiereGeld(angebot?.preis ?? 0) });
+      text = s("Der Koffer wird vernichtet.");
     }
     statusInhalt = (
       <div className="smtv__status" data-sm-statuszeile>
@@ -785,26 +797,26 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
     if (stille) {
       statusInhalt = (
         <div className="smtv__status" data-sm-statuszeile data-sm-reveal-status="stille">
-          <h2 className="smtv__funken">Stille.</h2>
-          <p className="smtv__statustext">Zwei Sekunden. Dann öffnet sich der Koffer.</p>
+          <h2 className="smtv__funken">{s("Stille.")}</h2>
+          <p className="smtv__statustext">{s("Zwei Sekunden. Dann öffnet sich der Koffer.")}</p>
         </div>
       );
     } else if (oeffnung) {
       statusInhalt = (
         <div className="smtv__status" data-sm-statuszeile data-sm-reveal-status="oeffnung">
           <h2 className="smtv__statustitel">
-            <SchlossSymbol size={34} /> Das Schloss öffnet sich.
+            <SchlossSymbol size={34} /> {s("Das Schloss öffnet sich.")}
           </h2>
-          <p className="smtv__statustext">{reveal.opferName ? `Beim Koffer: ${reveal.opferName}` : "Koffer geöffnet."}</p>
+          <p className="smtv__statustext">{reveal.opferName ? s("Beim Koffer: {x}", { x: reveal.opferName }) : s("Koffer geöffnet.")}</p>
         </div>
       );
     } else if (effekt) {
       statusInhalt = (
         <div className="smtv__status" data-sm-statuszeile data-sm-reveal-status="effekt">
           <h2 className="smtv__wirkung" data-sm-wirkung>
-            {reveal.wirkungText}
+            {s(reveal.wirkungText)}
           </h2>
-          {reveal.opferName ? <p className="smtv__statustext">Beim Koffer: {reveal.opferName}</p> : null}
+          {reveal.opferName ? <p className="smtv__statustext">{s("Beim Koffer: {x}", { x: reveal.opferName })}</p> : null}
         </div>
       );
     } else {
@@ -812,11 +824,11 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
       statusInhalt = (
         <div className="smtv__status" data-sm-statuszeile data-sm-reveal-status="wetten">
           <p className="smtv__wettkopf">
-            {reveal.wirkungText} · Seitenwetten: {reveal.seitenwetten ? (reveal.seitenwetten.ausgang === "WAHRHEIT" ? "Wahrheit" : "Bluff") : "keine"}
+            {s(reveal.wirkungText)} · {s("Seitenwetten: {x}", { x: reveal.seitenwetten ? s(reveal.seitenwetten.ausgang === "WAHRHEIT" ? "Wahrheit" : "Bluff") : s("keine") })}
           </p>
           {posten.length === 0 ? (
             <p className="smtv__statustext" data-sm-keine-wetten>
-              Keine Seitenwetten.
+              {s("Keine Seitenwetten.")}
             </p>
           ) : (
             <ul className="smtv__wettliste" data-sm-wettliste>
@@ -827,7 +839,7 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
                     {p.delta >= 0 ? "+" : "−"}
                     {formatiereGeld(Math.abs(p.delta))}
                   </span>
-                  {p.schlucke > 0 ? <span className="smtv__wettschluck">{p.schlucke} Schlucke</span> : null}
+                  {p.schlucke > 0 ? <span className="smtv__wettschluck">{s("{n} Schlucke", { n: p.schlucke })}</span> : null}
                 </li>
               ))}
             </ul>
@@ -841,15 +853,17 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
       <div className="smtv__status smtv__status--auktion" data-sm-statuszeile>
         {!auktion.abgeschlossen ? (
           <>
-            <h2 className="smtv__statustitel">Geheime Gebote am Handy.</h2>
+            <h2 className="smtv__statustitel">{s("Geheime Gebote am Handy.")}</h2>
             <p className="smtv__statustext">
-              {auktion.geboteAnzahl} {auktion.geboteAnzahl === 1 ? "Gebot liegt" : "Gebote liegen"} vor. Höchstbietender zahlt.
+              {s(auktion.geboteAnzahl === 1 ? "{n} Gebot liegt vor. Höchstbietender zahlt." : "{n} Gebote liegen vor. Höchstbietender zahlt.", {
+                n: auktion.geboteAnzahl,
+              })}
             </p>
           </>
         ) : ergebnis && ergebnis.gewinnerId ? (
           <>
             <h2 className="smtv__statustitel" data-sm-auktion-ergebnis>
-              <HammerSymbol size={34} /> Zuschlag: {ergebnis.gewinnerName} · {formatiereGeld(ergebnis.betrag)}
+              <HammerSymbol size={34} /> {s("Zuschlag: {x} · {b}", { x: ergebnis.gewinnerName ?? "?", b: formatiereGeld(ergebnis.betrag) })}
             </h2>
             <p className="smtv__statustext">
               {auktion.titel}: {ergebnis.text}
@@ -858,9 +872,9 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
         ) : (
           <>
             <h2 className="smtv__statustitel" data-sm-auktion-ergebnis>
-              Kein Gebot.
+              {s("Kein Gebot.")}
             </h2>
-            <p className="smtv__statustext">Der Umschlag wandert zurück.</p>
+            <p className="smtv__statustext">{s("Der Umschlag wandert zurück.")}</p>
           </>
         )}
       </div>
@@ -871,13 +885,13 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
     );
     statusInhalt = (
       <div className="smtv__status" data-sm-statuszeile>
-        <h2 className="smtv__statustitel">Runde {sicht.runde} vorbei.</h2>
+        <h2 className="smtv__statustitel">{s("Runde {n} vorbei.", { n: sicht.runde })}</h2>
         {pleite.length > 0 ? (
           <p className="smtv__statustext" data-sm-pleite>
-            {pleite.map((e) => e.text).join(" ")}
+            {pleite.map((e) => s(e.text)).join(" ")}
           </p>
         ) : (
-          <p className="smtv__statustext">Gleich geht es weiter.</p>
+          <p className="smtv__statustext">{s("Gleich geht es weiter.")}</p>
         )}
       </div>
     );
@@ -894,7 +908,7 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
         <UmschlagSymbol size={150} />
       </span>
       <div className="smtv__auktiontext">
-        <p className="smtv__kicker">Schwarzer Umschlag · Auktion in Runde {sicht.runde}</p>
+        <p className="smtv__kicker">{s("Schwarzer Umschlag · Auktion in Runde {n}", { n: sicht.runde })}</p>
         <h2 className="smtv__auktionstitel" data-sm-auktion-titel>
           {auktion.titel}
         </h2>
@@ -918,7 +932,7 @@ export default function SchwarzmarktTvApp({ initialLobby }: { initialLobby: Lobb
     <main
       className="smtv smtv--spiel"
       ref={rootRef}
-      aria-label="Schwarzmarkt"
+      aria-label={s("Schwarzmarkt")}
       data-sm-status="RUNNING"
       data-sm-phase={phase ?? ""}
       data-sm-runde={sicht.runde}

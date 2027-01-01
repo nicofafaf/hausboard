@@ -3,11 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import Link from "next/link";
 import type { Haus3dDevice, Haus3dFloor, Haus3dRoom, Haus3dView } from "@/lib/haus3d/model";
-import {
-  deviceStatusLine,
-  roomMetaLine,
-  visibleRoomTasks,
-} from "@/lib/haus3d/model";
+import { visibleRoomTasks } from "@/lib/haus3d/model";
 import {
   HAUS3D_MODE_KEY,
   prefersStrip,
@@ -27,6 +23,32 @@ import Haus3dStage from "./Haus3dStage";
 import { REAKTION_EVENT, type HausReaktion } from "@/lib/haus3d/reaktion";
 import { useSprache } from "@/components/i18n/useSprache";
 import { sFuer } from "@/lib/i18n/ui";
+
+type Uebersetzer = (deutsch: string, werte?: Record<string, string | number>) => string;
+
+/** Statuszeile eines Raums, übersetzt über das Wörterbuch. */
+function metaRoom(room: Pick<Haus3dRoom, "tasksVisible" | "openCount" | "weekPoints">, s: Uebersetzer): string {
+  if (!room.tasksVisible) return s("Privat");
+  const open = room.openCount ?? 0;
+  return s(open === 1 ? "{n} Aufgabe offen · {m} Punkte diese Woche" : "{n} Aufgaben offen · {m} Punkte diese Woche", {
+    n: open,
+    m: room.weekPoints ?? 0,
+  });
+}
+
+/** Statuszeile eines Geräts, übersetzt über das Wörterbuch. */
+function metaDevice(device: Pick<Haus3dDevice, "status">, s: Uebersetzer): string {
+  const status = device.status;
+  if (status.kind === "tv") return s(status.on ? "läuft" : "aus");
+  if (status.kind === "rotation") {
+    return s("Diese Woche {a} · nächste Woche {b}", {
+      a: status.personName ?? s("niemand"),
+      b: status.nextName ?? s("niemand"),
+    });
+  }
+  if (!status.tasksVisible) return s("privat");
+  return s("{n} offen · {m} Punkte diese Woche", { n: status.openCount ?? 0, m: status.weekPoints ?? 0 });
+}
 
 const STATE_ICON: Record<RoomStateKey, IconName> = {
   today: "sun",
@@ -253,7 +275,7 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
       ) : null}
 
       {mode === null ? (
-        <Laden label="Haus 3D wird geladen" />
+        <Laden label={s("Haus 3D wird geladen")} />
       ) : mode === "strip" ? (
         <section className="h3d__strip" aria-label={s("Räume in {x}", { x: s(floor.name) })}>
           <h2 className="h3d__sectiontitle">{s("Räume")} · {s(floor.label)}</h2>
@@ -303,7 +325,7 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
             </p>
           </div>
 
-          <Karte as="section" className="h3d__detailcard" aria-live="polite" aria-label="Auswahl">
+          <Karte as="section" className="h3d__detailcard" aria-live="polite" aria-label={s("Auswahl")}>
             {room ? (
               <>
                 <header className="h3d__cardhead">
@@ -312,13 +334,13 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
                     <h2 className="h3d__title">{s(room.name)}</h2>
                   </div>
                   <SekundaerKnopf className="h3d__cardlink" href={`/haus/${room.areaId}`}>
-                    <Icon name="list" size={18} /> Aufgaben
+                    <Icon name="list" size={18} /> {s("Aufgaben")}
                   </SekundaerKnopf>
                 </header>
-                <p className="h3d__status">{roomMetaLine(room)}</p>
+                <p className="h3d__status">{metaRoom(room, s)}</p>
                 {room.openPoints !== null && room.openPoints > 0 ? (
                   <p className="h3d__sub">
-                    {room.openPoints} {room.openPoints === 1 ? "Punkt" : "Punkte"} offen
+                    {room.openPoints === 1 ? s("1 Punkt offen") : s("{n} Punkte offen", { n: room.openPoints })}
                   </p>
                 ) : null}
                 {room.tasksVisible && visibleRoomTasks(room).length > 0 ? (
@@ -340,8 +362,8 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
                   </p>
                 ) : room.openTasks.length === 0 ? (
                   <Leer
-                    title="Gerade nichts offen."
-                    text="In diesem Raum ist alles ruhig."
+                    title={s("Gerade nichts offen.")}
+                    text={s("In diesem Raum ist alles ruhig.")}
                     symbol="check"
                   />
                 ) : null}
@@ -351,16 +373,16 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
                 <header className="h3d__cardhead">
                   <div>
                     <p className="h3d__kicker">{s("Gerät")}</p>
-                    <h2 className="h3d__title">{device.label}</h2>
+                    <h2 className="h3d__title">{s(device.label)}</h2>
                   </div>
                 </header>
-                <p className="h3d__status">{deviceStatusLine(device)}</p>
+                <p className="h3d__status">{metaDevice(device, s)}</p>
                 <p className="h3d__sub">
                   {device.status.kind === "rotation"
-                    ? "Wochenrotation: dieselbe Reihenfolge wie im Haushalt, 3 Wochen im Umlauf."
+                    ? s("Wochenrotation: dieselbe Reihenfolge wie im Haushalt, 3 Wochen im Umlauf.")
                     : device.status.kind === "tv"
                       ? s("Der Fernseher meldet sich selbst, wenn er läuft.")
-                      : `Raum: ${device.status.roomName}`}
+                      : s("Raum: {x}", { x: device.status.roomName })}
                 </p>
                 {device.status.kind === "tv" ? (
                   <p className={device.status.on ? "h3d__sub is-on" : "h3d__sub"}>
@@ -379,19 +401,21 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
                   </div>
                 </header>
                 <p className="h3d__status">
-                  {floor.openCount} {floor.openCount === 1 ? "Aufgabe" : "Aufgaben"} offen ·{" "}
-                  {floor.weekPoints} Punkte diese Woche
+                  {s(floor.openCount === 1 ? "{n} Aufgabe offen · {m} Punkte diese Woche" : "{n} Aufgaben offen · {m} Punkte diese Woche", {
+                    n: floor.openCount,
+                    m: floor.weekPoints,
+                  })}
                 </p>
                 <p className="h3d__sub">
-                  TV {view.tvOn ? s("läuft") : s("aus")} · {s("Rotation diese Woche:")}{" "}
-                  {view.rotationName ?? "niemand"}
+                  TV {s(view.tvOn ? "läuft" : "aus")} · {s("Rotation diese Woche:")}{" "}
+                  {view.rotationName ?? s("niemand")}
                 </p>
               </>
             )}
           </Karte>
 
           <section className="h3d__list" aria-label={s("Räume in {x}", { x: s(floor.name) })}>
-            <h2 className="h3d__sectiontitle">Räume</h2>
+            <h2 className="h3d__sectiontitle">{s("Räume")}</h2>
             <div className="h3d__rows">
               {floor.rooms.map((entry) => {
                 const on = selectedId === entry.placeholderId;
@@ -417,7 +441,7 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
 
           {floor.devices.length > 0 ? (
             <section className="h3d__list h3d__list--devices" aria-label={s("Geräte in {x}", { x: s(floor.name) })}>
-              <h2 className="h3d__sectiontitle">Geräte</h2>
+              <h2 className="h3d__sectiontitle">{s("Geräte")}</h2>
               <div className="h3d__rows">
                 {floor.devices.map((entry) => {
                   const on = selectedId === entry.placeholderId;
@@ -432,7 +456,7 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
                       <span className="h3d__rowname">{s(entry.label)}</span>
                       <span className="h3d__rowmeta">
                         <Icon name="settings" size={16} />
-                        {deviceStatusLine(entry)}
+                        {metaDevice(entry, s)}
                       </span>
                     </SekundaerKnopf>
                   );

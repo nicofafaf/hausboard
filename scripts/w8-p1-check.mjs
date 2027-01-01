@@ -78,6 +78,8 @@ const ROUTES = [
   ["/essen/bon", "Bon"],
   ["/haus", "Haus"],
   ["/haus/3d", "Haus 3D"],
+  // W10 P2: gated Fehlerdemo (Fehlergrenze, leere Zustände, Fehlermeldungen) in EN
+  ["/test-dialoge?test_dialog=fehler", "Fehlerzustände"],
   ["/haus/kueche", "Raum Küche"],
   ["/essen/kisten/staffel", "Kistenstaffel"],
   ["/essen/kisten/alltag", "Kiste Alltag"],
@@ -121,6 +123,16 @@ const TV_ROUTES = [
   ["/tv/zug", "TV-Zug"],
   ["/tv/zug/ziehen", "TV-Zug ziehen"],
   ["/tv/activity", "TV-Activity"],
+  // W10 P1: FamilieParty-Szenen und echte laufende Spiele / Wertungen (nur mit Prüfflag HAUSBOARD_TEST_DIALOGE=1).
+  ["/tv/familieparty?test_dialog=familieparty-tv", "TV-FamilieParty Bühne"],
+  ["/tv/familieparty?test_dialog=familieparty-tv&szene=einstellungen", "TV-FamilieParty Einstellungen"],
+  ["/tv/familieparty?test_dialog=familieparty-tv&szene=einzelspiel", "TV-FamilieParty Einzelspiel"],
+  ["/tv/kopfgeld?test_dialog=kopfgeld-lauf", "TV-Kopfgeld läuft"],
+  ["/tv/kopfgeld?test_dialog=kopfgeld-finale", "TV-Kopfgeld Finale"],
+  ["/tv/nullstunde?test_dialog=nullstunde-lauf", "TV-Nullstunde läuft"],
+  ["/tv/nullstunde?test_dialog=nullstunde-protokoll", "TV-Nullstunde Protokoll"],
+  ["/tv/schwarzmarkt?test_dialog=schwarzmarkt-lauf", "TV-Schwarzmarkt läuft"],
+  ["/tv/schwarzmarkt?test_dialog=schwarzmarkt-wertung", "TV-Schwarzmarkt Wertung"],
 ];
 
 // Deutsche Oberflächenwörter. Wörter, die im Englischen gleich heißen
@@ -143,6 +155,15 @@ const WORTSCHATZ = [
   "diese", "Diese", "dieser", "Diese Woche", "Nächste", "Am meisten", "Niemand", "Gespielt",
   "Ruhmesregal", "Rekordbuch", "Folie", "Handy", "Fernseher", "Karte", "Karten", "dienen",
   "Lade", "Wird", "wird", "konnte", "konnten", "nicht", "geladen", "geklappt", "versuchen",
+  // W10 P1: Spiel- und TV-Oberflächenwörter, damit Lücken im Wörterbuch auffallen.
+  "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag",
+  // April, August, September und November heißen im Englischen gleich und stehen deshalb nicht hier.
+  "Januar", "Februar", "März", "Mai", "Juni", "Juli", "Oktober", "Dezember",
+  "Zylinder", "Sicherungen", "Sicherung", "Minispiele", "Minispiel", "Stunden", "Minuten", "Sekunden",
+  "Runde", "Runden", "Akt", "Wurf", "Zugbeginn", "Sabotagefenster", "Duell", "Protokoll", "Wertung",
+  "Sieg", "Sieger", "Gewinner", "Rangliste", "Abendwertung", "Siegerehrung", "Vermögen", "Einsatz",
+  "Runden-Code", "Schluck", "Schlucke", "Chips", "Mission", "Auftrag", "Rolle", "Eingabe", "Ziffer",
+  "Gerät", "Geräte", "Ebene", "Wischen", "Tippen", "Privat", "Minigame", "Wochenrotation", "Bühne",
 ];
 const WORT_RE = new RegExp(`(?<![A-Za-zÄÖÜäöüß])(${WORTSCHATZ.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?![A-Za-zÄÖÜäöüß])`, "g");
 
@@ -167,6 +188,12 @@ function inhaltsAllowlist() {
     const src = read(file);
     for (const m of src.matchAll(/(?:title|titel):\s*"([^"]{3,})"/g)) out.add(m[1]);
     for (const m of src.matchAll(/label:\s*"([^"]{3,})"/g)) out.add(m[1]);
+  }
+  // W10 P1: Spielinhalte (Rätselhinweise, Saboteur-Aufträge, Schwarze Umschläge,
+  // Quizfragen und Kategorien) sind Nutzerinhalt wie Gerichte, keine Oberfläche.
+  for (const file of ["lib/schwarzmarkt/umschlaege.ts", "lib/kopfgeld/content.ts", "lib/nullstunde/hinweise.ts"]) {
+    const src = read(file);
+    for (const m of src.matchAll(/"([^"\n]{4,})"/g)) out.add(m[1]);
   }
   // Aufgaben-Titel der Pakete: alle Zeichenketten in aufgabe(...)- und paket(...)-Aufrufen sind Inhalte.
   for (const file of ["lib/vorlagen/catalog.ts", "lib/vorlagen/pakete.ts"]) {
@@ -251,9 +278,22 @@ try {
         if (i < 12) d.open = true;
       });
     });
+    // W10 P1: Haus 3D – einen Raum wählen, damit die Detailkarte sichtbar wird.
+    if (route === "/haus/3d") {
+      const raumKnopf = page.locator(".h3d__rowbtn").first();
+      if ((await raumKnopf.count()) > 0) {
+        await raumKnopf.click({ force: true }).catch(() => {});
+        await page.waitForTimeout(300);
+      }
+    }
     await page.waitForTimeout(150);
     const text = await page.evaluate(() => document.body.innerText || "");
-    let cleaned = text.replace(/HausBoard/g, " ").replace(/\b\d{1,2}\.\d{1,2}\.\d{2,4}\b/g, " ");
+    let cleaned = text
+      .replace(/HausBoard/g, " ")
+      .replace(/\b\d{1,2}\.\d{1,2}\.\d{2,4}\b/g, " ")
+      // W10 P1: Zylinder-Hinweise sind Rätselinhalt (dynamische Sätze aus lib/nullstunde/hinweise.ts).
+      .replace(/Zylinder \d+[^.]{0,80}\./g, " ")
+      .replace(/Alle Zylinder ergeben zusammen \d+\./g, " ");
     // Inhaltsdaten entfernen (längste zuerst).
     for (const item of allow) {
       if (item.length >= 3 && cleaned.includes(item)) cleaned = cleaned.split(item).join(" ");
@@ -309,7 +349,12 @@ try {
     }
     await tvPage.waitForTimeout(1400);
     const text = await tvPage.evaluate(() => document.body.innerText || "");
-    let cleaned = text.replace(/HausBoard/g, " ").replace(/\b\d{1,2}\.\d{1,2}\.\d{2,4}\b/g, " ");
+    let cleaned = text
+      .replace(/HausBoard/g, " ")
+      .replace(/\b\d{1,2}\.\d{1,2}\.\d{2,4}\b/g, " ")
+      // W10 P1: Zylinder-Hinweise sind Rätselinhalt (dynamische Sätze aus lib/nullstunde/hinweise.ts).
+      .replace(/Zylinder \d+[^.]{0,80}\./g, " ")
+      .replace(/Alle Zylinder ergeben zusammen \d+\./g, " ");
     for (const item of allow) {
       if (item.length >= 3 && cleaned.includes(item)) cleaned = cleaned.split(item).join(" ");
     }
@@ -326,6 +371,11 @@ try {
     pageReports.push({ route, name: `${name} TV`, status: res?.status() ?? null, treffer: [...hits], anzahl: hits.size });
     if (route === "/tv" || route === "/tv/uebersicht") {
       await tvPage.screenshot({ path: path.join(ROOT, "screenshots", "w9", `w9-p1-tv-${route === "/tv" ? "start" : "uebersicht"}-1280x720.png`) });
+    }
+    // W10 P1: Belege für die Spiel-Screens (laufend, Protokoll, Wertung, FamilieParty-Szenen).
+    if (route.includes("test_dialog=") || route.includes("szene=")) {
+      const datei = route.replace(/^\/tv\//, "").replace(/[?=&]/g, "-");
+      await tvPage.screenshot({ path: path.join(ROOT, "screenshots", "w10", `w10-p1-${datei}-1280x720.png`) });
     }
   }
   await tvCtx.close();

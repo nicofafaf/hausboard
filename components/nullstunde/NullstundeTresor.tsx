@@ -10,6 +10,8 @@ import dynamic from "next/dynamic";
 import { Component, useEffect, useState, type ReactNode } from "react";
 import { SicherungSymbol, ZylinderSymbol } from "./NullstundeSymbole";
 import "./nullstunde-buehne.css";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 const NullstundeTresor3D = dynamic(() => import("./NullstundeTresor3D"), { ssr: false });
 
@@ -48,6 +50,7 @@ export interface TresorBuehneProps {
 }
 
 export default function NullstundeTresor(props: TresorBuehneProps) {
+  const s = sFuer(useSprache());
   const [webgl, setWebgl] = useState(false);
 
   useEffect(() => {
@@ -136,9 +139,9 @@ export default function NullstundeTresor(props: TresorBuehneProps) {
               >
                 <span className="nsb__zylkopf">
                   <ZylinderSymbol size={30} />
-                  <span>Zylinder {i + 1}</span>
+                  <span>{s("Zylinder {n}", { n: i + 1 })}</span>
                 </span>
-                <span className="nsb__zylwert" aria-label={offen ? `Ziffer ${wert}` : "noch verdeckt"}>
+                <span className="nsb__zylwert" aria-label={offen ? s("Ziffer {w}", { w: wert }) : s("noch verdeckt")}>
                   {offen ? wert : "?"}
                 </span>
               </div>
@@ -146,14 +149,14 @@ export default function NullstundeTresor(props: TresorBuehneProps) {
           })}
         </div>
 
-        <div className="nsb__sicherungen" role="img" aria-label={`Sicherungen: ${props.sicherungen} von ${props.sicherungenMax}`} data-sicherungen={props.sicherungen}>
+        <div className="nsb__sicherungen" role="img" aria-label={s("Sicherungen: {n} von {m}", { n: props.sicherungen, m: props.sicherungenMax })} data-sicherungen={props.sicherungen}>
           {Array.from({ length: props.sicherungenMax }, (_, i) => (
             <span key={i} className={`nsb__sich${i < props.sicherungen ? " is-an" : " is-aus"}`}>
               <SicherungSymbol size={40} an={i < props.sicherungen} />
             </span>
           ))}
           <span className="nsb__sichtext">
-            {props.sicherungen} von {props.sicherungenMax} Sicherungen
+            {s("{n} von {m} Sicherungen", { n: props.sicherungen, m: props.sicherungenMax })}
           </span>
         </div>
       </div>

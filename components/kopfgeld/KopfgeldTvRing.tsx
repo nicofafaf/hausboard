@@ -2,6 +2,8 @@
 
 import { FELD_LABEL } from "@/lib/kopfgeld/felder";
 import type { KopfgeldTvSicht } from "@/lib/kopfgeld/types";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 const RX = 45.5;
 const RY = 42.5;
@@ -11,13 +13,14 @@ const RY = 42.5;
  * Reine Anzeige – Zahlen, Chips und Würfe kommen allein vom Server.
  */
 export default function KopfgeldTvRing({ sicht, now }: { sicht: KopfgeldTvSicht; now: number }) {
+  const s = sFuer(useSprache());
   const anzahl = sicht.felder.length;
   const aktiverId = sicht.aktiverId;
   const traegerId = sicht.kopfgeld.traegerId;
   const zielId = sicht.zug?.wurf && now < sicht.zug.wurf.ankunftAt ? sicht.zug.wurf.ziel : null;
 
   return (
-    <div className="kfring" role="img" aria-label={`Feldring mit ${anzahl} Feldern`}>
+    <div className="kfring" role="img" aria-label={s("Feldring mit {n} Feldern", { n: anzahl })}>
       <div className="kfring__ellipse" aria-hidden="true" />
       {sicht.felder.map((typ, index) => {
         const feldNr = index + 1;
@@ -33,7 +36,7 @@ export default function KopfgeldTvRing({ sicht, now }: { sicht: KopfgeldTvSicht;
             style={{ left: `${x}%`, top: `${y}%` }}
             data-feld={feldNr}
             data-typ={typ}
-            title={`Feld ${feldNr}: ${FELD_LABEL[typ]}`}
+            title={s("Feld {n}: {x}", { n: feldNr, x: s(FELD_LABEL[typ]) })}
           >
             <span className={`kfnode kfnode--${typ.toLowerCase()}${zielId === feldNr ? " is-ziel" : ""}`}>
               {feldNr}
@@ -41,7 +44,7 @@ export default function KopfgeldTvRing({ sicht, now }: { sicht: KopfgeldTvSicht;
             {spielerHier.length > 0 ? (
               <span
                 className={oben ? "kftokens is-unten" : "kftokens is-oben"}
-                aria-label={`Auf Feld ${feldNr}: ${spielerHier.map((s) => s.name).join(", ")}`}
+                aria-label={s("Auf Feld {n}: {x}", { n: feldNr, x: spielerHier.map((p) => p.name).join(", ") })}
               >
                 {spielerHier.map((s) => (
                   <span

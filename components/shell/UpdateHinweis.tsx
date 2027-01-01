@@ -8,9 +8,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { UPDATE_LATER, UPDATE_RELOAD, UPDATE_TEXT } from "@/lib/pwa/offline";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 import "./update-hinweis.css";
 
 export default function UpdateHinweis() {
+  const s = sFuer(useSprache());
   const pathname = usePathname() ?? "/";
   const aufTv = pathname.startsWith("/tv");
   const [bereit, setBereit] = useState(false);
@@ -63,13 +66,13 @@ export default function UpdateHinweis() {
 
   return (
     <aside className="upd" role="status" aria-live="polite" data-update-hinweis>
-      <p className="upd__text">{UPDATE_TEXT}</p>
+      <p className="upd__text">{s(UPDATE_TEXT)}</p>
       <div className="upd__row">
         <button type="button" className="upd__btn upd__btn--haupt" data-update-neu onClick={neuLaden}>
-          {UPDATE_RELOAD}
+          {s(UPDATE_RELOAD)}
         </button>
         <button type="button" className="upd__btn" data-update-spaeter onClick={() => setWeg(true)}>
-          {UPDATE_LATER}
+          {s(UPDATE_LATER)}
         </button>
       </div>
     </aside>

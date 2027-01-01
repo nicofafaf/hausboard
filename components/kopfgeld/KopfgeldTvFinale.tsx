@@ -2,6 +2,8 @@
 
 import { MISSION_LABEL } from "@/lib/kopfgeld/content";
 import type { KopfgeldTvSicht } from "@/lib/kopfgeld/types";
+import { useSprache } from "@/components/i18n/useSprache";
+import { sFuer } from "@/lib/i18n/ui";
 
 /** Finale am TV: Podium, Missionen, Schlucke und die zwei klaren Wege danach. */
 export default function KopfgeldTvFinale({
@@ -17,14 +19,15 @@ export default function KopfgeldTvFinale({
   onNochmal: () => void;
   onNeueRunde: () => void;
 }) {
+  const s = sFuer(useSprache());
   const finale = sicht.finale;
-  const name = (id: string) => sicht.spieler.find((s) => s.id === id)?.name ?? "Unbekannt";
+  const name = (id: string) => sicht.spieler.find((s) => s.id === id)?.name ?? s("Unbekannt");
   if (!finale) {
     return (
       <div className="kftv__warte">
-        <p className="kftv__kicker">KOPFGELD</p>
-        <h1 className="kftv__wartetitel">Abrechnung</h1>
-        <p className="kftv__wartetext">Das Finale wird vorbereitet.</p>
+        <p className="kftv__kicker">{s("KOPFGELD")}</p>
+        <h1 className="kftv__wartetitel">{s("Abrechnung")}</h1>
+        <p className="kftv__wartetext">{s("Das Finale wird vorbereitet.")}</p>
       </div>
     );
   }
@@ -37,10 +40,10 @@ export default function KopfgeldTvFinale({
     <div className="kffinale" data-finale>
       <header className="kffinale__kopf">
         <div>
-          <p className="kftv__kicker">HAUSBOARD · KOPFGELD</p>
-          <h1 className="kffinale__titel">Das Finale</h1>
+          <p className="kftv__kicker">{s("HAUSBOARD · KOPFGELD")}</p>
+          <h1 className="kffinale__titel">{s("Das Finale")}</h1>
         </div>
-        <p className="kffinale__regel">Endstand, Chips, Arena, Schlucke, Sitz</p>
+        <p className="kffinale__regel">{s("Endstand, Chips, Arena, Schlucke, Sitz")}</p>
       </header>
 
       <div className="kffinale__podest">
@@ -50,18 +53,18 @@ export default function KopfgeldTvFinale({
             className={`kffinale__karte kffinale__karte--p${zeile.platz}`}
             data-platz={zeile.platz}
           >
-            <p className="kffinale__platz">Platz {zeile.platz}</p>
+            <p className="kffinale__platz">{s("Platz {n}", { n: zeile.platz })}</p>
             <h2 className="kffinale__name">{name(zeile.spielerId)}</h2>
             <p className="kffinale__punkte">{zeile.endstand}</p>
             <p className="kffinale__zeile">
-              {zeile.chips} Chips · {zeile.schlucke + zeile.finaleSchlucke} Schlucke
+              {s("{n} Chips · {m} Schlucke", { n: zeile.chips, m: zeile.schlucke + zeile.finaleSchlucke })}
             </p>
             <p className="kffinale__mission">
-              {MISSION_LABEL[zeile.missionId]} {zeile.missionErfuellt ? "erfüllt" : "offen"}
-              {zeile.bonus > 0 ? ` · +${zeile.bonus} Bonus` : ""}
+              {s(MISSION_LABEL[zeile.missionId])} {s(zeile.missionErfuellt ? "erfüllt" : "offen")}
+              {zeile.bonus > 0 ? ` ${s("· +{n} Bonus", { n: zeile.bonus })}` : ""}
             </p>
             {zeile.finaleSchlucke > 0 ? (
-              <p className="kffinale__strafe">{zeile.finaleSchlucke} Schlucke Finale</p>
+              <p className="kffinale__strafe">{s("{n} Schlucke Finale", { n: zeile.finaleSchlucke })}</p>
             ) : null}
           </article>
         ))}
@@ -71,9 +74,13 @@ export default function KopfgeldTvFinale({
         <div className="kffinale__weitere">
           {weitere.map((zeile) => (
             <p key={zeile.spielerId} className="kffinale__weiterezeile">
-              <span>Platz {zeile.platz} · {name(zeile.spielerId)}</span>
+              <span>{s("Platz {n}", { n: zeile.platz })} · {name(zeile.spielerId)}</span>
               <span>
-                {zeile.endstand} Punkte · {zeile.chips} Chips · {zeile.schlucke + zeile.finaleSchlucke} Schlucke
+                {s("{n} Punkte · {m} Chips · {k} Schlucke", {
+                  n: zeile.endstand,
+                  m: zeile.chips,
+                  k: zeile.schlucke + zeile.finaleSchlucke,
+                })}
               </span>
             </p>
           ))}
@@ -82,13 +89,13 @@ export default function KopfgeldTvFinale({
 
       <div className="kffinale__mvp">
         <p>
-          Kopfgeldjäger: {name(mvp.kopfgeldjaegerId)}
+          {s("Kopfgeldjäger: {x}", { x: name(mvp.kopfgeldjaegerId) })}
         </p>
         <p>
-          Saboteur: {name(mvp.saboteurId)}
+          {s("Saboteur: {x}", { x: name(mvp.saboteurId) })}
         </p>
         <p>
-          Glückskind: {name(mvp.glueckskindId)}
+          {s("Glückskind: {x}", { x: name(mvp.glueckskindId) })}
         </p>
       </div>
 
@@ -100,10 +107,10 @@ export default function KopfgeldTvFinale({
 
       <div className="kffinale__aktionen">
         <button type="button" className="kftv__btn kftv__btn--gold" disabled={busy} onClick={onNochmal}>
-          Nochmal
+          {s("Nochmal")}
         </button>
         <button type="button" className="kftv__btn" disabled={busy} onClick={onNeueRunde}>
-          Neue Runde
+          {s("Neue Runde")}
         </button>
       </div>
     </div>

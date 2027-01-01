@@ -134,8 +134,8 @@ export function formatLongMonth(key: DayKey): string {
   }).format(keyToUtc(key));
 }
 
-export function formatLongDate(key: DayKey): string {
-  return new Intl.DateTimeFormat("de-DE", {
+export function formatLongDate(key: DayKey, sprache: "de" | "en" = "de"): string {
+  return new Intl.DateTimeFormat(sprache === "en" ? "en-GB" : "de-DE", {
     timeZone: "UTC",
     weekday: "long",
     day: "numeric",

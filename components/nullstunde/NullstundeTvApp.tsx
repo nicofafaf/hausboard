@@ -25,6 +25,7 @@ import { useNullstundeRoom } from "./useNullstundeRoom";
 import "./nullstunde-tv.css";
 import { useSprache } from "@/components/i18n/useSprache";
 import { sFuer } from "@/lib/i18n/ui";
+import type { Sprache } from "@/lib/i18n/texte";
 
 const MAX_SPIELER = 8;
 const PROTOKOLL_TAKT_MS = 380;
@@ -37,42 +38,47 @@ function zeitText(ms: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-function uhrzeitText(ts: number): string {
-  return new Intl.DateTimeFormat("de-DE", {
+type Uebersetzer = (deutsch: string, werte?: Record<string, string | number>) => string;
+
+function uhrzeitText(ts: number, sprache: Sprache): string {
+  return new Intl.DateTimeFormat(sprache === "en" ? "en-GB" : "de-DE", {
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
   }).format(new Date(ts));
 }
 
-function ausgangText(p: NullstundeProtokoll): string {
+function ausgangText(p: NullstundeProtokoll, s: Uebersetzer): string {
   if (p.ausgang === "LOYALISTEN_SIEG") {
-    return p.grund === "SABOTEUR_ENTLARVT"
+    return s(p.grund === "SABOTEUR_ENTLARVT"
       ? "Der Saboteur wurde im Lockdown entlarvt."
-      : "Alle Zylinder sind offen.";
+      : "Alle Zylinder sind offen.");
   }
-  return p.grund === "TRESOR_EXPLODIERT"
+  return s(p.grund === "TRESOR_EXPLODIERT"
     ? "Der Tresor ist explodiert."
-    : "Die Zeit ist abgelaufen.";
+    : "Die Zeit ist abgelaufen.");
 }
 
-function ergebnisText(l: NullstundeLockdownProtokoll): string {
+function ergebnisText(l: NullstundeLockdownProtokoll, s: Uebersetzer): string {
   const e = l.ergebnis;
   switch (e.art) {
     case "ENTLARVT":
-      return `${l.stimmen.find((s) => s.zielId === e.zielId)?.zielName ?? "Saboteur"} ist der Saboteur (${e.ja} Stimmen)`;
+      return s("{x} ist der Saboteur ({n} Stimmen)", {
+        x: l.stimmen.find((st) => st.zielId === e.zielId)?.zielName ?? s("Saboteur"),
+        n: e.ja,
+      });
     case "GESPERRT":
-      return `${l.stimmen.find((s) => s.zielId === e.zielId)?.zielName ?? "Unschuldig"} ist unschuldig und gesperrt (${e.ja} Stimmen)`;
+      return s("{x} ist unschuldig und gesperrt ({n} Stimmen)", {
+        x: l.stimmen.find((st) => st.zielId === e.zielId)?.zielName ?? s("Unschuldig"),
+        n: e.ja,
+      });
     case "GLEICHSTAND":
-      return `Gleichstand (${e.ja} je), niemand gesperrt`;
+      return s("Gleichstand ({n} je), niemand gesperrt", { n: e.ja });
     case "KEINE_MEHRHEIT":
-      return "keine Mehrheit, niemand gesperrt";
+      return s("keine Mehrheit, niemand gesperrt");
   }
 }
 
-function spielerName(p: NullstundeProtokoll, id: string): string {
-  return p.rollen.find((r) => r.spielerId === id)?.name ?? "Unbekannt";
-}
 
 interface ProtokollZeile {
   id: string;
@@ -83,63 +89,82 @@ interface ProtokollZeile {
 }
 
 /** Baut die Protokollzeilen in fester Reihenfolge: Code, Rollen, Eingaben, Lockdowns, Trink, Ausgang. */
-export function protokollZeilen(p: NullstundeProtokoll): ProtokollZeile[] {
+export function protokollZeilen(p: NullstundeProtokoll, s: Uebersetzer, sprache: Sprache = "de"): ProtokollZeile[] {
   const zeilen: ProtokollZeile[] = [];
-  zeilen.push({ id: "code", art: "CODE", text: `Code: ${p.code.join(" · ")}` });
+  zeilen.push({ id: "code", art: "CODE", text: s("Code: {x}", { x: p.code.join(" · ") }) });
 
   for (const r of p.rollen) {
-    const rolle = r.rolle === "SABOTEUR" ? "Saboteur" : "Loyalist";
-    let text = `${r.name}: ${rolle}`;
+    const rolle = s(r.rolle === "SABOTEUR" ? "Saboteur" : "Loyalist");
+    let text = s("{name}: {rolle}", { name: r.name, rolle });
     if (r.auftragText) {
-      text += ` · Auftrag: ${r.auftragText} · ${r.auftragErfuellt ? "erfüllt" : "nicht erfüllt"}`;
+      text += s(" · Auftrag: {x} · {y}", {
+        x: r.auftragText,
+        y: s(r.auftragErfuellt ? "erfüllt" : "nicht erfüllt"),
+      });
     }
     zeilen.push({ id: `rolle-${r.spielerId}`, art: "ROLLE", text, rolle: r.rolle, spielerId: r.spielerId });
   }
   for (const r of p.rollen) {
     for (const h of r.hinweise) {
-      zeilen.push({ id: `hinweis-${r.spielerId}-${h}`, art: "HINWEIS", text: `Hinweis für ${r.name}: ${h}`, spielerId: r.spielerId });
+      zeilen.push({ id: `hinweis-${r.spielerId}-${h}`, art: "HINWEIS", text: s("Hinweis für {n}: {h}", { n: r.name, h }), spielerId: r.spielerId });
     }
   }
   if (p.eingaben.length === 0) {
-    zeilen.push({ id: "eingabe-0", art: "EINGABE", text: "Keine Eingabe." });
+    zeilen.push({ id: "eingabe-0", art: "EINGABE", text: s("Keine Eingabe.") });
   }
   for (const e of p.eingaben) {
     zeilen.push({
       id: `eingabe-${e.nr}`,
       art: "EINGABE",
-      text: `${uhrzeitText(e.bei)} · ${e.name} · Zylinder ${e.zylinder + 1} · Ziffer ${e.ziffer} · ${e.richtig ? "richtig" : "falsch"} · Sicherungen ${e.sicherungenDanach}`,
+      text: s("{t} · {n} · Zylinder {z} · Ziffer {d} · {r} · Sicherungen {s}", {
+        t: uhrzeitText(e.bei, sprache),
+        n: e.name,
+        z: e.zylinder + 1,
+        d: e.ziffer,
+        r: s(e.richtig ? "richtig" : "falsch"),
+        s: e.sicherungenDanach,
+      }),
       spielerId: e.spielerId,
     });
   }
   for (const [index, l] of p.lockdowns.entries()) {
     const stimmen = l.stimmen.length
-      ? l.stimmen.map((s) => `${s.waehlerName} → ${s.zielName}`).join(", ")
-      : "keine Stimmen";
+      ? l.stimmen.map((st) => `${st.waehlerName} → ${st.zielName}`).join(", ")
+      : s("keine Stimmen");
     zeilen.push({
       id: `lockdown-${index}`,
       art: "LOCKDOWN",
-      text: `Lockdown von ${l.ausgeloestVonName}: ${stimmen} · ${ergebnisText(l)}`,
+      text: s("Lockdown von {x}: {v} · {e}", {
+        x: l.ausgeloestVonName,
+        v: stimmen,
+        e: ergebnisText(l, s),
+      }),
     });
   }
   for (const t of p.trink) {
     if (t.posten.length === 0) {
-      zeilen.push({ id: `trink-${t.spielerId}`, art: "TRINK", text: `Trink-Abrechnung ${t.name}: 0 Schlucke (gesamt ${t.gesamt})`, spielerId: t.spielerId });
+      zeilen.push({ id: `trink-${t.spielerId}`, art: "TRINK", text: s("Trink-Abrechnung {n}: 0 Schlucke (gesamt {g})", { n: t.name, g: t.gesamt }), spielerId: t.spielerId });
       continue;
     }
     const posten = t.posten
-      .map((post) => `${post.text}${post.gedeckelt > 0 ? ` (${post.gedeckelt} gedeckelt)` : ""}`)
+      .map((post) => `${post.text}${post.gedeckelt > 0 ? ` ${s("({n} gedeckelt)", { n: post.gedeckelt })}` : ""}`)
       .join(" + ");
     zeilen.push({
       id: `trink-${t.spielerId}`,
       art: "TRINK",
-      text: `Trink-Abrechnung ${t.name}: ${posten} = ${t.summe} Schlucke (gesamt ${t.gesamt})`,
+      text: s("Trink-Abrechnung {n}: {p} = {s} Schlucke (gesamt {g})", {
+        n: t.name,
+        p: posten,
+        s: t.summe,
+        g: t.gesamt,
+      }),
       spielerId: t.spielerId,
     });
   }
   zeilen.push({
     id: "ausgang",
     art: "AUSGANG",
-    text: `${p.ausgang === "LOYALISTEN_SIEG" ? "LOYALISTEN-SIEG" : "SABOTEUR-SIEG"} · ${ausgangText(p)}`,
+    text: `${s(p.ausgang === "LOYALISTEN_SIEG" ? "LOYALISTEN-SIEG" : "SABOTEUR-SIEG")} · ${ausgangText(p, s)}`,
   });
   return zeilen;
 }
@@ -178,7 +203,8 @@ function useProtokollTakt(anzahl: number, reduzierteBewegung: boolean) {
 }
 
 export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyView | null }) {
-  const s = sFuer(useSprache());
+  const sprache = useSprache();
+  const s = sFuer(sprache);
   const rootRef = useRef<HTMLElement | null>(null);
   useTvFocus(rootRef);
   const zurueck = useTvKeyartBack();
@@ -269,9 +295,9 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
           | { ok?: boolean; error?: string | null; sicht?: NullstundeTvSicht | null }
           | null;
         if (data?.sicht) setState(data.sicht);
-        if (!res.ok || data?.ok === false) setError(data?.error ?? "Das hat nicht geklappt.");
+        if (!res.ok || data?.ok === false) setError(data?.error ?? s("Das hat nicht geklappt."));
       } catch {
-        setError("Der Fernseher erreicht den Server gerade nicht.");
+        setError(s("Der Fernseher erreicht den Server gerade nicht."));
       } finally {
         setBusy(false);
       }
@@ -287,14 +313,14 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
       const res = await fetch("/api/nullstunde/new", { method: "POST" });
       const data = (await res.json().catch(() => null)) as { code?: string; error?: string } | null;
       if (!res.ok || !data?.code) {
-        setError(data?.error ?? "Neue Runde nicht möglich.");
+        setError(data?.error ?? s("Neue Runde nicht möglich."));
         return;
       }
       setEnded(false);
       setState(null);
       setLobbyCode(data.code);
     } catch {
-      setError("Der Fernseher erreicht den Server gerade nicht.");
+      setError(s("Der Fernseher erreicht den Server gerade nicht."));
     } finally {
       setBusy(false);
     }
@@ -313,7 +339,7 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
       setState(null);
       setEnded(true);
     } catch {
-      setError("Der Fernseher erreicht den Server gerade nicht.");
+      setError(s("Der Fernseher erreicht den Server gerade nicht."));
     } finally {
       setBusy(false);
     }
@@ -378,8 +404,8 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
   }, [restMs, sicht]);
 
   const protokoll = sicht?.protokoll ?? null;
-  const takt = useProtokollTakt(protokoll ? protokollZeilen(protokoll).length : 0, reduziert);
-  const protokollAlle = useMemo(() => (protokoll ? protokollZeilen(protokoll) : []), [protokoll]);
+  const takt = useProtokollTakt(protokoll ? protokollZeilen(protokoll, s, sprache).length : 0, reduziert);
+  const protokollAlle = useMemo(() => (protokoll ? protokollZeilen(protokoll, s, sprache) : []), [protokoll, s, sprache]);
 
   // Klick je neuer Protokollzeile.
   const letzteKlickZeile = useRef(0);
@@ -396,12 +422,12 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
 
   if (!lobbyCode) {
     return (
-      <main className="nstv" ref={rootRef} aria-label="Nullstunde">
+      <main className="nstv" ref={rootRef} aria-label={s("Nullstunde")}>
         <div className="nstv__bg" aria-hidden="true" />
         <div className="nstv__warte">
-          <p className="nstv__kicker">HAUSBOARD · NULLSTUNDE</p>
-          <h1 className="nstv__wartetitel">Nullstunde</h1>
-          <p className="nstv__wartetext">Die Lobby wird geöffnet.</p>
+          <p className="nstv__kicker">{s("HAUSBOARD · NULLSTUNDE")}</p>
+          <h1 className="nstv__wartetitel">{s("Nullstunde")}</h1>
+          <p className="nstv__wartetext">{s("Die Lobby wird geöffnet.")}</p>
           <button type="button" className="nstv__btn nstv__btn--gold" disabled={busy} onClick={() => void neueRunde()}>
             {s("Neue Runde")}
           </button>
@@ -412,19 +438,19 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
 
   if (!sicht) {
     return (
-      <main className="nstv" ref={rootRef} aria-label="Nullstunde">
+      <main className="nstv" ref={rootRef} aria-label={s("Nullstunde")}>
         <div className="nstv__bg" aria-hidden="true" />
         {ended ? (
           <div className="nstv__warte" data-nullstunde-ende>
-            <p className="nstv__kicker">HAUSBOARD · NULLSTUNDE</p>
-            <h1 className="nstv__wartetitel">Runde beendet</h1>
-            <p className="nstv__wartetext">Der Code gilt nicht mehr.</p>
+            <p className="nstv__kicker">{s("HAUSBOARD · NULLSTUNDE")}</p>
+            <h1 className="nstv__wartetitel">{s("Runde beendet")}</h1>
+            <p className="nstv__wartetext">{s("Der Code gilt nicht mehr.")}</p>
             <div className="nstv__warteaktionen">
               <button type="button" className="nstv__btn nstv__btn--gold" disabled={busy} onClick={() => void neueRunde()}>
                 {s("Neue Runde")}
               </button>
               <Link href="/tv/spiele" className="nstv__btn">
-                TV-Spiele
+                {s("TV-Spiele")}
               </Link>
             </div>
             {error ? (
@@ -435,9 +461,9 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
           </div>
         ) : (
           <div className="nstv__warte">
-            <p className="nstv__kicker">HAUSBOARD · NULLSTUNDE</p>
-            <h1 className="nstv__wartetitel">Nullstunde</h1>
-            <p className="nstv__wartetext">Die Runde wird geladen.</p>
+            <p className="nstv__kicker">{s("HAUSBOARD · NULLSTUNDE")}</p>
+            <h1 className="nstv__wartetitel">{s("Nullstunde")}</h1>
+            <p className="nstv__wartetext">{s("Die Runde wird geladen.")}</p>
           </div>
         )}
       </main>
@@ -453,7 +479,7 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
       data-nstv-ton
       data-stumm={stumm ? "1" : "0"}
     >
-      {stumm ? "Ton aus" : "Ton an"}
+      {s(stumm ? "Ton aus" : "Ton an")}
     </button>
   );
 
@@ -478,37 +504,38 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
       }
       void tvAction({ type: "SET_SETTINGS", schwierigkeit, edition, tarnHinweis });
     };
-    const regelText =
+    const regelText = s(
       settings.schwierigkeit === "ESKALATION"
         ? "5 Zylinder · 2:00 · 2 Sicherungen · Reihenfolge-Pflicht · 1 Lockdown je Spieler"
-        : "4 Zylinder · 2:30 · 3 Sicherungen · 1 Lockdown je Spieler";
-    const sabotage = spieler.length >= 6 ? "2 Saboteure" : "1 Saboteur";
+        : "4 Zylinder · 2:30 · 3 Sicherungen · 1 Lockdown je Spieler",
+    );
+    const sabotage = s(spieler.length >= 6 ? "2 Saboteure" : "1 Saboteur");
     return (
-      <main className="nstv" ref={rootRef} aria-label="Nullstunde Lobby" data-nullstunde-status="LOBBY">
+      <main className="nstv" ref={rootRef} aria-label={s("Nullstunde Lobby")} data-nullstunde-status="LOBBY">
         <div className="nstv__bg nstv__bg--menue" aria-hidden="true" />
         <div className="nstv__lobby">
           <section className="nstv__lobbylinks">
-            <p className="nstv__kicker">HAUSBOARD · NULLSTUNDE</p>
-            <h1 className="nstv__titelgross">NULLSTUNDE</h1>
+            <p className="nstv__kicker">{s("HAUSBOARD · NULLSTUNDE")}</p>
+            <h1 className="nstv__titelgross">{s("NULLSTUNDE")}</h1>
             <span className="nstv__strich" aria-hidden="true" />
             <p className="nstv__claim">{s("Ein Tresor. Ein Code. Einer von euch will ihn nicht öffnen.")}</p>
 
             <div className="nstv__codepanel">
               <div>
-                <p className="nstv__codelabel">Runden-Code</p>
+                <p className="nstv__codelabel">{s("Runden-Code")}</p>
                 <p className="nstv__code" data-nullstunde-code data-nstv-code="">
                   {lobbyCode}
                 </p>
-                <p className="nstv__codeurl">Auf hausnsu.de/verbinden eingeben</p>
+                <p className="nstv__codeurl">{s("Auf hausnsu.de/verbinden eingeben")}</p>
               </div>
               <div className="nstv__qr">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/api/qr?text=${encodeURIComponent(qrText)}`} alt={`QR-Code zu ${qrText}`} />
+                <img src={`/api/qr?text=${encodeURIComponent(qrText)}`} alt={s("QR-Code zu {x}", { x: qrText })} />
               </div>
             </div>
 
-            <div className="nstv__tarnzeile" role="group" aria-label="Tarn-Hinweis">
-              <p className="nstv__einstellabel">Tarn-Hinweis</p>
+            <div className="nstv__tarnzeile" role="group" aria-label={s("Tarn-Hinweis")}>
+              <p className="nstv__einstellabel">{s("Tarn-Hinweis")}</p>
               <div className="nstv__segmente nstv__segmente--tarn">
                 <button
                   type="button"
@@ -518,7 +545,7 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
                   data-nstv-tarn="an"
                   onClick={() => setze(settings.schwierigkeit, settings.edition, true)}
                 >
-                  An
+                  {s("An")}
                 </button>
                 <button
                   type="button"
@@ -528,14 +555,14 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
                   data-nstv-tarn="aus"
                   onClick={() => setze(settings.schwierigkeit, settings.edition, false)}
                 >
-                  Aus
+                  {s("Aus")}
                 </button>
               </div>
             </div>
 
             {settings.tarnHinweis ? (
               <p className="nstv__tarntext" data-nstv-tarn-text>
-                {NULLSTUNDE_TARN_TEXT}
+                {s(NULLSTUNDE_TARN_TEXT)}
               </p>
             ) : null}
           </section>
@@ -543,9 +570,9 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
           <section className="nstv__lobbyrechts">
             <div className="nstv__spielerbox">
               <div className="nstv__boxkopf">
-                <h2>Spieler</h2>
+                <h2>{s("Spieler")}</h2>
                 <p>
-                  {spieler.length} von {MAX_SPIELER} · {spieler.length >= 3 ? sabotage : "ab 3 Spielern"}
+                  {s("{n} von {m} · {x}", { n: spieler.length, m: MAX_SPIELER, x: spieler.length >= 3 ? sabotage : s("ab 3 Spielern") })}
                 </p>
               </div>
               <div className="nstv__sitze">
@@ -560,15 +587,15 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
                 {Array.from({ length: frei }, (_, i) => (
                   <div key={`frei-${i}`} className="nstv__sitz is-frei">
                     <span className="nstv__sitzleer" aria-hidden="true" />
-                    <span className="nstv__sitzname">Frei</span>
+                    <span className="nstv__sitzname">{s("Frei")}</span>
                   </div>
                 ))}
               </div>
             </div>
 
             <div className="nstv__einstellungen">
-              <div className="nstv__einstellung" role="group" aria-label="Schwierigkeit">
-                <p className="nstv__einstellabel">Schwierigkeit</p>
+              <div className="nstv__einstellung" role="group" aria-label={s("Schwierigkeit")}>
+                <p className="nstv__einstellabel">{s("Schwierigkeit")}</p>
                 <div className="nstv__segmente">
                   <button
                     type="button"
@@ -588,12 +615,12 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
                     data-nstv-schwierigkeit="ESKALATION"
                     onClick={() => setze("ESKALATION", settings.edition)}
                   >
-                    Eskalation
+                    {s("Eskalation")}
                   </button>
                 </div>
               </div>
               <div className="nstv__einstellung" role="group" aria-label={s("Edition")}>
-                <p className="nstv__einstellabel">Edition</p>
+                <p className="nstv__einstellabel">{s("Edition")}</p>
                 <div className="nstv__segmente">
                   <button
                     type="button"
@@ -669,19 +696,24 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
     const zeilen = protokollAlle.slice(seitenStart, seitenStart + takt.zeilenAufSeite);
     const fertig = takt.sichtbar >= protokollAlle.length;
     return (
-      <main className="nstv" ref={rootRef} aria-label="Nullstunde Protokoll" data-nullstunde-status="ENDE">
+      <main className="nstv" ref={rootRef} aria-label={s("Nullstunde Protokoll")} data-nullstunde-status="ENDE">
         <div className="nstv__bg nstv__bg--dunkel" aria-hidden="true" />
         <div className="nstv__protokoll" data-nullstunde-protokoll>
           <header className="nstv__protokollkopf">
             <div>
-              <p className="nstv__kicker">HAUSBOARD · NULLSTUNDE · PROTOKOLL</p>
+              <p className="nstv__kicker">{s("HAUSBOARD · NULLSTUNDE · PROTOKOLL")}</p>
               <h1 className="nstv__protokolltitel" data-nullstunde-ausgang={protokoll.ausgang}>
-                {protokoll.ausgang === "LOYALISTEN_SIEG" ? "Loyalisten-Sieg" : "Saboteur-Sieg"}
+                {s(protokoll.ausgang === "LOYALISTEN_SIEG" ? "Loyalisten-Sieg" : "Saboteur-Sieg")}
               </h1>
             </div>
             <p className="nstv__protokollmeta">
-              Runde {sicht.runde} · {protokoll.dauerMs > 0 ? `${Math.round(protokoll.dauerMs / 1000)} s` : "0 s"} ·{" "}
-              {protokoll.eingaben.length} {protokoll.eingaben.length === 1 ? "Eingabe" : "Eingaben"} · Seite {takt.seite + 1} von {takt.seiten}
+              {s("Runde {n} · {t} · {e} · Seite {p} von {q}", {
+                n: sicht.runde,
+                t: protokoll.dauerMs > 0 ? `${Math.round(protokoll.dauerMs / 1000)} s` : "0 s",
+                e: `${protokoll.eingaben.length} ${s(protokoll.eingaben.length === 1 ? "Eingabe" : "Eingaben")}`,
+                p: takt.seite + 1,
+                q: takt.seiten,
+              })}
             </p>
             <div className="nstv__protokollrechts">
               <button
@@ -717,16 +749,16 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
 
           <footer className="nstv__protokollfuss">
             <p className="nstv__protokollhinweis">
-              {fertig
+              {s(fertig
                 ? "Neue Rollen, neuer Code. Der Schluck-Zähler bleibt."
-                : "Das Protokoll wird Zeile für Zeile aufgedeckt."}
+                : "Das Protokoll wird Zeile für Zeile aufgedeckt.")}
             </p>
             <div className="nstv__nebenaktionen">
               <button type="button" className="nstv__btn" disabled={busy} data-nstv-neue-runde onClick={() => void neueRunde()}>
                 {s("Neue Runde")}
               </button>
               <Link href="/tv/spiele" className="nstv__btn">
-                TV-Spiele
+                {s("TV-Spiele")}
               </Link>
             </div>
           </footer>
@@ -752,19 +784,19 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
       jetzt - sicht.ereignisse[sicht.ereignisse.length - 1].bei < 4000,
   );
   const entlarvt = sicht.lockdown?.ergebnis?.art === "ENTLARVT";
-  const letztes = [...sicht.ereignisse].reverse().find((e) => e.text)?.text ?? "Die Runde beginnt.";
+  const letztes = s([...sicht.ereignisse].reverse().find((e) => e.text)?.text ?? "Die Runde beginnt.");
   const naechsteZeile = (() => {
-    if (sicht.phase === "DOSSIER_DEAL") return "Dossiers werden verteilt.";
-    if (lockdownAktiv) return `Lockdown von ${sicht.lockdown?.ausgeloestVonName ?? "?"}. Der Timer friert ein.`;
-    if (sicht.phase === "TRESOR_ACTIVE") return "Wer übernimmt? Am Handy Eingabe übernehmen drücken.";
+    if (sicht.phase === "DOSSIER_DEAL") return s("Dossiers werden verteilt.");
+    if (lockdownAktiv) return s("Lockdown von {x}. Der Timer friert ein.", { x: sicht.lockdown?.ausgeloestVonName ?? "?" });
+    if (sicht.phase === "TRESOR_ACTIVE") return s("Wer übernimmt? Am Handy Eingabe übernehmen drücken.");
     return letztes;
   })();
   const zugriffRestS = sicht.zugriff ? Math.max(0, Math.ceil((sicht.zugriff.bis - jetzt) / 1000)) : null;
   const phaseLabel: Record<NullstundePhase, string> = {
-    DOSSIER_DEAL: "Dossier",
-    TRESOR_ACTIVE: "Tresor",
-    LOCKDOWN_VOTE: "Lockdown",
-    PROTOKOLL_REVEAL: "Protokoll",
+    DOSSIER_DEAL: s("Dossier"),
+    TRESOR_ACTIVE: s("Tresor"),
+    LOCKDOWN_VOTE: s("Lockdown"),
+    PROTOKOLL_REVEAL: s("Protokoll"),
   };
   const kritisch = restMs <= 10_000 && sicht.phase === "TRESOR_ACTIVE";
 
@@ -772,7 +804,7 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
     <main
       className={`nstv nstv--spiel${kritisch && !reduziert ? " is-kritisch" : ""}`}
       ref={rootRef}
-      aria-label="Nullstunde"
+      aria-label={s("Nullstunde")}
       data-nullstunde-status="RUNNING"
       data-nullstunde-phase={sicht.phase ?? ""}
       data-nullstunde-runde={sicht.runde}
@@ -783,17 +815,17 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
           <RissSymbol size={44} />
           <div>
             <p className="nstv__kicker">HAUSBOARD</p>
-            <h1 className="nstv__titel">NULLSTUNDE</h1>
+            <h1 className="nstv__titel">{s("NULLSTUNDE")}</h1>
           </div>
         </div>
         <p className="nstv__meta">
-          Runde {sicht.runde} · {phaseLabel[sicht.phase ?? "TRESOR_ACTIVE"]} ·{" "}
-          {sicht.settings.schwierigkeit === "ESKALATION" ? "Eskalation" : s("Standard")}
-          {sicht.settings.edition === "TRINK" ? " · Trink" : ""} · Code <span data-nullstunde-code>{lobbyCode}</span>
+          {s("Runde {n}", { n: sicht.runde })} · {phaseLabel[sicht.phase ?? "TRESOR_ACTIVE"]} ·{" "}
+          {sicht.settings.schwierigkeit === "ESKALATION" ? s("Eskalation") : s("Standard")}
+          {sicht.settings.edition === "TRINK" ? ` · ${s("Trink")}` : ""} · {s("Code")} <span data-nullstunde-code>{lobbyCode}</span>
         </p>
         <div className="nstv__uhrblock">
           <div className="nstv__uhrtext">
-            <span className="nstv__uhrlabel">{lockdownAktiv ? "Eingefroren" : "Restzeit"}</span>
+            <span className="nstv__uhrlabel">{s(lockdownAktiv ? "Eingefroren" : "Restzeit")}</span>
             <span
               className={`nstv__uhr${kritisch ? " is-kritisch" : ""}${lockdownAktiv ? " is-froren" : ""}`}
               data-nullstunde-timer
@@ -809,11 +841,12 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
       {sicht.phase === "DOSSIER_DEAL" ? (
         <section className="nstv__dossier" data-nullstunde-dossier>
           <div className="nstv__dossierlinks">
-            <p className="nstv__kicker">Dossier-Ausgabe</p>
-            <h2 className="nstv__dossiertitel">Dossiers werden verteilt</h2>
+            <p className="nstv__kicker">{s("Dossier-Ausgabe")}</p>
+            <h2 className="nstv__dossiertitel">{s("Dossiers werden verteilt")}</h2>
             <p className="nstv__dossiertext">
-              Haltet das Dossier am Handy gedrückt. Jeder sieht nur seine Rolle und seinen Hinweis.
-              Der Tresor startet in {Math.ceil(restMs / 1000)} s.
+              {s("Haltet das Dossier am Handy gedrückt. Jeder sieht nur seine Rolle und seinen Hinweis. Der Tresor startet in {n} s.", {
+                n: Math.ceil(restMs / 1000),
+              })}
             </p>
             <div className="nstv__dossierbalken" aria-hidden="true">
               <span style={{ width: `${Math.max(0, Math.min(100, (restMs / 10_000) * 100))}%` }} />
@@ -822,13 +855,13 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
           <div className="nstv__karten">
             <figure className="nstv__karte">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/kulissen/nullstunde/nullstunde-karte-loyalist.jpg" alt="Kartenrücken Loyalist" />
-              <figcaption>Loyalist · ein Hinweis</figcaption>
+              <img src="/kulissen/nullstunde/nullstunde-karte-loyalist.jpg" alt={s("Kartenrücken Loyalist")} />
+              <figcaption>{s("Loyalist · ein Hinweis")}</figcaption>
             </figure>
             <figure className="nstv__karte nstv__karte--saboteur">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/kulissen/nullstunde/nullstunde-karte-saboteur.jpg" alt="Kartenrücken Saboteur" />
-              <figcaption>Saboteur · geheimer Auftrag</figcaption>
+              <img src="/kulissen/nullstunde/nullstunde-karte-saboteur.jpg" alt={s("Kartenrücken Saboteur")} />
+              <figcaption>{s("Saboteur · geheimer Auftrag")}</figcaption>
             </figure>
           </div>
         </section>
@@ -856,17 +889,21 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
             {lockdownAktiv ? (
               <div className="nstv__abstimmung" role="status" data-nullstunde-abstimmung>
                 <p className="nstv__abstimmungkicker">
-                  <LockdownSymbol size={34} /> LOCKDOWN
+                  <LockdownSymbol size={34} /> {s("LOCKDOWN")}
                 </p>
                 <p className="nstv__abstimmungtitel">
-                  {sicht.lockdown?.ausgeloestVonName} hat den Lockdown ausgelöst.
+                  {s("{x} hat den Lockdown ausgelöst.", { x: sicht.lockdown?.ausgeloestVonName ?? "?" })}
                 </p>
                 <p className="nstv__abstimmungstext">
-                  Geheime Abstimmung am Handy. {sicht.lockdown?.stimmenAbgegeben ?? 0} von {sicht.lockdown?.stimmenNoetig ?? 1}{" "}
-                  nötigen Stimmen sind abgegeben.
+                  {s("Geheime Abstimmung am Handy. {n} von {m} nötigen Stimmen sind abgegeben.", {
+                    n: sicht.lockdown?.stimmenAbgegeben ?? 0,
+                    m: sicht.lockdown?.stimmenNoetig ?? 1,
+                  })}
                 </p>
                 <p className="nstv__abstimmungzeit" data-nullstunde-abstimmungszeit>
-                  Abstimmung endet in {Math.max(0, Math.ceil((sicht.lockdown?.endetAt ? sicht.lockdown.endetAt - jetzt : 0) / 1000))} s
+                  {s("Abstimmung endet in {n} s", {
+                    n: Math.max(0, Math.ceil((sicht.lockdown?.endetAt ? sicht.lockdown.endetAt - jetzt : 0) / 1000)),
+                  })}
                 </p>
               </div>
             ) : null}
@@ -875,10 +912,12 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
                 <LockdownSymbol size={34} />
                 <span>
                   {sicht.lockdown.ergebnis.art === "GESPERRT"
-                    ? `${spielerListe.find((s) => s.id === (sicht.lockdown!.ergebnis as { zielId: string }).zielId)?.name ?? "Unschuldig"} ist unschuldig und gibt nicht mehr ein.`
+                    ? s("{x} ist unschuldig und gibt nicht mehr ein.", {
+                        x: spielerListe.find((p) => p.id === (sicht.lockdown!.ergebnis as { zielId: string }).zielId)?.name ?? s("Unschuldig"),
+                      })
                     : sicht.lockdown.ergebnis.art === "GLEICHSTAND"
-                      ? "Gleichstand im Lockdown. Niemand wird gesperrt."
-                      : "Keine Mehrheit im Lockdown. Niemand wird gesperrt."}
+                      ? s("Gleichstand im Lockdown. Niemand wird gesperrt.")
+                      : s("Keine Mehrheit im Lockdown. Niemand wird gesperrt.")}
                 </span>
               </div>
             ) : null}
@@ -886,30 +925,30 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
 
           <aside className="nstv__seite" aria-label={s("Spieler")}>
             <ul className="nstv__spielerliste">
-              {spielerListe.map((s) => {
-                const gibt = sicht.zugriff?.spielerId === s.id && !lockdownAktiv;
-                const waehler = lockdownAktiv && sicht.lockdown?.waehlerIds.includes(s.id);
+              {spielerListe.map((p) => {
+                const gibt = sicht.zugriff?.spielerId === p.id && !lockdownAktiv;
+                const waehler = lockdownAktiv && sicht.lockdown?.waehlerIds.includes(p.id);
                 return (
                   <li
-                    key={s.id}
-                    className={`nstv__spieler${gibt ? " is-aktiv" : ""}${s.gesperrt ? " is-gesperrt" : ""}${!s.verbunden ? " is-weg" : ""}`}
-                    data-nstv-spieler={s.id}
-                    data-gesperrt={s.gesperrt ? "1" : "0"}
+                    key={p.id}
+                    className={`nstv__spieler${gibt ? " is-aktiv" : ""}${p.gesperrt ? " is-gesperrt" : ""}${!p.verbunden ? " is-weg" : ""}`}
+                    data-nstv-spieler={p.id}
+                    data-gesperrt={p.gesperrt ? "1" : "0"}
                   >
                     <span className="nstv__spielerzeichen">
-                      {s.gesperrt ? <RissSymbol size={30} /> : gibt ? <EingabeSchlossSymbol size={30} /> : <AbzeichenSymbol size={30} />}
+                      {p.gesperrt ? <RissSymbol size={30} /> : gibt ? <EingabeSchlossSymbol size={30} /> : <AbzeichenSymbol size={30} />}
                     </span>
                     <div className="nstv__spielertext">
                       <p className="nstv__spielername">
-                        <span>{s.name}</span>
-                        {gibt ? <span className="nstv__status is-aktiv">gibt ein</span> : null}
-                        {s.gesperrt ? <span className="nstv__status is-gesperrt">gesperrt</span> : null}
-                        {!s.verbunden ? <span className="nstv__status">getrennt</span> : null}
-                        {waehler ? <span className="nstv__status">hat gewählt</span> : null}
+                        <span>{p.name}</span>
+                        {gibt ? <span className="nstv__status is-aktiv">{s("gibt ein")}</span> : null}
+                        {p.gesperrt ? <span className="nstv__status is-gesperrt">{s("gesperrt")}</span> : null}
+                        {!p.verbunden ? <span className="nstv__status">{s("getrennt")}</span> : null}
+                        {waehler ? <span className="nstv__status">{s("hat gewählt")}</span> : null}
                       </p>
                       {sicht.settings.edition === "TRINK" ? (
-                        <p className="nstv__spielerzeile" data-nstv-schlucke={s.id}>
-                          {s.schluckeGesamt} {s.schluckeGesamt === 1 ? "Schluck" : "Schlucke"}
+                        <p className="nstv__spielerzeile" data-nstv-schlucke={p.id}>
+                          {p.schluckeGesamt} {s(p.schluckeGesamt === 1 ? "Schluck" : "Schlucke")}
                         </p>
                       ) : null}
                     </div>
@@ -918,7 +957,7 @@ export default function NullstundeTvApp({ initialLobby }: { initialLobby: LobbyV
               })}
             </ul>
             <p className="nstv__seitenhinweis">
-              <LockdownSymbol size={28} /> Lockdown: <span data-nullstunde-lockdowns>{spielerListe.filter((s) => s.verbunden).length}</span> Spieler können auslösen.
+              <LockdownSymbol size={28} /> {s("Lockdown: {n} Spieler können auslösen.", { n: spielerListe.filter((p) => p.verbunden).length })}
             </p>
           </aside>
         </div>

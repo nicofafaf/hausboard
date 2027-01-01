@@ -34,6 +34,7 @@ export default function TvOffenStart({ view }: { view: TvOffenView }) {
     if (h) return `${h[1]}${s(", heute noch erledigen.")}`;
     return text;
   };
+  const sprache = useSprache();
   const zurueck = useTvKeyartBack();
   const [uhr, setUhr] = useState("--:--");
   const [datum, setDatum] = useState("");
@@ -41,12 +42,12 @@ export default function TvOffenStart({ view }: { view: TvOffenView }) {
   useEffect(() => {
     const tick = () => {
       setUhr(uhrzeitJetzt());
-      setDatum(datumLangJetzt());
+      setDatum(datumLangJetzt(sprache));
     };
     tick();
     const id = window.setInterval(tick, 10_000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [sprache]);
 
   // Rückweg auch dann, wenn kein Inhalt den Fokus hält. In der Capture-Phase
   // am Fenster, damit der Rückweg Vorrang vor dem allgemeinen TvKeys-Zurück

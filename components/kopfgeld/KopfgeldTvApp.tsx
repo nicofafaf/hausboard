@@ -42,7 +42,8 @@ function tokenKlasse(sitz: number): string {
 }
 
 export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyView | null }) {
-  const s = sFuer(useSprache());
+  const sprache = useSprache();
+  const s = sFuer(sprache);
   const rootRef = useRef<HTMLElement | null>(null);
   useTvFocus(rootRef);
   const zurueck = useTvKeyartBack();
@@ -144,9 +145,9 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
           | { ok?: boolean; error?: string | null; state?: KopfgeldTvSicht }
           | null;
         if (data?.state) setState(data.state);
-        if (!res.ok || data?.ok === false) setError(data?.error ?? "Das hat nicht geklappt.");
+        if (!res.ok || data?.ok === false) setError(data?.error ?? s("Das hat nicht geklappt."));
       } catch {
-        setError("Der Fernseher erreicht den Server gerade nicht.");
+        setError(s("Der Fernseher erreicht den Server gerade nicht."));
       } finally {
         setBusy(false);
       }
@@ -162,14 +163,14 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
       const res = await fetch("/api/kopfgeld/new", { method: "POST" });
       const data = (await res.json().catch(() => null)) as { code?: string; error?: string } | null;
       if (!res.ok || !data?.code) {
-        setError(data?.error ?? "Neue Runde nicht möglich.");
+        setError(data?.error ?? s("Neue Runde nicht möglich."));
         return;
       }
       setEnded(false);
       setState(null);
       setLobbyCode(data.code);
     } catch {
-      setError("Der Fernseher erreicht den Server gerade nicht.");
+      setError(s("Der Fernseher erreicht den Server gerade nicht."));
     } finally {
       setBusy(false);
     }
@@ -188,7 +189,7 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
       setState(null);
       setEnded(true);
     } catch {
-      setError("Der Fernseher erreicht den Server gerade nicht.");
+      setError(s("Der Fernseher erreicht den Server gerade nicht."));
     } finally {
       setBusy(false);
     }
@@ -201,9 +202,9 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
       <main className="kftv" ref={rootRef} aria-label={s("Kopfgeld")}>
         <div className="kftv__bg" aria-hidden="true" />
         <div className="kftv__warte">
-          <p className="kftv__kicker">HAUSBOARD · KOPFGELD</p>
-          <h1 className="kftv__wartetitel">Kopfgeld</h1>
-          <p className="kftv__wartetext">Die Lobby wird geöffnet.</p>
+          <p className="kftv__kicker">{s("HAUSBOARD · KOPFGELD")}</p>
+          <h1 className="kftv__wartetitel">{s("Kopfgeld")}</h1>
+          <p className="kftv__wartetext">{s("Die Lobby wird geöffnet.")}</p>
           <button type="button" className="kftv__btn kftv__btn--gold" disabled={busy} onClick={() => void neueRunde()}>
             {s("Neue Runde")}
           </button>
@@ -218,9 +219,9 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
         <div className="kftv__bg" aria-hidden="true" />
         {ended ? (
           <div className="kftv__warte" data-kopfgeld-ende>
-            <p className="kftv__kicker">HAUSBOARD · KOPFGELD</p>
-            <h1 className="kftv__wartetitel">Runde beendet</h1>
-            <p className="kftv__wartetext">Der Code gilt nicht mehr.</p>
+            <p className="kftv__kicker">{s("HAUSBOARD · KOPFGELD")}</p>
+            <h1 className="kftv__wartetitel">{s("Runde beendet")}</h1>
+            <p className="kftv__wartetext">{s("Der Code gilt nicht mehr.")}</p>
             <div className="kftv__warteaktionen">
               <button type="button" className="kftv__btn kftv__btn--gold" disabled={busy} onClick={() => void neueRunde()}>
                 {s("Neue Runde")}
@@ -233,9 +234,9 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
           </div>
         ) : (
           <div className="kftv__warte">
-            <p className="kftv__kicker">HAUSBOARD · KOPFGELD</p>
-            <h1 className="kftv__wartetitel">Kopfgeld</h1>
-            <p className="kftv__wartetext">Die Runde wird geladen.</p>
+            <p className="kftv__kicker">{s("HAUSBOARD · KOPFGELD")}</p>
+            <h1 className="kftv__wartetitel">{s("Kopfgeld")}</h1>
+            <p className="kftv__wartetext">{s("Die Runde wird geladen.")}</p>
           </div>
         )}
       </main>
@@ -255,25 +256,25 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
       void tvAction({ type: "SET_SETTINGS", length, edition });
     };
     return (
-      <main className="kftv" ref={rootRef} aria-label="Kopfgeld Lobby" data-kopfgeld-status="LOBBY">
+      <main className="kftv" ref={rootRef} aria-label={s("Kopfgeld Lobby")} data-kopfgeld-status="LOBBY">
         <div className="kftv__bg" aria-hidden="true" />
         <div className="kftv__lobby">
           <section className="kftv__lobbylinks">
-            <p className="kftv__kicker">HAUSBOARD · KOPFGELD</p>
-            <h1 className="kftv__titelgross">KOPFGELD</h1>
+            <p className="kftv__kicker">{s("HAUSBOARD · KOPFGELD")}</p>
+            <h1 className="kftv__titelgross">{s("KOPFGELD")}</h1>
             <span className="kftv__strich" aria-hidden="true" />
-            <p className="kftv__claim">Jagd auf den Führenden.</p>
+            <p className="kftv__claim">{s("Jagd auf den Führenden.")}</p>
 
             <div className="kftv__codepanel">
               <div>
-                <p className="kftv__codelabel">Runden-Code</p>
+                <p className="kftv__codelabel">{s("Runden-Code")}</p>
                 <p className="kftv__code" data-kopfgeld-code>
                   {lobbyCode}
                 </p>
-                <p className="kftv__codeurl">Auf hausnsu.de/verbinden eingeben</p>
+                <p className="kftv__codeurl">{s("Auf hausnsu.de/verbinden eingeben")}</p>
               </div>
               <div className="kftv__qr">
-                <img src={`/api/qr?text=${encodeURIComponent(qrText)}`} alt={`QR-Code zu ${qrText}`} />
+                <img src={`/api/qr?text=${encodeURIComponent(qrText)}`} alt={s("QR-Code zu {x}", { x: qrText })} />
               </div>
             </div>
           </section>
@@ -281,7 +282,7 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
           <section className="kftv__lobbyrechts">
             <div className="kftv__spielerbox">
               <div className="kftv__boxkopf">
-                <h2>Spieler</h2>
+                <h2>{s("Spieler")}</h2>
                 <p>
                   {spieler.length} von {MAX_SPIELER}
                 </p>
@@ -296,15 +297,15 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
                 {Array.from({ length: frei }, (_, i) => (
                   <div key={`frei-${i}`} className="kftv__sitz is-frei">
                     <span className="kftv__sitzleer" aria-hidden="true" />
-                    <span className="kftv__sitzname">Frei</span>
+                    <span className="kftv__sitzname">{s("Frei")}</span>
                   </div>
                 ))}
               </div>
             </div>
 
             <div className="kftv__einstellungen">
-              <div className="kftv__einstellung" role="group" aria-label="Ringlänge">
-                <p className="kftv__einstellabel">Ring</p>
+              <div className="kftv__einstellung" role="group" aria-label={s("Ringlänge")}>
+                <p className="kftv__einstellabel">{s("Ring")}</p>
                 <div className="kftv__segmente">
                   <button
                     type="button"
@@ -327,7 +328,7 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
                 </div>
               </div>
               <div className="kftv__einstellung" role="group" aria-label={s("Edition")}>
-                <p className="kftv__einstellabel">Edition</p>
+                <p className="kftv__einstellabel">{s("Edition")}</p>
                 <div className="kftv__segmente">
                   <button
                     type="button"
@@ -389,7 +390,7 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
 
   if (sicht.status === "FINAL") {
     return (
-      <main className="kftv kftv--finale" ref={rootRef} aria-label="Kopfgeld Finale" data-kopfgeld-status="FINAL">
+      <main className="kftv kftv--finale" ref={rootRef} aria-label={s("Kopfgeld Finale")} data-kopfgeld-status="FINAL">
         <div className="kftv__bg" aria-hidden="true" />
         <KopfgeldTvFinale
           sicht={sicht}
@@ -405,10 +406,10 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
 
   const aktiv = sicht.spieler.find((s) => s.id === sicht.aktiverId) ?? null;
   const akt = "I".repeat(Math.min(3, Math.max(1, aktVonFeld(aktiv?.feld ?? 1, sicht.settings.length))));
-  const phaseText = sicht.phase ? PHASE_LABEL[sicht.phase] : "Bereit";
-  const letztes = [...sicht.ereignisse].reverse().find((e) => e.text)?.text ?? "Die Runde beginnt.";
+  const phaseText = s(sicht.phase ? PHASE_LABEL[sicht.phase] : "Bereit");
+  const letztes = s([...sicht.ereignisse].reverse().find((e) => e.text)?.text ?? "Die Runde beginnt.");
   const traeger = sicht.kopfgeld.traegerId
-    ? (sicht.spieler.find((s) => s.id === sicht.kopfgeld.traegerId)?.name ?? "Unbekannt")
+    ? (sicht.spieler.find((s) => s.id === sicht.kopfgeld.traegerId)?.name ?? s("Unbekannt"))
     : null;
   const spieler = [...sicht.spieler].sort((a, b) => a.sitz - b.sitz);
   const fuehrender = [...sicht.spieler].sort((a, b) => b.feld - a.feld || b.chips - a.chips)[0] ?? null;
@@ -423,21 +424,21 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
             <span className="kftv__mark" aria-hidden="true" />
             <div>
               <p className="kftv__kicker">HAUSBOARD</p>
-              <h1 className="kftv__titel">KOPFGELD</h1>
+              <h1 className="kftv__titel">{s("KOPFGELD")}</h1>
             </div>
           </div>
           <p className="kftv__meta">
-            Runde {sicht.runde} · Akt {akt} · {sicht.settings.length === "blitz" ? s("Blitz") : s("Standard")}
-            {sicht.settings.edition === "trink" ? " · Trink" : ""}
+            {s("Runde {n}", { n: sicht.runde })} · {s("Akt {x}", { x: akt })} · {sicht.settings.length === "blitz" ? s("Blitz") : s("Standard")}
+            {sicht.settings.edition === "trink" ? ` · ${s("Trink")}` : ""}
           </p>
           <div className="kftv__kopfrechts">
             <p className={`kftv__bounty${traeger ? " is-aktiv" : ""}`} data-kopfgeld-bounty>
               {traeger
-                ? `Kopfgeld: ${traeger} · ${sicht.kopfgeld.wert} Felder${sicht.kopfgeld.schild ? " · Schild" : ""}`
-                : "Kein Kopfgeld"}
+                ? `${s("Kopfgeld: {x} · {n} Felder", { x: traeger, n: sicht.kopfgeld.wert })}${sicht.kopfgeld.schild ? s(" · Schild") : ""}`
+                : s("Kein Kopfgeld")}
             </p>
             <p className="kftv__phase">
-              {phaseText} · Code <span data-kopfgeld-code>{lobbyCode}</span>
+              {phaseText} · {s("Code")} <span data-kopfgeld-code>{lobbyCode}</span>
             </p>
           </div>
         </header>
@@ -448,29 +449,29 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
             <KopfgeldTvStage sicht={sicht} now={jetzt} />
           </div>
 
-          <aside className="kftv__seite" aria-label="Spieler und Felder">
+          <aside className="kftv__seite" aria-label={s("Spieler und Felder")}>
             <ul className="kftv__spielerliste">
-              {spieler.map((s) => (
+              {spieler.map((p) => (
                 <li
-                  key={s.id}
-                  className={`kftv__spieler${s.id === sicht.aktiverId ? " is-aktiv" : ""}${
-                    s.id === sicht.kopfgeld.traegerId ? " is-kopfgeld" : ""
+                  key={p.id}
+                  className={`kftv__spieler${p.id === sicht.aktiverId ? " is-aktiv" : ""}${
+                    p.id === sicht.kopfgeld.traegerId ? " is-kopfgeld" : ""
                   }`}
-                  data-spieler={s.id}
+                  data-spieler={p.id}
                 >
-                  <span className={tokenKlasse(s.sitz)}>{s.name.slice(0, 1).toUpperCase()}</span>
+                  <span className={tokenKlasse(p.sitz)}>{p.name.slice(0, 1).toUpperCase()}</span>
                   <div className="kftv__spielertext">
                     <p className="kftv__spielername">
-                      <span>{s.name}</span>
-                      {s.id === sicht.aktiverId ? <span className="kftv__amzug">am Zug</span> : null}
-                      {!s.verbunden ? <span className="kftv__amzug kftv__weg">getrennt</span> : null}
+                      <span>{p.name}</span>
+                      {p.id === sicht.aktiverId ? <span className="kftv__amzug">{s("am Zug")}</span> : null}
+                      {!p.verbunden ? <span className="kftv__amzug kftv__weg">{s("getrennt")}</span> : null}
                     </p>
                     <p className="kftv__spielerzeile">
-                      Feld {s.feld} · {s.chips} {s.chips === 1 ? "Chip" : "Chips"}
+                      {s(p.chips === 1 ? "Feld {n} · {m} Chip" : "Feld {n} · {m} Chips", { n: p.feld, m: p.chips })}
                     </p>
                     {sicht.settings.edition === "trink" ? (
                       <p className="kftv__spielerzeile">
-                        {s.schlucke} {s.schlucke === 1 ? "Schluck" : "Schlucke"}
+                        {p.schlucke} {s(p.schlucke === 1 ? "Schluck" : "Schlucke")}
                       </p>
                     ) : null}
                   </div>
@@ -482,17 +483,22 @@ export default function KopfgeldTvApp({ initialLobby }: { initialLobby: LobbyVie
 
         {ansage ? (
           <section className="kfansage" role="status" aria-live="polite" data-kg-ansage={ansage.art}>
-            <p className="kfansage__kicker">{ansage.art === "GESETZT" ? "Kopfgeld gesetzt" : "Kopfgeld erledigt"}</p>
+            <p className="kfansage__kicker">{ansage.art === "GESETZT" ? s("Kopfgeld gesetzt") : s("Kopfgeld erledigt")}</p>
             <p className="kfansage__titel">
               {ansage.art === "GESETZT"
-                ? `Kopfgeld auf ${ansage.aufWen}`
-                : `${ansage.wer} kassiert von ${ansage.aufWen}`}
+                ? s("Kopfgeld auf {x}", { x: ansage.aufWen })
+                : s("{x} kassiert von {y}", { x: ansage.wer, y: ansage.aufWen })}
             </p>
             <p className="kfansage__betrag">
-              {ansage.wert} {ansage.wert === 1 ? "Feld" : "Felder"}
+              {ansage.wert} {s(ansage.wert === 1 ? "Feld" : "Felder")}
             </p>
             <p className="kfansage__zeit">
-              {new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit" }).format(new Date(ansage.bei))} Uhr
+              {s("{t} Uhr", {
+                t: new Intl.DateTimeFormat(sprache === "en" ? "en-GB" : "de-DE", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                }).format(new Date(ansage.bei)),
+              })}
             </p>
             <button type="button" className="kfansage__ok" data-kg-ansage-ok onClick={() => setAnsage(null)}>
               OK
