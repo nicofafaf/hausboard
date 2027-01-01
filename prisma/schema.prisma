@@ -370,6 +370,8 @@ model PushPref {
   tvFree    Boolean  @default(true)
   /// Essensbudget: Wochenziel gerissen oder unter 50 € gespart.
   budget    Boolean  @default(true)
+  /// W5 P5: Erinnerung um 18:00 für offene Aufgaben des Tages, je Person abschaltbar.
+  erinnerung18 Boolean @default(true)
   updatedAt DateTime @updatedAt
 }
 

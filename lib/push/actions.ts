@@ -35,6 +35,10 @@ export async function savePushTriggersAction(formData: FormData): Promise<void> 
   for (const entry of TRIGGER_DEFS) {
     next[entry.field] = formData.get(entry.field) === "on";
   }
+  // W5 P5: Erinnerung 18 Uhr je Person. Fehlt das Feld (ältere Formulare), bleibt der Stand.
+  if (formData.has("erinnerung18")) {
+    next.erinnerung18 = formData.get("erinnerung18") === "on";
+  }
   await savePushPrefs(viewer.personId, next);
   revalidatePath("/einstellungen");
 }

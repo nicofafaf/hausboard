@@ -33,6 +33,8 @@ export interface PushPrefs {
   weekDraw: boolean;
   tvFree: boolean;
   budget: boolean;
+  /** W5 P5: Erinnerung um 18:00 für offene Aufgaben des Tages (Vorgabe an). */
+  erinnerung18?: boolean;
 }
 
 export const PUSH_KINDS: {
@@ -64,6 +66,7 @@ export const DEFAULT_PUSH_PREFS: PushPrefs = {
   weekDraw: true,
   tvFree: true,
   budget: true,
+  erinnerung18: true,
 };
 
 /** Ungültige oder fehlende Werte fallen ruhig auf 19:00 zurück. */

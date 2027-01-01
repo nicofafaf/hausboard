@@ -17,6 +17,7 @@ import { ensureWeekPack } from "../wochenpack/store";
 import { configureWebPush, getVapidConfig } from "./config";
 import { sendToAbo, type AboRow } from "./abo";
 import { deliverEveningPush, EVENING_RUN_KIND, EVENING_RUN_PERSON } from "./eveningSend";
+import { deliverErinnerung18Push } from "./erinnerung18Send";
 import { deliverTriggerPush } from "./triggerSend";
 import { buildPushDrafts, type PushDraft } from "./notifications";
 import { enabledKinds, isDueAt, normalizeMinute, type PushPrefs } from "./prefs";
@@ -276,6 +277,8 @@ export function startPushScheduler(): void {
   const tick = () => {
     void deliverPush().catch(() => undefined);
     void deliverEveningPush().catch(() => undefined);
+    // W5 P5: Erinnerung um 18:00 für offene Aufgaben des Tages.
+    void deliverErinnerung18Push().catch(() => undefined);
     void deliverTriggerPush().catch(() => undefined);
   };
   tick();

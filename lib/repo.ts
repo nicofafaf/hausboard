@@ -1022,14 +1022,16 @@ export async function getPushPrefs(personId: string): Promise<PushPrefs> {
     weekDraw: row?.weekDraw ?? true,
     tvFree: row?.tvFree ?? true,
     budget: row?.budget ?? true,
+    erinnerung18: row?.erinnerung18 ?? true,
   };
 }
 
 export async function savePushPrefs(personId: string, prefs: PushPrefs) {
+  const data = { ...prefs, erinnerung18: prefs.erinnerung18 !== false };
   return prisma.pushPref.upsert({
     where: { personId },
-    update: prefs,
-    create: { personId, ...prefs },
+    update: data,
+    create: { personId, ...data },
   });
 }
 

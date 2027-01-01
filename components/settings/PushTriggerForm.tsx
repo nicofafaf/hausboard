@@ -3,7 +3,7 @@ import type { PushPrefs } from "@/lib/push/prefs";
 import { SekundaerKnopf } from "@/components/ui/hb";
 import { TRIGGER_DEFS } from "@/lib/push/triggers";
 
-/** Fünf Schalter: welcher Auslöser dich benachrichtigen darf. */
+/** Fünf Schalter plus „Erinnerung 18 Uhr": welcher Auslöser dich benachrichtigen darf. */
 export default function PushTriggerForm({ prefs }: { prefs: PushPrefs }) {
   return (
     <form action={savePushTriggersAction} className="pushprefs pushtriggers">
@@ -19,6 +19,14 @@ export default function PushTriggerForm({ prefs }: { prefs: PushPrefs }) {
             <span>{entry.label}</span>
           </label>
         ))}
+        <label className="pushprefs__row" data-push-erinnerung18>
+          <input
+            type="checkbox"
+            name="erinnerung18"
+            defaultChecked={prefs.erinnerung18 !== false}
+          />
+          <span>Erinnerung 18 Uhr</span>
+        </label>
       </div>
       <SekundaerKnopf type="submit">Auswahl speichern</SekundaerKnopf>
     </form>
