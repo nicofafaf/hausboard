@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T11:27:56.823Z",
+  "generatedAt": "2027-01-01T14:41:38.501Z",
   "viewport": "1280x720",
   "checker": "scripts/w6-p5-check.mjs",
   "limits": {
@@ -635,9 +635,9 @@
           "h": 56
         },
         "focusStart": {
-          "tag": "a",
+          "tag": "button",
           "visible": true,
-          "label": "heute"
+          "label": "Stehen"
         },
         "scrollW": 1280,
         "scrollH": 720,
@@ -646,11 +646,11 @@
       },
       "ring": {
         "ok": true,
-        "tag": "a",
-        "cls": "tvbar__item",
-        "label": "alltag",
+        "tag": "button",
+        "cls": "tvf__pose",
+        "label": "Winken",
         "outline": "solid 3px rgb(201, 162, 39)",
-        "shadow": "none"
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
       }
     },
     {
