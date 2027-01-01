@@ -10,7 +10,10 @@
  *  - store/screenshots/tv-1..3.png        (1920×1080, Deutsch, im dunklen Rahmen)
  *  - store/screenshots/tv-en-1..3.png     (1920×1080, English, im dunklen Rahmen)
  *
- * Aufruf: node scripts/w7-p1-generate.mjs
+ * Aufruf: node scripts/w7-p1-generate.mjs [--out <verzeichnis>]
+ * Das Ausgabeverzeichnis lässt sich auch über die Umgebungsvariable STORE_OUT
+ * setzen (Standard: store/). Der Prüflauf (scripts/w9-p4-check.mjs) erzeugt in
+ * ein temporäres Verzeichnis und vergleicht, ohne store/ zu überschreiben.
  * Braucht die gebaute App (.next) und Chromium (startTvCheck).
  */
 import fs from "node:fs";
@@ -19,7 +22,17 @@ import sharp from "sharp";
 import { startTvCheck } from "./lib/tv-check-env.mjs";
 
 const ROOT = process.cwd();
-const STORE = path.join(ROOT, "store");
+function ausgabeVerzeichnis(argv) {
+  for (let i = 0; i < argv.length; i += 1) {
+    if (argv[i] === "--out" && argv[i + 1]) return path.resolve(ROOT, argv[i + 1]);
+    if (argv[i].startsWith("--out=")) return path.resolve(ROOT, argv[i].slice("--out=".length));
+  }
+  if (process.env.STORE_OUT) return path.resolve(ROOT, process.env.STORE_OUT);
+  return path.join(ROOT, "store");
+}
+const STORE = ausgabeVerzeichnis(process.argv.slice(2));
+const storeRelRoh = path.relative(ROOT, STORE) || ".";
+const STORE_REL = storeRelRoh.startsWith("..") ? STORE : storeRelRoh;
 const SHOTS = path.join(STORE, "screenshots");
 
 if (fs.existsSync("/tmp/chromedeps/root/usr/lib/x86_64-linux-gnu")) {
@@ -33,13 +46,14 @@ if (fs.existsSync("/tmp/chromedeps/root/usr/lib/x86_64-linux-gnu")) {
 }
 
 fs.mkdirSync(SHOTS, { recursive: true });
+const zielPfad = (rel) => path.join(STORE, rel);
 
 // --- 1. App-Icon 1024×1024 aus der Marke -----------------------------------
 const iconSvg = fs.readFileSync(path.join(ROOT, "public/brand/hausboard-app-icon.svg"));
 await sharp(iconSvg, { density: 384 }).resize(1024, 1024, { fit: "contain", background: "#0b0d10" }).png().toFile(
-  path.join(STORE, "icon-1024.png"),
+  zielPfad("icon-1024.png"),
 );
-console.log("geschrieben: store/icon-1024.png");
+console.log(`geschrieben: ${STORE_REL}/icon-1024.png`);
 
 // --- 2. Feature-Grafik 1024×500 --------------------------------------------
 // Dunkler Grund, Logo mittig (Marke + Wortmarke), darunter ein ruhiger Messingstrich.
@@ -61,13 +75,36 @@ await sharp(featureGrund)
     { input: strich, left: Math.round((1024 - 96) / 2), top: 400 },
   ])
   .png()
-  .toFile(path.join(STORE, "feature-grafik.png"));
-console.log("geschrieben: store/feature-grafik.png");
+  .toFile(zielPfad("feature-grafik.png"));
+console.log(`geschrieben: ${STORE_REL}/feature-grafik.png`);
 
 // --- 3. Screenshots aus /demo ----------------------------------------------
 const { base, cleanup } = await startTvCheck({ stateSpecs: {} });
 const { chromium } = await import("playwright");
 const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+
+/** Wartet, bis Schriften geladen und alle sichtbaren Bilder fertig sind. */
+async function warteAufInhalt(page) {
+  await page
+    .evaluate(async () => {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const bilder = Array.from(document.querySelectorAll("img"));
+      await Promise.all(
+        bilder.map(
+          (img) =>
+            img.complete && img.naturalWidth > 0
+              ? Promise.resolve()
+              : new Promise((resolve) => {
+                  img.addEventListener("load", resolve, { once: true });
+                  img.addEventListener("error", resolve, { once: true });
+                  setTimeout(resolve, 3000);
+                }),
+        ),
+      );
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    })
+    .catch(() => undefined);
+}
 
 /** Scrollt ruhig zu einem Anker (mit etwas Luft oben) und misst Überlauf. */
 async function position(page, anker) {
@@ -84,6 +121,7 @@ async function position(page, anker) {
     }
   }, anker);
   await page.waitForTimeout(350);
+  await warteAufInhalt(page);
   return page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
     innerWidth: window.innerWidth,
@@ -118,7 +156,7 @@ async function rahmen(page, innerBuffer, sprache) {
     { waitUntil: "load" },
   );
   await page.waitForTimeout(150);
-  return page.screenshot({ type: "png" });
+  return page.screenshot({ type: "png", animations: "disabled" });
 }
 
 try {
@@ -134,15 +172,16 @@ try {
       { name: "hausboard.sprache", value: sprache.code, domain: "127.0.0.1", path: "/", expires: Math.floor(Date.now() / 1000) + 3600 },
     ]);
     const page = await ctx.newPage();
-    await page.goto(`${base}/demo`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${base}/demo`, { waitUntil: "load" });
     await page.waitForSelector("[data-demo]", { timeout: 20000 });
+    await warteAufInhalt(page);
     await page.waitForTimeout(600);
     for (let i = 0; i < STATIONEN.length; i += 1) {
       const m = await position(page, STATIONEN[i]);
       if (m.ueberlauf) throw new Error(`Überlauf in handy${sprache.zusatz}-${i + 1}: ${m.scrollWidth} > ${m.innerWidth}`);
       const name = `handy${sprache.zusatz}-${i + 1}.png`;
-      await page.screenshot({ path: path.join(SHOTS, name) });
-      console.log(`geschrieben: store/screenshots/${name}`);
+      await page.screenshot({ path: path.join(SHOTS, name), animations: "disabled" });
+      console.log(`geschrieben: ${STORE_REL}/screenshots/${name}`);
     }
     await ctx.close();
   }
@@ -157,19 +196,20 @@ try {
       { name: "hausboard.sprache", value: sprache.code, domain: "127.0.0.1", path: "/", expires: Math.floor(Date.now() / 1000) + 3600 },
     ]);
     const page = await ctx.newPage();
-    await page.goto(`${base}/demo`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${base}/demo`, { waitUntil: "load" });
     await page.waitForSelector("[data-demo]", { timeout: 20000 });
+    await warteAufInhalt(page);
     await page.waitForTimeout(600);
     const rahmenPage = await ctx.newPage();
     await rahmenPage.setViewportSize({ width: 1920, height: 1080 });
     for (let i = 0; i < STATIONEN.length; i += 1) {
       const m = await position(page, STATIONEN[i]);
       if (m.ueberlauf) throw new Error(`Überlauf in tv${sprache.zusatz}-${i + 1}: ${m.scrollWidth} > ${m.innerWidth}`);
-      const innen = await page.screenshot({ type: "png" });
+      const innen = await page.screenshot({ type: "png", animations: "disabled" });
       const aussen = await rahmen(rahmenPage, innen, sprache.code);
       const name = `tv${sprache.zusatz}-${i + 1}.png`;
       fs.writeFileSync(path.join(SHOTS, name), aussen);
-      console.log(`geschrieben: store/screenshots/${name}`);
+      console.log(`geschrieben: ${STORE_REL}/screenshots/${name}`);
     }
     await ctx.close();
   }
@@ -195,6 +235,9 @@ for (const rel of [
   "store/screenshots/tv-en-2.png",
   "store/screenshots/tv-en-3.png",
 ]) {
-  const meta = await sharp(path.join(ROOT, rel)).metadata();
-  console.log(`${rel}: ${meta.width}×${meta.height}`);
+  const relOhneStore = rel.replace(/^store\//, "");
+  const ziel = path.join(STORE, relOhneStore);
+  if (!fs.existsSync(ziel)) continue;
+  const meta = await sharp(ziel).metadata();
+  console.log(`${STORE_REL}/${relOhneStore}: ${meta.width}×${meta.height}`);
 }

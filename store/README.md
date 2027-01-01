@@ -18,9 +18,20 @@ Alle Bilder kommen aus dem Demo-Raum `/demo` der App. Farben und Stil sind die d
 ```bash
 node scripts/w7-p1-generate.mjs
 node scripts/w7-p1-check.mjs
+node scripts/w9-p4-check.mjs
 ```
 
 Der Generator braucht die gebaute App (`.next`) und Chromium (er nutzt denselben Prüf-Aufbau wie die TV-Checks).
+Mit `--out <verzeichnis>` oder `STORE_OUT=<verzeichnis>` schreibt er in ein anderes Verzeichnis (Standard: `store/`).
+
+## Prüfen, ob die Bilder aktuell sind (W9 P4)
+
+`node scripts/w9-p4-check.mjs` (läuft auch in `npm run check:wellen` als `w9-p4`) erzeugt die Bilder
+in ein temporäres Verzeichnis und vergleicht sie Byte für Byte mit `store/`. Nichts in `store/` wird
+dabei überschrieben. Weicht ein Bild ab, endet die Prüfung rot mit „Store-Bilder veraltet, neu erzeugen“,
+der Liste der Dateien (Maße, Bytes, Pixelunterschied) und dem Befehl `node scripts/w7-p1-generate.mjs`.
+Der Generator wartet auf Schriften und Bilder und nimmt Screenshots ohne Animationen auf, damit die
+Bilder bei jedem Lauf gleich aussehen.
 
 ## Sprache und Rahmen (W8 P2)
 
