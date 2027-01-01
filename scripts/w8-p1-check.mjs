@@ -106,6 +106,9 @@ const ROUTES = [
   ["/familieparty/pad?zustand=minigame-race", "FamilieParty-Pad Race"],
   ["/familieparty/pad?zustand=minigame-flagship", "FamilieParty-Pad Flaggschiff"],
   ["/familieparty/pad?zustand=minigame-karte", "FamilieParty-Pad Karte"],
+  // W13 P2: Zustands-/Bühnen-Bausteine (Hauptmenü, Sofortspiel, Minispiel-Rahmen).
+  ["/familieparty", "FamilieParty-Hauptmenü"],
+  ["/familieparty/spiel/sofort", "FamilieParty-Sofortspiel"],
 ];
 
 // W9 P1: TV-Screens im English-Modus (eigener Kontext mit TV-Anmeldung).
@@ -304,7 +307,14 @@ const { base, states, cleanup } = await startTvCheck({
 });
 const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
 const allow = inhaltsAllowlist();
-const quellen = quellenIndex();
+// W13 P1: Quellenindex erst bauen, wenn wirklich ein Rest gefunden wurde.
+// Bei 0 Resten (Normalfall) wird keine Quelldatei gelesen; damit entfällt der
+// teure Durchlauf durch alle Quelldateien bei jedem Prüflauf.
+let quellenCache = null;
+function quelleFuer(wort) {
+  if (!quellenCache) quellenCache = quellenIndex();
+  return quellenCache.get(wort) ?? "?";
+}
 
 // W11 P4: Die Seiten werden parallel in eigenen Browser-Kontexten gescannt.
 // Jeder Arbeiter hat einen eigenen Admin- und TV-Kontext (gleiche Einstellungen
@@ -341,7 +351,7 @@ function sammleTreffer(route, cleaned) {
   for (const hit of hits) {
     const pos = cleaned.indexOf(hit);
     const snippet = cleaned.slice(Math.max(0, pos - 28), Math.min(cleaned.length, pos + hit.length + 28)).replace(/\s+/g, " ").trim();
-    resteListe.push({ route, wort: hit, ausschnitt: snippet, quelle: quellen.get(hit) ?? "?" });
+    resteListe.push({ route, wort: hit, ausschnitt: snippet, quelle: quelleFuer(hit) });
   }
   return { hits: [...hits], resteListe };
 }
@@ -370,9 +380,9 @@ async function neuerAdminKontext() {
   return ctx;
 }
 
-async function neuerTvKontext() {
+async function neuerTvKontext(breite = 1280, hoehe = 720) {
   const ctx = await browser.newContext({
-    viewport: { width: 1280, height: 720 },
+    viewport: { width: breite, height: hoehe },
     storageState: states.W8_TV,
   });
   await ctx.addCookies([
@@ -524,6 +534,7 @@ async function scanneTv(page, route, name) {
 }
 
 const scanStart = Date.now();
+let brett1920 = null;
 try {
   const arbeiterListe = [];
   for (let nr = 0; nr < Math.min(ARBEITER, scanNaechte.length); nr += 1) {
@@ -560,6 +571,37 @@ try {
     );
   }
   await Promise.all(arbeiterListe);
+
+  // W13 P3: 2D-Brett-Rückfall am TV bei 1920×1080 prüfen und Screenshot ablegen.
+  const ctx1920 = await neuerTvKontext(1920, 1080);
+  try {
+    const page = await ctx1920.newPage();
+    try {
+      await geheZu(page, "/tv/familieparty?test_dialog=familieparty-live&brett=2d");
+      await page.waitForSelector('[data-brett="sichtbar"][data-fallback="2d"]', { timeout: 20000 }).catch(() => undefined);
+      await warteAufStabilenText(page, 600);
+      brett1920 = await page.evaluate(() => {
+        const b = document.querySelector('[data-brett="sichtbar"][data-fallback="2d"]');
+        if (!b) return { da: false, kreise: 0, wege: 0 };
+        const r = b.getBoundingClientRect();
+        const svg = b.querySelector("svg");
+        const s = svg?.getBoundingClientRect();
+        return {
+          da: true,
+          kreise: b.querySelectorAll("svg circle").length,
+          wege: b.querySelectorAll("svg path, svg line, svg polyline").length,
+          flaeche: `${Math.round(r.width)}x${Math.round(r.height)}`,
+          svgFlaeche: s ? `${Math.round(s.width)}x${Math.round(s.height)}` : "—",
+          sichtbar: b.checkVisibility ? b.checkVisibility() : true,
+        };
+      });
+      await page.screenshot({ path: path.join(ROOT, "screenshots", "w13", "w13-p3-brett-2d-1920x1080.png") });
+    } finally {
+      await page.close().catch(() => undefined);
+    }
+  } finally {
+    await ctx1920.close().catch(() => undefined);
+  }
 } finally {
   await browser.close();
   await cleanup();
@@ -574,6 +616,13 @@ for (const ergebnis of scanErgebnisse) {
   for (const r of ergebnis.reste) reste.push(r);
 }
 
+if (brett1920) {
+  check(
+    "2D-Brett-Rückfall bei 1920×1080 sichtbar (Felder und Figuren)",
+    Boolean(brett1920.da) && brett1920.kreise >= 10 && brett1920.wege >= 3 && brett1920.sichtbar !== false,
+    `da=${brett1920.da}, Kreise=${brett1920.kreise}, Wege=${brett1920.wege}, Fläche=${brett1920.flaeche}, SVG=${brett1920.svgFlaeche}, Screenshot=screenshots/w13/w13-p3-brett-2d-1920x1080.png`,
+  );
+}
 for (const brettReport of pageReports.filter((r) => r.brett)) {
   const b = brettReport.brett;
   check(
