@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2027-01-01T20:43:39.987Z",
-  "dauerMs": 80836,
-  "dauerSekunden": 80.8,
-  "green": 26,
+  "generatedAt": "2027-01-01T22:06:39.664Z",
+  "dauerMs": 240042,
+  "dauerSekunden": 240,
+  "green": 29,
   "skip": 0,
-  "red": 3,
+  "red": 0,
   "results": [
     {
       "name": "Koppeln im Verbund",
@@ -18,8 +18,8 @@
     },
     {
       "name": "Begruessung",
-      "status": "ROT",
-      "text": "Fehler: page.waitForSelector: Timeout 15000ms exceeded."
+      "status": "OK",
+      "text": "Startfokus button.begr__flaeche „Hallo, Nico. Schließen“ 390×844, Ring, Escape"
     },
     {
       "name": "RoomSheet",
@@ -58,8 +58,8 @@
     },
     {
       "name": "AbendBlatt",
-      "status": "ROT",
-      "text": "Fehler: locator.click: Element is outside of the viewport"
+      "status": "OK",
+      "text": "Startfokus button.hb-iconbtn „Schließen“ 48×48, Ring, 8 Tab-Ziele (min 48×48), Fokusfalle, Schließen-Knopf"
     },
     {
       "name": "DishSheet",
@@ -113,8 +113,8 @@
     },
     {
       "name": "Update-Banner",
-      "status": "ROT",
-      "text": "Fehler: locator.click: Element is outside of the viewport"
+      "status": "OK",
+      "text": "auf / (DE): „Neue Fassung bereit. Neu laden Später“, Startfokus button.upd__btn „Später“ 161×48, Ring, 2 Tab-Ziele (min 161×48), Knöpfe Neu laden/Später, „Später“ schließt ohne Neuladen, sw.js wiederhergestellt"
     },
     {
       "name": "Update-Banner-Einkauf",
