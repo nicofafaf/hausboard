@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T23:15:11.664Z",
+  "generatedAt": "2027-01-01T23:53:03.612Z",
   "viewport": "1280x720",
   "checker": "scripts/w6-p5-check.mjs",
   "limits": {
@@ -448,7 +448,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 20,
+        "textCount": 21,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -463,9 +463,9 @@
           "h": 56
         },
         "focusStart": {
-          "tag": "a",
+          "tag": "section",
           "visible": true,
-          "label": "heute"
+          "label": "Koch-DuellNoch kein Duell.Zwei"
         },
         "scrollW": 1280,
         "scrollH": 720,
@@ -474,9 +474,9 @@
       },
       "ring": {
         "ok": true,
-        "tag": "a",
-        "cls": "tvbar__item",
-        "label": "heute",
+        "tag": "section",
+        "cls": "tvdu__empty",
+        "label": "Koch-DuellNoch kein Duell.Zwei",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -534,7 +534,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 52,
+        "textCount": 51,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -549,9 +549,9 @@
           "h": 56
         },
         "focusStart": {
-          "tag": "article",
+          "tag": "button",
           "visible": true,
-          "label": "Adas Polo – Linsenreis mit Ros"
+          "label": "Alle"
         },
         "scrollW": 1280,
         "scrollH": 720,
@@ -560,9 +560,9 @@
       },
       "ring": {
         "ok": true,
-        "tag": "article",
-        "cls": "tvka-card tvsam__card is-unseen is-activ",
-        "label": "Adas Polo – Linsenreis mit Ros",
+        "tag": "button",
+        "cls": "tvsam__filter is-active",
+        "label": "Alle",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -663,7 +663,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 29,
+        "textCount": 28,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -706,7 +706,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 30,
+        "textCount": 29,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -760,7 +760,7 @@
         "smallTargets": [],
         "smallTargetCount": 0,
         "minTarget": {
-          "w": 179,
+          "w": 166,
           "h": 56
         },
         "focusStart": {
@@ -878,7 +878,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 25,
+        "textCount": 26,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -964,7 +964,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 40,
+        "textCount": 41,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -1007,7 +1007,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 31,
+        "textCount": 32,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -1050,7 +1050,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 23,
+        "textCount": 24,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -1104,7 +1104,7 @@
         "smallTargets": [],
         "smallTargetCount": 0,
         "minTarget": {
-          "w": 134,
+          "w": 154,
           "h": 56
         },
         "focusStart": {
@@ -1136,7 +1136,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 25,
+        "textCount": 26,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -1222,7 +1222,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 22,
+        "textCount": 21,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -1394,7 +1394,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 24,
+        "textCount": 23,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -1437,7 +1437,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 26,
+        "textCount": 25,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,

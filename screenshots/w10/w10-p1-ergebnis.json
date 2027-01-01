@@ -1,13 +1,130 @@
 {
-  "generatedAt": "2027-01-01T23:17:15.423Z",
-  "scanDauerS": 124,
+  "generatedAt": "2027-01-01T23:54:36.437Z",
+  "scanDauerS": 92.6,
   "arbeiter": 8,
   "seiten": 118,
   "reste": 0,
   "quellenindex": {
     "quelle": "warm aus Datei",
-    "dauerMs": 72,
+    "dauerMs": 79,
     "anzahl": 196,
-    "schluessel": "364641b62f03368be659f785eb5596a8bb7e633adedfe95d737e56adc75672f5"
+    "schluessel": "151832d2b9e6d3ee62459be0a3757ddc3d0d4f50826aab355d29ab1a6111544b"
+  },
+  "seitenzeiten": {
+    "statistik": {
+      "summe": 667173,
+      "mittel": 5654,
+      "median": 3725,
+      "p90": 10097
+    },
+    "summeKategorien": {
+      "nav": 448170,
+      "warten": 162022,
+      "spezial": 5282,
+      "text": 5663,
+      "screenshot": 40127
+    },
+    "top20": [
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-duell-ergebnis",
+        "art": "tv",
+        "gesamt": 32336
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-zug",
+        "art": "tv",
+        "gesamt": 31883
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-duell",
+        "art": "tv",
+        "gesamt": 31528
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-live",
+        "art": "tv",
+        "gesamt": 27664
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-duell-sieg",
+        "art": "tv",
+        "gesamt": 23022
+      },
+      {
+        "route": "/einstellungen",
+        "art": "admin",
+        "gesamt": 15973
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-minigame-zweirad",
+        "art": "tv",
+        "gesamt": 14096
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-zoll",
+        "art": "tv",
+        "gesamt": 12982
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-minigame-boot",
+        "art": "tv",
+        "gesamt": 12245
+      },
+      {
+        "route": "/tv/schwarzmarkt?test_dialog=schwarzmarkt-lauf",
+        "art": "tv",
+        "gesamt": 11833
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-ergebnis",
+        "art": "tv",
+        "gesamt": 11705
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-gabelung",
+        "art": "tv",
+        "gesamt": 10097
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-minigame-horkheim",
+        "art": "tv",
+        "gesamt": 9540
+      },
+      {
+        "route": "/tv/nullstunde?test_dialog=nullstunde-lauf",
+        "art": "tv",
+        "gesamt": 9321
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-minigame-heilbronn-schleuse",
+        "art": "tv",
+        "gesamt": 9311
+      },
+      {
+        "route": "/tv/figur",
+        "art": "tv",
+        "gesamt": 8940
+      },
+      {
+        "route": "/tv/schwarzmarkt?test_dialog=schwarzmarkt-wertung",
+        "art": "tv",
+        "gesamt": 8889
+      },
+      {
+        "route": "/mehr",
+        "art": "admin",
+        "gesamt": 8612
+      },
+      {
+        "route": "/",
+        "art": "admin",
+        "gesamt": 8328
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-minigame-glocken",
+        "art": "tv",
+        "gesamt": 7969
+      }
+    ]
   }
 }
