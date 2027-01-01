@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T14:41:38.501Z",
+  "generatedAt": "2027-01-01T16:27:04.176Z",
   "viewport": "1280x720",
   "checker": "scripts/w6-p5-check.mjs",
   "limits": {
@@ -506,9 +506,9 @@
           "h": 56
         },
         "focusStart": {
-          "tag": "button",
+          "tag": "a",
           "visible": true,
-          "label": "Zurück"
+          "label": "heute"
         },
         "scrollW": 1280,
         "scrollH": 720,
@@ -519,7 +519,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item",
-        "label": "heute",
+        "label": "alltag",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
