@@ -401,6 +401,12 @@ export default function TvDiashow({ data }: { data: DiaData }) {
                         ))}
                       </div>
                     ) : null}
+                    {data.wochenplanHeute ? (
+                      <p className="tvd__wochenplan" data-tvh-wochenplan={data.wochenplanHeute}>
+                        <span className="tvd__wochenplan-tag">Heute</span>
+                        <span className="tvd__wochenplan-task">{data.wochenplanHeute}</span>
+                      </p>
+                    ) : null}
                   </div>
                   <div className="tvd__essen" data-tvh-essen>
                     {data.tagesessen ? (

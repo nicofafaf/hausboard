@@ -1,0 +1,128 @@
+/*
+ * W5 P11: Wochenplan am Handy. Palette #0b0d10, #c9a227, #f2efe9, #9aa3ad.
+ * Schrift 16 px, Ziele 44 px, kein :has(), kein color-mix(), kein subgrid.
+ */
+
+.wplan {
+  margin: 18px 0 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.wplan__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.wplan__titel {
+  margin: 0;
+  color: #f2efe9;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Liberation Serif",
+    "DejaVu Serif", "Times New Roman", serif;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.wplan__rule {
+  display: block;
+  flex: 1 1 auto;
+  height: 1px;
+  background: rgba(201, 162, 39, 0.45);
+}
+
+.wplan__form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.wplan__tage {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0 0 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  max-width: 100%;
+}
+
+.wplan__tag {
+  display: flex;
+  flex: 0 0 min(78%, 320px);
+  flex-direction: column;
+  gap: 8px;
+  min-height: 44px;
+  padding: 12px;
+  border: 1px solid rgba(242, 239, 233, 0.14);
+  border-radius: 8px;
+  background: rgba(11, 13, 16, 0.72);
+  scroll-snap-align: start;
+}
+
+.wplan__label {
+  color: #c9a227;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.wplan__input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  border-radius: 6px;
+  background: #0b0d10;
+  color: #f2efe9;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.wplan__input::placeholder {
+  color: #9aa3ad;
+}
+
+.wplan__input:focus-visible {
+  outline: 2px solid #c9a227;
+  outline-offset: 2px;
+}
+
+.wplan__save {
+  align-self: flex-start;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px 22px;
+  border: 1px solid #c9a227;
+  border-radius: 999px;
+  background: #c9a227;
+  color: #0b0d10;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.wplan__save:focus-visible {
+  outline: 2px solid #f2efe9;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wplan__tage {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (min-width: 1024px) {
+  .wplan__tag {
+    flex-basis: min(30%, 260px);
+  }
+}

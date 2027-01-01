@@ -16,6 +16,8 @@ import { buildWeekView } from "@/lib/haushalt/board";
 import { deviceRotationForWeek } from "@/lib/haushalt/deviceRotation";
 import { drawAssigneeMap } from "@/lib/zug/view";
 import { readWeekDrawState } from "@/lib/zug/server";
+import { ladeWochenplan } from "@/lib/haushalt/wochenplan";
+import Wochenplan from "@/components/haushalt/Wochenplan";
 import "./woche.css";
 
 export const dynamic = "force-dynamic";
@@ -57,6 +59,7 @@ export default async function WeekPage() {
   const drawAssignees = drawAssigneeMap(drawState.record);
   const view = buildWeekView(snapshot, drawAssignees);
   const rotation = deviceRotationForWeek(dayKey);
+  const wochenplan = await ladeWochenplan();
 
   const start = startOfIsoWeek(dayKey);
   const days: DayKey[] = Array.from({ length: 7 }, (_, index) => addDays(start, index));
@@ -193,6 +196,8 @@ export default async function WeekPage() {
             ))}
           </div>
         )}
+
+        <Wochenplan plan={wochenplan} />
       </section>
     </TvRuheShell>
   );

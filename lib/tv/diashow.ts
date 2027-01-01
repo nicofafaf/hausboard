@@ -26,6 +26,7 @@ import { buildTagesansage, istSpielabendTag, type Tagesansage } from "@/lib/tv/t
 import { ladeSpieleabendTage, SPIELEABEND_STANDARD } from "@/lib/haushalt/spieleabend";
 import { ladeZuhause } from "@/lib/tv/zuhause";
 import { urlaubZeilen, type UrlaubZeile } from "@/lib/haushalt/urlaub";
+import { ladeWochenplan, wochenplanHeute as planFuerHeute } from "@/lib/haushalt/wochenplan";
 import { ladeTagesessen, type Tagesessen } from "@/lib/tv/tagesessen";
 
 export type DiaSlideId =
@@ -112,6 +113,8 @@ export interface DiaData {
   figuren: DiaHomePerson[];
   /** W5 P8: ruhige Zeile „im Urlaub" für abwesende Personen. */
   urlaub: UrlaubZeile[];
+  /** W5 P11: Hauptaufgabe für heute aus dem Wochenplan. */
+  wochenplanHeute: string | null;
 }
 
 const FIXED_COLUMNS = ["Nico", "Selina", "Lukas"];
@@ -247,6 +250,13 @@ export async function loadTvDiashow(dayKey: DayKey = todayKey(), options: LoadDi
   }
   // W4 P5: Tagesessen aus dem Wochenpack.
   const tagesessen = await ladeTagesessen(dayKey);
+  // W5 P11: Hauptaufgabe für heute aus dem Wochenplan.
+  let heutigeHauptaufgabe: string | null = null;
+  try {
+    heutigeHauptaufgabe = planFuerHeute(await ladeWochenplan(), dayKey);
+  } catch {
+    heutigeHauptaufgabe = null;
+  }
   // W5 P3: Spieleabend am eingestellten Wochentag.
   const spieleabendTage = (await ladeSpieleabendTage()) ?? [...SPIELEABEND_STANDARD];
   // W5 P8: Abwesende (Urlaub, krank, unterwegs) als ruhige Zeile.
@@ -371,6 +381,7 @@ export async function loadTvDiashow(dayKey: DayKey = todayKey(), options: LoadDi
     tagesessen,
     figuren,
     urlaub,
+    wochenplanHeute: heutigeHauptaufgabe,
   };
 }
 
