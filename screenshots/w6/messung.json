@@ -1,0 +1,296 @@
+{
+  "report": [
+    {
+      "name": "handy-startauftritt",
+      "da": 1,
+      "weg": true,
+      "msBisWeg": 1421,
+      "startSichtbar": true
+    },
+    {
+      "name": "handy-start-nach-herz",
+      "auftrittJetzt": false
+    },
+    {
+      "name": "handy-start-390x844",
+      "view": "390x844",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": []
+    },
+    {
+      "name": "handy-route-demo",
+      "status": 200
+    },
+    {
+      "name": "handy-demo-390x844",
+      "view": "390x844",
+      "scrollWidth": 390,
+      "scrollHeight": 1998,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "ueberlaufX": false,
+      "ueberlaufY": true,
+      "breite": []
+    },
+    {
+      "name": "handy-route-datenschutz",
+      "status": 200
+    },
+    {
+      "name": "handy-datenschutz-390x844",
+      "view": "390x844",
+      "scrollWidth": 390,
+      "scrollHeight": 1058,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "ueberlaufX": false,
+      "ueberlaufY": true,
+      "breite": []
+    },
+    {
+      "name": "handy-route-mehr",
+      "status": 200
+    },
+    {
+      "name": "handy-mehr-390x844",
+      "view": "390x844",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": [
+        "img.bp__bgimg(-8..398)"
+      ]
+    },
+    {
+      "name": "handy-route-einstellungen",
+      "status": 200
+    },
+    {
+      "name": "handy-einstellungen-390x844",
+      "view": "390x844",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": []
+    },
+    {
+      "name": "handy-route-ausgaben",
+      "status": 200
+    },
+    {
+      "name": "handy-ausgaben-390x844",
+      "view": "390x844",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": []
+    },
+    {
+      "name": "handy-route-konto",
+      "status": 200
+    },
+    {
+      "name": "handy-konto-390x844",
+      "view": "390x844",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": []
+    },
+    {
+      "name": "handy-route-einkauf",
+      "status": 200
+    },
+    {
+      "name": "handy-einkauf-390x844",
+      "view": "390x844",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": [
+        "form.ausgabebetrag(24..406)",
+        "label.ausgabebetrag__label(24..406)",
+        "span.ausgabebetrag__hinweis(294..406)",
+        "div.ausgabebetrag__zeile(24..406)",
+        "button.ausgabebetrag__knopf(294..406)",
+        "form.ausgabebetrag(24..406)"
+      ]
+    },
+    {
+      "name": "handy-route-wochenrueckblick",
+      "status": 200
+    },
+    {
+      "name": "handy-wochenrueckblick-390x844",
+      "view": "390x844",
+      "scrollWidth": 390,
+      "scrollHeight": 1621,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "ueberlaufX": false,
+      "ueberlaufY": true,
+      "breite": []
+    },
+    {
+      "name": "nachtmodus",
+      "tagAttr": "0",
+      "nachtFilter": "brightness(0.84) saturate(0.88)"
+    },
+    {
+      "name": "handy-start-nacht-390x844",
+      "view": "390x844",
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": []
+    },
+    {
+      "name": "startauftritt-reduziert",
+      "auftritt": false,
+      "startSichtbar": true
+    },
+    {
+      "name": "tv-uebersicht-url",
+      "url": "http://127.0.0.1:45505/tv/uebersicht"
+    },
+    {
+      "name": "tv-uebersicht",
+      "karten": [
+        "fernbedienung",
+        "familieparty",
+        "raeume",
+        "ruhebildschirm",
+        "muell",
+        "offen",
+        "sonntag",
+        "erinnerung",
+        "pack",
+        "zug",
+        "budget",
+        "chronik",
+        "timer",
+        "kochrad",
+        "einkauf",
+        "ziele"
+      ],
+      "neu": 0,
+      "fokus": "fernbedienung",
+      "scrollY": false
+    },
+    {
+      "name": "tv-uebersicht-1280x720",
+      "view": "1280x720",
+      "scrollWidth": 1280,
+      "scrollHeight": 720,
+      "innerWidth": 1280,
+      "innerHeight": 720,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": []
+    },
+    {
+      "name": "route-tv-start",
+      "status": 200,
+      "focustag": "body"
+    },
+    {
+      "name": "tv-start-1280x720",
+      "view": "1280x720",
+      "scrollWidth": 1280,
+      "scrollHeight": 720,
+      "innerWidth": 1280,
+      "innerHeight": 720,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": []
+    },
+    {
+      "name": "route-tv-einkauf",
+      "status": 200,
+      "focustag": "button"
+    },
+    {
+      "name": "tv-einkauf-1280x720",
+      "view": "1280x720",
+      "scrollWidth": 1280,
+      "scrollHeight": 720,
+      "innerWidth": 1280,
+      "innerHeight": 720,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": []
+    },
+    {
+      "name": "route-tv-timer",
+      "status": 200,
+      "focustag": "button"
+    },
+    {
+      "name": "tv-timer-1280x720",
+      "view": "1280x720",
+      "scrollWidth": 1280,
+      "scrollHeight": 720,
+      "innerWidth": 1280,
+      "innerHeight": 720,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": []
+    },
+    {
+      "name": "route-tv-kochrad",
+      "status": 200,
+      "focustag": "button"
+    },
+    {
+      "name": "tv-kochrad-1280x720",
+      "view": "1280x720",
+      "scrollWidth": 1280,
+      "scrollHeight": 720,
+      "innerWidth": 1280,
+      "innerHeight": 720,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": []
+    },
+    {
+      "name": "route-tv-ziele",
+      "status": 200,
+      "focustag": "a"
+    },
+    {
+      "name": "tv-ziele-1280x720",
+      "view": "1280x720",
+      "scrollWidth": 1280,
+      "scrollHeight": 720,
+      "innerWidth": 1280,
+      "innerHeight": 720,
+      "ueberlaufX": false,
+      "ueberlaufY": false,
+      "breite": []
+    }
+  ],
+  "problems": []
+}
