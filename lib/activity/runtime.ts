@@ -55,6 +55,24 @@ import {
   voteActivityJury,
   waehleRisiko,
 } from "./engine";
+import { ACTIVITY_TERMS, type ActivityTerm } from "./pool";
+
+/**
+ * W5 P2: Eigene Begriffe der Familie, die die nächste Partie mitbekommt.
+ * Die API-Routen laden sie aus der Datenbank und legen sie hier ab, bevor
+ * eine Runde gestartet oder neu begonnen wird (die Raumlogik bleibt synchron).
+ */
+let eigeneActivityTerms: readonly ActivityTerm[] = [];
+
+export function setEigeneActivityTerms(terms: readonly ActivityTerm[]): void {
+  eigeneActivityTerms = terms;
+}
+
+function aktiveTerms(terms?: readonly ActivityTerm[]): readonly ActivityTerm[] | undefined {
+  if (terms && terms.length > 0) return [...ACTIVITY_TERMS, ...terms];
+  if (eigeneActivityTerms.length > 0) return [...ACTIVITY_TERMS, ...eigeneActivityTerms];
+  return undefined;
+}
 import {
   ACTIVITY_PARTY_ZIEL,
   ACTIVITY_TEAM_COLOR_KEYS,
@@ -695,10 +713,11 @@ export function startActivityRoom(
   code: string,
   actorId: string,
   party = false,
+  terms?: readonly ActivityTerm[],
 ): { room: ActivityRoom | null; error: string | null } {
   return apply(code, (room, now) => {
     if (party) {
-      const started = startActivity(room, actorId, now);
+      const started = startActivity(room, actorId, now, Math.random, aktiveTerms(terms));
       const ziel = testZiel();
       return {
         ...started,
@@ -707,7 +726,7 @@ export function startActivityRoom(
         teamDraw: room.teamDraw ?? null,
       };
     }
-    let started = startBoardActivity(room, actorId, now);
+    let started = startBoardActivity(room, actorId, now, Math.random, aktiveTerms(terms));
     const startFelder = testStartFelder();
     if (startFelder.length > 0) {
       const ziel = started.brettLaenge - 1;
@@ -786,16 +805,18 @@ export function spinActivityTeamsInRoom(
 export function restartPartyActivityRoom(
   code: string,
   actorId: string,
+  terms?: readonly ActivityTerm[],
 ): { room: ActivityRoom | null; error: string | null } {
-  return apply(code, (room, now) => restartPartyActivity(room, actorId, now));
+  return apply(code, (room, now) => restartPartyActivity(room, actorId, now, Math.random, aktiveTerms(terms)));
 }
 
 /** „Nochmal“ nach dem Sieg: dieselben Figuren und Farben, alle auf Start. */
 export function restartBoardActivityRoom(
   code: string,
   actorId: string,
+  terms?: readonly ActivityTerm[],
 ): { room: ActivityRoom | null; error: string | null } {
-  return apply(code, (room, now) => restartBoardActivity(room, actorId, now));
+  return apply(code, (room, now) => restartBoardActivity(room, actorId, now, Math.random, aktiveTerms(terms)));
 }
 
 /** „Zur Lobby“ nach dem Sieg: dieselben Figuren und Farben, alle bereit. */

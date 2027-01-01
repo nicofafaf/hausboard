@@ -28,6 +28,7 @@ const HOUSEHOLD_MORE: NavItem[] = [
   { href: "/einkauf", label: "Einkauf", group: "more", icon: "list" },
   { href: "/muell", label: "Müll", group: "more", icon: "trash" },
   { href: "/verwalten", label: "Verwalten", group: "more", icon: "settings" },
+  { href: "/activity-begriffe", label: "Activity-Begriffe", group: "more", icon: "book" },
 ];
 
 const ADMIN_MORE: NavItem[] = [...HOUSEHOLD_MORE];

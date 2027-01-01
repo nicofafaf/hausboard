@@ -1,5 +1,7 @@
 import { getTvPageViewer } from "@/lib/auth";
 import { controlLobby } from "@/lib/lobby/service";
+import { ladeEigeneActivityTerms } from "@/lib/activity/eigene";
+import { setEigeneActivityTerms } from "@/lib/activity/runtime";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +40,14 @@ export async function POST(request: Request) {
   const action = typeof body?.action === "string" ? body.action : "";
   if (!code || !action) {
     return Response.json({ error: "Die Anfrage ist unvollständig." }, { status: 400, headers: NO_STORE });
+  }
+  // W5 P2: eigene Activity-Begriffe der Familie vor dem Start in die Runde geben.
+  if (action === "start" || action === "nochmal") {
+    try {
+      setEigeneActivityTerms(await ladeEigeneActivityTerms());
+    } catch {
+      // Ohne eigene Begriffe läuft die Partie mit der Bibliothek.
+    }
   }
   const result = controlLobby({
     tvId: viewer.personId,

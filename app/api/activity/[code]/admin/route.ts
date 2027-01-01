@@ -7,10 +7,12 @@ import {
   removeActivityPlayerFromRoom,
   setActivitySpielzeitInRoom,
   setActivityTeamCountInRoom,
+  setEigeneActivityTerms,
   spinActivityTeamsInRoom,
   startActivityRoom,
   touchActivityPlayer,
 } from "@/lib/activity/runtime";
+import { ladeEigeneActivityTerms } from "@/lib/activity/eigene";
 
 export const dynamic = "force-dynamic";
 
@@ -78,9 +80,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
     case "spielzeit":
       result = setActivitySpielzeitInRoom(code, actor, Number(body.spielzeit));
       break;
-    case "start":
-      result = startActivityRoom(code, actor, false);
+    case "start": {
+      const eigene = await ladeEigeneActivityTerms();
+      setEigeneActivityTerms(eigene);
+      result = startActivityRoom(code, actor, false, eigene);
       break;
+    }
     default:
       return Response.json({ error: "Diese Aktion kennt das Admin-Handy nicht." }, { status: 400 });
   }
