@@ -34,7 +34,7 @@
   gap: clamp(14px, 1.5vw, 28px);
   width: 100%;
   margin: 0;
-  padding: 0;
+  padding: 0 clamp(6px, 0.5vw, 10px);
   list-style: none;
 }
 
