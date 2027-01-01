@@ -89,6 +89,7 @@ model Person {
   specialDaysCreated SpecialDay[] @relation("SpecialDayCreator")
   taskTemplates     TaskTemplate[]
   mealExpenses      MealExpense[]
+  activityBegriffe  ActivityEigenerBegriff[]
 }
 
 /// Geburtstag, Jahrestag, Hochzeitstag, eigener Tag oder Haus-Tag.
@@ -1145,4 +1146,17 @@ model AlbumCard {
 
   @@unique([personId, cardId])
   @@index([personId])
+}
+
+/// Welle W5: eigene Activity-Begriffe der Familie, mit Ersteller.
+/// Nur Admin löscht; Länge und Dopplung prüft lib/activity/eigene.ts.
+model ActivityEigenerBegriff {
+  id          String   @id @default(cuid())
+  begriff     String
+  stufe       Int      @default(3)
+  createdById String
+  createdBy   Person   @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@index([createdById])
 }

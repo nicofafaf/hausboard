@@ -22,7 +22,8 @@ import { startOfIsoWeek, endOfIsoWeek } from "@/lib/date";
 import { buildWeekSummary } from "@/lib/haushalt/weekSummary";
 import type { PersonRecord } from "@/lib/types";
 import { figurAusPerson, type FigurWerte } from "@/lib/figur";
-import { buildTagesansage, istSpielabend, type Tagesansage } from "@/lib/tv/tagesansage";
+import { buildTagesansage, istSpielabendTag, type Tagesansage } from "@/lib/tv/tagesansage";
+import { ladeSpieleabendTage, SPIELEABEND_STANDARD } from "@/lib/haushalt/spieleabend";
 import { ladeZuhause } from "@/lib/tv/zuhause";
 import { ladeTagesessen, type Tagesessen } from "@/lib/tv/tagesessen";
 
@@ -243,6 +244,8 @@ export async function loadTvDiashow(dayKey: DayKey = todayKey(), options: LoadDi
   }
   // W4 P5: Tagesessen aus dem Wochenpack.
   const tagesessen = await ladeTagesessen(dayKey);
+  // W5 P3: Spieleabend am eingestellten Wochentag.
+  const spieleabendTage = (await ladeSpieleabendTage()) ?? [...SPIELEABEND_STANDARD];
   // W4 P1: Begrüßung am TV mit allen Haushaltsfiguren.
   const figuren: DiaHomePerson[] = (guestId ? people.filter((person) => person.id === guestId) : residents(people))
     .slice(0, 6)
@@ -313,7 +316,7 @@ export async function loadTvDiashow(dayKey: DayKey = todayKey(), options: LoadDi
           personName: wastePick.ownerName ?? null,
         }
       : null,
-    spielabend: !guestId && istSpielabend(weekdayIndex(dayKey)),
+    spielabend: !guestId && istSpielabendTag(weekdayIndex(dayKey), spieleabendTage),
     figurFuer,
   });
 

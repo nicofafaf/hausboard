@@ -1,0 +1,23 @@
+import type { Metadata } from "next";
+import { forbidden, redirect } from "next/navigation";
+import TvPagePresence from "@/components/tv/TvPagePresence";
+import TvTimer from "@/components/tv/TvTimer";
+import { canSeeTv } from "@/lib/access";
+import { getTvPageViewer } from "@/lib/auth";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Timer · TV · HausBoard" };
+
+/** W5 P1: Timer am TV mit Countdown, Steuerung per Fernbedienung. */
+export default async function TvTimerPage() {
+  const viewer = await getTvPageViewer();
+  if (!viewer) redirect("/tv");
+  if (!canSeeTv(viewer)) forbidden();
+
+  return (
+    <>
+      <TvPagePresence stage="heute" title="Timer" hint="Countdown" />
+      <TvTimer />
+    </>
+  );
+}
