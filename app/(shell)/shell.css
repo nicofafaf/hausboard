@@ -9092,3 +9092,19 @@ body.r-stage .footer {
     padding: 8px 175px 8px 24px;
   }
 }
+
+/* W8 P4: sichtbarer Fokusring im Aufgaben-Blatt. */
+.tasksheet__panel button:focus-visible,
+.tasksheet__panel a:focus-visible,
+.tasksheet__panel input:focus-visible,
+.tasksheet__panel select:focus-visible {
+  outline: 3px solid #c9a227 !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+
+/* W8 P4: Startfokus im Dialog sichtbar (auch ohne :focus-visible). */
+.tasksheet__panel button, .tasksheet__panel a, .tasksheet__panel input, .tasksheet__panel select {
+  outline: 3px solid #c9a227;
+  outline-offset: 2px;
+}

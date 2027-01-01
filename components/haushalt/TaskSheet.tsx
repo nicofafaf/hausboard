@@ -72,9 +72,22 @@ export default function TaskSheet({
   const [moment, setMoment] = useState<MomentData | null>(null);
   const handled = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
   useEffect(() => setMounted(true), []);
+
+  // W8 P4: sichtbarer Startfokus im Blatt (Schließen-Knopf, sonst das Blatt selbst).
+  useEffect(() => {
+    if (!mounted) return;
+    const panel = panelRef.current;
+    if (!panel) return;
+    const ziel =
+      panel.querySelector<HTMLElement>(
+        'button:not([disabled]), a[href], input:not([disabled]), select, textarea',
+      ) ?? panel;
+    ziel.focus({ preventScroll: true });
+  }, [mounted]);
 
   useEffect(() => {
     armAudio();
@@ -136,10 +149,12 @@ export default function TaskSheet({
       onClick={close}
     >
       <div
+        ref={panelRef}
         className="tasksheet__panel"
         role="dialog"
         aria-modal="true"
         aria-labelledby="tasksheet-title"
+        tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
       >
         <header className="tasksheet__head">

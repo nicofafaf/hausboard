@@ -2,7 +2,7 @@
 
 import { Icon, Karte, PrimaerKnopf, SekundaerKnopf, Symbolknopf } from "@/components/ui/hb";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 type State = "loading" | "off" | "on" | "ios" | "denied" | "unsupported" | "error";
@@ -39,6 +39,17 @@ export default function EveningReminderStrip({ publicKey }: { publicKey: string 
   const [busy, setBusy] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
+  const sheetRef = useRef<HTMLDivElement>(null);
+
+  // W8 P4: sichtbarer Startfokus im Blatt „Zum Startbildschirm“.
+  useEffect(() => {
+    if (!sheet) return;
+    const panel = sheetRef.current;
+    if (!panel) return;
+    const ziel =
+      panel.querySelector<HTMLElement>("button:not([disabled]), a[href]") ?? panel;
+    ziel.focus({ preventScroll: true });
+  }, [sheet]);
 
   useEffect(() => {
     if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
@@ -167,7 +178,7 @@ export default function EveningReminderStrip({ publicKey }: { publicKey: string 
       {sheet
         ? createPortal(
             <div className="abend__sheet" role="dialog" aria-modal="true" aria-label="Zum Startbildschirm">
-              <div className="abend__sheetpanel">
+              <div ref={sheetRef} className="abend__sheetpanel" tabIndex={-1}>
                 <div className="abend__sheethead">
                   <h2 className="abend__sheettitle">Zum Startbildschirm</h2>
                   <Symbolknopf

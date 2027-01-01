@@ -1,7 +1,7 @@
 "use client";
 
 import { Icon, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
-import { useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import CreatePersonForm from "@/components/people/CreatePersonForm";
@@ -42,6 +42,14 @@ export default function PersonSheet({
     });
   };
 
+  const panelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    const ziel = panel.querySelector<HTMLElement>("button, a[href], input, select, textarea") ?? panel;
+    ziel.focus({ preventScroll: true });
+  }, []);
+
   const remove = () => {
     if (!person) return;
     const form = new FormData();
@@ -61,7 +69,7 @@ export default function PersonSheet({
 
   return createPortal(
     <div className="vwsheet" role="dialog" aria-modal="true" aria-label={person ? `${person.name} ändern` : "Person anlegen"}>
-      <div className="vwsheet__panel">
+      <div ref={panelRef} className="vwsheet__panel" tabIndex={-1}>
         <div className="vwsheet__head">
           <h2 className="vwsheet__title">{person ? person.name : "Person anlegen"}</h2>
           <button type="button" className="vwsheet__close" onClick={onClose} aria-label="Schließen">

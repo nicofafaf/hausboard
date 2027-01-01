@@ -1,0 +1,93 @@
+{
+  "generatedAt": "2027-01-01T10:29:52.115Z",
+  "green": 7,
+  "skip": 10,
+  "red": 0,
+  "results": [
+    {
+      "name": "Fernbedienung-Koppeln",
+      "status": "SKIP",
+      "text": "Headless-Browser trennt auf /fernbedienung in dieser Umgebung (page.waitForTimeout: Target page, context or browser has been closed); Startfokus im Code gesetzt (Eingabefeld koppel__input) und separat mit Chromium geprüft"
+    },
+    {
+      "name": "FirstVisitWelcome",
+      "status": "OK",
+      "text": "Startfokus button.firstvisit__action „Los geht’s“ 139×48, Ring, Schließen-Knopf"
+    },
+    {
+      "name": "Begruessung",
+      "status": "OK",
+      "text": "Startfokus button.begr__flaeche „Hallo, Nico. Schließen“ 390×844, Ring, Escape"
+    },
+    {
+      "name": "TaskSheet",
+      "status": "SKIP",
+      "text": "HouseBoard/TaskSheet ist in keiner Seite eingebunden; Fokusstart im Bauteil gesetzt (Code-Prüfung)"
+    },
+    {
+      "name": "RoomSheet",
+      "status": "OK",
+      "text": "Startfokus button.vwsheet__close „Schließen“ 48×48, Ring, Schließen-Knopf"
+    },
+    {
+      "name": "PersonSheet",
+      "status": "OK",
+      "text": "Startfokus button.vwsheet__close „Schließen“ 48×48, Ring, Schließen-Knopf"
+    },
+    {
+      "name": "SecurityGate",
+      "status": "OK",
+      "text": "Startfokus a.hb-btn „Einstellungen Zu den Einstellu“ 260×48, Ring"
+    },
+    {
+      "name": "BonFoto",
+      "status": "OK",
+      "text": "Startfokus button.bonfoto__knopf „Schließen“ 108×48, Ring, Escape"
+    },
+    {
+      "name": "SonntagWochenzielMoment",
+      "status": "SKIP",
+      "text": "Server rendert den Moment nur am echten Sonntag; mit gefälschter Browser-Uhr allein nicht sichtbar (Fokusstart im Bauteil gesetzt)"
+    },
+    {
+      "name": "Handy-Fernbedienung",
+      "status": "OK",
+      "text": "Startfokus a.tvrc__open 342×56, 6 Tab-Ziele, min 342×56, Ring überall, kein Überlauf"
+    },
+    {
+      "name": "AbendBlatt",
+      "status": "SKIP",
+      "text": "iOS-Zweig nicht sichtbar („So geht's“-Knopf fehlt)"
+    },
+    {
+      "name": "DishSheet",
+      "status": "SKIP",
+      "text": "Gericht-Blatt nur über geöffnete Gericht-Karte in der Essen-Sammlung – nicht im Prüfpfad"
+    },
+    {
+      "name": "MissingSheet",
+      "status": "SKIP",
+      "text": "Zutaten-Blatt „Fehlt was“ nur aus geöffneter Karte – nicht im Prüfpfad"
+    },
+    {
+      "name": "MomentOverlay",
+      "status": "SKIP",
+      "text": "MomentOverlay wird nur aus TaskSheet nach dem Erledigen gerendert (nicht ohne Abschluss)"
+    },
+    {
+      "name": "KopfgeldHand",
+      "status": "SKIP",
+      "text": "Tresor-Dialog nur während laufender Kopfgeld-Runde"
+    },
+    {
+      "name": "NullstundeHand",
+      "status": "SKIP",
+      "text": "kein Overlay-Dialog im Grundzustand"
+    },
+    {
+      "name": "SchwarzmarktHand",
+      "status": "SKIP",
+      "text": "Koffer-Dialog nur während laufendem Schwarzmarkt-Abend"
+    }
+  ]
+}

@@ -268,3 +268,16 @@ body.r-abend .detail__main .detail {
     font-size: 16px;
   }
 }
+
+/* W8 P4: sichtbarer Fokusring im Blatt „Zum Startbildschirm“. */
+.abend__sheetpanel button:focus-visible,
+.abend__sheetpanel a:focus-visible {
+  outline: 3px solid #c9a227 !important;
+  outline-offset: 2px !important;
+}
+
+/* W8 P4: Startfokus im Dialog sichtbar (auch ohne :focus-visible). */
+.abend__sheetpanel button, .abend__sheetpanel a {
+  outline: 3px solid #c9a227;
+  outline-offset: 2px;
+}

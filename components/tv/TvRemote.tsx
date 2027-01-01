@@ -130,6 +130,7 @@ function cardForStage(stage: string | undefined, focus: StartCardId): StartCardI
  * Zurück und Start stehen unten in Daumenreichweite.
  */
 export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
+  const rootRef = useRef<HTMLElement>(null);
   const [poll, setPoll] = useState<RemotePoll>(initial.poll);
   // Gastschalter: nur Bewohner (ADMIN) sehen ihn. Der Zustand kommt vom Server
   // mit und wird im Takt nachgefragt, damit eine Änderung am TV ankommt.
@@ -634,9 +635,25 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
     setReconnectBusy(false);
   };
 
+  // W8 P4: sichtbarer Startfokus auf der Fernbedienung (erstes Ziel, sonst der Spiegel).
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const timer = window.setTimeout(() => {
+      const aktiv = document.activeElement;
+      if (aktiv && aktiv !== document.body && aktiv !== document.documentElement) return;
+      const ziel =
+        root.querySelector<HTMLElement>(
+          "button:not([disabled]), a[href], [tabindex]:not([tabindex='-1'])",
+        ) ?? root.querySelector<HTMLElement>("[data-tvrc-mirror]");
+      ziel?.focus({ preventScroll: true });
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   if (!poll.allowed) {
     return (
-      <main className="tvrc tvrc--plain">
+      <main ref={rootRef} className="tvrc tvrc--plain">
         <p className="tvrc__brand">
           <BrandLockup markSize={22} />
         </p>
@@ -651,7 +668,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
 
   if (!poll.paired) {
     return (
-      <main className="tvrc tvrc--plain">
+      <main ref={rootRef} className="tvrc tvrc--plain">
         <p className="tvrc__brand">
           <BrandLockup markSize={22} />
         </p>
@@ -699,6 +716,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
 
   return (
     <main
+      ref={rootRef}
       className="tvrc"
       data-tvrc
       data-locked={canControl ? "false" : "true"}

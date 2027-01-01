@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { addMissingIngredientsAction, type MissingResult } from "@/lib/kochbuch/actions";
 import { Icon, PrimaerKnopf, Symbolknopf } from "@/components/ui/hb";
@@ -25,8 +25,19 @@ export default function MissingSheet({
     null,
   );
   const [mounted, setMounted] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setMounted(true), []);
+
+  // W8 P4: sichtbarer Startfokus im Blatt.
+  useEffect(() => {
+    if (!mounted) return;
+    const panel = panelRef.current;
+    if (!panel) return;
+    const ziel =
+      panel.querySelector<HTMLElement>("button:not([disabled]), a[href], input:not([disabled])") ?? panel;
+    ziel.focus({ preventScroll: true });
+  }, [mounted]);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -40,10 +51,12 @@ export default function MissingSheet({
   return createPortal(
     <div className="kochsheet" role="presentation" onClick={onClose}>
       <div
+        ref={panelRef}
         className="kochsheet__panel"
         role="dialog"
         aria-modal="true"
         aria-labelledby="kochsheet-title"
+        tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
       >
         <header className="kochsheet__head">

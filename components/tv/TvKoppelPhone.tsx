@@ -29,6 +29,15 @@ export default function TvKoppelPhone({ initialCode = "" }: { initialCode?: stri
   const [error, setError] = useState<string | null>(null);
   const autoTried = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  // W8 P4: sichtbarer Startfokus auf der Koppel-Seite (Code-Feld).
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const aktiv = document.activeElement;
+      if (aktiv && aktiv !== document.body && aktiv !== document.documentElement) return;
+      inputRef.current?.focus({ preventScroll: true });
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const valid = code.length === CONNECT_CODE_LENGTH;
 

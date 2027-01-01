@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T08:32:23.955Z",
+  "generatedAt": "2027-01-01T10:23:35.758Z",
   "viewport": "1280x720",
   "checker": "scripts/w6-p5-check.mjs",
   "limits": {
@@ -18,7 +18,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 30,
+        "textCount": 29,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -61,7 +61,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 20,
+        "textCount": 19,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -104,7 +104,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 34,
+        "textCount": 33,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -132,7 +132,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item",
-        "label": "Heute",
+        "label": "heute",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -147,7 +147,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 26,
+        "textCount": 25,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -175,7 +175,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item is-active",
-        "label": "Heute",
+        "label": "heute",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -190,7 +190,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 20,
+        "textCount": 18,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -207,7 +207,7 @@
         "focusStart": {
           "tag": "a",
           "visible": true,
-          "label": "Heute"
+          "label": "heute"
         },
         "scrollW": 1280,
         "scrollH": 720,
@@ -218,7 +218,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item",
-        "label": "Alltag",
+        "label": "alltag",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -233,7 +233,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 17,
+        "textCount": 16,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -276,7 +276,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 26,
+        "textCount": 25,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -293,7 +293,7 @@
         "focusStart": {
           "tag": "a",
           "visible": true,
-          "label": "Heute"
+          "label": "heute"
         },
         "scrollW": 1280,
         "scrollH": 720,
@@ -304,7 +304,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item",
-        "label": "Alltag",
+        "label": "alltag",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -319,7 +319,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 19,
+        "textCount": 18,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -336,7 +336,7 @@
         "focusStart": {
           "tag": "a",
           "visible": true,
-          "label": "Heute"
+          "label": "heute"
         },
         "scrollW": 1280,
         "scrollH": 720,
@@ -347,7 +347,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item is-active",
-        "label": "Alltag",
+        "label": "alltag",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -362,7 +362,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 37,
+        "textCount": 33,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -390,7 +390,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item",
-        "label": "Heute",
+        "label": "heute",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -405,7 +405,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 28,
+        "textCount": 27,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -433,7 +433,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item",
-        "label": "Heute",
+        "label": "heute",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -448,7 +448,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 21,
+        "textCount": 19,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -476,7 +476,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item",
-        "label": "Heute",
+        "label": "heute",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -491,7 +491,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 9,
+        "textCount": 8,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -519,7 +519,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item",
-        "label": "Heute",
+        "label": "heute",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -534,7 +534,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 52,
+        "textCount": 43,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -577,7 +577,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 26,
+        "textCount": 25,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -605,7 +605,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item",
-        "label": "Heute",
+        "label": "heute",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -663,7 +663,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 29,
+        "textCount": 28,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -691,7 +691,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item",
-        "label": "Heute",
+        "label": "heute",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -706,7 +706,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 30,
+        "textCount": 29,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -734,7 +734,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item",
-        "label": "Heute",
+        "label": "heute",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -792,8 +792,8 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 14,
-        "imageBgCount": 4,
+        "textCount": 13,
+        "imageBgCount": 3,
         "smallFonts": [],
         "smallFontCount": 0,
         "minFont": 28,
@@ -835,7 +835,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 25,
+        "textCount": 23,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -863,7 +863,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item",
-        "label": "Heute",
+        "label": "heute",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -878,7 +878,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 26,
+        "textCount": 25,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -906,7 +906,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item",
-        "label": "Heute",
+        "label": "heute",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -964,7 +964,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 41,
+        "textCount": 31,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -975,7 +975,7 @@
         "smallTargets": [],
         "smallTargetCount": 0,
         "minTarget": {
-          "w": 237,
+          "w": 56,
           "h": 56
         },
         "focusStart": {
@@ -992,7 +992,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item",
-        "label": "Heute",
+        "label": "heute",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -1007,7 +1007,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 19,
+        "textCount": 18,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -1024,7 +1024,7 @@
         "focusStart": {
           "tag": "a",
           "visible": true,
-          "label": "Heute"
+          "label": "heute"
         },
         "scrollW": 1280,
         "scrollH": 720,
@@ -1035,7 +1035,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item",
-        "label": "Alltag",
+        "label": "alltag",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -1050,7 +1050,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 24,
+        "textCount": 23,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -1078,7 +1078,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item",
-        "label": "Heute",
+        "label": "heute",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -1136,7 +1136,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 26,
+        "textCount": 25,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -1164,7 +1164,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item",
-        "label": "Heute",
+        "label": "heute",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -1179,7 +1179,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 36,
+        "textCount": 29,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -1250,7 +1250,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item",
-        "label": "Heute",
+        "label": "heute",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -1265,7 +1265,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 18,
+        "textCount": 16,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -1308,7 +1308,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 50,
+        "textCount": 49,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -1319,7 +1319,7 @@
         "smallTargets": [],
         "smallTargetCount": 0,
         "minTarget": {
-          "w": 83,
+          "w": 73,
           "h": 56
         },
         "focusStart": {
@@ -1336,7 +1336,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item",
-        "label": "Heute",
+        "label": "heute",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -1351,7 +1351,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 15,
+        "textCount": 14,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -1379,7 +1379,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item",
-        "label": "Heute",
+        "label": "heute",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -1394,7 +1394,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 24,
+        "textCount": 23,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -1422,7 +1422,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item",
-        "label": "Heute",
+        "label": "heute",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }
@@ -1437,7 +1437,7 @@
       "pageErrors": [],
       "data": {
         "status": null,
-        "textCount": 26,
+        "textCount": 22,
         "imageBgCount": 0,
         "smallFonts": [],
         "smallFontCount": 0,
@@ -1465,7 +1465,7 @@
         "ok": true,
         "tag": "a",
         "cls": "tvbar__item",
-        "label": "Heute",
+        "label": "heute",
         "outline": "solid 3px rgb(201, 162, 39)",
         "shadow": "none"
       }

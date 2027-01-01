@@ -710,3 +710,18 @@ body.r-verwalten .stage__brand {
   letter-spacing: 0.02em;
   text-transform: none;
 }
+
+/* W8 P4: sichtbarer Fokusring in Raum- und Personen-Blatt. */
+.vwsheet button:focus-visible,
+.vwsheet a:focus-visible,
+.vwsheet input:focus-visible,
+.vwsheet select:focus-visible {
+  outline: 3px solid #c9a227 !important;
+  outline-offset: 2px !important;
+}
+
+/* W8 P4: Startfokus im Dialog sichtbar (auch ohne :focus-visible). */
+.vwsheet button, .vwsheet a, .vwsheet input, .vwsheet select {
+  outline: 3px solid #c9a227;
+  outline-offset: 2px;
+}

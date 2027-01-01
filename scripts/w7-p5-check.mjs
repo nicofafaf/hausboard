@@ -476,7 +476,7 @@ try {
       info.push({ schritt: "kosten-abgehakt", ...doneCheck });
 
       await page.goto(`${base}/ausgaben`, { waitUntil: "domcontentloaded" });
-      await page.waitForSelector("[data-ausgaben-wert]", { timeout: 8000 });
+      await page.waitForSelector('[data-ausgaben-wert="monat"]', { timeout: 8000 });
       await page.waitForTimeout(500);
       const summeText = (await page.locator("[data-ausgaben-wert]").allInnerTexts()).join(" | ").replace(/\s+/g, " ").trim();
       const einkaufListe = (await page.locator("[data-ausgaben-einkauf]").innerText().catch(() => "")).replace(/\s+/g, " ");
