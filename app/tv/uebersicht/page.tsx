@@ -20,6 +20,10 @@ import {
 import { loadTalerWeek } from "@/lib/taler/store";
 import { formatEuro } from "@/lib/taler/woche";
 import { countPairedRemotes } from "@/lib/tv/remoteServer";
+import { baueRemoteMenu } from "@/lib/tv/remoteMenu";
+import { ladeKochrad } from "@/lib/tv/kochrad";
+import { ladeWochenzielUebersicht } from "@/lib/haushalt/wochenziel";
+import { prisma } from "@/lib/db";
 import { getActiveWeekPack } from "@/lib/wochenpack/store";
 import { loadZugView } from "@/lib/zug/server";
 
@@ -112,6 +116,28 @@ export default async function TvUebersichtPage({
   const budgetText = formatEuro(taler.current.totalSpentCents);
   const chronikText =
     chronik.length === 0 ? "Noch leer" : `${chronik.length} ${chronik.length === 1 ? "Eintrag" : "Einträge"}`;
+
+  // W6 P1: kurze Zustandstexte für Timer, Koch-Rad, Einkauf und Wochenziele.
+  const [kochradGerichte, einkaufOffen, zielPersonen] = await Promise.all([
+    ladeKochrad(dayKey).then((liste) => liste.length).catch(() => 0),
+    prisma.shoppingItem.count({ where: { done: false, deletedAt: null } }).catch(() => 0),
+    prisma.person
+      .findMany({
+        where: { active: true, role: { in: ["ADMIN", "FAMILY"] } },
+        select: { id: true, name: true },
+      })
+      .then((people) => ladeWochenzielUebersicht(people, dayKey))
+      .then((zeilen) => zeilen.length)
+      .catch(() => 0),
+  ]);
+  const menu = baueRemoteMenu({ kochradGerichte, einkaufOffen, wochenziele: zielPersonen });
+  const neuKarten: TvKarte[] = menu.map((ziel) => ({
+    slug: ziel.id,
+    titel: ziel.label,
+    text: ziel.text,
+    href: ziel.href,
+    symbol: ziel.id,
+  }));
 
   const offen = house.openCount;
   const status = running
@@ -208,6 +234,7 @@ export default async function TvUebersichtPage({
       href: "/tv/chronik",
       symbol: "chronik",
     },
+    ...neuKarten,
   ];
 
   return (

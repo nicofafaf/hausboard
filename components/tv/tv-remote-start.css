@@ -591,6 +591,15 @@
   color: #0b0d10;
 }
 
+.tvrc__quick--neu {
+  border-top: none;
+  padding-top: 2px;
+}
+
+.tvrc__neugrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .tvrc__quickbtn:focus-visible {
   outline: 3px solid #c9a227;
   outline-offset: 3px;

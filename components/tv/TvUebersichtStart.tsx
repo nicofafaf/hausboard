@@ -27,7 +27,14 @@ export type UebersichtSymbol =
   | "pack"
   | "zug"
   | "budget"
-  | "chronik";
+  | "chronik"
+  | "timer"
+  | "kochrad"
+  | "einkauf"
+  | "ziele";
+
+/** W6 P1: eigene, ruhige Reihe für die neuen Alltags-Kacheln. */
+export const NEU_SYMBOL = new Set<UebersichtSymbol>(["timer", "kochrad", "einkauf", "ziele"]);
 
 export interface TvKarte {
   slug: string;
@@ -98,6 +105,32 @@ function Zeichen({ art }: { art: UebersichtSymbol }) {
           <path d="M24 13c-4-3-9-4-14-4v24c5 0 10 1 14 4 4-3 9-4 14-4V9c-5 0-10 1-14 4z" />
           <path d="M24 13v24" />
           <path d="M15 18h4M15 24h4M29 18h4M29 24h4" />
+        </>
+      ) : null}
+      {art === "timer" ? (
+        <>
+          <circle cx="24" cy="26" r="14" />
+          <path d="M24 18v8l6 4" />
+          <path d="M19 8h10M24 8v4" />
+        </>
+      ) : null}
+      {art === "kochrad" ? (
+        <>
+          <circle cx="24" cy="24" r="16" />
+          <path d="M24 8v32M12 14l24 20M36 14L12 34" />
+          <circle cx="24" cy="24" r="3" />
+        </>
+      ) : null}
+      {art === "einkauf" ? (
+        <>
+          <path d="M9 12h5l4 20h19l3-14H16" />
+          <path d="M21 39a2 2 0 1 0 0 .1M34 39a2 2 0 1 0 0 .1" />
+        </>
+      ) : null}
+      {art === "ziele" ? (
+        <>
+          <path d="M10 38V22M22 38V10M34 38V28" />
+          <path d="M6 38h30" />
         </>
       ) : null}
     </svg>
@@ -274,7 +307,7 @@ export default function TvUebersichtStart({
         })}
       </ul>
       <ul className="tvt__row tvt__row--zeichen" role="list">
-        {karten.map((k, index) => ({ k, index })).filter(({ k }) => !k.art).map(({ k, index }) => {
+        {karten.map((k, index) => ({ k, index })).filter(({ k }) => !k.art && !NEU_SYMBOL.has(k.symbol ?? "sonntag")).map(({ k, index }) => {
           const istAktiv = index === aktiv;
           return (
             <li key={k.slug} className={istAktiv ? "tvt__item is-active" : "tvt__item"}>
@@ -296,6 +329,37 @@ export default function TvUebersichtStart({
                 </span>
                 <span className="tvt__label">{k.titel}</span>
                 <span className="tvt__note">{k.text}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      <ul className="tvt__row tvt__row--neu" role="list">
+        {karten.map((k, index) => ({ k, index })).filter(({ k }) => !k.art && NEU_SYMBOL.has(k.symbol ?? "sonntag")).map(({ k, index }) => {
+          const istAktiv = index === aktiv;
+          return (
+            <li key={k.slug} className={istAktiv ? "tvt__item is-active" : "tvt__item"}>
+              <Link
+                ref={(el) => {
+                  refs.current[index] = el;
+                }}
+                href={k.href}
+                className={istAktiv ? "tvt__card is-active" : "tvt__card"}
+                data-tvt-card={k.slug}
+                data-tvt-neu={k.slug}
+                data-active={istAktiv ? "true" : "false"}
+                aria-current={istAktiv ? "true" : undefined}
+                onFocus={() => {
+                  if (aktivRef.current !== index) setzeAktiv(index, false);
+                }}
+              >
+                <span className="tvt__frame tvt__frame--zeichen">
+                  <Zeichen art={k.symbol ?? "timer"} />
+                </span>
+                <span className="tvt__text">
+                  <span className="tvt__label">{k.titel}</span>
+                  <span className="tvt__note">{k.text}</span>
+                </span>
               </Link>
             </li>
           );

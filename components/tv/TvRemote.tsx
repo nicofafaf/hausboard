@@ -23,8 +23,17 @@ import {
   type StartCard,
   type StartCardId,
 } from "@/lib/tv/startCards";
+import type { RemoteMenuId } from "@/lib/tv/remoteMenu";
 import "./tv-remote-start.css";
 import { heroBild } from "@/lib/bild/hero";
+
+/** W6 P1: vier neue Alltags-Ziele auf der Fernbedienung (Timer, Koch-Rad, Einkauf, Wochenziele). */
+const NEU_ZIELE: Array<{ id: RemoteMenuId; label: string; href: string; card: StartCardId }> = [
+  { id: "timer", label: "Timer", href: "/tv/timer", card: "heute" },
+  { id: "kochrad", label: "Koch-Rad", href: "/tv/essen/rad", card: "kueche" },
+  { id: "einkauf", label: "Einkauf", href: "/tv/einkauf", card: "heute" },
+  { id: "ziele", label: "Wochenziele", href: "/tv/ziele", card: "heute" },
+];
 
 const SWIPE_MIN_PX = 30;
 const EDGE_PX = 28;
@@ -683,6 +692,10 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
     merken(ziel.href);
     void send({ kind: "goto", href: ziel.href, card: ziel.card });
   };
+  const runNeu = (ziel: (typeof NEU_ZIELE)[number]) => {
+    if (!canControl) return;
+    void send({ kind: "goto", href: ziel.href, card: ziel.card });
+  };
 
   return (
     <main
@@ -805,6 +818,26 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
                 </button>
               );
             })}
+          </div>
+        </section>
+      ) : null}
+
+      {canControl && !showLost ? (
+        <section className="tvrc__quick tvrc__quick--neu" data-tvrc-neu aria-label="Alltag">
+          <h2 className="tvrc__quicktitle">Alltag</h2>
+          <div className="tvrc__quickgrid tvrc__neugrid">
+            {NEU_ZIELE.map((ziel) => (
+              <button
+                key={ziel.id}
+                type="button"
+                className="tvrc__quickbtn"
+                data-tvrc-neu-btn={ziel.id}
+                data-tvrc-neu-href={ziel.href}
+                onClick={() => runNeu(ziel)}
+              >
+                {ziel.label}
+              </button>
+            ))}
           </div>
         </section>
       ) : null}

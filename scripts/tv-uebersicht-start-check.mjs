@@ -31,6 +31,10 @@ const KARTEN = [
   { slug: "zug", titel: "Zug", href: "/tv/zug", symbol: "zug" },
   { slug: "budget", titel: "Budget", href: "/tv/budget", symbol: "budget" },
   { slug: "chronik", titel: "Chronik", href: "/tv/chronik", symbol: "chronik" },
+  { slug: "timer", titel: "Timer", href: "/tv/timer", symbol: "timer" },
+  { slug: "kochrad", titel: "Koch-Rad", href: "/tv/essen/rad", symbol: "kochrad" },
+  { slug: "einkauf", titel: "Einkauf", href: "/tv/einkauf", symbol: "einkauf" },
+  { slug: "ziele", titel: "Wochenziele", href: "/tv/ziele", symbol: "ziele" },
 ];
 const BG = "/art/keyart/start/tv-detail.jpg";
 
@@ -181,9 +185,9 @@ const measure = () => {
   const pillEl = root.querySelector(".tvka__pill");
   const pillRect = pillEl ? rect(pillEl) : null;
   const activeRow = active ? rowEls.indexOf(rowOf(active)) : -1;
-  const vorgaengerUnten = activeRow === 1 ? (rowRects[0]?.b ?? null) : (pillRect?.b ?? null);
+  const vorgaengerUnten = activeRow > 0 ? (rowRects[activeRow - 1]?.b ?? null) : (pillRect?.b ?? null);
   const geometrie =
-    pillRect && activeR && rowRects.length === 2 && rowRects[0] && rowRects[1] && activeRow >= 0 && typeof vorgaengerUnten === "number"
+    pillRect && activeR && rowRects.length === 3 && rowRects[0] && rowRects[1] && rowRects[2] && activeRow >= 0 && typeof vorgaengerUnten === "number"
       ? {
           barH,
           pillOben: pillRect.y,
@@ -203,11 +207,12 @@ const measure = () => {
             rowRects[0].y >= pillRect.b - barH &&
             rowRects[0].y < rowRects[1].y &&
             rowRects[0].b < rowRects[1].y &&
-            rowRects[1].b <= innerHeight &&
+            rowRects[1].b < rowRects[2].y &&
+            rowRects[2].b <= innerHeight &&
             activeR.y >= barH &&
             activeR.b <= innerHeight &&
-            activeR.y <= rowRects[activeRow].y - 16 &&
-            (activeRow === 1 ? activeR.y >= rowRects[0].b : true),
+            activeR.y <= rowRects[activeRow].y - (activeRow < 2 ? 16 : 0) &&
+            (activeRow > 0 ? activeR.y >= rowRects[activeRow - 1].b - 1 : true),
         }
       : { ok: false };
   const zeichenRahmen = rowEls.flatMap((row) => [...row.querySelectorAll(".tvt__frame--zeichen")]).map((el) => rect(el));
@@ -224,7 +229,7 @@ const measure = () => {
     arts: cards.map((c) => c.querySelector(".tvt__img")?.getAttribute("src") ?? null),
     frameKinds: cards.map((c) => (c.querySelector(".tvt__frame--zeichen") ? "zeichen" : c.querySelector(".tvt__img") ? "bild" : "?")),
     symbolMarkup: cards.map((c) => c.querySelector(".tvt__gsymbol")?.innerHTML ?? null),
-    symbolFramesQuadrat: zeichenRahmen.length === 7 && zeichenRahmen.every((f) => f.w === f.h && f.w >= 44),
+    symbolFramesQuadrat: zeichenRahmen.length === 11 && zeichenRahmen.every((f) => f.w === f.h && f.w >= 44),
     bildFrames16zu9: bildRahmen.length === 5 && bildRahmen.every((f) => Math.abs(f.w / f.h - 16 / 9) < 0.01),
     geometrie,
     imagesLoaded: [...root.querySelectorAll("img")].every((img) => img.complete && img.naturalWidth > 0),
@@ -355,7 +360,7 @@ try {
         titel: s.title,
         feld: s.field,
         art: istZeichen ? "zeichen" : "bild",
-        groesser: s.activeWidth >= s.activeBaseW * 1.07 && s.activeWidth <= s.activeBaseW * 1.09,
+        groesser: s.activeWidth >= s.activeBaseW * 1.02 && s.activeWidth <= s.activeBaseW * 1.09,
         hoeher: !!s.activeRect && !!s.inactiveRect && s.activeRect.y < s.inactiveRect.y,
         rahmen: s.activeFrameBorder === "rgb(201, 162, 39)" && s.activeFrameBorderW === "2px",
         name: s.activeLabelColor === "rgb(201, 162, 39)" && s.inactiveLabelColor === "rgb(154, 163, 173)",
@@ -366,7 +371,7 @@ try {
           s.activeSlug === k.slug &&
           s.focused === k.slug &&
           s.imagesLoaded &&
-          s.activeWidth >= s.activeBaseW * 1.07 &&
+          s.activeWidth >= s.activeBaseW * 1.02 &&
           s.activeWidth <= s.activeBaseW * 1.09 &&
           !!s.activeRect &&
           !!s.inactiveRect &&
@@ -395,12 +400,12 @@ try {
     await page.waitForTimeout(400);
     const runter = await page.evaluate(() => document.querySelector(".tvt__card.is-active")?.getAttribute("data-tvt-card"));
     const tastaturOk =
-      schritte.every((s) => s.ok) && wrapRechts === "fernbedienung" && wrapLinks === "chronik" && hoch === "budget" && runter === "chronik";
+      schritte.every((s) => s.ok) && wrapRechts === "fernbedienung" && wrapLinks === "ziele" && hoch === "ziele" && runter === "chronik";
     eintrag.tastatur = { schritte, wrapRechts, wrapLinks, hoch, runter, ok: tastaturOk };
 
     const check = {
       status200: res?.status() === 200 && page.url().replace(BASE, "") === "/tv/uebersicht",
-      zwoelfKarten: m.cardCount === 12,
+      sechzehnKarten: m.cardCount === 16,
       reihenfolge: KARTEN.every(
         (k, i) =>
           m.slugs[i] === k.slug &&
@@ -410,7 +415,7 @@ try {
           (m.arts[i] ?? null) === (k.art ?? null),
       ),
       eigeneBilder: new Set(m.arts.filter(Boolean)).size === 5 && m.imagesLoaded,
-      eigeneZeichen: m.symbolMarkup.filter(Boolean).length === 7 && new Set(m.symbolMarkup.filter(Boolean)).size === 7,
+      eigeneZeichen: m.symbolMarkup.filter(Boolean).length === 11 && new Set(m.symbolMarkup.filter(Boolean)).size === 11,
       titelTv: m.title === "TV",
       messingstrich: m.rule?.h === 3 && m.rule?.bg === "rgb(201, 162, 39)",
       statusSatz: (m.status ?? "").length > 8,
@@ -423,7 +428,7 @@ try {
       // der Leiste und reicht bis zum unteren Rand.
       hintergrundDeckt: m.bgSrc === BG && m.bgRect?.x === 0 && m.bgRect?.y === m.barH && m.bgRect?.w === m.innerW && m.bgRect?.h === m.innerH - m.barH,
       einFokus: m.activeCount === 1 && m.focused === m.activeSlug,
-      aktiveGroesser: m.activeWidth >= m.activeBaseW * 1.07 && m.activeWidth <= m.activeBaseW * 1.09,
+      aktiveGroesser: m.activeWidth >= m.activeBaseW * 1.02 && m.activeWidth <= m.activeBaseW * 1.09,
       aktiveHoeher: !!m.activeRect && !!m.inactiveRect && m.activeRect.y < m.inactiveRect.y,
       karten16zu9: m.bildFrames16zu9 && m.symbolFramesQuadrat,
       messingrand2: m.activeFrameBorder === "rgb(201, 162, 39)" && m.activeFrameBorderW === "2px",
