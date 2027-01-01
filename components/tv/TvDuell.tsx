@@ -263,7 +263,7 @@ export default function TvDuell({
               <strong className="tvdu__resulttext">{result}</strong>
             </div>
             <p className="tvdu__resultnote">
-              Höhere Stufe gewinnt. Bei gleicher Stufe entscheidet die kürzere Kochzeit. Kein Taler im Einsatz.
+              Höhere Stufe gewinnt. Bei gleicher Stufe entscheidet die kürzere Kochzeit. Kein Ruhm im Einsatz.
             </p>
           </div>
         ) : (

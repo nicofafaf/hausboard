@@ -195,7 +195,7 @@ export default function RaceStage({
                 <span className="fp-race__resultplace">#{lane.place}</span>
                 <strong>{lane.name}</strong>
                 <span>{lane.finished ? "im Ziel" : lane.remaining}</span>
-                {award !== undefined ? <b>+{award} Taler</b> : null}
+                {award !== undefined ? <b>+{award} Ruhm</b> : null}
               </li>
             );
           })}

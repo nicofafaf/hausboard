@@ -28,7 +28,7 @@ function gesamtSchluessel(keys: PublicFamiliePartyState["keys"][string] | undefi
   return Object.values(keys).reduce((sum, wert) => sum + wert, 0);
 }
 
-/** Rangliste: Schlüssel vor Position vor Taler. */
+/** Rangliste: Schlüssel vor Position vor Ruhm. */
 export function rangliste(room: PublicRoom, fp: PublicFamiliePartyState) {
   return room.players
     .map((player) => ({
@@ -96,7 +96,7 @@ export function Rundenstart({
       <p className="fp-uebergang__kicker">Runde {fp.round} von {fp.totalRounds}</p>
       <p className="fp-uebergang__titel">{fp.turnName ?? "Niemand"} ist dran</p>
       <p className="fp-uebergang__spieler">
-        Diese Runde zählt: Schlüssel, Position und Taler.
+        Diese Runde zählt: Schlüssel, Position und Ruhm.
       </p>
       {fp.round >= fp.totalRounds ? (
         <p className="fp-uebergang__change">Letzte Runde. Danach das Finale.</p>
@@ -139,7 +139,7 @@ export function Zwischenstand({ room, fp }: { room: PublicRoom; fp: PublicFamili
             <strong>{row.name}</strong>
             <span>{row.schluessel} Schlüssel</span>
             <span>Position {row.position}</span>
-            <span>{row.taler} Taler</span>
+            <span>{row.taler} Ruhm</span>
           </li>
         ))}
       </ol>
@@ -148,7 +148,7 @@ export function Zwischenstand({ room, fp }: { room: PublicRoom; fp: PublicFamili
 }
 
 /**
- * Ergebnis-Tafel nach jedem Minispiel: Platzierung, Leistung und Taler.
+ * Ergebnis-Tafel nach jedem Minispiel: Platzierung, Leistung und Ruhm.
  * Sie steht mindestens vier Sekunden, danach folgt „Nächste Person“, erst
  * dann darf die Rundenstart-Ansage kommen.
  */
@@ -229,7 +229,7 @@ export function MinispielErgebnis({
             <span className="fp-ergebnis__platz">{row.platz}.</span>
             <strong className="fp-ergebnis__name">{row.name}</strong>
             <span className="fp-ergebnis__leistung">{row.leistung}</span>
-            <span className="fp-ergebnis__taler">+{row.taler} Taler</span>
+            <span className="fp-ergebnis__taler">+{row.taler} Ruhm</span>
           </li>
         ))}
       </ol>

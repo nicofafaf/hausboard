@@ -122,7 +122,7 @@ export default function ZugSequenz({
           : null}
         <span className="fp-zug__coinvalue">{gezeigt}</span>
         <span className="fp-zug__coinlabel">
-          {delta > 0 ? `+${delta}` : delta < 0 ? `${delta}` : "±0"} Taler
+          {delta > 0 ? `+${delta}` : delta < 0 ? `${delta}` : "±0"} Ruhm
         </span>
       </div>
     </section>

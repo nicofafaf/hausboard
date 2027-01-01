@@ -51,7 +51,7 @@ export default function FamiliePartyPracticeOffer({
       <div className="fp-practice-offer" aria-label="Angebot: erst üben">
         <div>
           <strong>{game.title} zuerst üben?</strong>
-          <p>Entscheidung am Handy: Üben oder Kenne ich. Ohne Wetten, Taler oder Rekord.</p>
+          <p>Entscheidung am Handy: Üben oder Kenne ich. Ohne Wetten, Ruhm oder Rekord.</p>
         </div>
       </div>
     );
@@ -62,7 +62,7 @@ export default function FamiliePartyPracticeOffer({
       <div>
         <strong>{game.title} zuerst üben?</strong>
         <p>
-          Gleiche Bühne, gleiche Zeit: eine echte Übungsrunde ohne Wetten, Taler
+          Gleiche Bühne, gleiche Zeit: eine echte Übungsrunde ohne Wetten, Ruhm
           oder Rekord. Sechs Sekunden Entscheidung.
         </p>
       </div>

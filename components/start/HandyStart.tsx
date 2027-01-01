@@ -40,6 +40,7 @@ export default function HandyStart({
   personId,
   name,
   zuhause,
+  serie,
 }: {
   dateLabel: string;
   status: string;
@@ -54,6 +55,8 @@ export default function HandyStart({
   name?: string | null;
   /** W4 P4: wer gerade da ist (aus der bestehenden Anwesenheit). */
   zuhause?: Array<{ id: string; name: string; figur: FigurWerte }>;
+  /** W4 P10: Serie in Tagen (0 = keine Anzeige). */
+  serie?: number;
 }) {
   return (
     <main className="hstart" data-hstart aria-label="HausBoard Start">
@@ -91,6 +94,11 @@ export default function HandyStart({
         <p className="hstart__status" role="status">
           {status}
         </p>
+        {serie && serie > 0 ? (
+          <p className="hstart__serie" data-hstart-serie>
+            {serie === 1 ? "Serie: 1 Tag" : `Serie: ${serie} Tage`}
+          </p>
+        ) : null}
         {feldHref ? (
           <Link className="hstart__pill hstart__pill--link" href={feldHref} data-hstart-field>
             {field}

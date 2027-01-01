@@ -67,7 +67,7 @@ function Stage({ fp, code, now }: { fp: PublicFamiliePartyState; code: string; n
               <strong>{row.name}</strong>
               <span>{row.keys} Schlüssel</span>
               <span>{row.hits} Finaltreffer</span>
-              <span>{row.coins} Taler</span>
+              <span>{row.coins} Ruhm</span>
             </li>
           ))}
         </ol>
@@ -98,7 +98,7 @@ function Stage({ fp, code, now }: { fp: PublicFamiliePartyState; code: string; n
         {game.status === "auswahl"
           ? `${game.chooserName ?? "Die aktive Person"} wählt · noch ${secondsLeft(game.choiceEndsAt ?? now, now)} Sekunden`
           : game.status === "wetten"
-            ? `Noch ${secondsLeft(game.bettingEndsAt, now)} ${secondsLeft(game.bettingEndsAt, now) === 1 ? "Sekunde" : "Sekunden"} · Einsatz 1 bis 10 Taler`
+            ? `Noch ${secondsLeft(game.bettingEndsAt, now)} ${secondsLeft(game.bettingEndsAt, now) === 1 ? "Sekunde" : "Sekunden"} · Einsatz 1 bis 10 Ruhm`
             : game.status === "lauf"
             ? `Noch ${secondsLeft(game.endsAt, now)} ${secondsLeft(game.endsAt, now) === 1 ? "Sekunde" : "Sekunden"}`
             : "Die Auswertung steht am TV."}
@@ -151,7 +151,7 @@ function Stage({ fp, code, now }: { fp: PublicFamiliePartyState; code: string; n
                 <select name="stake" defaultValue="2">
                   {Array.from({ length: 10 }, (_, index) => index + 1).map((value) => (
                     <option key={value} value={value}>
-                      {value} Zuschauer-Taler
+                      {value} Zuschauer-Ruhm
                     </option>
                   ))}
                 </select>
@@ -191,7 +191,7 @@ export default function FamiliePartySpectator({
         </div>
         <div className="fp-watch__meta">
           <span>Raum {room.code}</span>
-          <span>{fp.spectatorCoins ?? 0} Zuschauer-Taler</span>
+          <span>{fp.spectatorCoins ?? 0} Zuschauer-Ruhm</span>
         </div>
       </header>
       <Stage fp={fp} code={code} now={room.now} />

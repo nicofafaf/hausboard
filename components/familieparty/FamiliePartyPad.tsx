@@ -154,7 +154,7 @@ function DuelPanel({
   return (
     <Karte as="section" className={`fp-pad__duel${done ? " is-done" : ""}`} aria-live="assertive" aria-label="Duell">
       <p className="fp-pad__kicker">
-        Duell · Best of 3 · Einsatz {shown.stake} Taler
+        Duell · Best of 3 · Einsatz {shown.stake} Ruhm
       </p>
       <h3 className="fp-pad__duel-title">
         <span>{shown.challengerName}</span>
@@ -829,7 +829,7 @@ function MinigamePanel({
       ) : null}
       {game.status === "uebung" && game.practice?.result ? (
         <div className="fp-practice-result">
-          <p className="gamepad__hint">Übung vorbei. Kein Taler, kein Rekord – nur euer Kernwert.</p>
+          <p className="gamepad__hint">Übung vorbei. Kein Ruhm, kein Rekord – nur euer Kernwert.</p>
           <ul className="fp-pad__odds">
             {game.practice.result.rows.map((row) => (
               <li key={row.playerId}>
@@ -906,7 +906,7 @@ function MinigamePanel({
           </ul>
           {game.myBet ? (
             <p className="fp-pad__status">
-              Dein Einsatz: {game.myBet.stake} Taler auf {game.myBet.pickName} · Quote{" "}
+              Dein Einsatz: {game.myBet.stake} Ruhm auf {game.myBet.pickName} · Quote{" "}
               {game.myBet.odds.toFixed(1).replace(".", ",")}
             </p>
           ) : (
@@ -927,7 +927,7 @@ function MinigamePanel({
                 <select name="stake" defaultValue="2">
                   {Array.from({ length: 10 }, (_, index) => index + 1).map((value) => (
                     <option key={value} value={value}>
-                      {value} Taler
+                      {value} Ruhm
                     </option>
                   ))}
                 </select>
@@ -959,7 +959,7 @@ function MinigamePanel({
         <>
           <p className="fp-pad__status" role="status">
             {result.ranking.length > 0
-              ? result.ranking.map((row) => `${row.name}: +${row.award} Taler`).join(" · ")
+              ? result.ranking.map((row) => `${row.name}: +${row.award} Ruhm`).join(" · ")
               : "Diesmal ohne gültige Wertung."}
           </p>
           {result.recordLine ? (
@@ -971,7 +971,7 @@ function MinigamePanel({
           ) : null}
           {result.solution ? <p className="gamepad__hint">Auflösung: {result.solution}</p> : null}
           {result.consolationIds.includes(meId) ? (
-            <p className="gamepad__hint">Trost-Taler: +1 Taler, weil du unter 5 Talern lagst.</p>
+            <p className="gamepad__hint">Trost-Ruhm: +1 Ruhm, weil du unter 5 Ruhmn lagst.</p>
           ) : null}
         </>
       ) : null}
@@ -1097,7 +1097,7 @@ function ShopPanel({
   return (
     <details className="fp-pad__drawer">
       <summary>
-        Shop <span>{fp.shopLockReason ?? `${coins} Taler`}</span>
+        Shop <span>{fp.shopLockReason ?? `${coins} Ruhm`}</span>
       </summary>
       <p className="gamepad__hint">
         Höchstens 3 Gegenstände und ein Kauf pro Runde. Kaufen nur, wenn du dran bist.
@@ -1189,7 +1189,7 @@ function JunctionPanel({
               >
                 <span className="fp-junction__label">{option.label}</span>
                 <span className="fp-junction__meta">
-                  {route} · {option.cost > 0 ? `${option.cost} Taler` : "kostenlos"}
+                  {route} · {option.cost > 0 ? `${option.cost} Ruhm` : "kostenlos"}
                 </span>
                 {folge ? <span className="fp-junction__meta">{folge}</span> : null}
               </SekundaerKnopf>
@@ -1413,7 +1413,7 @@ export default function FamiliePartyPad({
         <p className="gamepad__meta">
           Runde {fp.round} von {fp.totalRounds} · {fp.modeLabel}
         </p>
-        <p className="fp-pad__coins">{myCoins} Taler</p>
+        <p className="fp-pad__coins">{myCoins} Ruhm</p>
       </div>
 
       {fp.duel || fp.lastDuel ? (
@@ -1445,7 +1445,7 @@ export default function FamiliePartyPad({
       <Karte as="div" className="fp-pad__own" aria-label="Dein Stand">
         <span>{total(myKeys)} Schlüssel</span>
         <span>Feld {myFieldNumber} von 20</span>
-        <span>{myCoins} Taler</span>
+        <span>{myCoins} Ruhm</span>
         <span>{fp.sterne[meId] ?? 0} Sterne</span>
       </Karte>
       {total(myKeys) > 0 ? <p className="fp-pad__keys">{keyText(myKeys)}</p> : null}
@@ -1463,7 +1463,7 @@ export default function FamiliePartyPad({
                 <input type="hidden" name="code" value={code} />
                 <input type="hidden" name="offen" value="1" />
                 <PrimaerKnopf type="submit" className="fp-pad__zoll-btn">
-                  Brücke öffnen · alle +1 Taler
+                  Brücke öffnen · alle +1 Ruhm
                 </PrimaerKnopf>
               </form>
               <form
@@ -1555,7 +1555,7 @@ export default function FamiliePartyPad({
                     <select name="stake" defaultValue="2">
                       {Array.from({ length: 10 }, (_, index) => index + 1).map((value) => (
                         <option key={value} value={value}>
-                          {value} Taler
+                          {value} Ruhm
                         </option>
                       ))}
                     </select>
@@ -1581,7 +1581,7 @@ export default function FamiliePartyPad({
           {myTurn && fp.encounter ? (
             <Karte as="div" className="fp-pad__encounter">
               <p>
-                Begegnung: {fp.encounter.amount} Taler oder Bukowski-Armband. Ohne Armband zahlst du
+                Begegnung: {fp.encounter.amount} Ruhm oder Bukowski-Armband. Ohne Armband zahlst du
                 beim Weitergehen.
               </p>
               {(fp.inventory[meId] ?? []).includes("bukowski") ? (
@@ -1625,9 +1625,9 @@ export default function FamiliePartyPad({
 
       <p className="gamepad__hint">
         {fp.lastRoundDouble && fp.round >= fp.totalRounds
-          ? "Letzte fünf Runden: Taler auf Feldern zählen doppelt."
+          ? "Letzte fünf Runden: Ruhm auf Feldern zählen doppelt."
           : fp.lastRoundDouble
-            ? "Die letzten fünf Runden verdoppeln Taler auf Feldern."
+            ? "Die letzten fünf Runden verdoppeln Ruhm auf Feldern."
             : "Wer führt, trägt die Laterne. Verfolger bekommen bei 1 oder 2 Aufwind."}
       </p>
       {fp.drinks ? (

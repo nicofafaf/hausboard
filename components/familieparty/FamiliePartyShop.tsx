@@ -1,6 +1,6 @@
 /**
  * Shop-Ansicht mit den neun Item-Icons aus `public/assets/familieparty/shop/`
- * und der Währungsleiste (Taler plus drei Schlüsselarten) aus `currency/`.
+ * und der Währungsleiste (Ruhm plus drei Schlüsselarten) aus `currency/`.
  *
  * Dieselbe Komponente dient am TV (nur Anzeige) und am Handy (mit Kaufen).
  * Sie entscheidet nichts: Preis, Sperre und Inventar kommen aus dem
@@ -45,7 +45,7 @@ export function FamiliePartyCurrencyBar({
   extra?: string | null;
 }) {
   const entries: { id: string; label: string; value: number }[] = [
-    { id: "taler", label: "Taler", value: coins },
+    { id: "taler", label: "Ruhm", value: coins },
   ];
   if (keys) {
     entries.push(
@@ -56,7 +56,7 @@ export function FamiliePartyCurrencyBar({
   }
 
   return (
-    <ul className={styles.currency} style={themeVars} aria-label="Taler und Schlüssel">
+    <ul className={styles.currency} style={themeVars} aria-label="Ruhm und Schlüssel">
       {entries.map((entry) => (
         <li key={entry.id} className={styles.currencyItem}>
           <img className={styles.currencyIcon} src={fpCurrencyAsset(entry.id)} alt="" width={256} height={256} />
@@ -143,7 +143,7 @@ export function FamiliePartyShop({ items, coins, keys, buy = null, label = "Shop
               className="btn btn--quiet"
               disabled={buy.disabled || Boolean(buy.lockReason) || coins < 20}
             >
-              Stern · 20 Taler
+              Stern · 20 Ruhm
             </button>
           </form>
           <form action={familiepartyKeyAction}>
@@ -153,7 +153,7 @@ export function FamiliePartyShop({ items, coins, keys, buy = null, label = "Shop
               className="btn btn--quiet"
               disabled={buy.disabled || Boolean(buy.lockReason) || coins < 5}
             >
-              Schlüssel · 5 Taler
+              Schlüssel · 5 Ruhm
             </button>
           </form>
         </div>

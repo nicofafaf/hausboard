@@ -35,7 +35,7 @@ const ZIELE = [
 const ZUSTAENDE = [
   /^Lobby öffnen · Code und QR am TV$/,
   /^\d+ Minispiele · 20 Minuten · ohne Einsatz$/,
-  /^Ein Minispiel · ohne Brett und ohne Taler$/,
+  /^Ein Minispiel · ohne Brett und ohne Ruhm$/,
   /^Einzelspiel · ohne Raum und Code$/,
 ];
 

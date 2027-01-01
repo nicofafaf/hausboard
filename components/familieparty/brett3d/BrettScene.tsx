@@ -127,7 +127,7 @@ function mitFarbe(geometry: THREE.BufferGeometry, farbe: string): THREE.BufferGe
   return geometry;
 }
 
-/** Dorthin springt der Taler. */
+/** Dorthin springt der Ruhm. */
 export const BRETT_COUNTER_POSITION: BrettPoint = { x: -0.02, z: 0.235 };
 
 // --- Icons --------------------------------------------------------------

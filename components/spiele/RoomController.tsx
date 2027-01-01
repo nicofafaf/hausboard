@@ -141,7 +141,7 @@ export default function RoomController({
                 Übungskarte ausprobieren
               </SekundaerKnopf>
               <p className="gamepad__hint">
-                Eine Karte aus dem Katalog ohne Taler, Rekord oder Wertung.
+                Eine Karte aus dem Katalog ohne Ruhm, Rekord oder Wertung.
               </p>
             </form>
           ) : null}

@@ -104,7 +104,7 @@ export default function SofortTv() {
             <div>
               <p className={styles.kicker}>FamilieParty · ohne Partie</p>
               <h1>Sofortspiel</h1>
-              <p className={styles.lead}>Ein Spiel, ein Durchgang, ein Sieger. Kein Brett, keine Taler.</p>
+              <p className={styles.lead}>Ein Spiel, ein Durchgang, ein Sieger. Kein Brett, keine Ruhm.</p>
             </div>
           </header>
           {error ? (

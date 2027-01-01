@@ -347,7 +347,7 @@ export default function SchleuseStage({
           ) : (
             <p className={styles.hint}>
               {inPractice
-                ? "Proberunde: keine Taler, kein Rekord, kein Einfluss auf das Spiel."
+                ? "Proberunde: keine Ruhm, kein Rekord, kein Einfluss auf das Spiel."
                 : "Halten füllt die Kammer. Loslassen stoppt das Wasser. Die Marke ist eingraviert."}
             </p>
           )}

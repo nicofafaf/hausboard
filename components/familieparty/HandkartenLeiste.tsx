@@ -126,7 +126,7 @@ export default function HandkartenLeiste({
                     setGewaehlt(karte.id);
                   }}
                   aria-disabled={Boolean(grund) || pending}
-                  aria-label={`${karte.name}: ${karte.effect}${karte.kosten ? ` Kosten ${karte.kosten} Taler.` : ""}${
+                  aria-label={`${karte.name}: ${karte.effect}${karte.kosten ? ` Kosten ${karte.kosten} Ruhm.` : ""}${
                     grund ? ` Gesperrt: ${grund}` : ""
                   }`}
                 >
@@ -139,7 +139,7 @@ export default function HandkartenLeiste({
                   />
                   <span className="fp-hand__name">{karte.name}</span>
                   {karte.kosten > 0 ? (
-                    <span className="fp-hand__kosten">{karte.kosten} Taler</span>
+                    <span className="fp-hand__kosten">{karte.kosten} Ruhm</span>
                   ) : null}
                   <span className="fp-hand__wirkung">{karte.effect}</span>
                   <span className="fp-hand__zeit">

@@ -542,3 +542,11 @@
   color: #9aa3ad;
   white-space: nowrap;
 }
+
+/* W4 P10: ruhige Serie in Tagen. */
+.hstart__serie {
+  margin: 4px 0 0;
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.2;
+}

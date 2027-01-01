@@ -312,7 +312,7 @@ function TvJunction({
               >
                 <span className="fp-junction__label">{option.label}</span>
                 <span className="fp-junction__meta">
-                  {route} · {option.cost > 0 ? `${option.cost} Taler` : "kostenlos"}
+                  {route} · {option.cost > 0 ? `${option.cost} Ruhm` : "kostenlos"}
                 </span>
                 {folge ? <span className="fp-junction__meta">{folge}</span> : null}
               </SekundaerKnopf>
@@ -377,7 +377,7 @@ function DuelStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
     >
       <header className="fp-duel__head">
         <p className="fp-duel__kicker">
-          Duell · Best of 3 · Einsatz {duel.stake} Taler
+          Duell · Best of 3 · Einsatz {duel.stake} Ruhm
         </p>
         <p className="fp-duel__round">
           Runde {duel.round}
@@ -472,7 +472,7 @@ function DuelStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
             <img src="/assets/familieparty/cards/sonder-duell.svg" alt="" className="fp-duel__icon" />
             <div className="fp-duel__cardtext">
               <p className="fp-duel__cardtitle">Duellkarte</p>
-              <p>Best of 3 · Einsatz {duel.stake} Taler. Der Sieger nimmt den Einsatz.</p>
+              <p>Best of 3 · Einsatz {duel.stake} Ruhm. Der Sieger nimmt den Einsatz.</p>
             </div>
           </Karte>
           <p className="fp-duel__winner">{duel.winnerName ?? "Jemand"}</p>
@@ -636,7 +636,7 @@ function ResultStage({
               <span className="fp-podium__points">
                 {row.finalPoints} {row.finalPoints === 1 ? "Punkt" : "Punkte"}
               </span>
-              <span className="fp-podium__coins">{row.coins} Taler</span>
+              <span className="fp-podium__coins">{row.coins} Ruhm</span>
               <span className="fp-podium__stars">
                 {row.stars} {row.stars === 1 ? "Stern" : "Sterne"}
               </span>
@@ -659,7 +659,7 @@ function ResultStage({
               </span>
               <span className="fp-result__name">{row.name}</span>
               <span className="fp-result__stats">
-                {row.finalPoints} Punkte · {row.coins} Taler · {row.stars} Sterne
+                {row.finalPoints} Punkte · {row.coins} Ruhm · {row.stars} Sterne
               </span>
             </li>
           ))}
@@ -909,7 +909,7 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
       {game.status === "wetten" ? (
         <>
           <p className="fp-game__instruction">
-            {game.form === "time" ? "Zeitspiel" : game.form === "race" ? "Rennen" : game.form === "survival" ? "Überleben" : "Schätzen"} · Am Handy auf eine Person wetten · Einsatz 1 bis 10 Taler.
+            {game.form === "time" ? "Zeitspiel" : game.form === "race" ? "Rennen" : game.form === "survival" ? "Überleben" : "Schätzen"} · Am Handy auf eine Person wetten · Einsatz 1 bis 10 Ruhm.
           </p>
           <ul className="fp-game__entrants">
             {game.entrants.map((entry, index) => (
@@ -925,7 +925,7 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
               {game.bets.map((bet) => (
                 <li key={bet.playerId}>
                   {bet.playerName}: {bet.stake} auf {bet.pickName} · Quote {bet.odds.toFixed(1).replace(".", ",")}
-                  {bet.payout !== null ? ` · ${bet.payout} Taler` : ""}
+                  {bet.payout !== null ? ` · ${bet.payout} Ruhm` : ""}
                 </li>
               ))}
             </ul>
@@ -1067,7 +1067,7 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
           {game.result.ranking.map((row) => (
             <li key={row.playerId}>
               <span>{row.name}</span>
-              <strong>+{row.award} Taler</strong>
+              <strong>+{row.award} Ruhm</strong>
             </li>
           ))}
         </ol>
@@ -1092,7 +1092,7 @@ function ShopOffer({ fp }: { fp: PublicFamiliePartyState }) {
   const keys = activeId ? (fp.keys[activeId] ?? null) : null;
   return (
     <section className="fp-shop" aria-label="Shop-Angebot">
-      <p className="fp-shop__kicker">Shop-Angebot · Taler</p>
+      <p className="fp-shop__kicker">Shop-Angebot · Ruhm</p>
       <FamiliePartyShop items={fp.shop} coins={coins} keys={keys} label="Shop-Angebot am TV" />
     </section>
   );
@@ -1164,7 +1164,7 @@ function PlayerBar({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState
               <span className="fp-hud__stats">
                 <span className="fp-hud__stat">
                   <RollingNumber value={row.coins} />
-                  <small>Taler</small>
+                  <small>Ruhm</small>
                 </span>
                 <span className="fp-hud__stat">
                   <RollingNumber value={row.keys} />
@@ -1233,7 +1233,7 @@ function InventoryBoard({ room, fp }: { room: PublicRoom; fp: PublicFamilieParty
           return (
             <li key={player.id}>
               <span className="fp-bags__person">{player.name}</span>
-              <span className="fp-bags__coins">{fp.coins[player.id] ?? 0} Taler</span>
+              <span className="fp-bags__coins">{fp.coins[player.id] ?? 0} Ruhm</span>
               <span className="fp-bags__items">
                 {items.length === 0
                   ? "leer"
@@ -1641,7 +1641,7 @@ export default function FamiliePartyTv({
                   <input type="hidden" name="code" value={room.code} />
                   <input type="hidden" name="offen" value="1" />
                   <PrimaerKnopf type="submit" className="fp-zoll__btn">
-                    Brücke öffnen · alle +1 Taler
+                    Brücke öffnen · alle +1 Ruhm
                   </PrimaerKnopf>
                 </form>
                 <form action={familiepartyTvZollAction}>

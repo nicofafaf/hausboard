@@ -1,10 +1,10 @@
 import { Erfolg, Icon, Karte, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import HandOverForm from "@/components/haushalt/HandOverForm";
 import FotoBeweis from "@/components/haushalt/FotoBeweis";
+import AbschlussKnopf from "@/components/haushalt/AbschlussKnopf";
 import TradeForm from "@/components/haushalt/TradeForm";
 import { shortTitle } from "@/lib/haushalt/shortTitles";
 import {
-  completeTaskAction,
   redeemJokerAction,
   takeTaskAction,
   triggerOnUseAction,
@@ -159,13 +159,13 @@ export default function TaskCard({
         ) : task.status === "pending" ? (
           <span className="task__status">wartet auf Bestätigung</span>
         ) : canComplete && !guestTake ? (
-          <form action={completeTaskAction} className="inline">
-            <input type="hidden" name="taskId" value={task.id} />
-            <input type="hidden" name="personId" value={viewerId} />
-            <PrimaerKnopf type="submit">
-              {task.scope === "SHARED" ? "Fertig melden" : "Erledigt"}
-            </PrimaerKnopf>
-          </form>
+          <AbschlussKnopf
+            taskId={task.id}
+            personId={viewerId}
+            title={task.title}
+            points={task.points}
+            label={task.scope === "SHARED" ? "Fertig melden" : "Erledigt"}
+          />
         ) : null}
 
         {!guestTake && !done && task.status !== "pending" && task.scope === "SHARED" && !task.assigneeId ? (

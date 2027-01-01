@@ -29,7 +29,7 @@ import BrettScene, {
  * Das echte 3D-Brett am TV.
  *
  * Eine Quelle: der Serverstand. Figuren stehen auf ihren Feldern, laufen
- * während der Zug-Sequenz Feld für Feld, der Talerstand ist der Serverstand.
+ * während der Zug-Sequenz Feld für Feld, der Ruhmstand ist der Serverstand.
  * Es gibt keine Demo-Daten und keine Knöpfe in der Szene.
  *
  * Die Kamera folgt der aktiven Figur. Während des Feldreizes zoomt sie leicht
