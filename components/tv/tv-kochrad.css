@@ -1,0 +1,216 @@
+/*
+ * W5 P12: Koch-Rad am TV. Palette #0b0d10, #c9a227, #f2efe9, #9aa3ad.
+ * Kein Neon, kein Blau, kein :has(), kein color-mix(), kein subgrid.
+ * TV-Schrift ≥ 28 px, Ziele ≥ 56 px, kein Scrollen.
+ */
+
+.tkr {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  gap: 8px;
+  padding: 8px 40px 8px;
+  overflow: hidden;
+  background: #0b0d10;
+  color: #f2efe9;
+}
+
+.tkr__kopf {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex: 0 0 auto;
+}
+
+.tkr__titel {
+  margin: 0;
+  color: #f2efe9;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Liberation Serif",
+    "DejaVu Serif", "Times New Roman", serif;
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.tkr__unter {
+  margin: 0;
+  color: #c9a227;
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.tkr__buehne {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(24px, 4vw, 72px);
+  min-height: 0;
+}
+
+.tkr__radwrap {
+  position: relative;
+  flex: 0 0 auto;
+  width: min(60vh, 440px);
+  height: min(60vh, 440px);
+  max-width: 44vw;
+  max-height: 44vw;
+}
+
+.tkr__zeiger {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  margin-left: -14px;
+  border-left: 14px solid transparent;
+  border-right: 14px solid transparent;
+  border-top: 24px solid #f2efe9;
+}
+
+.tkr__rad {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.tkr__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tkr__seite {
+  display: flex;
+  flex: 1 1 320px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 28px;
+  min-width: 0;
+  max-width: 520px;
+}
+
+.tkr__ergebnis {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  min-height: 150px;
+}
+
+.tkr__sieger {
+  margin: 0;
+  color: #f2efe9;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Liberation Serif",
+    "DejaVu Serif", "Times New Roman", serif;
+  font-size: 44px;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.tkr__regel {
+  display: block;
+  width: 64px;
+  height: 2px;
+  background: #c9a227;
+}
+
+.tkr__tipp {
+  margin: 0;
+  color: #c9a227;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.tkr__wartet {
+  margin: 0;
+  color: #9aa3ad;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.tkr__aktionen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.tkr__btn {
+  min-width: 56px;
+  min-height: 56px;
+  padding: 0 28px;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  border-radius: 999px;
+  background: rgba(242, 239, 233, 0.04);
+  color: #f2efe9;
+  font: inherit;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tkr__btn--haupt {
+  border-color: #c9a227;
+  background: #c9a227;
+  color: #0b0d10;
+  font-weight: 600;
+}
+
+.tkr__btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.tkr__btn:focus,
+.tkr__btn:focus-visible {
+  outline: 3px solid #f2efe9;
+  outline-offset: 3px;
+}
+
+.tkr__leer {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.tkr__leer-text {
+  margin: 0;
+  color: #f2efe9;
+  font-size: 34px;
+  line-height: 1.2;
+}
+
+@media (max-height: 560px) {
+  .tkr {
+    padding: 4px 24px 4px;
+  }
+  .tkr__titel {
+    font-size: 32px;
+  }
+  .tkr__radwrap {
+    width: min(58vh, 300px);
+    height: min(58vh, 300px);
+  }
+  .tkr__sieger {
+    font-size: 34px;
+  }
+  .tkr__ergebnis {
+    min-height: 110px;
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tkr__rad {
+    transition: none !important;
+  }
+}
