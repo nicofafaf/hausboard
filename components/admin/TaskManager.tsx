@@ -31,6 +31,8 @@ export interface ManagerTask {
   scope: "SHARED" | "PRIVATE";
   rhythmType: string;
   dueOn: string | null;
+  /** Nur bei „alle X Tage“: Abstand in Tagen. */
+  everyDays?: number | null;
   ownerIds: string[];
   archived: boolean;
   /** Wer sie zuletzt gemacht hat und wann. */
@@ -72,6 +74,7 @@ function emptyTask(areas: ManagerArea[]): TaskFormValues {
     points: "5",
     dueOn: "",
     ownerIds: [],
+    everyDays: "",
   };
 }
 
@@ -164,6 +167,7 @@ export default function TaskManager({
       points: String(task.points),
       dueOn: task.dueOn ?? "",
       ownerIds: task.ownerIds,
+      everyDays: task.everyDays ? String(task.everyDays) : "",
     });
     setTaskOpen(true);
   };
@@ -393,6 +397,26 @@ export default function TaskManager({
                 />
               </div>
             ) : null}
+
+            {taskForm.rhythm === "every_x_days" ? (
+              <div>
+                <label className="manage__label" htmlFor="task-every-days">
+                  Alle X Tage
+                </label>
+                <input
+                  id="task-every-days"
+                  type="number"
+                  inputMode="numeric"
+                  className="admin__input"
+                  min={2}
+                  max={60}
+                  step={1}
+                  value={taskForm.everyDays ?? ""}
+                  placeholder="z. B. 3"
+                  onChange={(event) => setTaskForm({ ...taskForm, everyDays: event.target.value })}
+                />
+              </div>
+            ) : null}
           </div>
 
           <PointsField
@@ -593,8 +617,10 @@ export default function TaskManager({
                     <div className="manage__task-main">
                       <strong>{task.title}</strong>
                       <span className="manage__muted">
-                        {TASK_RHYTHM_OPTIONS.find((option) => option.value === task.rhythmType)
-                          ?.label ?? task.rhythmType}
+                        {task.rhythmType === "every_x_days" && task.everyDays
+                          ? `Alle ${task.everyDays} Tage`
+                          : (TASK_RHYTHM_OPTIONS.find((option) => option.value === task.rhythmType)
+                              ?.label ?? task.rhythmType)}
                         {task.rhythmType === "once" && task.dueOn ? ` · ${task.dueOn}` : ""}
                         {task.scope === "PRIVATE" ? " · privat" : ""}
                         {task.points > 0 ? ` · ${task.points} Punkte` : ""}

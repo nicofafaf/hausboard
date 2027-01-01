@@ -245,6 +245,7 @@ model Task {
   seasonTo   String? // seasonal, z. B. "03-31"
   cadence    String? // seasonal, z. B. "weekly"
   dueOn      String? // once: fester Kalendertag "YYYY-MM-DD"
+  everyDays  Int? // every_x_days: Intervall in Tagen (2–60)
   archivedAt DateTime? // archiviert: bleibt im Verlauf, verschwindet aus den Ansichten
   /// Im Papierkorb seit; null = nicht gelöscht. Nach 30 Tagen endgültig weg.
   deletedAt  DateTime?

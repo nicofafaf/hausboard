@@ -12,6 +12,7 @@
  * gibt es den Hinweis nur, wenn mindestens eine Aufgabe überfällig ist.
  */
 import { diffDays } from "../date";
+import { everyDaysOf } from "../rhythm";
 import { buildTaskViews, type TaskView } from "./board";
 import { buildTvHouse } from "./tvHouse";
 import type { Snapshot } from "../types";
@@ -83,6 +84,13 @@ function overdueDays(task: TaskView, dayKey: string): number {
     const late = task.dueOn ? diffDays(task.dueOn, dayKey) : 1;
     return Math.max(1, late);
   }
+  if (task.rhythm.type === "every_x_days") {
+    const x = everyDaysOf(task.rhythm);
+    return Math.max(1, (since ?? x + 1) - x);
+  }
+  if (task.rhythm.type === "monthly") {
+    return Math.max(1, (since ?? 31) - 30);
+  }
   const days = interval[task.rhythm.type];
   if (days === undefined) return 1;
   return Math.max(1, (since ?? days + 1) - days);
@@ -107,6 +115,15 @@ function nextSlack(task: TaskView): number {
     every_2_3_weeks: 21,
   };
   if (task.rhythm.type === "daily") return 1000;
+  if (task.rhythm.type === "every_x_days") {
+    const x = everyDaysOf(task.rhythm);
+    if (since === null) return -1;
+    return Math.max(0, x + 7 - since);
+  }
+  if (task.rhythm.type === "monthly") {
+    if (since === null) return -1;
+    return Math.max(0, 60 - since);
+  }
   const dueAt = slack[task.rhythm.type];
   if (dueAt === undefined) return 500;
   if (since === null) return -1;

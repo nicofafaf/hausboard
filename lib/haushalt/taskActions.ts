@@ -52,7 +52,14 @@ async function uniqueId(kind: "task" | "area", base: string): Promise<string> {
 
 /** Vorhandene Zusatzangaben (Monate, Saison) beim Bearbeiten erhalten. */
 function mergedRhythm(
-  old: { rhythm: string; monthsCsv: string | null; seasonFrom: string | null; seasonTo: string | null; cadence: string | null },
+  old: {
+    rhythm: string;
+    monthsCsv: string | null;
+    seasonFrom: string | null;
+    seasonTo: string | null;
+    cadence: string | null;
+    everyDays?: number | null;
+  },
   next: RhythmSpec,
 ): RhythmSpec {
   if (old.rhythm !== next.type) return next;
@@ -67,6 +74,7 @@ function mergedRhythm(
     seasonFrom: old.seasonFrom,
     seasonTo: old.seasonTo,
     cadence: old.cadence,
+    everyDays: old.everyDays ?? next.everyDays ?? null,
   };
 }
 

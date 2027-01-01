@@ -110,6 +110,7 @@ export default async function ManagePage({
           scope: task.scope,
           rhythmType: task.rhythm.type,
           dueOn: task.dueOn,
+          everyDays: task.rhythm.everyDays ?? null,
           ownerIds: task.ownerIds,
           archived: task.archived,
           lastCompletedOn: lastByTask.get(task.id)?.lastCompletedOn ?? null,

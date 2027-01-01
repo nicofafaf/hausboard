@@ -5,12 +5,20 @@
  */
 import { isDayKey } from "../date";
 import { rulePoints } from "../pointsRules";
-import type { RhythmSpec, RhythmType } from "../rhythm";
+import {
+  normalizeEveryDays,
+  EVERY_X_DAYS_MAX,
+  EVERY_X_DAYS_MIN,
+  type RhythmSpec,
+  type RhythmType,
+} from "../rhythm";
 import type { Scope } from "../types";
 
 export const TASK_RHYTHM_OPTIONS: { value: RhythmType; label: string }[] = [
   { value: "daily", label: "Täglich" },
   { value: "weekly", label: "Wöchentlich" },
+  { value: "monthly", label: "Monatlich" },
+  { value: "every_x_days", label: "Alle X Tage" },
   { value: "weekly_rotation", label: "Wöchentlich (Rotation)" },
   { value: "every_2_weeks", label: "Alle 2 Wochen" },
   { value: "every_4_weeks", label: "Alle 4 Wochen" },
@@ -59,6 +67,8 @@ export interface TaskFormValues {
   points: string | number;
   dueOn: string;
   ownerIds: string[];
+  /** Nur bei „alle X Tage“: Abstand in Tagen (2–60). */
+  everyDays?: string | number;
 }
 
 export interface NormalizedTask {
@@ -127,6 +137,15 @@ export function parseTaskForm(
       return { ok: false, error: "Für eine einmalige Aufgabe bitte ein Datum wählen." };
     }
     rhythm = { type: "once", dueOn: values.dueOn };
+  } else if (rhythmType === "every_x_days") {
+    const everyDays = normalizeEveryDays(values.everyDays);
+    if (everyDays === null) {
+      return {
+        ok: false,
+        error: `Für „alle X Tage“ bitte eine ganze Zahl von ${EVERY_X_DAYS_MIN} bis ${EVERY_X_DAYS_MAX} angeben.`,
+      };
+    }
+    rhythm = { type: "every_x_days", everyDays };
   } else {
     rhythm = { type: rhythmType };
   }

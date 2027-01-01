@@ -3,12 +3,14 @@
  * Reine Funktionen ohne DB-Zugriff – dadurch direkt testbar.
  */
 import {
+  addDays,
   dayMonth,
   diffDays,
   inSeason,
   monthKeyOf,
   monthOf,
   startOfIsoWeek,
+  yearOf,
   weekKeyOf,
   type DayKey,
 } from "./date";
@@ -18,6 +20,8 @@ export type RhythmType =
   | "daily"
   | "weekly"
   | "weekly_rotation"
+  | "monthly"
+  | "every_x_days"
   | "every_2_weeks"
   | "every_4_weeks"
   | "every_2_3_weeks"
@@ -40,6 +44,8 @@ export interface RhythmSpec {
   cadence?: string | null;
   /** Nur bei once: fester Kalendertag "YYYY-MM-DD". */
   dueOn?: string | null;
+  /** Nur bei every_x_days: Abstand in Tagen (2–60). */
+  everyDays?: number | null;
 }
 
 export interface RhythmEvaluation {
@@ -64,6 +70,26 @@ const INTERVAL_DAYS: Partial<Record<RhythmType, number>> = {
 
 /** Kulanz, bevor ein Intervall als "überfällig" gilt. */
 const GRACE_DAYS = 7;
+
+/** „Alle X Tage“: erlaubter Bereich und Vorgabe, wenn keine Zahl gesetzt ist. */
+export const EVERY_X_DAYS_MIN = 2;
+export const EVERY_X_DAYS_MAX = 60;
+export const EVERY_X_DAYS_DEFAULT = 3;
+
+/** Ganzzahliges Intervall 2…60; alles andere ergibt null. */
+export function normalizeEveryDays(value: unknown): number | null {
+  if (typeof value === "boolean" || value === null || value === undefined) return null;
+  if (typeof value === "string" && value.trim() === "") return null;
+  const number = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(number) || !Number.isInteger(number)) return null;
+  if (number < EVERY_X_DAYS_MIN || number > EVERY_X_DAYS_MAX) return null;
+  return number;
+}
+
+/** Intervall für „alle X Tage“; ohne gültige Zahl gilt die Vorgabe. */
+export function everyDaysOf(spec: Pick<RhythmSpec, "everyDays">): number {
+  return normalizeEveryDays(spec.everyDays) ?? EVERY_X_DAYS_DEFAULT;
+}
 
 const MONTH_NAMES = [
   "Januar",
@@ -97,6 +123,10 @@ export function rhythmLabel(spec: RhythmSpec): string {
       return "Wöchentlich";
     case "weekly_rotation":
       return "Wöchentlich (Rotation)";
+    case "monthly":
+      return "Monatlich";
+    case "every_x_days":
+      return `Alle ${everyDaysOf(spec)} Tage`;
     case "every_2_weeks":
       return "Alle 2 Wochen";
     case "every_4_weeks":
@@ -147,6 +177,10 @@ export function occurrenceKeyFor(
       return weekKeyOf(dayKey);
     case "semiannual":
       return spec.months && spec.months.length > 0 ? monthKeyOf(dayKey) : dayKey;
+    case "monthly":
+      return monthKeyOf(dayKey);
+    case "every_x_days":
+      return dayKey;
     case "once":
       return `once:${spec.dueOn ?? dayKey}`;
     case "on_use":
@@ -213,6 +247,29 @@ export function evaluateRhythm(
             ? `seit ${weeksLate} Wochen offen`
             : "diese Woche offen",
       };
+    }
+
+    case "monthly": {
+      const currentMonth = monthKeyOf(dayKey);
+      const doneThisMonth = lastCompletedOn !== null && monthKeyOf(lastCompletedOn) === currentMonth;
+      const monthsLate =
+        lastCompletedOn === null
+          ? 0
+          : yearOf(dayKey) * 12 + monthOf(dayKey) - (yearOf(lastCompletedOn) * 12 + monthOf(lastCompletedOn));
+      return {
+        ...base,
+        due: !doneThisMonth,
+        overdue: !doneThisMonth && monthsLate >= 2,
+        reason: doneThisMonth
+          ? "diesen Monat erledigt"
+          : monthsLate >= 2
+            ? `seit ${monthsLate} Monaten offen`
+            : "diesen Monat offen",
+      };
+    }
+
+    case "every_x_days": {
+      return intervalResult(base, everyDaysOf(spec), daysSince);
     }
 
     case "seasonal": {
@@ -303,6 +360,52 @@ export function evaluateRhythm(
         return { ...base, due: false, overdue: false, reason: "unbekannter Rhythmus" };
       }
       return intervalResult(base, interval, daysSince);
+    }
+  }
+}
+
+/** Ein Monat später, Tag auf Monatsende begrenzt (31.01. → 28.02.). */
+function addMonths(key: DayKey, months: number): DayKey {
+  const year = yearOf(key);
+  const month = monthOf(key);
+  const day = Number(key.slice(8, 10));
+  const total = year * 12 + (month - 1) + months;
+  const nextYear = Math.floor(total / 12);
+  const nextMonth = (total % 12) + 1;
+  const lastDay = new Date(Date.UTC(nextYear, nextMonth, 0)).getUTCDate();
+  const safeDay = Math.min(day, lastDay);
+  return `${String(nextYear).padStart(4, "0")}-${String(nextMonth).padStart(2, "0")}-${String(safeDay).padStart(2, "0")}`;
+}
+
+/**
+ * Nächstes Fälligkeitsdatum nach einer Erledigung. Die Aufgabe bleibt eine
+ * Zeile; das nächste Vorkommen bekommt sein eigenes Datum und seinen eigenen
+ * occurrenceKey. null = kein automatischer Termin (einmalig, nach Bedarf).
+ */
+export function nextDueOn(spec: RhythmSpec, completedOn: DayKey): DayKey | null {
+  switch (spec.type) {
+    case "daily":
+      return addDays(completedOn, 1);
+    case "weekly":
+    case "weekly_rotation":
+      return addDays(startOfIsoWeek(completedOn), 7);
+    case "monthly":
+      return addMonths(completedOn, 1);
+    case "every_x_days":
+      return addDays(completedOn, everyDaysOf(spec));
+    case "every_2_3_weeks":
+      return addDays(completedOn, 14);
+    case "seasonal":
+      return addDays(startOfIsoWeek(completedOn), 7);
+    case "semiannual":
+      if (spec.months && spec.months.length > 0) return null;
+      return addDays(completedOn, 182);
+    case "once":
+    case "on_use":
+      return null;
+    default: {
+      const interval = INTERVAL_DAYS[spec.type];
+      return interval ? addDays(completedOn, interval) : null;
     }
   }
 }

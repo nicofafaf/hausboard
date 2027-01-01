@@ -6,7 +6,7 @@ import type { CharacterStyles } from "@/lib/characters/assets";
 import { prisma } from "./db";
 import { addDays, isDayKey, todayKey, weekKeyOf } from "./date";
 import type { HistoryEntry } from "./haushalt/history";
-import type { RhythmSpec, RhythmType } from "./rhythm";
+import { normalizeEveryDays, type RhythmSpec, type RhythmType } from "./rhythm";
 import type { ScoreEntry } from "./haushalt/scores";
 import type { PushPrefs } from "./push/prefs";
 import { isTestAccountName } from "./haushalt/residents";
@@ -40,6 +40,7 @@ type RhythmRow = {
   seasonTo: string | null;
   cadence: string | null;
   dueOn?: string | null;
+  everyDays?: number | null;
 };
 
 function toRhythmSpec(row: RhythmRow): RhythmSpec {
@@ -55,6 +56,7 @@ function toRhythmSpec(row: RhythmRow): RhythmSpec {
     seasonTo: row.seasonTo,
     cadence: row.cadence,
     dueOn: row.dueOn ?? null,
+    everyDays: normalizeEveryDays(row.everyDays ?? null),
   };
 }
 
@@ -66,6 +68,7 @@ function rhythmColumns(spec: RhythmSpec) {
     seasonTo: spec.seasonTo ?? null,
     cadence: spec.cadence ?? null,
     dueOn: spec.type === "once" ? (spec.dueOn ?? null) : null,
+    everyDays: spec.type === "every_x_days" ? (normalizeEveryDays(spec.everyDays) ?? 3) : null,
   };
 }
 
@@ -84,6 +87,7 @@ function toTaskRecord(row: {
   seasonTo: string | null;
   cadence: string | null;
   dueOn?: string | null;
+  everyDays?: number | null;
   assigneeId?: string | null;
   owners: { personId: string }[];
   area: { ownerIds: string[]; type: string };
