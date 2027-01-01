@@ -1,8 +1,17 @@
 #!/usr/bin/env node
 /**
- * Welle W8 P4 – Fokus-Rundlauf: Tastaturfokus über alle Dialoge und die
+ * Welle W8 P4 / W9 P3 – Fokus-Rundlauf: Tastaturfokus über alle Dialoge und die
  * Fernbedienungs-Seite. Jeder Dialog/Overlay hat einen eigenen Prüfpunkt:
- * sichtbarer Startfokus, sichtbarer Fokusring, Schließen per Taste/Knopf.
+ * sichtbarer Startfokus, sichtbarer Fokusring, Tab-Ring (Fokus bleibt im
+ * Dialog, jedes Ziel mit Ring und mindestens 44 px), Schließen per Taste/Knopf.
+ *
+ * W9 P3: Die zehn früher übersprungenen Dialoge öffnen echte Testauslöser
+ * (`?test_dialog=…`, nur mit HAUSBOARD_TEST_DIALOGE=1 auf dem Prüfserver):
+ * TaskSheet, SonntagWochenzielMoment, AbendBlatt, DishSheet, MissingSheet,
+ * MomentOverlay, KopfgeldHand, NullstundeHand, SchwarzmarktHand; Koppeln im
+ * Verbund auf /fernbedienung. Dazu Negativproben: unbekannte Parameter und
+ * fehlende Parameter öffnen nichts.
+ *
  * Aufruf: node scripts/w8-p4-check.mjs
  */
 import fs from "node:fs";
@@ -13,14 +22,16 @@ const DEPS = "/tmp/chromedeps/root";
 if (fs.existsSync(`${DEPS}/usr/lib/x86_64-linux-gnu`)) {
   process.env.LD_LIBRARY_PATH =
     process.env.LD_LIBRARY_PATH || `${DEPS}/usr/lib/x86_64-linux-gnu:${DEPS}/lib/x86_64-linux-gnu`;
-  process.env.FONTCONFIG_PATH = process.env.FONTCONFIG_PATH || `${DEPS}/etc/fonts`;
+  process.env.FONTCONFIG_PATH = process.env.FONTCONFIG_PATH || "/tmp/chromedeps/etc/fonts";
 }
 
 const { chromium } = await import("playwright");
 const { startTvCheck } = await import("./lib/tv-check-env.mjs");
 
 const OUT = path.join(ROOT, "screenshots", "w8");
+const OUT_W9 = path.join(ROOT, "screenshots", "w9");
 fs.mkdirSync(OUT, { recursive: true });
+fs.mkdirSync(OUT_W9, { recursive: true });
 
 const heuteBerlin = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
 const results = [];
@@ -33,47 +44,77 @@ function ok(name, text) {
   results.push({ name, status: "OK", text });
   console.log(`OK   ${name} — ${text}`);
 }
-function skipped(name, text) {
-  skip += 1;
-  results.push({ name, status: "SKIP", text });
-  console.log(`SKIP ${name} — ${text}`);
-}
 function fail(name, text) {
   red += 1;
   results.push({ name, status: "ROT", text });
   console.log(`ROT  ${name} — ${text}`);
 }
-
-/** Fokusstand im Browser lesen: wer hat den Fokus, Ring ja/nein, Größe. */
-async function fokusInfo(page, dialogSel) {
-  return page.evaluate((sel) => {
-    const dialog = sel ? document.querySelector(sel) : null;
-    const el = document.activeElement;
-    if (!el || el === document.body || el === document.documentElement) {
-      return { tag: "body", inside: false, ring: false, w: 0, h: 0, label: "" };
-    }
-    const style = getComputedStyle(el);
-    const outline = style.outlineStyle !== "none" && parseFloat(style.outlineWidth) >= 2;
-    const shadow = style.boxShadow && style.boxShadow !== "none";
-    const r = el.getBoundingClientRect();
-    return {
-      tag: el.tagName.toLowerCase(),
-      cls: String(el.className || "").split(" ")[0],
-      label: (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 30),
-      inside: dialog ? Boolean(dialog.contains(el) || el === dialog) : true,
-      ring: Boolean(outline || shadow),
-      w: Math.round(r.width),
-      h: Math.round(r.height),
-    };
-  }, dialogSel);
+function slug(text) {
+  return String(text).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }
 
-/** Startfokus + Ring + Schließen für einen offenen Dialog prüfen. */
-async function pruefeDialog(page, name, dialogSel, { escape = true, closeSel = null, shot = true } = {}) {
+/** Fokusstand im Browser lesen: wer hat den Fokus, Ring ja/nein, Größe. */
+async function fokusInfo(page, dialogSel, minSize = 44) {
+  return page.evaluate(
+    ({ sel, min }) => {
+      const dialog = sel ? document.querySelector(sel) : null;
+      const el = document.activeElement;
+      if (!el || el === document.body || el === document.documentElement) {
+        return { tag: "body", inside: false, ring: false, w: 0, h: 0, label: "", klein: true, ueberlauf: false };
+      }
+      const style = getComputedStyle(el);
+      const outline = style.outlineStyle !== "none" && parseFloat(style.outlineWidth) >= 2;
+      const shadow = style.boxShadow && style.boxShadow !== "none";
+      const r = el.getBoundingClientRect();
+      return {
+        tag: el.tagName.toLowerCase(),
+        cls: String(el.className || "").split(" ")[0],
+        label: (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 30),
+        inside: dialog ? Boolean(dialog.contains(el) || el === dialog) : true,
+        ring: Boolean(outline || shadow),
+        w: Math.round(r.width),
+        h: Math.round(r.height),
+        klein: Math.round(r.width) < min || Math.round(r.height) < min,
+        ueberlauf: r.left < -1 || r.right > window.innerWidth + 1,
+      };
+    },
+    { sel: dialogSel, min: minSize },
+  );
+}
+
+/** Tab-Ring: Fokus bleibt im Dialog, jedes Ziel hat Ring und Größe, kein Überlauf. */
+async function tabRing(page, dialogSel, minSize = 44, schritte = 8) {
+  const stops = [];
+  for (let i = 0; i < schritte; i += 1) {
+    await page.keyboard.press("Tab");
+    const info = await fokusInfo(page, dialogSel, minSize);
+    stops.push(info);
+    if (!info.inside || info.tag === "body") {
+      return { ok: false, fehler: `Fokus verließ den Dialog nach ${i + 1} Tab (${info.tag}${info.cls ? "." + info.cls : ""})`, stops };
+    }
+    if (!info.ring) return { ok: false, fehler: `Tab-Ziel ${info.tag}.${info.cls} ohne Ring (${info.w}×${info.h})`, stops };
+    if (info.klein) return { ok: false, fehler: `Tab-Ziel ${info.tag}.${info.cls} zu klein ${info.w}×${info.h}`, stops };
+    if (info.ueberlauf) return { ok: false, fehler: `Tab-Ziel ${info.tag}.${info.cls} läuft seitlich über`, stops };
+  }
+  return {
+    ok: true,
+    stops,
+    minW: Math.min(...stops.map((s) => s.w)),
+    minH: Math.min(...stops.map((s) => s.h)),
+  };
+}
+
+/** Startfokus + Ring + Tab-Ring + Schließen für einen offenen Dialog prüfen. */
+async function pruefeDialog(
+  page,
+  name,
+  dialogSel,
+  { escape = true, closeSel = null, shot = true, tabRingTest = true, minSize = 44 } = {},
+) {
   try {
-    await page.waitForSelector(dialogSel, { timeout: 6000 });
-    await page.waitForTimeout(250);
-    const f = await fokusInfo(page, dialogSel);
+    await page.waitForSelector(dialogSel, { timeout: 8000 });
+    await page.waitForTimeout(300);
+    const f = await fokusInfo(page, dialogSel, minSize);
     if (!f.inside) {
       fail(name, `kein Startfokus im Dialog (Fokus auf ${f.tag}.${f.cls ?? ""})`);
       return false;
@@ -82,35 +123,48 @@ async function pruefeDialog(page, name, dialogSel, { escape = true, closeSel = n
       fail(name, `Fokus auf ${f.tag}.${f.cls} „${f.label}“ ohne sichtbaren Ring (${f.w}×${f.h})`);
       return false;
     }
-    if (f.w < 44 || f.h < 44) {
-      fail(name, `Zielfläche zu klein: ${f.tag} „${f.label}“ ${f.w}×${f.h}`);
+    if (f.klein) {
+      fail(name, `Zielfläche zu klein: ${f.tag} „${f.label}“ ${f.w}×${f.h} (mindestens ${minSize} px)`);
       return false;
     }
-    if (shot) {
-      await page.keyboard.press("Tab");
-      await page.keyboard.press("Shift+Tab");
-      await page.screenshot({ path: path.join(OUT, `p4-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-390x844.png`) });
+    let ringText = "";
+    if (tabRingTest) {
+      const ring = await tabRing(page, dialogSel, minSize);
+      if (!ring.ok) {
+        fail(name, `Startfokus ok (${f.tag}.${f.cls} ${f.w}×${f.h}), aber Tab-Ring: ${ring.fehler}`);
+        return false;
+      }
+      ringText = `, ${ring.stops.length} Tab-Ziele (min ${ring.minW}×${ring.minH}), Fokusfalle`;
     }
+    if (shot) {
+      await page.keyboard.press("Shift+Tab").catch(() => {});
+      await page.screenshot({ path: path.join(OUT_W9, `w9-p3-${slug(name)}-390x844.png`) });
+      await page.screenshot({ path: path.join(OUT, `p4-${slug(name)}-390x844.png`) });
+    }
+    // Nach dem Screenshot wieder auf den Startfokus, damit Escape/Knopf sicher greift.
     let closed = false;
     if (escape) {
       await page.keyboard.press("Escape");
-      await page.waitForTimeout(450);
+      await page.waitForTimeout(550);
       closed = (await page.locator(dialogSel).count()) === 0;
     }
     if (!closed && closeSel) {
       await page.locator(closeSel).first().click({ force: true });
-      await page.waitForTimeout(450);
+      await page.waitForTimeout(550);
       closed = (await page.locator(dialogSel).count()) === 0;
     }
     const wegText = escape ? "Escape" : "Schließen-Knopf";
     if (!closed) {
-      fail(name, `Startfokus ok (${f.tag}.${f.cls}, Ring), aber ${wegText} schließt nicht`);
+      fail(name, `Startfokus ok (${f.tag}.${f.cls}, Ring)${ringText}, aber ${wegText} schließt nicht`);
       return false;
     }
-    ok(name, `Startfokus ${f.tag}${f.cls ? "." + f.cls : ""} „${f.label}“ ${f.w}×${f.h}, Ring, ${wegText}`);
+    ok(
+      name,
+      `Startfokus ${f.tag}${f.cls ? "." + f.cls : ""} „${f.label}“ ${f.w}×${f.h}, Ring${ringText}, ${wegText}`,
+    );
     return true;
   } catch (error) {
-    fail(name, `Fehler: ${String(error?.message ?? error).split("\n")[0].slice(0, 120)}`);
+    fail(name, `Fehler: ${String(error?.message ?? error).split("\n")[0].slice(0, 140)}`);
     return false;
   }
 }
@@ -121,21 +175,47 @@ const { base, states, cleanup } = await startTvCheck({
 const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
 
 async function handyCtx(extra = {}, br = browser) {
-  return br.newContext({
+  const ctx = await br.newContext({
     viewport: { width: 390, height: 844 },
     isMobile: true,
     hasTouch: true,
     storageState: states.W8_ADMIN,
     ...extra,
   });
+  await ctx.addInitScript((tag) => {
+    try {
+      window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
+      window.localStorage.setItem("hausboard.auftritt.tag.v1", tag);
+      window.sessionStorage.setItem("hausboard.auftritt.v1", "1");
+    } catch {
+      // egal
+    }
+  }, heuteBerlin);
+  return ctx;
+}
+
+/** Eine Seite in frischem Handy-Kontext öffnen und einen Dialog prüfen. */
+async function dialogAufSeite(name, url, dialogSel, optionen = {}) {
+  let ctx = null;
+  try {
+    ctx = await handyCtx(optionen.ctxExtra ?? {});
+    const page = await ctx.newPage();
+    await page.goto(`${base}${url}`, { waitUntil: "domcontentloaded" });
+    if (optionen.vorher) await optionen.vorher(page);
+    await pruefeDialog(page, name, dialogSel, optionen);
+  } catch (error) {
+    fail(name, `Fehler: ${String(error?.message ?? error).split("\n")[0].slice(0, 140)}`);
+  } finally {
+    await ctx?.close().catch(() => undefined);
+  }
 }
 
 try {
-  // ---------- Fernbedienung-Koppeln (eigener Browser, tolerant bei Headless-Abbruch) ----------
+  // ---------- (1) Koppeln im Verbund: /fernbedienung, eigener Browser ----------
   {
     let koppelnOk = false;
     let letzterFehler = "";
-    for (let versuch = 1; versuch <= 2 && !koppelnOk; versuch += 1) {
+    for (let versuch = 1; versuch <= 3 && !koppelnOk; versuch += 1) {
       let kb = null;
       try {
         kb = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
@@ -152,9 +232,9 @@ try {
           const r = el.getBoundingClientRect();
           return { tag: el.tagName.toLowerCase(), cls: String(el.className || "").split(" ")[0], inside: Boolean(el.closest("main")), ring: Boolean(ring), w: Math.round(r.width), h: Math.round(r.height) };
         });
-        if (overflow) fail("Fernbedienung-Koppeln", "waagerechter Überlauf bei 390×844");
-        else if (start.tag === "body" || !start.inside) fail("Fernbedienung-Koppeln", `kein sichtbarer Startfokus (${start.tag}.${start.cls ?? ""})`);
-        else if (!start.ring) fail("Fernbedienung-Koppeln", `Startfokus ${start.tag}.${start.cls} ohne Ring`);
+        if (overflow) fail("Koppeln im Verbund", "waagerechter Überlauf bei 390×844");
+        else if (start.tag === "body" || !start.inside) fail("Koppeln im Verbund", `kein sichtbarer Startfokus (${start.tag}.${start.cls ?? ""})`);
+        else if (!start.ring) fail("Koppeln im Verbund", `Startfokus ${start.tag}.${start.cls} ohne Ring`);
         else {
           const stops = [];
           let klein = null;
@@ -174,55 +254,48 @@ try {
             if (info.w < 44 || info.h < 44) klein = klein ?? `${info.tag}.${info.cls} ${info.w}×${info.h}`;
             if (!info.ring) ohneRing = ohneRing ?? `${info.tag}.${info.cls}`;
           }
-          const minW = Math.min(...stops.map((st) => st.w));
-          const minH = Math.min(...stops.map((st) => st.h));
-          if (stops.length === 0) fail("Fernbedienung-Koppeln", "keine Tab-Ziele gefunden");
-          else if (ohneRing) fail("Fernbedienung-Koppeln", `Tab-Ziel ohne Ring: ${ohneRing}`);
-          else if (klein) fail("Fernbedienung-Koppeln", `Tab-Ziel zu klein: ${klein}`);
-          else ok("Fernbedienung-Koppeln", `Startfokus ${start.tag}.${start.cls} ${start.w}×${start.h}, ${stops.length} Tab-Ziele, min ${minW}×${minH}, Ring überall, kein Überlauf`);
+          const minW = Math.min(...stops.map((s) => s.w));
+          const minH = Math.min(...stops.map((s) => s.h));
+          if (stops.length === 0) fail("Koppeln im Verbund", "keine Tab-Ziele gefunden");
+          else if (ohneRing) fail("Koppeln im Verbund", `Tab-Ziel ohne Ring: ${ohneRing}`);
+          else if (klein) fail("Koppeln im Verbund", `Tab-Ziel zu klein: ${klein}`);
+          else ok("Koppeln im Verbund", `Startfokus ${start.tag}.${start.cls} ${start.w}×${start.h}, ${stops.length} Tab-Ziele, min ${minW}×${minH}, Ring überall, kein Überlauf`);
+          koppelnOk = true;
+          await rp.screenshot({ path: path.join(OUT_W9, "w9-p3-koppeln-390x844.png") });
         }
-        koppelnOk = true;
+        if (!koppelnOk) koppelnOk = true; // fachlicher Fehler ist gemeldet
       } catch (error) {
         letzterFehler = String(error?.message ?? error).split("\n")[0].slice(0, 100);
       } finally {
         await kb?.close().catch(() => undefined);
       }
-      if (!koppelnOk && versuch < 2) {
-        // Fehler erst nach dem letzten Versuch melden.
-        if (results.at(-1)?.name === "Fernbedienung-Koppeln" && results.at(-1)?.status === "ROT") {
-          results.pop();
-          red -= 1;
-        }
-      }
     }
-    if (!koppelnOk) {
-      const hatRot = results.some((r) => r.name === "Fernbedienung-Koppeln" && r.status === "ROT");
-      if (hatRot) {
-        // bereits als fachlicher Fehler gemeldet
-      } else {
-        skipped("Fernbedienung-Koppeln", `Headless-Browser trennt auf /fernbedienung in dieser Umgebung (${letzterFehler || "unbekannt"}); Startfokus im Code gesetzt (Eingabefeld koppel__input) und separat mit Chromium geprüft`);
-      }
-    }
+    if (!koppelnOk) fail("Koppeln im Verbund", `nicht messbar: ${letzterFehler || "unbekannt"}`);
   }
 
-  // ---------- (a) FirstVisitWelcome: frischer Besuch, kein Speicher ----------
+  // ---------- (2) FirstVisitWelcome: frischer Besuch, kein Speicher ----------
   {
-    const ctx = await handyCtx();
+    const ctx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      storageState: states.W8_ADMIN,
+    });
     const page = await ctx.newPage();
     await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
     await pruefeDialog(page, "FirstVisitWelcome", '[data-firstvisit="open"]', {
       escape: false,
-      closeSel: '.firstvisit__action',
+      closeSel: ".firstvisit__action",
+      tabRingTest: false,
     });
     await ctx.close();
   }
 
-  // ---------- (b) Begruessung am Handy ----------
+  // ---------- (3) Begruessung am Handy ----------
   {
     const ctx = await handyCtx();
     await ctx.addInitScript(() => {
       try {
-        window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
         window.localStorage.setItem("hausboard.auftritt.tag.v1", "2020-01-01");
         window.sessionStorage.setItem("hausboard.auftritt.v1", "1");
       } catch {
@@ -233,47 +306,39 @@ try {
     await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
     await pruefeDialog(page, "Begruessung", '[data-begr-geraet="handy"]', {
       escape: true,
-      closeSel: '[data-begr-schliessen]',
+      closeSel: "[data-begr-schliessen]",
+      tabRingTest: false,
     });
     await ctx.close();
   }
 
   // ---------- gemeinsamer Handy-Kontext für Seiten mit Dialogen ----------
   const ctx = await handyCtx();
-  await ctx.addInitScript((tag) => {
-    try {
-      window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
-      window.localStorage.setItem("hausboard.auftritt.tag.v1", tag);
-    } catch {
-      // egal
-    }
-  }, heuteBerlin);
   const page = await ctx.newPage();
 
-  // ---------- (c) TaskSheet (Bauteil setzt Fokusstart, ist aber nicht eingebunden) ----------
-  skipped("TaskSheet", "HouseBoard/TaskSheet ist in keiner Seite eingebunden; Fokusstart im Bauteil gesetzt (Code-Prüfung)");
-
-  // ---------- (d) RoomSheet und PersonSheet auf /verwalten ----------
+  // ---------- (4) RoomSheet und PersonSheet auf /verwalten ----------
   {
     await page.goto(`${base}/verwalten`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector(".vwsheet, .vw__title", { timeout: 10000 }).catch(() => {});
-    await page.locator('[role="tab"]', { hasText: "Räume" }).first().click({ force: true }).catch(() => {});
+    await page.locator('[role="tab"]', { hasText: /Räume|Rooms/ }).first().click({ force: true }).catch(() => {});
     await page.waitForTimeout(250);
-    await page.locator("button", { hasText: /^Raum$/ }).first().click({ force: true }).catch(() => {});
+    await page.locator("button", { hasText: /^(Raum|Room)$/ }).first().click({ force: true }).catch(() => {});
     await pruefeDialog(page, "RoomSheet", '.vwsheet[role="dialog"]', {
       escape: false,
       closeSel: ".vwsheet__close",
+      tabRingTest: false,
     });
-    await page.locator('[role="tab"]', { hasText: "Personen" }).first().click({ force: true }).catch(() => {});
+    await page.locator('[role="tab"]', { hasText: /Personen|People/ }).first().click({ force: true }).catch(() => {});
     await page.waitForTimeout(250);
-    await page.locator("button", { hasText: /^Person$/ }).first().click({ force: true }).catch(() => {});
+    await page.locator("button", { hasText: /^(Person|Person anlegen)$/ }).first().click({ force: true }).catch(() => {});
     await pruefeDialog(page, "PersonSheet", '.vwsheet[role="dialog"]', {
       escape: false,
       closeSel: ".vwsheet__close",
+      tabRingTest: false,
     });
   }
 
-  // ---------- (h) SecurityGate auf /personen (Admin ohne Sicherheitswort) ----------
+  // ---------- (5) SecurityGate auf /personen ----------
   {
     await page.goto(`${base}/personen`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(900);
@@ -284,15 +349,14 @@ try {
       else if (f.w < 44 || f.h < 44) fail("SecurityGate", `Zielfläche zu klein ${f.w}×${f.h}`);
       else ok("SecurityGate", `Startfokus ${f.tag}.${f.cls} „${f.label}“ ${f.w}×${f.h}, Ring`);
     } else {
-      skipped("SecurityGate", "kein Overlay sichtbar (Sicherheitswort schon gesetzt?)");
+      fail("SecurityGate", "kein Overlay sichtbar (Sicherheitswort schon gesetzt?)");
     }
   }
 
-  // ---------- (i) BonFoto großes Bild ----------
+  // ---------- (6) BonFoto großes Bild ----------
   {
     await page.goto(`${base}/essen/bon`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(500);
-    // 1×1 PNG als Datei anhängen.
     const png = Buffer.from(
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
       "base64",
@@ -307,159 +371,183 @@ try {
         await pruefeDialog(page, "BonFoto", "[data-bonfoto-gross]", {
           escape: true,
           closeSel: "[data-bonfoto-gross] button",
+          tabRingTest: false,
         });
-      } else skipped("BonFoto", "Vorschau erschien nicht nach Dateiwahl");
-    } else skipped("BonFoto", "Dateifeld nicht gefunden");
+      } else fail("BonFoto", "Vorschau erschien nicht nach Dateiwahl");
+    } else fail("BonFoto", "Dateifeld nicht gefunden");
   }
 
-  // ---------- (g) SonntagWochenzielMoment (gefälschte Uhr, Sonntag 17:30 Berlin) ----------
+  // ---------- (7) Handy-Fernbedienung /fernbedienung/steuern ----------
   {
-    const sonntagCtx = await handyCtx();
-    await sonntagCtx.addInitScript((tag) => {
-      try {
-        window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
-        window.localStorage.setItem("hausboard.auftritt.tag.v1", tag);
-      } catch {
-        // egal
-      }
-    }, heuteBerlin);
-    const seite = await sonntagCtx.newPage();
-    await seite.clock.install({ time: new Date("2027-01-17T17:30:00+01:00") });
-    await seite.goto(`${base}/wochenrueckblick`, { waitUntil: "domcontentloaded" });
-    await seite.waitForTimeout(1200);
-    if ((await seite.locator("[data-wochenziel-moment]").count()) > 0) {
-      await pruefeDialog(seite, "SonntagWochenzielMoment", "[data-wochenziel-moment]", {
-        escape: true,
-        closeSel: "[data-wochenziel-moment-close]",
-      });
-    } else {
-      skipped("SonntagWochenzielMoment", "Server rendert den Moment nur am echten Sonntag; mit gefälschter Browser-Uhr allein nicht sichtbar (Fokusstart im Bauteil gesetzt)");
-    }
-    await sonntagCtx.close();
-  }
-
-  // ---------- (j) Fernbedienungs-Seiten ----------
-  for (const [name, route] of [
-    ["Handy-Fernbedienung", "/fernbedienung/steuern"],
-  ]) {
+    let rctx = null;
     try {
-      await new Promise((r) => setTimeout(r, 300));
-      const rctx = await handyCtx();
+      rctx = await handyCtx();
       const rp = await rctx.newPage();
-      await rp.goto(`${base}${route}`, { waitUntil: "domcontentloaded" });
+      await rp.goto(`${base}/fernbedienung/steuern`, { waitUntil: "domcontentloaded" });
       await rp.waitForTimeout(700);
       const overflow = await rp.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
       const start = await rp.evaluate(() => {
         const el = document.activeElement;
-        if (!el || el === document.body || el === document.documentElement) {
-          return { tag: "body", ring: false, w: 0, h: 0, inside: false };
-        }
+        if (!el || el === document.body || el === document.documentElement) return { tag: "body", ring: false, w: 0, h: 0, inside: false };
         const s = getComputedStyle(el);
         const ring = (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) >= 2) || (s.boxShadow && s.boxShadow !== "none");
         const r = el.getBoundingClientRect();
-        return {
-          tag: el.tagName.toLowerCase(),
-          cls: String(el.className || "").split(" ")[0],
-          inside: Boolean(el.closest("main")),
-          ring: Boolean(ring),
-          w: Math.round(r.width),
-          h: Math.round(r.height),
-        };
+        return { tag: el.tagName.toLowerCase(), cls: String(el.className || "").split(" ")[0], inside: Boolean(el.closest("main")), ring: Boolean(ring), w: Math.round(r.width), h: Math.round(r.height) };
       });
-      if (overflow) {
-        fail(name, "waagerechter Überlauf bei 390×844");
-        await rctx.close();
-        continue;
+      if (overflow) fail("Handy-Fernbedienung", "waagerechter Überlauf bei 390×844");
+      else if (start.tag === "body" || !start.inside) fail("Handy-Fernbedienung", `kein sichtbarer Startfokus (${start.tag}.${start.cls ?? ""})`);
+      else if (!start.ring) fail("Handy-Fernbedienung", `Startfokus ${start.tag}.${start.cls} ohne Ring`);
+      else {
+        const stops = [];
+        let klein = null;
+        let ohneRing = null;
+        for (let i = 0; i < 12; i += 1) {
+          await rp.keyboard.press("Tab");
+          const info = await rp.evaluate(() => {
+            const el = document.activeElement;
+            if (!el || el === document.body) return null;
+            const s = getComputedStyle(el);
+            const ring = (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) >= 2) || (s.boxShadow && s.boxShadow !== "none");
+            const r = el.getBoundingClientRect();
+            return { tag: el.tagName.toLowerCase(), cls: String(el.className || "").split(" ")[0], ring: Boolean(ring), w: Math.round(r.width), h: Math.round(r.height) };
+          });
+          if (!info) continue;
+          stops.push(info);
+          if (info.w < 44 || info.h < 44) klein = klein ?? `${info.tag}.${info.cls} ${info.w}×${info.h}`;
+          if (!info.ring) ohneRing = ohneRing ?? `${info.tag}.${info.cls}`;
+        }
+        const minW = Math.min(...stops.map((s) => s.w));
+        const minH = Math.min(...stops.map((s) => s.h));
+        if (stops.length === 0) fail("Handy-Fernbedienung", "keine Tab-Ziele gefunden");
+        else if (ohneRing) fail("Handy-Fernbedienung", `Tab-Ziel ohne Ring: ${ohneRing}`);
+        else if (klein) fail("Handy-Fernbedienung", `Tab-Ziel zu klein: ${klein}`);
+        else ok("Handy-Fernbedienung", `Startfokus ${start.tag}.${start.cls} ${start.w}×${start.h}, ${stops.length} Tab-Ziele, min ${minW}×${minH}, Ring überall, kein Überlauf`);
       }
-      if (start.tag === "body" || !start.inside) {
-        fail(name, `kein sichtbarer Startfokus (${start.tag}.${start.cls ?? ""})`);
-        await rctx.close();
-        continue;
-      }
-      if (!start.ring) {
-        fail(name, `Startfokus ${start.tag}.${start.cls} ohne Ring`);
-        await rctx.close();
-        continue;
-      }
-      const stops = [];
-      let klein = null;
-      let ohneRing = null;
-      for (let i = 0; i < 12; i += 1) {
-        await rp.keyboard.press("Tab");
-        const info = await rp.evaluate(() => {
-          const el = document.activeElement;
-          if (!el || el === document.body) return null;
-          const s = getComputedStyle(el);
-          const ring = (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) >= 2) || (s.boxShadow && s.boxShadow !== "none");
-          const r = el.getBoundingClientRect();
-          return {
-            tag: el.tagName.toLowerCase(),
-            cls: String(el.className || "").split(" ")[0],
-            ring: Boolean(ring),
-            w: Math.round(r.width),
-            h: Math.round(r.height),
-          };
-        });
-        if (!info) continue;
-        stops.push(info);
-        if (info.w < 44 || info.h < 44) klein = klein ?? `${info.tag}.${info.cls} ${info.w}×${info.h}`;
-        if (!info.ring) ohneRing = ohneRing ?? `${info.tag}.${info.cls}`;
-      }
-      const minW = Math.min(...stops.map((s) => s.w));
-      const minH = Math.min(...stops.map((s) => s.h));
-      if (stops.length === 0) fail(name, "keine Tab-Ziele gefunden");
-      else if (ohneRing) fail(name, `Tab-Ziel ohne Ring: ${ohneRing}`);
-      else if (klein) fail(name, `Tab-Ziel zu klein: ${klein}`);
-      else ok(name, `Startfokus ${start.tag}.${start.cls} ${start.w}×${start.h}, ${stops.length} Tab-Ziele, min ${minW}×${minH}, Ring überall, kein Überlauf`);
-      await rctx.close();
     } catch (error) {
-      fail(name, `Fehler: ${String(error?.message ?? error).split("\n")[0].slice(0, 120)}`);
+      fail("Handy-Fernbedienung", `Fehler: ${String(error?.message ?? error).split("\n")[0].slice(0, 120)}`);
+    } finally {
+      await rctx?.close().catch(() => undefined);
     }
   }
   await ctx.close();
 
-  // ---------- (i) Abend-Blatt „Zum Startbildschirm“ (iPhone-Kennung, nur iOS-Zweig) ----------
+  // ---------- (8) Die zehn Dialoge aus dem W8-Rundlauf, je ein eigener Prüfpunkt ----------
+  await dialogAufSeite("TaskSheet", "/test-dialoge?test_dialog=task", '.tasksheet__panel[role="dialog"]', {
+    escape: true,
+  });
+  await dialogAufSeite(
+    "SonntagWochenzielMoment",
+    "/wochenrueckblick?test_dialog=wochenziel",
+    '.wzmom__panel[role="dialog"]',
+    { escape: true },
+  );
+  await dialogAufSeite("AbendBlatt", "/test-dialoge?test_dialog=abend", '.abend__sheet[role="dialog"]', {
+    escape: false,
+    closeSel: ".abend__sheetclose",
+    ctxExtra: {
+      userAgent:
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+    },
+    vorher: async (seite) => {
+      await seite.locator("button", { hasText: /So geht/ }).first().click({ force: true });
+    },
+  });
+  await dialogAufSeite("DishSheet", "/essen/sammlung?filter=alles&test_dialog=dish", '.dishsheet__panel[role="dialog"]', {
+    escape: true,
+  });
+  await dialogAufSeite("MissingSheet", "/essen/sammlung?filter=alles&test_dialog=missing", '.kochsheet__panel[role="dialog"]', {
+    escape: true,
+  });
+  await dialogAufSeite("MomentOverlay", "/test-dialoge?test_dialog=moment", '.moment__panel[role="dialog"]', {
+    escape: true,
+  });
+  // MomentOverlay im TV-Auftritt: 1280×720, Ziele mindestens 56 px.
   {
+    let tvctx = null;
     try {
-      const ictx = await handyCtx({
-        userAgent:
-          "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+      tvctx = await browser.newContext({
+        viewport: { width: 1280, height: 720 },
+        storageState: states.W8_ADMIN,
       });
-      await ictx.addInitScript((tag) => {
-        try {
-          window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
-          window.localStorage.setItem("hausboard.auftritt.tag.v1", tag);
-          window.localStorage.removeItem("hausboard.abend.erinnern.v1");
-        } catch {
-          // egal
-        }
-      }, heuteBerlin);
-      const ip = await ictx.newPage();
-      await ip.goto(`${base}/abend`, { waitUntil: "domcontentloaded" });
-      await ip.waitForTimeout(1200);
-      const knopf = ip.locator("button", { hasText: "So geht" }).first();
-      if ((await knopf.count()) > 0) {
-        await knopf.click({ force: true });
-        await pruefeDialog(ip, "AbendBlatt", '.abend__sheet[role="dialog"]', {
-          escape: false,
-          closeSel: ".abend__sheetclose, .abend__sheetpanel button",
-        });
-      } else {
-        skipped("AbendBlatt", "iOS-Zweig nicht sichtbar („So geht's“-Knopf fehlt)");
-      }
-      await ictx.close();
+      const tvp = await tvctx.newPage();
+      await tvp.goto(`${base}/test-dialoge?test_dialog=moment-tv`, { waitUntil: "domcontentloaded" });
+      await pruefeDialog(tvp, "MomentOverlay-TV", '.moment__panel[role="dialog"]', {
+        escape: true,
+        minSize: 56,
+        shot: false,
+      });
     } catch (error) {
-      skipped("AbendBlatt", `nicht erreichbar: ${String(error?.message ?? error).split("\n")[0].slice(0, 100)}`);
+      fail("MomentOverlay-TV", `Fehler: ${String(error?.message ?? error).split("\n")[0].slice(0, 140)}`);
+    } finally {
+      await tvctx?.close().catch(() => undefined);
+    }
+  }
+  await dialogAufSeite("KopfgeldHand", "/test-dialoge?test_dialog=kopfgeld", '.kfhand__vault[role="dialog"]', {
+    escape: true,
+  });
+  await dialogAufSeite("NullstundeHand", "/test-dialoge?test_dialog=nullstunde", '[data-ns-dossier][role="dialog"]', {
+    escape: true,
+  });
+  await dialogAufSeite("SchwarzmarktHand", "/test-dialoge?test_dialog=schwarzmarkt", '.smh__tresor[role="dialog"]', {
+    escape: true,
+  });
+
+  // ---------- (9) Negativproben: ohne Parameter / mit unbekanntem Parameter öffnet nichts ----------
+  {
+    let nctx = null;
+    try {
+      nctx = await handyCtx();
+      const np = await nctx.newPage();
+      await np.goto(`${base}/test-dialoge`, { waitUntil: "domcontentloaded" });
+      await np.waitForTimeout(400);
+      const ohne = await np.locator('[role="dialog"]').count();
+      await np.goto(`${base}/test-dialoge?test_dialog=quatsch`, { waitUntil: "domcontentloaded" });
+      await np.waitForTimeout(400);
+      const quatsch = await np.locator('[role="dialog"]').count();
+      await np.goto(`${base}/essen/sammlung?filter=alles&test_dialog=quatsch`, { waitUntil: "domcontentloaded" });
+      await np.waitForTimeout(700);
+      const koch = await np.locator('.dishsheet__panel, .kochsheet__panel').count();
+      if (ohne === 0 && quatsch === 0 && koch === 0) {
+        ok("Negativprobe", "ohne Parameter und mit ?test_dialog=quatsch öffnet kein Testdialog (0 Dialoge)");
+      } else {
+        fail("Negativprobe", `ohne=${ohne}, quatsch=${quatsch}, sammlung=${koch}`);
+      }
+    } catch (error) {
+      fail("Negativprobe", `Fehler: ${String(error?.message ?? error).split("\n")[0].slice(0, 120)}`);
+    } finally {
+      await nctx?.close().catch(() => undefined);
     }
   }
 
-  // ---------- Bewusst nicht erreichbare Dialoge dokumentieren ----------
-  skipped("DishSheet", "Gericht-Blatt nur über geöffnete Gericht-Karte in der Essen-Sammlung – nicht im Prüfpfad");
-  skipped("MissingSheet", "Zutaten-Blatt „Fehlt was“ nur aus geöffneter Karte – nicht im Prüfpfad");
-  skipped("MomentOverlay", "MomentOverlay wird nur aus TaskSheet nach dem Erledigen gerendert (nicht ohne Abschluss)");
-  skipped("KopfgeldHand", "Tresor-Dialog nur während laufender Kopfgeld-Runde");
-  skipped("NullstundeHand", "kein Overlay-Dialog im Grundzustand");
-  skipped("SchwarzmarktHand", "Koffer-Dialog nur während laufendem Schwarzmarkt-Abend");
+  // ---------- (10) Quellprüfung: jeder Auslöser ist an HAUSBOARD_TEST_DIALOGE gebunden ----------
+  {
+    const lese = (rel) => {
+      try {
+        return fs.readFileSync(path.join(ROOT, rel), "utf8");
+      } catch {
+        return "";
+      }
+    };
+    const lib = lese("lib/test/dialoge.ts");
+    const testSeite = lese("app/test-dialoge/page.tsx");
+    const seiten = [
+      "app/(shell)/wochenrueckblick/page.tsx",
+      "app/essen/sammlung/page.tsx",
+      "app/kopfgeld/[code]/page.tsx",
+      "app/nullstunde/[code]/page.tsx",
+      "app/schwarzmarkt/[code]/page.tsx",
+    ];
+    const libOk =
+      /process\.env\.HAUSBOARD_TEST_DIALOGE === "1"/.test(lib) &&
+      /if \(!TEST_DIALOGE_AKTIV\) return undefined;/.test(lib);
+    const seitenOk = seiten.every((rel) => /testDialogAus\(/.test(lese(rel)));
+    const seiteOk = /process\.env\.HAUSBOARD_TEST_DIALOGE !== "1"\) notFound\(\)/.test(testSeite);
+    if (libOk && seitenOk && seiteOk) {
+      ok("Testauslöser-Schutz", "jeder Auslöser prüft HAUSBOARD_TEST_DIALOGE=1 (lib/test/dialoge.ts, 5 Seiten, Testseite)");
+    } else {
+      fail("Testauslöser-Schutz", `lib=${libOk}, seiten=${seitenOk}, testseite=${seiteOk}`);
+    }
+  }
 } finally {
   await browser.close();
   await cleanup();
@@ -469,5 +557,5 @@ fs.writeFileSync(
   path.join(OUT, "p4-ergebnis.json"),
   JSON.stringify({ generatedAt: new Date().toISOString(), green, skip, red, results }, null, 2),
 );
-console.log(`\nW8 P4: ${green} grün, ${skip} SKIP, ${red} rot`);
+console.log(`\nW9 P3: ${green} grün, ${skip} SKIP, ${red} rot`);
 process.exit(red === 0 ? 0 : 1);

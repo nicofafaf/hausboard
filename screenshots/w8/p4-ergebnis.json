@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2027-01-01T11:34:58.945Z",
-  "green": 8,
-  "skip": 9,
+  "generatedAt": "2027-01-01T13:33:03.851Z",
+  "green": 20,
+  "skip": 0,
   "red": 0,
   "results": [
     {
-      "name": "Fernbedienung-Koppeln",
+      "name": "Koppeln im Verbund",
       "status": "OK",
       "text": "Startfokus input.koppel__input 342×72, 9 Tab-Ziele, min 342×56, Ring überall, kein Überlauf"
     },
@@ -18,11 +18,6 @@
       "name": "Begruessung",
       "status": "OK",
       "text": "Startfokus button.begr__flaeche „Hallo, Nico. Schließen“ 390×844, Ring, Escape"
-    },
-    {
-      "name": "TaskSheet",
-      "status": "SKIP",
-      "text": "HouseBoard/TaskSheet ist in keiner Seite eingebunden; Fokusstart im Bauteil gesetzt (Code-Prüfung)"
     },
     {
       "name": "RoomSheet",
@@ -45,49 +40,69 @@
       "text": "Startfokus button.bonfoto__knopf „Schließen“ 108×48, Ring, Escape"
     },
     {
-      "name": "SonntagWochenzielMoment",
-      "status": "SKIP",
-      "text": "Server rendert den Moment nur am echten Sonntag; mit gefälschter Browser-Uhr allein nicht sichtbar (Fokusstart im Bauteil gesetzt)"
-    },
-    {
       "name": "Handy-Fernbedienung",
       "status": "OK",
       "text": "Startfokus a.tvrc__open 342×56, 6 Tab-Ziele, min 342×56, Ring überall, kein Überlauf"
     },
     {
+      "name": "TaskSheet",
+      "status": "OK",
+      "text": "Startfokus button.hb-iconbtn „Schließen“ 48×48, Ring, 8 Tab-Ziele (min 48×48), Fokusfalle, Escape"
+    },
+    {
+      "name": "SonntagWochenzielMoment",
+      "status": "OK",
+      "text": "Startfokus button.wzmom__knopf „Weiter“ 316×48, Ring, 8 Tab-Ziele (min 316×48), Fokusfalle, Escape"
+    },
+    {
       "name": "AbendBlatt",
-      "status": "SKIP",
-      "text": "iOS-Zweig nicht sichtbar („So geht's“-Knopf fehlt)"
+      "status": "OK",
+      "text": "Startfokus button.hb-iconbtn „Schließen“ 48×48, Ring, 8 Tab-Ziele (min 48×48), Fokusfalle, Schließen-Knopf"
     },
     {
       "name": "DishSheet",
-      "status": "SKIP",
-      "text": "Gericht-Blatt nur über geöffnete Gericht-Karte in der Essen-Sammlung – nicht im Prüfpfad"
+      "status": "OK",
+      "text": "Startfokus button.hb-iconbtn „Schließen“ 48×48, Ring, 8 Tab-Ziele (min 48×48), Fokusfalle, Escape"
     },
     {
       "name": "MissingSheet",
-      "status": "SKIP",
-      "text": "Zutaten-Blatt „Fehlt was“ nur aus geöffneter Karte – nicht im Prüfpfad"
+      "status": "OK",
+      "text": "Startfokus button.hb-iconbtn „Schließen“ 48×48, Ring, 8 Tab-Ziele (min 48×48), Fokusfalle, Escape"
     },
     {
       "name": "MomentOverlay",
-      "status": "SKIP",
-      "text": "MomentOverlay wird nur aus TaskSheet nach dem Erledigen gerendert (nicht ohne Abschluss)"
+      "status": "OK",
+      "text": "Startfokus button.moment__close „Weiter“ 324×48, Ring, 8 Tab-Ziele (min 324×48), Fokusfalle, Escape"
+    },
+    {
+      "name": "MomentOverlay-TV",
+      "status": "OK",
+      "text": "Startfokus button.moment__close „Weiter“ 834×56, Ring, 8 Tab-Ziele (min 834×56), Fokusfalle, Escape"
     },
     {
       "name": "KopfgeldHand",
-      "status": "SKIP",
-      "text": "Tresor-Dialog nur während laufender Kopfgeld-Runde"
+      "status": "OK",
+      "text": "Startfokus button.kfhand__vaultzu „Schließen“ 350×48, Ring, 8 Tab-Ziele (min 350×48), Fokusfalle, Escape"
     },
     {
       "name": "NullstundeHand",
-      "status": "SKIP",
-      "text": "kein Overlay-Dialog im Grundzustand"
+      "status": "OK",
+      "text": "Startfokus button.nsh__dossierzu „Schließen“ 354×48, Ring, 8 Tab-Ziele (min 354×48), Fokusfalle, Escape"
     },
     {
       "name": "SchwarzmarktHand",
-      "status": "SKIP",
-      "text": "Koffer-Dialog nur während laufendem Schwarzmarkt-Abend"
+      "status": "OK",
+      "text": "Startfokus button.smh__tresorzu „Schließen“ 306×48, Ring, 8 Tab-Ziele (min 306×48), Fokusfalle, Escape"
+    },
+    {
+      "name": "Negativprobe",
+      "status": "OK",
+      "text": "ohne Parameter und mit ?test_dialog=quatsch öffnet kein Testdialog (0 Dialoge)"
+    },
+    {
+      "name": "Testauslöser-Schutz",
+      "status": "OK",
+      "text": "jeder Auslöser prüft HAUSBOARD_TEST_DIALOGE=1 (lib/test/dialoge.ts, 5 Seiten, Testseite)"
     }
   ]
 }

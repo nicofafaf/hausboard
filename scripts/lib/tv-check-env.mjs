@@ -435,6 +435,8 @@ async function startServer(testfehler) {
     SESSION_SECRET: secret(),
     // Prüfläufe schreiben keinen Laufzeit-Zustand (Lobbys, Räume) auf die Platte.
     HAUSBOARD_PERSIST: "0",
+    // W9 P3: Testauslöser für Dialoge (nur Prüfserver, nie im Betrieb).
+    HAUSBOARD_TEST_DIALOGE: "1",
   };
   if (testfehler) env.HAUSBOARD_FERNBED_TESTFEHLER = "1";
   else delete env.HAUSBOARD_FERNBED_TESTFEHLER;
