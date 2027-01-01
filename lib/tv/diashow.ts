@@ -22,6 +22,7 @@ import { startOfIsoWeek, endOfIsoWeek } from "@/lib/date";
 import { buildWeekSummary } from "@/lib/haushalt/weekSummary";
 import type { PauseRecord, PersonRecord } from "@/lib/types";
 import { figurAusPerson, type FigurWerte } from "@/lib/figur";
+import { buildTagesansage, istSpielabend, type Tagesansage } from "@/lib/tv/tagesansage";
 
 export type DiaSlideId =
   | "wer-was"
@@ -99,6 +100,8 @@ export interface DiaData {
   image: string;
   nextTermin: string | null;
   rueckblick: DiaRueckblick | null;
+  /** W4 P2: kurze, große Ansage-Zeile für den Tag. */
+  ansage: Tagesansage;
 }
 
 const FIXED_COLUMNS = ["Nico", "Selina", "Lukas"];
@@ -123,6 +126,12 @@ function toRow(task: TaskView): DiaTaskRow {
     dueLabel: dueLabel(task),
     overdue: task.overdue,
   };
+}
+
+/** Kurzer Aufgabentitel für die Ansage: höchstens 34 Zeichen, ein Zeilenende. */
+function shortTaskTitle(title: string): string {
+  const clean = title.replace(/\s+/g, " ").trim();
+  return clean.length <= 34 ? clean : `${clean.slice(0, 31).trimEnd()}…`;
 }
 
 function openTasks(tasks: TaskView[]): TaskView[] {
@@ -268,6 +277,37 @@ export async function loadTvDiashow(dayKey: DayKey = todayKey(), options: LoadDi
   const termine = buildTermine(overview, dayKey);
   const isSunday = weekdayIndex(dayKey) === 6;
 
+  // W4 P2: wichtigste Sache des Tages – überfällige Aufgabe, Müll, Spielabend.
+  const personIdByName = new Map(people.map((person) => [person.name, person.id]));
+  const ueberfaellig = open
+    .filter((task) => task.overdue)
+    .map((task) => {
+      const personId = task.assigneeId ?? task.ownerIds[0] ?? null;
+      return {
+        title: shortTaskTitle(task.title),
+        personId,
+        personName: personId ? (personNameById.get(personId) ?? task.assigneeName ?? null) : (task.assigneeName ?? null),
+      };
+    });
+  const wastePickups = [...overview.waste.nextPickups, ...overview.waste.upcoming];
+  const wasteToday = wastePickups.find((pickup) => pickup.date === dayKey);
+  const wasteTomorrow = wastePickups.find((pickup) => diffDays(dayKey, pickup.date) === 1);
+  const wastePick = wasteToday ?? wasteTomorrow ?? null;
+  const wasteOwnerId = wastePick?.ownerName ? (personIdByName.get(wastePick.ownerName) ?? null) : null;
+  const ansage = buildTagesansage({
+    ueberfaellig,
+    muell: wastePick
+      ? {
+          when: wasteToday ? "heute" : "morgen",
+          kinds: wastePick.label,
+          personId: wasteOwnerId,
+          personName: wastePick.ownerName ?? null,
+        }
+      : null,
+    spielabend: !guestId && istSpielabend(weekdayIndex(dayKey)),
+    figurFuer,
+  });
+
   let rueckblick: DiaRueckblick | null = null;
   if (isSunday) {
     try {
@@ -308,6 +348,7 @@ export async function loadTvDiashow(dayKey: DayKey = todayKey(), options: LoadDi
     image: "/art/keyart/start/haus-detail.jpg",
     nextTermin: termine[0] ? `${termine[0].dateLabel} · ${termine[0].title}` : null,
     rueckblick,
+    ansage,
   };
 }
 

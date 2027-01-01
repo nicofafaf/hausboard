@@ -43,6 +43,38 @@
   font-weight: 600;
 }
 
+/* W4 P2: kurze, große Ansage-Zeile in der Kopfzeile, einzeilig, ohne Scrollen. */
+.tvd__ansage {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  margin: 0 24px;
+  overflow: hidden;
+  color: #f2efe9;
+  font-size: 30px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.tvd__ansage-figur {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 46px;
+}
+
+.tvd__ansage-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tvd__ansage[data-tvh-ansage-art="ueberfaellig"] .tvd__ansage-text {
+  color: #e8c34a;
+}
+
 .tvd__buehne {
   position: absolute;
   top: 56px;

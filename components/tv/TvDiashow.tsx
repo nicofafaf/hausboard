@@ -303,6 +303,10 @@ export default function TvDiashow({ data }: { data: DiaData }) {
     >
       <header className="tvd__kopf">
         <p className="tvd__marke">HausBoard</p>
+        <p className="tvd__ansage" data-tvh-ansage data-tvh-ansage-art={data.ansage.art}>
+          <FigurSvg figur={data.ansage.figur} pose="stehen" className="tvd__ansage-figur" />
+          <span className="tvd__ansage-text">{data.ansage.text}</span>
+        </p>
         <time className="tvd__uhr" dateTime={uhr} aria-label={`Uhrzeit ${uhr}`}>
           {uhr}
         </time>
