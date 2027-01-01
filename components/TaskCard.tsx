@@ -1,5 +1,6 @@
 import { Erfolg, Icon, Karte, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import HandOverForm from "@/components/haushalt/HandOverForm";
+import FotoBeweis from "@/components/haushalt/FotoBeweis";
 import TradeForm from "@/components/haushalt/TradeForm";
 import { shortTitle } from "@/lib/haushalt/shortTitles";
 import {
@@ -127,6 +128,12 @@ export default function TaskCard({
       )}
 
       <div className="task__actions">
+        <FotoBeweis
+          taskId={task.id}
+          titel={task.title}
+          erlauben={!readOnly && !guestTake && !done && canComplete && task.status !== "pending"}
+          kompakt={compact}
+        />
         {compact ? (
           <span className="task__status">
             <Icon name={done ? "check" : task.overdue ? "warn" : "clock"} size={14} variant="small" />{" "}

@@ -11,6 +11,7 @@ import { armAudio, playTone } from "@/lib/sound/tones";
 import { spieleHausTon } from "@/lib/audio/toene";
 import { Fehler, PrimaerKnopf, Symbolknopf } from "@/components/ui/hb";
 import MomentOverlay from "@/components/moments/MomentOverlay";
+import FotoBeweis from "@/components/haushalt/FotoBeweis";
 import { taskMoment, type MomentData } from "@/lib/moments/moments";
 
 export interface SheetPerson {
@@ -190,6 +191,7 @@ export default function TaskSheet({
         <form ref={formRef} action={action} className="tasksheet__form">
           <input type="hidden" name="taskId" value={task.id} />
           <input type="hidden" name="personId" value={personId} />
+          <FotoBeweis taskId={task.id} titel={task.title} erlauben />
           <button
             type="submit"
             className="tasksheet__done"
