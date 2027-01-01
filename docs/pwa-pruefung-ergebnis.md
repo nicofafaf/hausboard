@@ -2,7 +2,43 @@
 
 Prüfskript: `scripts/w9-p2-check.mjs` · Aufruf: `node scripts/w9-p2-check.mjs`
 Modus: **Chromium-Emulation im Harness** (Produktions-Build, eigene Datenbank, Pixel-7-Größe 412×915, `isMobile`, `hasTouch`, `locale de-DE`). **Kein echtes Gerät.**
-Dauer des Laufs: **58,7 s** (inklusive Datenbank vorbereiten 5,1 s und Serverstart), Endstand **13/13 grün, 0 rot**.
+Dauer des Laufs (W10 P4): **59,5 s** (inklusive Datenbank vorbereiten und Serverstart), Endstand **17/17 grün, 0 rot**.
+
+> **Am echten Gerät:** Siehe „Geräte-Checkliste in 5 Minuten“ unten und das
+> Protokollformular `docs/pwa-geraeteprotokoll.md`. Hier steht nur, was das
+> Skript ohne Gerät gemessen hat. Am Gerät getestet ist noch nichts.
+
+## Geräte-Checkliste in 5 Minuten (am echten Gerät)
+
+Nur mit Handy und Netz. Zeilen G1–G10 in das Formular
+`docs/pwa-geraeteprotokoll.md` eintragen (B = bestanden, NB = nicht bestanden,
+NZ = nicht zutreffend). Summe der Zeiten: 4 min 10 s.
+
+Voraussetzung für G8 und G9: Eine neue Fassung kann in dieser Minute auf dem
+Server bereitgestellt werden (durch eine zweite Person). G8/G9 fallen sonst
+auf „NZ“ und werden später nachgeholt.
+
+| Zeile | Dauer | Was du tust | Was du sehen musst | Eintragen in |
+|---|---|---|---|---|
+| G1 | 60 s | `https://hausnsu.de` öffnen und anmelden. iPhone: Teilen-Symbol → „Zum Home-Bildschirm“ → Hinzufügen. Android: Menü (drei Punkte) → „App installieren“ (oder „Zum Startbildschirm hinzufügen“). Dann die App über das neue Symbol öffnen. | Die App öffnet sich im eigenen Fenster ohne Adressleiste. Du bist angemeldet. | Protokoll G1 |
+| G2 | 15 s | In der App die Startseite ansehen (`https://hausnsu.de/`). | Start mit Aufgaben und Navigation ist da, nichts bleibt leer oder lädt endlos. | Protokoll G2 |
+| G3 | 15 s | In der App zu Einkauf wechseln (`https://hausnsu.de/einkauf`). | Die Einkaufsliste ist sichtbar. | Protokoll G3 |
+| G4 | 20 s | Flugmodus einschalten. App ganz schließen und über das Symbol neu öffnen. | Die Startseite zeigt den letzten Stand oder die ruhige Seite „Offline – Kein Netz …“. Kein Fehlerbild des Browsers. | Protokoll G4 |
+| G5 | 20 s | In der App zu Einkauf wechseln (`https://hausnsu.de/einkauf`). | Die zuletzt geladene Liste bleibt sichtbar, oben der ruhige Streifen „Offline – letzter Stand“. Kein leerer Bildschirm. | Protokoll G5 |
+| G6 | 20 s | In der App einen Artikel abhaken. | Der Haken reagiert ruhig, ohne Fehlermeldung. Der Stand wird offline nicht gespeichert. | Protokoll G6 |
+| G7 | 20 s | Flugmodus ausschalten. App neu laden (herunterziehen oder schließen und öffnen). | Der aktuelle Stand erscheint, der Offline-Streifen ist weg. | Protokoll G7 |
+| G8 | 40 s | App geöffnet lassen. Jemand rollt auf dem Server eine neue Fassung aus. Warte bis zu 15 Sekunden. Tippe dann auf „Später“. | Unten erscheint das Banner „Neue Fassung bereit.“ mit den Knöpfen „Neu laden“ und „Später“. Nach „Später“ ist das Banner weg, die Seite lädt nicht neu. | Protokoll G8 |
+| G9 | 30 s | Jemand rollt eine zweite neue Fassung aus. Warte bis zu 15 Sekunden. Tippe dann auf „Neu laden“. | Das Banner erscheint erneut. Nach „Neu laden“ lädt die Seite neu und die neue Fassung ist aktiv, das Banner ist weg. | Protokoll G9 |
+| G10 | 10 s | Auf einem Fernseher oder Rechner `https://hausnsu.de/tv` öffnen, während eine neue Fassung bereitsteht. | Der TV zeigt keinen Update-Hinweis. | Protokoll G10 |
+
+Was nur am Gerät geht und hier nicht gemessen wurde: das Verhalten von Safari
+(WebKit) auf iOS und Chrome auf Android, der echte Flugmodus-Schalter, der
+Start über das Homescreen-Symbol, der echte Update-Hinweis nach einem
+Server-Ausrollen, Push-Mitteilungen, Hintergrund-Aktualisierung und der Wechsel
+zwischen WLAN und mobilen Daten. Alle Zahlen in diesem Dokument stammen aus der
+Chromium-Emulation.
+
+## Was das Skript misst
 
 ## 1. Update-Hinweis in emulierter installierter PWA
 
@@ -20,13 +56,14 @@ Dauer des Laufs: **58,7 s** (inklusive Datenbank vorbereiten 5,1 s und Serversta
 
 ## 2. Flugmodus-Simulation offline für alle Shell-Routen
 
-Vorgehen: Online werden alle 36 erreichbaren Shell-Seiten unter `app/(shell)/` einmal geladen (Status 200, Inhalt vorhanden), danach `context.setOffline(true)` und jede Route erneut geöffnet.
-Nicht enthalten: `app/(shell)/dev/*` (in Produktion 404) und die dynamische Seite `bereich/spiele/einzelspiel/[game]` (braucht eine Spiel-ID).
+Vorgehen: Online werden alle 36 erreichbaren Shell-Seiten unter `app/(shell)/` plus die dynamische Route `/bereich/spiele/einzelspiel/karte-01-hafen-blitz` einmal geladen (Status 200, Inhalt vorhanden), danach `context.setOffline(true)` und jede Route erneut geöffnet.
+`/dev/*` ist bewusst ausgenommen: nie im Cache, immer Netz. `/dev/heute` liefert online die 404-Seite (sichtbarer Text „404 This page could not be found.“, Next-Streaming mit HTTP-Status 200), `/dev/styleguide` ist nur für Admin erreichbar (Status 200); offline geht der `fetch` auf `offline` und es liegt kein `/dev`-Pfad im Cache.
 
-- **36/36 Routen grün**: 32 zeigen den letzten guten Stand mit ruhigem Streifen, 4 zeigen die ruhige Offline-Seite.
+- **37/37 Routen grün**: 37 zeigen den letzten guten Stand mit ruhigem Streifen, 0 die ruhige Offline-Seite.
 - Keine Browser-Fehlerseite, kein Überlauf: Breite überall **412/412 px**.
-- Cache vor Offline: **147 Pfade** in `hausboard-shell-v4` (36 Seiten + statische Dateien unter `/_next/static/` und `/icons/`).
-- Ruhige Offline-Seite (105 Zeichen, Breite 412/412) bei den Umleitungs-Aliassen `/heute` (→ `/`), `/rueckblick` (→ `/verlauf`), `/verwaltung` (→ `/verwalten`), `/zuruecksetzen` (→ `/einstellungen`): die Umleitung wird nicht als Stand gespeichert, offline erscheint die ruhige Seite.
+- Cache vor Offline: **152 Pfade** in `hausboard-shell-v4` (37 Seiten + statische Dateien unter `/_next/static/` und `/icons/`).
+- Umleitungs-Aliasse offline als **letzter guter Stand** ihres Ziels über die Karte `ALIAS_ZIELE` in `public/sw.js`: `/heute` (→ `/`) 244 Zeichen, `/rueckblick` (→ `/verlauf`) 534 Zeichen, `/verwaltung` (→ `/verwalten`) 307 Zeichen, `/zuruecksetzen` (→ `/einstellungen`) 2897 Zeichen; alle mit Streifen, 412/412.
+- Dynamische Route `/bereich/spiele/einzelspiel/karte-01-hafen-blitz`: online Status 200, 384 Zeichen, im Cache; offline letzter guter Stand, 426 Zeichen, 412/412, Streifen.
 - Nie besuchte Shell-Route offline: `/papierkorb` war nicht im Cache (`warImCache=false`) und zeigt die ruhige Offline-Seite „Offline Kein Netz. Sobald die Verbindung zurück ist, lädt HausBoard den aktuellen Stand.“ (105 Zeichen, 412/412).
 - `/api` bleibt im Netz: `fetch('/api/events')` offline → `offline` (kein Cache-Treffer).
 
@@ -45,6 +82,7 @@ Nicht enthalten: `app/(shell)/dev/*` (in Produktion 404) und die dynamische Seit
 | `/bereich/muell` | 200 | 378 | letzter guter Stand | 420 | 412/412 | ja |
 | `/bereich/spiele` | 200 | 187 | letzter guter Stand | 229 | 412/412 | ja |
 | `/bereich/spiele/einzelspiel` | 200 | 385 | letzter guter Stand | 427 | 412/412 | ja |
+| `/bereich/spiele/einzelspiel/karte-01-hafen-blitz` | 200 | 384 | letzter guter Stand | 426 | 412/412 | ja |
 | `/bereich/verwaltung` | 200 | 265 | letzter guter Stand | 307 | 412/412 | ja |
 | `/bestaetigen` | 200 | 368 | letzter guter Stand | 410 | 412/412 | ja |
 | `/einkauf` | 200 | 314 | letzter guter Stand | 356 | 412/412 | ja |
@@ -52,7 +90,7 @@ Nicht enthalten: `app/(shell)/dev/*` (in Produktion 404) und die dynamische Seit
 | `/figur` | 200 | 445 | letzter guter Stand | 487 | 412/412 | ja |
 | `/gast-info` | 200 | 179 | letzter guter Stand | 221 | 412/412 | ja |
 | `/haushalt` | 200 | 192 | letzter guter Stand | 234 | 412/412 | ja |
-| `/heute` | 200 | 202 | ruhige Offline-Seite | 105 | 412/412 | nein |
+| `/heute` | 200 | 202 | letzter guter Stand (Ziel `/`) | 244 | 412/412 | ja |
 | `/kalender` | 200 | 175 | letzter guter Stand | 217 | 412/412 | ja |
 | `/konto` | 200 | 557 | letzter guter Stand | 599 | 412/412 | ja |
 | `/mehr` | 200 | 197 | letzter guter Stand | 239 | 412/412 | ja |
@@ -60,16 +98,16 @@ Nicht enthalten: `app/(shell)/dev/*` (in Produktion 404) und die dynamische Seit
 | `/muell` | 200 | 378 | letzter guter Stand | 420 | 412/412 | ja |
 | `/papierkorb` | 200 | 205 | letzter guter Stand | 247 | 412/412 | ja |
 | `/personen` | 200 | 566 | letzter guter Stand | 608 | 412/412 | ja |
-| `/rueckblick` | 200 | 492 | ruhige Offline-Seite | 105 | 412/412 | nein |
+| `/rueckblick` | 200 | 492 | letzter guter Stand (Ziel `/verlauf`) | 534 | 412/412 | ja |
 | `/tage` | 200 | 194 | letzter guter Stand | 236 | 412/412 | ja |
 | `/verwalten` | 200 | 265 | letzter guter Stand | 307 | 412/412 | ja |
-| `/verwaltung` | 200 | 265 | ruhige Offline-Seite | 105 | 412/412 | nein |
+| `/verwaltung` | 200 | 265 | letzter guter Stand (Ziel `/verwalten`) | 307 | 412/412 | ja |
 | `/vorlagen` | 200 | 1963 | letzter guter Stand | 2044 | 412/412 | ja |
 | `/woche` | 200 | 1131 | letzter guter Stand | 1173 | 412/412 | ja |
 | `/woche/pack` | 200 | 831 | letzter guter Stand | 873 | 412/412 | ja |
 | `/woche/zug` | 200 | 451 | letzter guter Stand | 493 | 412/412 | ja |
 | `/wochenrueckblick` | 200 | 764 | letzter guter Stand | 806 | 412/412 | ja |
-| `/zuruecksetzen` | 200 | 2855 | ruhige Offline-Seite | 105 | 412/412 | nein |
+| `/zuruecksetzen` | 200 | 2855 | letzter guter Stand (Ziel `/einstellungen`) | 2897 | 412/412 | ja |
 
 Die Offline-Zeichenzahl liegt beim letzten guten Stand um 42 Zeichen über der Online-Zahl: das ist der Streifen „Offline – letzter Stand. Erneut versuchen“.
 
@@ -90,6 +128,11 @@ Die Offline-Zeichenzahl liegt beim letzten guten Stand um 42 Zeichen über der O
 - **Push, Mitteilungen, Hintergrund-Aktualisierung** auf dem Gerät.
 - **Verbindungswechsel** (WLAN ↔ mobile Daten, schlechtes Netz mit Timeouts): hier nur hart online/offline.
 
+Diese Punkte prüfst du mit der Checkliste G1–G10 oben und trägst das Ergebnis in
+`docs/pwa-geraeteprotokoll.md` ein.
+
 ## Produktänderung, die dafür nötig war
+
+W10 P4: `/dev/*` ist in `public/sw.js` und `lib/pwa/offline.ts` als immer frisch ausgenommen; die vier Umleitungs-Aliasse bildet `ALIAS_ZIELE` in `public/sw.js` auf ihre Ziele ab (der Cache-Name bleibt `hausboard-shell-v4`, weil sich das Format nicht ändert). `scripts/w9-p2-check.mjs` prüft die neuen Routen online und offline und schützt `public/sw.js` mit `scripts/lib/sw-sperre.mjs`.
 
 `public/sw.js` hielt offline bisher nur `/` und `/einkauf`. Für alle Shell-Seiten gilt jetzt dasselbe Netz-zuerst-Muster (letzter guter Stand, sonst ruhige Offline-Seite), und gebündelte Dateien unter `/_next/static/` und `/icons/` kommen aus dem Cache. Cache-Name: `hausboard-shell-v4`. Außerdem behandelte die alte Pfadprüfung `startsWith("/activity")` auch `/activity-begriffe` fälschlich als „immer frisch“ (damit offline nicht verfügbar); das ist auf `/activity` und `/activity/*` eingegrenzt. `lib/pwa/offline.ts` und `lib/pwa/offline.test.ts` sowie `scripts/w6-p2-check.mjs` sind entsprechend angepasst. Die Bedienoberfläche der App bleibt unverändert.
