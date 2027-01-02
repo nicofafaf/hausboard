@@ -10,7 +10,7 @@
 const MESS_SCHLUESSEL =
   /^(generatedAt|erstellt|stand|gesamtMs|gesamtS|scanDauerS|dauerSekunden|dauerMs|dauerS|tail|ms|s|gemessenMs|mittelMs|mittelMsNormiert|letzterMs|normiertMs|laeufe|last|lastVorher|lastNachher|lastEigen|lastFremd|lastArt|lastNormiertMs|dauer|uhrIso|quellenindex|startreihenfolge|loadVorher|loadNachher|gestartet|beendet|arbeiter|statistik|summeKategorien|top20)$/i;
 
-const SEITEN_MESSFELDER = /^(gesamt|nav|warten|spezial|text|screenshot)$/i;
+const SEITEN_MESSFELDER = /^(gesamt|nav|warten|spezial|text|screenshot|wiederholt)$/i;
 
 function sollEntferntWerden(elternPfad, key) {
   const pfad = elternPfad ? `${elternPfad}.${key}` : key;
