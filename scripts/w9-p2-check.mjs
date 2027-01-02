@@ -44,7 +44,7 @@ const { startTvCheck } = await import("./lib/tv-check-env.mjs");
 const { mitSwSperre } = await import("./lib/sw-sperre.mjs");
 const { pool, mitSwWarteschlange } = await import("./lib/pool.mjs");
 const { leseLast, zaehleEigeneBurner } = await import("./lib/lastmessung.mjs");
-const { teileOfflineRouten, w9p2FremdLast, w9p2OfflineBudgetMs, offlineResumePlan } = await import("./lib/w9p2-offline.mjs");
+const { teileOfflineRouten, w9p2FremdLast, w9p2OfflineBudgetMs, offlineResumePlan, resumeFortschrittText } = await import("./lib/w9p2-offline.mjs");
 
 const { W9P2_BUDGET_STANDARD_MS, W9P2_TEILE, W9P2_TEIL_LABEL, w9p2TeilBudgetMs, zeitlimitMs, zeitlimitText } = await import("./lib/skript-limit.mjs");
 
@@ -170,7 +170,11 @@ if (TEIL === "alle") {
   console.log("W9 P2: Teile Update-Banner, Offline, Reconnect mit je eigenem Zeitbudget.");
   for (const teil of W9P2_TEILE) {
     const t0 = Date.now();
-    const budget = w9p2TeilBudgetMs(teil, process.env.HAUSBOARD_W9P2_BUDGET_MS);
+    // W36 P3: optionales Teil-Budget HAUSBOARD_W9P2_BUDGET_<TEIL>_MS fuer den Elternprozess.
+    const spezBudget = Number(process.env[`HAUSBOARD_W9P2_BUDGET_${teil.toUpperCase()}_MS`]);
+    const budget = Number.isFinite(spezBudget) && spezBudget >= 1000
+      ? w9p2TeilBudgetMs(teil, spezBudget)
+      : w9p2TeilBudgetMs(teil, process.env.HAUSBOARD_W9P2_BUDGET_MS);
     const datei = path.join(os.tmpdir(), `w9-p2-teil-${process.pid}-${teil}.json`);
     try {
       fs.rmSync(datei, { force: true });
@@ -187,6 +191,9 @@ if (TEIL === "alle") {
         W9P2_TEIL: teil,
         W9P2_TEIL_AUSGABE: datei,
         W9P2_FORTSETZEN: FORTSETZEN ? "1" : (process.env.W9P2_FORTSETZEN ?? ""),
+        ...(Number.isFinite(spezBudget) && spezBudget >= 1000
+          ? { HAUSBOARD_W9P2_BUDGET_MS: String(w9p2TeilBudgetMs(teil, spezBudget)) }
+          : {}),
       },
       encoding: "utf8",
       timeout: spawnBudget + 45000,
@@ -241,9 +248,14 @@ if (TEIL === "alle") {
     console.log(
       `W9 P2 [${W9P2_TEIL_LABEL[teil]}]: ${verschoben ? "verschoben" : okTeil ? "grün" : "rot"}, ${dauerS} s (Budget ${zeitlimitText(Number(teilOut?.details?.budgetMs) || spawnBudget)}), ${teilOut?.ok ?? 0}/${teilOut?.results?.length ?? 0} grün${verschoben ? `; ${teilOut?.verschobenGrund ?? "kein Grund"}` : ""}.`,
     );
+    if (teilOut?.details?.offline?.resume?.aktiv) {
+      console.log(`W9 P2 [Offline] ${resumeFortschrittText(teilOut.details.offline.resume)}`);
+    }
   }
   const gesamtS = Number(((Date.now() - gesamtStart) / 1000).toFixed(2));
   details.teile = teileErgebnis;
+  details.resume = teileErgebnis.offline?.resume ?? null;
+  details.resumeText = resumeFortschrittText(details.resume);
   details.gesamtS = gesamtS;
   for (const teil of W9P2_TEILE) {
     if (teileErgebnis[teil]?.phasen) details.phasen[teil] = teileErgebnis[teil].phasen;

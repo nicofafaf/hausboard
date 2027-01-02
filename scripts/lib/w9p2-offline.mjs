@@ -75,3 +75,15 @@ export function offlineResumePlan(zwischenstand, gruppen) {
   }
   return { aktiv: true, skip, offen, verschobenGrund: zwischenstand.verschobenGrund ?? null };
 }
+
+/** W36 P3: Resume-Fortschritt kompakt fuer Konsole und Bericht. */
+export function resumeFortschrittText(resume) {
+  if (!resume || resume.aktiv !== true) return "Fortsetzen: inaktiv (kein verschobener Zwischenstand).";
+  const skip = Array.isArray(resume.skip) && resume.skip.length > 0 ? resume.skip.join(",") : "-";
+  const offen = Array.isArray(resume.offen) && resume.offen.length > 0 ? resume.offen.join(",") : "-";
+  const online = Number(resume.uebernommen?.online) || 0;
+  const offline = Number(resume.uebernommen?.offline) || 0;
+  const gerannt = Array.isArray(resume.gerannt) && resume.gerannt.length > 0 ? resume.gerannt.join(",") : "-";
+  const erfolg = resume.erfolgreich === true ? ", erfolgreich" : "";
+  return `Fortsetzen: aktiv, uebersprungen ${skip}, offen ${offen}, uebernommen ${online}/${offline}, gefahren ${gerannt}${erfolg}.`;
+}
