@@ -17,3 +17,24 @@ export function zeitlimitText(ms) {
   if (n > 0 && n % 60000 === 0) return `${n / 60000} min`;
   return `${Math.round(n / 1000)} s`;
 }
+
+/**
+ * W33 P2: Eigene Budgets je Teil des w9-p2-Checks. Jeder Teil laeuft in einem
+ * eigenen Prozess und bekommt sein Budget aus HAUSBOARD_W9P2_BUDGET_MS; fehlt
+ * die Umgebung, gilt der Standard des jeweiligen Teils.
+ */
+export const W9P2_TEIL_BUDGETS_MS = {
+  update: 120000,
+  offline: 180000,
+  reconnect: 60000,
+};
+export const W9P2_TEILE = ["update", "offline", "reconnect"];
+export const W9P2_TEIL_LABEL = {
+  update: "Update-Banner",
+  offline: "Offline",
+  reconnect: "Reconnect",
+};
+export function w9p2TeilBudgetMs(teil, wert) {
+  const standard = W9P2_TEIL_BUDGETS_MS[teil] ?? W9P2_BUDGET_STANDARD_MS;
+  return zeitlimitMs(wert, standard);
+}

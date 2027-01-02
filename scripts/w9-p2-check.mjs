@@ -25,7 +25,9 @@
  */
 import { evalMitLimit, limitiereSeite } from "./lib/eval-limit.mjs";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { klickeSicher, warteAufOverlay, warteBis } from "./lib/warte.mjs";
 
 const ROOT = process.cwd();
@@ -42,19 +44,31 @@ const { startTvCheck } = await import("./lib/tv-check-env.mjs");
 const { mitSwSperre } = await import("./lib/sw-sperre.mjs");
 const { pool, mitSwWarteschlange } = await import("./lib/pool.mjs");
 
-const { W9P2_BUDGET_STANDARD_MS, zeitlimitMs, zeitlimitText } = await import("./lib/skript-limit.mjs");
+const { W9P2_BUDGET_STANDARD_MS, W9P2_TEILE, W9P2_TEIL_LABEL, w9p2TeilBudgetMs, zeitlimitMs, zeitlimitText } = await import("./lib/skript-limit.mjs");
 
 const startedAt = Date.now();
-// W32 P2: Gesamtbudget fuer w9-p2; Retry-Schleifen sind kleiner, das Budget
-// beendet den Lauf auch dann, wenn ein einzelner Schritt haengt.
-const BUDGET_MS = zeitlimitMs(process.env.HAUSBOARD_W9P2_BUDGET_MS, W9P2_BUDGET_STANDARD_MS);
-const budgetTimer = setTimeout(() => {
-  console.error(`W9 P2: Zeitbudget ${zeitlimitText(BUDGET_MS)} ueberschritten, Abbruch.`);
+// W33 P2: Der bestehende Check teilt sich in drei Teile (Update-Banner,
+// Offline, Reconnect). Jeder Teil laeuft als eigener Prozess mit eigenem
+// Zeitbudget; der Elternprozess misst die Gesamtzeit und fasst zusammen.
+const TEIL = String(process.env.W9P2_TEIL || "alle").trim();
+if (TEIL !== "alle" && !W9P2_TEILE.includes(TEIL)) {
+  console.error(`W9 P2: unbekannter Teil „${TEIL}“ (erlaubt: ${W9P2_TEILE.join(", ")})`);
   process.exit(1);
-}, BUDGET_MS);
-budgetTimer.unref?.();
+}
+const istTeil = TEIL !== "alle";
+const standardBudget = istTeil ? w9p2TeilBudgetMs(TEIL, undefined) : W9P2_BUDGET_STANDARD_MS;
+// W32 P2/W33 P2: Budget je Teil aus HAUSBOARD_W9P2_BUDGET_MS; im Elternlauf
+// gibt es keinen gemeinsamen Timer, nur die drei Teilbudgets.
+const BUDGET_MS = istTeil ? zeitlimitMs(process.env.HAUSBOARD_W9P2_BUDGET_MS, standardBudget) : null;
+const budgetTimer = istTeil
+  ? setTimeout(() => {
+      console.error(`W9 P2 [${W9P2_TEIL_LABEL[TEIL]}]: Zeitbudget ${zeitlimitText(BUDGET_MS)} ueberschritten, Abbruch.`);
+      process.exit(1);
+    }, BUDGET_MS)
+  : null;
+budgetTimer?.unref?.();
 const results = [];
-const details = { phasen: {}, budgetMs: BUDGET_MS };
+const details = { phasen: {}, budgetMs: BUDGET_MS, teil: TEIL };
 let phasenMarke = startedAt;
 function phaseFertig(name) {
   const jetzt = Date.now();
@@ -71,6 +85,79 @@ const SEITEN = Math.max(1, Math.min(4, Number(process.env.W9_P2_SEITEN ?? 4) || 
 function pruefe(name, ok, info) {
   results.push({ name, ok: Boolean(ok), info: String(info ?? "") });
   console.log(`${ok ? "OK  " : "FAIL"} ${name}${info ? ` · ${info}` : ""}`);
+}
+
+if (TEIL === "alle") {
+  const gesamtStart = Date.now();
+  const teileErgebnis = {};
+  console.log("W9 P2: Teile Update-Banner, Offline, Reconnect mit je eigenem Zeitbudget.");
+  for (const teil of W9P2_TEILE) {
+    const t0 = Date.now();
+    const budget = w9p2TeilBudgetMs(teil, process.env.HAUSBOARD_W9P2_BUDGET_MS);
+    const datei = path.join(os.tmpdir(), `w9-p2-teil-${process.pid}-${teil}.json`);
+    try {
+      fs.rmSync(datei, { force: true });
+    } catch {
+      // egal
+    }
+    const lauf = spawnSync(process.execPath, [path.join(ROOT, "scripts", "w9-p2-check.mjs")], {
+      cwd: ROOT,
+      env: { ...process.env, W9P2_TEIL: teil, W9P2_TEIL_AUSGABE: datei },
+      encoding: "utf8",
+      timeout: budget + 45000,
+      maxBuffer: 16 * 1024 * 1024,
+    });
+    for (const zeile of String(lauf.stdout ?? "").split("\n")) {
+      if (/^(OK|FAIL)\s/.test(zeile)) console.log(zeile);
+    }
+    if (lauf.stderr) {
+      for (const zeile of String(lauf.stderr).trim().split("\n").slice(-3)) {
+        if (zeile.trim()) console.error(zeile);
+      }
+    }
+    let teilOut = null;
+    try {
+      teilOut = JSON.parse(fs.readFileSync(datei, "utf8"));
+    } catch {
+      teilOut = null;
+    }
+    try {
+      fs.rmSync(datei, { force: true });
+    } catch {
+      // egal
+    }
+    const dauerS = Number(((Date.now() - t0) / 1000).toFixed(2));
+    const okTeil = Boolean(teilOut && lauf.status === 0 && Number(teilOut.rot) === 0);
+    if (teilOut && Array.isArray(teilOut.results)) {
+      for (const r of teilOut.results) results.push(r);
+    } else {
+      pruefe(
+        `W9 P2 Teil ${W9P2_TEIL_LABEL[teil]}`,
+        false,
+        `kein Ergebnis (Exit ${lauf.status ?? "?"}${lauf.error ? `, ${String(lauf.error.message ?? lauf.error).slice(0, 80)}` : ""})`,
+      );
+    }
+    teileErgebnis[teil] = {
+      label: W9P2_TEIL_LABEL[teil],
+      ok: okTeil,
+      dauerS,
+      budgetMs: budget,
+      ergebnisse: teilOut?.results?.length ?? 0,
+      gruen: Number(teilOut?.ok) || 0,
+      rot: Number(teilOut?.rot) || 0,
+      phasen: teilOut?.details?.phasen ?? null,
+    };
+    console.log(
+      `W9 P2 [${W9P2_TEIL_LABEL[teil]}]: ${okTeil ? "grün" : "rot"}, ${dauerS} s (Budget ${zeitlimitText(budget)}), ${teilOut?.ok ?? 0}/${teilOut?.results?.length ?? 0} grün.`,
+    );
+  }
+  const gesamtS = Number(((Date.now() - gesamtStart) / 1000).toFixed(2));
+  details.teile = teileErgebnis;
+  details.gesamtS = gesamtS;
+  for (const teil of W9P2_TEILE) {
+    if (teileErgebnis[teil]?.phasen) details.phasen[teil] = teileErgebnis[teil].phasen;
+  }
+  console.log(`W9 P2 Teile gesamt: ${gesamtS} s (Update-Banner ${teileErgebnis.update?.dauerS ?? "?"} s, Offline ${teileErgebnis.offline?.dauerS ?? "?"} s, Reconnect ${teileErgebnis.reconnect?.dauerS ?? "?"} s).`);
 }
 
 /** Alle erreichbaren Shell-Seiten (app/(shell)/…/page.tsx, ohne /dev und ohne [game]). */
@@ -128,6 +215,7 @@ const ALIASSE = {
 // Produktions-Build liefern die Dev-Seiten 404 (Styleguide ist nur Admin).
 const DEV_ROUTEN = ["/dev/heute", "/dev/styleguide"];
 
+if (istTeil) {
 const { base, swPfad, states, cleanup } = await startTvCheck({
   stateSpecs: { W9_ADMIN: "admin" },
   swKopie: true,
@@ -262,7 +350,7 @@ try {
   // -------------------------------------------------------------------------
   // (a) Update-Hinweis in emulierter installierter PWA (standalone)
   // -------------------------------------------------------------------------
-  {
+  if (TEIL === "update") {
     swOriginal = fs.readFileSync(swPath, "utf8");
     const originalName = (swOriginal.match(/const CACHE_NAME = "([^"]+)"/) ?? [])[1];
     if (!originalName) throw new Error("CACHE_NAME in public/sw.js nicht gefunden.");
@@ -440,7 +528,7 @@ try {
   // -------------------------------------------------------------------------
   // (b) Flugmodus-Simulation offline für alle Shell-Routen
   // -------------------------------------------------------------------------
-  {
+  if (TEIL === "offline") {
     const ctx = await browser.newContext({ ...handyOptions, storageState: states.W9_ADMIN });
     await ctx.addInitScript(HIDE_ON_START, HEUTE);
     const page = limitiereSeite(await ctx.newPage());
@@ -800,9 +888,38 @@ try {
       details.offline.apiOffline = apiOffline;
       pruefe("Offline: /api bleibt im Netz", apiOffline === "offline", `fetch('/api/events') → ${apiOffline}`);
 
-      // ---------------------------------------------------------------------
-      // (c) Reconnect
-      // ---------------------------------------------------------------------
+      phaseFertig("offline");
+    } catch (error) {
+      pruefe("Offline-Runde", false, String(error?.message ?? error).slice(0, 180));
+    }
+    await ctx.close().catch(() => undefined);
+  }
+
+  // -------------------------------------------------------------------------
+  // (c) Reconnect (eigener Teil mit eigenem Kontext)
+  // -------------------------------------------------------------------------
+  if (TEIL === "reconnect") {
+    const ctx = await browser.newContext({ ...handyOptions, storageState: states.W9_ADMIN });
+    await ctx.addInitScript(HIDE_ON_START, HEUTE);
+    const page = limitiereSeite(await ctx.newPage());
+    try {
+      const controlled = await ensureController(page);
+      // Online-Basis fuer /einkauf merken, damit der Vergleich nach dem
+      // Reconnect denselben Massstab wie im gemeinsamen Lauf hat.
+      await page.goto(`${base}/einkauf`, { waitUntil: "domcontentloaded", timeout: 20000 });
+      await page.waitForLoadState("load", { timeout: 15000 }).catch(() => undefined);
+      await page
+        .waitForFunction(() => (document.body?.innerText || "").trim().length >= 40, null, { timeout: 10000 })
+        .catch(() => undefined);
+      const onlineEinkaufInfo = await leseTextSicher(page);
+      const onlineEinkauf = { len: onlineEinkaufInfo?.len ?? 0 };
+      // Offline-Streifen auf / zeigen, dann Reconnect ohne Neuladen pruefen.
+      await page.goto(`${base}/`, { waitUntil: "domcontentloaded", timeout: 15000 });
+      await page.waitForTimeout(500);
+      await ctx.setOffline(true);
+      await page.goto(`${base}/`, { waitUntil: "domcontentloaded", timeout: 15000 });
+      await page.waitForSelector("[data-offline-streifen]", { timeout: 10000 }).catch(() => undefined);
+      await page.waitForTimeout(300);
       const vorReconnect = await leseText(page);
       await ctx.setOffline(false);
       await page.waitForTimeout(900);
@@ -825,8 +942,8 @@ try {
       details.reconnect = { vorReconnect: { onLine: vorReconnect.onLine, streifen: vorReconnect.offstreif }, nachReconnect };
       pruefe(
         "Reconnect: Streifen verschwindet ohne Neuladen, onLine true",
-        nachReconnect.onLine === true && nachReconnect.streifen === false,
-        `onLine=${nachReconnect.onLine}, Streifen=${nachReconnect.streifen}`,
+        controlled && nachReconnect.onLine === true && nachReconnect.streifen === false,
+        `controller=${controlled}, onLine=${nachReconnect.onLine}, Streifen=${nachReconnect.streifen}`,
       );
       pruefe(
         "Reconnect: /api/events antwortet wieder 200",
@@ -855,10 +972,10 @@ try {
           streifen: Boolean(document.querySelector("[data-offline-streifen]")),
           hatListe: /Einkauf/i.test(text),
           titel: document.title,
+          text: text.slice(0, 160),
         };
       });
       phaseFertig("reconnect");
-      const onlineEinkauf = online["/einkauf"];
       details.reconnect.einkauf = { frisch, onlineLen: onlineEinkauf.len };
       pruefe(
         "Reconnect: Seite neu geladen zeigt den aktuellen Stand",
@@ -866,7 +983,7 @@ try {
         `/einkauf: ${frisch.len} Zeichen (online vorher ${onlineEinkauf.len}), Streifen=${frisch.streifen}`,
       );
     } catch (error) {
-      pruefe("Offline-Runde", false, String(error?.message ?? error).slice(0, 180));
+      pruefe("Reconnect-Runde", false, String(error?.message ?? error).slice(0, 180));
     }
     await ctx.close().catch(() => undefined);
   }
@@ -882,6 +999,31 @@ try {
   }
   await browser?.close().catch(() => undefined);
   await cleanup();
+}
+}
+if (istTeil) {
+  try {
+    if (budgetTimer) clearTimeout(budgetTimer);
+    const dauer = Number(((Date.now() - startedAt) / 1000).toFixed(2));
+    const rot = results.filter((r) => !r.ok);
+    const ausgabe = { ok: results.length - rot.length, rot: rot.length, dauerSekunden: dauer, results, details };
+    if (process.env.W9P2_TEIL_AUSGABE) {
+      try {
+        fs.writeFileSync(process.env.W9P2_TEIL_AUSGABE, JSON.stringify(ausgabe, null, 2));
+      } catch {
+        // Elternprozess meldet dann einen fehlenden Teilbericht.
+      }
+    }
+    console.log(`\nW9 P2 [${W9P2_TEIL_LABEL[TEIL]}]: ${results.length - rot.length}/${results.length} grün, ${rot.length} rot, ${dauer} s.`);
+    if (rot.length > 0) {
+      for (const r of rot) console.error(`  - ${r.name}: ${r.info}`);
+      process.exit(1);
+    }
+    process.exit(0);
+  } catch (error) {
+    console.error(`W9 P2 [${W9P2_TEIL_LABEL[TEIL]}]: Ausgabe fehlgeschlagen: ${String(error?.message ?? error)}`);
+    process.exit(1);
+  }
 }
 
 // ---------------------------------------------------------------------------
