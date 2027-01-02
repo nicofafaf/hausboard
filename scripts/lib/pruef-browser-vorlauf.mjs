@@ -46,6 +46,7 @@ if (brauchtPlaywright) {
     seiten: 0,
     screenshotMs: 0,
     screenshots: 0,
+    kopien: 0,
   };
   const cdpJeSeite = new WeakMap();
   const darfSchnellShot = schnellShot && basisName !== "w7-p1-generate.mjs";
@@ -69,14 +70,39 @@ if (brauchtPlaywright) {
               cdp = await page.context().newCDPSession(page);
               cdpJeSeite.set(page, cdp);
             }
-            const inf = await page.evaluate(() => ({
-              x: window.scrollX,
-              y: window.scrollY,
-              w: window.innerWidth,
-              h: window.innerHeight,
-              dpr: window.devicePixelRatio || 1,
-            }));
+            const inf = await page.evaluate(() => {
+              const text = (document.body?.innerText || "").replace(/\s+/g, " ").trim();
+              let hash = 0;
+              for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
+              return {
+                x: window.scrollX,
+                y: window.scrollY,
+                w: window.innerWidth,
+                h: window.innerHeight,
+                dpr: window.devicePixelRatio || 1,
+                textHash: `${text.length}:${hash}`,
+                dialoge: document.querySelectorAll('[role="dialog"],[data-update-hinweis],[data-firstvisit]').length,
+                href: location.href,
+              };
+            });
             if (inf.w > 0 && inf.h > 0) {
+              // W20 P4: Gemeinsamer Blickpunkt (URL, Viewport, sichtbarer Text, Dialoge)
+              // wird als Kopie wiederverwendet statt erneut aufgenommen.
+              const cacheOrdner = process.env.HAUSBOARD_BILD_CACHE || "";
+              const schluessel = `${inf.href}|${inf.w}x${inf.h}@${inf.dpr}|${inf.x},${inf.y}|${inf.dialoge}|${inf.textHash}|${cssScale ? "css" : "dev"}`;
+              let cacheDatei = "";
+              if (cacheOrdner) {
+                let h = 2166136261;
+                for (let i = 0; i < schluessel.length; i += 1) h = Math.imul(h ^ schluessel.charCodeAt(i), 16777619) >>> 0;
+                cacheDatei = path.join(cacheOrdner, `${h.toString(16)}.png`);
+                if (fs.existsSync(cacheDatei)) {
+                  const puffer = fs.readFileSync(cacheDatei);
+                  fs.mkdirSync(path.dirname(opts.path), { recursive: true });
+                  fs.writeFileSync(opts.path, puffer);
+                  metrik.kopien += 1;
+                  return puffer;
+                }
+              }
               const antwort = await cdp.send("Page.captureScreenshot", {
                 format: "png",
                 optimizeForSpeed: true,
@@ -86,6 +112,12 @@ if (brauchtPlaywright) {
               const puffer = Buffer.from(antwort.data, "base64");
               fs.mkdirSync(path.dirname(opts.path), { recursive: true });
               fs.writeFileSync(opts.path, puffer);
+              if (cacheDatei) {
+                try {
+                  fs.mkdirSync(path.dirname(cacheDatei), { recursive: true });
+                  fs.writeFileSync(cacheDatei, puffer);
+                } catch {}
+              }
               return puffer;
             }
           } catch {

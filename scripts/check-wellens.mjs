@@ -480,6 +480,7 @@ function leseKosten(datei) {
     seiten: 0,
     screenshotMs: 0,
     screenshots: 0,
+    kopien: 0,
     jeSkript: [],
   };
   try {
@@ -494,6 +495,7 @@ function leseKosten(datei) {
       out.seiten += Number(e.seiten) || 0;
       out.screenshotMs += Number(e.screenshotMs) || 0;
       out.screenshots += Number(e.screenshots) || 0;
+      out.kopien += Number(e.kopien) || 0;
       if (e.modus === "geteilt") out.modus = "geteilt";
       else if (!out.modus && e.modus) out.modus = e.modus;
       out.jeSkript.push({
@@ -505,6 +507,7 @@ function leseKosten(datei) {
         kontexte: Number(e.kontexte) || 0,
         screenshotS: Number(((Number(e.screenshotMs) || 0) / 1000).toFixed(2)),
         screenshots: Number(e.screenshots) || 0,
+        kopien: Number(e.kopien) || 0,
       });
     }
   } catch {
@@ -635,6 +638,7 @@ async function main() {
     // egal
   }
   skriptEnv.HAUSBOARD_KOSTEN_LOG = KOSTEN_LOG;
+  skriptEnv.HAUSBOARD_BILD_CACHE = path.join(REPORT_DIR, ".bildcache");
   const browserVorlauf = pathToFileURL(path.join(SCRIPTS_DIR, "lib", "pruef-browser-vorlauf.mjs")).href;
   const bisherigeOptionen = skriptEnv.NODE_OPTIONS ? `${skriptEnv.NODE_OPTIONS} ` : "";
   skriptEnv.NODE_OPTIONS = `${bisherigeOptionen}--import=${browserVorlauf}`.trim();

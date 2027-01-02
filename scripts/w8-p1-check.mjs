@@ -718,11 +718,11 @@ async function scanneAdmin(page, route, name) {
   const t4 = Date.now();
   const { hits, resteListe } = treffer;
   if (route === "/" || route === "/mehr") {
-    await page.screenshot({ scale: "css", path: path.join(ROOT, "screenshots", "w8", `handy-en-${route === "/" ? "start" : "mehr"}-390x844.png`) });
+    await page.screenshot({ path: path.join(ROOT, "screenshots", "w8", `handy-en-${route === "/" ? "start" : "mehr"}-390x844.png`) });
   }
   if (ADMIN_TIEFEN.has(route)) {
     const datei = `${route.replace(/^\//, "").replace(/\//g, "-")}-en-390x844.png`;
-    await page.screenshot({ scale: "css", path: path.join(ROOT, "screenshots", "w9", `w9-p1-${datei}`) });
+    await page.screenshot({ path: path.join(ROOT, "screenshots", "w9", `w9-p1-${datei}`) });
   }
   const tScreenshot = Date.now() - t4;
   const gesamt = Date.now() - t0;
@@ -796,17 +796,17 @@ async function scanneTv(page, route, name) {
   const t4 = Date.now();
   const { hits, resteListe } = treffer;
   if (route.includes("brett=2d")) {
-    await page.screenshot({ scale: "css", path: path.join(ROOT, "screenshots", "w12", "w12-p2-brett-2d-1280x720.png") });
+    await page.screenshot({ path: path.join(ROOT, "screenshots", "w12", "w12-p2-brett-2d-1280x720.png") });
   } else if (route.includes("familieparty-live")) {
-    await page.screenshot({ scale: "css", path: path.join(ROOT, "screenshots", "w12", "w12-p2-brett-fallback-1280x720.png") });
+    await page.screenshot({ path: path.join(ROOT, "screenshots", "w12", "w12-p2-brett-fallback-1280x720.png") });
   }
   if (route === "/tv" || route === "/tv/uebersicht") {
-    await page.screenshot({ scale: "css", path: path.join(ROOT, "screenshots", "w9", `w9-p1-tv-${route === "/tv" ? "start" : "uebersicht"}-1280x720.png`) });
+    await page.screenshot({ path: path.join(ROOT, "screenshots", "w9", `w9-p1-tv-${route === "/tv" ? "start" : "uebersicht"}-1280x720.png`) });
   }
   // W10 P1: Belege für die Spiel-Screens (laufend, Protokoll, Wertung, FamilieParty-Szenen).
   if (route.includes("test_dialog=") || route.includes("szene=")) {
     const datei = route.replace(/^\/tv\//, "").replace(/[?=&]/g, "-");
-    await page.screenshot({ scale: "css", path: path.join(ROOT, "screenshots", "w10", `w10-p1-${datei}-1280x720.png`) });
+    await page.screenshot({ path: path.join(ROOT, "screenshots", "w10", `w10-p1-${datei}-1280x720.png`) });
   }
   const tScreenshot = Date.now() - t4;
   const gesamt = Date.now() - t0;
@@ -846,7 +846,7 @@ try {
             sichtbar: b.checkVisibility ? b.checkVisibility() : true,
           };
         });
-        await page.screenshot({ scale: "css", path: path.join(ROOT, "screenshots", "w13", "w13-p3-brett-2d-1920x1080.png") });
+        await page.screenshot({ path: path.join(ROOT, "screenshots", "w13", "w13-p3-brett-2d-1920x1080.png") });
       } finally {
         await page.close().catch(() => undefined);
       }
