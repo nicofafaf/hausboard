@@ -112,13 +112,62 @@ export function istBildcacheAltlauf(eintrag) {
   return kopien <= 0 && (!Number.isFinite(quote) || quote <= 0);
 }
 
-/** W35 P2: Altlaeufe ohne Kopien von gueltigen Laeufen trennen. */
+/** W36 P2: Altbestand (alte Laeufe mit Aufnahmen) und Fehlversuch (ohne Aufnahmen) trennen. */
+function altQuelle(eintrag) {
+  if (eintrag?.quelle === "altbestand" || eintrag?.quelle === "fehlversuch") return eintrag.quelle;
+  return (Number(eintrag?.metrik?.screenshots) || 0) > 0 ? "altbestand" : "fehlversuch";
+}
+
+/** W35 P2/W36 P2: Altlaeufe ohne Kopien von gueltigen Laeufen trennen und getrennt zaehlen. */
 export function bildcacheProtokollBereinigen(daten) {
   const laeufe = Array.isArray(daten?.laeufe) ? daten.laeufe : [];
   const vorhandeneAlt = Array.isArray(daten?.altOhneKopien) ? daten.altOhneKopien : [];
-  const alt = [...vorhandeneAlt, ...laeufe.filter(istBildcacheAltlauf)];
+  const alt = [
+    ...vorhandeneAlt.map((e) => ({ ...e, quelle: altQuelle(e) })),
+    ...laeufe.filter(istBildcacheAltlauf).map((e) => ({ ...e, quelle: e?.quelle ?? altQuelle(e) })),
+  ];
   const sauber = laeufe.filter((e) => !istBildcacheAltlauf(e));
-  return { laeufe: sauber, altOhneKopien: alt };
+  return {
+    laeufe: sauber,
+    altOhneKopien: alt,
+    altbestand: alt.filter((e) => e.quelle === "altbestand"),
+    fehlversuche: alt.filter((e) => e.quelle === "fehlversuch"),
+  };
+}
+
+/** W36 P2: Trefferquote, Kopien und Trefferfehler je Bildpunkt. */
+function bildpunktAuswertung(laeufe) {
+  const ids = [
+    ...BILDCACHE_KURZ_FAELLE.map((f) => f.id),
+    ...laeufe.flatMap((e) => (Array.isArray(e?.punkte) ? e.punkte.map((p) => p?.id).filter(Boolean) : [])),
+  ];
+  const eindeutig = [...new Set(ids)];
+  const out = {};
+  for (const id of eindeutig) {
+    const punkte = laeufe.flatMap((e) =>
+      (Array.isArray(e?.punkte) ? e.punkte : []).filter((p) => p?.id === id),
+    );
+    const shotsSumme = punkte.reduce((s, p) => s + (Number(p.shots) || 0), 0);
+    const kopienSumme = punkte.reduce((s, p) => s + (Number(p.kopien) || 0), 0);
+    const trefferfehlerSumme = punkte.reduce((s, p) => s + (Number(p.trefferfehler) || 0), 0);
+    const quoten = punkte.map((p) => {
+      if (Number.isFinite(Number(p?.trefferquote)) && Number(p?.shots) > 0) return Number(p.trefferquote);
+      return Number(p?.shots) > 0 ? Number(((Number(p.kopien) || 0) / Number(p.shots)).toFixed(3)) : 0;
+    });
+    const mittel = quoten.length > 0 ? quoten.reduce((a, b) => a + b, 0) / quoten.length : null;
+    out[id] = {
+      anzahl: punkte.length,
+      shotsSumme,
+      kopienSumme,
+      trefferfehlerSumme,
+      trefferquote: shotsSumme > 0 ? Number((kopienSumme / shotsSumme).toFixed(3)) : null,
+      mittlereTrefferquote: mittel !== null ? Number(mittel.toFixed(3)) : null,
+      letzteTrefferquote: quoten.length > 0 ? quoten[quoten.length - 1] : null,
+      minTrefferquote: quoten.length > 0 ? Math.min(...quoten) : null,
+      maxTrefferquote: quoten.length > 0 ? Math.max(...quoten) : null,
+    };
+  }
+  return out;
 }
 
 function auswertungBlock(laeufe) {
@@ -134,10 +183,11 @@ function auswertungBlock(laeufe) {
     besteTrefferquote: quoten.length > 0 ? Math.max(...quoten) : null,
     kopienSumme,
     trefferfehlerSumme,
+    jeBildpunkt: bildpunktAuswertung(laeufe),
   };
 }
 
-/** W35 P2: Auswertung getrennt fuer letzte 5 und alle gueltigen Laeufe; Altlaeufe ohne Kopien bleiben aussen vor. */
+/** W35 P2/W36 P2: Auswertung getrennt fuer letzte 5 und alle gueltigen Laeufe; je Bildpunkt und Alt/Fehlversuch getrennt. */
 export function bildcacheProtokollAuswertung(daten, maxLaeufe = 10) {
   const bereinigt = bildcacheProtokollBereinigen(daten);
   const alle = bereinigt.laeufe;
@@ -149,6 +199,8 @@ export function bildcacheProtokollAuswertung(daten, maxLaeufe = 10) {
     alle: auswertungBlock(alle),
     altOhneKopien: {
       anzahl: bereinigt.altOhneKopien.length,
+      altbestand: bereinigt.altbestand.length,
+      fehlversuche: bereinigt.fehlversuche.length,
       kopienSumme: 0,
       trefferfehlerSumme: bereinigt.altOhneKopien.reduce((s, e) => s + (Number(e?.metrik?.trefferfehler) || 0), 0),
     },
@@ -176,15 +228,24 @@ export function schreibeBildcacheProtokoll(datei, lauf, maxLaeufe = 50) {
     JSON.stringify(
       {
         hinweis:
-          "W35 P2: dauerhaftes Protokoll der kurzen Bildcache-Rotprobe im Standard-Wellenlauf; Trefferquote = Kopien / Aufnahmen je Bildpunkt, dazu Auswertung letzte 5 und alle gueltigen Laeufe sowie getrennte Altlaeufe ohne Kopien (altOhneKopien).",
+          "W36 P2: dauerhaftes Protokoll der kurzen Bildcache-Rotprobe im Standard-Wellenlauf; Trefferquote je Lauf und je Bildpunkt, Auswertung letzte 5/alle, Altbestand und Fehlversuche ohne Kopien getrennt (altOhneKopien, altbestand, fehlversuche).",
         auswertung,
         laeufe,
         altOhneKopien: bereinigt.altOhneKopien,
+        altbestand: bereinigt.altbestand,
+        fehlversuche: bereinigt.fehlversuche,
       },
       null,
       2,
     ),
   );
   fs.renameSync(tmp, datei);
-  return { datei, laeufe: laeufe.length, auswertung, altOhneKopien: bereinigt.altOhneKopien.length };
+  return {
+    datei,
+    laeufe: laeufe.length,
+    auswertung,
+    altOhneKopien: bereinigt.altOhneKopien.length,
+    altbestand: bereinigt.altbestand.length,
+    fehlversuche: bereinigt.fehlversuche.length,
+  };
 }
