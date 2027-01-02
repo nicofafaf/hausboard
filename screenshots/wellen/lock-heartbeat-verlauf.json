@@ -1,0 +1,21 @@
+{
+  "hinweis": "W34 P3: Verlauf des Lock-Heartbeats ueber die letzten Wellenlaeufe; Delta in ms und Trend zum vorherigen Lauf.",
+  "laeufe": [
+    {
+      "zeit": "2027-01-02T14:23:56.784Z",
+      "ok": true,
+      "deltaMs": 5000,
+      "buildDauerS": 4.06,
+      "heartbeatMs": 5000,
+      "abgelaufenerLockOk": true
+    },
+    {
+      "zeit": "2027-01-02T14:26:39.265Z",
+      "ok": true,
+      "deltaMs": 5000,
+      "buildDauerS": 3.4,
+      "heartbeatMs": 5000,
+      "abgelaufenerLockOk": true
+    }
+  ]
+}

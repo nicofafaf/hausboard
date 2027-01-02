@@ -30,7 +30,7 @@ import { lastProbePunkt, lastProbeZusammenfassung } from "./lib/lastmessung.mjs"
 import { bildcacheStatus, bildcacheSelbstprobe } from "./lib/bildcache.mjs";
 import { fuehreBildcacheRotprobeAus } from "./lib/bildcache-rotprobe.mjs";
 import { bildcacheProtokollEintrag, schreibeBildcacheProtokoll } from "./lib/bildcache-kurz.mjs";
-import { messeLockHeartbeat, lockHeartbeatKurz } from "./lib/lock-heartbeat.mjs";
+import { messeLockHeartbeat, lockHeartbeatKurz, lockHeartbeatVerlaufEintrag, schreibeLockHeartbeatVerlauf } from "./lib/lock-heartbeat.mjs";
 import { bewerteVerwerfen } from "./lib/verwerfen.mjs";
 import { SKRIPT_ZEITLIMIT_STANDARD_MS, zeitlimitMs, zeitlimitText } from "./lib/skript-limit.mjs";
 
@@ -996,7 +996,15 @@ try {
     ownerBeobachtet: messung.build?.ownerBeobachtet ?? null,
     locksNachBuild: messung.build?.locksNachBuild ?? null,
     templatesNachBuild: messung.build?.templatesNachBuild ?? null,
+    abgelaufenerLock: messung.abgelaufenerLock ?? null,
   };
+  try {
+    const verlaufDatei = path.join(REPORT_DIR, "lock-heartbeat-verlauf.json");
+    const verlauf = schreibeLockHeartbeatVerlauf(verlaufDatei, lockHeartbeatVerlaufEintrag(lockHeartbeat));
+    lockHeartbeat = { ...lockHeartbeat, verlaufDatei, verlauf: verlauf.verlauf, deltaTrend: verlauf.trend };
+  } catch (error) {
+    lockHeartbeat = { ...lockHeartbeat, verlaufFehler: String(error?.message ?? error).slice(0, 180) };
+  }
 } catch (error) {
   lockHeartbeat = { ok: false, fehler: String(error?.message ?? error).slice(0, 180) };
 }
@@ -1102,7 +1110,7 @@ console.log(
 if (lockHeartbeat) {
   const hb = lockHeartbeat.heartbeat ?? {};
   console.log(
-    `Lock-Heartbeat: ${lockHeartbeat.ok ? "grün" : "rot"}, Delta ${lockHeartbeat.deltaMs ?? "?"} ms (${hb.vorher ?? "?"} -> ${hb.nachher ?? "?"}), Build ${lockHeartbeat.buildDauerS ?? "?"} s, Owner-PID ${lockHeartbeat.ownerPid ?? "?"} (Kind=${lockHeartbeat.ownerPidIstKind}), eigen=${lockHeartbeat.eigenOk}, fremd=${lockHeartbeat.fremdOk}, fremd unveraendert=${lockHeartbeat.fremdUnveraendert}, frisch stale=${lockHeartbeat.frischStale}, alt stale=${lockHeartbeat.altStale}.`,
+    `Lock-Heartbeat: ${lockHeartbeat.ok ? "grün" : "rot"}, Delta ${lockHeartbeat.deltaMs ?? "?"} ms (${hb.vorher ?? "?"} -> ${hb.nachher ?? "?"}), Trend ${lockHeartbeat.deltaTrend?.trend ?? "?"} (${lockHeartbeat.deltaTrend?.aenderungMs ?? "?"} ms), Verlauf ${lockHeartbeat.verlauf?.length ?? 0} Laeufe, abgelaufener Lock=${lockHeartbeat.abgelaufenerLockOk}, Build ${lockHeartbeat.buildDauerS ?? "?"} s, Owner-PID ${lockHeartbeat.ownerPid ?? "?"} (Kind=${lockHeartbeat.ownerPidIstKind}), eigen=${lockHeartbeat.eigenOk}, fremd=${lockHeartbeat.fremdOk}, fremd unveraendert=${lockHeartbeat.fremdUnveraendert}, frisch stale=${lockHeartbeat.frischStale}, alt stale=${lockHeartbeat.altStale}.`,
   );
 }
 if (bildcacheRotprobe) {

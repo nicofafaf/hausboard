@@ -40,7 +40,134 @@ export function lockHeartbeatKurz(ergebnis) {
     fremdUnveraendert: herz?.fremdUnveraendert ?? null,
     frischStale: ergebnis?.aufraeumen?.frischStale ?? null,
     altStale: ergebnis?.aufraeumen?.altStale ?? null,
+    abgelaufenerLockOk: ergebnis?.abgelaufenerLock?.ok ?? null,
   };
+}
+
+/** W34 P3: Eintrag fuer das Verlaufsprotokoll ueber mehrere Wellenlaeufe. */
+export function lockHeartbeatVerlaufEintrag(kurz) {
+  return {
+    zeit: kurz?.zeit ?? new Date().toISOString(),
+    ok: Boolean(kurz?.ok),
+    deltaMs: Number.isFinite(Number(kurz?.deltaMs)) ? Number(kurz.deltaMs) : null,
+    buildDauerS: Number.isFinite(Number(kurz?.buildDauerS)) ? Number(kurz.buildDauerS) : null,
+    heartbeatMs: Number.isFinite(Number(kurz?.heartbeatMs)) ? Number(kurz.heartbeatMs) : null,
+    abgelaufenerLockOk: kurz?.abgelaufenerLockOk ?? null,
+  };
+}
+
+/** W34 P3: Delta-Trend aus den letzten Verlaufseintraegen. */
+export function lockHeartbeatTrend(verlauf) {
+  const liste = Array.isArray(verlauf) ? verlauf : [];
+  const deltas = liste.map((e) => Number(e?.deltaMs)).filter((n) => Number.isFinite(n));
+  if (deltas.length < 2) return { trend: "zu-wenig-daten", aenderungMs: null, deltas };
+  const vorher = deltas[deltas.length - 2];
+  const letzter = deltas[deltas.length - 1];
+  const aenderungMs = letzter - vorher;
+  return {
+    trend: aenderungMs > 0 ? "steigend" : aenderungMs < 0 ? "fallend" : "gleich",
+    aenderungMs,
+    deltas,
+    vorher,
+    letzter,
+  };
+}
+
+/** W34 P3: Verlauf atomar fortschreiben (maximal 20 Laeufe). */
+export function schreibeLockHeartbeatVerlauf(datei, eintrag, maxLaeufe = 20) {
+  let laeufe = [];
+  try {
+    const alt = JSON.parse(fs.readFileSync(datei, "utf8"));
+    if (Array.isArray(alt?.laeufe)) laeufe = alt.laeufe;
+  } catch {
+    laeufe = [];
+  }
+  laeufe.push(eintrag);
+  if (laeufe.length > maxLaeufe) laeufe = laeufe.slice(-maxLaeufe);
+  fs.mkdirSync(path.dirname(datei), { recursive: true });
+  const tmp = `${datei}.tmp-${process.pid}`;
+  fs.writeFileSync(
+    tmp,
+    JSON.stringify(
+      {
+        hinweis: "W34 P3: Verlauf des Lock-Heartbeats ueber die letzten Wellenlaeufe; Delta in ms und Trend zum vorherigen Lauf.",
+        laeufe,
+      },
+      null,
+      2,
+    ),
+  );
+  fs.renameSync(tmp, datei);
+  return { datei, laeufe: laeufe.length, verlauf: laeufe, trend: lockHeartbeatTrend(laeufe) };
+}
+
+/**
+ * W34 P3: Echt abgelaufenen Lock pruefen: Erneuerung per Heartbeat muss
+ * greifen, ein nicht erneuerter alter Lock wird aufgeraeumt und ein neuer
+ * Besitzer kann den Pfad uebernehmen; der alte Lock bleibt nicht haengen.
+ */
+export function pruefeAbgelaufenenLock({ testDir = null, jetzt = Date.now() } = {}) {
+  const eigenerOrdner = !testDir;
+  const ordner = testDir || fs.mkdtempSync(path.join(os.tmpdir(), "w34-lock-abgelaufen-"));
+  const lockName = "hausboard-tv-db-template-abgelaufen.lock";
+  const lock = path.join(ordner, lockName);
+  let ergebnis;
+  try {
+    const altStart = jetzt - PG_TEMPLATE_LOCK_MAX_MS - 5000;
+    fs.mkdirSync(lock, { recursive: true });
+    schreibeLockOwner(lock, { token: "alt", pid: 111, jetzt: altStart });
+    const altZeit = new Date(altStart);
+    fs.utimesSync(lock, altZeit, altZeit);
+    const altStale = istLockStale(lock, jetzt);
+    const erneuert = aktualisiereLockHeartbeat(lock, "alt", jetzt);
+    const nachErneuerung = leseLockOwner(lock);
+    const nachErneuerungStale = istLockStale(lock, jetzt);
+    const heartbeatDeltaMs = Number(nachErneuerung?.heartbeatAt) - altStart;
+
+    // Zweiter Teil: abgelaufenen Lock nicht erneuern -> er muss weg sein.
+    schreibeLockOwner(lock, { token: "alt", pid: 111, jetzt: altStart });
+    fs.utimesSync(lock, altZeit, altZeit);
+    const entfernt = raeumePgTemplatesAuf({ tmpDir: ordner, jetzt });
+    const altNochDa = fs.existsSync(lock);
+
+    // Neuer Besitzer uebernimmt denselben Pfad und erneuert den Heartbeat.
+    fs.mkdirSync(lock, { recursive: true });
+    schreibeLockOwner(lock, { token: "neu", pid: 222, jetzt });
+    const neuErneuert = aktualisiereLockHeartbeat(lock, "neu", jetzt + 1000);
+    const neuOwner = leseLockOwner(lock);
+    const neuStale = istLockStale(lock, jetzt + 1000);
+    const altDarfNicht = aktualisiereLockHeartbeat(lock, "alt", jetzt + 2000);
+    const neuEntfernt = gibLockFrei(lock, "neu");
+    const neuNochDa = fs.existsSync(lock);
+    ergebnis = {
+      ok:
+        altStale &&
+        erneuert &&
+        !nachErneuerungStale &&
+        heartbeatDeltaMs === PG_TEMPLATE_LOCK_MAX_MS + 5000 &&
+        entfernt.includes(lockName) &&
+        !altNochDa &&
+        neuErneuert &&
+        Number(neuOwner?.heartbeatAt) === jetzt + 1000 &&
+        !neuStale &&
+        !altDarfNicht &&
+        neuEntfernt &&
+        !neuNochDa,
+      altStale,
+      erneuert,
+      heartbeatDeltaMs,
+      nachErneuerungStale,
+      entfernt,
+      altNochDa,
+      neuErneuert,
+      neuStale,
+      neuNochDa,
+    };
+  } finally {
+    fs.rmSync(lock, { recursive: true, force: true });
+    if (eigenerOrdner) fs.rmSync(ordner, { recursive: true, force: true });
+  }
+  return ergebnis;
 }
 
 /**
@@ -110,6 +237,7 @@ export async function messeLockHeartbeat({ root = process.cwd(), out = null } = 
   let heartbeat = null;
   let freigabe = null;
   let aufraeumen = null;
+  let abgelaufenerLock = null;
   try {
     const jetzt = 1_000_000;
     const lock = path.join(testDir, "hausboard-tv-db-template-hb.lock");
@@ -166,6 +294,11 @@ export async function messeLockHeartbeat({ root = process.cwd(), out = null } = 
       entfernt,
     };
     freigabe.fremdNochDaNachAufraeumen = fs.existsSync(fremdLock) || entfernt.includes("hausboard-tv-db-template-fremd.lock");
+
+    // W34 P3: echt abgelaufener Lock (frische mtime liegt um lockMax + 5 s zurueck).
+    const abgelaufenOrdner = path.join(testDir, "abgelaufen");
+    fs.mkdirSync(abgelaufenOrdner, { recursive: true });
+    abgelaufenerLock = pruefeAbgelaufenenLock({ testDir: abgelaufenOrdner, jetzt: basis });
   } finally {
     fs.rmSync(testDir, { recursive: true, force: true });
     fs.rmSync(cacheDir, { recursive: true, force: true });
@@ -185,7 +318,8 @@ export async function messeLockHeartbeat({ root = process.cwd(), out = null } = 
     aufraeumen?.frischStale === false &&
     aufraeumen?.altStale === true &&
     aufraeumen?.frischNochDa === true &&
-    aufraeumen?.altNochDa === false;
+    aufraeumen?.altNochDa === false &&
+    abgelaufenerLock?.ok === true;
   const ergebnis = {
     ok,
     zeit: new Date().toISOString(),
@@ -201,6 +335,7 @@ export async function messeLockHeartbeat({ root = process.cwd(), out = null } = 
     heartbeat,
     freigabe,
     aufraeumen,
+    abgelaufenerLock,
   };
   if (out) {
     try {
