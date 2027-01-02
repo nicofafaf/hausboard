@@ -26,6 +26,9 @@ next-env.d.ts
 # lokal erzeugte Belege: Screenshots und Prüfprotokolle bleiben hier
 artifacts/
 
+# lokaler, dauerhafter Pruef-Cache (z. B. DB-Template)
+.cache/
+
 # lokale Messumgebung: Browser-Bibliotheken, Pakete, Datenbank
 /tmp/apt/
 /tmp/debs/

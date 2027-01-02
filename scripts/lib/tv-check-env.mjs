@@ -181,11 +181,31 @@ function runDbPrepare(url) {
 // Temp-Ordner. Jeder Prüflauf kopiert nur noch das Datenverzeichnis und startet
 // Postgres neu; das spart initdb, Migrationen und Seed pro Lauf.
 export const PG_TEMPLATE_VERSION = "w29-pg-template-1";
+export const PG_TEMPLATE_LOCK_MAX_MS = 120000;
+export const PG_TEMPLATE_LOCK_WARTE_MS = 180000;
+let pgTemplateZaehler = { bauten: 0, treffer: 0, aufraeumenMs: 0, aufraeumenAufrufe: 0, entfernt: 0 };
+export function setzePgTemplateStatistikZurueck() {
+  pgTemplateZaehler = { bauten: 0, treffer: 0, aufraeumenMs: 0, aufraeumenAufrufe: 0, entfernt: 0 };
+}
+export function pgTemplateStatistik() {
+  const zugriffe = pgTemplateZaehler.bauten + pgTemplateZaehler.treffer;
+  return {
+    bauten: pgTemplateZaehler.bauten,
+    treffer: pgTemplateZaehler.treffer,
+    zugriffe,
+    trefferquote: zugriffe ? Number((pgTemplateZaehler.treffer / zugriffe).toFixed(3)) : null,
+    aufraeumenMs: pgTemplateZaehler.aufraeumenMs,
+    aufraeumenAufrufe: pgTemplateZaehler.aufraeumenAufrufe,
+    entfernt: pgTemplateZaehler.entfernt,
+    lockMaxMs: PG_TEMPLATE_LOCK_MAX_MS,
+    cacheDir: pgTemplateCacheDir(),
+  };
+}
 
-/** W30 P3: Konfigurierbarer Cache-Ordner fuer das DB-Template. */
+/** W30 P3/W31 P4: Konfigurierbarer, dauerhafter Cache-Ordner fuer das DB-Template. */
 export function pgTemplateCacheDir() {
   const env = String(process.env.HAUSBOARD_TV_DB_CACHE ?? "").trim();
-  return env ? path.resolve(env) : os.tmpdir();
+  return env ? path.resolve(env) : path.join(ROOT, ".cache", "tv-db");
 }
 
 export function pgTemplateKey() {
@@ -241,10 +261,38 @@ export function raeumePgTemplatesAuf(optionen = {}) {
   } catch {
     return entfernt;
   }
+  const maxLockAlterMs = Number(optionen.maxLockAlterMs) || PG_TEMPLATE_LOCK_MAX_MS;
   for (const eintrag of eintraege) {
     const voll = path.join(tmpDir, eintrag.name);
+    const istLock = eintrag.name.startsWith("hausboard-tv-db-template-") && eintrag.name.endsWith(".lock") && eintrag.isDirectory();
+    if (istLock) {
+      try {
+        const alter = jetzt - fs.statSync(voll).mtimeMs;
+        if (alter > maxLockAlterMs) {
+          fs.rmSync(voll, { recursive: true, force: true });
+          entfernt.push(eintrag.name);
+        }
+      } catch {
+        // egal
+      }
+      continue;
+    }
     if (eintrag.name.startsWith("hausboard-tv-db-template-") && eintrag.isDirectory()) {
-      if (voll === aktuell || fs.existsSync(`${voll}.lock`)) continue;
+      if (voll === aktuell) continue;
+      const lockPfad = `${voll}.lock`;
+      if (fs.existsSync(lockPfad)) {
+        try {
+          const alterLock = jetzt - fs.statSync(lockPfad).mtimeMs;
+          if (alterLock > maxLockAlterMs) {
+            fs.rmSync(lockPfad, { recursive: true, force: true });
+            entfernt.push(`${eintrag.name}.lock`);
+          } else {
+            continue;
+          }
+        } catch {
+          continue;
+        }
+      }
       let meta = null;
       try {
         meta = JSON.parse(fs.readFileSync(path.join(voll, "template.json"), "utf8"));
@@ -284,6 +332,15 @@ export function raeumePgTemplatesAuf(optionen = {}) {
   return entfernt;
 }
 
+function raeumeMitMessung(optionen = {}) {
+  const t = Date.now();
+  const entfernt = raeumePgTemplatesAuf(optionen);
+  pgTemplateZaehler.aufraeumenMs += Date.now() - t;
+  pgTemplateZaehler.aufraeumenAufrufe += 1;
+  pgTemplateZaehler.entfernt += entfernt.length;
+  return entfernt;
+}
+
 async function ensurePgTemplate(bin) {
   const key = pgTemplateKey();
   const cacheDir = pgTemplateCacheDir();
@@ -301,7 +358,8 @@ async function ensurePgTemplate(bin) {
     }
   };
   if (vorhanden()) {
-    raeumePgTemplatesAuf({ aktuell: ziel });
+    pgTemplateZaehler.treffer += 1;
+    raeumeMitMessung({ aktuell: ziel });
     return ziel;
   }
   const lock = `${ziel}.lock`;
@@ -310,12 +368,15 @@ async function ensurePgTemplate(bin) {
     fs.mkdirSync(lock);
     eigenerLock = true;
   } catch {
-    const bis = Date.now() + 180000;
+    const bis = Date.now() + PG_TEMPLATE_LOCK_WARTE_MS;
     while (Date.now() < bis) {
-      if (vorhanden()) return ziel;
+      if (vorhanden()) {
+        pgTemplateZaehler.treffer += 1;
+        return ziel;
+      }
       try {
         const st = fs.statSync(lock);
-        if (Date.now() - st.mtimeMs > 240000) {
+        if (Date.now() - st.mtimeMs > PG_TEMPLATE_LOCK_MAX_MS) {
           fs.rmSync(lock, { recursive: true, force: true });
           break;
         }
@@ -324,7 +385,10 @@ async function ensurePgTemplate(bin) {
       }
       await sleep(250);
     }
-    if (vorhanden()) return ziel;
+    if (vorhanden()) {
+      pgTemplateZaehler.treffer += 1;
+      return ziel;
+    }
     throw new Error("Postgres-Template wird gerade gebaut, war aber nicht rechtzeitig fertig.");
   }
   let baue = null;
@@ -333,7 +397,7 @@ async function ensurePgTemplate(bin) {
     if (fs.existsSync(ziel)) fs.rmSync(ziel, { recursive: true, force: true });
     const t = Date.now();
     log("Eingebettete Datenbank: Template einmalig bauen …");
-    baue = fs.mkdtempSync(path.join(os.tmpdir(), "hausboard-tv-db-build-"));
+    baue = fs.mkdtempSync(path.join(cacheDir, "hausboard-tv-db-build-"));
     const dataDir = path.join(baue, "pgdata");
     const sockDir = path.join(baue, "sock");
     const pgLog = path.join(baue, "pg.log");
@@ -371,7 +435,8 @@ async function ensurePgTemplate(bin) {
       fs.rmSync(baue, { recursive: true, force: true });
       baue = null;
     }
-    raeumePgTemplatesAuf({ aktuell: ziel });
+    pgTemplateZaehler.bauten += 1;
+    raeumeMitMessung({ aktuell: ziel });
     log(`Datenbank-Template bereit (${((Date.now() - t) / 1000).toFixed(1)} s).`);
     return ziel;
   } finally {
@@ -390,7 +455,7 @@ export async function waermePgTemplateVor() {
   const ziel = path.join(cacheDir, `hausboard-tv-db-template-${pgTemplateKey()}`);
   const warDa = fs.existsSync(path.join(ziel, "template.json")) && fs.existsSync(path.join(ziel, "pgdata", "PG_VERSION"));
   const pfad = await ensurePgTemplate(bin);
-  return { pfad, ms: Date.now() - t, gebaut: !warDa, cacheDir };
+  return { pfad, ms: Date.now() - t, gebaut: !warDa, cacheDir, statistik: pgTemplateStatistik() };
 }
 
 export function secret() {

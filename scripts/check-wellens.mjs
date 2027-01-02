@@ -24,7 +24,7 @@ import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
-import { startSharedCheck, waermePgTemplateVor } from "./lib/tv-check-env.mjs";
+import { startSharedCheck, waermePgTemplateVor, pgTemplateStatistik } from "./lib/tv-check-env.mjs";
 import { leseLast, zaehleEigeneBurner, teileLast, klassifiziereLauf, leseMomentanLast, messeCpuLast, teileMomentan, zaehleRunnableBaum } from "./lib/lastmessung.mjs";
 import { lastProbePunkt, lastProbeZusammenfassung } from "./lib/lastmessung.mjs";
 import { bildcacheStatus, bildcacheSelbstprobe } from "./lib/bildcache.mjs";
@@ -646,6 +646,7 @@ console.log("");
 
 const ergebnisse = new Array(liste.length).fill(null);
 let queueE2e = null;
+let dbTemplateVor = null;
 let startreihenfolge = [];
 let geteilterBrowserStartMs = 0;
 const startGesamt = Date.now();
@@ -727,11 +728,13 @@ async function main() {
   // Lauf den Queue-E2E-Vorlauf unter 5 s haelt.
   try {
     const vor = await waermePgTemplateVor();
+    dbTemplateVor = { gebaut: vor.gebaut, ms: vor.ms, cacheDir: vor.cacheDir };
     console.log(
       `DB-Template ${vor.gebaut ? "gebaut (Cache-Miss)" : "Treffer (Cache-Hit)"} in ${(vor.ms / 1000).toFixed(2)} s, Cache ${vor.cacheDir}.`,
     );
   } catch (error) {
-    console.log(`DB-Template nicht vorgewaermt (${String(error?.message ?? error).split("\n")[0]}).`);
+    dbTemplateVor = { fehler: String(error?.message ?? error).split("\n")[0], cacheDir: pgTemplateStatistik().cacheDir };
+    console.log(`DB-Template nicht vorgewaermt (${dbTemplateVor.fehler}).`);
   }
   if (!sequenziell) {
     // W28 P4: Kurzer Queue-E2E nutzt den gemeinsamen Pruefserver/SW-Proxy mit
@@ -960,6 +963,8 @@ const gesamtMs = Date.now() - startGesamt;
 clearInterval(lastProbeTimer);
 nimmLastProbe();
 const lastProbe = { intervallMs: PROBE_MS, punkte: lastProben, zusammenfassung: lastProbeZusammenfassung(lastProben) };
+const dbTemplate = { ...pgTemplateStatistik(), vorwaermen: dbTemplateVor };
+
 // W25 P2: 12-Burner-Lauf bei anhaltender Fremdlastspitze verwerfen.
 const verwerfen = bewerteVerwerfen(lastProben);
 verwerfen.fruehAbgebrochen = sofortAbbruch;
@@ -1048,6 +1053,9 @@ if (topKosten.length > 0) {
 }
 
 console.log(
+  `DB-Template: ${dbTemplate.bauten} Bauten, ${dbTemplate.treffer} Treffer, Trefferquote ${dbTemplate.trefferquote ?? "-"}, Aufraeumen ${dbTemplate.aufraeumenMs} ms, entfernt ${dbTemplate.entfernt}, Lock-Grenze ${dbTemplate.lockMaxMs} ms, Cache ${dbTemplate.cacheDir}.`,
+);
+console.log(
   `Lastprotokoll: ${lastProbe.zusammenfassung.punkte} Punkte alle ${(PROBE_MS / 1000).toFixed(1)} s, eigen max ${lastProbe.zusammenfassung.eigenMax}, fremd max ${lastProbe.zusammenfassung.fremdMax}, fremd Mittel ${lastProbe.zusammenfassung.fremdMittel}, Momentan-Fremd max ${lastProbe.zusammenfassung.momentanFremdMax}, Mittel ${lastProbe.zusammenfassung.momentanFremdMittel}.`,
 );
 if (verwerfen.aktiv) {
@@ -1088,6 +1096,7 @@ try {
         startreihenfolge,
         last: lastBericht(lastVorher, lastNachher, eigeneVorher, eigeneNachher, momentanVorher, momentanNachher, runnableVorher, runnableNachher),
         lastProbe,
+        dbTemplate,
         verwerfen,
         queueE2e,
         kosten,
