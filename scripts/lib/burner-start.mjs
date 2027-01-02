@@ -45,7 +45,16 @@ export function wrapperLaufUrteil(bericht, optionen = {}) {
     grund: e.grund ?? "",
     tail: String(e.tail ?? "").split("\n").slice(-6).join("\n"),
   }));
-  const rot = Number(bericht.rot ?? rote.length) || 0;
+  // W33 P3: lockHeartbeat ist ein eigenes Berichtsfeld ohne 38. Check; ein
+  // roter Befund muss trotzdem als roter Grund gesichert werden.
+  if (bericht.lockHeartbeat && !bericht.lockHeartbeat.ok) {
+    roteGruende.push({
+      name: "Lock-Heartbeat",
+      grund: `Heartbeat rot: ${bericht.lockHeartbeat.fehler ?? "unbekannt"}`,
+      tail: "",
+    });
+  }
+  const rot = Math.max(Number(bericht.rot ?? 0) || 0, roteGruende.length);
   const erfolg = !verworfen && status === 0 && rot === 0;
   return { abgebrochen: false, verworfen, gueltig: !verworfen, erfolg, roteGruende };
 }

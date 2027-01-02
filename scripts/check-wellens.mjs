@@ -28,6 +28,7 @@ import { startSharedCheck, waermePgTemplateVor, pgTemplateStatistik } from "./li
 import { leseLast, zaehleEigeneBurner, teileLast, klassifiziereLauf, leseMomentanLast, messeCpuLast, teileMomentan, zaehleRunnableBaum } from "./lib/lastmessung.mjs";
 import { lastProbePunkt, lastProbeZusammenfassung } from "./lib/lastmessung.mjs";
 import { bildcacheStatus, bildcacheSelbstprobe } from "./lib/bildcache.mjs";
+import { messeLockHeartbeat, lockHeartbeatKurz } from "./lib/lock-heartbeat.mjs";
 import { bewerteVerwerfen } from "./lib/verwerfen.mjs";
 import { SKRIPT_ZEITLIMIT_STANDARD_MS, zeitlimitMs, zeitlimitText } from "./lib/skript-limit.mjs";
 
@@ -963,6 +964,22 @@ try {
   process.exitCode = 1;
 }
 
+// W33 P3: Heartbeat-Messung aus W32 P3 als fester Bestandteil des Berichts.
+let lockHeartbeat = null;
+try {
+  const messung = await messeLockHeartbeat({ root: ROOT });
+  lockHeartbeat = {
+    ...lockHeartbeatKurz(messung),
+    heartbeat: messung.heartbeat,
+    freigabe: messung.freigabe,
+    aufraeumen: messung.aufraeumen,
+    ownerBeobachtet: messung.build?.ownerBeobachtet ?? null,
+    locksNachBuild: messung.build?.locksNachBuild ?? null,
+    templatesNachBuild: messung.build?.templatesNachBuild ?? null,
+  };
+} catch (error) {
+  lockHeartbeat = { ok: false, fehler: String(error?.message ?? error).slice(0, 180) };
+}
 const gesamtMs = Date.now() - startGesamt;
 clearInterval(lastProbeTimer);
 nimmLastProbe();
@@ -1059,6 +1076,12 @@ if (topKosten.length > 0) {
 console.log(
   `DB-Template: ${dbTemplate.bauten} Bauten, ${dbTemplate.treffer} Treffer, Trefferquote ${dbTemplate.trefferquote ?? "-"}, Aufraeumen ${dbTemplate.aufraeumenMs} ms, entfernt ${dbTemplate.entfernt}, Lock-Grenze ${dbTemplate.lockMaxMs} ms, Cache ${dbTemplate.cacheDir}.`,
 );
+if (lockHeartbeat) {
+  const hb = lockHeartbeat.heartbeat ?? {};
+  console.log(
+    `Lock-Heartbeat: ${lockHeartbeat.ok ? "grün" : "rot"}, Delta ${lockHeartbeat.deltaMs ?? "?"} ms (${hb.vorher ?? "?"} -> ${hb.nachher ?? "?"}), Build ${lockHeartbeat.buildDauerS ?? "?"} s, Owner-PID ${lockHeartbeat.ownerPid ?? "?"} (Kind=${lockHeartbeat.ownerPidIstKind}), eigen=${lockHeartbeat.eigenOk}, fremd=${lockHeartbeat.fremdOk}, fremd unveraendert=${lockHeartbeat.fremdUnveraendert}, frisch stale=${lockHeartbeat.frischStale}, alt stale=${lockHeartbeat.altStale}.`,
+  );
+}
 console.log(
   `Lastprotokoll: ${lastProbe.zusammenfassung.punkte} Punkte alle ${(PROBE_MS / 1000).toFixed(1)} s, eigen max ${lastProbe.zusammenfassung.eigenMax}, fremd max ${lastProbe.zusammenfassung.fremdMax}, fremd Mittel ${lastProbe.zusammenfassung.fremdMittel}, Momentan-Fremd max ${lastProbe.zusammenfassung.momentanFremdMax}, Mittel ${lastProbe.zusammenfassung.momentanFremdMittel}.`,
 );
@@ -1105,6 +1128,7 @@ try {
         queueE2e,
         kosten,
         bildcache,
+        lockHeartbeat,
         gruppen: {
           sw: plan.filter((p) => p.gruppe === "sw").map((p) => p.eintrag.name),
           parallel: plan.filter((p) => p.gruppe === "parallel").map((p) => p.eintrag.name),

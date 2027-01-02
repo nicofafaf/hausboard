@@ -265,6 +265,7 @@ for (let lauf = startLauf; lauf <= maxVersuche && gueltige < gueltigeZiel; lauf 
     lastProbe: bericht?.lastProbe?.zusammenfassung ?? null,
     lastProbePunkte: bericht?.lastProbe?.punkte ?? [],
     bildcache: bericht?.bildcache ?? null,
+    lockHeartbeat: bericht?.lockHeartbeat ?? null,
     kopienJeSkript: bericht?.kosten?.kopienJeSkript ?? null,
     ausgabeEnde: `${res.stdout ?? ""}${res.stderr ?? ""}`.trim().split("\n").slice(-8).join("\n"),
   };
