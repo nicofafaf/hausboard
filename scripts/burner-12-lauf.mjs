@@ -13,7 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { burnerZeitlimitMs } from "./lib/burner-limit.mjs";
-import { burnerStartOptionen } from "./lib/burner-start.mjs";
+import { burnerStartOptionen, startLastEcht } from "./lib/burner-start.mjs";
 
 const ROOT = process.cwd();
 const SCRIPTS_DIR = path.join(ROOT, "scripts");
@@ -47,6 +47,15 @@ function leseLast() {
   }
 }
 
+function leseRunnable() {
+  try {
+    const feld = fs.readFileSync("/proc/loadavg", "utf8").trim().split(/\s+/)[3] || "";
+    return Number(feld.split("/")[0]) || 0;
+  } catch {
+    return 0;
+  }
+}
+
 const gesamt = {
   erstellt: new Date().toISOString(),
   burner: burnerAnzahl,
@@ -64,11 +73,27 @@ let gewaehlt = null;
 let gueltige = 0;
 for (let lauf = 1; lauf <= maxVersuche && gueltige < gueltigeZiel; lauf += 1) {
   const warteStart = Date.now();
-  while (!startOptionen.startTrotz && leseLast() >= startlastGrenze && Date.now() - warteStart < startOptionen.maxWarteMs) {
+  let startPruefung = startLastEcht(leseLast(), leseRunnable(), { startlast: startlastGrenze });
+  while (
+    !startOptionen.startTrotz &&
+    startPruefung.echt &&
+    Date.now() - warteStart < startOptionen.maxWarteMs
+  ) {
     await sleep(500);
+    startPruefung = startLastEcht(leseLast(), leseRunnable(), { startlast: startlastGrenze });
   }
   const warteS = Number(((Date.now() - warteStart) / 1000).toFixed(1));
-  const startTrotzLast = leseLast() >= startlastGrenze;
+  const lastBeiStart = leseLast();
+  const runnableBeiStart = leseRunnable();
+  startPruefung = startLastEcht(lastBeiStart, runnableBeiStart, { startlast: startlastGrenze });
+  const startTrotzLast = lastBeiStart >= startlastGrenze;
+  const startGrund = startOptionen.startTrotz
+    ? "starttrotz"
+    : startTrotzLast
+      ? startPruefung.echt
+        ? "max-warte"
+        : startPruefung.grund
+      : "last-unter-grenze";
   const pids = [];
   for (let i = 0; i < burnerAnzahl; i += 1) {
     const p = spawn("yes", [], { cwd: ROOT, env: { ...process.env, HAUSBOARD_BURNER: "1" }, stdio: "ignore" });
@@ -110,6 +135,8 @@ for (let lauf = 1; lauf <= maxVersuche && gueltige < gueltigeZiel; lauf += 1) {
     warteS,
     maxWarteS: startOptionen.maxWarteS,
     startTrotzLast,
+    startGrund,
+    startRunnable: runnableBeiStart,
     startLast,
     endeLast: leseLast(),
     exit: res.status,
