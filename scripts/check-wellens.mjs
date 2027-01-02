@@ -26,7 +26,7 @@ import { pathToFileURL } from "node:url";
 
 import { startSharedCheck } from "./lib/tv-check-env.mjs";
 import { leseLast, zaehleEigeneBurner, teileLast, klassifiziereLauf, leseMomentanLast, messeCpuLast, teileMomentan } from "./lib/lastmessung.mjs";
-import { bildcacheStatus } from "./lib/bildcache.mjs";
+import { bildcacheStatus, bildcacheSelbstprobe } from "./lib/bildcache.mjs";
 
 const ROOT = process.cwd();
 const SCRIPTS_DIR = path.join(ROOT, "scripts");
@@ -800,10 +800,15 @@ try {
 const gesamtMs = Date.now() - startGesamt;
 const kosten = leseKosten(KOSTEN_LOG);
 // W22 P5: Bildcache-Trefferfehler sind ein roter Pruefpunkt.
-const bildcache = bildcacheStatus(kosten);
+// W24 P4: Der kurze Vorlauf prueft den Trefferfehler-Pfad in jedem Standardlauf.
+const selbstprobe = bildcacheSelbstprobe();
+const bildcache = { ...bildcacheStatus(kosten), selbstprobe };
 const rot = [
   ...ergebnisse.filter((e) => !e.ok),
   ...(bildcache.rot ? [{ name: "Bildcache", ok: false, grund: bildcache.meldung, tail: "", code: 1, timedOut: false }] : []),
+  ...(!selbstprobe.ok
+    ? [{ name: "Bildcache-Vorlauf", ok: false, grund: "Trefferfehler-Selbstprobe hat nicht ausgeloest.", tail: "", code: 1, timedOut: false }]
+    : []),
 ];
 
 // Ausgabe in stabiler Reihenfolge: Welle, dann Punkt.
