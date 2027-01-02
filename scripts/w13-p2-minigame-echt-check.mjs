@@ -53,9 +53,18 @@ try {
     { name: "hausboard.sprache", value: "en", domain: "127.0.0.1", path: "/", expires: Math.floor(Date.now() / 1000) + 3600 },
   ]);
   const hp = await admin.newPage();
+  // W31 P5: Hydrationsverzoegerung 1200 ms je JS-Chunk; Marke en und englischer Text sind Pflicht.
+  let handyChunks = 0;
+  await admin.route("**/_next/static/chunks/**", async (route) => {
+    handyChunks += 1;
+    await new Promise((r) => setTimeout(r, 1200));
+    await route.continue().catch(() => undefined);
+  });
+  const handyT0 = Date.now();
   const handyAntwort = await hp.goto(`${base}/spiele/familieparty/${raum.code}`, { waitUntil: "domcontentloaded", timeout: 30000 });
   await hp.waitForLoadState("load", { timeout: 30000 }).catch(() => undefined);
-  await warteAufSprachmarke(hp, "en");
+  const handyMarkeGesetzt = await warteAufSprachmarke(hp, "en");
+  const handyMarkeMs = Date.now() - handyT0;
   await hp.waitForSelector("[data-phase], [data-game]", { timeout: 20000 }).catch(() => undefined);
   // W15: Auf die fertige englische Übersetzung warten: kein verbotener
   // deutscher Text mehr und ein englischer Marker vorhanden, 2 stabile Proben.
@@ -80,6 +89,7 @@ try {
       game: rahmen?.getAttribute("data-game") ??
         (text.includes("Schleuse") || text.includes("Lock") ? "schleuse-horkheim" : ""),
       phase: rahmen?.getAttribute("data-phase") ?? "",
+      marke: document.documentElement?.dataset?.sprache ?? null,
       text,
     };
   });
@@ -91,6 +101,11 @@ try {
     `HTTP ${handyAntwort?.status()}, data-game=${handy.game || "-"}, Phase=${handy.phase || "-"}`,
   );
   check("Handy-Minigame-UI im English-Modus ohne deutsche Reste", handyVerbote.length === 0 && handyErwartet.length >= 1, `Reste: ${handyVerbote.join(", ") || "keine"}; englisch: ${handyErwartet.join(", ") || "keine"}`);
+  check(
+    "Handy: Sprachmarke en + englischer Text unter Hydrationsverzoegerung (1200 ms)",
+    handyMarkeGesetzt && handy.marke === "en" && handyMarkeMs >= 800 && handyChunks > 0 && handyVerbote.length === 0 && handyErwartet.length >= 1,
+    `Marke=${handy.marke ?? "fehlt"}, ${handyMarkeMs} ms, Chunks=${handyChunks}, englisch=${handyErwartet.join(", ") || "keine"}, Reste=${handyVerbote.join(", ") || "keine"}`,
+  );
   await hp.screenshot({ path: path.join(ROOT, "screenshots", "w13", "w13-p2-minigame-echt-handy-en-390x844.png") });
   await admin.close();
 
@@ -103,9 +118,17 @@ try {
     { name: "hausboard.sprache", value: "en", domain: "127.0.0.1", path: "/", expires: Math.floor(Date.now() / 1000) + 3600 },
   ]);
   const tp = await tv.newPage();
+  let tvChunks = 0;
+  await tv.route("**/_next/static/chunks/**", async (route) => {
+    tvChunks += 1;
+    await new Promise((r) => setTimeout(r, 1200));
+    await route.continue().catch(() => undefined);
+  });
+  const tvT0 = Date.now();
   const tvAntwort = await tp.goto(`${base}/tv/familieparty?code=${raum.code}`, { waitUntil: "domcontentloaded", timeout: 30000 });
   await tp.waitForLoadState("load", { timeout: 30000 }).catch(() => undefined);
-  await warteAufSprachmarke(tp, "en");
+  const tvMarkeGesetzt = await warteAufSprachmarke(tp, "en");
+  const tvMarkeMs = Date.now() - tvT0;
   // W15: Auf die fertige englische TV-Bühne warten: kein deutscher Rest mehr
   // und ein englischer Marker vorhanden.
   await tp
@@ -118,11 +141,20 @@ try {
       { timeout: 20000 },
     )
     .catch(() => undefined);
-  const tvText = await tp.evaluate(() => document.body.innerText || "");
+  const tvStand = await tp.evaluate(() => ({
+    text: document.body.innerText || "",
+    marke: document.documentElement?.dataset?.sprache ?? null,
+  }));
+  const tvText = tvStand.text;
   const tvVerbote = VERBOTEN.filter((w) => tvText.includes(w));
   const tvErwartet = ERWARTET.filter((w) => tvText.includes(w));
   check("TV /tv/familieparty?code=<code>: Seite lädt", tvAntwort?.status() === 200, `HTTP ${tvAntwort?.status()}`);
   check("TV-Minigame-Bühne im English-Modus ohne deutsche Reste", tvVerbote.length === 0 && tvErwartet.length >= 1, `Reste: ${tvVerbote.join(", ") || "keine"}; englisch: ${tvErwartet.join(", ") || "keine"}`);
+  check(
+    "TV: Sprachmarke en + englischer Text unter Hydrationsverzoegerung (1200 ms)",
+    tvMarkeGesetzt && tvStand.marke === "en" && tvMarkeMs >= 800 && tvChunks > 0 && tvVerbote.length === 0 && tvErwartet.length >= 1,
+    `Marke=${tvStand.marke ?? "fehlt"}, ${tvMarkeMs} ms, Chunks=${tvChunks}, englisch=${tvErwartet.join(", ") || "keine"}, Reste=${tvVerbote.join(", ") || "keine"}`,
+  );
   await tp.screenshot({ path: path.join(ROOT, "screenshots", "w13", "w13-p2-minigame-echt-tv-en-1280x720.png") });
   await tv.close();
 } catch (error) {

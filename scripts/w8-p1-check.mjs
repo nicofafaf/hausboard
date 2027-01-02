@@ -392,55 +392,125 @@ const { base, states, cleanup } = await startTvCheck({
 });
 const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
 
-// W30 P4: Browser-Test der Sprachmarke unter kuenstlicher Hydrationsverzoegerung.
+// W30 P4/W31 P5: Browser-Test der Sprachmarke unter kuenstlicher Hydrationsverzoegerung.
 // Die JS-Chunks werden per Route 1200 ms spaet geliefert; vor der Hydration darf
-// data-sprache fehlen, danach muss die Marke erscheinen und der Text englisch sein.
+// data-sprache fehlen, danach muessen Marke en UND englischer Text vorliegen.
+// W31 P5: zusaetzlich auf /einkauf mit angemeldetem Admin-Kontext.
 let sprachmarkePruefung = null;
+const SPRACHMARKE_FAELLE = [
+  { route: "/", erwartet: ["Today", "Control TV", "Game night today"], verboten: ["Heute", "Bereiche", "Zuhause"] },
+  {
+    route: "/einkauf",
+    erwartet: ["What is missing?", "SHOPPING", "Add", "Costs"],
+    verboten: ["Was fehlt?", "Einkaufsliste", "TV steuern", "Heute", "SONSTIGES"],
+  },
+];
 async function pruefeSprachmarkeMitVerzoegerung() {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  await ctx.addCookies([
-    { name: "hausboard.sprache", value: "en", domain: "127.0.0.1", path: "/", expires: Math.floor(Date.now() / 1000) + 3600 },
-  ]);
-  const page = await ctx.newPage();
-  let chunkAnfragen = 0;
-  await page.route("**/_next/static/chunks/**", async (route) => {
-    chunkAnfragen += 1;
-    await new Promise((r) => setTimeout(r, 1200));
-    await route.continue().catch(() => undefined);
-  });
-  const t0 = Date.now();
-  try {
-    await page.goto(`${base}/`, { waitUntil: "domcontentloaded", timeout: 30000 });
-    const vorher = await page.evaluate(() => ({
-      marke: document.documentElement?.dataset?.sprache ?? null,
-      text: (document.body?.innerText || "").slice(0, 80),
-    }));
-    const gesetzt = await warteAufSprachmarke(page, "en", 15000);
-    const warteMs = Date.now() - t0;
-    const nachher = await page.evaluate(() => ({
-      marke: document.documentElement?.dataset?.sprache ?? null,
-      text: (document.body?.innerText || "").slice(0, 160),
-    }));
-    sprachmarkePruefung = {
-      ok: gesetzt && nachher.marke === "en" && vorher.marke === null && chunkAnfragen > 0 && warteMs >= 800,
-      chunkAnfragen,
-      markeVorher: vorher.marke,
-      markeNachher: nachher.marke,
-      warteMs,
-      textVorher: vorher.text,
-      textNachher: nachher.text,
-    };
-    check(
-      "Sprachmarke unter Hydrationsverzoegerung (1200 ms)",
-      Boolean(sprachmarkePruefung.ok),
-      `Marke vor warten=${vorher.marke ?? "fehlt"}, danach=${nachher.marke ?? "fehlt"}, ${warteMs} ms, Chunks=${chunkAnfragen}`,
-    );
-  } catch (error) {
-    sprachmarkePruefung = { ok: false, fehler: String(error?.message ?? error).slice(0, 200) };
-    check("Sprachmarke unter Hydrationsverzoegerung (1200 ms)", false, sprachmarkePruefung.fehler);
-  } finally {
-    await ctx.close().catch(() => undefined);
+  const pfade = {};
+  for (const fall of SPRACHMARKE_FAELLE) {
+    const ctx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 2,
+      isMobile: true,
+      hasTouch: true,
+      storageState: states.W8_ADMIN,
+    });
+    await ctx.addCookies([
+      { name: "hausboard.sprache", value: "en", domain: "127.0.0.1", path: "/", expires: Math.floor(Date.now() / 1000) + 3600 },
+    ]);
+    await ctx.addInitScript(() => {
+      try {
+        const tag = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
+        window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
+        window.localStorage.setItem("hausboard.auftritt.tag.v1", tag);
+        window.sessionStorage.setItem("hausboard.auftritt.v1", "1");
+      } catch {
+        // Ohne Speicher bleibt der erste Besuch sichtbar.
+      }
+    });
+    const page = await ctx.newPage();
+    let chunkAnfragen = 0;
+    await page.route("**/_next/static/chunks/**", async (route) => {
+      chunkAnfragen += 1;
+      await new Promise((r) => setTimeout(r, 1200));
+      await route.continue().catch(() => undefined);
+    });
+    const t0 = Date.now();
+    try {
+      await page.goto(`${base}${fall.route}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+      const vorher = await page.evaluate(() => ({
+        marke: document.documentElement?.dataset?.sprache ?? null,
+        text: (document.body?.innerText || "").slice(0, 120),
+      }));
+      const gesetzt = await warteAufSprachmarke(page, "en", 15000);
+      const warteMs = Date.now() - t0;
+      let textOk = false;
+      let textMs = null;
+      try {
+        await page.waitForFunction(
+          ({ erwartet, verboten }) => {
+            const text = document.body?.innerText || "";
+            return (
+              document.documentElement?.dataset?.sprache === "en" &&
+              erwartet.some((w) => text.includes(w)) &&
+              !verboten.some((w) => text.includes(w))
+            );
+          },
+          { erwartet: fall.erwartet, verboten: fall.verboten },
+          { timeout: 15000 },
+        );
+        textOk = true;
+      } catch {
+        textOk = false;
+      }
+      textMs = Date.now() - t0;
+      const nachher = await page.evaluate(() => ({
+        marke: document.documentElement?.dataset?.sprache ?? null,
+        text: (document.body?.innerText || "").slice(0, 500),
+      }));
+      const erwartetGefunden = fall.erwartet.filter((w) => nachher.text.includes(w));
+      const verbotenGefunden = fall.verboten.filter((w) => nachher.text.includes(w));
+      const ok =
+        gesetzt &&
+        nachher.marke === "en" &&
+        vorher.marke === null &&
+        chunkAnfragen > 0 &&
+        warteMs >= 800 &&
+        textOk &&
+        erwartetGefunden.length >= 2 &&
+        verbotenGefunden.length === 0;
+      pfade[fall.route] = {
+        route: fall.route,
+        ok,
+        chunkAnfragen,
+        markeVorher: vorher.marke,
+        markeNachher: nachher.marke,
+        warteMs,
+        textMs,
+        erwartet: fall.erwartet,
+        erwartetGefunden,
+        verboten: fall.verboten,
+        verbotenGefunden,
+        textVorher: vorher.text,
+        textNachher: nachher.text,
+      };
+      check(
+        `Sprachmarke + englischer Text unter Hydrationsverzoegerung (${fall.route}, 1200 ms)`,
+        ok,
+        `Marke vor warten=${vorher.marke ?? "fehlt"}, danach=${nachher.marke ?? "fehlt"}, Marke ${warteMs} ms, Text ${textMs} ms, Chunks=${chunkAnfragen}, englisch=${erwartetGefunden.join("/") || "-"}, verboten=${verbotenGefunden.join("/") || "-"}`,
+      );
+    } catch (error) {
+      pfade[fall.route] = { route: fall.route, ok: false, fehler: String(error?.message ?? error).slice(0, 200) };
+      check(`Sprachmarke + englischer Text unter Hydrationsverzoegerung (${fall.route}, 1200 ms)`, false, pfade[fall.route].fehler);
+    } finally {
+      await ctx.close().catch(() => undefined);
+    }
   }
+  sprachmarkePruefung = {
+    ok: Object.keys(pfade).length === SPRACHMARKE_FAELLE.length && Object.values(pfade).every((p) => p.ok),
+    delayMs: 1200,
+    pfade,
+  };
 }
 await pruefeSprachmarkeMitVerzoegerung();
 const allow = inhaltsAllowlist();
