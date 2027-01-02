@@ -44,7 +44,7 @@ const { startTvCheck } = await import("./lib/tv-check-env.mjs");
 const { mitSwSperre } = await import("./lib/sw-sperre.mjs");
 const { pool, mitSwWarteschlange } = await import("./lib/pool.mjs");
 const { leseLast, zaehleEigeneBurner } = await import("./lib/lastmessung.mjs");
-const { teileOfflineRouten, w9p2FremdLast, w9p2OfflineBudgetMs, offlineResumePlan, resumeFortschrittText, teilFortschrittEintrag, ladeTeilFortschritt, resumeTeilText } = await import("./lib/w9p2-offline.mjs");
+const { FORTSCHRITT_SCHEMA_VERSION, teileOfflineRouten, w9p2FremdLast, w9p2OfflineBudgetMs, offlineResumePlan, resumeFortschrittText, teilFortschrittEintrag, ladeTeilFortschritt, ladeFortschritt, teilRoteGruende, resumeTeilText } = await import("./lib/w9p2-offline.mjs");
 
 const { W9P2_BUDGET_STANDARD_MS, W9P2_TEILE, W9P2_TEIL_LABEL, w9p2TeilBudgetMs, zeitlimitMs, zeitlimitText } = await import("./lib/skript-limit.mjs");
 
@@ -71,6 +71,13 @@ const OFFLINE_ZWISCHEN_DATEI = TEIL === "offline"
   : null;
 // W37 P3: Fortschritt fuer alle drei Teile (Update-Banner, Offline, Reconnect).
 const FORTSCHRITT_DATEI = process.env.W9P2_FORTSCHRITT_DATEI || path.join(ROOT, "screenshots", "wellen", "w9-p2-fortschritt.json");
+// W38 P3: Build-ID des aktuellen Builds bindet den Fortschritt an diesen Stand.
+let FORTSCHRITT_BUILD_ID = null;
+try {
+  FORTSCHRITT_BUILD_ID = fs.readFileSync(path.join(ROOT, ".next", "BUILD_ID"), "utf8").trim() || null;
+} catch {
+  FORTSCHRITT_BUILD_ID = null;
+}
 const results = [];
 const details = {
   phasen: {},
@@ -170,12 +177,20 @@ if (TEIL === "alle") {
   const gesamtStart = Date.now();
   const teileErgebnis = {};
   let fortschritt = {};
+  let roteGruende = {};
+  let fortschrittStatus = FORTSETZEN ? null : "neu";
   if (FORTSETZEN) {
-    try {
-      const roh = JSON.parse(fs.readFileSync(FORTSCHRITT_DATEI, "utf8"));
-      if (roh && typeof roh === "object" && roh.teile && typeof roh.teile === "object") fortschritt = roh.teile;
-    } catch {
-      fortschritt = {};
+    const geladen = ladeFortschritt(FORTSCHRITT_DATEI, { buildId: FORTSCHRITT_BUILD_ID });
+    if (geladen.ok) {
+      fortschritt = geladen.teile;
+      roteGruende = geladen.roteGruende ?? {};
+      fortschrittStatus = "gueltig";
+      console.log(`W9 P2 Fortschritt: gueltig (Schema ${geladen.schemaVersion}, Build-ID ${geladen.buildId}).`);
+    } else {
+      fortschrittStatus = geladen.grund;
+      if (geladen.grund !== "fehlt") {
+        console.log(`W9 P2 Fortschritt: verworfen (${geladen.grund}); Datei ${FORTSCHRITT_DATEI} wird nicht verwendet.`);
+      }
     }
   } else {
     try {
@@ -187,7 +202,12 @@ if (TEIL === "alle") {
   console.log("W9 P2: Teile Update-Banner, Offline, Reconnect mit je eigenem Zeitbudget.");
   for (const teil of W9P2_TEILE) {
     // W37 P3: gruenen Teil aus dem Zwischenstand uebernehmen und ueberspringen.
-    const gespeichert = FORTSETZEN ? ladeTeilFortschritt({ teile: fortschritt }, teil) : null;
+    const gespeichert = FORTSETZEN
+      ? ladeTeilFortschritt({ teile: fortschritt }, teil, {
+          buildId: FORTSCHRITT_BUILD_ID,
+          schemaVersion: FORTSCHRITT_SCHEMA_VERSION,
+        })
+      : null;
     if (gespeichert) {
       const dauerS = Number.isFinite(Number(gespeichert.dauerS)) ? Number(gespeichert.dauerS) : 0;
       for (const r of gespeichert.results) results.push(r);
@@ -213,6 +233,9 @@ if (TEIL === "alle") {
         verschobenGrund: null,
         phasen: gespeichert.details?.phasen ?? null,
         resume: teil === "offline" ? (gespeichert.details?.offline?.resume ?? resume) : resume,
+        schemaVersion: gespeichert.schemaVersion ?? null,
+        buildId: gespeichert.buildId ?? null,
+        roteGruende: Array.isArray(gespeichert.roteGruende) ? gespeichert.roteGruende : (roteGruende[teil] ?? []),
         uebersprungen: true,
       };
       console.log(`W9 P2 [${W9P2_TEIL_LABEL[teil]}] ${resumeTeilText(teil, gespeichert, W9P2_TEIL_LABEL[teil])}`);
@@ -279,10 +302,13 @@ if (TEIL === "alle") {
       );
     }
     const verschoben = Boolean(teilOut?.verschoben);
+    const teilRote = teilRoteGruende(teilOut ?? { results: [] });
+    if (okTeil || teilRote.length > 0) roteGruende[teil] = teilRote;
     if (okTeil && !verschoben) {
-      const eintrag = teilFortschrittEintrag(teil, teilOut, dauerS);
+      const eintrag = teilFortschrittEintrag(teil, teilOut, dauerS, { buildId: FORTSCHRITT_BUILD_ID });
       if (eintrag) {
         fortschritt[teil] = eintrag;
+        roteGruende[teil] = eintrag.roteGruende;
         try {
           fs.mkdirSync(path.dirname(FORTSCHRITT_DATEI), { recursive: true });
           const tmp = `${FORTSCHRITT_DATEI}.tmp-${process.pid}`;
@@ -291,10 +317,13 @@ if (TEIL === "alle") {
             JSON.stringify(
               {
                 hinweis:
-                  "W37 P3: Zwischenstand der Teile Update-Banner, Offline, Reconnect; gruene Teile werden bei --fortsetzen uebernommen und uebersprungen.",
+                  "W38 P3: Zwischenstand der Teile Update-Banner, Offline, Reconnect mit Schema-Version und Build-ID; gruene Teile werden bei --fortsetzen nur bei passendem Build uebernommen und uebersprungen; rote Gruende je Teil werden mitgespeichert.",
+                schemaVersion: FORTSCHRITT_SCHEMA_VERSION,
+                buildId: FORTSCHRITT_BUILD_ID,
                 teil,
                 zeit: new Date().toISOString(),
                 teile: fortschritt,
+                roteGruende,
               },
               null,
               2,
@@ -320,6 +349,9 @@ if (TEIL === "alle") {
       verschobenGrund: teilOut?.verschobenGrund ?? null,
       phasen: teilOut?.details?.phasen ?? null,
       resume: teilOut?.details?.offline?.resume ?? null,
+      schemaVersion: FORTSCHRITT_SCHEMA_VERSION,
+      buildId: FORTSCHRITT_BUILD_ID,
+      roteGruende: teilRote,
     };
     console.log(
       `W9 P2 [${W9P2_TEIL_LABEL[teil]}]: ${verschoben ? "verschoben" : okTeil ? "grün" : "rot"}, ${dauerS} s (Budget ${zeitlimitText(Number(teilOut?.details?.budgetMs) || spawnBudget)}), ${teilOut?.ok ?? 0}/${teilOut?.results?.length ?? 0} grün${verschoben ? `; ${teilOut?.verschobenGrund ?? "kein Grund"}` : ""}.`,
@@ -336,6 +368,10 @@ if (TEIL === "alle") {
     W9P2_TEILE.map((teil) => [teil, teileErgebnis[teil]?.uebersprungen === true ? teileErgebnis[teil].resume : null]),
   );
   details.fortschrittDatei = FORTSCHRITT_DATEI;
+  details.fortschrittSchemaVersion = FORTSCHRITT_SCHEMA_VERSION;
+  details.fortschrittBuildId = FORTSCHRITT_BUILD_ID;
+  details.fortschrittStatus = fortschrittStatus;
+  details.roteGruende = roteGruende;
   details.gesamtS = gesamtS;
   for (const teil of W9P2_TEILE) {
     if (teileErgebnis[teil]?.phasen) details.phasen[teil] = teileErgebnis[teil].phasen;

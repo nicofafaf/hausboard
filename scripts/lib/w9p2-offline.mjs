@@ -1,3 +1,5 @@
+import fs from "node:fs";
+
 /**
  * W34 P1: Offline-Teil von w9-p2 robust gegen Fremdlast.
  * Die Offline-Routen laufen in zwei Gruppen; nach jeder Gruppe werden
@@ -5,6 +7,8 @@
  * (Basis * 1,5 ab 4, Basis * 2 ab 8 Fremdlast, hoechstens 5 min).
  */
 export const W9P2_OFFLINE_BUDGET_MAX_MS = 5 * 60 * 1000;
+/** W38 P3: Schema-Version fuer den Teil-Fortschritt (Build-ID wird zusaetzlich geprueft). */
+export const FORTSCHRITT_SCHEMA_VERSION = 2;
 
 export function teileOfflineRouten(routen) {
   const liste = Array.isArray(routen) ? [...routen] : [];
@@ -88,8 +92,66 @@ export function resumeFortschrittText(resume) {
   return `Fortsetzen: aktiv, uebersprungen ${skip}, offen ${offen}, uebernommen ${online}/${offline}, gefahren ${gerannt}${erfolg}.`;
 }
 
-/** W37 P3: Fortschritt fuer einen abgeschlossenen gruenen Teil (Update/Offline/Reconnect). */
-export function teilFortschrittEintrag(teil, ausgabe, dauerS = null) {
+/** W38 P3: Rote Gruende je Teil aus den Pruefergebnissen sammeln. */
+export function teilRoteGruende(ausgabe) {
+  const results = Array.isArray(ausgabe?.results) ? ausgabe.results : [];
+  return results
+    .filter((r) => r && r.ok === false)
+    .map((r) => ({ name: String(r.name ?? "?"), info: String(r.info ?? "") }));
+}
+
+/** W38 P3: Fortschritt mit Schema-Version, Build-ID und roten Gruenden validieren. */
+export function fortschrittValidieren(daten, optionen = {}) {
+  const schemaVersion = Number.isFinite(Number(optionen?.schemaVersion))
+    ? Number(optionen.schemaVersion)
+    : FORTSCHRITT_SCHEMA_VERSION;
+  const buildId = optionen?.buildId ?? null;
+  const leer = { ok: false, teile: {}, roteGruende: {} };
+  if (!daten || typeof daten !== "object" || !daten.teile || typeof daten.teile !== "object" || Array.isArray(daten.teile)) {
+    return { ...leer, grund: "beschaedigt" };
+  }
+  if (Number(daten.schemaVersion) !== schemaVersion) {
+    return { ...leer, grund: "schema", schemaVersion: daten.schemaVersion ?? null };
+  }
+  if (!daten.buildId || (buildId && daten.buildId !== buildId)) {
+    return { ...leer, grund: "build-id", buildId: daten.buildId ?? null };
+  }
+  return {
+    ok: true,
+    grund: null,
+    schemaVersion: Number(daten.schemaVersion),
+    buildId: daten.buildId,
+    teile: daten.teile,
+    roteGruende: daten.roteGruende && typeof daten.roteGruende === "object" ? daten.roteGruende : {},
+  };
+}
+
+/** W38 P3: Fortschrittsdatei lesen, validieren und ungueltige/beschaedigte Dateien verwerfen. */
+export function ladeFortschritt(datei, optionen = {}) {
+  let roh = null;
+  let grund = null;
+  try {
+    roh = JSON.parse(fs.readFileSync(datei, "utf8"));
+  } catch (error) {
+    grund = error?.code === "ENOENT" ? "fehlt" : "beschaedigt";
+  }
+  const geprueft = roh === null && grund !== "fehlt"
+    ? { ok: false, grund: "beschaedigt", teile: {}, roteGruende: {} }
+    : roh === null
+      ? { ok: false, grund: "fehlt", teile: {}, roteGruende: {} }
+      : fortschrittValidieren(roh, optionen);
+  if (!geprueft.ok && grund !== "fehlt" && optionen?.entfernen !== false) {
+    try {
+      fs.rmSync(datei, { force: true });
+    } catch {
+      // Verwerfen ist bestmoeglich; der Aufrufer ignoriert den Stand ohnehin.
+    }
+  }
+  return { ...geprueft, datei };
+}
+
+/** W37 P3/W38 P3: Fortschritt fuer einen abgeschlossenen gruenen Teil (Update/Offline/Reconnect). */
+export function teilFortschrittEintrag(teil, ausgabe, dauerS = null, optionen = {}) {
   if (!teil || !ausgabe || ausgabe.verschoben === true) return null;
   const rot = Number(ausgabe.rot) || 0;
   const okAnzahl = Number(ausgabe.ok) || 0;
@@ -99,8 +161,13 @@ export function teilFortschrittEintrag(teil, ausgabe, dauerS = null) {
     : (Number.isFinite(Number(ausgabe.dauerSekunden)) ? Number(ausgabe.dauerSekunden) : null);
   return {
     teil,
+    schemaVersion: Number.isFinite(Number(optionen?.schemaVersion))
+      ? Number(optionen.schemaVersion)
+      : FORTSCHRITT_SCHEMA_VERSION,
+    buildId: optionen?.buildId ?? null,
     ok: true,
     zeit: new Date().toISOString(),
+    roteGruende: teilRoteGruende(ausgabe),
     dauerS: dauer,
     budgetMs: ausgabe.details?.budgetMs ?? null,
     ergebnisse: ausgabe.results.length,
@@ -111,11 +178,13 @@ export function teilFortschrittEintrag(teil, ausgabe, dauerS = null) {
   };
 }
 
-/** W37 P3: Gueltigen gruenen Teil-Fortschritt lesen. */
-export function ladeTeilFortschritt(daten, teil) {
+/** W37 P3/W38 P3: Gueltigen gruenen Teil-Fortschritt lesen (optional mit Build-ID/Schema). */
+export function ladeTeilFortschritt(daten, teil, optionen = {}) {
   const eintrag = daten?.teile?.[teil];
   if (!eintrag || eintrag.ok !== true || Number(eintrag.rot) !== 0) return null;
   if (!Array.isArray(eintrag.results) || eintrag.results.length === 0) return null;
+  if (optionen?.buildId && eintrag.buildId !== optionen.buildId) return null;
+  if (optionen?.schemaVersion !== undefined && Number(eintrag.schemaVersion) !== Number(optionen.schemaVersion)) return null;
   return eintrag;
 }
 
