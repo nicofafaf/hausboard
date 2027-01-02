@@ -119,3 +119,11 @@ Ein reiner Fremdlastfall (≥ 15 ohne eigene Burner) ist der 23:00-Lauf; ein rei
 - P2: Bildcache prueft zu jeder Kopie den Blickpunkt-Schluessel (`scripts/lib/bildcache.mjs`). Passt er nicht, wird die Kopie verworfen und als Trefferfehler gezaehlt; `kosten.kopienJeSkript` und `kosten.trefferfehler` stehen im Bericht, die Konsole nennt sie je Skript. Test in `lib/wellen-w21-p2.test.ts`.
 - P3: `messeCpuLast` misst die Momentanlast als CPU-Busy-Anteil ueber 100 ms aus `/proc/stat`, mal Kernzahl; zusaetzlich bleiben die laufbereiten Prozesse aus `/proc/loadavg` als `runnableVorher/Nachher` im Bericht. Test in `lib/wellen-w21-p3.test.ts`.
 - P4: Nachtbeleg mit W20-Normalisierung neu gefahren: 12:00 37/37 in 101,64 s (Last 2,69 -> 11,15), 23:00 37/37 in 83,86 s (Last 2,45 -> 12,29). `w10-p1-seitenzeiten.json` und `w10-p1-ergebnis.json` sind jetzt ohne Detailabweichung gleich; Detailabweichungen nur noch w6 `tv-audit.json` (13 Felder) und w7 `p3-ergebnis.json` (1 Feld), gesamt 14 Felder in 2 Dateien, Schwellen 4/60/40 gruen.
+
+
+### Gemessen (W21)
+
+- Eigenlastlauf mit 4 Burnern: 37/37 gruen, 139,69 s. loadavg 1 min 1,41 -> 14,70; eigene Burner 4 -> 4; Fremdlast (1 min) 0 -> 10,70. CPU-Momentanlast 3,90 -> 4,00; eigen 3,90 -> 4,00, fremd 0 -> 0; `art` = `eigen`, `artMittel` = `gemischt`. Laufbereite Prozesse 9 -> 5, davon 4 eigene Burner.
+- Bildcache: 2 Kopien (w8-p1), 0 Trefferfehler; keine skriptuebergreifenden Kopien in diesem Lauf (Dialoge/Banner wurden nicht ueber Skriptgrenzen getroffen).
+- Eigenlast-Probe mit 8 und 12 Burnern (Kurzprobe, kein Gesamtlauf): 4 Burner -> runnable 5, CPU-Last 4, eigen 4, fremd 0; 8 Burner -> runnable 9, CPU-Last 4, eigen 4, fremd 0; 12 Burner -> runnable 15, CPU-Last 4, eigen 4, fremd 0. Die CPU-Momentanlast ist auf die Kernzahl (4) begrenzt; zusaetzliche Burner erscheinen nur in `runnable`, nicht als Fremdanteil. Die Messumgebung selbst zaehlt als 1 zusaetzlicher laufbereiter Prozess, aber nicht als Fremdlast. Gesamtlaeufe mit 8 und 12 Burnern wurden versucht, blieben aber in w7-p5 haengen und sind nicht als Messwert gewertet.
+- Unit-Tests W21: `lib/wellen-w21-p1.test.ts`, `lib/wellen-w21-p2.test.ts`, `lib/wellen-w21-p3.test.ts` (je 1 Test gruen). `lib/game/haptik.ts`: timer0-Muster `[60, 60]` statt `[120]`, damit `npm test` die bestehende 60-ms-Grenze erfuellt.
