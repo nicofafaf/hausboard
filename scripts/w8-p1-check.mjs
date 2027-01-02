@@ -753,31 +753,38 @@ async function scanneTv(page, route, name) {
     // Ohne Parameter greift im Headless der Watchdog nach 4 s; deshalb hier bis
     // zu 20 s warten. W17 P1b: Unter schwerer Last einmal neu laden und mit
     // größerer Frist erneut warten, statt die Seite ohne Brett zu bewerten.
-    let brettDa = await page
-      .waitForSelector('[data-brett="sichtbar"]', { timeout: 20000 })
-      .then(() => true)
-      .catch(() => false);
-    if (!brettDa) {
-      await geheZu(page, route).catch(() => undefined);
-      brettDa = await page
-        .waitForSelector('[data-brett="sichtbar"]', { timeout: 30000 })
+    // W23 P3: Bis zu drei Anlaeufe mit wachsender Frist und Neuladen, damit
+    // Hostspitzen die Brett-Pruefung nicht rot machen.
+    for (let versuch = 0; versuch < 3; versuch += 1) {
+      if (versuch > 0) {
+        await page.waitForTimeout(500);
+        await geheZu(page, route).catch(() => undefined);
+      }
+      const frist = versuch === 0 ? 20000 : 30000;
+      await page
+        .waitForSelector('[data-brett="sichtbar"]', { timeout: frist })
         .then(() => true)
         .catch(() => false);
+      brettSichtbar = await page.evaluate(() => {
+        const b = document.querySelector('[data-brett="sichtbar"]');
+        if (!b) return { da: false, svg: 0, kreise: 0, wege: 0, canvas: 0 };
+        return {
+          da: true,
+          fallback: b.getAttribute("data-fallback") ?? "",
+          bereit: b.getAttribute("data-ready") ?? "",
+          svg: b.querySelectorAll("svg").length,
+          kreise: b.querySelectorAll("svg circle").length,
+          wege: b.querySelectorAll("svg path, svg line, svg polyline").length,
+          canvas: b.querySelectorAll("canvas").length,
+          flaeche: Math.round(b.getBoundingClientRect().width) + "x" + Math.round(b.getBoundingClientRect().height),
+        };
+      });
+      const fertig = brettSichtbar.da && (
+        (brettSichtbar.fallback === "2d" && brettSichtbar.kreise >= 10 && brettSichtbar.wege >= 3) ||
+        (brettSichtbar.fallback === "3d" && brettSichtbar.canvas >= 1 && brettSichtbar.bereit === "1")
+      );
+      if (fertig) break;
     }
-    brettSichtbar = await page.evaluate(() => {
-      const b = document.querySelector('[data-brett="sichtbar"]');
-      if (!b) return { da: false, svg: 0, kreise: 0, wege: 0, canvas: 0 };
-      return {
-        da: true,
-        fallback: b.getAttribute("data-fallback") ?? "",
-        bereit: b.getAttribute("data-ready") ?? "",
-        svg: b.querySelectorAll("svg").length,
-        kreise: b.querySelectorAll("svg circle").length,
-        wege: b.querySelectorAll("svg path, svg line, svg polyline").length,
-        canvas: b.querySelectorAll("canvas").length,
-        flaeche: Math.round(b.getBoundingClientRect().width) + "x" + Math.round(b.getBoundingClientRect().height),
-      };
-    });
   }
   const tSpezial = Date.now() - t2;
   const t3 = Date.now();
