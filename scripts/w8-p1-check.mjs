@@ -642,11 +642,16 @@ async function warteAufStabilenText(page, startMs = 0) {
           // Ohne Schriftschnitt gilt der aktuelle Text.
         }
         if (start > 0) await new Promise((r) => setTimeout(r, start));
+        // W28 P1: Unter hoher Last kann das gestreamte Ladebild ("Wird geladen",
+        // "Bild wird geladen") mehrere Sekunden stehen bleiben, auch nachdem
+        // window "load" schon gefeuert hat. Deshalb bis zu 30 s warten, bis der
+        // Lade-Text weg ist und der sichtbare Text dreimal gleich bleibt.
         let letzter = "";
         let gleich = 0;
-        for (let i = 0; i < 75 && gleich < 3; i += 1) {
+        const ende = Date.now() + 30000;
+        while (Date.now() < ende && gleich < 3) {
           const text = document.body?.innerText || "";
-          const ladeText = /wird geladen|Loading/i.test(text);
+          const ladeText = /wird geladen|\bloading\b|seite lädt|tv-bühne lädt/i.test(text);
           // Seiten mit Uhr/Countdown wechseln nur Ziffern; für die Stabilität
           // zählt der Text ohne Zahlen, damit der Scan nicht 9 s auf einen Tick wartet.
           const normalisiert = text.replace(/\d+/g, "0").replace(/\s+/g, " ").trim();

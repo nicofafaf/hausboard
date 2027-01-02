@@ -4,7 +4,7 @@
  * nach den Wiederholungen bestehen; ein Lade-Text bekommt eine Extra-Runde.
  */
 export function istLadeText(text) {
-  return /wird geladen|\bloading\b/i.test(String(text ?? ""));
+  return /wird geladen|\bloading\b|seite lädt|tv-bühne lädt/i.test(String(text ?? ""));
 }
 
 export async function wiederholeReste({
