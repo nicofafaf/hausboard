@@ -30,6 +30,7 @@ if (fs.existsSync(`${DEPS}/usr/lib/x86_64-linux-gnu`)) {
 const { chromium, devices } = await import("playwright");
 const { startTvCheck } = await import("./lib/tv-check-env.mjs");
 const { mitSwSperre } = await import("./lib/sw-sperre.mjs");
+const { mitSwWarteschlange } = await import("./lib/pool.mjs");
 const { klickeSicher, warteAufOverlay } = await import("./lib/warte.mjs");
 
 const results = [];
@@ -289,7 +290,6 @@ try {
   // (c) Update-Hinweis in emulierter installierter PWA (standalone)
   // -------------------------------------------------------------------------
   {
-    await mitSwSperre(async () => {
     swOriginal = fs.readFileSync(swPath, "utf8");
     const originalName = (swOriginal.match(/const CACHE_NAME = "([^"]+)"/) ?? [])[1];
     if (!originalName) throw new Error("CACHE_NAME in public/sw.js nicht gefunden.");
@@ -343,11 +343,13 @@ try {
       await page.evaluate(() => {
         window.__w8Marker = "alt";
       });
-      fs.writeFileSync(swPath, swOriginal.replace(originalName, nextName));
-      await page.waitForTimeout(1100);
-      await page.evaluate(async () => {
-        const reg = await navigator.serviceWorker.getRegistration();
-        if (reg) await reg.update();
+      await mitSwWarteschlange(async () => {
+        fs.writeFileSync(swPath, swOriginal.replace(originalName, nextName));
+        await page.waitForTimeout(1100);
+        await page.evaluate(async () => {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg) await reg.update();
+        });
       });
       let banner = false;
       for (let versuch = 0; versuch < 3 && !banner; versuch += 1) {
@@ -400,13 +402,17 @@ try {
 
         // Zweite neue Fassung anbieten, dann „Neu laden\" klicken.
         const thirdName = bump(originalName, 2);
-        await page.reload({ waitUntil: "domcontentloaded" });
+        await mitSwWarteschlange(async () => {
+          await page.reload({ waitUntil: "domcontentloaded" });
+        });
         await page.waitForTimeout(900);
-        fs.writeFileSync(swPath, swOriginal.replace(originalName, thirdName));
-        await page.waitForTimeout(1100);
-        await page.evaluate(async () => {
-          const reg = await navigator.serviceWorker.getRegistration();
-          if (reg) await reg.update();
+        await mitSwWarteschlange(async () => {
+          fs.writeFileSync(swPath, swOriginal.replace(originalName, thirdName));
+          await page.waitForTimeout(1100);
+          await page.evaluate(async () => {
+            const reg = await navigator.serviceWorker.getRegistration();
+            if (reg) await reg.update();
+          });
         });
         let banner2 = false;
         for (let versuch = 0; versuch < 3 && !banner2; versuch += 1) {
@@ -425,10 +431,12 @@ try {
           await page.evaluate(() => {
             window.__w8ReloadMarker = "da";
           });
-          await Promise.all([
-            page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 15000 }).catch(() => null),
-            klickeSicher(page, "[data-update-neu]"),
-          ]);
+          await mitSwWarteschlange(async () => {
+            await Promise.all([
+              page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 15000 }).catch(() => null),
+              klickeSicher(page, "[data-update-neu]"),
+            ]);
+          });
           await page.waitForTimeout(1600);
           let nach = await page.evaluate(async () => ({
             marker: window.__w8ReloadMarker ?? null,
@@ -457,7 +465,6 @@ try {
       if (swOriginal) fs.writeFileSync(swPath, swOriginal);
     }
     await ctx.close().catch(() => undefined);
-    });
   }
 } finally {
   if (swOriginal) {

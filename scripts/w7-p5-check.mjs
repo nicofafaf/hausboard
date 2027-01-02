@@ -29,6 +29,7 @@ if (fs.existsSync(CHROME_LIBS)) {
 }
 const { startTvCheck } = await import("./lib/tv-check-env.mjs");
 const { mitSwSperre } = await import("./lib/sw-sperre.mjs");
+const { mitSwWarteschlange } = await import("./lib/pool.mjs");
 
 const results = [];
 const failures = [];
@@ -209,7 +210,6 @@ try {
   // b) Update-Hinweis
   // -------------------------------------------------------------------------
   const laufB = (async () => {
-    await mitSwSperre(async () => {
     swOriginal = fs.readFileSync(swPath, "utf8");
     const originalName = (swOriginal.match(/const CACHE_NAME = "([^"]+)"/) ?? [])[1];
     if (!originalName) throw new Error("CACHE_NAME in public/sw.js nicht gefunden.");
@@ -233,12 +233,14 @@ try {
     info.push({ schritt: "update-vorher", originalName, nextName, vorher });
 
     // Echter neuer Service Worker: Datei mit erhöhtem Cache-Namen ausliefern.
-    fs.writeFileSync(swPath, swOriginal.replace(originalName, nextName));
     try {
-      await page.waitForTimeout(1100); // Zeitstempel der Datei unterscheidet sich sicher
-      await page.evaluate(async () => {
-        const reg = await navigator.serviceWorker.getRegistration();
-        if (reg) await reg.update();
+      await mitSwWarteschlange(async () => {
+        fs.writeFileSync(swPath, swOriginal.replace(originalName, nextName));
+        await page.waitForTimeout(1100); // Zeitstempel der Datei unterscheidet sich sicher
+        await page.evaluate(async () => {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg) await reg.update();
+        });
       });
       let banner = false;
       try {
@@ -288,7 +290,9 @@ try {
         // Neu laden: Nach „Später" ist der neue Worker aktiv (skipWaiting).
         // Seite neu laden und eine weitere echte Fassung (v5) anbieten, dann
         // erscheint das Banner erneut und „Neu laden" wird geklickt.
-        await page.reload({ waitUntil: "domcontentloaded" });
+        await mitSwWarteschlange(async () => {
+          await page.reload({ waitUntil: "domcontentloaded" });
+        });
         await page.waitForTimeout(900);
         const nachSpaeter = await page.evaluate(async () => ({
           caches: (await caches.keys()).filter((n) => n.startsWith("hausboard-shell")),
@@ -296,11 +300,13 @@ try {
         }));
         info.push({ schritt: "update-nach-spaeter", ...nachSpaeter });
         const thirdName = nextName.replace(/v(\d+)$/, (_, n) => `v${Number(n) + 1}`);
-        fs.writeFileSync(swPath, swOriginal.replace(originalName, thirdName));
-        await page.waitForTimeout(1100);
-        await page.evaluate(async () => {
-          const reg = await navigator.serviceWorker.getRegistration();
-          if (reg) await reg.update();
+        await mitSwWarteschlange(async () => {
+          fs.writeFileSync(swPath, swOriginal.replace(originalName, thirdName));
+          await page.waitForTimeout(1100);
+          await page.evaluate(async () => {
+            const reg = await navigator.serviceWorker.getRegistration();
+            if (reg) await reg.update();
+          });
         });
         let banner2 = false;
         try {
@@ -314,10 +320,12 @@ try {
           await page.evaluate(() => {
             window.__w7ReloadMarker = "da";
           });
-          await Promise.all([
-            page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 15000 }).catch(() => null),
-            klickeSicher(page, "[data-update-neu]"),
-          ]);
+          await mitSwWarteschlange(async () => {
+            await Promise.all([
+              page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 15000 }).catch(() => null),
+              klickeSicher(page, "[data-update-neu]"),
+            ]);
+          });
           await page.waitForTimeout(1800);
           let after = await page.evaluate(async () => ({
             marker: window.__w7ReloadMarker ?? null,
@@ -348,7 +356,6 @@ try {
       fs.writeFileSync(swPath, swOriginal);
     }
     await ctx.close();
-    });
   })();
 
   // -------------------------------------------------------------------------

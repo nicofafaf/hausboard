@@ -40,7 +40,7 @@ if (fs.existsSync(`${DEPS}/usr/lib/x86_64-linux-gnu`)) {
 
 const { chromium } = await import("playwright");
 const { startTvCheck } = await import("./lib/tv-check-env.mjs");
-const { mitSwSperre } = await import("./lib/sw-sperre.mjs");
+const { mitSwWarteschlange } = await import("./lib/pool.mjs");
 const { klickeSicher, warteAufBoxImBild, warteAufGeladen, warteAufOverlay } = await import("./lib/warte.mjs");
 
 const OUT = path.join(ROOT, "screenshots", "w8");
@@ -543,8 +543,7 @@ async function pruefeUpdateBanner(name = "Update-Banner", route = "/", optionen 
   }
   const nextName = originalName.replace(/v(\d+)$/, (_, n) => `v${Number(n) + 1}`);
   let uctx = null;
-  await mitSwSperre(async () => {
-    try {
+  try {
       uctx = await handyCtx();
       await setzeSprache(uctx, sprache);
       const up = await uctx.newPage();
@@ -559,11 +558,13 @@ async function pruefeUpdateBanner(name = "Update-Banner", route = "/", optionen 
         return;
       }
       await up.waitForTimeout(600);
-      fs.writeFileSync(swPath, swOriginal.replace(originalName, nextName));
-      await up.waitForTimeout(1100);
-      await up.evaluate(async () => {
-        const reg = await navigator.serviceWorker.getRegistration();
-        if (reg) await reg.update();
+      await mitSwWarteschlange(async () => {
+        fs.writeFileSync(swPath, swOriginal.replace(originalName, nextName));
+        await up.waitForTimeout(1100);
+        await up.evaluate(async () => {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg) await reg.update();
+        });
       });
       let sichtbar = false;
       try {
@@ -690,13 +691,14 @@ async function pruefeUpdateBanner(name = "Update-Banner", route = "/", optionen 
       fail(name, `Fehler: ${String(error?.message ?? error).split("\n")[0].slice(0, 140)}`);
     } finally {
       try {
-        fs.writeFileSync(swPath, swOriginal);
+        await mitSwWarteschlange(async () => {
+          fs.writeFileSync(swPath, swOriginal);
+        }, { timeoutMs: 90000 });
       } catch {
         // egal
       }
       await uctx?.close().catch(() => undefined);
     }
-  }, { timeoutMs: 90000 });
   const zurueck = fs.readFileSync(swPath, "utf8");
   if (zurueck !== swOriginal) {
     fail(name, "public/sw.js ist nach der Update-Probe nicht byte-identisch zurückgeschrieben");
@@ -718,8 +720,7 @@ async function pruefeUpdateBannerTv() {
   }
   const nextName = originalName.replace(/v(\d+)$/, (_, n) => `v${Number(n) + 1}`);
   let tctx = null;
-  await mitSwSperre(async () => {
-    try {
+  try {
       tctx = await browser.newContext({
         viewport: { width: 1280, height: 720 },
         storageState: states.W8_TV,
@@ -732,11 +733,13 @@ async function pruefeUpdateBannerTv() {
         return;
       }
       await tp.waitForTimeout(500);
-      fs.writeFileSync(swPath, swOriginal.replace(originalName, nextName));
-      await tp.waitForTimeout(1100);
-      await tp.evaluate(async () => {
-        const reg = await navigator.serviceWorker.getRegistration();
-        if (reg) await reg.update();
+      await mitSwWarteschlange(async () => {
+        fs.writeFileSync(swPath, swOriginal.replace(originalName, nextName));
+        await tp.waitForTimeout(1100);
+        await tp.evaluate(async () => {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg) await reg.update();
+        });
       });
       await tp.waitForTimeout(2500);
       const stand = await tp.evaluate(() => ({
@@ -757,13 +760,14 @@ async function pruefeUpdateBannerTv() {
       fail(name, `Fehler: ${String(error?.message ?? error).split("\n")[0].slice(0, 140)}`);
     } finally {
       try {
-        fs.writeFileSync(swPath, swOriginal);
+        await mitSwWarteschlange(async () => {
+          fs.writeFileSync(swPath, swOriginal);
+        }, { timeoutMs: 90000 });
       } catch {
         // egal
       }
       await tctx?.close().catch(() => undefined);
     }
-  }, { timeoutMs: 90000 });
   const zurueck = fs.readFileSync(swPath, "utf8");
   if (zurueck !== swOriginal) {
     fail(name, "public/sw.js ist nach der TV-Gegenprobe nicht byte-identisch zurückgeschrieben");

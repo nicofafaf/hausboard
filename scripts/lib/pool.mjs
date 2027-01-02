@@ -18,3 +18,57 @@ export async function pool(items, limit, worker) {
   await Promise.all(arbeiter);
   return ergebnisse;
 }
+
+/**
+ * W17 P2: Warteschlange für die teuren Service-Worker-Zustände (neue sw.js
+ * schreiben, reg.update() anstoßen, Seite mit neuer Fassung neu laden).
+ *
+ * Im Wellenlauf läuft die Warteschlange im gemeinsamen SW-Proxy des
+ * startSharedCheck()-Servers: FIFO, prozessübergreifend, ohne zusätzlichen
+ * Startaufwand (nur zwei HTTP-Routen). Außerhalb des Wellenlaufs fällt sie auf
+ * die Dateisperre zurück. Der Aufrufer hält die Warteschlange nur um den
+ * kurzen Schreib-/Reload-Augenblick, nicht um das ganze Warten auf Banner oder
+ * Offline-Runden. So überlappen die Läufe weiter und die Startzeit bleibt
+ * unverändert.
+ */
+export async function mitSwWarteschlange(fn, { timeoutMs = 180000 } = {}) {
+  const base =
+    process.env.SW_QUEUE_BASE ||
+    (process.env.HAUSBOARD_SHARED_CHECK === "1" ? process.env.SW_BASE : "");
+  if (!base) {
+    const { mitSwSperre } = await import("./sw-sperre.mjs");
+    return mitSwSperre(fn, { timeoutMs });
+  }
+  const id = `${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  let erhalten = false;
+  try {
+    const res = await fetch(`${base}/__sw/queue/acquire`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ id }),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    erhalten = true;
+  } catch (error) {
+    // Ist der Queue-Endpunkt nicht erreichbar, bleibt die Dateisperre als
+    // Rückfall; der Prüflauf bricht nicht an einem Infrastrukturfehler ab.
+    console.error(
+      `[sw-warteschlange] Server-Warteschlange nicht verfügbar (${String(error?.message ?? error).slice(0, 80)}); nutze Dateisperre.`,
+    );
+    const { mitSwSperre } = await import("./sw-sperre.mjs");
+    return mitSwSperre(fn, { timeoutMs });
+  }
+  try {
+    return await fn();
+  } finally {
+    if (erhalten) {
+      await fetch(`${base}/__sw/queue/release`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id }),
+        signal: AbortSignal.timeout(15000),
+      }).catch(() => undefined);
+    }
+  }
+}

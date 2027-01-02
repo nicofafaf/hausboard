@@ -547,9 +547,87 @@ function startSwProxy(backendBase) {
   const backend = new URL(backendBase);
   const karten = new Map();
   let laufNr = 0;
+  // W17 P2: FIFO-Warteschlange für die teuren SW-Schreib-/Reload-Zustände.
+  // Nur ein Lauf hält sie; weitere warten auf ihre Antwort (Long-Poll), bis
+  // release den nächsten freigibt. Kein Startaufwand, keine zusätzliche DB.
+  const warteschlange = { besetzt: null, wartend: [] };
+  const queueAntwort = (res, status, body = "{}") => {
+    if (res.writableEnded) return;
+    res.writeHead(status, { "content-type": "application/json" });
+    res.end(body);
+  };
+  const queueFreigeben = (id) => {
+    if (warteschlange.besetzt !== id) {
+      const idx = warteschlange.wartend.findIndex((w) => w.id === id);
+      if (idx >= 0) {
+        const [w] = warteschlange.wartend.splice(idx, 1);
+        queueAntwort(w.res, 200);
+      }
+      return;
+    }
+    const naechster = warteschlange.wartend.shift();
+    if (naechster) {
+      warteschlange.besetzt = naechster.id;
+      queueAntwort(naechster.res, 200);
+    } else {
+      warteschlange.besetzt = null;
+    }
+  };
   const server = http.createServer((req, res) => {
     const url = req.url || "/";
     const pfad = url.split("?")[0];
+    if (pfad === "/__sw/queue/acquire" && req.method === "POST") {
+      let body = "";
+      req.on("data", (c) => (body += c));
+      req.on("end", () => {
+        let id = "";
+        try {
+          id = String(JSON.parse(body).id ?? "");
+        } catch {
+          // Ungültiger Aufruf.
+        }
+        if (!id) {
+          queueAntwort(res, 400);
+          return;
+        }
+        if (!warteschlange.besetzt || warteschlange.besetzt === id) {
+          warteschlange.besetzt = id;
+          queueAntwort(res, 200);
+          return;
+        }
+        const eintrag = { id, res, erledigt: false };
+        warteschlange.wartend.push(eintrag);
+        // Nicht req.on("close"): das feuert bereits nach dem Lesen des Bodys,
+        // obwohl die Antwort noch offen ist. res.on("close") ohne writableEnded
+        // erkennt nur abgebrochene Wartende.
+        res.on("close", () => {
+          if (eintrag.erledigt || res.writableEnded) return;
+          const idx = warteschlange.wartend.indexOf(eintrag);
+          if (idx >= 0) warteschlange.wartend.splice(idx, 1);
+        });
+        const altEnd = res.end.bind(res);
+        res.end = (...args) => {
+          eintrag.erledigt = true;
+          return altEnd(...args);
+        };
+      });
+      return;
+    }
+    if (pfad === "/__sw/queue/release" && req.method === "POST") {
+      let body = "";
+      req.on("data", (c) => (body += c));
+      req.on("end", () => {
+        let id = "";
+        try {
+          id = String(JSON.parse(body).id ?? "");
+        } catch {
+          // Ungültiger Aufruf.
+        }
+        if (id) queueFreigeben(id);
+        queueAntwort(res, 200);
+      });
+      return;
+    }
     if (pfad === "/__sw/register" && req.method === "POST") {
       let body = "";
       req.on("data", (c) => (body += c));
