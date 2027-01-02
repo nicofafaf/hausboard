@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import path from "node:path";
 
 /**
  * W34 P1: Offline-Teil von w9-p2 robust gegen Fremdlast.
@@ -9,6 +10,10 @@ import fs from "node:fs";
 export const W9P2_OFFLINE_BUDGET_MAX_MS = 5 * 60 * 1000;
 /** W38 P3: Schema-Version fuer den Teil-Fortschritt (Build-ID wird zusaetzlich geprueft). */
 export const FORTSCHRITT_SCHEMA_VERSION = 2;
+/** W39 P3: Fortschrittsdateien aelter als diese TTL werden archiviert und verworfen. */
+export const FORTSCHRITT_TTL_STUNDEN = 24;
+/** W39 P3: Schema der aggregierten roten Fortschrittsgruende ueber Wellen. */
+export const ROTGRUENDE_VERLAUF_SCHEMA_VERSION = 1;
 
 export function teileOfflineRouten(routen) {
   const liste = Array.isArray(routen) ? [...routen] : [];
@@ -126,10 +131,55 @@ export function fortschrittValidieren(daten, optionen = {}) {
   };
 }
 
-/** W38 P3: Fortschrittsdatei lesen, validieren und ungueltige/beschaedigte Dateien verwerfen. */
+/** W39 P3: Fortschrittsdatei vor dem Verwerfen in ein Archiv kopieren. */
+export function fortschrittArchivieren(datei, optionen = {}) {
+  if (!fs.existsSync(datei)) return null;
+  const archivDir = optionen?.archivDir ?? path.join(path.dirname(datei), "archiv");
+  const jetztMs = Number.isFinite(Number(optionen?.jetztMs)) ? Number(optionen.jetztMs) : Date.now();
+  const stamp = new Date(jetztMs).toISOString().replace(/[^0-9A-Za-z-]/g, "-");
+  let ziel = path.join(archivDir, `w9-p2-fortschritt-${stamp}.json`);
+  let nr = 2;
+  while (fs.existsSync(ziel)) {
+    ziel = path.join(archivDir, `w9-p2-fortschritt-${stamp}-${nr}.json`);
+    nr += 1;
+  }
+  try {
+    fs.mkdirSync(archivDir, { recursive: true });
+    const tmp = `${ziel}.tmp-${process.pid}`;
+    fs.copyFileSync(datei, tmp);
+    fs.renameSync(tmp, ziel);
+    return ziel;
+  } catch {
+    return null;
+  }
+}
+
+/** W38 P3/W39 P3: Fortschrittsdatei lesen, validieren, nach TTL archivieren und ungueltige Dateien verwerfen. */
 export function ladeFortschritt(datei, optionen = {}) {
   let roh = null;
   let grund = null;
+  const jetztMs = Number.isFinite(Number(optionen?.jetztMs)) ? Number(optionen.jetztMs) : Date.now();
+  const ttlStunden = Number.isFinite(Number(optionen?.ttlStunden)) && Number(optionen.ttlStunden) > 0
+    ? Number(optionen.ttlStunden)
+    : FORTSCHRITT_TTL_STUNDEN;
+  let ttlAbgelaufen = false;
+  try {
+    const st = fs.statSync(datei);
+    ttlAbgelaufen = jetztMs - st.mtimeMs > ttlStunden * 3600 * 1000;
+  } catch (error) {
+    grund = error?.code === "ENOENT" ? "fehlt" : "beschaedigt";
+  }
+  if (ttlAbgelaufen) {
+    const archivDatei = fortschrittArchivieren(datei, { ...optionen, jetztMs });
+    if (optionen?.entfernen !== false) {
+      try {
+        fs.rmSync(datei, { force: true });
+      } catch {
+        // Verwerfen ist bestmoeglich; der Aufrufer ignoriert den Stand ohnehin.
+      }
+    }
+    return { ok: false, grund: "ttl", teile: {}, roteGruende: {}, datei, archivDatei };
+  }
   try {
     roh = JSON.parse(fs.readFileSync(datei, "utf8"));
   } catch (error) {
@@ -140,14 +190,74 @@ export function ladeFortschritt(datei, optionen = {}) {
     : roh === null
       ? { ok: false, grund: "fehlt", teile: {}, roteGruende: {} }
       : fortschrittValidieren(roh, optionen);
-  if (!geprueft.ok && grund !== "fehlt" && optionen?.entfernen !== false) {
-    try {
-      fs.rmSync(datei, { force: true });
-    } catch {
-      // Verwerfen ist bestmoeglich; der Aufrufer ignoriert den Stand ohnehin.
+  let archivDatei = null;
+  if (!geprueft.ok && grund !== "fehlt") {
+    archivDatei = fortschrittArchivieren(datei, { ...optionen, jetztMs });
+    if (optionen?.entfernen !== false) {
+      try {
+        fs.rmSync(datei, { force: true });
+      } catch {
+        // Verwerfen ist bestmoeglich; der Aufrufer ignoriert den Stand ohnehin.
+      }
     }
   }
-  return { ...geprueft, datei };
+  return { ...geprueft, datei, ...(archivDatei ? { archivDatei } : {}) };
+}
+
+/** W39 P3: Rote Fortschrittsgruende ueber Wellen aggregieren und atomar speichern. */
+export function schreibeRotgruendeVerlauf(datei, eintrag, optionen = {}) {
+  let vorhanden = { laeufe: [] };
+  try {
+    const alt = JSON.parse(fs.readFileSync(datei, "utf8"));
+    if (Array.isArray(alt?.laeufe)) vorhanden = alt;
+  } catch {
+    vorhanden = { laeufe: [] };
+  }
+  const maxLaeufe = Math.max(1, Math.floor(Number(optionen?.maxLaeufe) || 20));
+  const laeufe = [...(Array.isArray(vorhanden.laeufe) ? vorhanden.laeufe : []), {
+    zeit: eintrag?.zeit ?? new Date().toISOString(),
+    buildId: eintrag?.buildId ?? null,
+    roteGruende: eintrag?.roteGruende && typeof eintrag.roteGruende === "object" ? eintrag.roteGruende : {},
+    gesamtS: Number.isFinite(Number(eintrag?.gesamtS)) ? Number(eintrag.gesamtS) : null,
+  }].slice(-maxLaeufe);
+  const jeTeil = {};
+  let gesamtAnzahl = 0;
+  for (const lauf of laeufe) {
+    for (const [teil, gruende] of Object.entries(lauf.roteGruende ?? {})) {
+      if (!Array.isArray(gruende)) continue;
+      if (!jeTeil[teil]) jeTeil[teil] = { anzahl: 0, letzte: [], gruende: {} };
+      for (const g of gruende) {
+        const name = String(g?.name ?? "?");
+        const info = String(g?.info ?? "");
+        jeTeil[teil].anzahl += 1;
+        gesamtAnzahl += 1;
+        jeTeil[teil].gruende[name] = (jeTeil[teil].gruende[name] || 0) + 1;
+        jeTeil[teil].letzte.push({ name, info, zeit: lauf.zeit });
+        if (jeTeil[teil].letzte.length > 20) jeTeil[teil].letzte.shift();
+      }
+    }
+  }
+  const verlauf = {
+    schemaVersion: ROTGRUENDE_VERLAUF_SCHEMA_VERSION,
+    laeufe,
+    gesamtAnzahl,
+    jeTeil,
+  };
+  fs.mkdirSync(path.dirname(datei), { recursive: true });
+  const tmp = `${datei}.tmp-${process.pid}`;
+  fs.writeFileSync(
+    tmp,
+    JSON.stringify(
+      {
+        hinweis: "W39 P3: Aggregierte rote Fortschrittsgruende der W9-P2-Teile ueber die letzten Wellenlaeufe.",
+        ...verlauf,
+      },
+      null,
+      2,
+    ),
+  );
+  fs.renameSync(tmp, datei);
+  return { datei, verlauf };
 }
 
 /** W37 P3/W38 P3: Fortschritt fuer einen abgeschlossenen gruenen Teil (Update/Offline/Reconnect). */

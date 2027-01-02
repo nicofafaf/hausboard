@@ -44,7 +44,7 @@ const { startTvCheck } = await import("./lib/tv-check-env.mjs");
 const { mitSwSperre } = await import("./lib/sw-sperre.mjs");
 const { pool, mitSwWarteschlange } = await import("./lib/pool.mjs");
 const { leseLast, zaehleEigeneBurner } = await import("./lib/lastmessung.mjs");
-const { FORTSCHRITT_SCHEMA_VERSION, teileOfflineRouten, w9p2FremdLast, w9p2OfflineBudgetMs, offlineResumePlan, resumeFortschrittText, teilFortschrittEintrag, ladeTeilFortschritt, ladeFortschritt, teilRoteGruende, resumeTeilText } = await import("./lib/w9p2-offline.mjs");
+const { FORTSCHRITT_SCHEMA_VERSION, teileOfflineRouten, w9p2FremdLast, w9p2OfflineBudgetMs, offlineResumePlan, resumeFortschrittText, teilFortschrittEintrag, ladeTeilFortschritt, ladeFortschritt, teilRoteGruende, schreibeRotgruendeVerlauf, resumeTeilText } = await import("./lib/w9p2-offline.mjs");
 
 const { W9P2_BUDGET_STANDARD_MS, W9P2_TEILE, W9P2_TEIL_LABEL, w9p2TeilBudgetMs, zeitlimitMs, zeitlimitText } = await import("./lib/skript-limit.mjs");
 
@@ -71,6 +71,8 @@ const OFFLINE_ZWISCHEN_DATEI = TEIL === "offline"
   : null;
 // W37 P3: Fortschritt fuer alle drei Teile (Update-Banner, Offline, Reconnect).
 const FORTSCHRITT_DATEI = process.env.W9P2_FORTSCHRITT_DATEI || path.join(ROOT, "screenshots", "wellen", "w9-p2-fortschritt.json");
+// W39 P3: Verlauf der roten Fortschrittsgruende ueber Wellen.
+const ROTGRUENDE_DATEI = process.env.W9P2_ROTGRUENDE_DATEI || path.join(ROOT, "screenshots", "wellen", "w9-p2-rotgruende-verlauf.json");
 // W38 P3: Build-ID des aktuellen Builds bindet den Fortschritt an diesen Stand.
 let FORTSCHRITT_BUILD_ID = null;
 try {
@@ -302,7 +304,12 @@ if (TEIL === "alle") {
       );
     }
     const verschoben = Boolean(teilOut?.verschoben);
-    const teilRote = teilRoteGruende(teilOut ?? { results: [] });
+    const keinErgebnis = teilOut
+      ? null
+      : `kein Ergebnis (Exit ${lauf.status ?? "?"}${lauf.error ? `, ${String(lauf.error.message ?? lauf.error).slice(0, 80)}` : ""})`;
+    const teilRote = teilOut
+      ? teilRoteGruende(teilOut)
+      : [{ name: `W9 P2 Teil ${W9P2_TEIL_LABEL[teil]}`, info: keinErgebnis ?? "kein Ergebnis" }];
     if (okTeil || teilRote.length > 0) roteGruende[teil] = teilRote;
     if (okTeil && !verschoben) {
       const eintrag = teilFortschrittEintrag(teil, teilOut, dauerS, { buildId: FORTSCHRITT_BUILD_ID });
@@ -373,6 +380,22 @@ if (TEIL === "alle") {
   details.fortschrittStatus = fortschrittStatus;
   details.roteGruende = roteGruende;
   details.gesamtS = gesamtS;
+  try {
+    const rv = schreibeRotgruendeVerlauf(ROTGRUENDE_DATEI, {
+      zeit: new Date().toISOString(),
+      buildId: FORTSCHRITT_BUILD_ID,
+      roteGruende,
+      gesamtS,
+    });
+    details.rotgruendeVerlauf = {
+      datei: ROTGRUENDE_DATEI,
+      laeufe: rv.verlauf.laeufe.length,
+      gesamtAnzahl: rv.verlauf.gesamtAnzahl,
+      jeTeil: rv.verlauf.jeTeil,
+    };
+  } catch (error) {
+    details.rotgruendeFehler = String(error?.message ?? error).slice(0, 180);
+  }
   for (const teil of W9P2_TEILE) {
     if (teileErgebnis[teil]?.phasen) details.phasen[teil] = teileErgebnis[teil].phasen;
   }
