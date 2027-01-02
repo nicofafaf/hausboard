@@ -5,12 +5,15 @@
  * der Grenze, laedt check-wellens und verwirft den Lauf bei anhaltender
  * Fremdlastspitze (Exit 2 / verwerfen.verworfen) und startet neu.
  *
+ * W27 P4: --max-warte S (Standard 30 s statt 180 s), --starttrotz startet sofort.
  * Aufruf: node scripts/burner-12-lauf.mjs [--versuche 3] [--burner 12] [--startlast 1.2]
+ *                                        [--max-warte 30] [--starttrotz]
  */
 import fs from "node:fs";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { burnerZeitlimitMs } from "./lib/burner-limit.mjs";
+import { burnerStartOptionen } from "./lib/burner-start.mjs";
 
 const ROOT = process.cwd();
 const SCRIPTS_DIR = path.join(ROOT, "scripts");
@@ -30,6 +33,11 @@ const startlastGrenze = arg("startlast", 1.2);
 const gueltigeZiel = Math.round(arg("gueltige", 1));
 const timeoutS = arg("timeout", 0);
 const zeitlimitMs = timeoutS > 0 ? Math.round(timeoutS * 1000) : burnerZeitlimitMs();
+const maxWarteArg = process.argv.includes("--max-warte") ? Number(process.argv[process.argv.indexOf("--max-warte") + 1]) : NaN;
+const startOptionen = burnerStartOptionen(
+  Number.isFinite(maxWarteArg) && maxWarteArg >= 0 ? maxWarteArg : 30,
+  process.argv.includes("--starttrotz"),
+);
 
 function leseLast() {
   try {
@@ -39,13 +47,28 @@ function leseLast() {
   }
 }
 
-const gesamt = { erstellt: new Date().toISOString(), burner: burnerAnzahl, startlastGrenze, versuche: maxVersuche, gueltigeZiel, zeitlimitMs, laeufe: [], gewaehlt: null, gueltige: [] };
+const gesamt = {
+  erstellt: new Date().toISOString(),
+  burner: burnerAnzahl,
+  startlastGrenze,
+  maxWarteS: startOptionen.maxWarteS,
+  startTrotz: startOptionen.startTrotz,
+  versuche: maxVersuche,
+  gueltigeZiel,
+  zeitlimitMs,
+  laeufe: [],
+  gewaehlt: null,
+  gueltige: [],
+};
 let gewaehlt = null;
 let gueltige = 0;
 for (let lauf = 1; lauf <= maxVersuche && gueltige < gueltigeZiel; lauf += 1) {
   const warteStart = Date.now();
-  while (leseLast() >= startlastGrenze && Date.now() - warteStart < 180000) await sleep(1000);
+  while (!startOptionen.startTrotz && leseLast() >= startlastGrenze && Date.now() - warteStart < startOptionen.maxWarteMs) {
+    await sleep(500);
+  }
   const warteS = Number(((Date.now() - warteStart) / 1000).toFixed(1));
+  const startTrotzLast = leseLast() >= startlastGrenze;
   const pids = [];
   for (let i = 0; i < burnerAnzahl; i += 1) {
     const p = spawn("yes", [], { cwd: ROOT, env: { ...process.env, HAUSBOARD_BURNER: "1" }, stdio: "ignore" });
@@ -85,6 +108,8 @@ for (let lauf = 1; lauf <= maxVersuche && gueltige < gueltigeZiel; lauf += 1) {
   const eintrag = {
     lauf,
     warteS,
+    maxWarteS: startOptionen.maxWarteS,
+    startTrotzLast,
     startLast,
     endeLast: leseLast(),
     exit: res.status,
