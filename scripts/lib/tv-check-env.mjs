@@ -184,6 +184,75 @@ export const PG_TEMPLATE_VERSION = "w29-pg-template-1";
 export const PG_TEMPLATE_LOCK_MAX_MS = 120000;
 export const PG_TEMPLATE_LOCK_WARTE_MS = 180000;
 let pgTemplateZaehler = { bauten: 0, treffer: 0, aufraeumenMs: 0, aufraeumenAufrufe: 0, entfernt: 0 };
+
+/** W32 P3: Lock-Owner mit PID, Host, Token und Heartbeat. */
+export const PG_TEMPLATE_LOCK_HEARTBEAT_MS = 5000;
+
+export function schreibeLockOwner(lockPfad, optionen = {}) {
+  const jetzt = Number(optionen.jetzt) || Date.now();
+  const token = String(optionen.token ?? randomBytes(8).toString("hex"));
+  const owner = {
+    pid: Number(optionen.pid) || process.pid,
+    host: String(optionen.host ?? os.hostname()),
+    token,
+    startedAt: Number(optionen.startedAt) || jetzt,
+    heartbeatAt: jetzt,
+  };
+  fs.writeFileSync(path.join(lockPfad, "owner.json"), JSON.stringify(owner));
+  const t = new Date(jetzt);
+  fs.utimesSync(lockPfad, t, t);
+  return owner;
+}
+
+export function leseLockOwner(lockPfad) {
+  try {
+    const owner = JSON.parse(fs.readFileSync(path.join(lockPfad, "owner.json"), "utf8"));
+    return owner && typeof owner === "object" ? owner : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Heartbeat nur fuer den eigenen Lock (gleiches Token); fremde Locks bleiben unberuehrt. */
+export function aktualisiereLockHeartbeat(lockPfad, token, jetzt = Date.now()) {
+  const owner = leseLockOwner(lockPfad);
+  if (!owner || !token || owner.token !== token) return false;
+  const neu = { ...owner, heartbeatAt: jetzt };
+  fs.writeFileSync(path.join(lockPfad, "owner.json"), JSON.stringify(neu));
+  const t = new Date(jetzt);
+  fs.utimesSync(lockPfad, t, t);
+  return true;
+}
+
+export function lockGehoertUns(lockPfad, token) {
+  const owner = leseLockOwner(lockPfad);
+  return Boolean(owner && token && owner.token === token);
+}
+
+/** Nur der Besitzer (gleiches Token) entfernt seinen Lock. */
+export function gibLockFrei(lockPfad, token) {
+  if (!lockGehoertUns(lockPfad, token)) return false;
+  try {
+    fs.rmSync(lockPfad, { recursive: true, force: true });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Ein Lock ist alt, wenn sein letzter Heartbeat (oder ohne Owner sein mtime) zu alt ist. */
+export function istLockStale(lockPfad, jetzt = Date.now(), maxAlterMs = PG_TEMPLATE_LOCK_MAX_MS) {
+  const owner = leseLockOwner(lockPfad);
+  let letzte = owner && Number(owner.heartbeatAt) > 0 ? Number(owner.heartbeatAt) : null;
+  if (letzte === null) {
+    try {
+      letzte = fs.statSync(lockPfad).mtimeMs;
+    } catch {
+      return false;
+    }
+  }
+  return jetzt - letzte > (Number(maxAlterMs) || PG_TEMPLATE_LOCK_MAX_MS);
+}
 export function setzePgTemplateStatistikZurueck() {
   pgTemplateZaehler = { bauten: 0, treffer: 0, aufraeumenMs: 0, aufraeumenAufrufe: 0, entfernt: 0 };
 }
@@ -267,8 +336,7 @@ export function raeumePgTemplatesAuf(optionen = {}) {
     const istLock = eintrag.name.startsWith("hausboard-tv-db-template-") && eintrag.name.endsWith(".lock") && eintrag.isDirectory();
     if (istLock) {
       try {
-        const alter = jetzt - fs.statSync(voll).mtimeMs;
-        if (alter > maxLockAlterMs) {
+        if (istLockStale(voll, jetzt, maxLockAlterMs)) {
           fs.rmSync(voll, { recursive: true, force: true });
           entfernt.push(eintrag.name);
         }
@@ -282,8 +350,7 @@ export function raeumePgTemplatesAuf(optionen = {}) {
       const lockPfad = `${voll}.lock`;
       if (fs.existsSync(lockPfad)) {
         try {
-          const alterLock = jetzt - fs.statSync(lockPfad).mtimeMs;
-          if (alterLock > maxLockAlterMs) {
+          if (istLockStale(lockPfad, jetzt, maxLockAlterMs)) {
             fs.rmSync(lockPfad, { recursive: true, force: true });
             entfernt.push(`${eintrag.name}.lock`);
           } else {
@@ -362,26 +429,57 @@ async function ensurePgTemplate(bin) {
     raeumeMitMessung({ aktuell: ziel });
     return ziel;
   }
+  // W32 P3: Lock mit Owner (PID, Host, Token) und Heartbeat; nur eigene Locks
+  // werden freigegeben, alte Locks werden atomar uebernommen.
   const lock = `${ziel}.lock`;
   let eigenerLock = false;
-  try {
-    fs.mkdirSync(lock);
+  let token = "";
+  let heartbeat = null;
+  const starteHeartbeat = () => {
+    heartbeat = setInterval(() => {
+      try {
+        if (!aktualisiereLockHeartbeat(lock, token)) {
+          // Lock wurde inzwischen von einem anderen Prozess uebernommen.
+          clearInterval(heartbeat);
+        }
+      } catch {
+        // Naechster Heartbeat versucht es erneut.
+      }
+    }, PG_TEMPLATE_LOCK_HEARTBEAT_MS);
+    heartbeat.unref?.();
+  };
+  const belegeLock = () => {
+    try {
+      fs.mkdirSync(lock);
+    } catch {
+      return false;
+    }
+    token = randomBytes(8).toString("hex");
+    schreibeLockOwner(lock, { token });
     eigenerLock = true;
-  } catch {
+    starteHeartbeat();
+    return true;
+  };
+  if (!belegeLock()) {
     const bis = Date.now() + PG_TEMPLATE_LOCK_WARTE_MS;
+    let uebernommen = false;
     while (Date.now() < bis) {
       if (vorhanden()) {
         pgTemplateZaehler.treffer += 1;
         return ziel;
       }
-      try {
-        const st = fs.statSync(lock);
-        if (Date.now() - st.mtimeMs > PG_TEMPLATE_LOCK_MAX_MS) {
-          fs.rmSync(lock, { recursive: true, force: true });
+      if (istLockStale(lock)) {
+        const alt = `${lock}.alt-${process.pid}-${Date.now()}`;
+        try {
+          fs.renameSync(lock, alt);
+          fs.rmSync(alt, { recursive: true, force: true });
+        } catch {
+          // Anderer Prozess war schneller oder Lock ist gerade weg.
+        }
+        if (belegeLock()) {
+          uebernommen = true;
           break;
         }
-      } catch {
-        // Lock gerade weg: weiter versuchen.
       }
       await sleep(250);
     }
@@ -389,7 +487,7 @@ async function ensurePgTemplate(bin) {
       pgTemplateZaehler.treffer += 1;
       return ziel;
     }
-    throw new Error("Postgres-Template wird gerade gebaut, war aber nicht rechtzeitig fertig.");
+    if (!uebernommen) throw new Error("Postgres-Template wird gerade gebaut, war aber nicht rechtzeitig fertig.");
   }
   let baue = null;
   try {
@@ -440,8 +538,9 @@ async function ensurePgTemplate(bin) {
     log(`Datenbank-Template bereit (${((Date.now() - t) / 1000).toFixed(1)} s).`);
     return ziel;
   } finally {
+    if (heartbeat) clearInterval(heartbeat);
     if (baue) fs.rmSync(baue, { recursive: true, force: true });
-    if (eigenerLock) fs.rmSync(lock, { recursive: true, force: true });
+    if (eigenerLock) gibLockFrei(lock, token);
   }
 }
 
