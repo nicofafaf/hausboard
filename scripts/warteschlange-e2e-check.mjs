@@ -82,7 +82,7 @@ try {
 
   // Wartender Browser-Lauf ohne kuenstliche Verzoegerung.
   const ctx = await browser.newContext();
-  const page = limitierteSeite(await ctx.newPage());
+  const page = limitiereSeite(await ctx.newPage());
   let tErteilt = 0;
   let seiteMs = 0;
   let textLaenge = 0;
