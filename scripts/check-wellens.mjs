@@ -993,6 +993,7 @@ try {
     ...lockHeartbeatKurz(messung),
     heartbeat: messung.heartbeat,
     buildHeartbeat: messung.buildHeartbeat ?? null,
+    buildHeartbeatLast: messung.buildHeartbeatLast ?? null,
     freigabe: messung.freigabe,
     aufraeumen: messung.aufraeumen,
     ownerBeobachtet: messung.build?.ownerBeobachtet ?? null,
@@ -1125,6 +1126,15 @@ if (lockHeartbeat) {
   console.log(
     `Lock-Heartbeat echte Builds: ${bh.ok ? "grün" : "rot"}, ${bh.anzahl ?? 0} Builds, Delta Mittel ${bh.mittelDeltaMs ?? "?"} ms (${buildDeltas || "-"}), Build-Trend ${lockHeartbeat.buildTrend?.trend ?? "?"} (${lockHeartbeat.buildTrend?.aenderungMs ?? "?"} ms), Verlauf Build-Deltas ${(lockHeartbeat.verlauf ?? []).map((e) => e.buildDeltaMs ?? "-").join(", ")}.`,
   );
+  const bhl = lockHeartbeat.buildHeartbeatLast ?? null;
+  if (bhl?.stufen) {
+    const stufenText = bhl.stufen
+      .map((s) => `${s.eigeneBurner} Burner: ${s.ok ? "ok" : "rot"}, Min ${s.minDeltaMs ?? "?"} / Mittel ${s.mittelDeltaMs ?? "?"} / Max ${s.maxDeltaMs ?? "?"} ms, Spanne ${s.spanneMs ?? "?"} ms, Abweichung ${s.abweichung?.mittelMs ?? "?"} ms (${s.abweichung?.prozent ?? "?"} %), Last ${s.last?.vorher ?? "?"} -> ${s.last?.waehrend ?? "?"} -> ${s.last?.nachher ?? "?"} (eigene ${s.last?.eigeneVorher ?? "?"} -> ${s.last?.eigeneWaehrend ?? "?"} -> ${s.last?.eigeneNachher ?? "?"})`)
+      .join("; ");
+    console.log(
+      `Build-Heartbeat Laststufen: ${bhl.ok ? "grün" : "rot"}, Toleranzfenster ${bhl.toleranzfenster?.untenMs ?? "?"}-${bhl.toleranzfenster?.obenMs ?? "?"} ms (Mittel ${bhl.toleranzfenster?.mittelMs ?? "?"} ms, Spanne ${bhl.toleranzfenster?.spanneMs ?? "?"} ms); ${stufenText}.`,
+    );
+  }
 }
 if (bildcacheRotprobe) {
   const rp = bildcacheRotprobe;

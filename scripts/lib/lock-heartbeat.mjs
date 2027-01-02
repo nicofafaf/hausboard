@@ -9,6 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { pathToFileURL } from "node:url";
+import { leseLast, zaehleEigeneBurner } from "./lastmessung.mjs";
 import {
   PG_TEMPLATE_LOCK_HEARTBEAT_MS,
   PG_TEMPLATE_LOCK_MAX_MS,
@@ -49,6 +50,20 @@ export function lockHeartbeatKurz(ergebnis) {
     buildHeartbeatMittelMs: Number.isFinite(Number(ergebnis?.buildHeartbeat?.mittelDeltaMs))
       ? Number(ergebnis.buildHeartbeat.mittelDeltaMs)
       : null,
+    buildHeartbeatLastOk: Boolean(ergebnis?.buildHeartbeatLast?.ok),
+    buildHeartbeatLastStufen: Array.isArray(ergebnis?.buildHeartbeatLast?.stufen)
+      ? ergebnis.buildHeartbeatLast.stufen.map((s) => ({
+          eigeneBurner: s.eigeneBurner,
+          ok: Boolean(s.ok),
+          mittelDeltaMs: s.mittelDeltaMs,
+          minDeltaMs: s.minDeltaMs,
+          maxDeltaMs: s.maxDeltaMs,
+          spanneMs: s.spanneMs,
+          abweichungMittelMs: s.abweichung?.mittelMs ?? null,
+          abweichungProzent: s.abweichung?.prozent ?? null,
+        }))
+      : [],
+    buildHeartbeatToleranz: ergebnis?.buildHeartbeatLast?.toleranzfenster ?? null,
   };
 }
 
@@ -144,8 +159,89 @@ export function buildHeartbeatAusBeobachtungen(builds) {
   };
 }
 
+/** W36 P1: Laststufen fuer den echten Build-Heartbeat. */
+export const BUILD_HEARTBEAT_LAST_STUFEN = [0, 4, 8];
+
+/** W36 P1: Toleranzfenster (Min/Max/Mittel) und Abweichung je Laststufe. */
+export function buildHeartbeatLastAuswertung(stufen = []) {
+  const liste = Array.isArray(stufen) ? stufen : [];
+  const ausgewertet = liste.map((s) => {
+    const bew = buildHeartbeatAusBeobachtungen(s?.builds ?? []);
+    const eigeneBurner = Math.max(0, Number(s?.eigeneBurner) || 0);
+    const spanneMs = bew.anzahl > 0 && Number.isFinite(bew.maxDeltaMs) && Number.isFinite(bew.minDeltaMs)
+      ? bew.maxDeltaMs - bew.minDeltaMs
+      : null;
+    return {
+      eigeneBurner,
+      ok: Boolean(bew.ok && s?.ok !== false),
+      anzahl: bew.anzahl,
+      builds: bew.builds,
+      deltas: bew.deltas,
+      mittelDeltaMs: bew.mittelDeltaMs,
+      minDeltaMs: bew.minDeltaMs,
+      maxDeltaMs: bew.maxDeltaMs,
+      spanneMs,
+      toleranz: { minMs: bew.minDeltaMs, maxMs: bew.maxDeltaMs, mittelMs: bew.mittelDeltaMs, spanneMs },
+      last: s?.last ?? null,
+    };
+  });
+  const baseline = ausgewertet.find((s) => s.eigeneBurner === 0) ?? ausgewertet[0] ?? null;
+  for (const s of ausgewertet) {
+    if (
+      baseline &&
+      Number.isFinite(baseline.mittelDeltaMs) &&
+      Number.isFinite(s.mittelDeltaMs) &&
+      Number.isFinite(baseline.minDeltaMs) &&
+      Number.isFinite(s.minDeltaMs) &&
+      Number.isFinite(baseline.maxDeltaMs) &&
+      Number.isFinite(s.maxDeltaMs)
+    ) {
+      const mittelMs = s.mittelDeltaMs - baseline.mittelDeltaMs;
+      s.abweichung = {
+        mittelMs,
+        minMs: s.minDeltaMs - baseline.minDeltaMs,
+        maxMs: s.maxDeltaMs - baseline.maxDeltaMs,
+        prozent: baseline.mittelDeltaMs > 0 ? Math.round((mittelMs / baseline.mittelDeltaMs) * 1000) / 10 : null,
+      };
+    } else {
+      s.abweichung = null;
+    }
+  }
+  const alleDeltas = ausgewertet.flatMap((s) => s.deltas);
+  const summe = alleDeltas.reduce((a, b) => a + b, 0);
+  const toleranzfenster = alleDeltas.length > 0
+    ? {
+        untenMs: Math.min(...alleDeltas),
+        obenMs: Math.max(...alleDeltas),
+        mittelMs: Math.round(summe / alleDeltas.length),
+        spanneMs: Math.max(...alleDeltas) - Math.min(...alleDeltas),
+      }
+    : { untenMs: null, obenMs: null, mittelMs: null, spanneMs: null };
+  const eindeutigeStufen = new Set(ausgewertet.map((s) => s.eigeneBurner));
+  const ok =
+    ausgewertet.length >= 2 &&
+    eindeutigeStufen.size === ausgewertet.length &&
+    ausgewertet.some((s) => s.eigeneBurner === 0) &&
+    ausgewertet.every((s) => s.ok);
+  return {
+    ok,
+    anzahl: ausgewertet.length,
+    buildsGesamt: alleDeltas.length,
+    baselineEigeneBurner: baseline?.eigeneBurner ?? null,
+    stufen: ausgewertet,
+    toleranzfenster,
+    abweichungJeStufe: ausgewertet.map((s) => ({ eigeneBurner: s.eigeneBurner, ...(s.abweichung ?? {}) })),
+  };
+}
+
 /** W35 P1: Mehrere echte Template-Builds in frischen Caches messen. */
-export async function messeBuildHeartbeats({ root = process.cwd(), anzahl = 3, heartbeatMs = 250 } = {}) {
+export async function messeBuildHeartbeats({
+  root = process.cwd(),
+  anzahl = 3,
+  heartbeatMs = 250,
+  eigeneBurner = 0,
+  buildNrStart = 0,
+} = {}) {
   const builds = [];
   const moduleUrl = pathToFileURL(path.join(root, "scripts", "lib", "tv-check-env.mjs")).href;
   const code = `import { waermePgTemplateVor } from ${JSON.stringify(moduleUrl)}; const r = await waermePgTemplateVor(); console.log(JSON.stringify(r));`;
@@ -204,7 +300,8 @@ export async function messeBuildHeartbeats({ root = process.cwd(), anzahl = 3, h
       const buildDauerS = Number(((Date.now() - t0) / 1000).toFixed(2));
       const deltaMs = owner ? Math.max(0, letzteHeartbeat - Number(owner.startedAt || 0)) : 0;
       builds.push({
-        buildNr: i + 1,
+        buildNr: buildNrStart + i + 1,
+        eigeneBurner: Math.max(0, Number(eigeneBurner) || 0),
         buildDauerS,
         deltaMs,
         heartbeatAnzahl: herzschlaege,
@@ -229,6 +326,87 @@ export async function messeBuildHeartbeats({ root = process.cwd(), anzahl = 3, h
     }
   }
   return { ...buildHeartbeatAusBeobachtungen(builds), heartbeatMs, root };
+}
+
+/** W36 P1: Echte Build-Heartbeats unter 0/4/8 eigenen Burnern messen. */
+export async function messeBuildHeartbeatsLast({
+  root = process.cwd(),
+  stufen = BUILD_HEARTBEAT_LAST_STUFEN,
+  anzahlProStufe = 3,
+  heartbeatMs = 250,
+} = {}) {
+  const ergebnisse = [];
+  let buildNrStart = 0;
+  for (const stufeWert of stufen) {
+    const stufe = Math.max(0, Number(stufeWert) || 0);
+    const burner = [];
+    let last = null;
+    try {
+      const lastVorher = leseLast();
+      const eigeneVorher = zaehleEigeneBurner();
+      for (let i = 0; i < stufe; i += 1) {
+        const kind = spawn("yes", [], {
+          cwd: root,
+          env: { ...process.env, HAUSBOARD_BURNER: "1" },
+          stdio: "ignore",
+          detached: true,
+        });
+        kind.unref();
+        burner.push(kind);
+      }
+      if (stufe > 0) await new Promise((r) => setTimeout(r, 800));
+      const lastWaehrend = leseLast();
+      const eigeneWaehrend = zaehleEigeneBurner();
+      const bew = await messeBuildHeartbeats({
+        root,
+        anzahl: anzahlProStufe,
+        heartbeatMs,
+        eigeneBurner: stufe,
+        buildNrStart,
+      });
+      buildNrStart += bew.anzahl;
+      last = {
+        vorher: lastVorher,
+        waehrend: lastWaehrend,
+        eigeneVorher,
+        eigeneWaehrend,
+      };
+      ergebnisse.push({ eigeneBurner: stufe, builds: bew.builds, ok: bew.ok, last });
+    } catch (error) {
+      ergebnisse.push({
+        eigeneBurner: stufe,
+        builds: [],
+        ok: false,
+        last,
+        fehler: String(error?.message ?? error).slice(0, 180),
+      });
+    } finally {
+      for (const kind of burner) {
+        try {
+          if (kind.pid) process.kill(-kind.pid, "SIGKILL");
+        } catch {
+          try {
+            kind.kill("SIGKILL");
+          } catch {
+            // Prozess schon beendet.
+          }
+        }
+      }
+      if (stufe > 0) await new Promise((r) => setTimeout(r, 500));
+      const lastNachher = leseLast();
+      const eigeneNachher = zaehleEigeneBurner();
+      const passendeStufe = [...ergebnisse].reverse().find((e) => e.eigeneBurner === stufe);
+      if (passendeStufe) {
+        passendeStufe.last = {
+          ...(passendeStufe.last ?? {}),
+          nachher: lastNachher,
+          eigeneNachher,
+        };
+      }
+    }
+  }
+  const auswertung = buildHeartbeatLastAuswertung(ergebnisse);
+  return { ...auswertung, heartbeatMs, root, anzahlProStufe };
 }
 
 /**
@@ -365,7 +543,16 @@ export async function messeLockHeartbeat({ root = process.cwd(), out = null } = 
   // W35 P1: zusaetzlich mehrere echte Builds mit Heartbeat-Kindprozess messen.
   // 250 ms Takt, damit das kurze Build-Fenster mehrere echte Herzschlaege und
   // unterschiedliche Deltas je nach Build-Dauer abbildet.
-  const buildHeartbeat = await messeBuildHeartbeats({ root, anzahl: 3, heartbeatMs: 250 });
+  // W36 P1: Im Standardlauf 2 echte Builds je Laststufe (6 statt 9), damit
+  // der 12-Burner-Wrapper unter dem Zeitlimit bleibt; die Einzelmessung
+  // nutzt weiter 3 Builds je Stufe fuer die Streuung.
+  const buildHeartbeatLast = await messeBuildHeartbeatsLast({
+    root,
+    stufen: BUILD_HEARTBEAT_LAST_STUFEN,
+    anzahlProStufe: 2,
+    heartbeatMs: 250,
+  });
+  const buildHeartbeat = buildHeartbeatLast.stufen.find((s) => s.eigeneBurner === 0) ?? buildHeartbeatLast.stufen[0] ?? null;
 
   const testDir = fs.mkdtempSync(path.join(os.tmpdir(), "w33-lock-test-"));
   let heartbeat = null;
@@ -454,11 +641,13 @@ export async function messeLockHeartbeat({ root = process.cwd(), out = null } = 
     aufraeumen?.frischNochDa === true &&
     aufraeumen?.altNochDa === false &&
     abgelaufenerLock?.ok === true &&
-    buildHeartbeat?.ok === true;
+    buildHeartbeat?.ok === true &&
+    buildHeartbeatLast?.ok === true;
   const ergebnis = {
     ok,
     zeit: new Date().toISOString(),
     buildHeartbeat,
+    buildHeartbeatLast,
     build: {
       kindExit,
       dauerS: buildDauerS,

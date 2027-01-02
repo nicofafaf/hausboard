@@ -34,6 +34,33 @@
       "buildDauerS": 3.68,
       "heartbeatMs": 5000,
       "abgelaufenerLockOk": true
+    },
+    {
+      "zeit": "2027-01-02T15:47:48.632Z",
+      "ok": true,
+      "deltaMs": 5000,
+      "buildDeltaMs": 10911,
+      "buildDauerS": 12.24,
+      "heartbeatMs": 5000,
+      "abgelaufenerLockOk": true
+    },
+    {
+      "zeit": "2027-01-02T15:57:20.481Z",
+      "ok": true,
+      "deltaMs": 5000,
+      "buildDeltaMs": 9855,
+      "buildDauerS": 16.71,
+      "heartbeatMs": 5000,
+      "abgelaufenerLockOk": true
+    },
+    {
+      "zeit": "2027-01-02T16:04:59.890Z",
+      "ok": true,
+      "deltaMs": 5000,
+      "buildDeltaMs": 3032,
+      "buildDauerS": 4.34,
+      "heartbeatMs": 5000,
+      "abgelaufenerLockOk": true
     }
   ]
 }
