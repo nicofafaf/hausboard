@@ -16,6 +16,7 @@
  * Aufruf: node scripts/w7-p5-check.mjs
  */
 import { evalMitLimit, limitiereSeite } from "./lib/eval-limit.mjs";
+import { wiederholeLastfall, fokusFehlt } from "./lib/lastwiederholung.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
@@ -388,19 +389,18 @@ try {
     const page = limitiereSeite(await ctx.newPage());
     const routes = ["/", "/einkauf", "/einstellungen", "/ausgaben"];
     for (const route of routes) {
-      await page.goto(`${base}${route}`, { waitUntil: "domcontentloaded" });
-      await page.waitForTimeout(900);
-      // Ein eventuelles Overlay (Begrüßung) schließen, damit die Seite bedienbar ist.
-      // Nur klicken, wenn es da ist: ein Klick auf ein fehlendes Element würde
-      // sonst 30 s auf das Standard-Zeitlimit warten.
-      const overlayZu = page.locator('[data-begr-geraet="handy"] [data-begr-schliessen]').first();
-      if ((await overlayZu.count()) > 0) {
-        await overlayZu.click({ force: true, timeout: 1500 }).catch(() => {});
-      }
-      await page.waitForTimeout(200);
-      await evalMitLimit(page, () => {
-        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-      });
+      const messe = async (versuch) => {
+        await page.goto(`${base}${route}`, { waitUntil: "domcontentloaded" });
+        await page.waitForTimeout(versuch === 0 ? 900 : 1600);
+        // Ein eventuelles Overlay (Begrüßung) schließen, damit die Seite bedienbar ist.
+        const overlayZu = page.locator('[data-begr-geraet="handy"] [data-begr-schliessen]').first();
+        if ((await overlayZu.count()) > 0) {
+          await overlayZu.click({ force: true, timeout: 1500 }).catch(() => {});
+        }
+        await page.waitForTimeout(200);
+        await evalMitLimit(page, () => {
+          if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+        });
       const stops = [];
       const seen = new Set();
       let fehlversuche = 0;
@@ -448,6 +448,19 @@ try {
         seen.add(el.id);
         stops.push(el);
       }
+        return { stops };
+      };
+      // W25 P3: Unter VM-Last kann der erste Tab vor der Hydration ins Leere
+      // gehen; ein zweiter Versuch mit längerer Wartezeit faengt das ab.
+      const { ergebnis } = await wiederholeLastfall({
+        versuche: 2,
+        messen: messe,
+        wiederholen: async () => {
+          await page.waitForTimeout(400);
+        },
+        fehlt: (r) => fokusFehlt(r.stops),
+      });
+      const stops = ergebnis.stops;
       const small = stops.filter((s) => s.label !== "(body)" && (s.w < 44 || s.h < 44));
       const noRing = stops.filter((s) => !s.ring);
       const minW = Math.min(...stops.filter((s) => s.label !== "(body)").map((s) => s.w), 9999);

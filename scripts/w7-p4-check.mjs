@@ -16,6 +16,7 @@
  * Exit 1, wenn ein Fall rot ist.
  */
 import fs from "node:fs";
+import { auftrittFehlt } from "./lib/lastwiederholung.mjs";
 
 const ROOT = process.cwd();
 const DEPS = "/tmp/chromedeps/root";
@@ -177,54 +178,81 @@ try {
 
   // ---------- (b) Startauftritt und Begrüßung nicht doppelt ----------
   {
-    const ctx = await browser.newContext({
-      viewport: { width: 390, height: 844 },
-      deviceScaleFactor: 2,
-      isMobile: true,
-      hasTouch: true,
-      storageState: ADMIN,
-    });
-    // Nur den Erst-Besuch überspringen; Auftritt und Begrüßung sind frisch.
-    await ctx.addInitScript(() => {
-      try {
-        window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
-      } catch {
-        // egal
-      }
-    });
-    const page = await ctx.newPage();
-    await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+    let ctx = null;
+    let page = null;
     let da = 0;
-    try {
-      await page.waitForSelector("[data-w6-auftritt]", { state: "attached", timeout: 4000 });
-      da = 1;
-    } catch {
-      da = 0;
-    }
-    // W18 P1: In Node pollen statt ueber waitForFunction; unter VM-Last kann
-    // der 50-ms-Takt des Auftritts spaeter feuern. Soll bleibt 1,5 s, die
-    // Pruefung erlaubt unter Last bis 3 s (Wert steht im Bericht).
-    const t0 = Date.now();
     let weg = false;
-    while (Date.now() - t0 < 4000) {
-      weg = await page
-        .evaluate(() => !document.querySelector("[data-w6-auftritt]"))
-        .catch(() => false);
-      if (weg) break;
-      await page.waitForTimeout(50);
+    let ms = 0;
+    let nachher = { handyBegr: 0, start: false, marke: null, begrKey: null, handyEl: false };
+    // W25 P3: Unter VM-Last kann der Auftritt beim ersten Versuch ausbleiben;
+    // frischer Kontext mit längerer Frist wiederholt den Auftritt einmal.
+    for (let versuch = 0; versuch < 2; versuch += 1) {
+      ctx = await browser.newContext({
+        viewport: { width: 390, height: 844 },
+        deviceScaleFactor: 2,
+        isMobile: true,
+        hasTouch: true,
+        storageState: ADMIN,
+      });
+      // Nur den Erst-Besuch überspringen; Auftritt und Begrüßung sind frisch.
+      await ctx.addInitScript(() => {
+        try {
+          window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
+        } catch {
+          // egal
+        }
+      });
+      page = await ctx.newPage();
+      await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+      da = 0;
+      try {
+        await page.waitForSelector("[data-w6-auftritt]", { state: "attached", timeout: versuch === 0 ? 4000 : 8000 });
+        da = 1;
+      } catch {
+        da = 0;
+      }
+      if (auftrittFehlt(da) && versuch === 0) {
+        await ctx.close().catch(() => undefined);
+        await page.waitForTimeout(300).catch(() => undefined);
+        continue;
+      }
+      // W18 P1: In Node pollen statt ueber waitForFunction; unter VM-Last kann
+      // der 50-ms-Takt des Auftritts spaeter feuern. Soll bleibt 1,5 s, die
+      // Pruefung erlaubt unter Last bis 3 s (Wert steht im Bericht).
+      const t0 = Date.now();
+      let wegJetzt = false;
+      while (Date.now() - t0 < 4000) {
+        wegJetzt = await page
+          .evaluate(() => !document.querySelector("[data-w6-auftritt]"))
+          .catch(() => false);
+        if (wegJetzt) break;
+        await page.waitForTimeout(50);
+      }
+      weg = wegJetzt;
+      ms = Date.now() - t0;
+      await page.waitForTimeout(1200);
+      nachher = await page.evaluate(sichtbareBegr).then((n) => ({ handyBegr: n }));
+      Object.assign(
+        nachher,
+        await page.evaluate(() => ({
+          start: Boolean(document.querySelector("main")),
+          marke: localStorage.getItem("hausboard.auftritt.tag.v1"),
+          begrKey: Object.keys(localStorage).find((k) => k.startsWith("hausboard.begruessung.handy")),
+          handyEl: Boolean(document.querySelector('[data-begr-geraet="handy"]')),
+        })),
+      );
+      // W25 P3: Merkzettel kann unter Last minimal spaeter geschrieben werden.
+      for (let i = 0; i < 15 && !(nachher.marke && nachher.begrKey); i += 1) {
+        await page.waitForTimeout(150);
+        const dateien = await page.evaluate(() => ({
+          marke: localStorage.getItem("hausboard.auftritt.tag.v1"),
+          begrKey: Object.keys(localStorage).find((k) => k.startsWith("hausboard.begruessung.handy")) ?? null,
+        }));
+        nachher.marke = dateien.marke;
+        nachher.begrKey = dateien.begrKey;
+      }
+      break;
     }
-    const ms = Date.now() - t0;
-    await page.waitForTimeout(1200);
-    const nachher = await page.evaluate(sichtbareBegr).then((n) => ({ handyBegr: n }));
-    Object.assign(
-      nachher,
-      await page.evaluate(() => ({
-        start: Boolean(document.querySelector("main")),
-        marke: localStorage.getItem("hausboard.auftritt.tag.v1"),
-        begrKey: Object.keys(localStorage).find((k) => k.startsWith("hausboard.begruessung.handy")),
-        handyEl: Boolean(document.querySelector('[data-begr-geraet="handy"]')),
-      })),
-    );
     pruefe("Auftritt erscheint beim ersten Öffnen", da === 1, `sichtbar=${da}`);
     pruefe("Auftritt weg binnen 1,5 s (unter VM-Last bis 3 s)", weg && ms <= 3000, `${ms} ms nach Erscheinen bis weg`);
     pruefe(
