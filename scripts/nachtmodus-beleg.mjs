@@ -18,6 +18,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { normalisiereJson } from "./lib/nacht-normalisierung.mjs";
 
 const ROOT = process.cwd();
 const SCREENSHOTS = path.join(ROOT, "screenshots");
@@ -129,9 +130,9 @@ function laufMachen(nummer) {
 // abweichen. Reine Detailabweichungen (Zeiten, Reihenfolgen, Texte) sind bis
 // zu diesen festen Grenzen erlaubt und werden im Bericht ausgewiesen.
 const SCHWELLEN = {
-  detailDateienMax: 10,
-  detailFelderGesamtMax: 1500,
-  detailFelderJeDateiMax: 1200,
+  detailDateienMax: 4,
+  detailFelderGesamtMax: 60,
+  detailFelderJeDateiMax: 40,
   pruefaussagenAbweichungenMax: 0,
   jsonUnlesbarMax: 0,
   screenshotPaareMin: 3,
@@ -139,30 +140,6 @@ const SCHWELLEN = {
   screenshotBeispieleMax: 8,
 };
 const KRITISCHE_JSON_KEYS = /(^|\.)(ok|rot|status|gruen|ergebnis|failed|failures|fehler|anzahl|pass|bestanden)$/i;
-
-const DYNAMISCHE_SCHLUESSEL =
-  /^(generatedAt|erstellt|stand|gesamtMs|gesamtS|scanDauerS|dauerSekunden|dauerMs|dauerS|tail|ms|s|gemessenMs|mittelMs|mittelMsNormiert|letzterMs|laeufe|last|lastVorher|lastNachher|dauer|uhrIso|quellenindex|startreihenfolge|loadVorher|loadNachher|gestartet|beendet)$/i;
-
-function normalisiere(wert, pfad = "", diffs = []) {
-  if (Array.isArray(wert)) {
-    const liste = wert.map((x, i) => normalisiere(x, `${pfad}[${i}]`, diffs));
-    // Ergebnislisten mit Namen (z. B. w8-p4) laufen parallel und kommen in
-    // wechselnder Reihenfolge an; für den Vergleich zählt die Menge.
-    if (liste.length > 1 && liste.every((x) => x && typeof x === "object" && typeof x.name === "string")) {
-      return [...liste].sort((a, b) => String(a.name).localeCompare(String(b.name)));
-    }
-    return liste;
-  }
-  if (wert && typeof wert === "object") {
-    const out = {};
-    for (const key of Object.keys(wert).sort()) {
-      if (DYNAMISCHE_SCHLUESSEL.test(key)) continue;
-      out[key] = normalisiere(wert[key], pfad ? `${pfad}.${key}` : key, diffs);
-    }
-    return out;
-  }
-  return wert;
-}
 
 function vergleicheJsonWert(a, b, pfad, diffs) {
   if (diffs.length >= 5000) return true;
@@ -273,8 +250,8 @@ async function vergleichen() {
       jsonVergleich.push({ datei: rel, gleich: false, fehler: `JSON nicht lesbar: ${String(error?.message ?? error).slice(0, 80)}` });
       continue;
     }
-    const a = normalisiere(tagJson);
-    const b = normalisiere(nachtJson);
+    const a = normalisiereJson(rel, tagJson);
+    const b = normalisiereJson(rel, nachtJson);
     const diffs = [];
     const gleich = vergleicheJsonWert(a, b, "", diffs);
     jsonVergleich.push({
