@@ -29,6 +29,7 @@ import { leseLast, zaehleEigeneBurner, teileLast, klassifiziereLauf, leseMomenta
 import { lastProbePunkt, lastProbeZusammenfassung } from "./lib/lastmessung.mjs";
 import { bildcacheStatus, bildcacheSelbstprobe } from "./lib/bildcache.mjs";
 import { bewerteVerwerfen } from "./lib/verwerfen.mjs";
+import { SKRIPT_ZEITLIMIT_STANDARD_MS, zeitlimitMs, zeitlimitText } from "./lib/skript-limit.mjs";
 
 const ROOT = process.cwd();
 const SCRIPTS_DIR = path.join(ROOT, "scripts");
@@ -47,6 +48,9 @@ const PFLICHT = {
 const DYNAMISCH = new Set(["w8", "w9"]);
 
 const STANDARD_PARALLEL = 4;
+// W32 P2: Gesamtzeit je Skript begrenzen (Standard 6 min statt 15 min).
+const SKRIPT_TIMEOUT_MS = zeitlimitMs(process.env.HAUSBOARD_SKRIPT_TIMEOUT_MS, SKRIPT_ZEITLIMIT_STANDARD_MS);
+const SKRIPT_TIMEOUT_TEXT = zeitlimitText(SKRIPT_TIMEOUT_MS);
 
 const DEPS = "/tmp/chromedeps/root";
 function checkEnv() {
@@ -320,7 +324,7 @@ function laufeSkript(eintrag, env) {
       } catch {
         // Schon beendet.
       }
-    }, 15 * 60 * 1000);
+    }, SKRIPT_TIMEOUT_MS);
     child.on("error", (error) => {
       clearTimeout(timer);
       aktiveKinder.delete(child);
@@ -684,7 +688,7 @@ lastProbeTimer.unref?.();
 
 function berichteErgebnis(eintrag, index, gruppe, res) {
   const ok = res.code === 0;
-  const grund = res.timedOut ? "Zeitüberschreitung (15 min)" : ok ? "" : `Exit ${res.code}`;
+  const grund = res.timedOut ? `Zeitüberschreitung (${SKRIPT_TIMEOUT_TEXT})` : ok ? "" : `Exit ${res.code}`;
   ergebnisse[index] = {
     name: eintrag.name,
     datei: eintrag.file ?? `${eintrag.name}-check.mjs`,

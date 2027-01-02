@@ -42,9 +42,19 @@ const { startTvCheck } = await import("./lib/tv-check-env.mjs");
 const { mitSwSperre } = await import("./lib/sw-sperre.mjs");
 const { pool, mitSwWarteschlange } = await import("./lib/pool.mjs");
 
+const { W9P2_BUDGET_STANDARD_MS, zeitlimitMs, zeitlimitText } = await import("./lib/skript-limit.mjs");
+
 const startedAt = Date.now();
+// W32 P2: Gesamtbudget fuer w9-p2; Retry-Schleifen sind kleiner, das Budget
+// beendet den Lauf auch dann, wenn ein einzelner Schritt haengt.
+const BUDGET_MS = zeitlimitMs(process.env.HAUSBOARD_W9P2_BUDGET_MS, W9P2_BUDGET_STANDARD_MS);
+const budgetTimer = setTimeout(() => {
+  console.error(`W9 P2: Zeitbudget ${zeitlimitText(BUDGET_MS)} ueberschritten, Abbruch.`);
+  process.exit(1);
+}, BUDGET_MS);
+budgetTimer.unref?.();
 const results = [];
-const details = { phasen: {} };
+const details = { phasen: {}, budgetMs: BUDGET_MS };
 let phasenMarke = startedAt;
 function phaseFertig(name) {
   const jetzt = Date.now();
@@ -168,7 +178,13 @@ async function waitController(page) {
   return page
     .evaluate(async () => {
       if (!("serviceWorker" in navigator)) return false;
-      await navigator.serviceWorker.ready;
+      // W32 P2: Auch das Warten auf den Service Worker ist zeitlich begrenzt,
+      // damit ein fehlender Worker den Lauf nicht unbegrenzt haengen laesst.
+      const bereit = await Promise.race([
+        navigator.serviceWorker.ready.then(() => true),
+        new Promise((resolve) => setTimeout(() => resolve(false), 8000)),
+      ]);
+      if (!bereit) return false;
       if (navigator.serviceWorker.controller) return true;
       await new Promise((resolve) => {
         const t = setTimeout(resolve, 6000);
@@ -187,15 +203,15 @@ async function waitController(page) {
 }
 
 async function ensureController(page) {
-  await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${base}/`, { waitUntil: "domcontentloaded", timeout: 20000 });
   let controlled = await waitController(page);
   if (!controlled) {
-    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.reload({ waitUntil: "domcontentloaded", timeout: 20000 });
     controlled = await waitController(page);
   }
   if (controlled) {
     // Eine Navigation mit steuerndem Service Worker, damit der Cache sicher gefüllt ist.
-    await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${base}/`, { waitUntil: "domcontentloaded", timeout: 20000 });
     await page.waitForTimeout(500);
   }
   return controlled;
@@ -392,10 +408,10 @@ try {
           // alten Cache räumen; ein weiterer Aufruf füllt seinen Cache wieder.
           // W19: Unter Last kann der neue Worker laenger brauchen; bis 30 s
           // nachfassen und bei Bedarf mehrfach neu laden.
-          for (let versuch = 0; versuch < 120; versuch += 1) {
+          for (let versuch = 0; versuch < 60; versuch += 1) {
             if (nach.marker === null && nach.caches.includes(thirdName)) break;
-            if ([8, 40, 80].includes(versuch) && nach.marker === null && !nach.caches.includes(thirdName)) {
-              await page.reload({ waitUntil: "domcontentloaded", timeout: 30000 }).catch(() => undefined);
+            if ([6, 20, 40].includes(versuch) && nach.marker === null && !nach.caches.includes(thirdName)) {
+              await page.reload({ waitUntil: "domcontentloaded", timeout: 20000 }).catch(() => undefined);
             }
             await page.waitForTimeout(250);
             nach = await evalMitLimit(page, async () => ({
@@ -451,29 +467,30 @@ try {
           let err = null;
           // W15: Bei mehreren parallelen Seiten kann eine Route unter Last einmal
           // anlaufen; gleiche Prüfung mit zweitem Versuch (kein Abschwächen).
-          for (let versuch = 0; versuch < 4; versuch += 1) {
+          for (let versuch = 0; versuch < 3; versuch += 1) {
             status = 0;
             info = null;
             err = null;
             try {
-              const res = await wpage.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+              const res = await wpage.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 20000 });
               status = res?.status() ?? 0;
               // W16: unter Last auf load + echten Inhalt warten; die Prüfung
               // bleibt dieselbe, nur der zweite/dritte Versuch bekommt Zeit.
-              await wpage.waitForLoadState("load", { timeout: 20000 }).catch(() => undefined);
+              // W32 P2: Fristen und Wiederholungen begrenzt (Gesamtbudget 4 min).
+              await wpage.waitForLoadState("load", { timeout: 15000 }).catch(() => undefined);
               await wpage
-                .waitForFunction(() => (document.body?.innerText || "").trim().length >= 20, null, { timeout: 15000 })
+                .waitForFunction(() => (document.body?.innerText || "").trim().length >= 20, null, { timeout: 10000 })
                 .catch(() => undefined);
               info = await leseTextSicher(wpage);
               if (info && info.len < 20) {
-                await wpage.waitForTimeout(1200);
+                await wpage.waitForTimeout(600);
                 info = await leseTextSicher(wpage);
               }
             } catch (e) {
               err = String(e?.message ?? e).slice(0, 120);
             }
             if (!err && status < 400 && info && info.len >= 20) break;
-            await wpage.waitForTimeout(500);
+            await wpage.waitForTimeout(300);
           }
           online[route] = {
             status,
@@ -557,7 +574,7 @@ try {
                   html.includes("NEXT_HTTP_ERROR_FALLBACK;404") ||
                   /404: This page could not be found/.test(html);
               }
-              for (let versuch = 0; versuch < 30; versuch += 1) {
+              for (let versuch = 0; versuch < 15; versuch += 1) {
                 info = await leseTextSicher(dp);
                 if (route !== "/dev/heute" || ist404()) break;
                 await dp.waitForTimeout(100);
@@ -586,24 +603,26 @@ try {
           let err = null;
           try {
             // W12: Offline-Navigation kann unter Last einmal mit ERR_ABORTED abbrechen; zweiter Versuch.
-            for (let versuch = 0; versuch < 3; versuch += 1) {
+            for (let versuch = 0; versuch < 2; versuch += 1) {
               try {
-                await wpage.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+                await wpage.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 15000 });
                 break;
               } catch (fehler) {
-                if (versuch === 2) throw fehler;
-                await wpage.waitForTimeout(400);
+                if (versuch === 1) throw fehler;
+                await wpage.waitForTimeout(300);
               }
             }
             info = await leseTextSicher(wpage);
             // W10: ruhiges Nachfassen, falls die Seite noch einblendet (z. B. Shell-Übergang).
-            for (let versuch = 0; versuch < 12 && info && info.len < 40 && !istRuhigeOfflineSeite(info.text); versuch += 1) {
-              await wpage.waitForTimeout(200);
+            // W32 P2: hoechstens 8 x 150 ms statt 12 x 200 ms.
+            for (let versuch = 0; versuch < 8 && info && info.len < 40 && !istRuhigeOfflineSeite(info.text); versuch += 1) {
+              await wpage.waitForTimeout(150);
               info = await leseTextSicher(wpage);
             }
             // W11: Unter Last kann das Nachrüsten (Skripte, Offline-Streifen) etwas dauern.
-            for (let versuch = 0; versuch < 15 && info && !istRuhigeOfflineSeite(info.text) && !info.offstreif; versuch += 1) {
-              await wpage.waitForTimeout(200);
+            // W32 P2: hoechstens 10 x 150 ms statt 15 x 200 ms.
+            for (let versuch = 0; versuch < 10 && info && !istRuhigeOfflineSeite(info.text) && !info.offstreif; versuch += 1) {
+              await wpage.waitForTimeout(150);
               info = await leseTextSicher(wpage);
             }
           } catch (e) {
@@ -742,7 +761,7 @@ try {
             return out;
           }, DEV_ROUTEN);
         let devOfflineFetch = await holeDevOffline();
-        for (let versuch = 0; versuch < 5 && !Object.values(devOfflineFetch).every((v) => v === "offline"); versuch += 1) {
+        for (let versuch = 0; versuch < 3 && !Object.values(devOfflineFetch).every((v) => v === "offline"); versuch += 1) {
           await page.waitForTimeout(200);
           devOfflineFetch = await holeDevOffline();
         }
@@ -774,7 +793,7 @@ try {
           })
           .catch(() => "seite-ohne-js");
       let apiOffline = await holeApiOffline();
-      for (let versuch = 0; versuch < 5 && apiOffline !== "offline"; versuch += 1) {
+      for (let versuch = 0; versuch < 3 && apiOffline !== "offline"; versuch += 1) {
         await page.waitForTimeout(200);
         apiOffline = await holeApiOffline();
       }
@@ -816,7 +835,19 @@ try {
       );
 
       await page.goto(`${base}/einkauf`, { waitUntil: "domcontentloaded", timeout: 15000 });
-      await page.waitForTimeout(600);
+      // W32 P2: Unter Last begrenzt auf echten Inhalt warten (hoechstens 5 s)
+      // statt fester 600 ms; die Pruefung bleibt dieselbe.
+      await page
+        .waitForFunction(
+          () => {
+            const text = (document.body?.innerText ?? "").replace(/\s+/g, " ").trim();
+            return text.length >= 40 && !/^Offline/.test(text);
+          },
+          null,
+          { timeout: 5000 },
+        )
+        .catch(() => undefined);
+      await page.waitForTimeout(200);
       const frisch = await evalMitLimit(page, () => {
         const text = (document.body?.innerText ?? "").replace(/\s+/g, " ").trim();
         return {
@@ -1056,6 +1087,7 @@ if (geraeteFehler) {
 details.geraeteAbweichungen = geraeteDetails;
 details.geraeteVollstaendig = geraeteVollstaendig;
 
+clearTimeout(budgetTimer);
 const dauer = ((Date.now() - startedAt) / 1000).toFixed(1);
 details.dauerSekunden = Number(dauer);
 const rot = results.filter((r) => !r.ok);
