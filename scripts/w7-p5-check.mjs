@@ -15,7 +15,7 @@
  *
  * Aufruf: node scripts/w7-p5-check.mjs
  */
-import { evalMitLimit } from "./lib/eval-limit.mjs";
+import { evalMitLimit, limitiereSeite } from "./lib/eval-limit.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
@@ -106,7 +106,7 @@ try {
       storageState: states.W7_ADMIN,
     });
     await hideWelcome(ctx);
-    const page = await ctx.newPage();
+    const page = limitiereSeite(await ctx.newPage());
 
     await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
     let controlled = await waitController(page);
@@ -223,7 +223,7 @@ try {
       storageState: states.W7_ADMIN,
     });
     await hideWelcome(ctx);
-    const page = await ctx.newPage();
+    const page = limitiereSeite(await ctx.newPage());
 
     await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
     await waitController(page);
@@ -372,7 +372,7 @@ try {
       storageState: states.W7_ADMIN,
     });
     await hideWelcome(ctx);
-    const page = await ctx.newPage();
+    const page = limitiereSeite(await ctx.newPage());
     const routes = ["/", "/einkauf", "/einstellungen", "/ausgaben"];
     for (const route of routes) {
       await page.goto(`${base}${route}`, { waitUntil: "domcontentloaded" });
@@ -481,7 +481,7 @@ try {
         storageState: states.W7_ADMIN,
       });
       await hideWelcome(ctx);
-      const page = await ctx.newPage();
+      const page = limitiereSeite(await ctx.newPage());
       await page.goto(`${base}/einkauf`, { waitUntil: "domcontentloaded" });
       await page.waitForSelector("[data-einkauf-kosten]", { timeout: 20000 });
       await page.locator("[data-einkauf-kosten] summary").click();

@@ -16,7 +16,7 @@
  * Aufruf: node scripts/w8-p3-check.mjs
  * Exit 1, wenn ein Fall rot ist.
  */
-import { evalMitLimit } from "./lib/eval-limit.mjs";
+import { evalMitLimit, limitiereSeite } from "./lib/eval-limit.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -140,7 +140,7 @@ try {
           // egal
         }
       });
-      const page = await ctx.newPage();
+      const page = limitiereSeite(await ctx.newPage());
       try {
         await page.clock.install({ time: new Date(kreuz.start) });
         await page.goto(`${base}${ziel.pfad}`, { waitUntil: "domcontentloaded" });
@@ -193,7 +193,7 @@ try {
       locale: "de-DE",
     });
     await ctx.addInitScript(HIDE_ON_START, HEUTE);
-    const page = await ctx.newPage();
+    const page = limitiereSeite(await ctx.newPage());
     try {
       await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
       let controlled = await waitController(page);
@@ -335,7 +335,7 @@ try {
         // egal
       }
     });
-    const page = await ctx.newPage();
+    const page = limitiereSeite(await ctx.newPage());
     const nextName = bump(originalName, 1);
     try {
       await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });

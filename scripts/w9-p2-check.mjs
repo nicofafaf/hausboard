@@ -23,7 +23,7 @@
  * Protokoll: docs/pwa-pruefung-ergebnis.md
  * Aufruf: node scripts/w9-p2-check.mjs
  */
-import { evalMitLimit } from "./lib/eval-limit.mjs";
+import { evalMitLimit, limitiereSeite } from "./lib/eval-limit.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { klickeSicher, warteAufOverlay, warteBis } from "./lib/warte.mjs";
@@ -281,7 +281,7 @@ try {
         // egal
       }
     });
-    const page = await ctx.newPage();
+    const page = limitiereSeite(await ctx.newPage());
     try {
       const controlled = await ensureController(page);
       const standalone = await evalMitLimit(page, () => window.matchMedia("(display-mode: standalone)").matches);
@@ -427,7 +427,7 @@ try {
   {
     const ctx = await browser.newContext({ ...handyOptions, storageState: states.W9_ADMIN });
     await ctx.addInitScript(HIDE_ON_START, HEUTE);
-    const page = await ctx.newPage();
+    const page = limitiereSeite(await ctx.newPage());
     try {
       const controlled = await ensureController(page);
       const shellCache = await evalMitLimit(page, async () => {
@@ -439,7 +439,7 @@ try {
       const online = {};
       // W15 P2: Drei Seiten im selben Kontext laden die Routen gleichzeitig;
       // der Service Worker teilt sich einen Cache, jede Seite prüft nur ihre Route.
-      const onlineSeiten = await Promise.all(Array.from({ length: SEITEN }, () => ctx.newPage()));
+      const onlineSeiten = await Promise.all(Array.from({ length: SEITEN }, async () => limitiereSeite(await ctx.newPage())));
       // W17 P1: Jede Seite bekommt einen festen Streifen der Routenliste.
       // Früher konnten zwei Arbeiter dieselbe Seite gleichzeitig benutzen; bei
       // mehr als drei Seiten führte das zu hängenden Navigationen.
@@ -539,7 +539,7 @@ try {
             let err = null;
             let info = null;
             try {
-              const dp = await devCtx.newPage();
+              const dp = limitiereSeite(await devCtx.newPage());
               const res = await dp.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 15000 });
               status = res?.status() ?? 0;
               // Auf die echte 404-Seite warten (Streaming unter Last), nicht auf alte DOM-Reste.
@@ -684,7 +684,7 @@ try {
       // Eine nie besuchte Shell-Route offline → ruhige Offline-Seite.
       const unbesuchtCtx = await browser.newContext({ ...handyOptions, storageState: states.W9_ADMIN });
       await unbesuchtCtx.addInitScript(HIDE_ON_START, HEUTE);
-      const uPage = await unbesuchtCtx.newPage();
+      const uPage = limitiereSeite(await unbesuchtCtx.newPage());
       try {
         const uControlled = await ensureController(uPage);
         const cachePfade = await evalMitLimit(uPage, async () => {

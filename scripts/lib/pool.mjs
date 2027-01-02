@@ -31,21 +31,31 @@ export async function pool(items, limit, worker) {
  * Offline-Runden. So überlappen die Läufe weiter und die Startzeit bleibt
  * unverändert.
  */
-export async function mitSwWarteschlange(fn, { timeoutMs = 180000 } = {}) {
+export async function mitSwWarteschlange(fn, { timeoutMs = 90000, maxHalteMs = 45000 } = {}) {
   const base =
     process.env.SW_QUEUE_BASE ||
     (process.env.HAUSBOARD_SHARED_CHECK === "1" ? process.env.SW_BASE : "");
   if (!base) {
     const { mitSwSperre } = await import("./sw-sperre.mjs");
-    return mitSwSperre(fn, { timeoutMs });
+    return mitSwSperre(fn, { timeoutMs: Math.min(timeoutMs, 15000) });
   }
   const id = `${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const LEASE_MS = 30000;
+  const halteGrenzeMs = Number.isFinite(Number(maxHalteMs)) && Number(maxHalteMs) > 0 ? Number(maxHalteMs) : 45000;
   let erhalten = false;
   let heartbeat = null;
+  let haltStart = 0;
   const halteLease = () => {
     if (heartbeat) return;
+    haltStart = Date.now();
     heartbeat = setInterval(() => {
+      // W22 P1: Ein haengender Halter verliert die Lease nach maxHalteMs,
+      // weil der Heartbeat aufhoert; danach bekommt der Naechste die Sperre.
+      if (Date.now() - haltStart > halteGrenzeMs) {
+        clearInterval(heartbeat);
+        heartbeat = null;
+        return;
+      }
       fetch(`${base}/__sw/queue/heartbeat`, {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -79,7 +89,7 @@ export async function mitSwWarteschlange(fn, { timeoutMs = 180000 } = {}) {
       `[sw-warteschlange] Server-Warteschlange nicht verfügbar (${String(error?.message ?? error).slice(0, 80)}); nutze Dateisperre.`,
     );
     const { mitSwSperre } = await import("./sw-sperre.mjs");
-    return mitSwSperre(fn, { timeoutMs });
+    return mitSwSperre(fn, { timeoutMs: Math.min(timeoutMs, 15000) });
   }
   try {
     return await fn();
