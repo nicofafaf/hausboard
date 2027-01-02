@@ -210,6 +210,9 @@ try {
       await page.goto(`${base}/test-dialoge?test_dialog=fehler`, { waitUntil: "domcontentloaded" });
       await page.waitForSelector('[data-test-dialoge][data-test-dialog="fehler"]', { timeout: 10000 });
       await page.waitForTimeout(600);
+      // Gleicher Blickpunkt wie w8-p4: bis ans Seitenende gescrollt.
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      await page.waitForTimeout(200);
       await page.screenshot({ path: path.join(ROOT, "screenshots", "w7", "w7-p5-fehlerzustande-390x844.png") });
     } catch {
       // Der gemeinsame Blickpunkt ist ein Bonus; der SW-Test laeuft danach weiter.
