@@ -24,7 +24,7 @@ import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
-import { startSharedCheck } from "./lib/tv-check-env.mjs";
+import { startSharedCheck, waermePgTemplateVor } from "./lib/tv-check-env.mjs";
 import { leseLast, zaehleEigeneBurner, teileLast, klassifiziereLauf, leseMomentanLast, messeCpuLast, teileMomentan, zaehleRunnableBaum } from "./lib/lastmessung.mjs";
 import { lastProbePunkt, lastProbeZusammenfassung } from "./lib/lastmessung.mjs";
 import { bildcacheStatus, bildcacheSelbstprobe } from "./lib/bildcache.mjs";
@@ -722,6 +722,14 @@ async function main() {
     const vorlauf = pathToFileURL(path.join(SCRIPTS_DIR, "lib", "pruef-uhr-vorlauf.mjs")).href;
     const bisher = skriptEnv.NODE_OPTIONS ? `${skriptEnv.NODE_OPTIONS} ` : "";
     if (!bisher.includes(vorlauf)) skriptEnv.NODE_OPTIONS = `${bisher}--import=${vorlauf}`.trim();
+  }
+  // W29 P3: DB-Template vor dem Spawn vorwaermen, damit auch der kalte erste
+  // Lauf den Queue-E2E-Vorlauf unter 5 s haelt.
+  try {
+    const vor = await waermePgTemplateVor();
+    if (vor.gebaut) console.log(`DB-Template vorgewaermt in ${(vor.ms / 1000).toFixed(1)} s.`);
+  } catch (error) {
+    console.log(`DB-Template nicht vorgewaermt (${String(error?.message ?? error).split("\n")[0]}).`);
   }
   if (!sequenziell) {
     // W28 P4: Kurzer Queue-E2E nutzt den gemeinsamen Pruefserver/SW-Proxy mit

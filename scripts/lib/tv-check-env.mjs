@@ -180,9 +180,11 @@ function runDbPrepare(url) {
 // W28 P4: Einmal vorbereitetes Postgres-Template (Migrationen + Seed) im
 // Temp-Ordner. Jeder Prüflauf kopiert nur noch das Datenverzeichnis und startet
 // Postgres neu; das spart initdb, Migrationen und Seed pro Lauf.
-function pgTemplateKey() {
+export const PG_TEMPLATE_VERSION = "w29-pg-template-1";
+
+export function pgTemplateKey() {
   const h = createHash("sha256");
-  h.update(`w28-pg-template-1|${process.env.HAUSBOARD_SEED_PRUEFDATEN ?? ""}|`);
+  h.update(`${PG_TEMPLATE_VERSION}|${process.env.HAUSBOARD_SEED_PRUEFDATEN ?? ""}|`);
   const dateien = [
     "package.json",
     "prisma/schema.prisma",
@@ -220,10 +222,80 @@ function postgresStarten(bin, dataDir, sockDir, pgLog, port) {
   return tail || `pg_ctl Exit ${start.status}`;
 }
 
+export function raeumePgTemplatesAuf(optionen = {}) {
+  const tmpDir = optionen.tmpDir ?? os.tmpdir();
+  const aktuell = optionen.aktuell ?? "";
+  const version = optionen.version ?? PG_TEMPLATE_VERSION;
+  const jetzt = Number(optionen.jetzt) || Date.now();
+  const maxAlterMs = Number(optionen.maxAlterMs) || 7 * 24 * 60 * 60 * 1000;
+  const entfernt = [];
+  let eintraege = [];
+  try {
+    eintraege = fs.readdirSync(tmpDir, { withFileTypes: true });
+  } catch {
+    return entfernt;
+  }
+  for (const eintrag of eintraege) {
+    const voll = path.join(tmpDir, eintrag.name);
+    if (eintrag.name.startsWith("hausboard-tv-db-template-") && eintrag.isDirectory()) {
+      if (voll === aktuell || fs.existsSync(`${voll}.lock`)) continue;
+      let meta = null;
+      try {
+        meta = JSON.parse(fs.readFileSync(path.join(voll, "template.json"), "utf8"));
+      } catch {
+        meta = null;
+      }
+      const alter = jetzt - (Number(meta?.erstelltMs) || (() => {
+        try {
+          return fs.statSync(voll).mtimeMs;
+        } catch {
+          return jetzt;
+        }
+      })());
+      const alteVersion = Boolean(meta && meta.version !== version);
+      const zuAlt = alter > maxAlterMs;
+      const ohneMetaZuAlt = !meta && alter > 10 * 60 * 1000;
+      if (alteVersion || zuAlt || ohneMetaZuAlt) {
+        try {
+          fs.rmSync(voll, { recursive: true, force: true });
+          entfernt.push(eintrag.name);
+        } catch {
+          // Anderer Prozess kann sie gerade nutzen.
+        }
+      }
+    } else if (eintrag.name.startsWith("hausboard-tv-db-build-") && eintrag.isDirectory()) {
+      try {
+        const alter = jetzt - fs.statSync(voll).mtimeMs;
+        if (alter > 2 * 60 * 60 * 1000) {
+          fs.rmSync(voll, { recursive: true, force: true });
+          entfernt.push(eintrag.name);
+        }
+      } catch {
+        // egal
+      }
+    }
+  }
+  return entfernt;
+}
+
 async function ensurePgTemplate(bin) {
-  const ziel = path.join(os.tmpdir(), `hausboard-tv-db-template-${pgTemplateKey()}`);
+  const key = pgTemplateKey();
+  const ziel = path.join(os.tmpdir(), `hausboard-tv-db-template-${key}`);
   const fertig = path.join(ziel, "pgdata", "PG_VERSION");
-  if (fs.existsSync(fertig)) return ziel;
+  const metaDatei = path.join(ziel, "template.json");
+  const vorhanden = () => {
+    if (!fs.existsSync(fertig)) return false;
+    try {
+      const meta = JSON.parse(fs.readFileSync(metaDatei, "utf8"));
+      return meta?.version === PG_TEMPLATE_VERSION && meta?.key === key;
+    } catch {
+      return false;
+    }
+  };
+  if (vorhanden()) {
+    raeumePgTemplatesAuf({ aktuell: ziel });
+    return ziel;
+  }
   const lock = `${ziel}.lock`;
   let eigenerLock = false;
   try {
@@ -232,7 +304,7 @@ async function ensurePgTemplate(bin) {
   } catch {
     const bis = Date.now() + 180000;
     while (Date.now() < bis) {
-      if (fs.existsSync(fertig)) return ziel;
+      if (vorhanden()) return ziel;
       try {
         const st = fs.statSync(lock);
         if (Date.now() - st.mtimeMs > 240000) {
@@ -244,12 +316,13 @@ async function ensurePgTemplate(bin) {
       }
       await sleep(250);
     }
-    if (fs.existsSync(fertig)) return ziel;
+    if (vorhanden()) return ziel;
     throw new Error("Postgres-Template wird gerade gebaut, war aber nicht rechtzeitig fertig.");
   }
   let baue = null;
   try {
-    if (fs.existsSync(fertig)) return ziel;
+    if (vorhanden()) return ziel;
+    if (fs.existsSync(ziel)) fs.rmSync(ziel, { recursive: true, force: true });
     const t = Date.now();
     log("Eingebettete Datenbank: Template einmalig bauen …");
     baue = fs.mkdtempSync(path.join(os.tmpdir(), "hausboard-tv-db-build-"));
@@ -278,6 +351,10 @@ async function ensurePgTemplate(bin) {
     });
     runDbPrepare(url);
     spawnSync(bin.pgCtl, ["-D", dataDir, "stop", "-m", "immediate"], { stdio: "ignore", timeout: 30000 });
+    fs.writeFileSync(
+      path.join(baue, "template.json"),
+      JSON.stringify({ version: PG_TEMPLATE_VERSION, key, erstellt: new Date().toISOString(), erstelltMs: Date.now() }),
+    );
     try {
       fs.renameSync(baue, ziel);
       baue = null;
@@ -286,12 +363,24 @@ async function ensurePgTemplate(bin) {
       fs.rmSync(baue, { recursive: true, force: true });
       baue = null;
     }
+    raeumePgTemplatesAuf({ aktuell: ziel });
     log(`Datenbank-Template bereit (${((Date.now() - t) / 1000).toFixed(1)} s).`);
     return ziel;
   } finally {
     if (baue) fs.rmSync(baue, { recursive: true, force: true });
     if (eigenerLock) fs.rmSync(lock, { recursive: true, force: true });
   }
+}
+
+/** W29 P3: Template vor dem Pruefspawn vorwaermen (kalter erster Lauf). */
+export async function waermePgTemplateVor() {
+  const bin = findPgBin();
+  if (!bin) throw new Error("Postgres-Binaries nicht gefunden.");
+  const t = Date.now();
+  const ziel = path.join(os.tmpdir(), `hausboard-tv-db-template-${pgTemplateKey()}`);
+  const warDa = fs.existsSync(path.join(ziel, "template.json")) && fs.existsSync(path.join(ziel, "pgdata", "PG_VERSION"));
+  const pfad = await ensurePgTemplate(bin);
+  return { pfad, ms: Date.now() - t, gebaut: !warDa };
 }
 
 export function secret() {
