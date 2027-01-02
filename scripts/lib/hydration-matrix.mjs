@@ -218,6 +218,14 @@ export function hydrationSchwerlastEintrag(ergebnis, optionen = {}) {
     const n = Number(wert);
     return Number.isFinite(n) ? n : null;
   };
+  const faelleGesamt = zahl(tb?.faelleGesamt) ?? zahl(stufe?.faelle) ?? routen.length * HYDRATION_DELAYS_MS.length;
+  const faelleOk = zahl(tb?.faelleOk) ?? 0;
+  const speicher = s?.speicher && typeof s.speicher === "object" ? s.speicher : {};
+  const pfade = s?.pfade && typeof s.pfade === "object" ? s.pfade : {};
+  const retriesAusPfaden = Object.values(pfade).reduce((summe, eintrag) => {
+    const versuche = Number(eintrag?.versuche);
+    return summe + (Number.isFinite(versuche) && versuche > 1 ? versuche - 1 : 0);
+  }, 0);
   return {
     zeit: ergebnis?.generatedAt ?? optionen?.zeit ?? new Date().toISOString(),
     ok: Boolean(s?.ok),
@@ -225,8 +233,12 @@ export function hydrationSchwerlastEintrag(ergebnis, optionen = {}) {
     budgetS: zahl(s?.budgetS),
     stufe: Number.isFinite(Number(stufe.eigeneBurner)) ? Number(stufe.eigeneBurner) : HYDRATION_SCHWERLAST_STUFE,
     routen,
-    faelleGesamt: zahl(tb?.faelleGesamt) ?? zahl(stufe?.faelle) ?? routen.length * HYDRATION_DELAYS_MS.length,
-    faelleOk: zahl(tb?.faelleOk) ?? 0,
+    faelleGesamt,
+    faelleOk,
+    fehlerquote: faelleGesamt > 0 ? Math.round(((faelleGesamt - faelleOk) / faelleGesamt) * 10000) / 10000 : null,
+    retries: zahl(s?.retries) ?? zahl(tb?.retries) ?? retriesAusPfaden,
+    heapSpitzeBytes: zahl(speicher?.heapSpitzeBytes ?? s?.heapSpitzeBytes),
+    rssSpitzeBytes: zahl(speicher?.rssSpitzeBytes ?? s?.rssSpitzeBytes),
     lastWaehrend: zahl(stufe?.lastWaehrend),
     lastNachher: zahl(stufe?.lastNachher),
     buildId: optionen?.buildId ?? ergebnis?.buildId ?? null,
@@ -273,20 +285,37 @@ export function schreibeHydrationSchwerlastVerlauf(datei, eintrag, optionen = {}
     routen: Array.isArray(eintrag?.routen) ? [...eintrag.routen] : [...HYDRATION_SCHWERLAST_ROUTEN],
     faelleGesamt: Number.isFinite(Number(eintrag?.faelleGesamt)) ? Number(eintrag.faelleGesamt) : null,
     faelleOk: Number.isFinite(Number(eintrag?.faelleOk)) ? Number(eintrag.faelleOk) : null,
+    fehlerquote: Number.isFinite(Number(eintrag?.fehlerquote)) ? Number(eintrag.fehlerquote) : null,
+    retries: Number.isFinite(Number(eintrag?.retries)) ? Number(eintrag.retries) : 0,
+    heapSpitzeBytes: Number.isFinite(Number(eintrag?.heapSpitzeBytes)) ? Number(eintrag.heapSpitzeBytes) : null,
+    rssSpitzeBytes: Number.isFinite(Number(eintrag?.rssSpitzeBytes)) ? Number(eintrag.rssSpitzeBytes) : null,
     lastWaehrend: Number.isFinite(Number(eintrag?.lastWaehrend)) ? Number(eintrag.lastWaehrend) : null,
     lastNachher: Number.isFinite(Number(eintrag?.lastNachher)) ? Number(eintrag.lastNachher) : null,
     buildId: eintrag?.buildId ?? null,
   }].slice(-maxLaeufe);
   const aktuell = laeufe.at(-1) ?? null;
+  const trend = {
+    dauer: schwerlastTrendWert(laeufe, "dauerS", "aenderungS", "mittelS", "letzterS", "vorherS"),
+    lastWaehrend: schwerlastTrendWert(laeufe, "lastWaehrend", "aenderung", "mittel", "letzter", "vorher"),
+    lastNachher: schwerlastTrendWert(laeufe, "lastNachher", "aenderung", "mittel", "letzter", "vorher"),
+  };
+  const warnungen = [];
+  if (trend.dauer.richtung === "steigend") {
+    warnungen.push(`Dauer steigt: +${trend.dauer.aenderungS} s (letzter ${trend.dauer.letzterS} s, vorher ${trend.dauer.vorherS} s)`);
+  }
+  if (trend.lastWaehrend.richtung === "steigend") {
+    warnungen.push(`Last waehrend steigt: +${trend.lastWaehrend.aenderung} (letzter ${trend.lastWaehrend.letzter}, vorher ${trend.lastWaehrend.vorher})`);
+  }
+  if (trend.lastNachher.richtung === "steigend") {
+    warnungen.push(`Last nachher steigt: +${trend.lastNachher.aenderung} (letzter ${trend.lastNachher.letzter}, vorher ${trend.lastNachher.vorher})`);
+  }
   const verlauf = {
     schemaVersion: HYDRATION_SCHWERLAST_VERLAUF_SCHEMA_VERSION,
     laeufe,
     aktuell,
-    trend: {
-      dauer: schwerlastTrendWert(laeufe, "dauerS", "aenderungS", "mittelS", "letzterS", "vorherS"),
-      lastWaehrend: schwerlastTrendWert(laeufe, "lastWaehrend", "aenderung", "mittel", "letzter", "vorher"),
-      lastNachher: schwerlastTrendWert(laeufe, "lastNachher", "aenderung", "mittel", "letzter", "vorher"),
-    },
+    trend,
+    warnungen,
+    warnung: warnungen.length > 0 ? warnungen.join("; ") : null,
   };
   fs.mkdirSync(path.dirname(datei), { recursive: true });
   const tmp = `${datei}.tmp-${process.pid}`;

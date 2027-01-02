@@ -403,6 +403,23 @@ const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "
 let sprachmarkePruefung = null;
 async function pruefeSprachmarkeMitVerzoegerung() {
   const p4Start = Date.now();
+  // W41 P2: Speicher-/Heap-Spitze des Pruefprozesses waehrend des Laufs messen.
+  let speicherHeapSpitze = 0;
+  let speicherRssSpitze = 0;
+  let speicherProben = 0;
+  const nimmSpeicher = () => {
+    try {
+      const m = process.memoryUsage();
+      speicherHeapSpitze = Math.max(speicherHeapSpitze, Number(m.heapUsed) || 0);
+      speicherRssSpitze = Math.max(speicherRssSpitze, Number(m.rss) || 0);
+      speicherProben += 1;
+    } catch {
+      // Ohne Speichermessung bleibt der Wert 0.
+    }
+  };
+  nimmSpeicher();
+  const speicherTimer = setInterval(nimmSpeicher, 200);
+  speicherTimer.unref?.();
   const pfade = {};
   const schwerlast = process.env.W8_P1_SCHWERLAST === "1";
   const aktiveStufen = schwerlast ? [HYDRATION_SCHWERLAST_STUFE] : HYDRATION_LAST_STUFEN;
@@ -629,6 +646,8 @@ async function pruefeSprachmarkeMitVerzoegerung() {
     });
     if (abgebrochen) break stufenSchleife;
   }
+  nimmSpeicher();
+  clearInterval(speicherTimer);
   const lastNachher = leseLast();
   const eigeneNachher = zaehleEigeneBurner();
   const eigeneWaehrendMax = stufenErgebnis.reduce((m, s) => Math.max(m, s.eigeneWaehrend), 0);
@@ -660,6 +679,16 @@ async function pruefeSprachmarkeMitVerzoegerung() {
     abgebrochen,
     schwerlast,
     delaysMs: HYDRATION_DELAYS_MS,
+    retries: Object.values(pfade).reduce((summe, p) => {
+      const v = Number(p?.versuche);
+      return summe + (Number.isFinite(v) && v > 1 ? v - 1 : 0);
+    }, 0),
+    speicher: {
+      quelle: "node-prozess",
+      heapSpitzeBytes: speicherHeapSpitze,
+      rssSpitzeBytes: speicherRssSpitze,
+      proben: speicherProben,
+    },
     lastStufen: aktiveStufen,
     routes: [...new Set(faelle.map((f) => f.route))],
     teilbericht,

@@ -1093,12 +1093,18 @@ if (args.schwerlast) {
       routen: eintrag.routen,
       faelleGesamt: eintrag.faelleGesamt,
       faelleOk: eintrag.faelleOk,
+      fehlerquote: eintrag.fehlerquote,
+      retries: eintrag.retries,
+      heapSpitzeBytes: eintrag.heapSpitzeBytes,
+      rssSpitzeBytes: eintrag.rssSpitzeBytes,
       lastWaehrend: eintrag.lastWaehrend,
       lastNachher: eintrag.lastNachher,
       beleg: "screenshots/w10/w10-p1-ergebnis.json",
       verlaufDatei,
       aktuell: rv.verlauf.aktuell,
       trend: rv.verlauf.trend,
+      warnungen: rv.verlauf.warnungen,
+      warnung: rv.verlauf.warnung,
       ...(lauf.status !== 0
         ? { grund: `Hydration-Schwerlast rot (Exit ${lauf.status ?? "?"})`, tail: String(`${lauf.stdout ?? ""}${lauf.stderr ?? ""}`).trim().split("\n").slice(-8).join("\n") }
         : {}),
@@ -1231,7 +1237,7 @@ if (bildcacheRotprobe) {
 if (hydrationSchwerlast) {
   const hs = hydrationSchwerlast;
   console.log(
-    `Hydration-Schwerlast (optional): ${hs.ok ? "grün" : "rot"}, Stufe ${hs.stufe ?? "?"}, ${hs.faelleOk ?? "?"}/${hs.faelleGesamt ?? "?"} Faelle, Dauer ${hs.dauerS ?? "?"} s, Last waehrend ${hs.lastWaehrend ?? "?"} / nachher ${hs.lastNachher ?? "?"}, Trend Dauer ${hs.trend?.dauer?.richtung ?? "?"} (${hs.trend?.dauer?.aenderungS ?? "?"} s), Verlauf ${hs.aktuell ? "1+" : "0"} Laeufe.`,
+    `Hydration-Schwerlast (optional): ${hs.ok ? "grün" : "rot"}, Stufe ${hs.stufe ?? "?"}, ${hs.faelleOk ?? "?"}/${hs.faelleGesamt ?? "?"} Faelle, Fehlerquote ${hs.fehlerquote ?? "?"}, Retries ${hs.retries ?? "?"}, Dauer ${hs.dauerS ?? "?"} s, Last waehrend ${hs.lastWaehrend ?? "?"} / nachher ${hs.lastNachher ?? "?"}, Heap-Spitze ${hs.heapSpitzeBytes ?? "?"} B, RSS-Spitze ${hs.rssSpitzeBytes ?? "?"} B, Trend Dauer ${hs.trend?.dauer?.richtung ?? "?"} (${hs.trend?.dauer?.aenderungS ?? "?"} s), Verlauf ${hs.aktuell ? "1+" : "0"} Laeufe${hs.warnungen?.length ? `, Warnung: ${hs.warnungen.join(" | ")}` : ""}.`,
   );
 }
 console.log(
