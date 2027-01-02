@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+
 /**
  * W27 P4: Start-Wartefenster des 12-Burner-Wrappers.
  * Standard 30 s statt 180 s; --max-warte setzt die Sekunden, --starttrotz
@@ -71,4 +74,16 @@ export function eigenesAbklingen(burnerAnzahl, optionen = {}) {
   if (eigene <= maxRestLast) return { ms: 0, s: 0, maxRestLast, tauS };
   const s = Math.round(tauS * Math.log(eigene / maxRestLast));
   return { ms: s * 1000, s, maxRestLast, tauS };
+}
+
+/**
+ * W32 P1: Wrapper-Bericht je Versuch atomar schreiben. Ein Abbruch oder
+ * Beenden in der Wartezeit zwischen zwei Versuchen verliert so nicht die
+ * Messwerte der bisherigen Laeufe.
+ */
+export function schreibeLaufbericht(datei, gesamt) {
+  fs.mkdirSync(path.dirname(datei), { recursive: true });
+  const tmp = `${datei}.tmp-${process.pid}`;
+  fs.writeFileSync(tmp, JSON.stringify(gesamt, null, 2));
+  fs.renameSync(tmp, datei);
 }

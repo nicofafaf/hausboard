@@ -13,7 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { burnerZeitlimitMs } from "./lib/burner-limit.mjs";
-import { burnerStartOptionen, startLastEcht, wrapperLaufUrteil, fremdStartanteil, eigenesAbklingen } from "./lib/burner-start.mjs";
+import { burnerStartOptionen, startLastEcht, wrapperLaufUrteil, fremdStartanteil, eigenesAbklingen, schreibeLaufbericht } from "./lib/burner-start.mjs";
 
 const ROOT = process.cwd();
 const SCRIPTS_DIR = path.join(ROOT, "scripts");
@@ -85,6 +85,17 @@ const gesamt = {
 };
 let gewaehlt = null;
 let gueltige = 0;
+// W32 P1: Nach jedem Versuch (und schon zu Beginn) den Zwischenstand sichern.
+function sichereZwischenstand() {
+  gesamt.gewaehlt = gewaehlt ? gewaehlt.lauf : null;
+  gesamt.zuletztAktualisiert = new Date().toISOString();
+  try {
+    schreibeLaufbericht(OUT_FILE, gesamt);
+  } catch {
+    // Ein Schreibfehler darf den Lauf nicht stoppen.
+  }
+}
+sichereZwischenstand();
 for (let lauf = 1; lauf <= maxVersuche && gueltige < gueltigeZiel; lauf += 1) {
   // W31 P1: Vor dem naechsten Versuch warten, bis die eigenen Burner des
   // Vorlaufs aus der 1-min-Last abgeklungen sind. Sonst wuerde check-wellens
@@ -214,12 +225,9 @@ for (let lauf = 1; lauf <= maxVersuche && gueltige < gueltigeZiel; lauf += 1) {
   } else {
     console.log("  Lauf abgebrochen: neuer Versuch.");
   }
+  // W32 P1: Zwischenstand sofort nach dem Versuch sichern, vor jeder Wartezeit.
+  sichereZwischenstand();
 }
 gesamt.gewaehlt = gewaehlt ? gewaehlt.lauf : null;
-try {
-  fs.mkdirSync(REPORT_DIR, { recursive: true });
-  fs.writeFileSync(OUT_FILE, JSON.stringify(gesamt, null, 2));
-} catch {
-  // egal
-}
+sichereZwischenstand();
 process.exit(gewaehlt && gewaehlt.erfolg && gueltige >= gueltigeZiel ? 0 : 1);
