@@ -30,6 +30,7 @@ import { eigeneReserve, lastProbePunkt, lastProbeZusammenfassung } from "./lib/l
 import { bildcacheStatus, bildcacheSelbstprobe } from "./lib/bildcache.mjs";
 import { fuehreBildcacheRotprobeAus } from "./lib/bildcache-rotprobe.mjs";
 import { bildcacheProtokollEintrag, bildcacheTrendStatus, schreibeBildcacheProtokoll } from "./lib/bildcache-kurz.mjs";
+import { hydrationTeilberichtAusErgebnis } from "./lib/hydration-matrix.mjs";
 import { messeLockHeartbeat, lockHeartbeatKurz, lockHeartbeatVerlaufEintrag, schreibeLockHeartbeatVerlauf } from "./lib/lock-heartbeat.mjs";
 import { leseLetztenAbschluss } from "./lib/burner-start.mjs";
 import { bewerteVerwerfen } from "./lib/verwerfen.mjs";
@@ -1203,6 +1204,7 @@ try {
         bildcacheRotprobe,
         bildcacheProtokoll,
         bildcacheTrend,
+        hydrationTeilbericht: hydrationTeilberichtAusErgebnis(path.join(REPORT_DIR, "..", "w10", "w10-p1-ergebnis.json")),
         lockHeartbeat,
         abschluss: leseLetztenAbschluss(path.join(REPORT_DIR, "burner-laeufe.json")),
         gruppen: {

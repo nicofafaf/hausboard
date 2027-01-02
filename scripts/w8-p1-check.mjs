@@ -11,7 +11,7 @@
 import fs from "node:fs";
 import { wiederholeReste } from "./lib/reste-wiederholung.mjs";
 import { warteAufSprachmarke } from "./lib/sprachmarke.mjs";
-import { HYDRATION_DELAYS_MS, HYDRATION_LASTPROFIL, HYDRATION_LAST_STUFEN, HYDRATION_SCHWERLAST_STUFE, hydrationBudgetUeberschritten, hydrationFaelleFuerStufe, hydrationTeilbericht, hydrationWarteMindestMs } from "./lib/hydration-matrix.mjs";
+import { HYDRATION_DELAYS_MS, HYDRATION_LASTPROFIL, HYDRATION_LAST_STUFEN, HYDRATION_SCHWERLAST_STUFE, hydrationBudgetUeberschritten, hydrationFaelleFuerStufe, hydrationTeilbericht, hydrationTeilberichtInUebersicht, hydrationWarteMindestMs } from "./lib/hydration-matrix.mjs";
 import { spawn } from "node:child_process";
 import { leseLast, zaehleEigeneBurner } from "./lib/lastmessung.mjs";
 import { createHash } from "node:crypto";
@@ -701,6 +701,29 @@ if (sprachmarkePruefung?.budgetUeberschritten || sprachmarkePruefung?.abgebroche
     );
   } catch {
     // Ergebnisdatei ist nur Beleg; der Abbruch haengt nicht davon ab.
+  }
+  try {
+    let buildId = null;
+    try {
+      buildId = fs.readFileSync(path.join(ROOT, ".next", "BUILD_ID"), "utf8").trim() || null;
+    } catch {
+      buildId = null;
+    }
+    hydrationTeilberichtInUebersicht(
+      path.join(ROOT, "screenshots", "wellen", "uebersicht.json"),
+      sprachmarkePruefung.teilbericht,
+      {
+        budgetS: sprachmarkePruefung.budgetS,
+        dauerS: sprachmarkePruefung.dauerS,
+        abgebrochen: true,
+        schwerlast: sprachmarkePruefung.schwerlast,
+        buildId,
+        zeit: new Date().toISOString(),
+        quelle: "w8-p1-budgetabbruch",
+      },
+    );
+  } catch {
+    // Die Uebernahme in uebersicht.json ist Zusatzbeleg; der Abbruch bleibt Exit 1.
   }
   console.error(
     `\nW8 P1: Hydrations-Budget ${sprachmarkePruefung.budgetS} s ueberschritten nach ${sprachmarkePruefung.dauerS} s – Teilbericht ${sprachmarkePruefung.teilbericht.faelleGeprueft}/${sprachmarkePruefung.teilbericht.faelleGesamt} Faelle, offen ${sprachmarkePruefung.teilbericht.faelleOffen}.`,
