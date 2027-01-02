@@ -747,8 +747,20 @@ async function scanneTv(page, route, name) {
   // (Wartefrist unten bewusst großzügig, damit der Watchdog auch unter Last greift.)
   let brettSichtbar = null;
   if (route.includes("brett=2d") || route.includes("brett=3d") || route.includes("familieparty-live")) {
-    // Ohne Parameter greift im Headless der Watchdog nach 4 s; deshalb hier bis zu 20 s warten.
-    await page.waitForSelector('[data-brett="sichtbar"]', { timeout: 20000 }).catch(() => undefined);
+    // Ohne Parameter greift im Headless der Watchdog nach 4 s; deshalb hier bis
+    // zu 20 s warten. W17 P1b: Unter schwerer Last einmal neu laden und mit
+    // größerer Frist erneut warten, statt die Seite ohne Brett zu bewerten.
+    let brettDa = await page
+      .waitForSelector('[data-brett="sichtbar"]', { timeout: 20000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!brettDa) {
+      await geheZu(page, route).catch(() => undefined);
+      brettDa = await page
+        .waitForSelector('[data-brett="sichtbar"]', { timeout: 30000 })
+        .then(() => true)
+        .catch(() => false);
+    }
     brettSichtbar = await page.evaluate(() => {
       const b = document.querySelector('[data-brett="sichtbar"]');
       if (!b) return { da: false, svg: 0, kreise: 0, wege: 0, canvas: 0 };

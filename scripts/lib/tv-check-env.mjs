@@ -416,12 +416,19 @@ export async function ensureChromium() {
 }
 
 async function ping(base) {
-  try {
-    const res = await fetch(base, { redirect: "manual", signal: AbortSignal.timeout(4000) });
-    return res.status < 500;
-  } catch {
-    return false;
+  // W17 P1b: Unter schwerer VM-Last braucht der gemeinsame Server beim ersten
+  // Aufruf auch mal über 4 s. Deshalb drei Versuche mit je 10 s statt eines
+  // harten 4-s-Abbruchs; im Normalfall antwortet der erste Versuch sofort.
+  for (let versuch = 0; versuch < 3; versuch += 1) {
+    try {
+      const res = await fetch(base, { redirect: "manual", signal: AbortSignal.timeout(10000) });
+      if (res.status < 500) return true;
+    } catch {
+      // Server noch nicht bereit oder unter Last langsam: weiter versuchen.
+    }
+    if (versuch < 2) await sleep(300);
   }
+  return false;
 }
 
 async function startServer(testfehler, swKopie = false) {
