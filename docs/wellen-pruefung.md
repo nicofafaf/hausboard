@@ -38,6 +38,10 @@ Auch `CHECK_WELLEN_PARALLEL=3 npm run check:wellen` setzt die Nebenläufigkeit.
 
 Die Reihenfolge der parallelen Skripte kommt nicht mehr aus festen Gewichten. `scripts/check-wellens.mjs` liest `screenshots/wellen/startzeiten.json`: je Skript der gleitende Mittelwert aus den letzten Läufen (0,5 alt + 0,5 neu). Nach jedem Lauf wird die Datei mit den aktuellen Messwerten fortgeschrieben. Fehlt sie, dient der letzte Bericht `screenshots/wellen/uebersicht.json` als Quelle; noch nie gemessene Skripte starten in Planreihenfolge. W18 P4: Zusätzlich wird die Zeit lastnormiert fortgeschrieben (`mittelMsNormiert = Zeit / VM-Last`, Last als Mittel aus `/proc/loadavg` vorher/nachher; Felder `last`, `lastVorher`, `lastNachher`, `normiertMs`). Das Startgewicht ist `mittelMsNormiert`, ersatzweise `mittelMs`; bestehende Einträge ohne Normierung werden beim ersten Schreiben mit der aktuellen Last initialisiert. Im Bericht steht die verwendete Reihenfolge unter `startreihenfolge` mit `gemessenMs`, `lastNormiertMs` und `last`.
 
+## Messkarte vor Veröffentlichungen (seit W18)
+
+`npm run messkarte:pruefen` ist Pflichtschritt vor jeder Veröffentlichung: Es prüft `docs/pwa-geraetemessungen.json` gegen `docs/pwa-geraeteprotokoll.md`, trägt nichts ein und verändert nichts. Damit der Schritt nicht vergessen wird, ruft `scripts/check-wellens.mjs` ihn zu Beginn jedes Prüflaufs auf; ist die Messkarte rot (Exit 1), bricht der Lauf mit klarer Meldung ab. G1–G10 am iPhone bleibt bei Nico.
+
 ## Was der Lauf zeigt
 
 - Je Skript eine Zeile: `OK   w5-p1   1.2 s` oder `ROT  w7-p3   183.4 s  Exit 1`.

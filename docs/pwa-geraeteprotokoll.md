@@ -72,10 +72,10 @@ JSON-Datei ein.
 
 ### Abgleich (3 min, am Rechner)
 
-Vor dem Eintragen oder danach prüft `npm run messkarte:pruefen` die Datei
+`npm run messkarte:pruefen` ist Pflichtschritt vor jeder Veröffentlichung und läuft bei `npm run check:wellens` automatisch zu Beginn mit; ein roter Stand bricht den Prüflauf ab. Der Befehl prüft die Datei
 `docs/pwa-geraetemessungen.json` gegen dieses Protokoll und listet alle noch
 offenen Werte G1–G10 je Gerät auf. Der Befehl verändert nichts und trägt keine
-Werte ein.
+Werte ein; G1–G10 am iPhone bleibt bei Nico.
 
 1. Beide Tabellen unten vollständig ausfüllen: jede Zeile G1–G10 braucht
    Datum (JJJJ-MM-TT), Gerät (mit „iPhone“ bzw. „Android“), Version

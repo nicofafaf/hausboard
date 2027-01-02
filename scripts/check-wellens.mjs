@@ -21,7 +21,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
 import { startSharedCheck } from "./lib/tv-check-env.mjs";
@@ -517,6 +517,26 @@ function fehlenderEintrag(eintrag) {
 }
 
 const args = parseArgs(process.argv.slice(2));
+// W18 P5: Pflichtschritt vor Veröffentlichungen. Die Messkarte wird vor jedem
+// Prüflauf geprüft; ein inkonsistenter Stand bricht sofort ab. Es wird nichts
+// eingetragen (G1–G10 am iPhone bleibt bei Nico).
+{
+  const messkarte = spawnSync(process.execPath, [path.join(SCRIPTS_DIR, "check-geraetemessungen.mjs")], {
+    cwd: ROOT,
+    env: process.env,
+    encoding: "utf8",
+    timeout: 60000,
+  });
+  if (messkarte.status !== 0) {
+    console.error("Messkarte (messkarte:pruefen) ist rot – Prüflauf abgebrochen.");
+    const ausgabe = `${messkarte.stdout ?? ""}${messkarte.stderr ?? ""}`.trim();
+    if (ausgabe) console.error(ausgabe);
+    if (messkarte.error) console.error(String(messkarte.error.message ?? messkarte.error));
+    process.exit(1);
+  }
+  const letzte = (messkarte.stdout ?? "").trim().split("\n").filter(Boolean).slice(-1)[0] ?? "ok";
+  console.log(`Messkarte: ${letzte}`);
+}
 const env = checkEnv();
 const alle = discover();
 const liste = filter(alle, args);
