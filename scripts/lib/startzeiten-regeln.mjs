@@ -23,6 +23,9 @@ export const STARTZEITEN_SCHWELLEN = {
     "lastVorher",
     "lastNachher",
     "laeufe",
+    "lastEigen",
+    "lastFremd",
+    "lastArt",
   ],
 };
 
@@ -44,7 +47,11 @@ export function pruefeStartzeiten(daten, schwellen = STARTZEITEN_SCHWELLEN) {
       continue;
     }
     for (const feld of schwellen.pflichtfelder) {
-      if (!Number.isFinite(Number(v[feld]))) fehler.push(`${name}: Pflichtfeld ${feld} fehlt oder ist keine Zahl`);
+      if (feld === "lastArt") {
+        if (!["eigen", "fremd", "gemischt", "lastarm"].includes(String(v[feld]))) fehler.push(`${name}: Pflichtfeld lastArt fehlt oder ist ungueltig`);
+      } else if (!Number.isFinite(Number(v[feld])) || v[feld] === null || v[feld] === "") {
+        fehler.push(`${name}: Pflichtfeld ${feld} fehlt oder ist keine Zahl`);
+      }
     }
     const mittelMs = Number(v.mittelMs);
     const mittelNorm = Number(v.mittelMsNormiert);

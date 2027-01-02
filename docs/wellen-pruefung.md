@@ -97,3 +97,17 @@ Alle Zeiten und Lasten aus den Laufberichten; Last = 1-Minuten-Loadavg vor → n
 - Startzeiten: 37 Einträge, max. Abweichung `normiertMs` 0,5 ms (Grenze 2), Verhältnis 0,973–1,08 (Grenze 0,5–2,0).
 
 Ein reiner Fremdlastfall (≥ 15 ohne eigene Burner) ist der 23:00-Lauf; ein reiner eigener Lastfall ohne nennenswerte Fremdlast trat nicht auf, der Burner-Lauf ist `gemischt` und weist beide Anteile getrennt aus.
+
+
+## W20 (2026-01-02)
+
+- P1: `evalMitLimit` in `scripts/lib/eval-limit.mjs` setzt je `page.evaluate` ein hartes Zeitlimit (15 s) und wiederholt einmal. w7-p5, w8-p3 und w9-p2 laufen darueber; Test in `lib/wellen-w20-p1.test.ts` (haengender erster Versuch, gruener zweiter Versuch; dauerhaft haengend endet nach dem Limit).
+- P2: CSS-Massstab in w8-p1 und DPR 0,75 in w8-p4 sind zurueckgenommen: im W19-Lauf war keine niedrigere Screenshot-Zeit messbar. Gleiche Blickpunkte (URL, Viewport, sichtbarer Text, Dialoge) werden ueber `HAUSBOARD_BILD_CACHE` als Kopie wiederverwendet (`kosten.kopien`). Kosten je Skript stehen im Bericht; die Kopie spart nur die Aufnahme, nicht die uebrigen Seitenkosten.
+- P3: Lastart kommt aus der Momentanlast (laufbereite Prozesse, 4. Feld `/proc/loadavg`), nicht aus loadavg 1 min. Eigene Burner werden erst gestartet, wenn loadavg 1 min unter 1,5 liegt. Bis 2 fremde laufbereite Prozesse gelten als Messumgebung; `art` nutzt den Startwert, `artMittel` bleibt die 1-Minuten-Einordnung.
+- P4: `wiederholt` in `seiten[]` ist eine Messmarkierung und wird in der Normalisierung entfernt; Test in `lib/wellen-w20-p4.test.ts`.
+- P5: `startzeiten.json` schreibt `lastEigen`, `lastFremd`, `lastArt` automatisch mit; `startzeiten:pruefen` verlangt diese Felder. Die Datei hat 37 Eintraege, max. Abweichung `normiertMs` 0,49 ms, Verhaeltnis 0,744–0,849.
+
+### Gemessen (W20)
+
+- Gesamtlauf mit eigenen Burnern: 37/37 gruen, 146,32 s. loadavg 1 min 1,46 -> 17,45; eigene Burner 4 -> 4; Fremdlast (1 min) 0 -> 13,45. Momentanlast 5 -> 7; davon eigen 4 -> 4, fremd 1 -> 3; Art `eigen` (Startwert), `artMittel` `gemischt`.
+- Kosten: Browser 1,9 s/21, Kontexte 16,6 s/110, Screenshots 78,2 s/94 (w8-p1 44,2 s/50 Shots, 2 Kopien; w8-p4 14,3 s/24 Shots; w7-p1-generate 17,4 s/18 Shots). Gegen W18 K2 (Screenshots 64,8 s/94 bei Last 15,34 -> 17,08; w8-p1 36,58 s/50; w8-p4 11,88 s/24) ist kein Gewinn messbar; die Last stieg im Lauf stark an und die Rasterung ist wieder auf dem W18-Stand.

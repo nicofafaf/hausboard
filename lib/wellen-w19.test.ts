@@ -107,12 +107,12 @@ describe("W19 P5: Schwellen fuer startzeiten.json", () => {
   it("akzeptiert gueltige Eintraege und meldet Abweichungen", () => {
     const gut = {
       eintraege: {
-        "w5-p1": { mittelMs: 5000, mittelMsNormiert: 300, letzterMs: 4800, normiertMs: 300, last: 16, lastVorher: 16, lastNachher: 16, laeufe: 5 },
-        "w6-p1": { mittelMs: 3000, mittelMsNormiert: 180, letzterMs: 3200, normiertMs: 200, last: 16, lastVorher: 16, lastNachher: 16, laeufe: 5 },
+        "w5-p1": { mittelMs: 5000, mittelMsNormiert: 300, letzterMs: 4800, normiertMs: 300, last: 16, lastVorher: 16, lastNachher: 16, laeufe: 5, lastEigen: 4, lastFremd: 12, lastArt: "gemischt" },
+        "w6-p1": { mittelMs: 3000, mittelMsNormiert: 180, letzterMs: 3200, normiertMs: 200, last: 16, lastVorher: 16, lastNachher: 16, laeufe: 5, lastEigen: 4, lastFremd: 12, lastArt: "gemischt" },
       },
     };
     expect(pruefeStartzeiten(gut).ok).toBe(true);
-    const schlecht = { eintraege: { "w5-p1": { mittelMs: 5000, mittelMsNormiert: 300, letzterMs: 4800, normiertMs: 999, last: 16, lastVorher: 16, lastNachher: 16, laeufe: 5 } } };
+    const schlecht = { eintraege: { "w5-p1": { mittelMs: 5000, mittelMsNormiert: 300, letzterMs: 4800, normiertMs: 999, last: 16, lastVorher: 16, lastNachher: 16, laeufe: 5, lastEigen: 4, lastFremd: 12, lastArt: "gemischt" } } };
     expect(pruefeStartzeiten(schlecht).ok).toBe(false);
   });
 });
