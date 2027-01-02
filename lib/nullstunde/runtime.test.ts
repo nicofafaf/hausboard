@@ -167,14 +167,25 @@ describe("NULLSTUNDE-Laufzeit", () => {
     expect(tvJson).not.toContain("LOYALIST");
     expect(tvJson).not.toContain("textKurz");
     for (const h of room.spieler.flatMap((s) => s.hinweise)) {
-      expect(tvJson).not.toContain(h.textKurz);
+      expect(tvJson).not.toContain(`"textKurz":${JSON.stringify(h.textKurz)}`);
     }
     for (const s of room.spieler) {
       const sicht = getNullstundeSicht(code, s.id, 6_000_200);
+      expect(sicht?.art).toBe("hand");
+      if (!sicht || sicht.art !== "hand") continue;
       const json = JSON.stringify(sicht);
+      // Eigene Hinweise stehen in der Handysicht; fremde Hinweise duerfen nur
+      // als exakter Textwert nicht vorkommen (ein kurzer Text kann Teilstring
+      // eines eigenen laengeren Hinweistexts sein).
+      expect(sicht.me.hinweise.map((h) => h.id)).toEqual(s.hinweise.map((h) => h.id));
+      const eigeneTexte = new Set(s.hinweise.map((h) => h.textKurz));
       for (const andere of room.spieler) {
         if (andere.id === s.id) continue;
-        for (const h of andere.hinweise) expect(json).not.toContain(h.textKurz);
+        for (const h of andere.hinweise) {
+          if (eigeneTexte.has(h.textKurz)) continue;
+          expect(json).not.toContain(`"textKurz":${JSON.stringify(h.textKurz)}`);
+          expect(json).not.toContain(`"text":${JSON.stringify(h.text)}`);
+        }
       }
     }
   });
