@@ -38,6 +38,10 @@ const startOptionen = burnerStartOptionen(
   Number.isFinite(maxWarteArg) && maxWarteArg >= 0 ? maxWarteArg : 30,
   process.argv.includes("--starttrotz"),
 );
+// W30 P1: --rot-probe erzwingt im ersten Versuch einen roten Bildcache-Punkt
+// (HAUSBOARD_BILD_CACHE_FEHLER=1), damit der Wrapper Wiederholung und
+// roteGruende end-to-end zeigt; die folgenden Versuche laufen normal.
+const rotProbe = process.argv.includes("--rot-probe");
 
 function leseLast() {
   try {
@@ -65,6 +69,7 @@ const gesamt = {
   versuche: maxVersuche,
   gueltigeZiel,
   zeitlimitMs,
+  rotProbe,
   laeufe: [],
   gewaehlt: null,
   gueltige: [],
@@ -108,9 +113,11 @@ for (let lauf = 1; lauf <= maxVersuche && gueltige < gueltigeZiel; lauf += 1) {
       : "fremd-unter-grenze";
   const startLast = lastBeiStart;
   const t0 = Date.now();
+  const laufEnv = { ...process.env };
+  if (rotProbe && lauf === 1) laufEnv.HAUSBOARD_BILD_CACHE_FEHLER = "1";
   const res = spawnSync(process.execPath, [path.join(SCRIPTS_DIR, "check-wellens.mjs")], {
     cwd: ROOT,
-    env: process.env,
+    env: laufEnv,
     encoding: "utf8",
     timeout: zeitlimitMs,
   });
