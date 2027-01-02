@@ -62,7 +62,7 @@ if (brauchtPlaywright) {
           opts &&
           typeof opts === "object" &&
           typeof opts.path === "string" &&
-          Object.keys(opts).every((k) => k === "path" || k === "scale") &&
+          Object.keys(opts).every((k) => k === "path" || k === "scale" || k === "blickpunkt") &&
           (opts.scale === undefined || opts.scale === "css" || opts.scale === "device");
         const cssScale = opts?.scale === "css";
         if (darfSchnellShot && nurPfad) {
@@ -91,7 +91,7 @@ if (brauchtPlaywright) {
               // W20 P4: Gemeinsamer Blickpunkt (URL, Viewport, sichtbarer Text, Dialoge)
               // wird als Kopie wiederverwendet statt erneut aufgenommen.
               const cacheOrdner = process.env.HAUSBOARD_BILD_CACHE || "";
-              const schluessel = bildSchluessel(inf, cssScale ? "css" : "dev");
+              const schluessel = bildSchluessel(inf, cssScale ? "css" : "dev", typeof opts.blickpunkt === "string" ? opts.blickpunkt : "");
               let cacheDatei = "";
               if (cacheOrdner) {
                 cacheDatei = bildCacheDatei(cacheOrdner, schluessel);

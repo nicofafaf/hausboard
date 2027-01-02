@@ -470,14 +470,15 @@ async function pruefeTestseite(name, url, sprache, viewport, minSize, optionen =
       fail(name, `Tab-Ring erreicht ${gesehen.size} von ${ziele.length} fokussierbaren Zielen`);
       return;
     }
+    const blickpunkt = name === "Fehlerzustaende-Handy-DE" ? "fehlerzustande-handy-de" : undefined;
     if (offline) {
-      await tp.screenshot({ path: path.join(OUT_W11, `w11-p3-${slug(name)}-390x844.png`) });
+      await tp.screenshot({ path: path.join(OUT_W11, `w11-p3-${slug(name)}-390x844.png`), ...(blickpunkt ? { blickpunkt } : {}) });
       ok(
         name,
         `offline (onLine=false, Streifen „${offlineStand.text}“), Startfokus ${start.tag}.${start.cls} „${start.label}“ ${start.w}×${start.h}, Ring, ${gesehen.size}/${ziele.length} Tab-Ziele (min ${minW}×${minH}), kein Überlauf, Texte ${sprache.toUpperCase()}`,
       );
     } else {
-      await tp.screenshot({ path: path.join(OUT_W10, `w10-p2-${slug(name)}.png`) });
+      await tp.screenshot({ path: path.join(OUT_W10, `w10-p2-${slug(name)}.png`), ...(blickpunkt ? { blickpunkt } : {}) });
       ok(
         name,
         `Startfokus ${start.tag}.${start.cls} „${start.label}“ ${start.w}×${start.h}, Ring, ${gesehen.size}/${ziele.length} Tab-Ziele (min ${minW}×${minH}), kein Überlauf, Texte ${sprache.toUpperCase()}`,
