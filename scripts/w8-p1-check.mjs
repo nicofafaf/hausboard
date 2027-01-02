@@ -10,6 +10,7 @@
  */
 import fs from "node:fs";
 import { wiederholeReste } from "./lib/reste-wiederholung.mjs";
+import { warteAufSprachmarke } from "./lib/sprachmarke.mjs";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { chromium } from "playwright";
@@ -633,6 +634,8 @@ async function neuerTvKontext(breite = 1280, hoehe = 720) {
 // 3 gleiche Proben im 80-ms-Takt. Kein fester Vorlauf mehr: der erste Text
 // zählt sofort; Ladeplatzhalter dürfen nicht als stabil gelten.
 async function warteAufStabilenText(page, startMs = 0) {
+  // W29 P1: Gemeinsam mit w6-p12/w7-p2/w13-p2 auf die Sprachmarke warten.
+  await warteAufSprachmarke(page, "en");
   await page
     .evaluate(
       async ({ start, takt }) => {

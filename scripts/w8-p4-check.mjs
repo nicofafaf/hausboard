@@ -29,6 +29,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { warteAufSprachmarke } from "./lib/sprachmarke.mjs";
 
 const ROOT = process.cwd();
 const DEPS = "/tmp/chromedeps/root";
@@ -555,6 +556,7 @@ async function pruefeUpdateBanner(name = "Update-Banner", route = "/", optionen 
       await setzeSprache(uctx, sprache);
       const up = await uctx.newPage();
       await up.goto(`${base}${route}`, { waitUntil: "domcontentloaded" });
+      if (sprache === "en") await warteAufSprachmarke(up, "en");
       let gesteuert = await warteController(up);
       if (!gesteuert) {
         await up.reload({ waitUntil: "domcontentloaded" });
@@ -805,6 +807,7 @@ async function pruefeOfflineStreifen(name = "Offline-Streifen", optionen = {}) {
     await setzeSprache(octx, sprache);
     const op = await octx.newPage();
     await op.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+    if (sprache === "en") await warteAufSprachmarke(op, "en");
     let gesteuert = await warteController(op);
     if (!gesteuert) {
       await op.reload({ waitUntil: "domcontentloaded" });

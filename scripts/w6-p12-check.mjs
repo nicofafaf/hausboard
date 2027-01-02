@@ -38,6 +38,10 @@ const buehne = ohneKommentare(read("components/buehne/Buehne.tsx"));
 const einstellungen = ohneKommentare(read("app/(shell)/einstellungen/page.tsx"));
 const datenschutz = ohneKommentare(read("app/datenschutz/page.tsx"));
 const demoDaten = ohneKommentare(read("lib/store/demo.ts"));
+const marke = ohneKommentare(read("components/i18n/SpracheMarke.tsx"));
+const sprachHook = ohneKommentare(read("components/i18n/useSprache.ts"));
+const warteMarke = read("scripts/lib/sprachmarke.mjs");
+const w8P1 = read("scripts/w8-p1-check.mjs");
 
 check("Demo-Raum existiert, öffentlich und ohne Datenbank", exists("app/demo/page.tsx") && /data-demo/.test(demo) && /demo\.titel/.test(demo) && !/prisma|@\/lib\/db|requireHousehold|requireFamily/.test(demo));
 check("Demo: statische Beispieldaten, klar als Demo gekennzeichnet", /DEMO_AUFGABEN/.test(demoDaten) && /DEMO_EINKAUF/.test(demoDaten) && /DEMO_PERSONEN/.test(demoDaten) && /Demo/.test(demo) && /demo\.hinweis/.test(demo) && /data-demo-aufgaben/.test(demo) && /data-demo-einkauf/.test(demo) && /data-demo-ziel/.test(demo));
@@ -45,6 +49,7 @@ check("Demo: Anmelde-Link und Datenschutz-Link", /href="\/"/.test(demo) && /demo
 
 check("Sprache: eigenes Cookie, Vorgabe Deutsch, zwei Sprachen", /SPRACHE_COOKIE = "hausboard\.sprache"/.test(sprache) && /wert === "en" \? "en" : "de"/.test(sprache) && /  de: \{/.test(texte) && /  en: \{/.test(texte) && /konto\.titel/.test(texte) && /Delete account/.test(texte));
 check("Sprache: Schalter mit DE/EN, Cookie und ruhigem Refresh", /data-sprache-schalter/.test(schalter) && /data-sprache-option=\{code\}/.test(schalter) && /document\.cookie/.test(schalter) && /SPRACHE_COOKIE/.test(schalter) && /router\.refresh\(\)/.test(schalter) && /aria-pressed/.test(schalter));
+check("Sprache: data-sprache-Warten nach der Hydration in SpracheMarke, useSprache und w8-p1", /dataset\.sprache/.test(ohneKommentare(read("lib/i18n/sprachmarke.ts"))) && /setzeSprachmarke/.test(marke) && /setzeSprachmarke/.test(sprachHook) && /warteAufSprachmarke/.test(w8P1) && /data-sprache/.test(warteMarke));
 check("Sprache: auf Demo, Konto und Mehr benutzt", /SpracheSchalter/.test(demo) && /SpracheSchalter/.test(kontoPage) && /SpracheSchalter/.test(demo) && /leseSprache/.test(read("app/(shell)/konto/page.tsx")) && /leseSprache/.test(read("app/(shell)/mehr/page.tsx")));
 
 check("Kontolöschung: Bestätigungswort LÖSCHEN, letzter Admin geschützt", /LOESCH_WORT = "LÖSCHEN"/.test(kontoLib) && /bestaetigungPasst/.test(aktion) && /darfKontoLoeschen\(person\.role, andereAdmins\)/.test(aktion) && /role: "ADMIN"/.test(aktion) && /id: \{ not: personId \}/.test(aktion));

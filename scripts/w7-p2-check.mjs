@@ -39,6 +39,12 @@ const schalter = ohneKommentare(read("components/store/SpracheSchalter.tsx"));
 const mehr = ohneKommentare(read("app/(shell)/mehr/page.tsx"));
 const demo = ohneKommentare(read("app/demo/page.tsx"));
 const konto = ohneKommentare(read("app/(shell)/konto/page.tsx"));
+const marke = ohneKommentare(read("components/i18n/SpracheMarke.tsx"));
+const sprachHook = ohneKommentare(read("components/i18n/useSprache.ts"));
+const warteMarke = read("scripts/lib/sprachmarke.mjs");
+const w8P1 = read("scripts/w8-p1-check.mjs");
+const w13P2 = read("scripts/w13-p2-minigame-echt-check.mjs");
+const sprachTest = read("lib/wellen-w29-p1.test.ts");
 
 check(
   "Wörterbuch: zwei Sprachen, gleiche Schlüssel, Platzhalter, kurze Sätze",
@@ -63,6 +69,16 @@ check(
     /export function spracheAusCookieString/.test(sprache) &&
     /export function spracheImBrowser/.test(sprache) &&
     /SPRACHE_COOKIE = "hausboard\.sprache"/.test(sprache),
+);
+check(
+  "Sprache: data-sprache-Warten nach der Hydration in SpracheMarke, useSprache und allen Sprachpruefungen",
+  /setzeSprachmarke/.test(marke) &&
+    /setzeSprachmarke/.test(sprachHook) &&
+    /warteAufSprachmarke/.test(warteMarke) &&
+    /dataset\.sprache/.test(ohneKommentare(read("lib/i18n/sprachmarke.ts"))) &&
+    /warteAufSprachmarke/.test(w8P1) &&
+    /warteAufSprachmarke/.test(w13P2) &&
+    /SpracheMarke/.test(sprachTest),
 );
 check(
   "Start: Seite liest Cookie und reicht Texte an Handy und Rechner",

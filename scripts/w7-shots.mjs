@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
 import { startTvCheck } from "./lib/tv-check-env.mjs";
+import { warteAufSprachmarke } from "./lib/sprachmarke.mjs";
 
 const ROOT = process.cwd();
 const OUT = path.join(ROOT, "screenshots", "w7");
@@ -69,6 +70,7 @@ try {
     ["en-heute", "/heute"],
   ]) {
     const res = await handy.goto(`${base}${route}`, { waitUntil: "domcontentloaded" });
+    await warteAufSprachmarke(handy, "en");
     await handy.waitForTimeout(1200);
     const text = await handy.evaluate(() => (document.body.innerText || "").replace(/\s+/g, " ").slice(0, 240));
     report.push({ name: `inhalt-${name}`, status: res?.status() ?? null, text });

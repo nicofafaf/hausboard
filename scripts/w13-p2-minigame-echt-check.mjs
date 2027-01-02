@@ -11,6 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
 import { startTvCheck } from "./lib/tv-check-env.mjs";
+import { warteAufSprachmarke } from "./lib/sprachmarke.mjs";
 
 const ROOT = process.cwd();
 fs.mkdirSync(path.join(ROOT, "screenshots", "w13"), { recursive: true });
@@ -54,6 +55,7 @@ try {
   const hp = await admin.newPage();
   const handyAntwort = await hp.goto(`${base}/spiele/familieparty/${raum.code}`, { waitUntil: "domcontentloaded", timeout: 30000 });
   await hp.waitForLoadState("load", { timeout: 30000 }).catch(() => undefined);
+  await warteAufSprachmarke(hp, "en");
   await hp.waitForSelector("[data-phase], [data-game]", { timeout: 20000 }).catch(() => undefined);
   // W15: Auf die fertige englische Übersetzung warten: kein verbotener
   // deutscher Text mehr und ein englischer Marker vorhanden, 2 stabile Proben.
@@ -103,6 +105,7 @@ try {
   const tp = await tv.newPage();
   const tvAntwort = await tp.goto(`${base}/tv/familieparty?code=${raum.code}`, { waitUntil: "domcontentloaded", timeout: 30000 });
   await tp.waitForLoadState("load", { timeout: 30000 }).catch(() => undefined);
+  await warteAufSprachmarke(tp, "en");
   // W15: Auf die fertige englische TV-Bühne warten: kein deutscher Rest mehr
   // und ein englischer Marker vorhanden.
   await tp

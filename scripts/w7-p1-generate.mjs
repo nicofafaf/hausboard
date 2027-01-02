@@ -20,6 +20,7 @@ import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import { startTvCheck } from "./lib/tv-check-env.mjs";
+import { warteAufSprachmarke } from "./lib/sprachmarke.mjs";
 
 const ROOT = process.cwd();
 function ausgabeVerzeichnis(argv) {
@@ -199,6 +200,7 @@ try {
     await pinneTageszeit(ctx);
     const page = await ctx.newPage();
     await page.goto(`${base}/demo`, { waitUntil: "load" });
+    await warteAufSprachmarke(page, sprache.code);
     await page.waitForSelector("[data-demo]", { timeout: 20000 });
     await warteAufInhalt(page);
     await page.waitForTimeout(600);
@@ -224,6 +226,7 @@ try {
     await pinneTageszeit(ctx);
     const page = await ctx.newPage();
     await page.goto(`${base}/demo`, { waitUntil: "load" });
+    await warteAufSprachmarke(page, sprache.code);
     await page.waitForSelector("[data-demo]", { timeout: 20000 });
     await warteAufInhalt(page);
     await page.waitForTimeout(600);

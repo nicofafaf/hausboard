@@ -25,6 +25,8 @@ import OfflineGate from "@/components/ui/OfflineGate";
 import FirstVisitWelcome from "@/components/brand/FirstVisitWelcome";
 import UpdateHinweis from "@/components/shell/UpdateHinweis";
 import NachtModus from "@/components/shell/NachtModus";
+import SpracheMarke from "@/components/i18n/SpracheMarke";
+import { spracheAusCookieString } from "@/lib/i18n/sprache";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -121,14 +123,17 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const viewer = await getViewer();
   const role = viewer?.role ?? null;
-  const hasTvSession = (await cookies()).has("hausboard_tv");
+  const cookieStore = await cookies();
+  const hasTvSession = cookieStore.has("hausboard_tv");
+  const sprache = spracheAusCookieString(cookieStore.get("hausboard.sprache")?.value);
   // W16 P4: Nur der Prüfserver setzt HAUSBOARD_TEST_DIALOGE=1; dann pinnt
   // NachtModus den Tag-Look, bis ein Test explizit umschaltet.
   const testModus = process.env.HAUSBOARD_TEST_DIALOGE === "1";
 
   return (
-    <html lang="de">
+    <html lang={sprache}>
       <body className={`${inter.variable} ${interTight.variable}`}>
+        <SpracheMarke />
         <HausReaktionBridge />
         <RouteTags />
         <TextFloor />

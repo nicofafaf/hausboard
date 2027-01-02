@@ -8,16 +8,19 @@
  */
 import { useEffect, useState } from "react";
 import { spracheImBrowser } from "@/lib/i18n/sprache";
+import { setzeSprachmarke } from "@/lib/i18n/sprachmarke";
 import type { Sprache } from "@/lib/i18n/texte";
 
 export function useSprache(fest?: Sprache): Sprache {
   const [sprache, setSprache] = useState<Sprache>(fest ?? "de");
   useEffect(() => {
-    if (fest) {
-      setSprache(fest);
-      return;
+    const naechste = fest ?? spracheImBrowser();
+    setSprache(naechste);
+    try {
+      setzeSprachmarke(naechste, typeof document !== "undefined" ? document.documentElement : null);
+    } catch {
+      // Ohne Dokument nichts zu markieren.
     }
-    setSprache(spracheImBrowser());
   }, [fest]);
   return fest ?? sprache;
 }
