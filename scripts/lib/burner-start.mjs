@@ -24,3 +24,25 @@ export function startLastEcht(last, runnable, optionen = {}) {
   if (r < minRunnable) return { echt: false, grund: "last-abgeklungen" };
   return { echt: true, grund: "host-last" };
 }
+
+/**
+ * W29 P4: Urteil fuer einen Wrapper-Lauf. Gueltige, aber rote Laeufe sind kein
+ * Endstand; ihre roten Gruende werden fuer den Bericht gesichert.
+ */
+export function wrapperLaufUrteil(bericht, optionen = {}) {
+  const abgebrochen = Boolean(optionen.abgebrochen);
+  const status = optionen.status;
+  if (abgebrochen || !bericht) {
+    return { abgebrochen: true, verworfen: false, gueltig: false, erfolg: false, roteGruende: [] };
+  }
+  const verworfen = Boolean(bericht.verwerfen?.verworfen);
+  const rote = Array.isArray(bericht.ergebnisse) ? bericht.ergebnisse.filter((e) => !e?.ok) : [];
+  const roteGruende = rote.map((e) => ({
+    name: e.name ?? "?",
+    grund: e.grund ?? "",
+    tail: String(e.tail ?? "").split("\n").slice(-6).join("\n"),
+  }));
+  const rot = Number(bericht.rot ?? rote.length) || 0;
+  const erfolg = !verworfen && status === 0 && rot === 0;
+  return { abgebrochen: false, verworfen, gueltig: !verworfen, erfolg, roteGruende };
+}

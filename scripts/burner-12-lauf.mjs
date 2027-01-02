@@ -13,7 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { burnerZeitlimitMs } from "./lib/burner-limit.mjs";
-import { burnerStartOptionen, startLastEcht } from "./lib/burner-start.mjs";
+import { burnerStartOptionen, startLastEcht, wrapperLaufUrteil } from "./lib/burner-start.mjs";
 
 const ROOT = process.cwd();
 const SCRIPTS_DIR = path.join(ROOT, "scripts");
@@ -68,6 +68,7 @@ const gesamt = {
   laeufe: [],
   gewaehlt: null,
   gueltige: [],
+  roteGueltige: [],
 };
 let gewaehlt = null;
 let gueltige = 0;
@@ -129,7 +130,8 @@ for (let lauf = 1; lauf <= maxVersuche && gueltige < gueltigeZiel; lauf += 1) {
   } else {
     bericht = null;
   }
-  const verworfen = Boolean(bericht?.verwerfen?.verworfen);
+  const urteil = wrapperLaufUrteil(bericht, { abgebrochen, status: res.status });
+  const verworfen = urteil.verworfen;
   const eintrag = {
     lauf,
     warteS,
@@ -143,6 +145,8 @@ for (let lauf = 1; lauf <= maxVersuche && gueltige < gueltigeZiel; lauf += 1) {
     dauerS,
     gruen: bericht?.gruen ?? null,
     rot: bericht?.rot ?? null,
+    erfolg: urteil.erfolg,
+    roteGruende: urteil.roteGruende,
     gesamtS: bericht?.gesamtS ?? null,
     verworfen,
     verwerfen: bericht?.verwerfen ?? null,
@@ -157,11 +161,15 @@ for (let lauf = 1; lauf <= maxVersuche && gueltige < gueltigeZiel; lauf += 1) {
   console.log(
     `Lauf ${lauf}: Start ${startLast} -> Ende ${eintrag.endeLast}, Dauer ${dauerS} s, gruen ${eintrag.gruen}, rot ${eintrag.rot}, verworfen=${verworfen}, abgebrochen=${abgebrochen}.`,
   );
-  if (!abgebrochen && bericht && !verworfen) {
+  if (urteil.gueltig && urteil.erfolg) {
     gueltige += 1;
     gesamt.gueltige.push(lauf);
     gewaehlt = eintrag;
     if (gueltige >= gueltigeZiel) break;
+  } else if (urteil.gueltig) {
+    gesamt.roteGueltige.push(lauf);
+    const namen = urteil.roteGruende.map((r) => `${r.name}${r.grund ? ` (${r.grund})` : ""}`).join(", ");
+    console.log(`  Gueltig, aber rot: ${namen || `rot ${eintrag.rot}`}; rote Gruende gesichert, neuer Versuch.`);
   } else if (verworfen) {
     console.log("  Fremdlastspitze: Lauf verworfen, neuer Versuch.");
   } else {
@@ -175,4 +183,4 @@ try {
 } catch {
   // egal
 }
-process.exit(gewaehlt && gewaehlt.exit === 0 && gueltige >= gueltigeZiel ? 0 : 1);
+process.exit(gewaehlt && gewaehlt.erfolg && gueltige >= gueltigeZiel ? 0 : 1);
