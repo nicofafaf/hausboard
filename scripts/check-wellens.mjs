@@ -30,7 +30,7 @@ import { eigeneReserve, lastProbePunkt, lastProbeZusammenfassung } from "./lib/l
 import { bildcacheStatus, bildcacheSelbstprobe } from "./lib/bildcache.mjs";
 import { fuehreBildcacheRotprobeAus } from "./lib/bildcache-rotprobe.mjs";
 import { bildcacheProtokollEintrag, bildcacheTrendStatus, schreibeBildcacheProtokoll } from "./lib/bildcache-kurz.mjs";
-import { hydrationTeilberichtAusErgebnis } from "./lib/hydration-matrix.mjs";
+import { hydrationTeilberichtAusErgebnis, hydrationSchwerlastEintrag, schreibeHydrationSchwerlastVerlauf } from "./lib/hydration-matrix.mjs";
 import { messeLockHeartbeat, lockHeartbeatKurz, lockHeartbeatVerlaufEintrag, schreibeLockHeartbeatVerlauf } from "./lib/lock-heartbeat.mjs";
 import { leseLetztenAbschluss } from "./lib/burner-start.mjs";
 import { bewerteVerwerfen } from "./lib/verwerfen.mjs";
@@ -75,7 +75,7 @@ function checkEnv() {
 }
 
 function parseArgs(argv) {
-  const out = { nur: null, ab: null, parallel: STANDARD_PARALLEL, sequenziell: false, uhr: null, queueE2e: false, queueE2eKurz: false };
+  const out = { nur: null, ab: null, parallel: STANDARD_PARALLEL, sequenziell: false, uhr: null, queueE2e: false, queueE2eKurz: false, schwerlast: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--nur" && argv[i + 1]) {
@@ -101,6 +101,8 @@ function parseArgs(argv) {
     } else if (arg === "--queue-e2e-kurz") {
       out.queueE2e = true;
       out.queueE2eKurz = true;
+    } else if (arg === "--schwerlast") {
+      out.schwerlast = true;
     } else if (arg === "--uhr" && argv[i + 1]) {
       if (/^([01]?\d|2[0-3]):[0-5]\d$/.test(argv[i + 1])) out.uhr = argv[i + 1];
       i += 1;
@@ -118,6 +120,7 @@ function parseArgs(argv) {
     const n = Number(process.env.CHECK_WELLEN_PARALLEL);
     if (Number.isInteger(n) && n >= 1) out.parallel = Math.min(n, 8);
   }
+  if (process.env.HAUSBOARD_CHECK_SCHWERLAST === "1" || process.env.CHECK_WELLENS_SCHWERLAST === "1") out.schwerlast = true;
   return out;
 }
 
@@ -1042,6 +1045,55 @@ const kosten = leseKosten(KOSTEN_LOG);
 // W24 P4: Der kurze Vorlauf prueft den Trefferfehler-Pfad in jedem Standardlauf.
 const selbstprobe = bildcacheSelbstprobe();
 const bildcache = { ...bildcacheStatus(kosten), selbstprobe };
+// W40 P2: Optionaler Hydrations-Schwerlastlauf (Stufe 32) mit Verlauf und Trend.
+let hydrationSchwerlast = null;
+if (args.schwerlast) {
+  const verlaufDatei = path.join(REPORT_DIR, "hydration-schwerlast-verlauf.json");
+  const belegDatei = path.join(ROOT, "screenshots", "w10", "w10-p1-ergebnis.json");
+  try {
+    const lauf = spawnSync(process.execPath, [path.join(SCRIPTS_DIR, "w8-p1-check.mjs")], {
+      cwd: ROOT,
+      env: { ...checkEnv(), W8_P1_SCHWERLAST: "1" },
+      encoding: "utf8",
+      timeout: SKRIPT_TIMEOUT_MS,
+      maxBuffer: 16 * 1024 * 1024,
+    });
+    let daten = null;
+    try {
+      daten = JSON.parse(fs.readFileSync(belegDatei, "utf8"));
+    } catch {
+      daten = null;
+    }
+    const eintrag = hydrationSchwerlastEintrag(daten);
+    const rv = schreibeHydrationSchwerlastVerlauf(verlaufDatei, eintrag);
+    hydrationSchwerlast = {
+      ok: Boolean(lauf.status === 0 && eintrag.ok),
+      exitCode: lauf.status,
+      dauerS: eintrag.dauerS,
+      budgetS: eintrag.budgetS,
+      stufe: eintrag.stufe,
+      routen: eintrag.routen,
+      faelleGesamt: eintrag.faelleGesamt,
+      faelleOk: eintrag.faelleOk,
+      lastWaehrend: eintrag.lastWaehrend,
+      lastNachher: eintrag.lastNachher,
+      beleg: "screenshots/w10/w10-p1-ergebnis.json",
+      verlaufDatei,
+      aktuell: rv.verlauf.aktuell,
+      trend: rv.verlauf.trend,
+      ...(lauf.status !== 0
+        ? { grund: `Hydration-Schwerlast rot (Exit ${lauf.status ?? "?"})`, tail: String(`${lauf.stdout ?? ""}${lauf.stderr ?? ""}`).trim().split("\n").slice(-8).join("\n") }
+        : {}),
+    };
+  } catch (error) {
+    hydrationSchwerlast = {
+      ok: false,
+      exitCode: null,
+      fehler: String(error?.message ?? error).slice(0, 180),
+      verlaufDatei,
+    };
+  }
+}
 // W27 P2: Bei fruehem Abbruch koennen Skripte ungestartet bleiben.
 for (const p of plan) {
   if (!ergebnisse[p.index]) {
@@ -1071,6 +1123,9 @@ const rot = [
     : []),
   ...(queueE2e && !queueE2e.ok
     ? [{ name: "warteschlange-e2e", ok: false, grund: `Queue-E2E rot (Exit ${queueE2e.status})`, tail: queueE2e.tail || "", code: 1, timedOut: false }]
+    : []),
+  ...(hydrationSchwerlast && !hydrationSchwerlast.ok
+    ? [{ name: "Hydration-Schwerlast", ok: false, grund: hydrationSchwerlast.grund ?? hydrationSchwerlast.fehler ?? "Hydration-Schwerlast rot", tail: hydrationSchwerlast.tail ?? "", code: 1, timedOut: false }]
     : []),
 ];
 
@@ -1155,6 +1210,12 @@ if (bildcacheRotprobe) {
     `Bildcache-Rotprobe: ${rp.ok ? "grün" : "rot"}, ${rp.dauerS ?? "?"} s, unter20s=${rp.unter20s}, Gesamt ${rp.metrik?.screenshots ?? 0} Aufnahmen / ${rp.metrik?.kopien ?? 0} Kopien / ${rp.metrik?.trefferfehler ?? 0} Trefferfehler, Trefferquote ${rp.urteil?.trefferquote ?? 0}, eigene Burner ${rp.last?.eigeneVorher ?? "?"} -> ${rp.last?.eigeneNachher ?? "?"}, Last ${rp.last?.start ?? "?"} -> ${rp.last?.ende ?? "?"}; ${punkte || "keine Bildpunkte"}; Protokoll ${bildcacheProtokoll?.laeufe ?? "?"} gueltige Laeufe, ohne Kopien getrennt: Altbestand ${bildcacheProtokoll?.auswertung?.altOhneKopien?.altbestand ?? 0}, Fehlversuche ${bildcacheProtokoll?.auswertung?.altOhneKopien?.fehlversuche ?? 0} (gesamt ${bildcacheProtokoll?.auswertung?.altOhneKopien?.anzahl ?? 0}); letzte 5: ${bildcacheProtokoll?.auswertung?.letzte5?.anzahl ?? 0} Laeufe, ok ${bildcacheProtokoll?.auswertung?.letzte5?.davonOk ?? "?"}, Quote letzte ${bildcacheProtokoll?.auswertung?.letzte5?.letzteTrefferquote ?? "?"}, Mittel ${bildcacheProtokoll?.auswertung?.letzte5?.mittlereTrefferquote ?? "?"}, Kopien ${bildcacheProtokoll?.auswertung?.letzte5?.kopienSumme ?? "?"}; alle: ${bildcacheProtokoll?.auswertung?.alle?.anzahl ?? 0} Laeufe, ok ${bildcacheProtokoll?.auswertung?.alle?.davonOk ?? "?"}, Mittel ${bildcacheProtokoll?.auswertung?.alle?.mittlereTrefferquote ?? "?"}, Kopien ${bildcacheProtokoll?.auswertung?.alle?.kopienSumme ?? "?"}; je Bildpunkt: ${Object.entries(bildcacheProtokoll?.auswertung?.jeBildpunkt ?? {}).map(([id, p]) => `${id} Quote ${p?.trefferquote ?? "?"} (${p?.kopienSumme ?? 0}/${p?.shotsSumme ?? 0} Kopien/Aufnahmen, ${p?.anzahl ?? 0} Laeufe, Trend ${p?.trend?.richtung ?? "?"} ${p?.trend?.aenderungProzent ?? "?"} %${p?.trend?.warnung ? `, Warnung: ${p.trend.warnung}` : ""})`).join("; ") || "-"}; Trendwarnungen ${bildcacheProtokoll?.auswertung?.trendWarnungAnzahl ?? 0}; Trendstatus ${bildcacheTrend?.status ?? "?"}; Jahresarchiv ${bildcacheProtokoll?.jahresArchiv?.anzahl ?? 0} Eintraege in ${(bildcacheProtokoll?.jahresArchiv?.dateien ?? []).length} Dateien; Rotationsindex ${(bildcacheProtokoll?.jahresArchiv?.rotationsIndex ?? []).map((x) => `${x.jahr}:${x.anzahl}@${x.letzteAuslagerung ?? "-"}`).join(", ") || "-"}.`,
   );
 }
+if (hydrationSchwerlast) {
+  const hs = hydrationSchwerlast;
+  console.log(
+    `Hydration-Schwerlast (optional): ${hs.ok ? "grün" : "rot"}, Stufe ${hs.stufe ?? "?"}, ${hs.faelleOk ?? "?"}/${hs.faelleGesamt ?? "?"} Faelle, Dauer ${hs.dauerS ?? "?"} s, Last waehrend ${hs.lastWaehrend ?? "?"} / nachher ${hs.lastNachher ?? "?"}, Trend Dauer ${hs.trend?.dauer?.richtung ?? "?"} (${hs.trend?.dauer?.aenderungS ?? "?"} s), Verlauf ${hs.aktuell ? "1+" : "0"} Laeufe.`,
+  );
+}
 console.log(
   `Lastprotokoll: ${lastProbe.zusammenfassung.punkte} Punkte alle ${(PROBE_MS / 1000).toFixed(1)} s, eigen max ${lastProbe.zusammenfassung.eigenMax}, fremd max ${lastProbe.zusammenfassung.fremdMax}, fremd Mittel ${lastProbe.zusammenfassung.fremdMittel}, Momentan-Fremd max ${lastProbe.zusammenfassung.momentanFremdMax}, Mittel ${lastProbe.zusammenfassung.momentanFremdMittel}.`,
 );
@@ -1205,6 +1266,7 @@ try {
         bildcacheProtokoll,
         bildcacheTrend,
         hydrationTeilbericht: hydrationTeilberichtAusErgebnis(path.join(REPORT_DIR, "..", "w10", "w10-p1-ergebnis.json")),
+        hydrationSchwerlast,
         lockHeartbeat,
         abschluss: leseLetztenAbschluss(path.join(REPORT_DIR, "burner-laeufe.json")),
         gruppen: {

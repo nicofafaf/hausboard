@@ -205,6 +205,106 @@ export function hydrationTeilberichtAusErgebnis(datei, optionen = {}) {
   }
 }
 
+/** W40 P2: Schema und Helfer fuer den Verlauf der Hydrations-Schwerlastlaeufe. */
+export const HYDRATION_SCHWERLAST_VERLAUF_SCHEMA_VERSION = 1;
+
+export function hydrationSchwerlastEintrag(ergebnis, optionen = {}) {
+  const s = ergebnis?.sprachmarke && typeof ergebnis.sprachmarke === "object" ? ergebnis.sprachmarke : (ergebnis ?? {});
+  const tb = s?.teilbericht && typeof s.teilbericht === "object" ? s.teilbericht : {};
+  const stufen = Array.isArray(tb?.stufen) ? tb.stufen : [];
+  const stufe = stufen.find((x) => Number(x?.eigeneBurner) === HYDRATION_SCHWERLAST_STUFE) ?? stufen[0] ?? {};
+  const routen = Array.isArray(stufe.routen) && stufe.routen.length > 0 ? [...stufe.routen] : [...HYDRATION_SCHWERLAST_ROUTEN];
+  const zahl = (wert) => {
+    const n = Number(wert);
+    return Number.isFinite(n) ? n : null;
+  };
+  return {
+    zeit: ergebnis?.generatedAt ?? optionen?.zeit ?? new Date().toISOString(),
+    ok: Boolean(s?.ok),
+    dauerS: zahl(s?.dauerS),
+    budgetS: zahl(s?.budgetS),
+    stufe: Number.isFinite(Number(stufe.eigeneBurner)) ? Number(stufe.eigeneBurner) : HYDRATION_SCHWERLAST_STUFE,
+    routen,
+    faelleGesamt: zahl(tb?.faelleGesamt) ?? zahl(stufe?.faelle) ?? routen.length * HYDRATION_DELAYS_MS.length,
+    faelleOk: zahl(tb?.faelleOk) ?? 0,
+    lastWaehrend: zahl(stufe?.lastWaehrend),
+    lastNachher: zahl(stufe?.lastNachher),
+    buildId: optionen?.buildId ?? ergebnis?.buildId ?? null,
+  };
+}
+
+function schwerlastTrendWert(laeufe, feld, aenderungFeld, mittelFeld, letzterFeld, vorherFeld) {
+  const werte = laeufe.map((l) => Number(l?.[feld])).filter(Number.isFinite);
+  if (werte.length === 0) {
+    return { richtung: "zu-wenig-daten", [aenderungFeld]: null, [mittelFeld]: null, [letzterFeld]: null, [vorherFeld]: null };
+  }
+  const mittel = Math.round((werte.reduce((a, b) => a + b, 0) / werte.length) * 100) / 100;
+  if (werte.length < 2) {
+    return { richtung: "zu-wenig-daten", [aenderungFeld]: null, [mittelFeld]: mittel, [letzterFeld]: werte.at(-1), [vorherFeld]: null };
+  }
+  const letzter = werte.at(-1);
+  const vorher = werte.at(-2);
+  const aenderung = Math.round((letzter - vorher) * 100) / 100;
+  return {
+    richtung: aenderung > 0 ? "steigend" : aenderung < 0 ? "fallend" : "gleich",
+    [aenderungFeld]: aenderung,
+    [mittelFeld]: mittel,
+    [letzterFeld]: letzter,
+    [vorherFeld]: vorher,
+  };
+}
+
+/** W40 P2: Schwerlastlauf-Verlauf atomar speichern und Dauer/Last trenden. */
+export function schreibeHydrationSchwerlastVerlauf(datei, eintrag, optionen = {}) {
+  let vorhanden = { laeufe: [] };
+  try {
+    const alt = JSON.parse(fs.readFileSync(datei, "utf8"));
+    if (Array.isArray(alt?.laeufe)) vorhanden = alt;
+  } catch {
+    vorhanden = { laeufe: [] };
+  }
+  const maxLaeufe = Math.max(1, Math.floor(Number(optionen?.maxLaeufe) || 20));
+  const laeufe = [...vorhanden.laeufe, {
+    zeit: eintrag?.zeit ?? new Date().toISOString(),
+    ok: Boolean(eintrag?.ok),
+    dauerS: Number.isFinite(Number(eintrag?.dauerS)) ? Number(eintrag.dauerS) : null,
+    budgetS: Number.isFinite(Number(eintrag?.budgetS)) ? Number(eintrag.budgetS) : null,
+    stufe: Number.isFinite(Number(eintrag?.stufe)) ? Number(eintrag.stufe) : HYDRATION_SCHWERLAST_STUFE,
+    routen: Array.isArray(eintrag?.routen) ? [...eintrag.routen] : [...HYDRATION_SCHWERLAST_ROUTEN],
+    faelleGesamt: Number.isFinite(Number(eintrag?.faelleGesamt)) ? Number(eintrag.faelleGesamt) : null,
+    faelleOk: Number.isFinite(Number(eintrag?.faelleOk)) ? Number(eintrag.faelleOk) : null,
+    lastWaehrend: Number.isFinite(Number(eintrag?.lastWaehrend)) ? Number(eintrag.lastWaehrend) : null,
+    lastNachher: Number.isFinite(Number(eintrag?.lastNachher)) ? Number(eintrag.lastNachher) : null,
+    buildId: eintrag?.buildId ?? null,
+  }].slice(-maxLaeufe);
+  const aktuell = laeufe.at(-1) ?? null;
+  const verlauf = {
+    schemaVersion: HYDRATION_SCHWERLAST_VERLAUF_SCHEMA_VERSION,
+    laeufe,
+    aktuell,
+    trend: {
+      dauer: schwerlastTrendWert(laeufe, "dauerS", "aenderungS", "mittelS", "letzterS", "vorherS"),
+      lastWaehrend: schwerlastTrendWert(laeufe, "lastWaehrend", "aenderung", "mittel", "letzter", "vorher"),
+      lastNachher: schwerlastTrendWert(laeufe, "lastNachher", "aenderung", "mittel", "letzter", "vorher"),
+    },
+  };
+  fs.mkdirSync(path.dirname(datei), { recursive: true });
+  const tmp = `${datei}.tmp-${process.pid}`;
+  fs.writeFileSync(
+    tmp,
+    JSON.stringify(
+      {
+        hinweis: "W40 P2: Verlauf der optionalen Hydrations-Schwerlastlaeufe (Stufe 32, vier TV-Routen) mit Dauer- und Lasttrend.",
+        ...verlauf,
+      },
+      null,
+      2,
+    ),
+  );
+  fs.renameSync(tmp, datei);
+  return { datei, verlauf };
+}
+
 /** W35 P4/W39 P4: Faelle einer Laststufe; die Routen sind als zusammenhaengende Bloecke disjunkt; Stufe 32 ist der Schwerlastlauf. */
 export function hydrationFaelleFuerStufe(eigeneBurner) {
   const stufe = Number(eigeneBurner) || 0;
