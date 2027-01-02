@@ -57,6 +57,14 @@ Einzelmessungen (1. Januar 2027):
 - `w7-p5` + `w8-p3` + `w9-p2` gleichzeitig gestartet: **66 s Wanduhr**, alle drei grün (15/15, 18/18, 17/17), `public/sw.js` danach byte-identisch zurückgeschrieben.
 - Vergleich W9: 4 min 9 s (249 s) mit serieller SW-Gruppe (`w7-p5` 2 min 41 s, `w8-p3` 30,3 s, `w9-p2` 58,1 s).
 
+## Gemessen (W17, 2. Januar 2027)
+
+- **P1 Einzelmessungen:** `w8-p1` braucht 32 s (Scan 23,2 s, 118 Seiten, 0 Reste; vorher 82 s). `w9-p2` braucht 37 s (Update 20,84 s, Online 8,75 s, Offline 3,88 s, Reconnect 3,17 s; vorher 93 s).
+- **P1 drei Gesamtläufe bei VM-Last ≥ 15:** 4 Hintergrundprozesse als Zusatzlast, Suite erzeugt selbst Last bis etwa 19. Alle drei Läufe 37/37 grün: **118,8 s** (Last 15,06 → 19,06), **120,5 s** (Last 17,85 → 18,08), **142,1 s** (Last 16,96 → 15,94). Unter 120 s hält es damit nicht stabil; alle Läufe blieben grün, zwei lagen knapp über 120 s, einer bei 142 s.
+- **P2:** Gesamtlauf nach der SW-Warteschlange 37/37 in 105 s (Last 1,96 → 12,38); davor 111 s (Last 1,85 → 11,81). Startzeit unverändert.
+- **P3:** Gesamtlauf mit Uhr 12:00 Berlin 37/37 in 98,6 s (Last 9,55 → 14,05), mit Uhr 23:00 Berlin 37/37 in 114,8 s (Last 12,93 → 16,41). Vergleich: Prüfaussagen gleich; 86 von 90 Screenshot-Paaren bei 23:00 dunkler (Verhältnis Nacht/Tag 0,74–0,84 in der Auswahl).
+- **P5:** `npm run messkarte:pruefen` meldet 10/10 offene Werte je Gerät (G1–G10) und Exit 0; ein absichtlich eingetragener Wert ergab Exit 1, die Datei wurde unverändert wiederhergestellt.
+
 ## Hinweise
 
 - Statische Skripte (W5 fast alle, W6, W7 P1/P2) brauchen nur Node und Vitest.
