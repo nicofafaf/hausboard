@@ -22,6 +22,8 @@ import {
   schreibeLaufbericht,
   pruefeLaufberichtSchema,
   fortsetzungAusBericht,
+  fortsetzungsStatus,
+  LAUFBERICHT_SCHEMA_VERSION,
 } from "./lib/burner-start.mjs";
 
 const ROOT = process.cwd();
@@ -90,6 +92,7 @@ if (fortsetzen) {
         process.exit(1);
       }
       const plan = fortsetzungAusBericht(pruefung.bericht, { gueltigeZiel });
+      const status = fortsetzungsStatus(plan);
       vorhanden = pruefung.bericht;
       fortsetzung = {
         datei: OUT_FILE,
@@ -100,15 +103,15 @@ if (fortsetzen) {
         letzterLauf: plan.letzterLauf,
         abLauf: plan.naechsterLauf,
         abgeschlossen: plan.abgeschlossen,
+        startet: status.startet,
+        meldung: status.meldung,
       };
       if (!pruefung.ok) {
         console.warn(
           `Warnung: ${pruefung.kaputteLaeufe.length} kaputte Eintraege in ${OUT_FILE} verworfen; ${plan.laeufe.length} gueltige Versuche uebernommen.`,
         );
       }
-      console.log(
-        `Fortsetzen: ${plan.laeufe.length} Versuche uebernommen, naechster Lauf ${plan.naechsterLauf}, bereits gueltig ${plan.gueltige.length}/${gueltigeZiel}.`,
-      );
+      console.log(status.meldung);
     } catch (error) {
       console.error(`Fortsetzen nicht moeglich: ${String(error?.message ?? error)}`);
       process.exit(1);
@@ -116,6 +119,7 @@ if (fortsetzen) {
   }
 }
 const gesamt = {
+  schemaVersion: LAUFBERICHT_SCHEMA_VERSION,
   erstellt: vorhanden?.erstellt ?? new Date().toISOString(),
   burner: burnerAnzahl,
   startlastGrenze,
@@ -125,6 +129,8 @@ const gesamt = {
   gueltigeZiel,
   zeitlimitMs,
   rotProbe,
+  abgeschlossen: false,
+  abschlussMeldung: null,
   abklingen: {
     standardS: eigenesAbklingen(burnerAnzahl).s,
     maxRestLast: eigenesAbklingen(burnerAnzahl).maxRestLast,
@@ -145,6 +151,7 @@ let ersterLaufImProzess = true;
 // W32 P1: Nach jedem Versuch (und schon zu Beginn) den Zwischenstand sichern.
 function sichereZwischenstand() {
   gesamt.gewaehlt = gewaehlt ? gewaehlt.lauf : null;
+  gesamt.abgeschlossen = Boolean(gewaehlt && gueltige >= gueltigeZiel);
   gesamt.zuletztAktualisiert = new Date().toISOString();
   try {
     schreibeLaufbericht(OUT_FILE, gesamt);
@@ -153,6 +160,12 @@ function sichereZwischenstand() {
   }
 }
 sichereZwischenstand();
+if (fortsetzung?.abgeschlossen) {
+  gesamt.abgeschlossen = true;
+  gesamt.abschlussMeldung = fortsetzung.meldung;
+  sichereZwischenstand();
+  process.exit(0);
+}
 for (let lauf = startLauf; lauf <= maxVersuche && gueltige < gueltigeZiel; lauf += 1) {
   // W31 P1: Vor dem naechsten Versuch warten, bis die eigenen Burner des
   // Vorlaufs aus der 1-min-Last abgeklungen sind. Sonst wuerde check-wellens
@@ -292,5 +305,11 @@ for (let lauf = startLauf; lauf <= maxVersuche && gueltige < gueltigeZiel; lauf 
   sichereZwischenstand();
 }
 gesamt.gewaehlt = gewaehlt ? gewaehlt.lauf : null;
+const zielErreicht = Boolean(gewaehlt && gueltige >= gueltigeZiel);
+gesamt.abgeschlossen = zielErreicht;
+gesamt.abschlussMeldung = zielErreicht
+  ? `Abschluss: Ziel erreicht (${gueltige}/${gueltigeZiel} gueltige Laeufe, gewaehlt Lauf ${gewaehlt.lauf}).`
+  : `Abschluss: Ziel nicht erreicht (${gueltige}/${gueltigeZiel} gueltige Laeufe, gewaehlt Lauf ${gewaehlt?.lauf ?? "-"}).`;
 sichereZwischenstand();
-process.exit(gewaehlt && gewaehlt.erfolg && gueltige >= gueltigeZiel ? 0 : 1);
+console.log(gesamt.abschlussMeldung);
+process.exit(zielErreicht ? 0 : 1);

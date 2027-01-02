@@ -98,6 +98,8 @@ export function eigenesAbklingen(burnerAnzahl, optionen = {}) {
  * Beenden in der Wartezeit zwischen zwei Versuchen verliert so nicht die
  * Messwerte der bisherigen Laeufe.
  */
+export const LAUFBERICHT_SCHEMA_VERSION = 1;
+
 export function schreibeLaufbericht(datei, gesamt) {
   fs.mkdirSync(path.dirname(datei), { recursive: true });
   const tmp = `${datei}.tmp-${process.pid}`;
@@ -112,6 +114,7 @@ export function schreibeLaufbericht(datei, gesamt) {
  * Rest des Berichts fuer die Fortsetzung nutzbar bleibt.
  */
 const LAUFBERICHT_TOP = [
+  ["schemaVersion", "number"],
   ["erstellt", "string"],
   ["burner", "number"],
   ["startlastGrenze", "number"],
@@ -121,6 +124,7 @@ const LAUFBERICHT_TOP = [
   ["gueltigeZiel", "number"],
   ["zeitlimitMs", "number"],
   ["rotProbe", "boolean"],
+  ["abgeschlossen", "boolean"],
   ["laeufe", "array"],
   ["gewaehlt", "number|null"],
   ["gueltige", "array"],
@@ -164,15 +168,21 @@ export function pruefeLaufberichtSchema(roh) {
   if (!roh || typeof roh !== "object" || Array.isArray(roh)) {
     return { ok: false, fehler: ["Wurzel ist kein Objekt"], bericht: null, kaputteLaeufe: [] };
   }
+  // W34 P2: Alte Berichte ohne schemaVersion/abgeschlossen bleiben lesbar;
+  // neue Felder werden mit Defaults ergaenzt und unten aus den Laeufen berechnet.
+  const rohMitDefaults = { schemaVersion: LAUFBERICHT_SCHEMA_VERSION, abgeschlossen: false, ...roh };
   for (const [feld, typ] of LAUFBERICHT_TOP) {
-    if (!(feld in roh)) fehler.push(`Pflichtfeld ${feld} fehlt`);
-    else if (!typPasst(roh[feld], typ)) fehler.push(`Feld ${feld} hat falschen Typ (${typ})`);
+    if (!(feld in rohMitDefaults)) fehler.push(`Pflichtfeld ${feld} fehlt`);
+    else if (!typPasst(rohMitDefaults[feld], typ)) fehler.push(`Feld ${feld} hat falschen Typ (${typ})`);
+  }
+  if (rohMitDefaults.schemaVersion !== LAUFBERICHT_SCHEMA_VERSION) {
+    fehler.push(`schemaVersion ${rohMitDefaults.schemaVersion} wird nicht unterstuetzt (erwartet ${LAUFBERICHT_SCHEMA_VERSION})`);
   }
   if (fehler.length > 0) return { ok: false, fehler, bericht: null, kaputteLaeufe: [] };
   const kaputteLaeufe = [];
   const gesehen = new Set();
   const laeufe = [];
-  roh.laeufe.forEach((eintrag, index) => {
+  rohMitDefaults.laeufe.forEach((eintrag, index) => {
     const pruefung = pruefeLaufEintrag(eintrag);
     if (pruefung.ok && gesehen.has(eintrag.lauf)) {
       pruefung.ok = false;
@@ -190,10 +200,12 @@ export function pruefeLaufberichtSchema(roh) {
   const rotGueltigeAusEintraegen = laeufe
     .filter((l) => l.erfolg !== true && l.verworfen !== true && l.exit === 0)
     .map((l) => l.lauf);
-  const roteGueltige = [...new Set([...roh.roteGueltige.filter((n) => typeof n === "number" && gesehen.has(n)), ...rotGueltigeAusEintraegen])].sort((a, b) => a - b);
-  const gueltigGesetzt = typeof roh.gewaehlt === "number" && gueltige.includes(roh.gewaehlt);
-  const gewaehlt = gueltigGesetzt ? roh.gewaehlt : (gueltige.length > 0 ? gueltige[gueltige.length - 1] : null);
-  const bericht = { ...roh, laeufe, gueltige, roteGueltige, gewaehlt };
+  const roteGueltige = [...new Set([...rohMitDefaults.roteGueltige.filter((n) => typeof n === "number" && gesehen.has(n)), ...rotGueltigeAusEintraegen])].sort((a, b) => a - b);
+  const gueltigGesetzt = typeof rohMitDefaults.gewaehlt === "number" && gueltige.includes(rohMitDefaults.gewaehlt);
+  const gewaehlt = gueltigGesetzt ? rohMitDefaults.gewaehlt : (gueltige.length > 0 ? gueltige[gueltige.length - 1] : null);
+  const ziel = Math.max(1, Number(rohMitDefaults.gueltigeZiel) || 1);
+  const abgeschlossen = gueltige.length >= ziel && gewaehlt !== null;
+  const bericht = { ...rohMitDefaults, laeufe, gueltige, roteGueltige, gewaehlt, abgeschlossen };
   return { ok: kaputteLaeufe.length === 0 && fehler.length === 0, fehler, bericht, kaputteLaeufe };
 }
 
@@ -216,6 +228,19 @@ export function fortsetzungAusBericht(bericht, optionen = {}) {
     gewaehlt,
     letzterLauf,
     naechsterLauf: letzterLauf + 1,
+    gueltigeZiel: ziel,
     abgeschlossen: gueltige.length >= ziel && gewaehlt !== null,
   };
+}
+
+/** W34 P2: Klare Abschlussmeldung fuer --fortsetzen; startet nicht doppelt. */
+export function fortsetzungsStatus(plan) {
+  const abgeschlossen = Boolean(plan?.abgeschlossen);
+  const anzahl = Array.isArray(plan?.gueltige) ? plan.gueltige.length : 0;
+  const ziel = Math.max(1, Number(plan?.gueltigeZiel) || anzahl || 1);
+  const naechsterLauf = plan?.naechsterLauf ?? null;
+  const meldung = abgeschlossen
+    ? `Fortsetzen: Ziel bereits erreicht (${anzahl}/${ziel} gueltige Laeufe, gewaehlt Lauf ${plan?.gewaehlt ?? "-"}); kein neuer Lauf gestartet.`
+    : `Fortsetzen: ${plan?.laeufe?.length ?? 0} Versuche uebernommen, naechster Lauf ${naechsterLauf}, bereits gueltig ${anzahl}/${ziel}.`;
+  return { abgeschlossen, startet: !abgeschlossen, naechsterLauf, meldung };
 }
