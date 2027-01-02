@@ -11,7 +11,7 @@
 import fs from "node:fs";
 import { wiederholeReste } from "./lib/reste-wiederholung.mjs";
 import { warteAufSprachmarke } from "./lib/sprachmarke.mjs";
-import { HYDRATION_DELAYS_MS, HYDRATION_LASTPROFIL, HYDRATION_LAST_STUFEN, hydrationFaelle, hydrationFaelleFuerStufe, hydrationWarteMindestMs } from "./lib/hydration-matrix.mjs";
+import { HYDRATION_DELAYS_MS, HYDRATION_LASTPROFIL, HYDRATION_LAST_STUFEN, HYDRATION_SCHWERLAST_STUFE, hydrationBudgetUeberschritten, hydrationFaelleFuerStufe, hydrationTeilbericht, hydrationWarteMindestMs } from "./lib/hydration-matrix.mjs";
 import { spawn } from "node:child_process";
 import { leseLast, zaehleEigeneBurner } from "./lib/lastmessung.mjs";
 import { createHash } from "node:crypto";
@@ -404,7 +404,15 @@ let sprachmarkePruefung = null;
 async function pruefeSprachmarkeMitVerzoegerung() {
   const p4Start = Date.now();
   const pfade = {};
-  const stufen = HYDRATION_LAST_STUFEN.map((n) => hydrationFaelleFuerStufe(n));
+  const schwerlast = process.env.W8_P1_SCHWERLAST === "1";
+  const aktiveStufen = schwerlast ? [HYDRATION_SCHWERLAST_STUFE] : HYDRATION_LAST_STUFEN;
+  const budgetS = Number.isFinite(Number(process.env.HAUSBOARD_HYDRATION_BUDGET_S)) && Number(process.env.HAUSBOARD_HYDRATION_BUDGET_S) > 0
+    ? Number(process.env.HAUSBOARD_HYDRATION_BUDGET_S)
+    : Number(HYDRATION_LASTPROFIL.zeitbudgetS ?? HYDRATION_LASTPROFIL.maxLaufzeitS);
+  const budgetMs = budgetS * 1000;
+  const budgetErreicht = () => hydrationBudgetUeberschritten(budgetMs, Date.now() - p4Start);
+  let abgebrochen = false;
+  const stufen = aktiveStufen.map((n) => hydrationFaelleFuerStufe(n));
   const faelle = stufen.flatMap((s) => s.faelle);
   const lastVorher = leseLast();
   const eigeneVorher = zaehleEigeneBurner();
@@ -461,9 +469,17 @@ async function pruefeSprachmarkeMitVerzoegerung() {
       lastNachher: lastStufeNachher,
     });
   }
-  for (const stufe of stufen) {
+  stufenSchleife: for (const stufe of stufen) {
+    if (budgetErreicht()) {
+      abgebrochen = true;
+      break;
+    }
     await mitStufe(stufe, async () => {
     for (const fall of stufe.faelle) {
+      if (budgetErreicht()) {
+        abgebrochen = true;
+        break;
+      }
       const { route, delayMs, key } = fall;
       const ctx = await browser.newContext({
         viewport: { width: 390, height: 844 },
@@ -605,34 +621,52 @@ async function pruefeSprachmarkeMitVerzoegerung() {
         gibFrei();
         await ctx.close().catch(() => undefined);
       }
+      if (budgetErreicht()) {
+        abgebrochen = true;
+        break;
+      }
     }
-
     });
+    if (abgebrochen) break stufenSchleife;
   }
   const lastNachher = leseLast();
   const eigeneNachher = zaehleEigeneBurner();
   const eigeneWaehrendMax = stufenErgebnis.reduce((m, s) => Math.max(m, s.eigeneWaehrend), 0);
   const profil = HYDRATION_LASTPROFIL;
   const sprachmarkeDauerS = Number(((Date.now() - p4Start) / 1000).toFixed(2));
-  const zeitbudgetS = Number(profil.zeitbudgetS ?? profil.maxLaufzeitS);
-  const zeitbudgetOk = Number.isFinite(zeitbudgetS) && zeitbudgetS > 0 && sprachmarkeDauerS <= zeitbudgetS;
+  const zeitbudgetS = budgetS;
+  const budgetUeberschritten = budgetErreicht();
+  const zeitbudgetOk = !budgetUeberschritten && !abgebrochen;
+  const teilbericht = hydrationTeilbericht({
+    faelle,
+    pfade,
+    stufen: stufenErgebnis,
+    dauerS: sprachmarkeDauerS,
+    budgetS,
+    abgebrochen,
+  });
   sprachmarkePruefung = {
     ok:
       Object.keys(pfade).length === faelle.length &&
       Object.values(pfade).every((p) => p.ok) &&
-      stufenErgebnis.length === HYDRATION_LAST_STUFEN.length &&
+      stufenErgebnis.length === aktiveStufen.length &&
       stufenErgebnis.every((s) => s.ok) &&
       zeitbudgetOk,
     dauerS: sprachmarkeDauerS,
     zeitbudgetS,
     zeitbudgetOk,
+    budgetS,
+    budgetUeberschritten,
+    abgebrochen,
+    schwerlast,
     delaysMs: HYDRATION_DELAYS_MS,
-    lastStufen: HYDRATION_LAST_STUFEN,
+    lastStufen: aktiveStufen,
     routes: [...new Set(faelle.map((f) => f.route))],
+    teilbericht,
     last: {
       profil: profil.beschreibung,
       eigeneBurner: profil.eigeneBurner,
-      eigeneBurnerMax: Math.max(...HYDRATION_LAST_STUFEN),
+      eigeneBurnerMax: Math.max(...aktiveStufen),
       eigeneWaehrend: eigeneWaehrendMax,
       vorher: lastVorher,
       nachher: lastNachher,
@@ -642,6 +676,38 @@ async function pruefeSprachmarkeMitVerzoegerung() {
     },
     pfade,
   };
+  check(
+    "Hydrationsmatrix Zeitbudget und Teilbericht",
+    zeitbudgetOk && Object.keys(pfade).length === faelle.length && stufenErgebnis.length === aktiveStufen.length,
+    `${stufenErgebnis.length}/${aktiveStufen.length} Stufen, ${Object.keys(pfade).length}/${faelle.length} Faelle in ${sprachmarkeDauerS} s (Budget ${budgetS} s), budgetUeberschritten=${budgetUeberschritten}, abgebrochen=${abgebrochen}, offeneRouten=${teilbericht.offeneRouten.join("/") || "-"}`,
+  );
+}
+await pruefeSprachmarkeMitVerzoegerung();
+if (sprachmarkePruefung?.budgetUeberschritten || sprachmarkePruefung?.abgebrochen) {
+  try {
+    fs.mkdirSync(path.join(ROOT, "screenshots", "w10"), { recursive: true });
+    fs.writeFileSync(
+      path.join(ROOT, "screenshots", "w10", "w10-p1-ergebnis.json"),
+      JSON.stringify(
+        {
+          generatedAt: new Date().toISOString(),
+          scanDauerS: 0,
+          budgetAbbruch: true,
+          sprachmarke: sprachmarkePruefung,
+        },
+        null,
+        2,
+      ),
+    );
+  } catch {
+    // Ergebnisdatei ist nur Beleg; der Abbruch haengt nicht davon ab.
+  }
+  console.error(
+    `\nW8 P1: Hydrations-Budget ${sprachmarkePruefung.budgetS} s ueberschritten nach ${sprachmarkePruefung.dauerS} s – Teilbericht ${sprachmarkePruefung.teilbericht.faelleGeprueft}/${sprachmarkePruefung.teilbericht.faelleGesamt} Faelle, offen ${sprachmarkePruefung.teilbericht.faelleOffen}.`,
+  );
+  await browser.close().catch(() => undefined);
+  await cleanup();
+  process.exit(1);
 }
 await pruefeSprachmarkeMitVerzoegerung();
 const allow = inhaltsAllowlist();

@@ -1,0 +1,392 @@
+{
+  "generatedAt": "2027-01-02T17:47:40.184Z",
+  "scanDauerS": 52.8,
+  "arbeiter": 8,
+  "seiten": 118,
+  "reste": 0,
+  "resteDetails": [],
+  "sprachmarke": {
+    "ok": true,
+    "dauerS": 24.32,
+    "zeitbudgetS": 360,
+    "zeitbudgetOk": true,
+    "budgetS": 360,
+    "budgetUeberschritten": false,
+    "abgebrochen": false,
+    "schwerlast": true,
+    "delaysMs": [
+      600,
+      1200,
+      1800
+    ],
+    "lastStufen": [
+      28
+    ],
+    "routes": [
+      "/tv/einkauf",
+      "/tv/budget"
+    ],
+    "teilbericht": {
+      "budgetUeberschritten": false,
+      "abgebrochen": false,
+      "dauerS": 24.32,
+      "budgetS": 360,
+      "faelleGesamt": 6,
+      "faelleGeprueft": 6,
+      "faelleOk": 6,
+      "faelleOffen": 0,
+      "offeneRouten": [],
+      "stufenGesamt": 1,
+      "stufenGeprueft": 1,
+      "stufen": [
+        {
+          "eigeneBurner": 28,
+          "routen": [
+            "/tv/einkauf",
+            "/tv/budget"
+          ],
+          "faelle": 6,
+          "ok": true,
+          "eigeneVorher": 0,
+          "eigeneWaehrend": 28,
+          "eigeneNachher": 0,
+          "lastVorher": 13.16,
+          "lastWaehrend": 14.35,
+          "lastNachher": 18.95
+        }
+      ]
+    },
+    "last": {
+      "profil": "Laststufen 0/2/4/8/12/16/20/24 eigene Burner (yes, HAUSBOARD_BURNER=1, Prozessgruppe je Burner), Zeitbudget 360 s; optionaler Schwerlastlauf Stufe 28",
+      "eigeneBurner": 4,
+      "eigeneBurnerMax": 28,
+      "eigeneWaehrend": 28,
+      "vorher": 13.16,
+      "nachher": 18.95,
+      "eigeneVorher": 0,
+      "eigeneNachher": 0,
+      "stufen": [
+        {
+          "eigeneBurner": 28,
+          "routen": [
+            "/tv/einkauf",
+            "/tv/budget"
+          ],
+          "faelle": 6,
+          "ok": true,
+          "eigeneVorher": 0,
+          "eigeneWaehrend": 28,
+          "eigeneNachher": 0,
+          "lastVorher": 13.16,
+          "lastWaehrend": 14.35,
+          "lastNachher": 18.95
+        }
+      ]
+    },
+    "pfade": {
+      "/tv/einkauf@600ms": {
+        "key": "/tv/einkauf@600ms",
+        "route": "/tv/einkauf",
+        "delayMs": 600,
+        "ok": true,
+        "chunkAnfragen": 26,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 1551,
+        "mindestWarteMs": 360,
+        "textMs": 1835,
+        "erwartet": [
+          "Open on the television",
+          "The TV view is built for the large screen",
+          "Control it on the phone"
+        ],
+        "erwartetGefunden": [
+          "Open on the television",
+          "The TV view is built for the large screen",
+          "Control it on the phone"
+        ],
+        "verboten": [
+          "Am Fernseher öffnen",
+          "Die TV-Ansicht",
+          "Fernbedienung"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remo",
+        "textNachher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remote instead of opening it in this small window."
+      },
+      "/tv/budget@600ms": {
+        "key": "/tv/budget@600ms",
+        "route": "/tv/budget",
+        "delayMs": 600,
+        "ok": true,
+        "chunkAnfragen": 26,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 1461,
+        "mindestWarteMs": 360,
+        "textMs": 1741,
+        "erwartet": [
+          "Open on the television",
+          "The TV view is built for the large screen",
+          "Control it on the phone"
+        ],
+        "erwartetGefunden": [
+          "Open on the television",
+          "The TV view is built for the large screen",
+          "Control it on the phone"
+        ],
+        "verboten": [
+          "Am Fernseher öffnen",
+          "Die TV-Ansicht",
+          "Fernbedienung"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remo",
+        "textNachher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remote instead of opening it in this small window."
+      },
+      "/tv/einkauf@1200ms": {
+        "key": "/tv/einkauf@1200ms",
+        "route": "/tv/einkauf",
+        "delayMs": 1200,
+        "ok": true,
+        "chunkAnfragen": 26,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 2097,
+        "mindestWarteMs": 720,
+        "textMs": 2389,
+        "erwartet": [
+          "Open on the television",
+          "The TV view is built for the large screen",
+          "Control it on the phone"
+        ],
+        "erwartetGefunden": [
+          "Open on the television",
+          "The TV view is built for the large screen",
+          "Control it on the phone"
+        ],
+        "verboten": [
+          "Am Fernseher öffnen",
+          "Die TV-Ansicht",
+          "Fernbedienung"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remo",
+        "textNachher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remote instead of opening it in this small window."
+      },
+      "/tv/budget@1200ms": {
+        "key": "/tv/budget@1200ms",
+        "route": "/tv/budget",
+        "delayMs": 1200,
+        "ok": true,
+        "chunkAnfragen": 26,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 2403,
+        "mindestWarteMs": 720,
+        "textMs": 2686,
+        "erwartet": [
+          "Open on the television",
+          "The TV view is built for the large screen",
+          "Control it on the phone"
+        ],
+        "erwartetGefunden": [
+          "Open on the television",
+          "The TV view is built for the large screen",
+          "Control it on the phone"
+        ],
+        "verboten": [
+          "Am Fernseher öffnen",
+          "Die TV-Ansicht",
+          "Fernbedienung"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remo",
+        "textNachher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remote instead of opening it in this small window."
+      },
+      "/tv/einkauf@1800ms": {
+        "key": "/tv/einkauf@1800ms",
+        "route": "/tv/einkauf",
+        "delayMs": 1800,
+        "ok": true,
+        "chunkAnfragen": 26,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 2751,
+        "mindestWarteMs": 1080,
+        "textMs": 3028,
+        "erwartet": [
+          "Open on the television",
+          "The TV view is built for the large screen",
+          "Control it on the phone"
+        ],
+        "erwartetGefunden": [
+          "Open on the television",
+          "The TV view is built for the large screen",
+          "Control it on the phone"
+        ],
+        "verboten": [
+          "Am Fernseher öffnen",
+          "Die TV-Ansicht",
+          "Fernbedienung"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remo",
+        "textNachher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remote instead of opening it in this small window."
+      },
+      "/tv/budget@1800ms": {
+        "key": "/tv/budget@1800ms",
+        "route": "/tv/budget",
+        "delayMs": 1800,
+        "ok": true,
+        "chunkAnfragen": 26,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 3017,
+        "mindestWarteMs": 1080,
+        "textMs": 3333,
+        "erwartet": [
+          "Open on the television",
+          "The TV view is built for the large screen",
+          "Control it on the phone"
+        ],
+        "erwartetGefunden": [
+          "Open on the television",
+          "The TV view is built for the large screen",
+          "Control it on the phone"
+        ],
+        "verboten": [
+          "Am Fernseher öffnen",
+          "Die TV-Ansicht",
+          "Fernbedienung"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remo",
+        "textNachher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remote instead of opening it in this small window."
+      }
+    }
+  },
+  "quellenindex": {
+    "quelle": "kalt neu gebaut",
+    "dauerMs": 2543,
+    "anzahl": 196,
+    "schluessel": "6a3fd92b2ece008bf0caeb6b71b65230f7fc737a1375e3c11d08d6cf34f2bee4"
+  },
+  "seitenzeiten": {
+    "statistik": {
+      "summe": 356476,
+      "mittel": 3021,
+      "median": 2213,
+      "p90": 4163
+    },
+    "summeKategorien": {
+      "nav": 94007,
+      "warten": 229481,
+      "spezial": 1241,
+      "text": 3726,
+      "screenshot": 27331
+    },
+    "top20": [
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-duell-ergebnis",
+        "art": "tv",
+        "gesamt": 16024
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-duell",
+        "art": "tv",
+        "gesamt": 16006
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-duell-sieg",
+        "art": "tv",
+        "gesamt": 14930
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-live",
+        "art": "tv",
+        "gesamt": 13715
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-zug",
+        "art": "tv",
+        "gesamt": 12686
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-zoll",
+        "art": "tv",
+        "gesamt": 12561
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-ergebnis",
+        "art": "tv",
+        "gesamt": 7533
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-minigame-zweirad",
+        "art": "tv",
+        "gesamt": 5499
+      },
+      {
+        "route": "/tv/schwarzmarkt?test_dialog=schwarzmarkt-lauf",
+        "art": "tv",
+        "gesamt": 5096
+      },
+      {
+        "route": "/essen/sammlung",
+        "art": "admin",
+        "gesamt": 4510
+      },
+      {
+        "route": "/tv/figur?test_dialog=figur-pose",
+        "art": "tv",
+        "gesamt": 4373
+      },
+      {
+        "route": "/personen",
+        "art": "admin",
+        "gesamt": 4163
+      },
+      {
+        "route": "/tag",
+        "art": "admin",
+        "gesamt": 3984
+      },
+      {
+        "route": "/",
+        "art": "admin",
+        "gesamt": 3958
+      },
+      {
+        "route": "/mehr",
+        "art": "admin",
+        "gesamt": 3646
+      },
+      {
+        "route": "/tv/figur",
+        "art": "tv",
+        "gesamt": 3457
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-minigame-turm",
+        "art": "tv",
+        "gesamt": 3403
+      },
+      {
+        "route": "/familieparty/pad?zustand=minigame-karte",
+        "art": "admin",
+        "gesamt": 3297
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-gabelung",
+        "art": "tv",
+        "gesamt": 3278
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-live&brett=2d",
+        "art": "tv",
+        "gesamt": 3220
+      }
+    ]
+  }
+}

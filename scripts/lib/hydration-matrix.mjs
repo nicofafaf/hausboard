@@ -81,13 +81,24 @@ export const SPRACHMARKE_FAELLE = [
  * /tv/budget); die Routen sind ueber die Stufen disjunkt. Zeitbudget 360 s.
  */
 export const HYDRATION_LAST_STUFEN = [0, 2, 4, 8, 12, 16, 20, 24];
+// W38 P4: optionaler Schwerlastlauf mit Stufe 28 auf zwei TV-Routen (6 Faelle).
+export const HYDRATION_SCHWERLAST_STUFE = 28;
+export const HYDRATION_SCHWERLAST_ROUTEN = ["/tv/einkauf", "/tv/budget"];
 
 export const HYDRATION_LASTPROFIL = {
   eigeneBurner: 4,
   stufen: HYDRATION_LAST_STUFEN,
-  beschreibung: "Laststufen 0/2/4/8/12/16/20/24 eigene Burner (yes, HAUSBOARD_BURNER=1, Prozessgruppe je Burner), Zeitbudget 360 s",
+  beschreibung: "Laststufen 0/2/4/8/12/16/20/24 eigene Burner (yes, HAUSBOARD_BURNER=1, Prozessgruppe je Burner), Zeitbudget 360 s; optionaler Schwerlastlauf Stufe 28",
   maxLaufzeitS: 360,
   zeitbudgetS: 360,
+  schwerlast: {
+    stufe: HYDRATION_SCHWERLAST_STUFE,
+    routen: HYDRATION_SCHWERLAST_ROUTEN,
+    faelle: HYDRATION_SCHWERLAST_ROUTEN.length * HYDRATION_DELAYS_MS.length,
+    delaysMs: HYDRATION_DELAYS_MS,
+    beschreibung:
+      "Optionaler Schwerlastlauf mit Stufe 28 eigenen Burnern auf /tv/einkauf und /tv/budget (3 Delays = 6 Faelle), nur per W8_P1_SCHWERLAST=1.",
+  },
 };
 
 export function hydrationFaelle() {
@@ -100,9 +111,60 @@ export function hydrationFaelle() {
   return out;
 }
 
-/** W35 P4: Faelle einer Laststufe; die Routen sind als zusammenhaengende Bloecke disjunkt. */
+/** W38 P4: Schwerlastfaelle Stufe 28 auf den zwei TV-Routen. */
+export function hydrationSchwerlastFaelle() {
+  const faelle = [];
+  for (const delayMs of HYDRATION_DELAYS_MS) {
+    for (const fall of SPRACHMARKE_FAELLE) {
+      if (!HYDRATION_SCHWERLAST_ROUTEN.includes(fall.route)) continue;
+      faelle.push({ ...fall, delayMs, key: `${fall.route}@${delayMs}ms` });
+    }
+  }
+  return faelle;
+}
+
+/** W38 P4: Harte Laufzeitbremse: Budget ueberschritten, sobald Dauer > Budget. */
+export function hydrationBudgetUeberschritten(budgetMs, dauerMs) {
+  const budget = Number(budgetMs);
+  const dauer = Number(dauerMs);
+  if (!Number.isFinite(budget) || budget <= 0 || !Number.isFinite(dauer)) return false;
+  return dauer > budget;
+}
+
+/** W38 P4: Teilbericht fuer einen (abgebrochenen) Hydrationslauf. */
+export function hydrationTeilbericht({ faelle = [], pfade = {}, stufen = [], dauerS = 0, budgetS = 0, abgebrochen = false } = {}) {
+  const liste = Array.isArray(faelle) ? faelle : [];
+  const pfadMap = pfade && typeof pfade === "object" ? pfade : {};
+  const geprueft = liste.filter((f) => f && Object.prototype.hasOwnProperty.call(pfadMap, f.key));
+  const offen = liste.filter((f) => !f || !Object.prototype.hasOwnProperty.call(pfadMap, f.key));
+  const offeneRouten = [...new Set(offen.map((f) => f?.route).filter(Boolean))];
+  return {
+    budgetUeberschritten: hydrationBudgetUeberschritten(Number(budgetS) * 1000, Number(dauerS) * 1000),
+    abgebrochen: Boolean(abgebrochen),
+    dauerS: Number(dauerS),
+    budgetS: Number(budgetS),
+    faelleGesamt: liste.length,
+    faelleGeprueft: geprueft.length,
+    faelleOk: geprueft.filter((f) => pfadMap[f.key]?.ok === true).length,
+    faelleOffen: offen.length,
+    offeneRouten,
+    stufenGesamt: Array.isArray(stufen) ? stufen.length : 0,
+    stufenGeprueft: Array.isArray(stufen) ? stufen.length : 0,
+    stufen: Array.isArray(stufen) ? stufen : [],
+  };
+}
+
+/** W35 P4/W38 P4: Faelle einer Laststufe; die Routen sind als zusammenhaengende Bloecke disjunkt; Stufe 28 ist der Schwerlastlauf. */
 export function hydrationFaelleFuerStufe(eigeneBurner) {
   const stufe = Number(eigeneBurner) || 0;
+  if (stufe === HYDRATION_SCHWERLAST_STUFE) {
+    return {
+      eigeneBurner: HYDRATION_SCHWERLAST_STUFE,
+      routen: [...HYDRATION_SCHWERLAST_ROUTEN],
+      faelle: hydrationSchwerlastFaelle(),
+      schwerlast: true,
+    };
+  }
   const gefunden = HYDRATION_LAST_STUFEN.indexOf(stufe);
   const index = gefunden >= 0 ? gefunden : 0;
   const anzahlStufen = HYDRATION_LAST_STUFEN.length;
@@ -119,7 +181,7 @@ export function hydrationFaelleFuerStufe(eigeneBurner) {
       faelle.push({ ...fall, delayMs, key: `${fall.route}@${delayMs}ms` });
     }
   }
-  return { eigeneBurner: stufe, routen, faelle };
+  return { eigeneBurner: stufe, routen, faelle, schwerlast: false };
 }
 
 /** Mindestwartezeit, damit die Marke nicht vor der verzoegerten Hydration erscheint. */

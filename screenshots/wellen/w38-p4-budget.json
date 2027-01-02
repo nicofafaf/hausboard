@@ -1,0 +1,146 @@
+{
+  "generatedAt": "2027-01-02T17:45:48.448Z",
+  "scanDauerS": 0,
+  "budgetAbbruch": true,
+  "sprachmarke": {
+    "ok": false,
+    "dauerS": 12.21,
+    "zeitbudgetS": 3,
+    "zeitbudgetOk": false,
+    "budgetS": 3,
+    "budgetUeberschritten": true,
+    "abgebrochen": true,
+    "schwerlast": false,
+    "delaysMs": [
+      600,
+      1200,
+      1800
+    ],
+    "lastStufen": [
+      0,
+      2,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24
+    ],
+    "routes": [
+      "/",
+      "/einkauf",
+      "/personen",
+      "/mehr",
+      "/ausgaben",
+      "/tv",
+      "/einstellungen",
+      "/tv/koppeln",
+      "/tv/buehne",
+      "/tv/uebersicht",
+      "/tv/einkauf",
+      "/tv/budget"
+    ],
+    "teilbericht": {
+      "budgetUeberschritten": true,
+      "abgebrochen": true,
+      "dauerS": 12.21,
+      "budgetS": 3,
+      "faelleGesamt": 36,
+      "faelleGeprueft": 1,
+      "faelleOk": 1,
+      "faelleOffen": 35,
+      "offeneRouten": [
+        "/einkauf",
+        "/",
+        "/personen",
+        "/mehr",
+        "/ausgaben",
+        "/tv",
+        "/einstellungen",
+        "/tv/koppeln",
+        "/tv/buehne",
+        "/tv/uebersicht",
+        "/tv/einkauf",
+        "/tv/budget"
+      ],
+      "stufenGesamt": 1,
+      "stufenGeprueft": 1,
+      "stufen": [
+        {
+          "eigeneBurner": 0,
+          "routen": [
+            "/",
+            "/einkauf"
+          ],
+          "faelle": 6,
+          "ok": false,
+          "eigeneVorher": 0,
+          "eigeneWaehrend": 0,
+          "eigeneNachher": 0,
+          "lastVorher": 1.97,
+          "lastWaehrend": 1.97,
+          "lastNachher": 1.66
+        }
+      ]
+    },
+    "last": {
+      "profil": "Laststufen 0/2/4/8/12/16/20/24 eigene Burner (yes, HAUSBOARD_BURNER=1, Prozessgruppe je Burner), Zeitbudget 360 s; optionaler Schwerlastlauf Stufe 28",
+      "eigeneBurner": 4,
+      "eigeneBurnerMax": 24,
+      "eigeneWaehrend": 0,
+      "vorher": 1.97,
+      "nachher": 1.66,
+      "eigeneVorher": 0,
+      "eigeneNachher": 0,
+      "stufen": [
+        {
+          "eigeneBurner": 0,
+          "routen": [
+            "/",
+            "/einkauf"
+          ],
+          "faelle": 6,
+          "ok": false,
+          "eigeneVorher": 0,
+          "eigeneWaehrend": 0,
+          "eigeneNachher": 0,
+          "lastVorher": 1.97,
+          "lastWaehrend": 1.97,
+          "lastNachher": 1.66
+        }
+      ]
+    },
+    "pfade": {
+      "/@600ms": {
+        "key": "/@600ms",
+        "route": "/",
+        "delayMs": 600,
+        "ok": true,
+        "chunkAnfragen": 19,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 746,
+        "mindestWarteMs": 360,
+        "textMs": 976,
+        "erwartet": [
+          "Today",
+          "Control TV",
+          "Game night today"
+        ],
+        "erwartetGefunden": [
+          "Today",
+          "Control TV",
+          "Game night today"
+        ],
+        "verboten": [
+          "Heute",
+          "Bereiche",
+          "Zuhause"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "HAUSBOARD\n\n--:--\nControl TV\n\nSaturday 2 January\n\nToday\n\n8 tasks open today. No waste dates set.\n\nGame night today\n\n0 of ",
+        "textNachher": "HAUSBOARD\n\n18:45\nControl TV\n\nSaturday 2 January\n\nToday\n\n8 tasks open today. No waste dates set.\n\nGame night today\n\n0 of 5\n8 tasks open\nFigure\nNico\nToday\nEveryday\nKitchen\nGames\nHouse\nBack\nStart"
+      }
+    }
+  }
+}
