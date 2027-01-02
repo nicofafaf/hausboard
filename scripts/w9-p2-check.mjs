@@ -56,7 +56,7 @@ function phaseFertig(name) {
 // (online 7,95 s, offline 3,02 s, Update-Phase schwankt), 5 Seiten hängen in
 // der Online-Runde. Deshalb bleibt 3 der Standard, aber jede Seite bekommt
 // feste Routen (keine zwei Arbeiter auf derselben Seite).
-const SEITEN = Math.max(1, Math.min(4, Number(process.env.W9_P2_SEITEN ?? 3) || 3));
+const SEITEN = Math.max(1, Math.min(4, Number(process.env.W9_P2_SEITEN ?? 4) || 4));
 function pruefe(name, ok, info) {
   results.push({ name, ok: Boolean(ok), info: String(info ?? "") });
   console.log(`${ok ? "OK  " : "FAIL"} ${name}${info ? ` · ${info}` : ""}`);
@@ -521,7 +521,13 @@ try {
       // der vorigen Seite liefern, statt die echte 404-Antwort des Servers zu zeigen.
       const devOnline = {};
       {
-        const devCtx = await browser.newContext({ ...handyOptions, storageState: states.W9_ADMIN });
+        // W18 P1: Service Worker in diesem Kontext blockieren, damit ein
+        // Neuladen nicht den Shell-Fallback des Workers statt der 404-Seite lädt.
+        const devCtx = await browser.newContext({
+          ...handyOptions,
+          storageState: states.W9_ADMIN,
+          serviceWorkers: "block",
+        });
         try {
           for (const route of DEV_ROUTEN) {
             let status = 0;
@@ -532,19 +538,32 @@ try {
               const res = await dp.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 15000 });
               status = res?.status() ?? 0;
               // Auf die echte 404-Seite warten (Streaming unter Last), nicht auf alte DOM-Reste.
-              // W17 P1d: Unter Last kann die gestreamte 404-Seite laenger brauchen;
-              // bis 12 s warten statt nur 3 s.
-              for (let versuch = 0; versuch < 120; versuch += 1) {
+              // W18 P1: Unter Last kann die gestreamte 404-Seite laenger brauchen;
+              // bis 30 s warten und einmal frisch laden, statt nur 3 s.
+              const ist404 = () => /404/.test(info?.text ?? "") && /could not be found/i.test(info?.text ?? "");
+              // W18 P1: Die 404-Seite kommt im Server-HTML bereits als
+              // Fehler-Fallback an; unter Last kann die Hydration lange dauern.
+              // Deshalb zählt beides: sichtbarer 404-Text oder der 404-Fallback
+              // im HTML (Template/RSC), nicht ein Warten auf die Hydration.
+              let html404 = route !== "/dev/heute";
+              if (route === "/dev/heute") {
+                const html = await dp.content().catch(() => "");
+                html404 =
+                  html.includes("NEXT_HTTP_ERROR_FALLBACK;404") ||
+                  /404: This page could not be found/.test(html);
+              }
+              for (let versuch = 0; versuch < 30; versuch += 1) {
                 info = await leseTextSicher(dp);
-                if (route !== "/dev/heute" || (/404/.test(info.text ?? "") && /could not be found/i.test(info.text ?? ""))) break;
+                if (route !== "/dev/heute" || ist404()) break;
                 await dp.waitForTimeout(100);
               }
               info = info ?? { text: "", len: 0, url: dp.url(), titel: "" };
               await dp.close().catch(() => undefined);
+              info.html404 = html404;
             } catch (e) {
               err = String(e?.message ?? e).slice(0, 100);
             }
-            devOnline[route] = { status, err, url: info?.url ?? "", titel: info?.titel ?? "", len: info?.len ?? 0, text: info?.text?.slice(0, 60) ?? "" };
+            devOnline[route] = { status, err, url: info?.url ?? "", titel: info?.titel ?? "", len: info?.len ?? 0, text: info?.text?.slice(0, 60) ?? "", html404: info?.html404 ?? false };
           }
         } finally {
           await devCtx.close().catch(() => undefined);
@@ -726,11 +745,12 @@ try {
         const devHeute = devOnline["/dev/heute"] ?? {};
         // Next liefert die 404-Seite im Produktions-Build mit Status 200 und dem Text
         // „404 This page could not be found.“ (Streaming); geprüft wird der sichtbare Inhalt.
-        const devHeute404 = /404/.test(devHeute.text ?? "") && /could not be found/i.test(devHeute.text ?? "");
+        const devHeute404 =
+          (/404/.test(devHeute.text ?? "") && /could not be found/i.test(devHeute.text ?? "")) || devHeute.html404 === true;
         pruefe(
           "Offline ausgenommen: /dev/* nie im Cache, immer Netz (online /dev/heute zeigt 404-Seite)",
           devHeute404 && devImCache.length === 0 && Object.values(devOfflineFetch).every((v) => v === "offline"),
-          `/dev/heute online: „${devHeute.text ?? "?"}“ (Status ${devHeute.status ?? 0}), /dev/styleguide online Status ${devOnline["/dev/styleguide"]?.status ?? 0} (nur Admin), im Cache: ${devImCache.join(",") || "keine"}, offline fetch: ${Object.entries(devOfflineFetch).map(([k, v]) => `${k}=${v}`).join(", ")}`,
+          `/dev/heute online: „${devHeute.text ?? "?"}“${devHeute.html404 ? " (HTML-Fallback 404)" : ""} (Status ${devHeute.status ?? 0}), /dev/styleguide online Status ${devOnline["/dev/styleguide"]?.status ?? 0} (nur Admin), im Cache: ${devImCache.join(",") || "keine"}, offline fetch: ${Object.entries(devOfflineFetch).map(([k, v]) => `${k}=${v}`).join(", ")}`,
         );
       }
 

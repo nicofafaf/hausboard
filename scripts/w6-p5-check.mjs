@@ -353,7 +353,7 @@ const browser = await chromium.launch({
 });
 
 try {
-  const ergebnisse = await pool(routes, 3, async (route) => {
+  const ergebnisse = await pool(routes, 4, async (route) => {
     const ctx = await browser.newContext({
       viewport: { width: 1280, height: 720 },
       storageState: TV_STATE,
@@ -450,9 +450,9 @@ try {
         }
       }
       let data = await page.evaluate(analyse);
-      // W15: Ging der Fokusstart beim Warten auf die Hydration verloren (unter
-      // Last möglich), Seite frisch laden und denselben Zustand erneut messen.
-      if (!data.focusStart.visible) {
+      // W15/W18: Ging der Fokusstart beim Warten auf die Hydration verloren
+      // (unter extremer Last möglich), Seite bis zu zweimal frisch laden.
+      for (let versuch = 0; versuch < 2 && !data.focusStart.visible; versuch += 1) {
         await page.goto(`${BASE}${route}`, { waitUntil: "domcontentloaded", timeout: PAGE_TIMEOUT }).catch(() => undefined);
         {
           const endeFokus2 = Date.now() + 30000;
@@ -488,22 +488,28 @@ try {
 
       // Fokusring: ein Tastendruck Tab, danach messen; unter Last kann der
       // Fokus/Ring erst nach der Hydration kommen, daher bis 3 Versuche.
+      // W18 P1: Unter Last kann der Fokusring nach einem Tab kurz fehlen;
+      // groesszuegig nachfassen, bevor "kein Fokusring" gemeldet wird.
       let ring = await page.evaluate(ringMessen);
-      for (let versuch = 0; versuch < 5 && !ring.ok; versuch += 1) {
+      for (let versuch = 0; versuch < 8 && !ring.ok; versuch += 1) {
         await page.keyboard.press("Tab");
-        await page.waitForTimeout(400 + versuch * 150);
+        await page.waitForTimeout(450 + versuch * 200);
         ring = await page.evaluate(ringMessen);
       }
       if (!ring.ok) {
         // Manche Seiten fangen Tab ab; dann erstes Ziel direkt fokussieren.
-        await page.evaluate(() => {
-          const el = document.querySelector("a[href], button, [tabindex]:not([tabindex='-1'])");
-          el?.focus?.();
-        });
-        await page.waitForTimeout(500);
-        const ring2 = await page.evaluate(ringMessen);
-        entry.ring = ring2.ok ? ring2 : ring;
-        if (!ring.ok && !ring2.ok) entry.reasons.push("kein Fokusring");
+        for (let versuch = 0; versuch < 4 && !ring.ok; versuch += 1) {
+          await page.evaluate(() => {
+            const el = document.querySelector("a[href], button, [tabindex]:not([tabindex='-1'])");
+            el?.focus?.();
+          });
+          await page.keyboard.press("Tab");
+          await page.waitForTimeout(600);
+          const ring2 = await page.evaluate(ringMessen);
+          if (ring2.ok) ring = ring2;
+        }
+        entry.ring = ring;
+        if (!ring.ok) entry.reasons.push("kein Fokusring");
       } else {
         entry.ring = ring;
       }

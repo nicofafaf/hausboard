@@ -321,10 +321,21 @@ try {
       locale: "de-DE",
     });
     const page = await ctx.newPage();
+    // W18 P1: Die Dia-Show wechselt alle 12 s; bis zur Foto-Folie sind es
+    // 24 s. Statt real zu warten, die Uhr der Seite vorstellen.
+    await page.clock.install();
     await page.goto(`${base}/tv`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector("[data-tvh-root]", { timeout: 15000 });
     await begrSchliessen(page, "tv");
-    await page.waitForSelector('[data-tvh-folie="heute-im-haus"][data-active="true"]', { timeout: 34000 });
+    // W18 P1: Unter Last kann die Hydration nach dem 24-s-Sprung noch laufen;
+    // dann weitere 12-s-Schritte vorstellen, bis die Foto-Folie aktiv ist.
+    const fotoFolie = '[data-tvh-folie="heute-im-haus"][data-active="true"]';
+    for (let versuch = 0; versuch < 5; versuch += 1) {
+      await page.clock.fastForward(versuch === 0 ? 24_000 : 12_000);
+      const da = await page.waitForSelector(fotoFolie, { timeout: 5000 }).then(() => true).catch(() => false);
+      if (da) break;
+    }
+    await page.waitForSelector(fotoFolie, { timeout: 15000 });
     await page.waitForTimeout(400);
     const info = await page.evaluate(() => {
       const imgs = Array.from(document.querySelectorAll("[data-tvh-fotos] img[data-tvh-foto-person]"));

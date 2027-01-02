@@ -326,17 +326,19 @@ try {
               klickeSicher(page, "[data-update-neu]"),
             ]);
           });
-          await page.waitForTimeout(1800);
+          // W18 P1: Unter Last braucht der neue Worker bis zum neuen Cache laenger;
+          // bis 15 s nachfassen und bei Bedarf einmal neu laden.
           let after = await page.evaluate(async () => ({
             marker: window.__w7ReloadMarker ?? null,
             caches: (await caches.keys()).filter((n) => n.startsWith("hausboard-shell")),
             controller: Boolean(navigator.serviceWorker.controller),
           }));
-          // Der neue Worker kann direkt nach dem Neuladen aktiv werden und den
-          // alten Cache räumen; ein weiterer Aufruf füllt seinen Cache wieder.
-          if (after.marker === null && !after.caches.includes(thirdName)) {
-            await page.reload({ waitUntil: "domcontentloaded" });
-            await page.waitForTimeout(1200);
+          for (let versuch = 0; versuch < 60; versuch += 1) {
+            if (after.marker === null && after.caches.includes(thirdName)) break;
+            if (versuch === 8 && after.marker === null && !after.caches.includes(thirdName)) {
+              await page.reload({ waitUntil: "domcontentloaded" }).catch(() => undefined);
+            }
+            await page.waitForTimeout(250);
             after = await page.evaluate(async () => ({
               marker: window.__w7ReloadMarker ?? null,
               caches: (await caches.keys()).filter((n) => n.startsWith("hausboard-shell")),
@@ -387,7 +389,8 @@ try {
       });
       const stops = [];
       const seen = new Set();
-      for (let i = 0; i < 14; i++) {
+      let fehlversuche = 0;
+      for (let i = 0; i < 20; i++) {
         await page.keyboard.press("Tab");
         const el = await page.evaluate(() => {
           const a = document.activeElement;
@@ -413,6 +416,13 @@ try {
           };
         });
         if (!el) {
+          // W18 P1: Unter Last kann der erste Tab vor der Hydration ins Leere
+          // gehen; einige Male nachfassen, bevor der Fokus als verloren gilt.
+          if (stops.length === 0 && fehlversuche < 6) {
+            fehlversuche += 1;
+            await page.waitForTimeout(350);
+            continue;
+          }
           // Nach dem letzten Ziel der Seite ist der Fokus wieder auf body:
           // das ist das natürliche Ende der Tab-Reihenfolge, kein Fehler.
           if (stops.length === 0) {
@@ -472,11 +482,11 @@ try {
       await hideWelcome(ctx);
       const page = await ctx.newPage();
       await page.goto(`${base}/einkauf`, { waitUntil: "domcontentloaded" });
-      await page.waitForSelector("[data-einkauf-kosten]", { timeout: 8000 });
+      await page.waitForSelector("[data-einkauf-kosten]", { timeout: 20000 });
       await page.locator("[data-einkauf-kosten] summary").click();
       await page.waitForTimeout(300);
       const form = page.locator(`[data-ausgaben-betrag="einkauf"][data-ausgaben-id="${itemId}"]`);
-      await form.waitFor({ state: "visible", timeout: 5000 });
+      await form.waitFor({ state: "visible", timeout: 15000 });
       const input = form.locator("input");
       const submit = form.locator('button[type="submit"]');
 
@@ -496,8 +506,13 @@ try {
       // Ungültige Eingabe: ruhiger Fehler, nichts gespeichert.
       await input.fill("abc");
       await mitteKlicken(submit);
-      await page.waitForTimeout(900);
-      const fehlerText = (await form.locator('[role="alert"]').innerText().catch(() => "")).trim();
+      // W18 P1: Unter Last auf die Fehlermeldung warten statt fester 900 ms.
+      let fehlerText = "";
+      for (let versuch = 0; versuch < 50; versuch += 1) {
+        fehlerText = (await form.locator('[role="alert"]').innerText().catch(() => "")).trim();
+        if (fehlerText) break;
+        await page.waitForTimeout(200);
+      }
       const dbNachFehler = await prisma.shoppingItem.findUnique({ where: { id: itemId }, select: { costCents: true } });
       if (fehlerText && dbNachFehler?.costCents === null) {
         ok("kosten-fehler", `„${fehlerText}" — DB bleibt leer`);
@@ -509,7 +524,7 @@ try {
       await input.fill("12,50");
       await mitteKlicken(submit);
       await page.waitForSelector(`[data-ausgaben-betrag="einkauf"][data-ausgaben-id="${itemId}"] [role="status"]`, {
-        timeout: 8000,
+        timeout: 20000,
       });
       await page.waitForTimeout(600);
       const dbNachSave = await prisma.shoppingItem.findUnique({ where: { id: itemId }, select: { costCents: true } });
@@ -522,7 +537,12 @@ try {
         await row.evaluate((k) => k.scrollIntoView({ block: "center", inline: "center" })).catch(() => undefined);
         await page.waitForTimeout(200);
         await row.click({ force: true });
-        await page.waitForTimeout(1200);
+        // W18 P1: Auf das Abhaken in der DB warten (unter Last kann die Server-Aktion dauern).
+        for (let versuch = 0; versuch < 75; versuch += 1) {
+          const stand = await prisma.shoppingItem.findUnique({ where: { id: itemId }, select: { done: true } });
+          if (stand?.done) break;
+          await page.waitForTimeout(200);
+        }
       } else {
         const res = await fetch(`${base}/api/health`).catch(() => null);
         void res;
@@ -531,7 +551,7 @@ try {
       info.push({ schritt: "kosten-abgehakt", ...doneCheck });
 
       await page.goto(`${base}/ausgaben`, { waitUntil: "domcontentloaded" });
-      await page.waitForSelector('[data-ausgaben-wert="monat"]', { timeout: 8000 });
+      await page.waitForSelector('[data-ausgaben-wert="monat"]', { timeout: 20000 });
       await page.waitForTimeout(500);
       const summeText = (await page.locator("[data-ausgaben-wert]").allInnerTexts()).join(" | ").replace(/\s+/g, " ").trim();
       const einkaufListe = (await page.locator("[data-ausgaben-einkauf]").innerText().catch(() => "")).replace(/\s+/g, " ");
@@ -568,6 +588,7 @@ try {
 console.log("");
 console.log(JSON.stringify({ ok: results.length, failed: failures.length, results, failures, info }, null, 2));
 if (failures.length > 0) {
+  for (const f of failures) console.error(`  - ${f.name ?? "?"}: ${f.measured ?? f.info ?? f.fehler ?? ""}`);
   console.error(`\nW7 P5: ${failures.length} Fehler, ${results.length} grün.`);
   process.exit(1);
 }

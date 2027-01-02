@@ -154,10 +154,11 @@ async function pruefeDialog(
   { escape = true, closeSel = null, shot = true, tabRingTest = true, minSize = 44 } = {},
 ) {
   try {
-    await page.waitForSelector(dialogSel, { state: "attached", timeout: 20000 });
+    // W18 P1: Unter schwerer Last braucht der Dialog auch mal ueber 20 s.
+    await page.waitForSelector(dialogSel, { state: "attached", timeout: 40000 });
     // W14: erst wenn das Overlay wirklich layoutet ist (CSS geladen, im Bild).
-    await warteAufOverlay(page, dialogSel, { timeout: 20000 });
-    await warteAufFokus(page, dialogSel, 10000);
+    await warteAufOverlay(page, dialogSel, { timeout: 30000 });
+    await warteAufFokus(page, dialogSel, 15000);
     await page.waitForTimeout(150);
     const f = await fokusInfo(page, dialogSel, minSize);
     if (!f.inside) {
@@ -183,8 +184,10 @@ async function pruefeDialog(
     }
     if (shot) {
       await page.keyboard.press("Shift+Tab").catch(() => {});
-      await page.screenshot({ path: path.join(OUT_W9, `w9-p3-${slug(name)}-390x844.png`) });
-      await page.screenshot({ path: path.join(OUT, `p4-${slug(name)}-390x844.png`) });
+      const shotW9 = path.join(OUT_W9, `w9-p3-${slug(name)}-390x844.png`);
+      await page.screenshot({ path: shotW9 });
+      // W18 P1: Zweiter Beleg ist dasselbe Bild; kopieren statt erneut aufnehmen.
+      fs.copyFileSync(shotW9, path.join(OUT, `p4-${slug(name)}-390x844.png`));
     }
     // Nach dem Screenshot wieder auf den Startfokus, damit Escape/Knopf sicher greift.
     let closed = false;
@@ -918,10 +921,27 @@ async function dialogAufSeite(name, url, dialogSel, optionen = {}) {
   try {
     ctx = await handyCtx(optionen.ctxExtra ?? {});
     const page = await ctx.newPage();
-    await page.goto(`${base}${url}`, { waitUntil: "domcontentloaded" });
-    await warteAufGeladen(page);
-    if (optionen.vorher) await optionen.vorher(page);
-    await pruefeDialog(page, name, dialogSel, optionen);
+    // W18 P1: Der Testdialog kann unter Last einmal fehlen (z. B. wenn die
+    // Weiterleitung auf die Spielseite noch keinen Raum sieht). Dann die
+    // Adresse frisch laden und erneut prüfen, statt sofort rot zu werden.
+    let letzterBefund = "";
+    for (let versuch = 1; versuch <= 3; versuch += 1) {
+      await page.goto(`${base}${url}`, { waitUntil: "domcontentloaded", timeout: 60000 });
+      await warteAufGeladen(page);
+      if (optionen.vorher) await optionen.vorher(page);
+      const da = await page
+        .waitForSelector(dialogSel, { state: "attached", timeout: 15000 })
+        .then(() => true)
+        .catch(() => false);
+      if (da) {
+        await pruefeDialog(page, name, dialogSel, optionen);
+        return;
+      }
+      const text = ((await page.locator("body").innerText().catch(() => "")) || "").replace(/\s+/g, " ").slice(0, 100);
+      letzterBefund = `Dialog nicht da (Versuch ${versuch}, URL ${page.url()}, Text: ${text})`;
+      await page.waitForTimeout(600);
+    }
+    fail(name, letzterBefund);
   } catch (error) {
     fail(name, `Fehler: ${String(error?.message ?? error).split("\n")[0].slice(0, 140)}`);
   } finally {
@@ -1111,7 +1131,22 @@ async function gruppeSecurityGate() {
       await page.waitForSelector(".security-gate__backdrop", { timeout: 15000 }).catch(() => {});
       await warteAufFokus(page, ".security-gate__backdrop");
       if ((await page.locator(".security-gate__backdrop").count()) > 0) {
-        const f = await fokusInfo(page, ".security-gate__backdrop");
+        // W18 P1: Unter Last kann der Startfokus im Overlay spaeter kommen;
+        // bis 15 s nachfassen, sonst Seite einmal neu laden.
+        let f = await fokusInfo(page, ".security-gate__backdrop");
+        for (let versuch = 0; versuch < 2 && !f.inside; versuch += 1) {
+          const ende = Date.now() + 15000;
+          while (Date.now() < ende && !f.inside) {
+            await page.waitForTimeout(200);
+            f = await fokusInfo(page, ".security-gate__backdrop");
+          }
+          if (!f.inside) {
+            await page.goto(`${base}/personen`, { waitUntil: "domcontentloaded" }).catch(() => undefined);
+            await page.waitForSelector(".security-gate__backdrop", { timeout: 15000 }).catch(() => {});
+            await warteAufFokus(page, ".security-gate__backdrop");
+            f = await fokusInfo(page, ".security-gate__backdrop");
+          }
+        }
         if (!f.inside) fail("SecurityGate", `kein Startfokus im Overlay (Fokus auf ${f.tag}.${f.cls ?? ""})`);
         else if (!f.ring) fail("SecurityGate", `Fokus auf ${f.tag}.${f.cls} ohne Ring`);
         else if (f.w < 44 || f.h < 44) fail("SecurityGate", `Zielfläche zu klein ${f.w}×${f.h}`);
@@ -1438,7 +1473,7 @@ try {
     gruppeSw,
     gruppeNegativ,
     gruppeQuelle,
-  ], 4);
+  ], 6);
 } finally {
   await browser.close();
   await cleanup();

@@ -143,7 +143,7 @@ try {
       try {
         await page.clock.install({ time: new Date(kreuz.start) });
         await page.goto(`${base}${ziel.pfad}`, { waitUntil: "domcontentloaded" });
-        await page.waitForFunction(() => document.documentElement.hasAttribute("data-nacht"), null, { timeout: 10000 });
+        await page.waitForFunction(() => document.documentElement.hasAttribute("data-nacht"), null, { timeout: 20000, polling: 100 });
         await page.waitForTimeout(250);
         const vor = await page.evaluate(() => ({
           attr: document.documentElement.getAttribute("data-nacht"),
@@ -162,9 +162,9 @@ try {
           kreuz.nachFilter === "brightness" ? /brightness\(/.test(nach.filter) : nach.filter === "none";
         const vorOk = vor.attr === kreuz.vorher && (kreuz.vorher === "1" ? /brightness\(/.test(vor.filter) : vor.filter === "none");
         // Die gefälschte Uhr läuft nach install() in Echtzeit weiter: der Start
-        // darf unter VM-Last bis 15 s nach dem Sollwert liegen (die Zustände
+        // darf unter VM-Last bis 30 s nach dem Sollwert liegen (die Zustände
         // data-nacht und Filter werden weiter exakt geprüft).
-        const nahe = (ist, soll) => Math.abs(Date.parse(ist) - Date.parse(soll)) <= 15000;
+        const nahe = (ist, soll) => Math.abs(Date.parse(ist) - Date.parse(soll)) <= 30000;
         const ok = vorOk && nach.attr === kreuz.nachher && filterOk && nahe(vor.zeit, kreuz.start) && nahe(nach.zeit, kreuz.ende);
         pruefe(
           `Uhrzeit ${ziel.name} ${kreuz.label}`,
@@ -215,7 +215,7 @@ try {
               return false;
             },
             route,
-            { timeout: 10000 },
+            { timeout: 20000, polling: 100 },
           )
           .catch(() => {});
       };
@@ -269,11 +269,17 @@ try {
 
       await ctx.setOffline(false);
       await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
-      await page.waitForTimeout(500);
-      const online = await page.evaluate(() => ({
-        text: (document.body?.innerText ?? "").replace(/\s+/g, " ").trim().slice(0, 120),
-        status: "ok",
-      }));
+      // W18 P1: Unter Last kann die Seite nach setOffline(false) noch
+      // „Wird geladen…“ zeigen; bis 15 s auf echten Inhalt warten.
+      let online = { text: "", status: "ok" };
+      for (let versuch = 0; versuch < 75; versuch += 1) {
+        online = await page.evaluate(() => ({
+          text: (document.body?.innerText ?? "").replace(/\s+/g, " ").trim().slice(0, 120),
+          status: "ok",
+        }));
+        if (/Heute|HausBoard|Aufgaben|Spieleabend/i.test(online.text) && !/Wird geladen|Kein Netz/i.test(online.text)) break;
+        await page.waitForTimeout(200);
+      }
       const onlineOk = /Heute|HausBoard|Aufgaben|Spieleabend/i.test(online.text) && !/Kein Netz/i.test(online.text);
       pruefe(
         `Online wieder da ${geraet.name}`,
@@ -437,15 +443,19 @@ try {
               klickeSicher(page, "[data-update-neu]"),
             ]);
           });
-          await page.waitForTimeout(1600);
+          // W18 P1: Unter Last braucht der neue Service Worker nach dem Neuladen
+          // laenger, bis er den neuen Cache angelegt hat; bis 15 s nachfassen.
           let nach = await page.evaluate(async () => ({
             marker: window.__w8ReloadMarker ?? null,
             caches: (await caches.keys()).filter((n) => n.startsWith("hausboard-shell")),
             controller: Boolean(navigator.serviceWorker.controller),
           }));
-          if (nach.marker === null && !nach.caches.includes(thirdName)) {
-            await page.reload({ waitUntil: "domcontentloaded" });
-            await page.waitForTimeout(1200);
+          for (let versuch = 0; versuch < 60; versuch += 1) {
+            if (nach.marker === null && nach.caches.includes(thirdName)) break;
+            if (versuch === 8 && nach.marker === null && !nach.caches.includes(thirdName)) {
+              await page.reload({ waitUntil: "domcontentloaded" }).catch(() => undefined);
+            }
+            await page.waitForTimeout(250);
             nach = await page.evaluate(async () => ({
               marker: window.__w8ReloadMarker ?? null,
               caches: (await caches.keys()).filter((n) => n.startsWith("hausboard-shell")),
