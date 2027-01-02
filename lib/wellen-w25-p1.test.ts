@@ -25,6 +25,6 @@ describe("W25 P1: Lastprotokoll waehrend des Laufs", () => {
     expect(z.momentanFremdMittel).toBe(2);
   });
   it("liefert fuer leere Listen Nullwerte", () => {
-    expect(lastProbeZusammenfassung([])).toEqual({ punkte: 0, eigenMax: 0, fremdMax: 0, fremdMittel: 0, momentanFremdMax: 0, momentanFremdMittel: 0 });
+    expect(lastProbeZusammenfassung([])).toEqual({ punkte: 0, eigenMax: 0, fremdMax: 0, fremdMittel: 0, momentanFremdMax: 0, momentanFremdMittel: 0, momentanHarnessMax: 0, momentanHarnessMittel: 0 });
   });
 });

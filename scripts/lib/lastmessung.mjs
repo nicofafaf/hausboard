@@ -142,8 +142,67 @@ export function messeCpuLast(procRoot = "/proc", dauerMs = 100) {
   }
 }
 
-/** W25 P1: Ein Messpunkt des Lastprotokolls waehrend eines Laufs. */
-export function lastProbePunkt(tMs, gesamtLast, eigeneBurner, runnable = null) {
+/**
+ * W28 P2: Laufende Prozesse aus /proc mit Zustand und Eltern-PID.
+ * Robuste Feldtrennung trotz Leerzeichen/Klammern im Kommandonamen.
+ */
+export function leseProzesse(procRoot = "/proc") {
+  const liste = [];
+  let eintraege = [];
+  try {
+    eintraege = fs.readdirSync(procRoot);
+  } catch {
+    return liste;
+  }
+  for (const name of eintraege) {
+    if (!/^\d+$/.test(name)) continue;
+    try {
+      const stat = fs.readFileSync(`${procRoot}/${name}/stat`, "utf8");
+      const endeComm = stat.lastIndexOf(") ");
+      if (endeComm < 0) continue;
+      const felder = stat.slice(endeComm + 2).trim().split(/\s+/);
+      const zustand = felder[0];
+      const ppid = Number(felder[1]);
+      const pid = Number(name);
+      if (!Number.isFinite(pid) || !Number.isFinite(ppid)) continue;
+      liste.push({ pid, ppid, zustand });
+    } catch {
+      // Prozess beendet oder kein Zugriff.
+    }
+  }
+  return liste;
+}
+
+/**
+ * W28 P2: Zaehlt laufbereite Prozesse (Zustand R) im eigenen Pruef-Baum
+ * (Wurzelprozess check-wellens und alle Nachfahren: Pruefserver, Browser,
+ * Pruefskripte). Diese sind Messwerkzeug, keine fremde Last.
+ */
+export function zaehleRunnableBaum(wurzelPid, procRoot = "/proc") {
+  const wurzel = Number(wurzelPid);
+  if (!(wurzel > 0)) return 0;
+  const prozesse = leseProzesse(procRoot);
+  const kinder = new Map();
+  for (const p of prozesse) {
+    if (!kinder.has(p.ppid)) kinder.set(p.ppid, []);
+    kinder.get(p.ppid).push(p.pid);
+  }
+  const imBaum = new Set([wurzel]);
+  const queue = [wurzel];
+  while (queue.length) {
+    const aktuell = queue.shift();
+    for (const kind of kinder.get(aktuell) ?? []) {
+      if (!imBaum.has(kind)) {
+        imBaum.add(kind);
+        queue.push(kind);
+      }
+    }
+  }
+  return prozesse.filter((p) => p.zustand === "R" && imBaum.has(p.pid)).length;
+}
+
+/** W25 P1/W28 P2: Ein Messpunkt des Lastprotokolls waehrend eines Laufs. */
+export function lastProbePunkt(tMs, gesamtLast, eigeneBurner, runnable = null, harnessRunnable = 0) {
   const last = teileLast(gesamtLast, eigeneBurner);
   const punkt = {
     tMs: Math.max(0, Math.round(Number(tMs) || 0)),
@@ -151,8 +210,11 @@ export function lastProbePunkt(tMs, gesamtLast, eigeneBurner, runnable = null) {
   };
   if (runnable !== null && runnable !== undefined) {
     punkt.runnable = Math.max(0, Number(runnable) || 0);
-    // W26 P5: Momentanlast der fremden laufbereiten Prozesse mit aufnehmen.
-    punkt.momentan = teileMomentan(punkt.runnable, eigeneBurner);
+    const harness = Math.min(punkt.runnable, Math.max(0, Number(harnessRunnable) || 0));
+    punkt.harness = Math.round(harness * 100) / 100;
+    // W26 P5/W28 P2: Momentanlast der fremden laufbereiten Prozesse, ohne
+    // eigene Pruefserver-/Browser-Prozesse aus dem Pruef-Baum.
+    punkt.momentan = teileMomentan(Math.max(0, punkt.runnable - harness), eigeneBurner);
   }
   return punkt;
 }
@@ -162,6 +224,7 @@ export function lastProbeZusammenfassung(punkte) {
   const fremd = liste.map((p) => Number(p?.last?.fremd) || 0);
   const eigen = liste.map((p) => Number(p?.last?.eigen) || 0);
   const momFremd = liste.map((p) => Number(p?.momentan?.fremd) || 0);
+  const harness = liste.map((p) => Number(p?.harness) || 0);
   const mittel = (arr) => (arr.length ? runde(arr.reduce((a, b) => a + b, 0) / arr.length) : 0);
   return {
     punkte: liste.length,
@@ -170,5 +233,7 @@ export function lastProbeZusammenfassung(punkte) {
     fremdMittel: mittel(fremd),
     momentanFremdMax: momFremd.length ? Math.max(...momFremd) : 0,
     momentanFremdMittel: mittel(momFremd),
+    momentanHarnessMax: harness.length ? Math.max(...harness) : 0,
+    momentanHarnessMittel: mittel(harness),
   };
 }

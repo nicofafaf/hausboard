@@ -25,7 +25,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
 import { startSharedCheck } from "./lib/tv-check-env.mjs";
-import { leseLast, zaehleEigeneBurner, teileLast, klassifiziereLauf, leseMomentanLast, messeCpuLast, teileMomentan } from "./lib/lastmessung.mjs";
+import { leseLast, zaehleEigeneBurner, teileLast, klassifiziereLauf, leseMomentanLast, messeCpuLast, teileMomentan, zaehleRunnableBaum } from "./lib/lastmessung.mjs";
 import { lastProbePunkt, lastProbeZusammenfassung } from "./lib/lastmessung.mjs";
 import { bildcacheStatus, bildcacheSelbstprobe } from "./lib/bildcache.mjs";
 import { bewerteVerwerfen } from "./lib/verwerfen.mjs";
@@ -659,7 +659,11 @@ const momentanVorher = messeCpuLast();
 const PROBE_MS = Number(process.env.HAUSBOARD_LAST_PROBE_MS) > 0 ? Math.max(100, Number(process.env.HAUSBOARD_LAST_PROBE_MS)) : 10000;
 const lastProben = [];
 function nimmLastProbe() {
-  lastProben.push(lastProbePunkt(Date.now() - startGesamt, leseLast(), zaehleEigeneBurner(), leseMomentanLast()));
+  // W28 P2: Eigene Pruefserver-/Browser-Prozesse (Nachfahren dieses Prozesses)
+  // getrennt ausweisen und nicht als fremde Momentanlast zaehlen.
+  const runnable = leseMomentanLast();
+  const harness = zaehleRunnableBaum(process.pid);
+  lastProben.push(lastProbePunkt(Date.now() - startGesamt, leseLast(), zaehleEigeneBurner(), runnable, harness));
   // W27 P2: Neu verworfen -> laufende Pruefskripte sofort beenden.
   if (!sofortAbbruch && bewerteVerwerfen(lastProben).verworfen) {
     sofortAbbruch = true;

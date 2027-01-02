@@ -23,6 +23,8 @@ describe("W26 P5: Lastprobe mit fremder Momentanlast", () => {
       fremdMittel: 4.67,
       momentanFremdMax: 8,
       momentanFremdMittel: 4,
+      momentanHarnessMax: 0,
+      momentanHarnessMittel: 0,
     });
   });
 });
