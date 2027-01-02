@@ -15,6 +15,47 @@ import path from "node:path";
 export const BILDCACHE_KURZ_MAX_S = 20;
 /** W37 P2: Altbestaende ohne Kopie werden nach 14 Tagen ausgeduennt. */
 export const BILDCACHE_ALTBESTAND_FRIST_TAGE = 14;
+/** W38 P2: Trend ueber die letzten 5 Quoten und Schwellenwarnung. */
+export const BILDCACHE_TREND_SCHWELLE_PROZENT = 20;
+export const BILDCACHE_TREND_WARNUNG_QUOTE = 0.2;
+
+/** W38 P2: Letzte 5 Quoten als steigend/fallend/gleich bewerten und unter der Schwelle warnen. */
+export function bildcacheTrend(quoten) {
+  const liste = (Array.isArray(quoten) ? quoten : []).map(Number).filter(Number.isFinite).slice(-5);
+  const anzahl = liste.length;
+  const erste = anzahl > 0 ? liste[0] : null;
+  const letzte = anzahl > 0 ? liste[anzahl - 1] : null;
+  const aenderungProzent =
+    anzahl >= 2 && erste > 0 ? Math.round(((letzte - erste) / erste) * 1000) / 10 : null;
+  const richtung =
+    aenderungProzent === null
+      ? "zu-wenig-daten"
+      : aenderungProzent > BILDCACHE_TREND_SCHWELLE_PROZENT
+        ? "steigend"
+        : aenderungProzent < -BILDCACHE_TREND_SCHWELLE_PROZENT
+          ? "fallend"
+          : "gleich";
+  const gruende = [];
+  if (richtung === "fallend") {
+    gruende.push(`Trend fallend (${String(aenderungProzent).replace(".", ",")} % ueber ${anzahl} Quoten)`);
+  }
+  if (letzte !== null && letzte < BILDCACHE_TREND_WARNUNG_QUOTE) {
+    gruende.push(
+      `letzte Trefferquote ${String(letzte).replace(".", ",")} unter ${String(BILDCACHE_TREND_WARNUNG_QUOTE).replace(".", ",")}`,
+    );
+  }
+  return {
+    richtung,
+    aenderungProzent,
+    anzahl,
+    erste,
+    letzte,
+    quoten: liste,
+    schwelleProzent: BILDCACHE_TREND_SCHWELLE_PROZENT,
+    warnungQuote: BILDCACHE_TREND_WARNUNG_QUOTE,
+    warnung: gruende.length > 0 ? gruende.join("; ") : null,
+  };
+}
 
 export const BILDCACHE_KURZ_FAELLE = [
   {
@@ -133,11 +174,14 @@ export function bildcacheProtokollBereinigen(daten, optionen = {}) {
     ? Number(optionen.altbestandFristTage)
     : BILDCACHE_ALTBESTAND_FRIST_TAGE;
   const fristMs = fristTage * 24 * 60 * 60 * 1000;
+  const ausgelagert = [];
   const alt = rohAlt.filter((e) => {
     if (e.quelle !== "altbestand") return true;
     const zeitMs = Date.parse(String(e?.zeit ?? ""));
     if (!Number.isFinite(zeitMs)) return true;
-    return jetztMs - zeitMs <= fristMs;
+    if (jetztMs - zeitMs <= fristMs) return true;
+    ausgelagert.push(e);
+    return false;
   });
   const sauber = laeufe.filter((e) => !istBildcacheAltlauf(e));
   return {
@@ -146,6 +190,7 @@ export function bildcacheProtokollBereinigen(daten, optionen = {}) {
     altbestand: alt.filter((e) => e.quelle === "altbestand"),
     fehlversuche: alt.filter((e) => e.quelle === "fehlversuch"),
     altbestandAusgeduennt: rohAlt.length - alt.length,
+    altbestandAusgelagertListe: ausgelagert,
   };
 }
 
@@ -181,6 +226,7 @@ function bildpunktAuswertung(laeufe) {
     const trefferfehlerSumme = zeitreihe.reduce((s, p) => s + p.trefferfehler, 0);
     const quoten = zeitreihe.map((p) => p.trefferquote);
     const mittel = quoten.length > 0 ? quoten.reduce((a, b) => a + b, 0) / quoten.length : null;
+    const letzte5Quoten = quoten.slice(-5);
     out[id] = {
       anzahl: zeitreihe.length,
       shotsSumme,
@@ -191,7 +237,8 @@ function bildpunktAuswertung(laeufe) {
       letzteTrefferquote: quoten.length > 0 ? quoten[quoten.length - 1] : null,
       minTrefferquote: quoten.length > 0 ? Math.min(...quoten) : null,
       maxTrefferquote: quoten.length > 0 ? Math.max(...quoten) : null,
-      letzte5Quoten: quoten.slice(-5),
+      letzte5Quoten,
+      trend: bildcacheTrend(letzte5Quoten),
       zeitreihe,
     };
   }
@@ -199,6 +246,15 @@ function bildpunktAuswertung(laeufe) {
 }
 
 function auswertungBlock(laeufe) {
+  const jeBildpunkt = bildpunktAuswertung(laeufe);
+  const trendWarnungen = Object.entries(jeBildpunkt)
+    .filter(([, p]) => p?.trend?.warnung)
+    .map(([id, p]) => ({
+      id,
+      richtung: p.trend.richtung,
+      aenderungProzent: p.trend.aenderungProzent,
+      warnung: p.trend.warnung,
+    }));
   const quoten = laeufe.map((e) => Number(e?.trefferquote)).filter(Number.isFinite);
   const kopienSumme = laeufe.reduce((s, e) => s + (Number(e?.metrik?.kopien) || 0), 0);
   const trefferfehlerSumme = laeufe.reduce((s, e) => s + (Number(e?.metrik?.trefferfehler) || 0), 0);
@@ -211,7 +267,9 @@ function auswertungBlock(laeufe) {
     besteTrefferquote: quoten.length > 0 ? Math.max(...quoten) : null,
     kopienSumme,
     trefferfehlerSumme,
-    jeBildpunkt: bildpunktAuswertung(laeufe),
+    jeBildpunkt,
+    trendWarnungAnzahl: trendWarnungen.length,
+    trendWarnungen,
   };
 }
 
@@ -250,8 +308,47 @@ export function schreibeBildcacheProtokoll(datei, lauf, maxLaeufe = 50, optionen
   laeufe = bereinigt.laeufe;
   if (laeufe.length > maxLaeufe) laeufe = laeufe.slice(-maxLaeufe);
   fs.mkdirSync(path.dirname(datei), { recursive: true });
+  // W38 P2: ausgeduennte Altbestaende zusaetzlich in ein Jahresarchiv auslagern.
+  const archivDir = optionen?.archivDir ?? path.join(path.dirname(datei), "archiv");
+  const nachJahr = new Map();
+  for (const e of bereinigt.altbestandAusgelagertListe ?? []) {
+    const jahr = /^\d{4}/.test(String(e?.zeit ?? "")) ? String(e.zeit).slice(0, 4) : "unbekannt";
+    if (!nachJahr.has(jahr)) nachJahr.set(jahr, []);
+    nachJahr.get(jahr).push(e);
+  }
+  const archivDateien = [];
+  let archivAnzahl = 0;
+  for (const [jahr, neue] of [...nachJahr.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+    const ziel = path.join(archivDir, `bildcache-altbestand-${jahr}.json`);
+    let vorhanden = [];
+    try {
+      const alt = JSON.parse(fs.readFileSync(ziel, "utf8"));
+      if (Array.isArray(alt?.eintraege)) vorhanden = alt.eintraege;
+    } catch {
+      vorhanden = [];
+    }
+    const eintraege = [...vorhanden, ...neue];
+    fs.mkdirSync(archivDir, { recursive: true });
+    const tmpArchiv = `${ziel}.tmp-${process.pid}`;
+    fs.writeFileSync(
+      tmpArchiv,
+      JSON.stringify(
+        {
+          hinweis: "W38 P2: Jahresarchiv der ausgeduennten Bildcache-Altbestaende ohne Kopie.",
+          jahr: /^\d{4}$/.test(jahr) ? Number(jahr) : jahr,
+          eintraege,
+        },
+        null,
+        2,
+      ),
+    );
+    fs.renameSync(tmpArchiv, ziel);
+    archivDateien.push(ziel);
+    archivAnzahl += neue.length;
+  }
   const tmp = `${datei}.tmp-${process.pid}`;
   const auswertung = bildcacheProtokollAuswertung({ laeufe, altOhneKopien: bereinigt.altOhneKopien }, 10, optionen);
+  const jahresArchiv = { dateien: archivDateien, anzahl: archivAnzahl };
   fs.writeFileSync(
     tmp,
     JSON.stringify(
@@ -264,6 +361,7 @@ export function schreibeBildcacheProtokoll(datei, lauf, maxLaeufe = 50, optionen
         altbestand: bereinigt.altbestand,
         fehlversuche: bereinigt.fehlversuche,
         altbestandAusgeduennt: bereinigt.altbestandAusgeduennt,
+        jahresArchiv,
       },
       null,
       2,
@@ -278,5 +376,7 @@ export function schreibeBildcacheProtokoll(datei, lauf, maxLaeufe = 50, optionen
     altbestand: bereinigt.altbestand.length,
     fehlversuche: bereinigt.fehlversuche.length,
     altbestandAusgeduennt: bereinigt.altbestandAusgeduennt,
+    altbestandAusgelagert: archivAnzahl,
+    jahresArchiv,
   };
 }
