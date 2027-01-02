@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2027-01-02T14:26:24.078Z",
-  "scanDauerS": 39.8,
+  "generatedAt": "2027-01-02T15:03:51.978Z",
+  "scanDauerS": 39.4,
   "arbeiter": 8,
   "seiten": 118,
   "reste": 0,
@@ -16,25 +16,27 @@
       0,
       2,
       4,
-      8
+      8,
+      12
     ],
     "routes": [
       "/",
-      "/ausgaben",
       "/einkauf",
-      "/tv",
       "/personen",
-      "/einstellungen",
       "/mehr",
-      "/tv/koppeln"
+      "/ausgaben",
+      "/tv",
+      "/einstellungen",
+      "/tv/koppeln",
+      "/tv/buehne"
     ],
     "last": {
-      "profil": "Laststufen 0/2/4/8 eigene Burner (yes, HAUSBOARD_BURNER=1, Prozessgruppe je Burner)",
+      "profil": "Laststufen 0/2/4/8/12 eigene Burner (yes, HAUSBOARD_BURNER=1, Prozessgruppe je Burner)",
       "eigeneBurner": 4,
-      "eigeneBurnerMax": 8,
-      "eigeneWaehrend": 8,
-      "vorher": 3.11,
-      "nachher": 14.13,
+      "eigeneBurnerMax": 12,
+      "eigeneWaehrend": 12,
+      "vorher": 3.1,
+      "nachher": 12.43,
       "eigeneVorher": 0,
       "eigeneNachher": 0,
       "stufen": [
@@ -42,51 +44,51 @@
           "eigeneBurner": 0,
           "routen": [
             "/",
-            "/ausgaben"
+            "/einkauf"
           ],
           "faelle": 6,
           "ok": true,
           "eigeneVorher": 0,
           "eigeneWaehrend": 0,
           "eigeneNachher": 0,
-          "lastVorher": 3.11,
-          "lastWaehrend": 3.11,
-          "lastNachher": 9.96
+          "lastVorher": 3.58,
+          "lastWaehrend": 3.58,
+          "lastNachher": 7.82
         },
         {
           "eigeneBurner": 2,
           "routen": [
-            "/einkauf",
-            "/tv"
+            "/personen",
+            "/mehr"
           ],
           "faelle": 6,
           "ok": true,
           "eigeneVorher": 0,
           "eigeneWaehrend": 2,
           "eigeneNachher": 0,
-          "lastVorher": 9.96,
-          "lastWaehrend": 9.96,
-          "lastNachher": 12.29
+          "lastVorher": 7.82,
+          "lastWaehrend": 7.82,
+          "lastNachher": 10.65
         },
         {
           "eigeneBurner": 4,
           "routen": [
-            "/personen",
-            "/einstellungen"
+            "/ausgaben",
+            "/tv"
           ],
           "faelle": 6,
           "ok": true,
           "eigeneVorher": 0,
           "eigeneWaehrend": 4,
           "eigeneNachher": 0,
-          "lastVorher": 12.29,
-          "lastWaehrend": 12.29,
-          "lastNachher": 12.71
+          "lastVorher": 10.65,
+          "lastWaehrend": 10.65,
+          "lastNachher": 11.1
         },
         {
           "eigeneBurner": 8,
           "routen": [
-            "/mehr",
+            "/einstellungen",
             "/tv/koppeln"
           ],
           "faelle": 6,
@@ -94,9 +96,23 @@
           "eigeneVorher": 0,
           "eigeneWaehrend": 8,
           "eigeneNachher": 0,
-          "lastVorher": 12.71,
-          "lastWaehrend": 12.89,
-          "lastNachher": 14.13
+          "lastVorher": 11.1,
+          "lastWaehrend": 11.41,
+          "lastNachher": 11.44
+        },
+        {
+          "eigeneBurner": 12,
+          "routen": [
+            "/tv/buehne"
+          ],
+          "faelle": 3,
+          "ok": true,
+          "eigeneVorher": 0,
+          "eigeneWaehrend": 12,
+          "eigeneNachher": 0,
+          "lastVorher": 11.44,
+          "lastWaehrend": 11.44,
+          "lastNachher": 12.43
         }
       ]
     },
@@ -109,70 +125,9 @@
         "chunkAnfragen": 19,
         "markeVorher": null,
         "markeNachher": "en",
-        "warteMs": 1534,
+        "warteMs": 1785,
         "mindestWarteMs": 360,
-        "textMs": 1778,
-        "erwartet": [
-          "Today",
-          "Control TV",
-          "Game night today"
-        ],
-        "erwartetGefunden": [
-          "Today",
-          "Control TV",
-          "Game night today"
-        ],
-        "verboten": [
-          "Heute",
-          "Bereiche",
-          "Zuhause"
-        ],
-        "verbotenGefunden": [],
-        "textVorher": "Wird geladen",
-        "textNachher": "HAUSBOARD\n\n--:--\nControl TV\n\nSaturday 2 January\n\nToday\n\n8 tasks open today. No waste dates set.\n\nGame night today\n\n0 of 5\n8 tasks open\nFigure\nNico\nToday\nEveryday\nKitchen\nGames\nHouse\nBack\nStart"
-      },
-      "/ausgaben@600ms": {
-        "key": "/ausgaben@600ms",
-        "route": "/ausgaben",
-        "delayMs": 600,
-        "ok": true,
-        "chunkAnfragen": 17,
-        "markeVorher": null,
-        "markeNachher": "en",
-        "warteMs": 2232,
-        "mindestWarteMs": 360,
-        "textMs": 2603,
-        "erwartet": [
-          "Costs",
-          "What did it cost?",
-          "Totals",
-          "Months"
-        ],
-        "erwartetGefunden": [
-          "What did it cost?",
-          "Months"
-        ],
-        "verboten": [
-          "Ausgaben",
-          "Was hat es gekostet?",
-          "Summen",
-          "Monate"
-        ],
-        "verbotenGefunden": [],
-        "textVorher": "Wird geladen",
-        "textNachher": "TV IS ON\n\nShopping\n\nArrows, OK and areas on the phone\n\nControl TV\n\n· COSTS\n\nConnect\n\n14:24\n\n‹\nMore\n\nCOSTS\n\n What did it cost?\nJANUARY 2027\n0,00 €\nNothing recorded yet\nDECEMBER 2026\n0,00 €\nNothing recorded\n Months\nNo costs yet.\nEnter an amount for a task or a shopping item. The total shows here in the month it was completed.\n Shopping\n\nCompleted shopping counts in the month it was checked off. Open items can be reserved already.\n\nNo shopping item with an amount yet.\n\nTo the shopping list\n\n Tasks\n"
-      },
-      "/@1200ms": {
-        "key": "/@1200ms",
-        "route": "/",
-        "delayMs": 1200,
-        "ok": true,
-        "chunkAnfragen": 19,
-        "markeVorher": null,
-        "markeNachher": "en",
-        "warteMs": 1579,
-        "mindestWarteMs": 720,
-        "textMs": 1933,
+        "textMs": 3193,
         "erwartet": [
           "Today",
           "Control TV",
@@ -190,19 +145,385 @@
         ],
         "verbotenGefunden": [],
         "textVorher": "HAUSBOARD\n\n--:--\nControl TV\n\nSaturday 2 January\n\nToday\n\n8 tasks open today. No waste dates set.\n\nGame night today\n\n0 of ",
-        "textNachher": "HAUSBOARD\n\n15:24\nControl TV\n\nSaturday 2 January\n\nToday\n\n8 tasks open today. No waste dates set.\n\nGame night today\n\n0 of 5\n8 tasks open\nFigure\nNico\nToday\nEveryday\nKitchen\nGames\nHouse\nBack\nStart"
+        "textNachher": "HAUSBOARD\n\n16:01\nControl TV\n\nSaturday 2 January\n\nToday\n\n8 tasks open today. No waste dates set.\n\nGame night today\n\n0 of 5\n8 tasks open\nFigure\nNico\nToday\nEveryday\nKitchen\nGames\nHouse\nBack\nStart"
       },
-      "/ausgaben@1200ms": {
-        "key": "/ausgaben@1200ms",
-        "route": "/ausgaben",
+      "/einkauf@600ms": {
+        "key": "/einkauf@600ms",
+        "route": "/einkauf",
+        "delayMs": 600,
+        "ok": true,
+        "chunkAnfragen": 17,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 1538,
+        "mindestWarteMs": 360,
+        "textMs": 1998,
+        "erwartet": [
+          "What is missing?",
+          "SHOPPING",
+          "Add",
+          "Costs"
+        ],
+        "erwartetGefunden": [
+          "What is missing?",
+          "SHOPPING",
+          "Add",
+          "Costs"
+        ],
+        "verboten": [
+          "Was fehlt?",
+          "Einkaufsliste",
+          "TV steuern",
+          "Heute",
+          "SONSTIGES"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "· SHOPPING\n\nConnect\n\n--:--\n\n‹\nToday\n\nSHOPPING\n\n What is missing?\nFruit\nVegetables\nMeat\nDairy\nPantry\nFruit and vegetables",
+        "textNachher": "TV IS ON\n\nFamilieParty\n\nArrows, OK and areas on the phone\n\nControl TV\n\n· SHOPPING\n\nConnect\n\n15:01\n\n‹\nToday\n\nSHOPPING\n\n What is missing?\nFruit\nVegetables\nMeat\nDairy\nPantry\nFruit and vegetables\nDairy products\nDrinks\nHousehold\nAdd\nMeal card\n\n4 of 4 left\n\nTap to check off. Swipe to delete.\n\nOTHER\nMilch\n2 l\nBrot\n1 Laib\nTomaten\n500 g\nSpülmittel\n1\nCosts\nControl TV\nToday\nEveryday\nKitchen\nGames\nHouse\nMore"
+      },
+      "/@1200ms": {
+        "key": "/@1200ms",
+        "route": "/",
+        "delayMs": 1200,
+        "ok": true,
+        "chunkAnfragen": 19,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 1950,
+        "mindestWarteMs": 720,
+        "textMs": 2264,
+        "erwartet": [
+          "Today",
+          "Control TV",
+          "Game night today"
+        ],
+        "erwartetGefunden": [
+          "Today",
+          "Control TV",
+          "Game night today"
+        ],
+        "verboten": [
+          "Heute",
+          "Bereiche",
+          "Zuhause"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "HAUSBOARD\n\n--:--\nControl TV\n\nSaturday 2 January\n\nToday\n\n8 tasks open today. No waste dates set.\n\nGame night today\n\n0 of ",
+        "textNachher": "HAUSBOARD\n\n16:01\nControl TV\n\nSaturday 2 January\n\nToday\n\n8 tasks open today. No waste dates set.\n\nGame night today\n\n0 of 5\n8 tasks open\nFigure\nNico\nToday\nEveryday\nKitchen\nGames\nHouse\nBack\nStart"
+      },
+      "/einkauf@1200ms": {
+        "key": "/einkauf@1200ms",
+        "route": "/einkauf",
         "delayMs": 1200,
         "ok": true,
         "chunkAnfragen": 17,
         "markeVorher": null,
         "markeNachher": "en",
-        "warteMs": 2413,
+        "warteMs": 2247,
         "mindestWarteMs": 720,
-        "textMs": 2805,
+        "textMs": 2668,
+        "erwartet": [
+          "What is missing?",
+          "SHOPPING",
+          "Add",
+          "Costs"
+        ],
+        "erwartetGefunden": [
+          "What is missing?",
+          "SHOPPING",
+          "Add",
+          "Costs"
+        ],
+        "verboten": [
+          "Was fehlt?",
+          "Einkaufsliste",
+          "TV steuern",
+          "Heute",
+          "SONSTIGES"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "· SHOPPING\n\nConnect\n\n--:--\n\n‹\nToday\n\nSHOPPING\n\n What is missing?\nFruit\nVegetables\nMeat\nDairy\nPantry\nFruit and vegetables",
+        "textNachher": "TV IS ON\n\nTV\n\nArrows, OK and areas on the phone\n\nControl TV\n\n· SHOPPING\n\nConnect\n\n15:02\n\n‹\nToday\n\nSHOPPING\n\n What is missing?\nFruit\nVegetables\nMeat\nDairy\nPantry\nFruit and vegetables\nDairy products\nDrinks\nHousehold\nAdd\nMeal card\n\n5 of 5 left\n\nTap to check off. Swipe to delete.\n\nOTHER\nMilch\n2 l\nBrot\n1 Laib\nTomaten\n500 g\nSpülmittel\n1\nW7 Testkauf\n1\nCosts\nControl TV\nToday\nEveryday\nKitchen\nGames\nHouse\nMore"
+      },
+      "/@1800ms": {
+        "key": "/@1800ms",
+        "route": "/",
+        "delayMs": 1800,
+        "ok": true,
+        "chunkAnfragen": 19,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 2096,
+        "mindestWarteMs": 1080,
+        "textMs": 2343,
+        "erwartet": [
+          "Today",
+          "Control TV",
+          "Game night today"
+        ],
+        "erwartetGefunden": [
+          "Today",
+          "Control TV",
+          "Game night today"
+        ],
+        "verboten": [
+          "Heute",
+          "Bereiche",
+          "Zuhause"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "HAUSBOARD\n\n--:--\nControl TV\n\nSaturday 2 January\n\nToday\n\n8 tasks open today. Waste heute: Restmüll.\n\nGame night today\n\n0 ",
+        "textNachher": "HAUSBOARD\n\n16:02\nControl TV\n\nSaturday 2 January\n\nToday\n\n8 tasks open today. Waste heute: Restmüll.\n\nGame night today\n\n0 of 5\n8 tasks open\nFigure\nNico\nToday\nEveryday\nKitchen\nGames\nHouse\nBack\nStart"
+      },
+      "/einkauf@1800ms": {
+        "key": "/einkauf@1800ms",
+        "route": "/einkauf",
+        "delayMs": 1800,
+        "ok": true,
+        "chunkAnfragen": 17,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 2506,
+        "mindestWarteMs": 1080,
+        "textMs": 2745,
+        "erwartet": [
+          "What is missing?",
+          "SHOPPING",
+          "Add",
+          "Costs"
+        ],
+        "erwartetGefunden": [
+          "What is missing?",
+          "SHOPPING",
+          "Add",
+          "Costs"
+        ],
+        "verboten": [
+          "Was fehlt?",
+          "Einkaufsliste",
+          "TV steuern",
+          "Heute",
+          "SONSTIGES"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "· SHOPPING\n\nConnect\n\n--:--\n\n‹\nToday\n\nSHOPPING\n\n What is missing?\nFruit\nVegetables\nMeat\nDairy\nPantry\nFruit and vegetables",
+        "textNachher": "TV IS ON\n\nStart\n\nArrows, OK and areas on the phone\n\nControl TV\n\n· SHOPPING\n\nConnect\n\n15:02\n\n‹\nToday\n\nSHOPPING\n\n What is missing?\nFruit\nVegetables\nMeat\nDairy\nPantry\nFruit and vegetables\nDairy products\nDrinks\nHousehold\nAdd\nMeal card\n\n4 of 4 left\n\nTap to check off. Swipe to delete.\n\nOTHER\nMilch\n2 l\nBrot\n1 Laib\nTomaten\n500 g\nSpülmittel\n1\nCosts\nControl TV\nToday\nEveryday\nKitchen\nGames\nHouse\nMore"
+      },
+      "/personen@600ms": {
+        "key": "/personen@600ms",
+        "route": "/personen",
+        "delayMs": 600,
+        "ok": true,
+        "chunkAnfragen": 17,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 1489,
+        "mindestWarteMs": 360,
+        "textMs": 2011,
+        "erwartet": [
+          "People",
+          "Create person",
+          "Role",
+          "Save"
+        ],
+        "erwartetGefunden": [
+          "People",
+          "Create person",
+          "Save"
+        ],
+        "verboten": [
+          "Personen",
+          "Person anlegen",
+          "Rolle",
+          "Speichern",
+          "Löschen",
+          "Tage"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "Wird geladen",
+        "textNachher": "TV IS ON\n\nStart\n\nArrows, OK and areas on the phone\n\nControl TV\n\n· PEOPLE\n\nConnect\n\n15:02\n\n‹\nBack\n\nADMIN AREA\n\nSecurity word\n\nAdmin actions need a security word. Set it first under Settings › People › Your access.\n\nTo settings\nPeople\n Create person\nCreate\nGuest\nVacation\nLukas · im Urlaub · 02.01.–05.01.\nBack again\nPerson\nNico\nSelina\nLukas\nReason\nim Urlaub\nkrank\nunterwegs\nFrom\nTo\nAdd\nWeekly goal\nNico\nSave\nSelina\nSave\nLukas\nSave\n\nEmpty means: no goal.\n\nN\nNico\nAdmin\nToday 16:01\nSelina\nAdmin\nToday 16"
+      },
+      "/mehr@600ms": {
+        "key": "/mehr@600ms",
+        "route": "/mehr",
+        "delayMs": 600,
+        "ok": true,
+        "chunkAnfragen": 24,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 1028,
+        "mindestWarteMs": 360,
+        "textMs": 1326,
+        "erwartet": [
+          "More",
+          "The plan",
+          "Shopping list",
+          "Dates"
+        ],
+        "erwartetGefunden": [
+          "More",
+          "The plan",
+          "Shopping list",
+          "Dates"
+        ],
+        "verboten": [
+          "Mehr",
+          "Der Plan",
+          "Einkaufsliste",
+          "Termine",
+          "Einrichten"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "Wird geladen",
+        "textNachher": "TV IS ON\n\nStart\n\nArrows, OK and areas on the phone\n\nControl TV\nMore\nMore\nWeek\nThe plan\nHistory\nDone\nShopping\nShopping list\nWaste\nDates\nManage\nSet up\nSettings\nSound and boxes\nPrivacy\nNo tracking\nDemo\nFor a look\nAccount\nLanguage and delete"
+      },
+      "/personen@1200ms": {
+        "key": "/personen@1200ms",
+        "route": "/personen",
+        "delayMs": 1200,
+        "ok": true,
+        "chunkAnfragen": 17,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 1625,
+        "mindestWarteMs": 720,
+        "textMs": 1981,
+        "erwartet": [
+          "People",
+          "Create person",
+          "Role",
+          "Save"
+        ],
+        "erwartetGefunden": [
+          "People",
+          "Create person",
+          "Save"
+        ],
+        "verboten": [
+          "Personen",
+          "Person anlegen",
+          "Rolle",
+          "Speichern",
+          "Löschen",
+          "Tage"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "· PEOPLE\n\nConnect\n\n--:--\n\n‹\nBack\n\nADMIN AREA\n\nSecurity word\n\nAdmin actions need a security word. Set it first under Sett",
+        "textNachher": "TV IS ON\n\nShopping\n\nArrows, OK and areas on the phone\n\nControl TV\n\n· PEOPLE\n\nConnect\n\n15:02\n\n‹\nBack\n\nADMIN AREA\n\nSecurity word\n\nAdmin actions need a security word. Set it first under Settings › People › Your access.\n\nTo settings\nPeople\n Create person\nCreate\nGuest\nVacation\nLukas · im Urlaub · 02.01.–05.01.\nBack again\nPerson\nNico\nSelina\nLukas\nReason\nim Urlaub\nkrank\nunterwegs\nFrom\nTo\nAdd\nWeekly goal\nNico\nSave\nSelina\nSave\nLukas\nSave\n\nEmpty means: no goal.\n\nN\nNico\nAdmin\nToday 16:01\nSelina\nAdmin\nToday"
+      },
+      "/mehr@1200ms": {
+        "key": "/mehr@1200ms",
+        "route": "/mehr",
+        "delayMs": 1200,
+        "ok": true,
+        "chunkAnfragen": 24,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 1570,
+        "mindestWarteMs": 720,
+        "textMs": 1827,
+        "erwartet": [
+          "More",
+          "The plan",
+          "Shopping list",
+          "Dates"
+        ],
+        "erwartetGefunden": [
+          "More",
+          "The plan",
+          "Shopping list",
+          "Dates"
+        ],
+        "verboten": [
+          "Mehr",
+          "Der Plan",
+          "Einkaufsliste",
+          "Termine",
+          "Einrichten"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "Mehr\nMore\nWeek\nThe plan\nHistory\nDone\nShopping\nShopping list\nWaste\nDates\nManage\nSet up\nSettings\nSound and boxes\nPrivacy\nN",
+        "textNachher": "TV IS ON\n\nShopping\n\nArrows, OK and areas on the phone\n\nControl TV\nMore\nMore\nWeek\nThe plan\nHistory\nDone\nShopping\nShopping list\nWaste\nDates\nManage\nSet up\nSettings\nSound and boxes\nPrivacy\nNo tracking\nDemo\nFor a look\nAccount\nLanguage and delete"
+      },
+      "/personen@1800ms": {
+        "key": "/personen@1800ms",
+        "route": "/personen",
+        "delayMs": 1800,
+        "ok": true,
+        "chunkAnfragen": 17,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 2155,
+        "mindestWarteMs": 1080,
+        "textMs": 2461,
+        "erwartet": [
+          "People",
+          "Create person",
+          "Role",
+          "Save"
+        ],
+        "erwartetGefunden": [
+          "People",
+          "Create person",
+          "Save"
+        ],
+        "verboten": [
+          "Personen",
+          "Person anlegen",
+          "Rolle",
+          "Speichern",
+          "Löschen",
+          "Tage"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "Wird geladen",
+        "textNachher": "· PEOPLE\n\nConnect\n\n15:02\n\n‹\nBack\n\nADMIN AREA\n\nSecurity word\n\nAdmin actions need a security word. Set it first under Settings › People › Your access.\n\nTo settings\nPeople\n Create person\nCreate\nGuest\nVacation\nLukas · im Urlaub · 02.01.–05.01.\nBack again\nPerson\nNico\nSelina\nLukas\nReason\nim Urlaub\nkrank\nunterwegs\nFrom\nTo\nAdd\nWeekly goal\nNico\nSave\nSelina\nSave\nLukas\nSave\n\nEmpty means: no goal.\n\nN\nNico\nAdmin\nToday 16:01\nSelina\nAdmin\nToday 16:02\nL\nLukas\nAdmin\nNever\nCreate person\nControl TV\nToday\nEveryday\n"
+      },
+      "/mehr@1800ms": {
+        "key": "/mehr@1800ms",
+        "route": "/mehr",
+        "delayMs": 1800,
+        "ok": true,
+        "chunkAnfragen": 24,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 2694,
+        "mindestWarteMs": 1080,
+        "textMs": 3011,
+        "erwartet": [
+          "More",
+          "The plan",
+          "Shopping list",
+          "Dates"
+        ],
+        "erwartetGefunden": [
+          "More",
+          "The plan",
+          "Shopping list",
+          "Dates"
+        ],
+        "verboten": [
+          "Mehr",
+          "Der Plan",
+          "Einkaufsliste",
+          "Termine",
+          "Einrichten"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "Mehr\nMore\nWeek\nThe plan\nHistory\nDone\nShopping\nShopping list\nWaste\nDates\nManage\nSet up\nSettings\nSound and boxes\nPrivacy\nN",
+        "textNachher": "More\nMore\nWeek\nThe plan\nHistory\nDone\nShopping\nShopping list\nWaste\nDates\nManage\nSet up\nSettings\nSound and boxes\nPrivacy\nNo tracking\nDemo\nFor a look\nAccount\nLanguage and delete"
+      },
+      "/ausgaben@600ms": {
+        "key": "/ausgaben@600ms",
+        "route": "/ausgaben",
+        "delayMs": 600,
+        "ok": true,
+        "chunkAnfragen": 17,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 1172,
+        "mindestWarteMs": 360,
+        "textMs": 1449,
         "erwartet": [
           "Costs",
           "What did it cost?",
@@ -221,49 +542,49 @@
         ],
         "verbotenGefunden": [],
         "textVorher": "· COSTS\n\nConnect\n\n--:--\n\n‹\nMore\n\nCOSTS\n\n What did it cost?\nJANUARY 2027\n0,00 €\nNothing recorded yet\nDECEMBER 2026\n0,00 €",
-        "textNachher": "TV IS ON\n\nWaste map\n\nArrows, OK and areas on the phone\n\nControl TV\n\n· COSTS\n\nConnect\n\n14:24\n\n‹\nMore\n\nCOSTS\n\n What did it cost?\nJANUARY 2027\n0,00 €\nNothing recorded yet\nDECEMBER 2026\n0,00 €\nNothing recorded\n Months\nNo costs yet.\nEnter an amount for a task or a shopping item. The total shows here in the month it was completed.\n Shopping\n\nCompleted shopping counts in the month it was checked off. Open items can be reserved already.\n\nNo shopping item with an amount yet.\n\nTo the shopping list\n\n Tasks"
+        "textNachher": "· COSTS\n\nConnect\n\n15:02\n\n‹\nMore\n\nCOSTS\n\n What did it cost?\nJANUARY 2027\n0,00 €\nNothing recorded yet\nDECEMBER 2026\n0,00 €\nNothing recorded\n Months\nNo costs yet.\nEnter an amount for a task or a shopping item. The total shows here in the month it was completed.\n Shopping\n\nCompleted shopping counts in the month it was checked off. Open items can be reserved already.\n\nNo shopping item with an amount yet.\n\nTo the shopping list\n\n Tasks\n\nTasks count in the month they were completed. You can also change "
       },
-      "/@1800ms": {
-        "key": "/@1800ms",
-        "route": "/",
-        "delayMs": 1800,
+      "/tv@600ms": {
+        "key": "/tv@600ms",
+        "route": "/tv",
+        "delayMs": 600,
         "ok": true,
-        "chunkAnfragen": 19,
+        "chunkAnfragen": 25,
         "markeVorher": null,
         "markeNachher": "en",
-        "warteMs": 2467,
-        "mindestWarteMs": 1080,
-        "textMs": 2785,
+        "warteMs": 1195,
+        "mindestWarteMs": 360,
+        "textMs": 1419,
         "erwartet": [
-          "Today",
-          "Control TV",
-          "Game night today"
+          "Open on the television",
+          "The TV view is built for the large screen",
+          "Control it on the phone"
         ],
         "erwartetGefunden": [
-          "Today",
-          "Control TV",
-          "Game night today"
+          "Open on the television",
+          "The TV view is built for the large screen",
+          "Control it on the phone"
         ],
         "verboten": [
-          "Heute",
-          "Bereiche",
-          "Zuhause"
+          "Am Fernseher öffnen",
+          "Die TV-Ansicht",
+          "Fernbedienung"
         ],
         "verbotenGefunden": [],
-        "textVorher": "Wird geladen",
-        "textNachher": "HAUSBOARD\n\n15:24\nControl TV\n\nSaturday 2 January\n\nToday\n\n8 tasks open today. No waste dates set.\n\nGame night today\n\n0 of 5\n8 tasks open\nFigure\nNico\nToday\nEveryday\nKitchen\nGames\nHouse\nBack\nStart"
+        "textVorher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remo",
+        "textNachher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remote instead of opening it in this small window."
       },
-      "/ausgaben@1800ms": {
-        "key": "/ausgaben@1800ms",
+      "/ausgaben@1200ms": {
+        "key": "/ausgaben@1200ms",
         "route": "/ausgaben",
-        "delayMs": 1800,
+        "delayMs": 1200,
         "ok": true,
         "chunkAnfragen": 17,
         "markeVorher": null,
         "markeNachher": "en",
-        "warteMs": 2309,
-        "mindestWarteMs": 1080,
-        "textMs": 2649,
+        "warteMs": 1931,
+        "mindestWarteMs": 720,
+        "textMs": 2183,
         "erwartet": [
           "Costs",
           "What did it cost?",
@@ -281,106 +602,8 @@
           "Monate"
         ],
         "verbotenGefunden": [],
-        "textVorher": "· COSTS\n\nConnect\n\n--:--\n\n‹\nMore\n\nCOSTS\n\n What did it cost?\nJANUARY 2027\n12,50 €\n1 item\nDECEMBER 2026\n0,00 €\nNothing reco",
-        "textNachher": "TV IS ON\n\nWeek draw\n\nView or start the draw on TV\n\nWeek draw\n\n· COSTS\n\nConnect\n\n14:24\n\n‹\nMore\n\nCOSTS\n\n What did it cost?\nJANUARY 2027\n12,50 €\n1 item\nDECEMBER 2026\n0,00 €\nNothing recorded\n Months\nJanuary 2027\n1 item\n12,50 €\n Shopping\n\nCompleted shopping counts in the month it was checked off. Open items can be reserved already.\n\nW7 Testkauf done\nAmount for W7 Testkauf\nCost in euro\nSave\n\nTo the shopping list\n\n Tasks\n\nTasks count in the month they were completed. You can also change costs when edit"
-      },
-      "/einkauf@600ms": {
-        "key": "/einkauf@600ms",
-        "route": "/einkauf",
-        "delayMs": 600,
-        "ok": true,
-        "chunkAnfragen": 17,
-        "markeVorher": null,
-        "markeNachher": "en",
-        "warteMs": 1221,
-        "mindestWarteMs": 360,
-        "textMs": 1479,
-        "erwartet": [
-          "What is missing?",
-          "SHOPPING",
-          "Add",
-          "Costs"
-        ],
-        "erwartetGefunden": [
-          "What is missing?",
-          "SHOPPING",
-          "Add",
-          "Costs"
-        ],
-        "verboten": [
-          "Was fehlt?",
-          "Einkaufsliste",
-          "TV steuern",
-          "Heute",
-          "SONSTIGES"
-        ],
-        "verbotenGefunden": [],
-        "textVorher": "· SHOPPING\n\nConnect\n\n--:--\n\n‹\nToday\n\nSHOPPING\n\n What is missing?\nFruit\nVegetables\nMeat\nDairy\nPantry\nFruit and vegetables",
-        "textNachher": "TV IS ON\n\nStart\n\nArrows, OK and areas on the phone\n\nControl TV\n\n· SHOPPING\n\nConnect\n\n14:24\n\n‹\nToday\n\nSHOPPING\n\n What is missing?\nFruit\nVegetables\nMeat\nDairy\nPantry\nFruit and vegetables\nDairy products\nDrinks\nHousehold\nAdd\nMeal card\n\n4 of 4 left\n\nTap to check off. Swipe to delete.\n\nOTHER\nMilch\n2 l\nBrot\n1 Laib\nTomaten\n500 g\nSpülmittel\n1\nCosts\nControl TV\nToday\nEveryday\nKitchen\nGames\nHouse\nMore"
-      },
-      "/tv@600ms": {
-        "key": "/tv@600ms",
-        "route": "/tv",
-        "delayMs": 600,
-        "ok": true,
-        "chunkAnfragen": 25,
-        "markeVorher": null,
-        "markeNachher": "en",
-        "warteMs": 1099,
-        "mindestWarteMs": 360,
-        "textMs": 1350,
-        "erwartet": [
-          "Open on the television",
-          "The TV view is built for the large screen",
-          "Control it on the phone"
-        ],
-        "erwartetGefunden": [
-          "Open on the television",
-          "The TV view is built for the large screen",
-          "Control it on the phone"
-        ],
-        "verboten": [
-          "Am Fernseher öffnen",
-          "Die TV-Ansicht",
-          "Fernbedienung"
-        ],
-        "verbotenGefunden": [],
-        "textVorher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remo",
-        "textNachher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remote instead of opening it in this small window."
-      },
-      "/einkauf@1200ms": {
-        "key": "/einkauf@1200ms",
-        "route": "/einkauf",
-        "delayMs": 1200,
-        "ok": true,
-        "chunkAnfragen": 17,
-        "markeVorher": null,
-        "markeNachher": "en",
-        "warteMs": 1936,
-        "mindestWarteMs": 720,
-        "textMs": 2328,
-        "erwartet": [
-          "What is missing?",
-          "SHOPPING",
-          "Add",
-          "Costs"
-        ],
-        "erwartetGefunden": [
-          "What is missing?",
-          "SHOPPING",
-          "Add",
-          "Costs"
-        ],
-        "verboten": [
-          "Was fehlt?",
-          "Einkaufsliste",
-          "TV steuern",
-          "Heute",
-          "SONSTIGES"
-        ],
-        "verbotenGefunden": [],
-        "textVorher": "· SHOPPING\n\nConnect\n\n--:--\n\n‹\nToday\n\nSHOPPING\n\n What is missing?\nFruit\nVegetables\nMeat\nDairy\nPantry\nFruit and vegetables",
-        "textNachher": "TV IS ON\n\nStart\n\nArrows, OK and areas on the phone\n\nControl TV\n\n· SHOPPING\n\nConnect\n\n14:24\n\n‹\nToday\n\nSHOPPING\n\n What is missing?\nFruit\nVegetables\nMeat\nDairy\nPantry\nFruit and vegetables\nDairy products\nDrinks\nHousehold\nAdd\nMeal card\n\n4 of 4 left\n\nTap to check off. Swipe to delete.\n\nOTHER\nMilch\n2 l\nBrot\n1 Laib\nTomaten\n500 g\nSpülmittel\n1\nCosts\nControl TV\nToday\nEveryday\nKitchen\nGames\nHouse\nMore"
+        "textVorher": "· COSTS\n\nConnect\n\n--:--\n\n‹\nMore\n\nCOSTS\n\n What did it cost?\nJANUARY 2027\n0,00 €\nNothing recorded yet\nDECEMBER 2026\n0,00 €",
+        "textNachher": "TV IS ON\n\nStart\n\nArrows, OK and areas on the phone\n\nControl TV\n\n· COSTS\n\nConnect\n\n15:02\n\n‹\nMore\n\nCOSTS\n\n What did it cost?\nJANUARY 2027\n0,00 €\nNothing recorded yet\nDECEMBER 2026\n0,00 €\nNothing recorded\n Months\nNo costs yet.\nEnter an amount for a task or a shopping item. The total shows here in the month it was completed.\n Shopping\n\nCompleted shopping counts in the month it was checked off. Open items can be reserved already.\n\nNo shopping item with an amount yet.\n\nTo the shopping list\n\n Tasks\n\nTa"
       },
       "/tv@1200ms": {
         "key": "/tv@1200ms",
@@ -390,9 +613,9 @@
         "chunkAnfragen": 25,
         "markeVorher": null,
         "markeNachher": "en",
-        "warteMs": 1886,
+        "warteMs": 1617,
         "mindestWarteMs": 720,
-        "textMs": 2312,
+        "textMs": 1850,
         "erwartet": [
           "Open on the television",
           "The TV view is built for the large screen",
@@ -412,39 +635,36 @@
         "textVorher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remo",
         "textNachher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remote instead of opening it in this small window."
       },
-      "/einkauf@1800ms": {
-        "key": "/einkauf@1800ms",
-        "route": "/einkauf",
+      "/ausgaben@1800ms": {
+        "key": "/ausgaben@1800ms",
+        "route": "/ausgaben",
         "delayMs": 1800,
         "ok": true,
         "chunkAnfragen": 17,
         "markeVorher": null,
         "markeNachher": "en",
-        "warteMs": 2244,
+        "warteMs": 2250,
         "mindestWarteMs": 1080,
-        "textMs": 2554,
+        "textMs": 2504,
         "erwartet": [
-          "What is missing?",
-          "SHOPPING",
-          "Add",
-          "Costs"
+          "Costs",
+          "What did it cost?",
+          "Totals",
+          "Months"
         ],
         "erwartetGefunden": [
-          "What is missing?",
-          "SHOPPING",
-          "Add",
-          "Costs"
+          "What did it cost?",
+          "Months"
         ],
         "verboten": [
-          "Was fehlt?",
-          "Einkaufsliste",
-          "TV steuern",
-          "Heute",
-          "SONSTIGES"
+          "Ausgaben",
+          "Was hat es gekostet?",
+          "Summen",
+          "Monate"
         ],
         "verbotenGefunden": [],
-        "textVorher": "Wird geladen",
-        "textNachher": "TV IS ON\n\nShopping\n\nArrows, OK and areas on the phone\n\nControl TV\n\n· SHOPPING\n\nConnect\n\n14:25\n\n‹\nToday\n\nSHOPPING\n\n What is missing?\nFruit\nVegetables\nMeat\nDairy\nPantry\nFruit and vegetables\nDairy products\nDrinks\nHousehold\nAdd\nMeal card\n\n4 of 4 left\n\nTap to check off. Swipe to delete.\n\nOTHER\nMilch\n2 l\nBrot\n1 Laib\nTomaten\n500 g\nSpülmittel\n1\nCosts\nControl TV\nToday\nEveryday\nKitchen\nGames\nHouse\nMore"
+        "textVorher": "· COSTS\n\nConnect\n\n--:--\n\n‹\nMore\n\nCOSTS\n\n What did it cost?\nJANUARY 2027\n0,00 €\nNothing recorded yet\nDECEMBER 2026\n0,00 €",
+        "textNachher": "TV IS ON\n\nStart\n\nArrows, OK and areas on the phone\n\nControl TV\n\n· COSTS\n\nConnect\n\n15:02\n\n‹\nMore\n\nCOSTS\n\n What did it cost?\nJANUARY 2027\n0,00 €\nNothing recorded yet\nDECEMBER 2026\n0,00 €\nNothing recorded\n Months\nNo costs yet.\nEnter an amount for a task or a shopping item. The total shows here in the month it was completed.\n Shopping\n\nCompleted shopping counts in the month it was checked off. Open items can be reserved already.\n\nNo shopping item with an amount yet.\n\nTo the shopping list\n\n Tasks\n\nTa"
       },
       "/tv@1800ms": {
         "key": "/tv@1800ms",
@@ -454,9 +674,9 @@
         "chunkAnfragen": 25,
         "markeVorher": null,
         "markeNachher": "en",
-        "warteMs": 2178,
+        "warteMs": 2342,
         "mindestWarteMs": 1080,
-        "textMs": 2412,
+        "textMs": 2571,
         "erwartet": [
           "Open on the television",
           "The TV view is built for the large screen",
@@ -475,40 +695,6 @@
         "verbotenGefunden": [],
         "textVorher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remo",
         "textNachher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remote instead of opening it in this small window."
-      },
-      "/personen@600ms": {
-        "key": "/personen@600ms",
-        "route": "/personen",
-        "delayMs": 600,
-        "ok": true,
-        "chunkAnfragen": 17,
-        "markeVorher": null,
-        "markeNachher": "en",
-        "warteMs": 1316,
-        "mindestWarteMs": 360,
-        "textMs": 1717,
-        "erwartet": [
-          "People",
-          "Create person",
-          "Role",
-          "Save"
-        ],
-        "erwartetGefunden": [
-          "People",
-          "Create person",
-          "Save"
-        ],
-        "verboten": [
-          "Personen",
-          "Person anlegen",
-          "Rolle",
-          "Speichern",
-          "Löschen",
-          "Tage"
-        ],
-        "verbotenGefunden": [],
-        "textVorher": "Wird geladen",
-        "textNachher": "· PEOPLE\n\nConnect\n\n14:25\n\n‹\nBack\n\nADMIN AREA\n\nSecurity word\n\nAdmin actions need a security word. Set it first under Settings › People › Your access.\n\nTo settings\nPeople\n Create person\nCreate\nGuest\nVacation\nLukas · im Urlaub · 02.01.–05.01.\nBack again\nPerson\nNico\nSelina\nLukas\nReason\nim Urlaub\nkrank\nunterwegs\nFrom\nTo\nAdd\nWeekly goal\nNico\nSave\nSelina\nSave\nLukas\nSave\n\nEmpty means: no goal.\n\nN\nNico\nAdmin\nToday 15:24\nSelina\nAdmin\nToday 15:24\nL\nLukas\nAdmin\nNever\nCreate person\nControl TV\nToday\nEveryday\n"
       },
       "/einstellungen@600ms": {
         "key": "/einstellungen@600ms",
@@ -518,9 +704,9 @@
         "chunkAnfragen": 17,
         "markeVorher": null,
         "markeNachher": "en",
-        "warteMs": 1062,
+        "warteMs": 1552,
         "mindestWarteMs": 360,
-        "textMs": 1316,
+        "textMs": 1918,
         "erwartet": [
           "Settings",
           "Household",
@@ -545,183 +731,7 @@
         ],
         "verbotenGefunden": [],
         "textVorher": "Wird geladen",
-        "textNachher": "· Settings\n\nNico\n\nConnect\n\n14:25\n\n‹\nBack\nSetup\nHousehold\nPeople\nNotifications\nBoxes and Food\nDisplay\nLanguage\nData\nHousehold\nName\nAddress\nWaste collection\nTime zone\nEurope/Berlin\nEurope/Vienna\nEurope/Zurich\nWaste plan\nCreate calendar address\nGuest house info\nPeople\nNico\nRole\nAdmin\nFamilie\nFreund\nTV\nColor\nBirthday\nDislikes\nNothing entered yet\nAdd\nAllergies\nNothing entered yet\nAdd\nSave allergies and dislikes\nNotifications\nSelina\nRole\nAdmin\nFamilie\nFreund\nTV\nColor\nBirthday\nDislikes\nNothing entered "
-      },
-      "/personen@1200ms": {
-        "key": "/personen@1200ms",
-        "route": "/personen",
-        "delayMs": 1200,
-        "ok": true,
-        "chunkAnfragen": 17,
-        "markeVorher": null,
-        "markeNachher": "en",
-        "warteMs": 1750,
-        "mindestWarteMs": 720,
-        "textMs": 2124,
-        "erwartet": [
-          "People",
-          "Create person",
-          "Role",
-          "Save"
-        ],
-        "erwartetGefunden": [
-          "People",
-          "Create person",
-          "Save"
-        ],
-        "verboten": [
-          "Personen",
-          "Person anlegen",
-          "Rolle",
-          "Speichern",
-          "Löschen",
-          "Tage"
-        ],
-        "verbotenGefunden": [],
-        "textVorher": "Wird geladen",
-        "textNachher": "· PEOPLE\n\nConnect\n\n14:25\n\n‹\nBack\n\nADMIN AREA\n\nSecurity word\n\nAdmin actions need a security word. Set it first under Settings › People › Your access.\n\nTo settings\nPeople\n Create person\nCreate\nGuest\nVacation\nLukas · im Urlaub · 02.01.–05.01.\nBack again\nPerson\nNico\nSelina\nLukas\nReason\nim Urlaub\nkrank\nunterwegs\nFrom\nTo\nAdd\nWeekly goal\nNico\nSave\nSelina\nSave\nLukas\nSave\n\nEmpty means: no goal.\n\nN\nNico\nAdmin\nToday 15:24\nSelina\nAdmin\nToday 15:24\nL\nLukas\nAdmin\nNever\nCreate person\nControl TV\nToday\nEveryday\n"
-      },
-      "/einstellungen@1200ms": {
-        "key": "/einstellungen@1200ms",
-        "route": "/einstellungen",
-        "delayMs": 1200,
-        "ok": true,
-        "chunkAnfragen": 17,
-        "markeVorher": null,
-        "markeNachher": "en",
-        "warteMs": 1905,
-        "mindestWarteMs": 720,
-        "textMs": 2234,
-        "erwartet": [
-          "Settings",
-          "Household",
-          "People",
-          "Language",
-          "Data"
-        ],
-        "erwartetGefunden": [
-          "Settings",
-          "Household",
-          "People",
-          "Language",
-          "Data"
-        ],
-        "verboten": [
-          "Einstellungen",
-          "Haushalt",
-          "Personen",
-          "Sprache",
-          "Daten",
-          "Benachrichtigungen"
-        ],
-        "verbotenGefunden": [],
-        "textVorher": "Wird geladen",
-        "textNachher": "· Settings\n\nNico\n\nConnect\n\n14:25\n\n‹\nBack\nSetup\nHousehold\nPeople\nNotifications\nBoxes and Food\nDisplay\nLanguage\nData\nHousehold\nName\nAddress\nWaste collection\nTime zone\nEurope/Berlin\nEurope/Vienna\nEurope/Zurich\nWaste plan\nCreate calendar address\nGuest house info\nPeople\nNico\nRole\nAdmin\nFamilie\nFreund\nTV\nColor\nBirthday\nDislikes\nNothing entered yet\nAdd\nAllergies\nNothing entered yet\nAdd\nSave allergies and dislikes\nNotifications\nSelina\nRole\nAdmin\nFamilie\nFreund\nTV\nColor\nBirthday\nDislikes\nNothing entered "
-      },
-      "/personen@1800ms": {
-        "key": "/personen@1800ms",
-        "route": "/personen",
-        "delayMs": 1800,
-        "ok": true,
-        "chunkAnfragen": 17,
-        "markeVorher": null,
-        "markeNachher": "en",
-        "warteMs": 2092,
-        "mindestWarteMs": 1080,
-        "textMs": 2456,
-        "erwartet": [
-          "People",
-          "Create person",
-          "Role",
-          "Save"
-        ],
-        "erwartetGefunden": [
-          "People",
-          "Create person",
-          "Save"
-        ],
-        "verboten": [
-          "Personen",
-          "Person anlegen",
-          "Rolle",
-          "Speichern",
-          "Löschen",
-          "Tage"
-        ],
-        "verbotenGefunden": [],
-        "textVorher": "Wird geladen",
-        "textNachher": "· PEOPLE\n\nConnect\n\n14:25\n\n‹\nBack\n\nADMIN AREA\n\nSecurity word\n\nAdmin actions need a security word. Set it first under Settings › People › Your access.\n\nTo settings\nPeople\n Create person\nCreate\nGuest\nVacation\nLukas · im Urlaub · 02.01.–05.01.\nBack again\nPerson\nNico\nSelina\nLukas\nReason\nim Urlaub\nkrank\nunterwegs\nFrom\nTo\nAdd\nWeekly goal\nNico\nSave\nSelina\nSave\nLukas\nSave\n\nEmpty means: no goal.\n\nN\nNico\nAdmin\nToday 15:24\nSelina\nAdmin\nToday 15:24\nL\nLukas\nAdmin\nNever\nCreate person\nControl TV\nToday\nEveryday\n"
-      },
-      "/einstellungen@1800ms": {
-        "key": "/einstellungen@1800ms",
-        "route": "/einstellungen",
-        "delayMs": 1800,
-        "ok": true,
-        "chunkAnfragen": 17,
-        "markeVorher": null,
-        "markeNachher": "en",
-        "warteMs": 2308,
-        "mindestWarteMs": 1080,
-        "textMs": 2546,
-        "erwartet": [
-          "Settings",
-          "Household",
-          "People",
-          "Language",
-          "Data"
-        ],
-        "erwartetGefunden": [
-          "Settings",
-          "Household",
-          "People",
-          "Language",
-          "Data"
-        ],
-        "verboten": [
-          "Einstellungen",
-          "Haushalt",
-          "Personen",
-          "Sprache",
-          "Daten",
-          "Benachrichtigungen"
-        ],
-        "verbotenGefunden": [],
-        "textVorher": "Wird geladen",
-        "textNachher": "· Settings\n\nNico\n\nConnect\n\n14:25\n\n‹\nBack\nSetup\nHousehold\nPeople\nNotifications\nBoxes and Food\nDisplay\nLanguage\nData\nHousehold\nName\nAddress\nWaste collection\nTime zone\nEurope/Berlin\nEurope/Vienna\nEurope/Zurich\nWaste plan\nCreate calendar address\nGuest house info\nPeople\nNico\nRole\nAdmin\nFamilie\nFreund\nTV\nColor\nBirthday\nDislikes\nNothing entered yet\nAdd\nAllergies\nNothing entered yet\nAdd\nSave allergies and dislikes\nNotifications\nSelina\nRole\nAdmin\nFamilie\nFreund\nTV\nColor\nBirthday\nDislikes\nNothing entered "
-      },
-      "/mehr@600ms": {
-        "key": "/mehr@600ms",
-        "route": "/mehr",
-        "delayMs": 600,
-        "ok": true,
-        "chunkAnfragen": 24,
-        "markeVorher": null,
-        "markeNachher": "en",
-        "warteMs": 1203,
-        "mindestWarteMs": 360,
-        "textMs": 1507,
-        "erwartet": [
-          "More",
-          "The plan",
-          "Shopping list",
-          "Dates"
-        ],
-        "erwartetGefunden": [
-          "More",
-          "The plan",
-          "Shopping list",
-          "Dates"
-        ],
-        "verboten": [
-          "Mehr",
-          "Der Plan",
-          "Einkaufsliste",
-          "Termine",
-          "Einrichten"
-        ],
-        "verbotenGefunden": [],
-        "textVorher": "Mehr\nMore\nWeek\nThe plan\nHistory\nDone\nShopping\nShopping list\nWaste\nDates\nManage\nSet up\nSettings\nSound and boxes\nPrivacy\nN",
-        "textNachher": "More\nMore\nWeek\nThe plan\nHistory\nDone\nShopping\nShopping list\nWaste\nDates\nManage\nSet up\nSettings\nSound and boxes\nPrivacy\nNo tracking\nDemo\nFor a look\nAccount\nLanguage and delete"
+        "textNachher": "· Settings\n\nNico\n\nConnect\n\n15:02\n\n‹\nBack\nSetup\nHousehold\nPeople\nNotifications\nBoxes and Food\nDisplay\nLanguage\nData\nHousehold\nName\nAddress\nWaste collection\nTime zone\nEurope/Berlin\nEurope/Vienna\nEurope/Zurich\nWaste plan\nCreate calendar address\nGuest house info\nPeople\nNico\nRole\nAdmin\nFamilie\nFreund\nTV\nColor\nBirthday\nDislikes\nNothing entered yet\nAdd\nAllergies\nNothing entered yet\nAdd\nSave allergies and dislikes\nNotifications\nSelina\nRole\nAdmin\nFamilie\nFreund\nTV\nColor\nBirthday\nDislikes\nNothing entered "
       },
       "/tv/koppeln@600ms": {
         "key": "/tv/koppeln@600ms",
@@ -731,9 +741,9 @@
         "chunkAnfragen": 25,
         "markeVorher": null,
         "markeNachher": "en",
-        "warteMs": 1190,
+        "warteMs": 1245,
         "mindestWarteMs": 360,
-        "textMs": 1455,
+        "textMs": 1516,
         "erwartet": [
           "Open on the television",
           "The TV view is built for the large screen",
@@ -753,39 +763,42 @@
         "textVorher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remo",
         "textNachher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remote instead of opening it in this small window."
       },
-      "/mehr@1200ms": {
-        "key": "/mehr@1200ms",
-        "route": "/mehr",
+      "/einstellungen@1200ms": {
+        "key": "/einstellungen@1200ms",
+        "route": "/einstellungen",
         "delayMs": 1200,
         "ok": true,
-        "chunkAnfragen": 24,
+        "chunkAnfragen": 17,
         "markeVorher": null,
         "markeNachher": "en",
-        "warteMs": 1784,
+        "warteMs": 1712,
         "mindestWarteMs": 720,
-        "textMs": 2181,
+        "textMs": 2058,
         "erwartet": [
-          "More",
-          "The plan",
-          "Shopping list",
-          "Dates"
+          "Settings",
+          "Household",
+          "People",
+          "Language",
+          "Data"
         ],
         "erwartetGefunden": [
-          "More",
-          "The plan",
-          "Shopping list",
-          "Dates"
+          "Settings",
+          "Household",
+          "People",
+          "Language",
+          "Data"
         ],
         "verboten": [
-          "Mehr",
-          "Der Plan",
-          "Einkaufsliste",
-          "Termine",
-          "Einrichten"
+          "Einstellungen",
+          "Haushalt",
+          "Personen",
+          "Sprache",
+          "Daten",
+          "Benachrichtigungen"
         ],
         "verbotenGefunden": [],
-        "textVorher": "Mehr\nMore\nWeek\nThe plan\nHistory\nDone\nShopping\nShopping list\nWaste\nDates\nManage\nSet up\nSettings\nSound and boxes\nPrivacy\nN",
-        "textNachher": "More\nMore\nWeek\nThe plan\nHistory\nDone\nShopping\nShopping list\nWaste\nDates\nManage\nSet up\nSettings\nSound and boxes\nPrivacy\nNo tracking\nDemo\nFor a look\nAccount\nLanguage and delete"
+        "textVorher": "Wird geladen",
+        "textNachher": "· Settings\n\nNico\n\nConnect\n\n--:--\n\n‹\nBack\nSetup\nHousehold\nPeople\nNotifications\nBoxes and Food\nDisplay\nLanguage\nData\nHousehold\nName\nAddress\nWaste collection\nTime zone\nEurope/Berlin\nEurope/Vienna\nEurope/Zurich\nWaste plan\nCreate calendar address\nGuest house info\nPeople\nNico\nRole\nAdmin\nFamilie\nFreund\nTV\nColor\nBirthday\nDislikes\nNoch nichts eingetragen\nHinzufügen\nAllergies\nNoch nichts eingetragen\nHinzufügen\nSave allergies and dislikes\nNotifications\nSelina\nRole\nAdmin\nFamilie\nFreund\nTV\nColor\nBirthday\nDis"
       },
       "/tv/koppeln@1200ms": {
         "key": "/tv/koppeln@1200ms",
@@ -795,9 +808,9 @@
         "chunkAnfragen": 25,
         "markeVorher": null,
         "markeNachher": "en",
-        "warteMs": 1727,
+        "warteMs": 1533,
         "mindestWarteMs": 720,
-        "textMs": 1967,
+        "textMs": 1752,
         "erwartet": [
           "Open on the television",
           "The TV view is built for the large screen",
@@ -817,39 +830,42 @@
         "textVorher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remo",
         "textNachher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remote instead of opening it in this small window."
       },
-      "/mehr@1800ms": {
-        "key": "/mehr@1800ms",
-        "route": "/mehr",
+      "/einstellungen@1800ms": {
+        "key": "/einstellungen@1800ms",
+        "route": "/einstellungen",
         "delayMs": 1800,
         "ok": true,
-        "chunkAnfragen": 24,
+        "chunkAnfragen": 17,
         "markeVorher": null,
         "markeNachher": "en",
-        "warteMs": 2231,
+        "warteMs": 2134,
         "mindestWarteMs": 1080,
-        "textMs": 2520,
+        "textMs": 2380,
         "erwartet": [
-          "More",
-          "The plan",
-          "Shopping list",
-          "Dates"
+          "Settings",
+          "Household",
+          "People",
+          "Language",
+          "Data"
         ],
         "erwartetGefunden": [
-          "More",
-          "The plan",
-          "Shopping list",
-          "Dates"
+          "Settings",
+          "Household",
+          "People",
+          "Language",
+          "Data"
         ],
         "verboten": [
-          "Mehr",
-          "Der Plan",
-          "Einkaufsliste",
-          "Termine",
-          "Einrichten"
+          "Einstellungen",
+          "Haushalt",
+          "Personen",
+          "Sprache",
+          "Daten",
+          "Benachrichtigungen"
         ],
         "verbotenGefunden": [],
-        "textVorher": "Mehr\nMore\nWeek\nThe plan\nHistory\nDone\nShopping\nShopping list\nWaste\nDates\nManage\nSet up\nSettings\nSound and boxes\nPrivacy\nN",
-        "textNachher": "More\nMore\nWeek\nThe plan\nHistory\nDone\nShopping\nShopping list\nWaste\nDates\nManage\nSet up\nSettings\nSound and boxes\nPrivacy\nNo tracking\nDemo\nFor a look\nAccount\nLanguage and delete"
+        "textVorher": "Wird geladen",
+        "textNachher": "· Settings\n\nNico\n\nConnect\n\n15:03\n\n‹\nBack\nSetup\nHousehold\nPeople\nNotifications\nBoxes and Food\nDisplay\nLanguage\nData\nHousehold\nName\nAddress\nWaste collection\nTime zone\nEurope/Berlin\nEurope/Vienna\nEurope/Zurich\nWaste plan\nCreate calendar address\nGuest house info\nPeople\nNico\nRole\nAdmin\nFamilie\nFreund\nTV\nColor\nBirthday\nDislikes\nNothing entered yet\nAdd\nAllergies\nNothing entered yet\nAdd\nSave allergies and dislikes\nNotifications\nSelina\nRole\nAdmin\nFamilie\nFreund\nTV\nColor\nBirthday\nDislikes\nNothing entered "
       },
       "/tv/koppeln@1800ms": {
         "key": "/tv/koppeln@1800ms",
@@ -859,9 +875,99 @@
         "chunkAnfragen": 25,
         "markeVorher": null,
         "markeNachher": "en",
-        "warteMs": 2339,
+        "warteMs": 2123,
         "mindestWarteMs": 1080,
-        "textMs": 2582,
+        "textMs": 2331,
+        "erwartet": [
+          "Open on the television",
+          "The TV view is built for the large screen",
+          "Control it on the phone"
+        ],
+        "erwartetGefunden": [
+          "Open on the television",
+          "The TV view is built for the large screen",
+          "Control it on the phone"
+        ],
+        "verboten": [
+          "Am Fernseher öffnen",
+          "Die TV-Ansicht",
+          "Fernbedienung"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remo",
+        "textNachher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remote instead of opening it in this small window."
+      },
+      "/tv/buehne@600ms": {
+        "key": "/tv/buehne@600ms",
+        "route": "/tv/buehne",
+        "delayMs": 600,
+        "ok": true,
+        "chunkAnfragen": 26,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 1111,
+        "mindestWarteMs": 360,
+        "textMs": 1339,
+        "erwartet": [
+          "Open on the television",
+          "The TV view is built for the large screen",
+          "Control it on the phone"
+        ],
+        "erwartetGefunden": [
+          "Open on the television",
+          "The TV view is built for the large screen",
+          "Control it on the phone"
+        ],
+        "verboten": [
+          "Am Fernseher öffnen",
+          "Die TV-Ansicht",
+          "Fernbedienung"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remo",
+        "textNachher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remote instead of opening it in this small window."
+      },
+      "/tv/buehne@1200ms": {
+        "key": "/tv/buehne@1200ms",
+        "route": "/tv/buehne",
+        "delayMs": 1200,
+        "ok": true,
+        "chunkAnfragen": 26,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 1683,
+        "mindestWarteMs": 720,
+        "textMs": 1930,
+        "erwartet": [
+          "Open on the television",
+          "The TV view is built for the large screen",
+          "Control it on the phone"
+        ],
+        "erwartetGefunden": [
+          "Open on the television",
+          "The TV view is built for the large screen",
+          "Control it on the phone"
+        ],
+        "verboten": [
+          "Am Fernseher öffnen",
+          "Die TV-Ansicht",
+          "Fernbedienung"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remo",
+        "textNachher": "HAUSBOARD · TV\n\nOpen on the television\n\nThe TV view is built for the large screen. Control it on the phone with the remote instead of opening it in this small window."
+      },
+      "/tv/buehne@1800ms": {
+        "key": "/tv/buehne@1800ms",
+        "route": "/tv/buehne",
+        "delayMs": 1800,
+        "ok": true,
+        "chunkAnfragen": 26,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 2235,
+        "mindestWarteMs": 1080,
+        "textMs": 2474,
         "erwartet": [
           "Open on the television",
           "The TV view is built for the large screen",
@@ -885,124 +991,124 @@
   },
   "quellenindex": {
     "quelle": "warm aus Datei",
-    "dauerMs": 25,
+    "dauerMs": 19,
     "anzahl": 196,
-    "schluessel": "2e643496dedd7bccac262e4c8c7424a9656b31ad615319acac5c3ba813454753"
+    "schluessel": "e16fa7723ac262ba889be7de688d949c8b21a9385d9baa0d3dd0703d1d547bcd"
   },
   "seitenzeiten": {
     "statistik": {
-      "summe": 290336,
-      "mittel": 2460,
-      "median": 1905,
-      "p90": 2805
+      "summe": 280910,
+      "mittel": 2381,
+      "median": 1869,
+      "p90": 3013
     },
     "summeKategorien": {
-      "nav": 62724,
-      "warten": 210308,
-      "spezial": 590,
-      "text": 1188,
-      "screenshot": 15225
+      "nav": 60435,
+      "warten": 205271,
+      "spezial": 1074,
+      "text": 2319,
+      "screenshot": 11136
     },
     "top20": [
       {
-        "route": "/tv/familieparty?test_dialog=familieparty-zug",
+        "route": "/tv/familieparty?test_dialog=familieparty-zoll",
         "art": "tv",
-        "gesamt": 11339
-      },
-      {
-        "route": "/tv/familieparty?test_dialog=familieparty-duell-ergebnis",
-        "art": "tv",
-        "gesamt": 11025
+        "gesamt": 9110
       },
       {
         "route": "/tv/familieparty?test_dialog=familieparty-duell",
         "art": "tv",
-        "gesamt": 10639
-      },
-      {
-        "route": "/tv/familieparty?test_dialog=familieparty-live",
-        "art": "tv",
-        "gesamt": 10632
-      },
-      {
-        "route": "/tv/familieparty?test_dialog=familieparty-zoll",
-        "art": "tv",
-        "gesamt": 10293
+        "gesamt": 9056
       },
       {
         "route": "/tv/familieparty?test_dialog=familieparty-duell-sieg",
         "art": "tv",
-        "gesamt": 9963
+        "gesamt": 8781
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-zug",
+        "art": "tv",
+        "gesamt": 8048
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-duell-ergebnis",
+        "art": "tv",
+        "gesamt": 7798
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-live",
+        "art": "tv",
+        "gesamt": 6755
       },
       {
         "route": "/tv/familieparty?test_dialog=familieparty-ergebnis",
         "art": "tv",
-        "gesamt": 6893
-      },
-      {
-        "route": "/tv/familieparty?test_dialog=familieparty-minigame-zweirad",
-        "art": "tv",
-        "gesamt": 4615
-      },
-      {
-        "route": "/tv/familieparty?test_dialog=familieparty-gabelung",
-        "art": "tv",
-        "gesamt": 3424
+        "gesamt": 5837
       },
       {
         "route": "/tv/figur?test_dialog=figur-pose",
         "art": "tv",
-        "gesamt": 3066
+        "gesamt": 4059
       },
       {
-        "route": "/essen/sammlung",
-        "art": "admin",
-        "gesamt": 2904
-      },
-      {
-        "route": "/personen",
-        "art": "admin",
-        "gesamt": 2805
-      },
-      {
-        "route": "/tv/schwarzmarkt?test_dialog=schwarzmarkt-lauf",
+        "route": "/tv/familieparty?test_dialog=familieparty-gabelung",
         "art": "tv",
-        "gesamt": 2695
+        "gesamt": 3955
       },
       {
-        "route": "/tv/familieparty?test_dialog=familieparty-live&brett=2d",
+        "route": "/tv/familieparty?test_dialog=familieparty-minigame-zweirad",
         "art": "tv",
-        "gesamt": 2594
+        "gesamt": 3741
       },
       {
         "route": "/tv/nullstunde?test_dialog=nullstunde-lauf",
         "art": "tv",
-        "gesamt": 2590
+        "gesamt": 3292
       },
       {
-        "route": "/haus",
+        "route": "/personen",
         "art": "admin",
-        "gesamt": 2585
-      },
-      {
-        "route": "/tv/familieparty?test_dialog=familieparty-minigame-horkheim",
-        "art": "tv",
-        "gesamt": 2473
+        "gesamt": 3013
       },
       {
         "route": "/tv/figur",
         "art": "tv",
-        "gesamt": 2457
+        "gesamt": 3001
       },
       {
-        "route": "/",
+        "route": "/einstellungen",
         "art": "admin",
-        "gesamt": 2400
+        "gesamt": 2942
       },
       {
-        "route": "/tv/familieparty?test_dialog=familieparty-minigame-flagship",
+        "route": "/familieparty/pad?zustand=gabelung",
+        "art": "admin",
+        "gesamt": 2931
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-minigame-labor",
         "art": "tv",
-        "gesamt": 2349
+        "gesamt": 2652
+      },
+      {
+        "route": "/essen/sammlung",
+        "art": "admin",
+        "gesamt": 2647
+      },
+      {
+        "route": "/tv/schwarzmarkt?test_dialog=schwarzmarkt-lauf",
+        "art": "tv",
+        "gesamt": 2631
+      },
+      {
+        "route": "/tag",
+        "art": "admin",
+        "gesamt": 2625
+      },
+      {
+        "route": "/tv/essen/alltag",
+        "art": "tv",
+        "gesamt": 2581
       }
     ]
   }

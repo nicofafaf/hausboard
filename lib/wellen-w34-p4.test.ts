@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { HYDRATION_LAST_STUFEN, SPRACHMARKE_FAELLE, hydrationFaelle, hydrationFaelleFuerStufe } from "../scripts/lib/hydration-matrix.mjs";
 
 describe("W34 P4: Hydrationsmatrix und Laststufen", () => {
-  it("hat acht Routen und 24 Faelle", () => {
+  it("hat neun Routen und 27 Faelle (W35 P4)", () => {
     expect(SPRACHMARKE_FAELLE.map((f: { route: string }) => f.route)).toEqual([
       "/",
       "/einkauf",
@@ -13,17 +13,18 @@ describe("W34 P4: Hydrationsmatrix und Laststufen", () => {
       "/tv",
       "/einstellungen",
       "/tv/koppeln",
+      "/tv/buehne",
     ]);
-    expect(hydrationFaelle()).toHaveLength(24);
-    expect(HYDRATION_LAST_STUFEN).toEqual([0, 2, 4, 8]);
+    expect(hydrationFaelle()).toHaveLength(27);
+    expect(HYDRATION_LAST_STUFEN).toEqual([0, 2, 4, 8, 12]);
   });
 
-  it("verteilt die Routen auf die Laststufen 0/2/4/8", () => {
+  it("verteilt die Routen auf die Laststufen 0/2/4/8/12", () => {
     const stufen = HYDRATION_LAST_STUFEN.map((n: number) => hydrationFaelleFuerStufe(n));
-    expect(stufen.map((s: { eigeneBurner: number }) => s.eigeneBurner)).toEqual([0, 2, 4, 8]);
-    expect(stufen.map((s: { faelle: unknown[] }) => s.faelle.length)).toEqual([6, 6, 6, 6]);
+    expect(stufen.map((s: { eigeneBurner: number }) => s.eigeneBurner)).toEqual([0, 2, 4, 8, 12]);
+    expect(stufen.map((s: { faelle: unknown[] }) => s.faelle.length)).toEqual([6, 6, 6, 6, 3]);
     const routen = stufen.flatMap((s: { routen: string[] }) => s.routen);
-    expect(new Set(routen).size).toBe(8);
+    expect(new Set(routen).size).toBe(9);
     expect(routen).toContain("/einstellungen");
     expect(routen).toContain("/tv/koppeln");
   });
