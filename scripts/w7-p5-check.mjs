@@ -114,6 +114,15 @@ try {
       await page.reload({ waitUntil: "domcontentloaded" });
       controlled = await waitController(page);
     }
+    // W23 P2: Gemeinsamer Dialog-Blickpunkt mit w8-p4 (MomentOverlay, 390x844).
+    // Der Bildcache kopiert die Aufnahme ueber die Skriptgrenze.
+    try {
+      await page.goto(`${base}/test-dialoge?test_dialog=moment`, { waitUntil: "domcontentloaded" });
+      await page.waitForSelector('.moment__panel[role="dialog"]', { timeout: 10000 });
+      await page.screenshot({ path: path.join(ROOT, "screenshots", "w7", "w7-p5-moment-dialog-390x844.png") });
+    } catch {
+      // Der gemeinsame Blickpunkt ist ein Bonus; der SW-Test laeuft danach weiter.
+    }
     // Seiten mit steuerndem Service Worker laden, damit der Cache sie hält.
     // Nicht auf "networkidle" warten: SSE (/api/events) hält eine Verbindung
     // offen. Stattdessen warten, bis der Service Worker die Seite im Cache hat.
