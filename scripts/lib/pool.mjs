@@ -40,7 +40,7 @@ export async function mitSwWarteschlange(fn, { timeoutMs = 90000, maxHalteMs = 4
     return mitSwSperre(fn, { timeoutMs: Math.min(timeoutMs, 15000) });
   }
   const id = `${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  const LEASE_MS = 30000;
+  const LEASE_MS = Number(process.env.HAUSBOARD_SW_LEASE_MS) > 0 ? Number(process.env.HAUSBOARD_SW_LEASE_MS) : 30000;
   const halteGrenzeMs = Number.isFinite(Number(maxHalteMs)) && Number(maxHalteMs) > 0 ? Number(maxHalteMs) : 45000;
   let erhalten = false;
   let heartbeat = null;
@@ -69,7 +69,7 @@ export async function mitSwWarteschlange(fn, { timeoutMs = 90000, maxHalteMs = 4
           }
         })
         .catch(() => undefined);
-    }, Math.max(1000, Math.floor(LEASE_MS / 3)));
+    }, Math.max(50, Math.floor(LEASE_MS / 3)));
     heartbeat.unref?.();
   };
   try {
