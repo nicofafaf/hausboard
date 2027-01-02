@@ -13,7 +13,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { burnerZeitlimitMs } from "./lib/burner-limit.mjs";
-import { burnerStartOptionen, startLastEcht, wrapperLaufUrteil, fremdStartanteil, eigenesAbklingen, schreibeLaufbericht } from "./lib/burner-start.mjs";
+import {
+  burnerStartOptionen,
+  startLastEcht,
+  wrapperLaufUrteil,
+  fremdStartanteil,
+  eigenesAbklingen,
+  schreibeLaufbericht,
+  pruefeLaufberichtSchema,
+  fortsetzungAusBericht,
+} from "./lib/burner-start.mjs";
 
 const ROOT = process.cwd();
 const SCRIPTS_DIR = path.join(ROOT, "scripts");
@@ -42,6 +51,11 @@ const startOptionen = burnerStartOptionen(
 // (HAUSBOARD_BILD_CACHE_FEHLER=1), damit der Wrapper Wiederholung und
 // roteGruende end-to-end zeigt; die folgenden Versuche laufen normal.
 const rotProbe = process.argv.includes("--rot-probe");
+// W33 P1: Einen abgebrochenen Lauf aus dem gespeicherten Bericht fortsetzen.
+// Der Bericht wird schema-geprueft; kaputte Einzeleintraege werden verworfen,
+// die gueltigen Versuche bleiben erhalten. Der naechste Versuch beginnt nach
+// dem letzten vollstaendigen Versuch.
+const fortsetzen = process.argv.includes("--fortsetzen");
 // W31 P1: Abklingen der eigenen Burner zwischen zwei Versuchen abwarten.
 const abklingenArg = process.argv.includes("--abklingen") ? Number(process.argv[process.argv.indexOf("--abklingen") + 1]) : NaN;
 
@@ -62,8 +76,47 @@ function leseRunnable() {
   }
 }
 
+let vorhanden = null;
+let fortsetzung = null;
+if (fortsetzen) {
+  if (!fs.existsSync(OUT_FILE)) {
+    console.warn(`Fortsetzen: ${OUT_FILE} fehlt, starte neu.`);
+  } else {
+    try {
+      const roh = JSON.parse(fs.readFileSync(OUT_FILE, "utf8"));
+      const pruefung = pruefeLaufberichtSchema(roh);
+      if (!pruefung.bericht) {
+        console.error(`Fortsetzen nicht moeglich: ${pruefung.fehler.join("; ")}`);
+        process.exit(1);
+      }
+      const plan = fortsetzungAusBericht(pruefung.bericht, { gueltigeZiel });
+      vorhanden = pruefung.bericht;
+      fortsetzung = {
+        datei: OUT_FILE,
+        schemaOk: pruefung.ok,
+        uebernommen: plan.laeufe.length,
+        kaputteEintraege: pruefung.kaputteLaeufe.length,
+        kaputteDetails: pruefung.kaputteLaeufe,
+        letzterLauf: plan.letzterLauf,
+        abLauf: plan.naechsterLauf,
+        abgeschlossen: plan.abgeschlossen,
+      };
+      if (!pruefung.ok) {
+        console.warn(
+          `Warnung: ${pruefung.kaputteLaeufe.length} kaputte Eintraege in ${OUT_FILE} verworfen; ${plan.laeufe.length} gueltige Versuche uebernommen.`,
+        );
+      }
+      console.log(
+        `Fortsetzen: ${plan.laeufe.length} Versuche uebernommen, naechster Lauf ${plan.naechsterLauf}, bereits gueltig ${plan.gueltige.length}/${gueltigeZiel}.`,
+      );
+    } catch (error) {
+      console.error(`Fortsetzen nicht moeglich: ${String(error?.message ?? error)}`);
+      process.exit(1);
+    }
+  }
+}
 const gesamt = {
-  erstellt: new Date().toISOString(),
+  erstellt: vorhanden?.erstellt ?? new Date().toISOString(),
   burner: burnerAnzahl,
   startlastGrenze,
   maxWarteS: startOptionen.maxWarteS,
@@ -76,15 +129,19 @@ const gesamt = {
     standardS: eigenesAbklingen(burnerAnzahl).s,
     maxRestLast: eigenesAbklingen(burnerAnzahl).maxRestLast,
     ueberschriebenS: Number.isFinite(abklingenArg) && abklingenArg >= 0 ? abklingenArg : null,
-    gesamtS: 0,
+    gesamtS: Number(vorhanden?.abklingen?.gesamtS) || 0,
   },
-  laeufe: [],
-  gewaehlt: null,
-  gueltige: [],
-  roteGueltige: [],
+  laeufe: vorhanden ? [...vorhanden.laeufe] : [],
+  gewaehlt: vorhanden?.gewaehlt ?? null,
+  gueltige: vorhanden ? [...vorhanden.gueltige] : [],
+  roteGueltige: vorhanden ? [...vorhanden.roteGueltige] : [],
+  ...(fortsetzung ? { fortsetzung } : {}),
 };
-let gewaehlt = null;
-let gueltige = 0;
+let gewaehlt =
+  vorhanden?.gewaehlt != null ? (gesamt.laeufe.find((l) => l.lauf === vorhanden.gewaehlt) ?? null) : null;
+let gueltige = gesamt.gueltige.length;
+const startLauf = vorhanden && vorhanden.laeufe.length > 0 ? Math.max(...vorhanden.laeufe.map((l) => l.lauf)) + 1 : 1;
+let ersterLaufImProzess = true;
 // W32 P1: Nach jedem Versuch (und schon zu Beginn) den Zwischenstand sichern.
 function sichereZwischenstand() {
   gesamt.gewaehlt = gewaehlt ? gewaehlt.lauf : null;
@@ -96,13 +153,17 @@ function sichereZwischenstand() {
   }
 }
 sichereZwischenstand();
-for (let lauf = 1; lauf <= maxVersuche && gueltige < gueltigeZiel; lauf += 1) {
+for (let lauf = startLauf; lauf <= maxVersuche && gueltige < gueltigeZiel; lauf += 1) {
   // W31 P1: Vor dem naechsten Versuch warten, bis die eigenen Burner des
   // Vorlaufs aus der 1-min-Last abgeklungen sind. Sonst wuerde check-wellens
   // das Abklingen als Fremdlast sehen und den Folgeversuch faelschlich verwerfen.
+  // W33 P1: Beim ersten Versuch nach einer Fortsetzung gibt es keine eigenen
+  // Burner aus einem Vorlauf in diesem Prozess; dann nicht warten.
+  const mussAbklingen = !ersterLaufImProzess;
+  ersterLaufImProzess = false;
   let abklingenS = 0;
   let abklingenLast = null;
-  if (lauf > 1) {
+  if (mussAbklingen) {
     const standard = eigenesAbklingen(burnerAnzahl);
     abklingenS = Number.isFinite(abklingenArg) && abklingenArg >= 0 ? abklingenArg : standard.s;
     if (abklingenS > 0) {

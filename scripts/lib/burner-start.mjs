@@ -87,3 +87,118 @@ export function schreibeLaufbericht(datei, gesamt) {
   fs.writeFileSync(tmp, JSON.stringify(gesamt, null, 2));
   fs.renameSync(tmp, datei);
 }
+
+/**
+ * W33 P1: JSON-Schema fuer burner-laeufe.json pruefen.
+ * Pflichtfelder und Typen werden streng geprueft; ein kaputter Eintrag in
+ * `laeufe` wird herausgefiltert und in `kaputteLaeufe` gemeldet, damit der
+ * Rest des Berichts fuer die Fortsetzung nutzbar bleibt.
+ */
+const LAUFBERICHT_TOP = [
+  ["erstellt", "string"],
+  ["burner", "number"],
+  ["startlastGrenze", "number"],
+  ["maxWarteS", "number"],
+  ["startTrotz", "boolean"],
+  ["versuche", "number"],
+  ["gueltigeZiel", "number"],
+  ["zeitlimitMs", "number"],
+  ["rotProbe", "boolean"],
+  ["laeufe", "array"],
+  ["gewaehlt", "number|null"],
+  ["gueltige", "array"],
+  ["roteGueltige", "array"],
+];
+function typPasst(wert, typ) {
+  if (typ === "array") return Array.isArray(wert);
+  if (typ === "number") return typeof wert === "number" && Number.isFinite(wert);
+  if (typ === "number|null") return wert === null || (typeof wert === "number" && Number.isFinite(wert));
+  if (typ === "boolean") return typeof wert === "boolean";
+  if (typ === "string") return typeof wert === "string" && wert.length > 0;
+  return true;
+}
+function pruefeLaufEintrag(eintrag) {
+  const fehler = [];
+  if (!eintrag || typeof eintrag !== "object" || Array.isArray(eintrag)) return { ok: false, fehler: ["Eintrag ist kein Objekt"] };
+  const pflicht = [
+    ["lauf", "number"],
+    ["dauerS", "number"],
+    ["startLast", "number"],
+    ["endeLast", "number"],
+    ["exit", "number|null"],
+    ["erfolg", "boolean"],
+    ["verworfen", "boolean"],
+    ["gruen", "number|null"],
+    ["rot", "number|null"],
+    ["roteGruende", "array"],
+    ["ausgabeEnde", "string"],
+  ];
+  for (const [feld, typ] of pflicht) {
+    if (!(feld in eintrag)) fehler.push(`Feld ${feld} fehlt`);
+    else if (!typPasst(eintrag[feld], typ)) fehler.push(`Feld ${feld} hat falschen Typ (${typ})`);
+  }
+  if (typeof eintrag.lauf === "number" && (!Number.isInteger(eintrag.lauf) || eintrag.lauf < 1)) fehler.push("Feld lauf muss positive ganze Zahl sein");
+  if (typeof eintrag.dauerS === "number" && eintrag.dauerS < 0) fehler.push("Feld dauerS darf nicht negativ sein");
+  return { ok: fehler.length === 0, fehler };
+}
+
+export function pruefeLaufberichtSchema(roh) {
+  const fehler = [];
+  if (!roh || typeof roh !== "object" || Array.isArray(roh)) {
+    return { ok: false, fehler: ["Wurzel ist kein Objekt"], bericht: null, kaputteLaeufe: [] };
+  }
+  for (const [feld, typ] of LAUFBERICHT_TOP) {
+    if (!(feld in roh)) fehler.push(`Pflichtfeld ${feld} fehlt`);
+    else if (!typPasst(roh[feld], typ)) fehler.push(`Feld ${feld} hat falschen Typ (${typ})`);
+  }
+  if (fehler.length > 0) return { ok: false, fehler, bericht: null, kaputteLaeufe: [] };
+  const kaputteLaeufe = [];
+  const gesehen = new Set();
+  const laeufe = [];
+  roh.laeufe.forEach((eintrag, index) => {
+    const pruefung = pruefeLaufEintrag(eintrag);
+    if (pruefung.ok && gesehen.has(eintrag.lauf)) {
+      pruefung.ok = false;
+      pruefung.fehler = [`lauf ${eintrag.lauf} doppelt`];
+    }
+    if (!pruefung.ok) {
+      kaputteLaeufe.push({ index, lauf: eintrag && typeof eintrag === "object" ? eintrag.lauf ?? null : null, fehler: pruefung.fehler });
+      return;
+    }
+    gesehen.add(eintrag.lauf);
+    laeufe.push(eintrag);
+  });
+  const erfolgLaeufe = laeufe.filter((l) => l.erfolg === true && l.verworfen !== true);
+  const gueltige = [...new Set(erfolgLaeufe.map((l) => l.lauf))].sort((a, b) => a - b);
+  const rotGueltigeAusEintraegen = laeufe
+    .filter((l) => l.erfolg !== true && l.verworfen !== true && l.exit === 0)
+    .map((l) => l.lauf);
+  const roteGueltige = [...new Set([...roh.roteGueltige.filter((n) => typeof n === "number" && gesehen.has(n)), ...rotGueltigeAusEintraegen])].sort((a, b) => a - b);
+  const gueltigGesetzt = typeof roh.gewaehlt === "number" && gueltige.includes(roh.gewaehlt);
+  const gewaehlt = gueltigGesetzt ? roh.gewaehlt : (gueltige.length > 0 ? gueltige[gueltige.length - 1] : null);
+  const bericht = { ...roh, laeufe, gueltige, roteGueltige, gewaehlt };
+  return { ok: kaputteLaeufe.length === 0 && fehler.length === 0, fehler, bericht, kaputteLaeufe };
+}
+
+/** W33 P1: Fortsetzungsplan aus einem validierten/bereinigten Bericht. */
+export function fortsetzungAusBericht(bericht, optionen = {}) {
+  const laeufe = Array.isArray(bericht?.laeufe) ? [...bericht.laeufe].sort((a, b) => a.lauf - b.lauf) : [];
+  const letzterLauf = laeufe.reduce((max, l) => Math.max(max, Number(l.lauf) || 0), 0);
+  const gueltige = laeufe.filter((l) => l.erfolg === true && l.verworfen !== true).map((l) => l.lauf);
+  const roteGueltige = laeufe
+    .filter((l) => l.erfolg !== true && l.verworfen !== true && l.exit === 0)
+    .map((l) => l.lauf);
+  const ziel = Math.max(1, Number(optionen.gueltigeZiel ?? bericht?.gueltigeZiel ?? 1) || 1);
+  const gewaehlt = typeof bericht?.gewaehlt === "number" && gueltige.includes(bericht.gewaehlt)
+    ? bericht.gewaehlt
+    : (gueltige.length > 0 ? gueltige[gueltige.length - 1] : null);
+  return {
+    laeufe,
+    gueltige,
+    roteGueltige,
+    gewaehlt,
+    letzterLauf,
+    naechsterLauf: letzterLauf + 1,
+    abgeschlossen: gueltige.length >= ziel && gewaehlt !== null,
+  };
+}
