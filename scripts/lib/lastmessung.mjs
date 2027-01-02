@@ -145,21 +145,30 @@ export function messeCpuLast(procRoot = "/proc", dauerMs = 100) {
 /** W25 P1: Ein Messpunkt des Lastprotokolls waehrend eines Laufs. */
 export function lastProbePunkt(tMs, gesamtLast, eigeneBurner, runnable = null) {
   const last = teileLast(gesamtLast, eigeneBurner);
-  return {
+  const punkt = {
     tMs: Math.max(0, Math.round(Number(tMs) || 0)),
     last,
-    ...(runnable === null || runnable === undefined ? {} : { runnable: Math.max(0, Number(runnable) || 0) }),
   };
+  if (runnable !== null && runnable !== undefined) {
+    punkt.runnable = Math.max(0, Number(runnable) || 0);
+    // W26 P5: Momentanlast der fremden laufbereiten Prozesse mit aufnehmen.
+    punkt.momentan = teileMomentan(punkt.runnable, eigeneBurner);
+  }
+  return punkt;
 }
 
 export function lastProbeZusammenfassung(punkte) {
   const liste = Array.isArray(punkte) ? punkte : [];
   const fremd = liste.map((p) => Number(p?.last?.fremd) || 0);
   const eigen = liste.map((p) => Number(p?.last?.eigen) || 0);
+  const momFremd = liste.map((p) => Number(p?.momentan?.fremd) || 0);
+  const mittel = (arr) => (arr.length ? runde(arr.reduce((a, b) => a + b, 0) / arr.length) : 0);
   return {
     punkte: liste.length,
     eigenMax: fremd.length ? Math.max(...eigen) : 0,
     fremdMax: fremd.length ? Math.max(...fremd) : 0,
-    fremdMittel: fremd.length ? runde(fremd.reduce((a, b) => a + b, 0) / fremd.length) : 0,
+    fremdMittel: mittel(fremd),
+    momentanFremdMax: momFremd.length ? Math.max(...momFremd) : 0,
+    momentanFremdMittel: mittel(momFremd),
   };
 }
