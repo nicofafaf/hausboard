@@ -1,26 +1,44 @@
 /**
- * W20 P1: Hartes Zeitlimit fuer page.evaluate mit einem Wiederholungsversuch.
- * Ein haengender Schritt (z. B. Service-Worker-Update unter Last) blockiert
- * den Gesamtlauf nicht: nach limitMs wird abgebrochen und einmal wiederholt.
+ * W21 P1: Hartes Zeitlimit fuer page.evaluate mit Wiederholung.
+ * Nach einem Zeitlimit wird die Seite neu geladen (page.reload, ebenfalls mit
+ * Zeitlimit) und der Aufruf einmal wiederholt. So loest ein haengender
+ * Update-Schritt keinen Block mehr aus und der zweite Versuch startet frisch.
  */
+async function mitLimit(versprechen, limitMs, text) {
+  let timer = null;
+  try {
+    return await Promise.race([
+      Promise.resolve().then(() => versprechen()),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`${text} (${limitMs} ms)`)), limitMs);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 export async function evalMitLimit(page, fn, arg, optionen = {}) {
   const limitMs = Number(optionen.limitMs) > 0 ? Number(optionen.limitMs) : 15000;
   const versuche = Math.max(1, Number(optionen.versuche) || 2);
+  const neuLaden = optionen.neuLaden !== false;
   let letzterFehler = null;
   for (let versuch = 1; versuch <= versuche; versuch += 1) {
-    let timer = null;
     try {
-      const ergebnis = await Promise.race([
-        Promise.resolve().then(() => page.evaluate(fn, arg)),
-        new Promise((_, reject) => {
-          timer = setTimeout(() => reject(new Error(`Zeitlimit ${limitMs} ms ueberschritten (Versuch ${versuch}/${versuche})`)), limitMs);
-        }),
-      ]);
-      return ergebnis;
+      return await mitLimit(() => page.evaluate(fn, arg), limitMs, `Zeitlimit ueberschritten (Versuch ${versuch}/${versuche})`);
     } catch (error) {
       letzterFehler = error;
-    } finally {
-      if (timer) clearTimeout(timer);
+    }
+    if (versuch < versuche && neuLaden && typeof page.reload === "function") {
+      try {
+        await mitLimit(
+          () => page.reload({ waitUntil: "domcontentloaded", timeout: limitMs }),
+          limitMs,
+          "Zeitlimit beim Neuladen ueberschritten",
+        );
+      } catch {
+        // Auch ein haengendes Neuladen beendet den Versuch; der naechste Versuch folgt sofort.
+      }
     }
   }
   throw letzterFehler instanceof Error ? letzterFehler : new Error("Zeitlimit ueberschritten");
