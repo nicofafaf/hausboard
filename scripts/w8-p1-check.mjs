@@ -11,7 +11,7 @@
 import fs from "node:fs";
 import { wiederholeReste } from "./lib/reste-wiederholung.mjs";
 import { warteAufSprachmarke } from "./lib/sprachmarke.mjs";
-import { HYDRATION_DELAYS_MS, HYDRATION_LASTPROFIL, hydrationFaelle, hydrationWarteMindestMs } from "./lib/hydration-matrix.mjs";
+import { HYDRATION_DELAYS_MS, HYDRATION_LASTPROFIL, HYDRATION_LAST_STUFEN, hydrationFaelle, hydrationFaelleFuerStufe, hydrationWarteMindestMs } from "./lib/hydration-matrix.mjs";
 import { spawn } from "node:child_process";
 import { leseLast, zaehleEigeneBurner } from "./lib/lastmessung.mjs";
 import { createHash } from "node:crypto";
@@ -403,202 +403,234 @@ const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "
 let sprachmarkePruefung = null;
 async function pruefeSprachmarkeMitVerzoegerung() {
   const pfade = {};
-  const faelle = hydrationFaelle();
-  // W33 P4: Definirtes Lastprofil fuer die Matrix: feste Zahl eigener
-  // Burner, Last vorher/nachher wird im Ergebnis protokolliert. Die Burner
-  // werden in einer eigenen Prozessgruppe gestartet und danach beendet.
-  const profil = HYDRATION_LASTPROFIL;
+  const stufen = HYDRATION_LAST_STUFEN.map((n) => hydrationFaelleFuerStufe(n));
+  const faelle = stufen.flatMap((s) => s.faelle);
   const lastVorher = leseLast();
   const eigeneVorher = zaehleEigeneBurner();
-  const burnerPids = [];
-  const beendeBurner = () => {
-    for (const p of burnerPids) {
-      try {
-        process.kill(-p.pid, "SIGKILL");
-      } catch {
+  const stufenErgebnis = [];
+  async function mitStufe(stufe, lauf) {
+    const lastStufeVorher = leseLast();
+    const eigeneStufeVorher = zaehleEigeneBurner();
+    const burnerPids = [];
+    const beendeBurner = () => {
+      for (const p of burnerPids) {
         try {
-          p.kill("SIGKILL");
+          process.kill(-p.pid, "SIGKILL");
         } catch {
-          // Schon beendet.
+          try {
+            p.kill("SIGKILL");
+          } catch {
+            // Schon beendet.
+          }
         }
       }
-    }
-  };
-  for (let i = 0; i < profil.eigeneBurner; i += 1) {
-    const p = spawn("yes", [], {
-      env: { ...process.env, HAUSBOARD_BURNER: "1" },
-      stdio: "ignore",
-      detached: true,
-    });
-    p.unref();
-    burnerPids.push(p);
-  }
-  process.once("exit", beendeBurner);
-  if (burnerPids.length > 0) await new Promise((r) => setTimeout(r, 1000));
-  const eigeneWaehrend = zaehleEigeneBurner();
-  try {
-  for (const fall of faelle) {
-    const { route, delayMs, key } = fall;
-    const ctx = await browser.newContext({
-      viewport: { width: 390, height: 844 },
-      deviceScaleFactor: 2,
-      isMobile: true,
-      hasTouch: true,
-      storageState: states.W8_ADMIN,
-    });
-    await ctx.addCookies([
-      { name: "hausboard.sprache", value: "en", domain: "127.0.0.1", path: "/", expires: Math.floor(Date.now() / 1000) + 3600 },
-    ]);
-    await ctx.addInitScript(() => {
-      try {
-        const tag = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
-        window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
-        window.localStorage.setItem("hausboard.auftritt.tag.v1", tag);
-        window.sessionStorage.setItem("hausboard.auftritt.v1", "1");
-      } catch {
-        // Ohne Speicher bleibt der erste Besuch sichtbar.
-      }
-    });
-    const page = await ctx.newPage();
-    let chunkAnfragen = 0;
-    // W32 P4: Chunks bis zur Vorher-Messung festhalten. So ist die Marke vor
-    // der Hydration auch unter hoher Last sicher noch nicht gesetzt; danach
-    // wird jeder Chunk um delayMs verzoegert geliefert.
-    let freigeben = () => {};
-    const freigabe = new Promise((resolve) => {
-      freigeben = resolve;
-    });
-    let meldeErstenChunk = () => {};
-    const ersterChunk = new Promise((resolve) => {
-      meldeErstenChunk = resolve;
-    });
-    await page.route("**/_next/static/chunks/**", async (r) => {
-      chunkAnfragen += 1;
-      meldeErstenChunk();
-      await freigabe;
-      await new Promise((resolve) => setTimeout(resolve, delayMs));
-      await r.continue().catch(() => undefined);
-    });
-    let freigegeben = false;
-    const gibFrei = () => {
-      if (!freigegeben) {
-        freigegeben = true;
-        freigeben();
-      }
     };
+    for (let i = 0; i < stufe.eigeneBurner; i += 1) {
+      const p = spawn("yes", [], {
+        env: { ...process.env, HAUSBOARD_BURNER: "1" },
+        stdio: "ignore",
+        detached: true,
+      });
+      p.unref();
+      burnerPids.push(p);
+    }
+    process.once("exit", beendeBurner);
+    if (burnerPids.length > 0) await new Promise((r) => setTimeout(r, 1000));
+    const eigeneWaehrend = zaehleEigeneBurner();
+    const lastWaehrend = leseLast();
     try {
-      const navPromise = page.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 30000 });
-      await Promise.race([
-        ersterChunk,
-        new Promise((_, reject) => setTimeout(() => reject(new Error("keine Chunk-Anfrage innerhalb 10 s")), 10000)),
+      await lauf();
+    } finally {
+      beendeBurner();
+      await new Promise((r) => setTimeout(r, 400));
+      process.removeListener("exit", beendeBurner);
+    }
+    const lastStufeNachher = leseLast();
+    const eigeneStufeNachher = zaehleEigeneBurner();
+    stufenErgebnis.push({
+      eigeneBurner: stufe.eigeneBurner,
+      routen: stufe.routen,
+      faelle: stufe.faelle.length,
+      ok: stufe.faelle.every((f) => pfade[f.key]?.ok),
+      eigeneVorher: eigeneStufeVorher,
+      eigeneWaehrend,
+      eigeneNachher: eigeneStufeNachher,
+      lastVorher: lastStufeVorher,
+      lastWaehrend,
+      lastNachher: lastStufeNachher,
+    });
+  }
+  for (const stufe of stufen) {
+    await mitStufe(stufe, async () => {
+    for (const fall of stufe.faelle) {
+      const { route, delayMs, key } = fall;
+      const ctx = await browser.newContext({
+        viewport: { width: 390, height: 844 },
+        deviceScaleFactor: 2,
+        isMobile: true,
+        hasTouch: true,
+        storageState: states.W8_ADMIN,
+      });
+      await ctx.addCookies([
+        { name: "hausboard.sprache", value: "en", domain: "127.0.0.1", path: "/", expires: Math.floor(Date.now() / 1000) + 3600 },
       ]);
-      await page.waitForSelector("body", { timeout: 10000 }).catch(() => undefined);
-      const vorher = await page.evaluate(() => ({
-        marke: document.documentElement?.dataset?.sprache ?? null,
-        text: (document.body?.innerText || "").slice(0, 120),
-      }));
-      const t0 = Date.now();
-      gibFrei();
-      await navPromise;
-      const gesetzt = await warteAufSprachmarke(page, "en", 30000);
-      const warteMs = Date.now() - t0;
-      let textOk = false;
-      let textMs = null;
-      const bedingung = ({ erwartet, verboten }) => {
-        const text = document.body?.innerText || "";
-        return (
-          document.documentElement?.dataset?.sprache === "en" &&
-          erwartet.some((w) => text.includes(w)) &&
-          !verboten.some((w) => text.includes(w))
-        );
+      await ctx.addInitScript(() => {
+        try {
+          const tag = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
+          window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
+          window.localStorage.setItem("hausboard.auftritt.tag.v1", tag);
+          window.sessionStorage.setItem("hausboard.auftritt.v1", "1");
+        } catch {
+          // Ohne Speicher bleibt der erste Besuch sichtbar.
+        }
+      });
+      const page = await ctx.newPage();
+      let chunkAnfragen = 0;
+      // W32 P4: Chunks bis zur Vorher-Messung festhalten. So ist die Marke vor
+      // der Hydration auch unter hoher Last sicher noch nicht gesetzt; danach
+      // wird jeder Chunk um delayMs verzoegert geliefert.
+      let freigeben = () => {};
+      const freigabe = new Promise((resolve) => {
+        freigeben = resolve;
+      });
+      let meldeErstenChunk = () => {};
+      const ersterChunk = new Promise((resolve) => {
+        meldeErstenChunk = resolve;
+      });
+      await page.route("**/_next/static/chunks/**", async (r) => {
+        chunkAnfragen += 1;
+        meldeErstenChunk();
+        await freigabe;
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+        await r.continue().catch(() => undefined);
+      });
+      let freigegeben = false;
+      const gibFrei = () => {
+        if (!freigegeben) {
+          freigegeben = true;
+          freigeben();
+        }
       };
       try {
-        await page.waitForFunction(bedingung, { erwartet: fall.erwartet, verboten: fall.verboten }, { timeout: 30000 });
-        // W32 P4: Kurz abwarten und den stabilen Endtext erneut pruefen; unter
-        // Last kann eine gestreamte Teilansicht kurzzeitig einen deutschen Rest
-        // zeigen, bevor der englische Endstand steht.
-        await page.waitForTimeout(200);
-        await page.waitForFunction(bedingung, { erwartet: fall.erwartet, verboten: fall.verboten }, { timeout: 15000 });
-        textOk = true;
-      } catch {
-        textOk = false;
-      }
-      let nachher = await page.evaluate(() => ({
-        marke: document.documentElement?.dataset?.sprache ?? null,
-        text: (document.body?.innerText || "").slice(0, 500),
-      }));
-      let erwartetGefunden = fall.erwartet.filter((w) => nachher.text.includes(w));
-      let verbotenGefunden = fall.verboten.filter((w) => nachher.text.includes(w));
-      for (let ruhig = 0; ruhig < 10 && textOk && (verbotenGefunden.length > 0 || erwartetGefunden.length < 2); ruhig += 1) {
-        await page.waitForTimeout(150);
-        nachher = await page.evaluate(() => ({
+        const navPromise = page.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+        await Promise.race([
+          ersterChunk,
+          new Promise((_, reject) => setTimeout(() => reject(new Error("keine Chunk-Anfrage innerhalb 10 s")), 10000)),
+        ]);
+        await page.waitForSelector("body", { timeout: 10000 }).catch(() => undefined);
+        const vorher = await page.evaluate(() => ({
+          marke: document.documentElement?.dataset?.sprache ?? null,
+          text: (document.body?.innerText || "").slice(0, 120),
+        }));
+        const t0 = Date.now();
+        gibFrei();
+        await navPromise;
+        const gesetzt = await warteAufSprachmarke(page, "en", 30000);
+        const warteMs = Date.now() - t0;
+        let textOk = false;
+        let textMs = null;
+        const bedingung = ({ erwartet, verboten }) => {
+          const text = document.body?.innerText || "";
+          return (
+            document.documentElement?.dataset?.sprache === "en" &&
+            erwartet.some((w) => text.includes(w)) &&
+            !verboten.some((w) => text.includes(w))
+          );
+        };
+        try {
+          await page.waitForFunction(bedingung, { erwartet: fall.erwartet, verboten: fall.verboten }, { timeout: 30000 });
+          // W32 P4: Kurz abwarten und den stabilen Endtext erneut pruefen; unter
+          // Last kann eine gestreamte Teilansicht kurzzeitig einen deutschen Rest
+          // zeigen, bevor der englische Endstand steht.
+          await page.waitForTimeout(200);
+          await page.waitForFunction(bedingung, { erwartet: fall.erwartet, verboten: fall.verboten }, { timeout: 15000 });
+          textOk = true;
+        } catch {
+          textOk = false;
+        }
+        let nachher = await page.evaluate(() => ({
           marke: document.documentElement?.dataset?.sprache ?? null,
           text: (document.body?.innerText || "").slice(0, 500),
         }));
-        erwartetGefunden = fall.erwartet.filter((w) => nachher.text.includes(w));
-        verbotenGefunden = fall.verboten.filter((w) => nachher.text.includes(w));
+        let erwartetGefunden = fall.erwartet.filter((w) => nachher.text.includes(w));
+        let verbotenGefunden = fall.verboten.filter((w) => nachher.text.includes(w));
+        for (let ruhig = 0; ruhig < 10 && textOk && (verbotenGefunden.length > 0 || erwartetGefunden.length < 2); ruhig += 1) {
+          await page.waitForTimeout(150);
+          nachher = await page.evaluate(() => ({
+            marke: document.documentElement?.dataset?.sprache ?? null,
+            text: (document.body?.innerText || "").slice(0, 500),
+          }));
+          erwartetGefunden = fall.erwartet.filter((w) => nachher.text.includes(w));
+          verbotenGefunden = fall.verboten.filter((w) => nachher.text.includes(w));
+        }
+        textMs = Date.now() - t0;
+        const mindestWarteMs = hydrationWarteMindestMs(delayMs);
+        const ok =
+          gesetzt &&
+          nachher.marke === "en" &&
+          vorher.marke === null &&
+          chunkAnfragen > 0 &&
+          warteMs >= mindestWarteMs &&
+          textOk &&
+          erwartetGefunden.length >= 2 &&
+          verbotenGefunden.length === 0;
+        pfade[key] = {
+          key,
+          route,
+          delayMs,
+          ok,
+          chunkAnfragen,
+          markeVorher: vorher.marke,
+          markeNachher: nachher.marke,
+          warteMs,
+          mindestWarteMs,
+          textMs,
+          erwartet: fall.erwartet,
+          erwartetGefunden,
+          verboten: fall.verboten,
+          verbotenGefunden,
+          textVorher: vorher.text,
+          textNachher: nachher.text,
+        };
+        check(
+          `Sprachmarke + englischer Text unter Hydrationsverzoegerung (${route}, ${delayMs} ms)`,
+          ok,
+          `Marke vor warten=${vorher.marke ?? "fehlt"}, danach=${nachher.marke ?? "fehlt"}, Marke ${warteMs} ms (min ${mindestWarteMs}), Text ${textMs} ms, Chunks=${chunkAnfragen}, englisch=${erwartetGefunden.join("/") || "-"}, verboten=${verbotenGefunden.join("/") || "-"}`,
+        );
+      } catch (error) {
+        pfade[key] = { key, route, delayMs, ok: false, fehler: String(error?.message ?? error).slice(0, 200) };
+        check(`Sprachmarke + englischer Text unter Hydrationsverzoegerung (${route}, ${delayMs} ms)`, false, pfade[key].fehler);
+      } finally {
+        gibFrei();
+        await ctx.close().catch(() => undefined);
       }
-      textMs = Date.now() - t0;
-      const mindestWarteMs = hydrationWarteMindestMs(delayMs);
-      const ok =
-        gesetzt &&
-        nachher.marke === "en" &&
-        vorher.marke === null &&
-        chunkAnfragen > 0 &&
-        warteMs >= mindestWarteMs &&
-        textOk &&
-        erwartetGefunden.length >= 2 &&
-        verbotenGefunden.length === 0;
-      pfade[key] = {
-        key,
-        route,
-        delayMs,
-        ok,
-        chunkAnfragen,
-        markeVorher: vorher.marke,
-        markeNachher: nachher.marke,
-        warteMs,
-        mindestWarteMs,
-        textMs,
-        erwartet: fall.erwartet,
-        erwartetGefunden,
-        verboten: fall.verboten,
-        verbotenGefunden,
-        textVorher: vorher.text,
-        textNachher: nachher.text,
-      };
-      check(
-        `Sprachmarke + englischer Text unter Hydrationsverzoegerung (${route}, ${delayMs} ms)`,
-        ok,
-        `Marke vor warten=${vorher.marke ?? "fehlt"}, danach=${nachher.marke ?? "fehlt"}, Marke ${warteMs} ms (min ${mindestWarteMs}), Text ${textMs} ms, Chunks=${chunkAnfragen}, englisch=${erwartetGefunden.join("/") || "-"}, verboten=${verbotenGefunden.join("/") || "-"}`,
-      );
-    } catch (error) {
-      pfade[key] = { key, route, delayMs, ok: false, fehler: String(error?.message ?? error).slice(0, 200) };
-      check(`Sprachmarke + englischer Text unter Hydrationsverzoegerung (${route}, ${delayMs} ms)`, false, pfade[key].fehler);
-    } finally {
-      gibFrei();
-      await ctx.close().catch(() => undefined);
     }
-  }
-  } finally {
-    beendeBurner();
-    await new Promise((r) => setTimeout(r, 400));
-    process.removeListener("exit", beendeBurner);
+
+    });
   }
   const lastNachher = leseLast();
   const eigeneNachher = zaehleEigeneBurner();
+  const eigeneWaehrendMax = stufenErgebnis.reduce((m, s) => Math.max(m, s.eigeneWaehrend), 0);
+  const profil = HYDRATION_LASTPROFIL;
   sprachmarkePruefung = {
-    ok: Object.keys(pfade).length === faelle.length && Object.values(pfade).every((p) => p.ok),
+    ok:
+      Object.keys(pfade).length === faelle.length &&
+      Object.values(pfade).every((p) => p.ok) &&
+      stufenErgebnis.length === HYDRATION_LAST_STUFEN.length &&
+      stufenErgebnis.every((s) => s.ok),
     delaysMs: HYDRATION_DELAYS_MS,
+    lastStufen: HYDRATION_LAST_STUFEN,
     routes: [...new Set(faelle.map((f) => f.route))],
     last: {
       profil: profil.beschreibung,
       eigeneBurner: profil.eigeneBurner,
-      eigeneWaehrend,
+      eigeneBurnerMax: Math.max(...HYDRATION_LAST_STUFEN),
+      eigeneWaehrend: eigeneWaehrendMax,
       vorher: lastVorher,
       nachher: lastNachher,
       eigeneVorher,
       eigeneNachher,
+      stufen: stufenErgebnis,
     },
     pfade,
   };

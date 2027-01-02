@@ -38,16 +38,30 @@ export const SPRACHMARKE_FAELLE = [
     erwartet: ["Open on the television", "The TV view is built for the large screen", "Control it on the phone"],
     verboten: ["Am Fernseher öffnen", "Die TV-Ansicht", "Fernbedienung"],
   },
+  // W34 P4: zwei weitere Routen; insgesamt 8 Routen x 3 Delays = 24 Faelle.
+  {
+    route: "/einstellungen",
+    erwartet: ["Settings", "Household", "People", "Language", "Data"],
+    verboten: ["Einstellungen", "Haushalt", "Personen", "Sprache", "Daten", "Benachrichtigungen"],
+  },
+  {
+    route: "/tv/koppeln",
+    erwartet: ["Open on the television", "The TV view is built for the large screen", "Control it on the phone"],
+    verboten: ["Am Fernseher öffnen", "Die TV-Ansicht", "Fernbedienung"],
+  },
 ];
 
 /**
- * W33 P4: Definirtes Lastprofil fuer die Matrix: vier eigene Burner laufen
- * waehrend der Matrix und werden danach beendet. Last vorher/nachher wird im
- * Ergebnis (`sprachmarke.last`) protokolliert.
+ * W34 P4: Lastprofil in Stufen 0/2/4/8 eigene Burner. Jede Stufe bekommt
+ * eigene Routen (2 Routen x 3 Delays = 6 Faelle), damit die Last nicht mit
+ * den Routen verwechselt wird; die 8 Routen sind ueber die Stufen disjunkt.
  */
+export const HYDRATION_LAST_STUFEN = [0, 2, 4, 8];
+
 export const HYDRATION_LASTPROFIL = {
   eigeneBurner: 4,
-  beschreibung: "4 eigene Burner (yes, HAUSBOARD_BURNER=1, Prozessgruppe je Burner)",
+  stufen: HYDRATION_LAST_STUFEN,
+  beschreibung: "Laststufen 0/2/4/8 eigene Burner (yes, HAUSBOARD_BURNER=1, Prozessgruppe je Burner)",
   maxLaufzeitS: 240,
 };
 
@@ -59,6 +73,23 @@ export function hydrationFaelle() {
     }
   }
   return out;
+}
+
+/** W34 P4: Faelle einer Laststufe; die Routen sind ueber die Stufen disjunkt. */
+export function hydrationFaelleFuerStufe(eigeneBurner) {
+  const stufe = Number(eigeneBurner) || 0;
+  const index = Math.max(0, HYDRATION_LAST_STUFEN.indexOf(stufe));
+  const routen = SPRACHMARKE_FAELLE
+    .map((f) => f.route)
+    .filter((_, i) => i % HYDRATION_LAST_STUFEN.length === index);
+  const faelle = [];
+  for (const delayMs of HYDRATION_DELAYS_MS) {
+    for (const fall of SPRACHMARKE_FAELLE) {
+      if (!routen.includes(fall.route)) continue;
+      faelle.push({ ...fall, delayMs, key: `${fall.route}@${delayMs}ms` });
+    }
+  }
+  return { eigeneBurner: stufe, routen, faelle };
 }
 
 /** Mindestwartezeit, damit die Marke nicht vor der verzoegerten Hydration erscheint. */
