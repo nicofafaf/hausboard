@@ -340,6 +340,22 @@ export function archiviereLaufbericht(outFile, gesamt, optionen = {}) {
       return null;
     }
   })();
+  const rotation = {
+    maxDateien,
+    bestand,
+    entferntAnzahl: entfernt.length,
+    entfernt: entfernt.map((voll) => path.basename(voll)).sort(),
+  };
+  // W39 P5: Rotationsbilanz zusaetzlich im eigenen Archivbericht ablegen.
+  const inhaltMitRotation = { ...inhalt, rotation };
+  try {
+    const tmp2 = `${datei}.tmp-${process.pid}`;
+    fs.writeFileSync(tmp2, JSON.stringify(inhaltMitRotation, null, 2));
+    fs.renameSync(tmp2, datei);
+  } catch {
+    // Die Bilanz in uebersicht.json bleibt auch ohne Nachtrag im Archiv erhalten.
+  }
+  const rotationTrend = rotationBilanzTrend(archivDir, 10);
   return {
     archiviert: true,
     datei,
@@ -347,12 +363,84 @@ export function archiviereLaufbericht(outFile, gesamt, optionen = {}) {
     meldung,
     laufDauerS,
     entfernt,
-    entferntNamen: entfernt.map((voll) => path.basename(voll)).sort(),
+    entferntNamen: rotation.entfernt,
     maxDateien,
     bestand,
+    rotation,
+    rotationTrend,
     aktivEntfernt,
     grund: "ziel-erreicht",
     zeit: new Date().toISOString(),
+  };
+}
+
+/** W39 P5: Rotationsbilanz der letzten zehn archivierten Laeufe trenden. */
+export function rotationBilanzTrend(archivDir, maxLaeufe = 10) {
+  const grenze = Math.max(1, Math.floor(Number(maxLaeufe) || 10));
+  let dateien = [];
+  try {
+    dateien = fs
+      .readdirSync(archivDir)
+      .filter((n) => /^burner-laeufe-.*\.json$/.test(n))
+      .map((name) => {
+        const voll = path.join(archivDir, name);
+        let mtimeMs = 0;
+        try {
+          mtimeMs = fs.statSync(voll).mtimeMs;
+        } catch {
+          mtimeMs = 0;
+        }
+        return { voll, name, mtimeMs };
+      })
+      .sort((a, b) => a.mtimeMs - b.mtimeMs || a.name.localeCompare(b.name));
+  } catch {
+    dateien = [];
+  }
+  const bilanz = [];
+  for (const d of dateien) {
+    let bericht;
+    try {
+      bericht = JSON.parse(fs.readFileSync(d.voll, "utf8"));
+    } catch {
+      continue;
+    }
+    if (!bericht?.rotation || typeof bericht.rotation !== "object") continue;
+    const laeufe = Array.isArray(bericht.laeufe) ? bericht.laeufe : [];
+    const erster = [...laeufe].reverse().find((l) => l && (Number.isFinite(Number(l.zeitlimitMs)) || l.zeitlimitQuelle)) ?? laeufe[0] ?? null;
+    const rotation = bericht.rotation;
+    bilanz.push({
+      datei: d.name,
+      bestand: Number.isFinite(Number(rotation.bestand)) ? Number(rotation.bestand) : null,
+      maxDateien: Number.isFinite(Number(rotation.maxDateien)) ? Number(rotation.maxDateien) : ARCHIV_MAX_DATEIEN,
+      entferntAnzahl: Number.isFinite(Number(rotation.entferntAnzahl))
+        ? Number(rotation.entferntAnzahl)
+        : (Array.isArray(rotation.entfernt) ? rotation.entfernt.length : 0),
+      zeitlimitMs: Number.isFinite(Number(erster?.zeitlimitMs)) ? Number(erster.zeitlimitMs) : null,
+      zeitlimitQuelle: erster?.zeitlimitQuelle ?? null,
+      zeit: bericht.zuletztAktualisiert ?? bericht.erstellt ?? null,
+    });
+  }
+  const letzte = bilanz.slice(-grenze);
+  const entferntWerte = letzte.map((b) => b.entferntAnzahl);
+  const summe = entferntWerte.reduce((a, b) => a + b, 0);
+  const aenderung = entferntWerte.length >= 2
+    ? entferntWerte[entferntWerte.length - 1] - entferntWerte[entferntWerte.length - 2]
+    : null;
+  const trend = aenderung === null ? "zu-wenig-daten" : aenderung > 0 ? "steigend" : aenderung < 0 ? "fallend" : "gleich";
+  const letzter = letzte.at(-1) ?? null;
+  return {
+    maxLaeufe: grenze,
+    maxDateien: letzter?.maxDateien ?? ARCHIV_MAX_DATEIEN,
+    laeufe: letzte.length,
+    bilanz: letzte,
+    bestandAktuell: letzter?.bestand ?? null,
+    entferntSumme: summe,
+    entferntMittel: letzte.length > 0 ? Math.round((summe / letzte.length) * 100) / 100 : 0,
+    entferntMax: entferntWerte.length > 0 ? Math.max(...entferntWerte) : 0,
+    trend,
+    trendAenderung: aenderung,
+    zeitlimitMs: letzter?.zeitlimitMs ?? null,
+    zeitlimitQuelle: letzter?.zeitlimitQuelle ?? null,
   };
 }
 
@@ -426,6 +514,10 @@ export function aktualisiereUebersichtAbschluss(uebersichtDatei, gesamt, archiv 
             ? archiv.entferntNamen
             : (Array.isArray(archiv?.entfernt) ? archiv.entfernt.map((p) => path.basename(String(p))) : []),
         }
+      : null,
+    // W39 P5: Rotationsbilanz der letzten zehn Laeufe mit Trend.
+    rotationTrend: archiv?.archiviert
+      ? (archiv?.rotationTrend ?? rotationBilanzTrend(path.join(path.dirname(uebersichtDatei), "archiv"), 10))
       : null,
   };
   fs.mkdirSync(path.dirname(uebersichtDatei), { recursive: true });

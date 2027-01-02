@@ -315,6 +315,8 @@ for (let lauf = startLauf; lauf <= maxVersuche && gueltige < gueltigeZiel; lauf 
     endeLast: leseLast(),
     exit: res.status,
     dauerS,
+    zeitlimitMs,
+    zeitlimitQuelle,
     gruen: bericht?.gruen ?? null,
     rot: bericht?.rot ?? null,
     erfolg: urteil.erfolg,

@@ -1,0 +1,160 @@
+{
+  "ok": true,
+  "fehler": [],
+  "seed": 7,
+  "entfernt": [
+    "burner-laeufe-2026-11-01T00-00-00-000Z.json",
+    "burner-laeufe-2026-11-02T00-00-00-000Z.json"
+  ],
+  "auto": {
+    "dauern": [
+      436.55,
+      473.54,
+      192.17,
+      192.17
+    ],
+    "basis": "verlauf",
+    "anzahl": 4,
+    "maxDauerS": 473.54,
+    "obergrenzeS": 948,
+    "faktor": 2,
+    "minimumS": 120,
+    "ms": 948000
+  },
+  "vorher": 4,
+  "seedVorlage": {
+    "rotation": {
+      "maxDateien": 10,
+      "bestand": 10,
+      "entferntAnzahl": 2,
+      "entfernt": [
+        "burner-laeufe-2026-10-01T00-00-00-000Z.json",
+        "burner-laeufe-2026-10-02T00-00-00-000Z.json"
+      ]
+    },
+    "hatZeitlimitImLauf": null
+  },
+  "exit": 0,
+  "nachher": 10,
+  "abschluss": {
+    "abgeschlossen": true,
+    "meldung": "Abschluss: Ziel erreicht (1/1 gueltige Laeufe, gewaehlt Lauf 1); Laufdauer 414.54 s, Archiv screenshots/wellen/archiv/burner-laeufe-2027-01-02T19-32-26-187Z.json.",
+    "laufDauerS": 414.54,
+    "archivPfad": "screenshots/wellen/archiv/burner-laeufe-2027-01-02T19-32-26-187Z.json",
+    "rotation": {
+      "maxDateien": 10,
+      "bestand": 10,
+      "entferntAnzahl": 2,
+      "entfernt": [
+        "burner-laeufe-2026-11-01T00-00-00-000Z.json",
+        "burner-laeufe-2026-11-02T00-00-00-000Z.json"
+      ]
+    },
+    "rotationTrend": {
+      "maxLaeufe": 10,
+      "maxDateien": 10,
+      "laeufe": 6,
+      "bilanz": [
+        {
+          "datei": "burner-laeufe-2026-11-03T00-00-00-000Z.json",
+          "bestand": 10,
+          "maxDateien": 10,
+          "entferntAnzahl": 2,
+          "zeitlimitMs": null,
+          "zeitlimitQuelle": null,
+          "zeit": "2027-01-02T18:01:57.937Z"
+        },
+        {
+          "datei": "burner-laeufe-2026-11-04T00-00-00-000Z.json",
+          "bestand": 10,
+          "maxDateien": 10,
+          "entferntAnzahl": 2,
+          "zeitlimitMs": null,
+          "zeitlimitQuelle": null,
+          "zeit": "2027-01-02T18:01:57.937Z"
+        },
+        {
+          "datei": "burner-laeufe-2026-11-05T00-00-00-000Z.json",
+          "bestand": 10,
+          "maxDateien": 10,
+          "entferntAnzahl": 2,
+          "zeitlimitMs": null,
+          "zeitlimitQuelle": null,
+          "zeit": "2027-01-02T18:01:57.937Z"
+        },
+        {
+          "datei": "burner-laeufe-2026-11-06T00-00-00-000Z.json",
+          "bestand": 10,
+          "maxDateien": 10,
+          "entferntAnzahl": 2,
+          "zeitlimitMs": null,
+          "zeitlimitQuelle": null,
+          "zeit": "2027-01-02T18:01:57.937Z"
+        },
+        {
+          "datei": "burner-laeufe-2026-11-07T00-00-00-000Z.json",
+          "bestand": 10,
+          "maxDateien": 10,
+          "entferntAnzahl": 2,
+          "zeitlimitMs": null,
+          "zeitlimitQuelle": null,
+          "zeit": "2027-01-02T18:01:57.937Z"
+        },
+        {
+          "datei": "burner-laeufe-2027-01-02T19-32-26-187Z.json",
+          "bestand": 10,
+          "maxDateien": 10,
+          "entferntAnzahl": 2,
+          "zeitlimitMs": 948000,
+          "zeitlimitQuelle": "verlauf",
+          "zeit": "2027-01-02T19:32:26.187Z"
+        }
+      ],
+      "bestandAktuell": 10,
+      "entferntSumme": 12,
+      "entferntMittel": 2,
+      "entferntMax": 2,
+      "trend": "gleich",
+      "trendAenderung": 0,
+      "zeitlimitMs": 948000,
+      "zeitlimitQuelle": "verlauf"
+    }
+  },
+  "rotation": {
+    "maxDateien": 10,
+    "bestand": 10,
+    "entferntAnzahl": 2,
+    "entfernt": [
+      "burner-laeufe-2026-11-01T00-00-00-000Z.json",
+      "burner-laeufe-2026-11-02T00-00-00-000Z.json"
+    ]
+  },
+  "archiv": {
+    "zeitlimitMs": 948000,
+    "zeitlimitQuelle": "verlauf",
+    "laufDauerS": 414.54,
+    "gewaehlt": 1,
+    "rotation": {
+      "maxDateien": 10,
+      "bestand": 10,
+      "entferntAnzahl": 2,
+      "entfernt": [
+        "burner-laeufe-2026-11-01T00-00-00-000Z.json",
+        "burner-laeufe-2026-11-02T00-00-00-000Z.json"
+      ]
+    },
+    "laeufe": [
+      {
+        "lauf": 1,
+        "dauerS": 414.54,
+        "zeitlimitMs": 948000,
+        "zeitlimitQuelle": "verlauf",
+        "erfolg": true,
+        "gruen": 37,
+        "rot": 0,
+        "startLast": 4.02,
+        "endeLast": 8.55
+      }
+    ]
+  }
+}

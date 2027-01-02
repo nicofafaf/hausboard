@@ -1,0 +1,74 @@
+{
+  "gemessenAm": "2027-01-02T19:43:36.752Z",
+  "echterW9P2Lauf": {
+    "budgetMs": 12000,
+    "exit": 1,
+    "ergebnis": "17/18 gruen, 1 rot",
+    "rot": "W9 P2 Teil Update-Banner: kein Ergebnis (Exit 1)",
+    "dauerS": 34.2
+  },
+  "verlaufDatei": {
+    "hinweis": "W39 P3: Aggregierte rote Fortschrittsgruende der W9-P2-Teile ueber die letzten Wellenlaeufe.",
+    "schemaVersion": 1,
+    "laeufe": [
+      {
+        "zeit": "2027-01-02T18:45:37.469Z",
+        "buildId": "ZqNybZJc55GfudIw3KawA",
+        "roteGruende": {
+          "update": [
+            {
+              "name": "W9 P2 Teil Update-Banner",
+              "info": "kein Ergebnis (Exit 1)"
+            }
+          ],
+          "offline": [],
+          "reconnect": []
+        },
+        "gesamtS": 34.21
+      }
+    ],
+    "gesamtAnzahl": 1,
+    "jeTeil": {
+      "update": {
+        "anzahl": 1,
+        "letzte": [
+          {
+            "name": "W9 P2 Teil Update-Banner",
+            "info": "kein Ergebnis (Exit 1)",
+            "zeit": "2027-01-02T18:45:37.469Z"
+          }
+        ],
+        "gruende": {
+          "W9 P2 Teil Update-Banner": 1
+        }
+      },
+      "offline": {
+        "anzahl": 0,
+        "letzte": [],
+        "gruende": {}
+      },
+      "reconnect": {
+        "anzahl": 0,
+        "letzte": [],
+        "gruende": {}
+      }
+    }
+  },
+  "ttlBeleg": {
+    "ttlStunden": 24,
+    "alterStunden": 25,
+    "ergebnis": {
+      "ok": false,
+      "grund": "ttl",
+      "teile": {},
+      "roteGruende": {},
+      "datei": "/tmp/w39-p3-real-QcbIoh/w9-p2-fortschritt.json",
+      "archivDatei": "/tmp/w39-p3-real-QcbIoh/archiv/w9-p2-fortschritt-2027-01-02T18-32-43-890Z.json"
+    },
+    "originalGeloescht": true,
+    "archivBuildId": "w39-real",
+    "archivTeile": [
+      "reconnect"
+    ]
+  }
+}
