@@ -6,14 +6,14 @@ const punkt = (tMs: number, eigen: number, fremd: number) => ({ tMs, last: { ges
 
 describe("W25 P2: Abbruchkriterium fuer 12-Burner-Laeufe", () => {
   it("verwirft bei zwei aufeinanderfolgenden Fremdlastproben ueber der Grenze", () => {
-    const r = bewerteVerwerfen([punkt(0, 12, 5), punkt(10000, 12, 13), punkt(20000, 12, 13.5), punkt(30000, 12, 4)]);
+    const r = bewerteVerwerfen([punkt(0, 12, 5), punkt(10000, 12, 15), punkt(20000, 12, 16), punkt(30000, 12, 4)]);
     expect(r.aktiv).toBe(true);
     expect(r.verworfen).toBe(true);
     expect(r.maxFolge).toBe(2);
-    expect(r.stelle).toEqual({ tMs: 20000, fremd: 13.5 });
+    expect(r.stelle).toEqual({ tMs: 20000, fremd: 16 });
   });
   it("verwirft eine einzelne Spitze nicht", () => {
-    const r = bewerteVerwerfen([punkt(0, 12, 5), punkt(10000, 12, 14), punkt(20000, 12, 5)]);
+    const r = bewerteVerwerfen([punkt(0, 12, 5), punkt(10000, 12, 15), punkt(20000, 12, 5)]);
     expect(r.verworfen).toBe(false);
     expect(r.maxFolge).toBe(1);
   });

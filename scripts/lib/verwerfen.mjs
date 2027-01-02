@@ -4,7 +4,7 @@
  * Fremdlast (loadavg 1 min minus eigene Burner) in mindestens zwei
  * aufeinanderfolgenden 10-s-Proben oberhalb der Grenze liegt.
  */
-export const STANDARD_VERWERFEN = { eigeneMin: 12, fremdGrenze: 12, minAufeinanderfolgende: 2 };
+export const STANDARD_VERWERFEN = { eigeneMin: 12, fremdGrenze: 14, minAufeinanderfolgende: 2 };
 
 export function bewerteVerwerfen(punkte, optionen = {}) {
   const o = { ...STANDARD_VERWERFEN, ...optionen };
