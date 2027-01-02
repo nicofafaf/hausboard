@@ -39,3 +39,29 @@ export function speichereBildCache(ordner, schluessel, puffer, datei = bildCache
   fs.writeFileSync(datei, puffer);
   fs.writeFileSync(`${datei}.key`, schluessel);
 }
+
+
+/** W22 P2/P5: Faltet Kopie-/Trefferfehler-Zeilen zu einem Bericht zusammen. */
+export function bildcacheBericht(zeilen) {
+  const jeSkript = {};
+  let kopien = 0;
+  let trefferfehler = 0;
+  for (const z of zeilen ?? []) {
+    const k = Number(z?.kopien) || 0;
+    const t = Number(z?.trefferfehler) || 0;
+    if (k > 0 || t > 0) jeSkript[z.script] = { kopien: k, trefferfehler: t };
+    kopien += k;
+    trefferfehler += t;
+  }
+  return { kopien, trefferfehler, jeSkript, ok: trefferfehler === 0 };
+}
+
+/** W22 P5: Trefferfehler sind ein roter Pruefpunkt, keine blosse Warnung. */
+export function bildcacheStatus(kosten) {
+  const trefferfehler = Number(kosten?.trefferfehler) || 0;
+  return {
+    rot: trefferfehler > 0,
+    trefferfehler,
+    meldung: trefferfehler > 0 ? `Bildcache-Trefferfehler: ${trefferfehler} – Kopie zeigte einen anderen Blickpunkt.` : "Bildcache: 0 Trefferfehler.",
+  };
+}
