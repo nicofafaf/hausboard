@@ -2,10 +2,10 @@
   "uhr": "23:00",
   "ordner": "23-uhr",
   "exitCode": 0,
-  "dauerS": 131.82,
-  "loadVorher": "15.06 12.00 11.99",
-  "loadNachher": "15.96 13.55 12.57",
-  "gestartet": "2027-01-02T04:16:39.841Z",
-  "beendet": "2027-01-02T04:18:51.660Z",
+  "dauerS": 122.07,
+  "loadVorher": "15.06 9.44 8.39",
+  "loadNachher": "14.85 11.54 9.30",
+  "gestartet": "2027-01-02T04:45:23.584Z",
+  "beendet": "2027-01-02T04:47:25.655Z",
   "kopierteDateien": 97
 }

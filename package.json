@@ -32,7 +32,8 @@
     "abfall:holen": "node scripts/abfall-holen.mjs",
     "postinstall": "prisma generate",
     "partiefahrt": "tsx scripts/partiefahrt.ts",
-    "design:tokens": "tsx scripts/design-tokens.ts"
+    "design:tokens": "tsx scripts/design-tokens.ts",
+    "startzeiten:pruefen": "node scripts/startzeiten-pruefen.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.0.0",
