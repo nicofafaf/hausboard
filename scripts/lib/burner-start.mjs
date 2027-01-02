@@ -276,7 +276,9 @@ export function archiviereLaufbericht(outFile, gesamt, optionen = {}) {
     nr += 1;
   }
   const relativerPfad = relativerArchivPfad(datei, optionen.basisDir || process.cwd());
-  const laufDauerS = laufDauerAusBericht(gesamt);
+  const laufDauerS = optionen.laufDauerS !== null && optionen.laufDauerS !== undefined && Number.isFinite(Number(optionen.laufDauerS))
+    ? Number(optionen.laufDauerS)
+    : laufDauerAusBericht(gesamt);
   const meldung = abschlussMeldungErweitert(gesamt.abschlussMeldung, laufDauerS, relativerPfad);
   const inhalt = { ...gesamt, abschlussMeldung: meldung, laufDauerS, archivPfad: relativerPfad };
   const tmp = `${datei}.tmp-${process.pid}`;
@@ -379,6 +381,9 @@ export function aktualisiereUebersichtAbschluss(uebersichtDatei, gesamt, archiv 
     gewaehlt: gesamt?.gewaehlt ?? null,
     gueltige: Array.isArray(gesamt?.gueltige) ? gesamt.gueltige.length : 0,
     ziel: Math.max(1, Number(gesamt?.gueltigeZiel) || 1),
+    laufDauerS: gesamt?.laufDauerS !== null && gesamt?.laufDauerS !== undefined && Number.isFinite(Number(gesamt.laufDauerS))
+      ? Number(gesamt.laufDauerS)
+      : null,
     zeit: new Date().toISOString(),
     archiviert: Boolean(archiv?.archiviert),
     archivDatei: archiv?.archiviert ? (archiv?.datei ?? null) : null,

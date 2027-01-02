@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "fehler": [],
+  "seed": 9,
+  "vorher": 2,
+  "nachher": 10,
+  "entfernt": [
+    "burner-laeufe-2026-12-01T00-00-00-000Z.json",
+    "burner-laeufe-2026-12-02T00-00-00-000Z.json"
+  ],
+  "exit": 0,
+  "abschluss": {
+    "abgeschlossen": true,
+    "meldung": "Abschluss: Ziel erreicht (1/1 gueltige Laeufe, gewaehlt Lauf 1); Laufdauer 473.54 s, Archiv screenshots/wellen/archiv/burner-laeufe-2027-01-02T17-23-07-907Z.json.",
+    "laufDauerS": 473.54,
+    "archivPfad": "screenshots/wellen/archiv/burner-laeufe-2027-01-02T17-23-07-907Z.json"
+  },
+  "archiv": {
+    "datei": "screenshots/wellen/archiv/burner-laeufe-2027-01-02T17-23-07-907Z.json",
+    "laufDauerS": 473.54,
+    "gewaehltLauf": 1,
+    "gewaehltDauerS": 473.54,
+    "meldung": "Abschluss: Ziel erreicht (1/1 gueltige Laeufe, gewaehlt Lauf 1); Laufdauer 473.54 s, Archiv screenshots/wellen/archiv/burner-laeufe-2027-01-02T17-23-07-907Z.json.",
+    "entfernt": 2
+  },
+  "aufgeraeumt": 7
+}

@@ -61,6 +61,51 @@
       "buildDauerS": 4.34,
       "heartbeatMs": 5000,
       "abgelaufenerLockOk": true
+    },
+    {
+      "zeit": "2027-01-02T16:42:04.712Z",
+      "ok": true,
+      "deltaMs": 5000,
+      "buildDeltaMs": 3279,
+      "buildDauerS": 4.06,
+      "heartbeatMs": 5000,
+      "abgelaufenerLockOk": true
+    },
+    {
+      "zeit": "2027-01-02T16:47:19.326Z",
+      "ok": true,
+      "deltaMs": 5000,
+      "buildDeltaMs": 4043,
+      "buildDauerS": 6.63,
+      "heartbeatMs": 5000,
+      "abgelaufenerLockOk": true
+    },
+    {
+      "zeit": "2027-01-02T16:57:22.676Z",
+      "ok": true,
+      "deltaMs": 5000,
+      "buildDeltaMs": 15220,
+      "buildDauerS": 16.61,
+      "heartbeatMs": 5000,
+      "abgelaufenerLockOk": true
+    },
+    {
+      "zeit": "2027-01-02T17:14:15.746Z",
+      "ok": true,
+      "deltaMs": 5000,
+      "buildDeltaMs": 3537,
+      "buildDauerS": 4.56,
+      "heartbeatMs": 5000,
+      "abgelaufenerLockOk": true
+    },
+    {
+      "zeit": "2027-01-02T17:23:06.203Z",
+      "ok": true,
+      "deltaMs": 5000,
+      "buildDeltaMs": 7846,
+      "buildDauerS": 7.98,
+      "heartbeatMs": 5000,
+      "abgelaufenerLockOk": true
     }
   ]
 }

@@ -190,7 +190,7 @@ if (fortsetzung?.abgeschlossen) {
         grund: "bereits-archiviert",
       };
     } else {
-      archiv = archiviereLaufbericht(OUT_FILE, gesamt, { basisDir: ROOT });
+      archiv = archiviereLaufbericht(OUT_FILE, gesamt, { basisDir: ROOT, laufDauerS: gesamt.laufDauerS });
     }
   } catch (error) {
     console.warn(`Archivieren fehlgeschlagen: ${String(error?.message ?? error)}`);
@@ -355,7 +355,7 @@ gesamt.zuletztAktualisiert = new Date().toISOString();
 let archiv = null;
 if (zielErreicht) {
   try {
-    archiv = archiviereLaufbericht(OUT_FILE, gesamt, { basisDir: ROOT });
+    archiv = archiviereLaufbericht(OUT_FILE, gesamt, { basisDir: ROOT, laufDauerS: gesamt.laufDauerS });
     if (archiv?.meldung) gesamt.abschlussMeldung = archiv.meldung;
   } catch (error) {
     console.warn(`Archivieren fehlgeschlagen: ${String(error?.message ?? error)}`);
