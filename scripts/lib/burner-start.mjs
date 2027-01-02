@@ -317,6 +317,13 @@ export function archiviereLaufbericht(outFile, gesamt, optionen = {}) {
   } catch {
     // Aufraeumen ist Zusatz; der Bericht ist geschrieben.
   }
+  const bestand = (() => {
+    try {
+      return fs.readdirSync(archivDir).filter((n) => /^burner-laeufe-.*\.json$/.test(n)).length;
+    } catch {
+      return null;
+    }
+  })();
   return {
     archiviert: true,
     datei,
@@ -324,6 +331,9 @@ export function archiviereLaufbericht(outFile, gesamt, optionen = {}) {
     meldung,
     laufDauerS,
     entfernt,
+    entferntNamen: entfernt.map((voll) => path.basename(voll)).sort(),
+    maxDateien,
+    bestand,
     aktivEntfernt,
     grund: "ziel-erreicht",
     zeit: new Date().toISOString(),
@@ -388,6 +398,19 @@ export function aktualisiereUebersichtAbschluss(uebersichtDatei, gesamt, archiv 
     archiviert: Boolean(archiv?.archiviert),
     archivDatei: archiv?.archiviert ? (archiv?.datei ?? null) : null,
     archivPfad: archiv?.archiviert ? (archiv?.relativerPfad ?? null) : null,
+    // W38 P5: Rotationsbilanz direkt in uebersicht.json ausweisen.
+    rotation: archiv?.archiviert
+      ? {
+          maxDateien: archiv?.maxDateien ?? ARCHIV_MAX_DATEIEN,
+          bestand: archiv?.bestand ?? null,
+          entferntAnzahl: Array.isArray(archiv?.entferntNamen)
+            ? archiv.entferntNamen.length
+            : (Array.isArray(archiv?.entfernt) ? archiv.entfernt.length : 0),
+          entfernt: Array.isArray(archiv?.entferntNamen)
+            ? archiv.entferntNamen
+            : (Array.isArray(archiv?.entfernt) ? archiv.entfernt.map((p) => path.basename(String(p))) : []),
+        }
+      : null,
   };
   fs.mkdirSync(path.dirname(uebersichtDatei), { recursive: true });
   const tmp = `${uebersichtDatei}.tmp-${process.pid}`;

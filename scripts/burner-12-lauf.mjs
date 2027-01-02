@@ -12,7 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
-import { burnerZeitlimitMs } from "./lib/burner-limit.mjs";
+import { burnerZeitlimitAusDauern, burnerZeitlimitMs, leseLetzteLaufdauern } from "./lib/burner-limit.mjs";
 import {
   burnerStartOptionen,
   startLastEcht,
@@ -48,7 +48,13 @@ const burnerAnzahl = Math.round(arg("burner", 12));
 const startlastGrenze = arg("startlast", 1.2);
 const gueltigeZiel = Math.round(arg("gueltige", 1));
 const timeoutS = arg("timeout", 0);
-const zeitlimitMs = timeoutS > 0 ? Math.round(timeoutS * 1000) : burnerZeitlimitMs();
+// W38 P5: ohne --timeout das Limit automatisch aus den letzten Laufdauern ableiten.
+const autoZeitlimit = burnerZeitlimitAusDauern(leseLetzteLaufdauern(OUT_FILE, 5));
+const zeitlimitMs = timeoutS > 0 ? Math.round(timeoutS * 1000) : autoZeitlimit.ms;
+const zeitlimitQuelle = timeoutS > 0 ? "argument" : autoZeitlimit.basis;
+console.log(
+  `Zeitlimit: ${zeitlimitMs} ms (${zeitlimitQuelle === "argument" ? `--timeout ${timeoutS} s` : `auto: ${autoZeitlimit.anzahl} Laufdauern, max ${autoZeitlimit.maxDauerS ?? "-"} s, Faktor ${autoZeitlimit.faktor}, Obergrenze ${autoZeitlimit.obergrenzeS} s`}).`,
+);
 const maxWarteArg = process.argv.includes("--max-warte") ? Number(process.argv[process.argv.indexOf("--max-warte") + 1]) : NaN;
 const startOptionen = burnerStartOptionen(
   Number.isFinite(maxWarteArg) && maxWarteArg >= 0 ? maxWarteArg : 30,
@@ -137,6 +143,8 @@ const gesamt = {
   versuche: maxVersuche,
   gueltigeZiel,
   zeitlimitMs,
+  zeitlimitQuelle,
+  zeitlimitAuto: autoZeitlimit,
   rotProbe,
   abgeschlossen: false,
   abschlussMeldung: null,

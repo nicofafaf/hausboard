@@ -1,5 +1,5 @@
 {
-  "hinweis": "W35 P1: Verlauf des Lock-Heartbeats ueber die letzten Wellenlaeufe; Delta der Szenariomessung (deltaMs) und echtes Build-Delta (buildDeltaMs) samt Trend zum vorherigen Lauf.",
+  "hinweis": "W35 P1: Verlauf des Lock-Heartbeats ueber die letzten Wellenlaeufe; Delta der Szenariomessung (deltaMs) und echtes Build-Delta (buildDeltaMs) samt Trend zum vorherigen Lauf. W38 P1: Warnhistorie, Ausreisser-Stufen und Last je Stufe mit Warntrend.",
   "laeufe": [
     {
       "zeit": "2027-01-02T14:23:56.784Z",
@@ -106,6 +106,323 @@
       "buildDauerS": 7.98,
       "heartbeatMs": 5000,
       "abgelaufenerLockOk": true
+    },
+    {
+      "zeit": "2027-01-02T18:01:56.256Z",
+      "ok": true,
+      "deltaMs": 5000,
+      "buildDeltaMs": 4293,
+      "buildDauerS": 5.55,
+      "heartbeatMs": 5000,
+      "abgelaufenerLockOk": true,
+      "buildHeartbeatWarnungAnzahl": 0,
+      "buildHeartbeatWarnungen": [],
+      "buildHeartbeatAusreisserStufen": [],
+      "buildHeartbeatToleranz": {
+        "untenMs": 4032,
+        "obenMs": 17012,
+        "mittelMs": 10858,
+        "spanneMs": 12980
+      },
+      "buildHeartbeatLast": [
+        {
+          "eigeneBurner": 0,
+          "ok": true,
+          "mittelDeltaMs": 4163,
+          "last": {
+            "vorher": 9.92,
+            "waehrend": 9.92,
+            "eigeneVorher": 1,
+            "eigeneWaehrend": 1,
+            "nachher": 8.71,
+            "eigeneNachher": 1
+          }
+        },
+        {
+          "eigeneBurner": 4,
+          "ok": true,
+          "mittelDeltaMs": 11905,
+          "last": {
+            "vorher": 8.71,
+            "waehrend": 8.71,
+            "eigeneVorher": 1,
+            "eigeneWaehrend": 5,
+            "nachher": 8.09,
+            "eigeneNachher": 1
+          }
+        },
+        {
+          "eigeneBurner": 8,
+          "ok": true,
+          "mittelDeltaMs": 16507,
+          "last": {
+            "vorher": 8.09,
+            "waehrend": 8.09,
+            "eigeneVorher": 1,
+            "eigeneWaehrend": 9,
+            "nachher": 9.16,
+            "eigeneNachher": 1
+          }
+        }
+      ]
+    },
+    {
+      "zeit": "2027-01-02T18:14:30.556Z",
+      "ok": true,
+      "deltaMs": 5000,
+      "buildDeltaMs": 4288,
+      "buildDauerS": 4.6,
+      "heartbeatMs": 5000,
+      "abgelaufenerLockOk": true,
+      "buildHeartbeatWarnungAnzahl": 0,
+      "buildHeartbeatWarnungen": [],
+      "buildHeartbeatAusreisserStufen": [],
+      "buildHeartbeatToleranz": {
+        "untenMs": 4280,
+        "obenMs": 15160,
+        "mittelMs": 9640,
+        "spanneMs": 10880
+      },
+      "buildHeartbeatLast": [
+        {
+          "eigeneBurner": 0,
+          "ok": true,
+          "mittelDeltaMs": 4284,
+          "last": {
+            "vorher": 8.78,
+            "waehrend": 8.78,
+            "eigeneVorher": 0,
+            "eigeneWaehrend": 0,
+            "nachher": 7.81,
+            "eigeneNachher": 0
+          }
+        },
+        {
+          "eigeneBurner": 4,
+          "ok": true,
+          "mittelDeltaMs": 10960,
+          "last": {
+            "vorher": 7.81,
+            "waehrend": 7.5,
+            "eigeneVorher": 0,
+            "eigeneWaehrend": 4,
+            "nachher": 6.93,
+            "eigeneNachher": 0
+          }
+        },
+        {
+          "eigeneBurner": 8,
+          "ok": true,
+          "mittelDeltaMs": 13677,
+          "last": {
+            "vorher": 6.93,
+            "waehrend": 7.01,
+            "eigeneVorher": 0,
+            "eigeneWaehrend": 8,
+            "nachher": 7.92,
+            "eigeneNachher": 0
+          }
+        }
+      ]
     }
-  ]
+  ],
+  "warnTrend": {
+    "laeufe": 14,
+    "warnungAnzahl": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "warnungSumme": 0,
+    "warnungMax": 0,
+    "warnungTrend": {
+      "trend": "gleich",
+      "aenderungMs": 0,
+      "deltas": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "vorher": 0,
+      "letzter": 0
+    },
+    "warnungenLaeufe": 0,
+    "letzteWarnungen": [],
+    "ausreisserStufen": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+    ],
+    "letzteAusreisserStufen": [],
+    "lastJeLauf": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+        {
+          "eigeneBurner": 0,
+          "ok": true,
+          "mittelDeltaMs": 4163,
+          "last": {
+            "vorher": 9.92,
+            "waehrend": 9.92,
+            "eigeneVorher": 1,
+            "eigeneWaehrend": 1,
+            "nachher": 8.71,
+            "eigeneNachher": 1
+          }
+        },
+        {
+          "eigeneBurner": 4,
+          "ok": true,
+          "mittelDeltaMs": 11905,
+          "last": {
+            "vorher": 8.71,
+            "waehrend": 8.71,
+            "eigeneVorher": 1,
+            "eigeneWaehrend": 5,
+            "nachher": 8.09,
+            "eigeneNachher": 1
+          }
+        },
+        {
+          "eigeneBurner": 8,
+          "ok": true,
+          "mittelDeltaMs": 16507,
+          "last": {
+            "vorher": 8.09,
+            "waehrend": 8.09,
+            "eigeneVorher": 1,
+            "eigeneWaehrend": 9,
+            "nachher": 9.16,
+            "eigeneNachher": 1
+          }
+        }
+      ],
+      [
+        {
+          "eigeneBurner": 0,
+          "ok": true,
+          "mittelDeltaMs": 4284,
+          "last": {
+            "vorher": 8.78,
+            "waehrend": 8.78,
+            "eigeneVorher": 0,
+            "eigeneWaehrend": 0,
+            "nachher": 7.81,
+            "eigeneNachher": 0
+          }
+        },
+        {
+          "eigeneBurner": 4,
+          "ok": true,
+          "mittelDeltaMs": 10960,
+          "last": {
+            "vorher": 7.81,
+            "waehrend": 7.5,
+            "eigeneVorher": 0,
+            "eigeneWaehrend": 4,
+            "nachher": 6.93,
+            "eigeneNachher": 0
+          }
+        },
+        {
+          "eigeneBurner": 8,
+          "ok": true,
+          "mittelDeltaMs": 13677,
+          "last": {
+            "vorher": 6.93,
+            "waehrend": 7.01,
+            "eigeneVorher": 0,
+            "eigeneWaehrend": 8,
+            "nachher": 7.92,
+            "eigeneNachher": 0
+          }
+        }
+      ]
+    ],
+    "letzteLast": [
+      {
+        "eigeneBurner": 0,
+        "ok": true,
+        "mittelDeltaMs": 4284,
+        "last": {
+          "vorher": 8.78,
+          "waehrend": 8.78,
+          "eigeneVorher": 0,
+          "eigeneWaehrend": 0,
+          "nachher": 7.81,
+          "eigeneNachher": 0
+        }
+      },
+      {
+        "eigeneBurner": 4,
+        "ok": true,
+        "mittelDeltaMs": 10960,
+        "last": {
+          "vorher": 7.81,
+          "waehrend": 7.5,
+          "eigeneVorher": 0,
+          "eigeneWaehrend": 4,
+          "nachher": 6.93,
+          "eigeneNachher": 0
+        }
+      },
+      {
+        "eigeneBurner": 8,
+        "ok": true,
+        "mittelDeltaMs": 13677,
+        "last": {
+          "vorher": 6.93,
+          "waehrend": 7.01,
+          "eigeneVorher": 0,
+          "eigeneWaehrend": 8,
+          "nachher": 7.92,
+          "eigeneNachher": 0
+        }
+      }
+    ]
+  }
 }

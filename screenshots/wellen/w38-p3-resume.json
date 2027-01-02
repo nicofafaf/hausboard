@@ -1,0 +1,82 @@
+{
+  "ok": true,
+  "buildId": "H3aUBE0zoVRmHV0JUZHHp",
+  "schemaVersion": 2,
+  "verworfenBeimStart": {
+    "datei": "/tmp/w38-p3/fortschritt.json",
+    "grund": "schema",
+    "seedSchema": 1,
+    "seedBuildId": "alter-build"
+  },
+  "lauf1": {
+    "exit": 1,
+    "fortschritt": "verworfen (schema)",
+    "update": {
+      "status": "rot",
+      "grund": "Zeitbudget 12 s ueberschritten",
+      "dauerS": 12.66
+    },
+    "offline": {
+      "status": "verschoben",
+      "dauerS": 13.01
+    },
+    "reconnect": {
+      "status": "gruen",
+      "dauerS": 8.3,
+      "ergebnisse": 3
+    },
+    "gesamt": {
+      "gruen": 17,
+      "rot": 1,
+      "dauerS": 34.0
+    },
+    "gespeicherteTeile": [
+      "reconnect"
+    ],
+    "fortschrittDatei": {
+      "schemaVersion": 2,
+      "buildId": "H3aUBE0zoVRmHV0JUZHHp",
+      "roteGruende": {
+        "offline": [],
+        "reconnect": []
+      }
+    }
+  },
+  "lauf2": {
+    "exit": 0,
+    "fortschritt": "gueltig (Schema 2, Build-ID H3aUBE0zoVRmHV0JUZHHp)",
+    "update": {
+      "status": "gruen",
+      "dauerS": 12.52,
+      "ergebnisse": 6
+    },
+    "offline": {
+      "status": "verschoben",
+      "dauerS": 12.91
+    },
+    "reconnect": {
+      "status": "uebersprungen",
+      "ausZwischenstand": true,
+      "ergebnisse": 3,
+      "dauerS": 8.3
+    },
+    "gesamt": {
+      "gruen": 23,
+      "rot": 0,
+      "dauerS": 25.4
+    },
+    "gespeicherteTeile": [
+      "reconnect",
+      "update"
+    ],
+    "fortschrittDatei": {
+      "schemaVersion": 2,
+      "buildId": "H3aUBE0zoVRmHV0JUZHHp",
+      "roteGruende": {
+        "offline": [],
+        "reconnect": [],
+        "update": []
+      }
+    }
+  }
+}

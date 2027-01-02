@@ -2,7 +2,7 @@
   "hinweis": "W37 P2: dauerhaftes Protokoll der kurzen Bildcache-Rotprobe; Trefferquote je Lauf und je Bildpunkt mit Zeitreihe und letzten 5 Quoten, Auswertung letzte 5/alle, Altbestand und Fehlversuche getrennt; Altbestaende werden nach 14 Tagen ausgeduennt.",
   "auswertung": {
     "anzahl": 10,
-    "davonOk": 7,
+    "davonOk": 8,
     "letzteTrefferquote": 0.25,
     "mittlereTrefferquote": 0.25,
     "besteTrefferquote": 0.25,
@@ -26,21 +26,24 @@
           0.25,
           0.25
         ],
+        "trend": {
+          "richtung": "gleich",
+          "aenderungProzent": 0,
+          "anzahl": 5,
+          "erste": 0.25,
+          "letzte": 0.25,
+          "quoten": [
+            0.25,
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "schwelleProzent": 20,
+          "warnungQuote": 0.2,
+          "warnung": null
+        },
         "zeitreihe": [
-          {
-            "zeit": "2027-01-02T15:34:41.515Z",
-            "shots": 4,
-            "kopien": 1,
-            "trefferfehler": 1,
-            "trefferquote": 0.25
-          },
-          {
-            "zeit": "2027-01-02T15:45:46.187Z",
-            "shots": 4,
-            "kopien": 1,
-            "trefferfehler": 1,
-            "trefferquote": 0.25
-          },
           {
             "zeit": "2027-01-02T15:55:15.971Z",
             "shots": 4,
@@ -92,6 +95,20 @@
           },
           {
             "zeit": "2027-01-02T17:21:16.927Z",
+            "shots": 4,
+            "kopien": 1,
+            "trefferfehler": 1,
+            "trefferquote": 0.25
+          },
+          {
+            "zeit": "2027-01-02T18:00:34.442Z",
+            "shots": 4,
+            "kopien": 1,
+            "trefferfehler": 1,
+            "trefferquote": 0.25
+          },
+          {
+            "zeit": "2027-01-02T18:13:19.370Z",
             "shots": 4,
             "kopien": 1,
             "trefferfehler": 1,
@@ -116,21 +133,24 @@
           0.25,
           0.25
         ],
+        "trend": {
+          "richtung": "gleich",
+          "aenderungProzent": 0,
+          "anzahl": 5,
+          "erste": 0.25,
+          "letzte": 0.25,
+          "quoten": [
+            0.25,
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "schwelleProzent": 20,
+          "warnungQuote": 0.2,
+          "warnung": null
+        },
         "zeitreihe": [
-          {
-            "zeit": "2027-01-02T15:34:41.515Z",
-            "shots": 4,
-            "kopien": 1,
-            "trefferfehler": 1,
-            "trefferquote": 0.25
-          },
-          {
-            "zeit": "2027-01-02T15:45:46.187Z",
-            "shots": 4,
-            "kopien": 1,
-            "trefferfehler": 1,
-            "trefferquote": 0.25
-          },
           {
             "zeit": "2027-01-02T15:55:15.971Z",
             "shots": 4,
@@ -186,10 +206,26 @@
             "kopien": 1,
             "trefferfehler": 1,
             "trefferquote": 0.25
+          },
+          {
+            "zeit": "2027-01-02T18:00:34.442Z",
+            "shots": 4,
+            "kopien": 1,
+            "trefferfehler": 1,
+            "trefferquote": 0.25
+          },
+          {
+            "zeit": "2027-01-02T18:13:19.370Z",
+            "shots": 4,
+            "kopien": 1,
+            "trefferfehler": 1,
+            "trefferquote": 0.25
           }
         ]
       }
     },
+    "trendWarnungAnzahl": 0,
+    "trendWarnungen": [],
     "letzte5": {
       "anzahl": 5,
       "davonOk": 4,
@@ -216,21 +252,24 @@
             0.25,
             0.25
           ],
+          "trend": {
+            "richtung": "gleich",
+            "aenderungProzent": 0,
+            "anzahl": 5,
+            "erste": 0.25,
+            "letzte": 0.25,
+            "quoten": [
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25
+            ],
+            "schwelleProzent": 20,
+            "warnungQuote": 0.2,
+            "warnung": null
+          },
           "zeitreihe": [
-            {
-              "zeit": "2027-01-02T16:41:08.546Z",
-              "shots": 4,
-              "kopien": 1,
-              "trefferfehler": 1,
-              "trefferquote": 0.25
-            },
-            {
-              "zeit": "2027-01-02T16:46:15.990Z",
-              "shots": 4,
-              "kopien": 1,
-              "trefferfehler": 1,
-              "trefferquote": 0.25
-            },
             {
               "zeit": "2027-01-02T16:54:45.175Z",
               "shots": 4,
@@ -247,6 +286,20 @@
             },
             {
               "zeit": "2027-01-02T17:21:16.927Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
+            },
+            {
+              "zeit": "2027-01-02T18:00:34.442Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
+            },
+            {
+              "zeit": "2027-01-02T18:13:19.370Z",
               "shots": 4,
               "kopien": 1,
               "trefferfehler": 1,
@@ -271,21 +324,24 @@
             0.25,
             0.25
           ],
+          "trend": {
+            "richtung": "gleich",
+            "aenderungProzent": 0,
+            "anzahl": 5,
+            "erste": 0.25,
+            "letzte": 0.25,
+            "quoten": [
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25
+            ],
+            "schwelleProzent": 20,
+            "warnungQuote": 0.2,
+            "warnung": null
+          },
           "zeitreihe": [
-            {
-              "zeit": "2027-01-02T16:41:08.546Z",
-              "shots": 4,
-              "kopien": 1,
-              "trefferfehler": 1,
-              "trefferquote": 0.25
-            },
-            {
-              "zeit": "2027-01-02T16:46:15.990Z",
-              "shots": 4,
-              "kopien": 1,
-              "trefferfehler": 1,
-              "trefferquote": 0.25
-            },
             {
               "zeit": "2027-01-02T16:54:45.175Z",
               "shots": 4,
@@ -306,25 +362,41 @@
               "kopien": 1,
               "trefferfehler": 1,
               "trefferquote": 0.25
+            },
+            {
+              "zeit": "2027-01-02T18:00:34.442Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
+            },
+            {
+              "zeit": "2027-01-02T18:13:19.370Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
             }
           ]
         }
-      }
+      },
+      "trendWarnungAnzahl": 0,
+      "trendWarnungen": []
     },
     "alle": {
-      "anzahl": 15,
-      "davonOk": 12,
+      "anzahl": 17,
+      "davonOk": 14,
       "letzteTrefferquote": 0.25,
       "mittlereTrefferquote": 0.25,
       "besteTrefferquote": 0.25,
-      "kopienSumme": 30,
-      "trefferfehlerSumme": 30,
+      "kopienSumme": 34,
+      "trefferfehlerSumme": 34,
       "jeBildpunkt": {
         "fehlerzustande-handy-de": {
-          "anzahl": 15,
-          "shotsSumme": 60,
-          "kopienSumme": 15,
-          "trefferfehlerSumme": 15,
+          "anzahl": 17,
+          "shotsSumme": 68,
+          "kopienSumme": 17,
+          "trefferfehlerSumme": 17,
           "trefferquote": 0.25,
           "mittlereTrefferquote": 0.25,
           "letzteTrefferquote": 0.25,
@@ -337,6 +409,23 @@
             0.25,
             0.25
           ],
+          "trend": {
+            "richtung": "gleich",
+            "aenderungProzent": 0,
+            "anzahl": 5,
+            "erste": 0.25,
+            "letzte": 0.25,
+            "quoten": [
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25
+            ],
+            "schwelleProzent": 20,
+            "warnungQuote": 0.2,
+            "warnung": null
+          },
           "zeitreihe": [
             {
               "zeit": "2027-01-02T14:26:35.833Z",
@@ -438,6 +527,20 @@
             },
             {
               "zeit": "2027-01-02T17:21:16.927Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
+            },
+            {
+              "zeit": "2027-01-02T18:00:34.442Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
+            },
+            {
+              "zeit": "2027-01-02T18:13:19.370Z",
               "shots": 4,
               "kopien": 1,
               "trefferfehler": 1,
@@ -446,10 +549,10 @@
           ]
         },
         "handy-en-start": {
-          "anzahl": 15,
-          "shotsSumme": 60,
-          "kopienSumme": 15,
-          "trefferfehlerSumme": 15,
+          "anzahl": 17,
+          "shotsSumme": 68,
+          "kopienSumme": 17,
+          "trefferfehlerSumme": 17,
           "trefferquote": 0.25,
           "mittlereTrefferquote": 0.25,
           "letzteTrefferquote": 0.25,
@@ -462,6 +565,23 @@
             0.25,
             0.25
           ],
+          "trend": {
+            "richtung": "gleich",
+            "aenderungProzent": 0,
+            "anzahl": 5,
+            "erste": 0.25,
+            "letzte": 0.25,
+            "quoten": [
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25
+            ],
+            "schwelleProzent": 20,
+            "warnungQuote": 0.2,
+            "warnung": null
+          },
           "zeitreihe": [
             {
               "zeit": "2027-01-02T14:26:35.833Z",
@@ -567,10 +687,26 @@
               "kopien": 1,
               "trefferfehler": 1,
               "trefferquote": 0.25
+            },
+            {
+              "zeit": "2027-01-02T18:00:34.442Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
+            },
+            {
+              "zeit": "2027-01-02T18:13:19.370Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
             }
           ]
         }
-      }
+      },
+      "trendWarnungAnzahl": 0,
+      "trendWarnungen": []
     },
     "altOhneKopien": {
       "anzahl": 6,
@@ -1166,6 +1302,84 @@
           "trefferquote": 0.25
         }
       ]
+    },
+    {
+      "zeit": "2027-01-02T18:00:34.442Z",
+      "ok": true,
+      "dauerS": 10.55,
+      "unter20s": true,
+      "last": {
+        "start": 13.26,
+        "ende": 10.61,
+        "eigeneVorher": 1,
+        "eigeneNachher": 1
+      },
+      "metrik": {
+        "screenshots": 8,
+        "kopien": 2,
+        "trefferfehler": 2,
+        "kontexte": 2
+      },
+      "trefferquote": 0.25,
+      "punkte": [
+        {
+          "id": "fehlerzustande-handy-de",
+          "route": "/test-dialoge?test_dialog=fehler",
+          "blickpunkt": "fehlerzustande-handy-de",
+          "shots": 4,
+          "kopien": 1,
+          "trefferfehler": 1,
+          "trefferquote": 0.25
+        },
+        {
+          "id": "handy-en-start",
+          "route": "/",
+          "blickpunkt": "handy-en-start",
+          "shots": 4,
+          "kopien": 1,
+          "trefferfehler": 1,
+          "trefferquote": 0.25
+        }
+      ]
+    },
+    {
+      "zeit": "2027-01-02T18:13:19.370Z",
+      "ok": true,
+      "dauerS": 10.74,
+      "unter20s": true,
+      "last": {
+        "start": 11.1,
+        "ende": 8.78,
+        "eigeneVorher": 0,
+        "eigeneNachher": 0
+      },
+      "metrik": {
+        "screenshots": 8,
+        "kopien": 2,
+        "trefferfehler": 2,
+        "kontexte": 2
+      },
+      "trefferquote": 0.25,
+      "punkte": [
+        {
+          "id": "fehlerzustande-handy-de",
+          "route": "/test-dialoge?test_dialog=fehler",
+          "blickpunkt": "fehlerzustande-handy-de",
+          "shots": 4,
+          "kopien": 1,
+          "trefferfehler": 1,
+          "trefferquote": 0.25
+        },
+        {
+          "id": "handy-en-start",
+          "route": "/",
+          "blickpunkt": "handy-en-start",
+          "shots": 4,
+          "kopien": 1,
+          "trefferfehler": 1,
+          "trefferquote": 0.25
+        }
+      ]
     }
   ],
   "altOhneKopien": [
@@ -1540,5 +1754,9 @@
       "quelle": "fehlversuch"
     }
   ],
-  "altbestandAusgeduennt": 0
+  "altbestandAusgeduennt": 0,
+  "jahresArchiv": {
+    "dateien": [],
+    "anzahl": 0
+  }
 }

@@ -1,0 +1,102 @@
+{
+  "ok": true,
+  "rotprobe": {
+    "ok": true,
+    "dauerS": 9.83
+  },
+  "vorher": {
+    "laeufe": 15,
+    "altOhneKopien": 6,
+    "altbestand": 3
+  },
+  "nachher": {
+    "laeufe": 16,
+    "altOhneKopien": 3,
+    "altbestand": 0,
+    "fehlversuche": 3,
+    "altbestandAusgeduennt": 3,
+    "altbestandAusgelagert": 3,
+    "jahresArchiv": {
+      "dateien": [
+        "/tmp/w38-p2/wellen/archiv/bildcache-altbestand-2027.json"
+      ],
+      "anzahl": 3
+    }
+  },
+  "trend": {
+    "letzte": {
+      "warnungAnzahl": 0,
+      "warnungen": []
+    },
+    "letzte5": {
+      "warnungAnzahl": 0,
+      "warnungen": []
+    },
+    "jeBildpunkt": {
+      "fehlerzustande-handy-de": {
+        "letzte5Quoten": [
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "trend": {
+          "richtung": "gleich",
+          "aenderungProzent": 0,
+          "anzahl": 5,
+          "erste": 0.25,
+          "letzte": 0.25,
+          "quoten": [
+            0.25,
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "schwelleProzent": 20,
+          "warnungQuote": 0.2,
+          "warnung": null
+        }
+      },
+      "handy-en-start": {
+        "letzte5Quoten": [
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "trend": {
+          "richtung": "gleich",
+          "aenderungProzent": 0,
+          "anzahl": 5,
+          "erste": 0.25,
+          "letzte": 0.25,
+          "quoten": [
+            0.25,
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "schwelleProzent": 20,
+          "warnungQuote": 0.2,
+          "warnung": null
+        }
+      }
+    }
+  },
+  "archivJahr": [
+    {
+      "jahr": 2027,
+      "eintraege": 3,
+      "zeiten": [
+        "2027-01-02T13:34:56.972Z",
+        "2027-01-02T13:37:03.865Z",
+        "2027-01-02T13:41:42.551Z"
+      ]
+    }
+  ],
+  "jetztMs": "2027-01-20T12:00:00.000Z"
+}

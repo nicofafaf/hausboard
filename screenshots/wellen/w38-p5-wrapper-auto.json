@@ -1,0 +1,67 @@
+{
+  "ok": true,
+  "fehler": [],
+  "seed": 8,
+  "entfernt": [
+    "burner-laeufe-2026-11-01T00-00-00-000Z.json",
+    "burner-laeufe-2026-11-02T00-00-00-000Z.json"
+  ],
+  "auto": {
+    "dauern": [
+      473.54,
+      192.17,
+      192.17
+    ],
+    "basis": "verlauf",
+    "anzahl": 3,
+    "maxDauerS": 473.54,
+    "obergrenzeS": 948,
+    "faktor": 2,
+    "minimumS": 120,
+    "ms": 948000
+  },
+  "vorher": 3,
+  "exit": 0,
+  "nachher": 10,
+  "abschluss": {
+    "abgeschlossen": true,
+    "meldung": "Abschluss: Ziel erreicht (1/1 gueltige Laeufe, gewaehlt Lauf 1); Laufdauer 436.55 s, Archiv screenshots/wellen/archiv/burner-laeufe-2027-01-02T18-01-57-937Z.json.",
+    "laufDauerS": 436.55,
+    "archivPfad": "screenshots/wellen/archiv/burner-laeufe-2027-01-02T18-01-57-937Z.json",
+    "rotation": {
+      "maxDateien": 10,
+      "bestand": 10,
+      "entferntAnzahl": 2,
+      "entfernt": [
+        "burner-laeufe-2026-11-01T00-00-00-000Z.json",
+        "burner-laeufe-2026-11-02T00-00-00-000Z.json"
+      ]
+    }
+  },
+  "rotation": {
+    "maxDateien": 10,
+    "bestand": 10,
+    "entferntAnzahl": 2,
+    "entfernt": [
+      "burner-laeufe-2026-11-01T00-00-00-000Z.json",
+      "burner-laeufe-2026-11-02T00-00-00-000Z.json"
+    ]
+  },
+  "archiv": {
+    "zeitlimitMs": 948000,
+    "zeitlimitQuelle": "verlauf",
+    "laufDauerS": 436.55,
+    "gewaehlt": 1,
+    "laeufe": [
+      {
+        "lauf": 1,
+        "dauerS": 436.55,
+        "erfolg": true,
+        "gruen": 37,
+        "rot": 0,
+        "startLast": 2.55,
+        "endeLast": 9.16
+      }
+    ]
+  }
+}

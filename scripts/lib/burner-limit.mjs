@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+
 /**
  * W26 P3: Zeitlimit des 12-Burner-Wrappers aus der gemessenen Obergrenze.
  * Gemessene gueltige Laeufe W25: max 239,15 s (Wrapper). Standard = doppelte
@@ -6,4 +9,82 @@
 export function burnerZeitlimitMs(obergrenzeS = 240) {
   const s = Number(obergrenzeS) > 0 ? Number(obergrenzeS) : 240;
   return Math.max(120000, Math.ceil(s * 2 * 1000));
+}
+
+/** W38 P5: Letzte gueltige Laufdauern aus aktivem Bericht und Archiv lesen. */
+export function leseLetzteLaufdauern(outFile, max = 5) {
+  const grenze = Math.max(1, Math.floor(Number(max) || 5));
+  const archivDir = path.join(path.dirname(outFile), "archiv");
+  const dateien = [];
+  const merke = (datei) => {
+    try {
+      if (!fs.existsSync(datei)) return;
+      dateien.push({ datei, mtimeMs: fs.statSync(datei).mtimeMs });
+    } catch {
+      // Einzelne Datei ist nicht lesbar; naechste versuchen.
+    }
+  };
+  merke(outFile);
+  try {
+    if (fs.existsSync(archivDir)) {
+      for (const name of fs.readdirSync(archivDir).filter((n) => /^burner-laeufe-.*\.json$/.test(n))) {
+        merke(path.join(archivDir, name));
+      }
+    }
+  } catch {
+    // Ohne Archiv bleibt der aktive Bericht.
+  }
+  dateien.sort((a, b) => b.mtimeMs - a.mtimeMs || b.datei.localeCompare(a.datei));
+  const dauern = [];
+  for (const d of dateien) {
+    let bericht;
+    try {
+      bericht = JSON.parse(fs.readFileSync(d.datei, "utf8"));
+    } catch {
+      continue;
+    }
+    const laeufe = Array.isArray(bericht?.laeufe) ? [...bericht.laeufe].reverse() : [];
+    for (const l of laeufe) {
+      const dauer = Number(l?.dauerS);
+      if (!Number.isFinite(dauer) || dauer <= 0) continue;
+      if (l?.verworfen === true) continue;
+      if (l?.erfolg !== true) continue;
+      dauern.push(dauer);
+      if (dauern.length >= grenze) return dauern;
+    }
+  }
+  return dauern;
+}
+
+/** W38 P5: Wrapper-Zeitlimit aus den letzten Laufdauern ableiten (Faktor 2, mind. 120 s). */
+export function burnerZeitlimitAusDauern(dauern, optionen = {}) {
+  const faktor = Number(optionen?.faktor) > 0 ? Number(optionen.faktor) : 2;
+  const minimumS = Number(optionen?.minimumS) > 0 ? Number(optionen.minimumS) : 120;
+  const standardObergrenzeS = Number(optionen?.standardObergrenzeS) > 0 ? Number(optionen.standardObergrenzeS) : 240;
+  const liste = (Array.isArray(dauern) ? dauern : [])
+    .map(Number)
+    .filter((n) => Number.isFinite(n) && n > 0);
+  if (liste.length === 0) {
+    return {
+      basis: "standard",
+      anzahl: 0,
+      maxDauerS: null,
+      obergrenzeS: standardObergrenzeS,
+      faktor,
+      minimumS,
+      ms: burnerZeitlimitMs(standardObergrenzeS),
+    };
+  }
+  const maxDauerS = Math.max(...liste);
+  const rohS = maxDauerS * faktor;
+  const obergrenzeS = Math.max(minimumS, Math.ceil(rohS));
+  return {
+    basis: "verlauf",
+    anzahl: liste.length,
+    maxDauerS,
+    obergrenzeS,
+    faktor,
+    minimumS,
+    ms: obergrenzeS * 1000,
+  };
 }
