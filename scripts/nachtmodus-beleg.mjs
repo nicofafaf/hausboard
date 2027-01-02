@@ -21,7 +21,7 @@ import { spawnSync } from "node:child_process";
 
 const ROOT = process.cwd();
 const SCREENSHOTS = path.join(ROOT, "screenshots");
-const BASIS = path.join(SCREENSHOTS, "w17", "nachtbeleg");
+const BASIS = path.join(SCREENSHOTS, "w18", "nachtbeleg");
 const LAEUFE = { 12: "12-uhr", 23: "23-uhr" };
 const UHREN = { 12: "12:00", 23: "23:00" };
 
@@ -124,8 +124,24 @@ function laufMachen(nummer) {
   return meta;
 }
 
+// W18 P3: Feste Schwellen fuer den Nachtbeleg. Echte Pruefaussagen (ok, rot,
+// status, gruen, ergebnis, failed, fehler, anzahl, pass, bestanden) duerfen nie
+// abweichen. Reine Detailabweichungen (Zeiten, Reihenfolgen, Texte) sind bis
+// zu diesen festen Grenzen erlaubt und werden im Bericht ausgewiesen.
+const SCHWELLEN = {
+  detailDateienMax: 10,
+  detailFelderGesamtMax: 1500,
+  detailFelderJeDateiMax: 1200,
+  pruefaussagenAbweichungenMax: 0,
+  jsonUnlesbarMax: 0,
+  screenshotPaareMin: 3,
+  screenshotNachtDunklerMin: 3,
+  screenshotBeispieleMax: 8,
+};
+const KRITISCHE_JSON_KEYS = /(^|\.)(ok|rot|status|gruen|ergebnis|failed|failures|fehler|anzahl|pass|bestanden)$/i;
+
 const DYNAMISCHE_SCHLUESSEL =
-  /^(generatedAt|erstellt|stand|gesamtMs|gesamtS|scanDauerS|dauerSekunden|dauerMs|dauerS|tail|ms|s|gemessenMs|mittelMs|letzterMs|laeufe|dauer|uhrIso|quellenindex|startreihenfolge|loadVorher|loadNachher|gestartet|beendet)$/i;
+  /^(generatedAt|erstellt|stand|gesamtMs|gesamtS|scanDauerS|dauerSekunden|dauerMs|dauerS|tail|ms|s|gemessenMs|mittelMs|mittelMsNormiert|letzterMs|laeufe|last|lastVorher|lastNachher|dauer|uhrIso|quellenindex|startreihenfolge|loadVorher|loadNachher|gestartet|beendet)$/i;
 
 function normalisiere(wert, pfad = "", diffs = []) {
   if (Array.isArray(wert)) {
@@ -149,7 +165,7 @@ function normalisiere(wert, pfad = "", diffs = []) {
 }
 
 function vergleicheJsonWert(a, b, pfad, diffs) {
-  if (diffs.length >= 25) return true;
+  if (diffs.length >= 5000) return true;
   if (a === b) return true;
   if (typeof a !== typeof b || a === null || b === null) {
     diffs.push(pfad || "(wurzel)");
@@ -261,7 +277,13 @@ async function vergleichen() {
     const b = normalisiere(nachtJson);
     const diffs = [];
     const gleich = vergleicheJsonWert(a, b, "", diffs);
-    jsonVergleich.push({ datei: rel, gleich, abweichendeFelder: diffs.slice(0, 12) });
+    jsonVergleich.push({
+      datei: rel,
+      gleich,
+      abweichendeFelder: diffs.slice(0, 12),
+      abweichendeFelderAnzahl: diffs.length,
+      pruefaussageAbweichend: !rel.endsWith("uebersicht.json") && diffs.some((f) => KRITISCHE_JSON_KEYS.test(f)),
+    });
   }
   const jsonUngleich = jsonVergleich.filter((j) => !j.gleich);
 
@@ -310,7 +332,7 @@ async function vergleichen() {
     .sort((a, b) => b.pixelAbweichung - a.pixelAbweichung);
   const gewaehlt = [];
   for (const k of kandidaten) {
-    if (gewaehlt.length >= 8) break;
+    if (gewaehlt.length >= SCHWELLEN.screenshotBeispieleMax) break;
     if (gewaehlt.some((g) => g.datei.split("/").pop() === k.datei.split("/").pop())) continue;
     gewaehlt.push(k);
     for (const [ordner, quelle] of [
@@ -322,20 +344,40 @@ async function vergleichen() {
       fs.copyFileSync(quelle, ziel);
     }
   }
-  if (nachtDunkler.length < 3) {
+  if (nachtDunkler.length < SCHWELLEN.screenshotNachtDunklerMin) {
     fehler.push(
-      `Nur ${nachtDunkler.length} Screenshot-Paare sind bei 23:00 messbar dunkler als bei 12:00 (mindestens 3 erwartet).`,
+      `Nur ${nachtDunkler.length} Screenshot-Paare sind bei 23:00 messbar dunkler als bei 12:00 (mindestens ${SCHWELLEN.screenshotNachtDunklerMin} erwartet).`,
     );
   }
-  // Abweichende JSON-Details nur dann rot, wenn eine Ergebnisdatei ihre Aussage verliert.
-  const kritischeJsonDiffs = jsonVergleich.filter(
-    (j) =>
-      !j.gleich &&
-      !j.datei.endsWith("uebersicht.json") &&
-      j.abweichendeFelder.some((f) => /(^|\.)(ok|rot|failed|failures|fehler|anzahl|pass|bestanden)$/i.test(f)),
+  if (bildVergleich.length < SCHWELLEN.screenshotPaareMin) {
+    fehler.push(`Zu wenige gemeinsame Screenshot-Paare (${bildVergleich.length}, mindestens ${SCHWELLEN.screenshotPaareMin}).`);
+  }
+  // Abweichende JSON-Details nur dann rot, wenn eine Ergebnisdatei ihre Aussage
+  // verliert oder die festen Detail-Schwellen ueberschritten werden.
+  const kritischeJsonDiffs = jsonVergleich.filter((j) => j.pruefaussageAbweichend);
+  const unlesbareJson = jsonVergleich.filter((j) => Boolean(j.fehler));
+  const detailJson = jsonVergleich.filter(
+    (j) => !j.gleich && !j.fehler && !j.datei.endsWith("uebersicht.json") && !j.pruefaussageAbweichend,
   );
-  if (kritischeJsonDiffs.length > 0) {
+  const detailFelderGesamt = detailJson.reduce((summe, j) => summe + (j.abweichendeFelderAnzahl ?? 0), 0);
+  const detailFelderJeDateiMax = detailJson.reduce((max, j) => Math.max(max, j.abweichendeFelderAnzahl ?? 0), 0);
+  if (jsonVergleich.length < SCHWELLEN.screenshotPaareMin) {
+    fehler.push(`Zu wenige gemeinsame Ergebnis-JSONs (${jsonVergleich.length}, mindestens ${SCHWELLEN.screenshotPaareMin}).`);
+  }
+  if (unlesbareJson.length > SCHWELLEN.jsonUnlesbarMax) {
+    fehler.push(`Unlesbare Ergebnis-JSONs: ${unlesbareJson.map((j) => j.datei).join(", ")}.`);
+  }
+  if (kritischeJsonDiffs.length > SCHWELLEN.pruefaussagenAbweichungenMax) {
     fehler.push(`Ergebnis-JSONs weichen in Prüfaussagen ab: ${kritischeJsonDiffs.map((j) => j.datei).join(", ")}.`);
+  }
+  if (
+    detailJson.length > SCHWELLEN.detailDateienMax ||
+    detailFelderGesamt > SCHWELLEN.detailFelderGesamtMax ||
+    detailFelderJeDateiMax > SCHWELLEN.detailFelderJeDateiMax
+  ) {
+    fehler.push(
+      `JSON-Detailabweichungen über Schwelle: ${detailJson.length} Dateien (max ${SCHWELLEN.detailDateienMax}), ${detailFelderGesamt} Felder gesamt (max ${SCHWELLEN.detailFelderGesamtMax}), ${detailFelderJeDateiMax} je Datei (max ${SCHWELLEN.detailFelderJeDateiMax}).`,
+    );
   }
 
   const vergleich = {
@@ -363,10 +405,15 @@ async function vergleichen() {
       uhrIso: uebersicht[23]?.uhrIso ?? null,
     },
     ergebnisStatusGleich: uebersichtGleich,
+    schwellen: SCHWELLEN,
     json: {
       gemeinsam: jsonVergleich.length,
       gleich: jsonVergleich.filter((j) => j.gleich).length,
       ungleich: jsonUngleich.length,
+      pruefaussagenAbweichend: kritischeJsonDiffs.map((j) => j.datei),
+      detailDateien: detailJson.length,
+      detailFelderGesamt,
+      detailFelderJeDateiMax,
       dateien: jsonVergleich,
     },
     screenshots: {
@@ -381,7 +428,7 @@ async function vergleichen() {
   fs.writeFileSync(path.join(BASIS, "vergleich.json"), JSON.stringify(vergleich, null, 2) + "\n");
 
   const md = [];
-  md.push("# Nachtmodus-Beleg W17");
+  md.push("# Nachtmodus-Beleg W18");
   md.push("");
   md.push(`Erstellt: ${vergleich.erstellt}`);
   md.push("");
@@ -397,6 +444,14 @@ async function vergleichen() {
   md.push(`Ergebnisstatus gleich: ${uebersichtGleich ? "ja" : "nein"}`);
   md.push(`Ergebnis-JSONs: ${vergleich.json.gleich} von ${vergleich.json.gemeinsam} nach Normalisierung gleich, ${vergleich.json.ungleich} mit Detailabweichung.`);
   md.push(`Screenshots: ${vergleich.screenshots.gemeinsam} gemeinsame Paare, davon ${vergleich.screenshots.nachtDunkler} bei 23:00 messbar dunkler.`);
+  md.push("");
+  md.push("## Feste Schwellen (W18 P3)");
+  md.push("");
+  md.push(`- Detaildateien: ${detailJson.length} / max ${SCHWELLEN.detailDateienMax}`);
+  md.push(`- Detailfelder gesamt: ${detailFelderGesamt} / max ${SCHWELLEN.detailFelderGesamtMax}`);
+  md.push(`- Detailfelder je Datei: ${detailFelderJeDateiMax} / max ${SCHWELLEN.detailFelderJeDateiMax}`);
+  md.push(`- Prüfaussagen-Abweichungen: ${kritischeJsonDiffs.length} / max ${SCHWELLEN.pruefaussagenAbweichungenMax}`);
+  md.push(`- Screenshot-Paare: ${vergleich.screenshots.gemeinsam} / min ${SCHWELLEN.screenshotPaareMin}; dunkler: ${vergleich.screenshots.nachtDunkler} / min ${SCHWELLEN.screenshotNachtDunklerMin}`);
   md.push("");
   md.push("## Screenshot-Paare mit Nachtwirkung (Auswahl)");
   md.push("");
@@ -424,7 +479,10 @@ async function vergleichen() {
     `JSON: ${vergleich.json.gleich}/${vergleich.json.gemeinsam} nach Normalisierung gleich; Prüfaussagen gleich=${uebersichtGleich ? "ja" : "nein"}, Detailabweichungen in ${vergleich.json.ungleich} Dateien`,
   );
   console.log(`Screenshots: ${vergleich.screenshots.nachtDunkler}/${vergleich.screenshots.gemeinsam} bei 23:00 dunkler, ${gewaehlt.length} Beispiele gesichert`);
-  console.log(`Bericht: screenshots/w17/nachtbeleg/vergleich.json und vergleich.md`);
+  console.log(
+    `Schwellen: Detail ${detailJson.length}/${SCHWELLEN.detailDateienMax} Dateien, ${detailFelderGesamt}/${SCHWELLEN.detailFelderGesamtMax} Felder, ${detailFelderJeDateiMax}/${SCHWELLEN.detailFelderJeDateiMax} je Datei; Prüfaussagen abweichend ${kritischeJsonDiffs.length}/${SCHWELLEN.pruefaussagenAbweichungenMax}`,
+  );
+  console.log(`Bericht: screenshots/w18/nachtbeleg/vergleich.json und vergleich.md`);
   for (const f of fehler) console.error(`FEHLER: ${f}`);
   process.exit(vergleich.ok ? 0 : 1);
 }

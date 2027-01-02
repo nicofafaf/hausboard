@@ -1,0 +1,1084 @@
+{
+  "erstellt": "2027-01-02T04:19:52.542Z",
+  "tag": {
+    "uhr": "12:00 Berlin",
+    "exitCode": 0,
+    "dauerS": 123.83,
+    "loadVorher": "7.92 9.10 11.16",
+    "loadNachher": "15.06 12.00 11.99",
+    "gesamt": 37,
+    "gruen": 37,
+    "rot": 0,
+    "uhrIso": "2027-01-02T11:00:00.000Z"
+  },
+  "nacht": {
+    "uhr": "23:00 Berlin",
+    "exitCode": 0,
+    "dauerS": 131.82,
+    "loadVorher": "15.06 12.00 11.99",
+    "loadNachher": "15.96 13.55 12.57",
+    "gesamt": 37,
+    "gruen": 37,
+    "rot": 0,
+    "uhrIso": "2027-01-02T22:00:00.000Z"
+  },
+  "ergebnisStatusGleich": true,
+  "schwellen": {
+    "detailDateienMax": 10,
+    "detailFelderGesamtMax": 1500,
+    "detailFelderJeDateiMax": 1200,
+    "pruefaussagenAbweichungenMax": 0,
+    "jsonUnlesbarMax": 0,
+    "screenshotPaareMin": 3,
+    "screenshotNachtDunklerMin": 3,
+    "screenshotBeispieleMax": 8
+  },
+  "json": {
+    "gemeinsam": 7,
+    "gleich": 0,
+    "ungleich": 7,
+    "pruefaussagenAbweichend": [],
+    "detailDateien": 6,
+    "detailFelderGesamt": 911,
+    "detailFelderJeDateiMax": 792,
+    "dateien": [
+      {
+        "datei": "screenshots/w10/w10-p1-ergebnis.json",
+        "gleich": false,
+        "abweichendeFelder": [
+          "seitenzeiten.statistik.median",
+          "seitenzeiten.statistik.mittel",
+          "seitenzeiten.statistik.p90",
+          "seitenzeiten.statistik.summe",
+          "seitenzeiten.summeKategorien.nav",
+          "seitenzeiten.summeKategorien.screenshot",
+          "seitenzeiten.summeKategorien.spezial",
+          "seitenzeiten.summeKategorien.text",
+          "seitenzeiten.summeKategorien.warten",
+          "seitenzeiten.top20[0].gesamt",
+          "seitenzeiten.top20[0].route",
+          "seitenzeiten.top20[1].gesamt"
+        ],
+        "abweichendeFelderAnzahl": 59,
+        "pruefaussageAbweichend": false
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-seitenzeiten.json",
+        "gleich": false,
+        "abweichendeFelder": [
+          "seiten[0].gesamt",
+          "seiten[0].nav",
+          "seiten[0].route",
+          "seiten[0].screenshot",
+          "seiten[0].spezial",
+          "seiten[0].text",
+          "seiten[0].warten",
+          "seiten[1].gesamt",
+          "seiten[1].nav",
+          "seiten[1].route",
+          "seiten[1].screenshot",
+          "seiten[1].text"
+        ],
+        "abweichendeFelderAnzahl": 792,
+        "pruefaussageAbweichend": false
+      },
+      {
+        "datei": "screenshots/w6/tv-audit.json",
+        "gleich": false,
+        "abweichendeFelder": [
+          "routes[2].data.textCount",
+          "routes[2].ring.label",
+          "routes[3].data.textCount",
+          "routes[4].data.textCount",
+          "routes[6].data.textCount",
+          "routes[12].data.focusStart.label",
+          "routes[12].data.focusStart.tag",
+          "routes[12].data.textCount",
+          "routes[12].ring.cls",
+          "routes[12].ring.label",
+          "routes[12].ring.tag",
+          "routes[13].data.textCount"
+        ],
+        "abweichendeFelderAnzahl": 20,
+        "pruefaussageAbweichend": false
+      },
+      {
+        "datei": "screenshots/w7/p3-ergebnis.json",
+        "gleich": false,
+        "abweichendeFelder": [
+          "results[3].detail",
+          "results[12].detail"
+        ],
+        "abweichendeFelderAnzahl": 2,
+        "pruefaussageAbweichend": false
+      },
+      {
+        "datei": "screenshots/w8/p4-ergebnis.json",
+        "gleich": false,
+        "abweichendeFelder": [
+          "results[16].text"
+        ],
+        "abweichendeFelderAnzahl": 1,
+        "pruefaussageAbweichend": false
+      },
+      {
+        "datei": "screenshots/wellen/startzeiten.json",
+        "gleich": false,
+        "abweichendeFelder": [
+          "eintraege.w13-p2.normiertMs",
+          "eintraege.w5-p1.normiertMs",
+          "eintraege.w5-p10.normiertMs",
+          "eintraege.w5-p11.normiertMs",
+          "eintraege.w5-p12.normiertMs",
+          "eintraege.w5-p13.normiertMs",
+          "eintraege.w5-p2.normiertMs",
+          "eintraege.w5-p3.normiertMs",
+          "eintraege.w5-p4.normiertMs",
+          "eintraege.w5-p5.normiertMs",
+          "eintraege.w5-p6.normiertMs",
+          "eintraege.w5-p7.normiertMs"
+        ],
+        "abweichendeFelderAnzahl": 37,
+        "pruefaussageAbweichend": false
+      },
+      {
+        "datei": "screenshots/wellen/uebersicht.json",
+        "gleich": false,
+        "abweichendeFelder": [
+          "kosten.browserMs",
+          "kosten.browserStartMs",
+          "kosten.jeSkript[0].browserS",
+          "kosten.jeSkript[0].kontextS",
+          "kosten.jeSkript[0].kontexte",
+          "kosten.jeSkript[0].screenshotS",
+          "kosten.jeSkript[0].screenshots",
+          "kosten.jeSkript[0].script",
+          "kosten.jeSkript[1].browserS",
+          "kosten.jeSkript[1].kontextS",
+          "kosten.jeSkript[1].kontexte",
+          "kosten.jeSkript[1].script"
+        ],
+        "abweichendeFelderAnzahl": 59,
+        "pruefaussageAbweichend": false
+      }
+    ]
+  },
+  "screenshots": {
+    "gemeinsam": 90,
+    "nachtDunkler": 85,
+    "beispiele": [
+      "screenshots/w10/w10-p1-familieparty-test_dialog-familieparty-ergebnis-1280x720.png",
+      "screenshots/w8/p4-nullstundehand-390x844.png",
+      "screenshots/w9/w9-p3-nullstundehand-390x844.png",
+      "screenshots/w10/w10-p1-familieparty-test_dialog-familieparty-minigame-turm-1280x720.png",
+      "screenshots/w12/w12-p5-update-banner-update-banner-mehr-en-390x844.png",
+      "screenshots/w8/p4-bonfoto-390x844.png",
+      "screenshots/w9/w9-p3-bonfoto-390x844.png",
+      "screenshots/w9/w9-p1-tv-uebersicht-1280x720.png"
+    ],
+    "dateien": [
+      {
+        "datei": "screenshots/w10/w10-p1-familieparty-test_dialog-familieparty-duell-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 23.42,
+        "nachtMittel": 19.67,
+        "verhaeltnisNachtZuTag": 0.8398,
+        "pixelAbweichung": 0.0829,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-familieparty-test_dialog-familieparty-duell-ergebnis-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 15.76,
+        "nachtMittel": 13.31,
+        "verhaeltnisNachtZuTag": 0.8449,
+        "pixelAbweichung": 0.0293,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-familieparty-test_dialog-familieparty-duell-sieg-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 21.7,
+        "nachtMittel": 17.31,
+        "verhaeltnisNachtZuTag": 0.7977,
+        "pixelAbweichung": 0.1308,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-familieparty-test_dialog-familieparty-ergebnis-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 28.36,
+        "nachtMittel": 25.26,
+        "verhaeltnisNachtZuTag": 0.8907,
+        "pixelAbweichung": 0.5021,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-familieparty-test_dialog-familieparty-finale-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 28.94,
+        "nachtMittel": 24.4,
+        "verhaeltnisNachtZuTag": 0.8433,
+        "pixelAbweichung": 0.1011,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-familieparty-test_dialog-familieparty-gabelung-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 22.74,
+        "nachtMittel": 18.82,
+        "verhaeltnisNachtZuTag": 0.8276,
+        "pixelAbweichung": 0.0859,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-familieparty-test_dialog-familieparty-live-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 16.98,
+        "nachtMittel": 14.32,
+        "verhaeltnisNachtZuTag": 0.8431,
+        "pixelAbweichung": 0.0341,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-familieparty-test_dialog-familieparty-live-brett-2d-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 20.64,
+        "nachtMittel": 17.36,
+        "verhaeltnisNachtZuTag": 0.8412,
+        "pixelAbweichung": 0.0788,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-familieparty-test_dialog-familieparty-minigame-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 33.33,
+        "nachtMittel": 28.42,
+        "verhaeltnisNachtZuTag": 0.8527,
+        "pixelAbweichung": 0.1009,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-familieparty-test_dialog-familieparty-minigame-boot-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 29.87,
+        "nachtMittel": 25.23,
+        "verhaeltnisNachtZuTag": 0.8448,
+        "pixelAbweichung": 0.0974,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-familieparty-test_dialog-familieparty-minigame-flagship-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 29.25,
+        "nachtMittel": 29.01,
+        "verhaeltnisNachtZuTag": 0.992,
+        "pixelAbweichung": 0.0162,
+        "nachtDunkler": false
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-familieparty-test_dialog-familieparty-minigame-glocken-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 29.26,
+        "nachtMittel": 24.55,
+        "verhaeltnisNachtZuTag": 0.839,
+        "pixelAbweichung": 0.1073,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-familieparty-test_dialog-familieparty-minigame-heilbronn-schleuse-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 32.78,
+        "nachtMittel": 27.69,
+        "verhaeltnisNachtZuTag": 0.8448,
+        "pixelAbweichung": 0.1203,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-familieparty-test_dialog-familieparty-minigame-horkheim-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 23.29,
+        "nachtMittel": 19.63,
+        "verhaeltnisNachtZuTag": 0.8427,
+        "pixelAbweichung": 0.0879,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-familieparty-test_dialog-familieparty-minigame-karte-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 34.93,
+        "nachtMittel": 29.65,
+        "verhaeltnisNachtZuTag": 0.8487,
+        "pixelAbweichung": 0.1035,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-familieparty-test_dialog-familieparty-minigame-labor-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 33.14,
+        "nachtMittel": 27.94,
+        "verhaeltnisNachtZuTag": 0.8433,
+        "pixelAbweichung": 0.1164,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-familieparty-test_dialog-familieparty-minigame-race-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 25.27,
+        "nachtMittel": 21.2,
+        "verhaeltnisNachtZuTag": 0.839,
+        "pixelAbweichung": 0.088,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-familieparty-test_dialog-familieparty-minigame-turm-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 59.83,
+        "nachtMittel": 44.06,
+        "verhaeltnisNachtZuTag": 0.7365,
+        "pixelAbweichung": 0.3906,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-familieparty-test_dialog-familieparty-minigame-zweirad-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 30.24,
+        "nachtMittel": 25.55,
+        "verhaeltnisNachtZuTag": 0.8448,
+        "pixelAbweichung": 0.1145,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-familieparty-test_dialog-familieparty-tv-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 29.04,
+        "nachtMittel": 28.97,
+        "verhaeltnisNachtZuTag": 0.9975,
+        "pixelAbweichung": 0.013,
+        "nachtDunkler": false
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-familieparty-test_dialog-familieparty-tv-szene-einstellungen-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 18.84,
+        "nachtMittel": 15.8,
+        "verhaeltnisNachtZuTag": 0.839,
+        "pixelAbweichung": 0.0516,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-familieparty-test_dialog-familieparty-tv-szene-einzelspiel-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 19.83,
+        "nachtMittel": 16.52,
+        "verhaeltnisNachtZuTag": 0.8332,
+        "pixelAbweichung": 0.0696,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-familieparty-test_dialog-familieparty-zoll-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 23.7,
+        "nachtMittel": 19.79,
+        "verhaeltnisNachtZuTag": 0.8351,
+        "pixelAbweichung": 0.0822,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-familieparty-test_dialog-familieparty-zug-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 16.98,
+        "nachtMittel": 14.32,
+        "verhaeltnisNachtZuTag": 0.843,
+        "pixelAbweichung": 0.0343,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-figur-test_dialog-figur-pose-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 16.4,
+        "nachtMittel": 16.4,
+        "verhaeltnisNachtZuTag": 1,
+        "pixelAbweichung": 0,
+        "nachtDunkler": false
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-kopfgeld-test_dialog-kopfgeld-duell-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 27.59,
+        "nachtMittel": 23.15,
+        "verhaeltnisNachtZuTag": 0.8392,
+        "pixelAbweichung": 0.1431,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-kopfgeld-test_dialog-kopfgeld-duell-ergebnis-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 27.22,
+        "nachtMittel": 22.88,
+        "verhaeltnisNachtZuTag": 0.8406,
+        "pixelAbweichung": 0.1377,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-kopfgeld-test_dialog-kopfgeld-finale-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 27.99,
+        "nachtMittel": 23.61,
+        "verhaeltnisNachtZuTag": 0.8436,
+        "pixelAbweichung": 0.1273,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-kopfgeld-test_dialog-kopfgeld-lauf-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 25.85,
+        "nachtMittel": 21.8,
+        "verhaeltnisNachtZuTag": 0.8432,
+        "pixelAbweichung": 0.1235,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-kopfgeld-test_dialog-kopfgeld-trink-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 27.47,
+        "nachtMittel": 27.24,
+        "verhaeltnisNachtZuTag": 0.9916,
+        "pixelAbweichung": 0.0082,
+        "nachtDunkler": false
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-koppeln-test_dialog-koppeln-code-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 26.75,
+        "nachtMittel": 21.21,
+        "verhaeltnisNachtZuTag": 0.7929,
+        "pixelAbweichung": 0.1039,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-lobby-test_dialog-lobby-spieler-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 27.42,
+        "nachtMittel": 22.79,
+        "verhaeltnisNachtZuTag": 0.831,
+        "pixelAbweichung": 0.1275,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-nullstunde-test_dialog-nullstunde-lauf-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 23.26,
+        "nachtMittel": 19.74,
+        "verhaeltnisNachtZuTag": 0.8486,
+        "pixelAbweichung": 0.1118,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-nullstunde-test_dialog-nullstunde-protokoll-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 18.49,
+        "nachtMittel": 15.76,
+        "verhaeltnisNachtZuTag": 0.852,
+        "pixelAbweichung": 0.0627,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-schwarzmarkt-test_dialog-schwarzmarkt-lauf-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 26.79,
+        "nachtMittel": 22.12,
+        "verhaeltnisNachtZuTag": 0.8254,
+        "pixelAbweichung": 0.1715,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-schwarzmarkt-test_dialog-schwarzmarkt-wertung-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 20.98,
+        "nachtMittel": 22.24,
+        "verhaeltnisNachtZuTag": 1.0604,
+        "pixelAbweichung": 0.3414,
+        "nachtDunkler": false
+      },
+      {
+        "datei": "screenshots/w10/w10-p1-timer-test_dialog-timer-lauf-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 20.01,
+        "nachtMittel": 16.85,
+        "verhaeltnisNachtZuTag": 0.8423,
+        "pixelAbweichung": 0.0635,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p2-fehlerzustaende-handy-de.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 29.71,
+        "nachtMittel": 24.71,
+        "verhaeltnisNachtZuTag": 0.8317,
+        "pixelAbweichung": 0.1038,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w10/w10-p2-fehlerzustaende-tv-en.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 22.46,
+        "nachtMittel": 18.8,
+        "verhaeltnisNachtZuTag": 0.8369,
+        "pixelAbweichung": 0.0449,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w11/w11-p3-fehlerzustaende-offline-de-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 30.49,
+        "nachtMittel": 15.32,
+        "verhaeltnisNachtZuTag": 0.5024,
+        "pixelAbweichung": 0.4916,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w11/w11-p3-offline-streifen-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 23.06,
+        "nachtMittel": 14.95,
+        "verhaeltnisNachtZuTag": 0.6483,
+        "pixelAbweichung": 0.2083,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w11/w11-p3-update-banner-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 34.13,
+        "nachtMittel": 32.3,
+        "verhaeltnisNachtZuTag": 0.9465,
+        "pixelAbweichung": 0.0471,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w12/w12-p2-brett-2d-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 20.64,
+        "nachtMittel": 19.02,
+        "verhaeltnisNachtZuTag": 0.9216,
+        "pixelAbweichung": 0.018,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w12/w12-p2-brett-fallback-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 16.98,
+        "nachtMittel": 14.32,
+        "verhaeltnisNachtZuTag": 0.8431,
+        "pixelAbweichung": 0.0342,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w12/w12-p5-offline-streifen-offline-streifen-en-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 22.07,
+        "nachtMittel": 14.71,
+        "verhaeltnisNachtZuTag": 0.6668,
+        "pixelAbweichung": 0.1984,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w12/w12-p5-update-banner-tv-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 16.96,
+        "nachtMittel": 14.3,
+        "verhaeltnisNachtZuTag": 0.8433,
+        "pixelAbweichung": 0.0318,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w12/w12-p5-update-banner-update-banner-einkauf-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 31.07,
+        "nachtMittel": 16.33,
+        "verhaeltnisNachtZuTag": 0.5254,
+        "pixelAbweichung": 0.3557,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w12/w12-p5-update-banner-update-banner-mehr-en-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 30.55,
+        "nachtMittel": 25.05,
+        "verhaeltnisNachtZuTag": 0.8201,
+        "pixelAbweichung": 0.3715,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w13/w13-p2-minigame-echt-handy-en-390x844.png",
+        "breite": 780,
+        "hoehe": 1688,
+        "tagMittel": 25.6,
+        "nachtMittel": 15.51,
+        "verhaeltnisNachtZuTag": 0.6059,
+        "pixelAbweichung": 0.4139,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w13/w13-p2-minigame-echt-tv-en-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 22.44,
+        "nachtMittel": 18.92,
+        "verhaeltnisNachtZuTag": 0.8433,
+        "pixelAbweichung": 0.0683,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w13/w13-p3-brett-2d-1920x1080.png",
+        "breite": 1920,
+        "hoehe": 1080,
+        "tagMittel": 20.69,
+        "nachtMittel": 17.4,
+        "verhaeltnisNachtZuTag": 0.8412,
+        "pixelAbweichung": 0.0847,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w8/handy-en-mehr-390x844.png",
+        "breite": 780,
+        "hoehe": 1688,
+        "tagMittel": 27.82,
+        "nachtMittel": 20.42,
+        "verhaeltnisNachtZuTag": 0.7341,
+        "pixelAbweichung": 0.1421,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w8/handy-en-start-390x844.png",
+        "breite": 780,
+        "hoehe": 1688,
+        "tagMittel": 28.51,
+        "nachtMittel": 22.69,
+        "verhaeltnisNachtZuTag": 0.7957,
+        "pixelAbweichung": 0.1947,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w8/p4-abendblatt-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 20.76,
+        "nachtMittel": 17.95,
+        "verhaeltnisNachtZuTag": 0.8647,
+        "pixelAbweichung": 0.0769,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w8/p4-begruessung-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 20.62,
+        "nachtMittel": 17.36,
+        "verhaeltnisNachtZuTag": 0.842,
+        "pixelAbweichung": 0.0543,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w8/p4-bonfoto-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 16.44,
+        "nachtMittel": 13.25,
+        "verhaeltnisNachtZuTag": 0.8059,
+        "pixelAbweichung": 0.2884,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w8/p4-dishsheet-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 31.59,
+        "nachtMittel": 26.47,
+        "verhaeltnisNachtZuTag": 0.8379,
+        "pixelAbweichung": 0.127,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w8/p4-firstvisitwelcome-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 21.69,
+        "nachtMittel": 18.19,
+        "verhaeltnisNachtZuTag": 0.8387,
+        "pixelAbweichung": 0.0542,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w8/p4-kopfgeldhand-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 20.82,
+        "nachtMittel": 17.46,
+        "verhaeltnisNachtZuTag": 0.8384,
+        "pixelAbweichung": 0.0738,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w8/p4-missingsheet-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 33.06,
+        "nachtMittel": 27.67,
+        "verhaeltnisNachtZuTag": 0.8371,
+        "pixelAbweichung": 0.1113,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w8/p4-momentoverlay-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 41.08,
+        "nachtMittel": 34.43,
+        "verhaeltnisNachtZuTag": 0.8381,
+        "pixelAbweichung": 0.1598,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w8/p4-nullstundehand-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 33.61,
+        "nachtMittel": 24.22,
+        "verhaeltnisNachtZuTag": 0.7207,
+        "pixelAbweichung": 0.4611,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w8/p4-personsheet-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 20.72,
+        "nachtMittel": 16.3,
+        "verhaeltnisNachtZuTag": 0.7869,
+        "pixelAbweichung": 0.1874,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w8/p4-roomsheet-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 29.57,
+        "nachtMittel": 14.19,
+        "verhaeltnisNachtZuTag": 0.4799,
+        "pixelAbweichung": 0.3864,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w8/p4-schwarzmarkthand-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 19.52,
+        "nachtMittel": 16.61,
+        "verhaeltnisNachtZuTag": 0.8509,
+        "pixelAbweichung": 0.0679,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w8/p4-sonntagwochenzielmoment-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 28.13,
+        "nachtMittel": 13.94,
+        "verhaeltnisNachtZuTag": 0.4954,
+        "pixelAbweichung": 0.4196,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w8/p4-tasksheet-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 25.75,
+        "nachtMittel": 23.39,
+        "verhaeltnisNachtZuTag": 0.9082,
+        "pixelAbweichung": 0.1117,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w9/w9-p1-essen-en-390x844.png",
+        "breite": 780,
+        "hoehe": 1688,
+        "tagMittel": 22.86,
+        "nachtMittel": 14.72,
+        "verhaeltnisNachtZuTag": 0.6436,
+        "pixelAbweichung": 0.2564,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w9/w9-p1-essen-sammlung-en-390x844.png",
+        "breite": 780,
+        "hoehe": 1688,
+        "tagMittel": 29.16,
+        "nachtMittel": 24.18,
+        "verhaeltnisNachtZuTag": 0.8294,
+        "pixelAbweichung": 0.1187,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w9/w9-p1-haus-en-390x844.png",
+        "breite": 780,
+        "hoehe": 1688,
+        "tagMittel": 23.13,
+        "nachtMittel": 14.68,
+        "verhaeltnisNachtZuTag": 0.6347,
+        "pixelAbweichung": 0.3515,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w9/w9-p1-personen-en-390x844.png",
+        "breite": 780,
+        "hoehe": 1688,
+        "tagMittel": 33.17,
+        "nachtMittel": 16.51,
+        "verhaeltnisNachtZuTag": 0.4977,
+        "pixelAbweichung": 0.3811,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w9/w9-p1-tag-en-390x844.png",
+        "breite": 780,
+        "hoehe": 1688,
+        "tagMittel": 31.42,
+        "nachtMittel": 16.72,
+        "verhaeltnisNachtZuTag": 0.5319,
+        "pixelAbweichung": 0.3619,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w9/w9-p1-tv-start-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 16.96,
+        "nachtMittel": 14.3,
+        "verhaeltnisNachtZuTag": 0.8433,
+        "pixelAbweichung": 0.0318,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w9/w9-p1-tv-uebersicht-1280x720.png",
+        "breite": 1280,
+        "hoehe": 720,
+        "tagMittel": 28.03,
+        "nachtMittel": 25.19,
+        "verhaeltnisNachtZuTag": 0.8986,
+        "pixelAbweichung": 0.2614,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w9/w9-p1-verbinden-en-390x844.png",
+        "breite": 780,
+        "hoehe": 1688,
+        "tagMittel": 17.03,
+        "nachtMittel": 15.57,
+        "verhaeltnisNachtZuTag": 0.9147,
+        "pixelAbweichung": 0.0285,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w9/w9-p3-abendblatt-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 20.76,
+        "nachtMittel": 17.95,
+        "verhaeltnisNachtZuTag": 0.8647,
+        "pixelAbweichung": 0.0769,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w9/w9-p3-begruessung-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 20.62,
+        "nachtMittel": 17.36,
+        "verhaeltnisNachtZuTag": 0.842,
+        "pixelAbweichung": 0.0543,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w9/w9-p3-bonfoto-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 16.44,
+        "nachtMittel": 13.25,
+        "verhaeltnisNachtZuTag": 0.8059,
+        "pixelAbweichung": 0.2884,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w9/w9-p3-dishsheet-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 31.59,
+        "nachtMittel": 26.47,
+        "verhaeltnisNachtZuTag": 0.8379,
+        "pixelAbweichung": 0.127,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w9/w9-p3-firstvisitwelcome-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 21.69,
+        "nachtMittel": 18.19,
+        "verhaeltnisNachtZuTag": 0.8387,
+        "pixelAbweichung": 0.0542,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w9/w9-p3-kopfgeldhand-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 20.82,
+        "nachtMittel": 17.46,
+        "verhaeltnisNachtZuTag": 0.8384,
+        "pixelAbweichung": 0.0738,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w9/w9-p3-koppeln-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 28.24,
+        "nachtMittel": 23.67,
+        "verhaeltnisNachtZuTag": 0.8379,
+        "pixelAbweichung": 0.1088,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w9/w9-p3-missingsheet-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 33.06,
+        "nachtMittel": 27.67,
+        "verhaeltnisNachtZuTag": 0.8371,
+        "pixelAbweichung": 0.1113,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w9/w9-p3-momentoverlay-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 41.08,
+        "nachtMittel": 34.43,
+        "verhaeltnisNachtZuTag": 0.8381,
+        "pixelAbweichung": 0.1598,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w9/w9-p3-nullstundehand-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 33.61,
+        "nachtMittel": 24.22,
+        "verhaeltnisNachtZuTag": 0.7207,
+        "pixelAbweichung": 0.4611,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w9/w9-p3-personsheet-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 20.72,
+        "nachtMittel": 16.3,
+        "verhaeltnisNachtZuTag": 0.7869,
+        "pixelAbweichung": 0.1874,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w9/w9-p3-roomsheet-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 29.57,
+        "nachtMittel": 14.19,
+        "verhaeltnisNachtZuTag": 0.4799,
+        "pixelAbweichung": 0.3864,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w9/w9-p3-schwarzmarkthand-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 19.52,
+        "nachtMittel": 16.61,
+        "verhaeltnisNachtZuTag": 0.8509,
+        "pixelAbweichung": 0.0679,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w9/w9-p3-sonntagwochenzielmoment-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 28.13,
+        "nachtMittel": 13.94,
+        "verhaeltnisNachtZuTag": 0.4954,
+        "pixelAbweichung": 0.4196,
+        "nachtDunkler": true
+      },
+      {
+        "datei": "screenshots/w9/w9-p3-tasksheet-390x844.png",
+        "breite": 390,
+        "hoehe": 844,
+        "tagMittel": 25.75,
+        "nachtMittel": 23.39,
+        "verhaeltnisNachtZuTag": 0.9082,
+        "pixelAbweichung": 0.1117,
+        "nachtDunkler": true
+      }
+    ]
+  },
+  "fehler": [],
+  "ok": true
+}

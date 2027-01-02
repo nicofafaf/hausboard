@@ -1,0 +1,859 @@
+{
+  "erstellt": "2027-01-02T04:16:39.767Z",
+  "filter": {
+    "nur": null,
+    "ab": null
+  },
+  "modus": "parallel",
+  "nebenlaeufigkeit": 4,
+  "uhr": "12:00",
+  "uhrIso": "2027-01-02T11:00:00.000Z",
+  "startreihenfolge": [
+    {
+      "name": "w6-p5",
+      "gemessenMs": 121918,
+      "lastNormiertMs": 7497,
+      "last": 15.98
+    },
+    {
+      "name": "w8-p1",
+      "gemessenMs": 88258,
+      "lastNormiertMs": 6920,
+      "last": 9.66
+    },
+    {
+      "name": "w7-p4",
+      "gemessenMs": 67832,
+      "lastNormiertMs": 5369,
+      "last": 9.66
+    },
+    {
+      "name": "w9-p4",
+      "gemessenMs": 43451,
+      "lastNormiertMs": 4203,
+      "last": 9.66
+    },
+    {
+      "name": "w7-p3",
+      "gemessenMs": 38907,
+      "lastNormiertMs": 3310,
+      "last": 9.66
+    },
+    {
+      "name": "w13-p2",
+      "gemessenMs": 39661,
+      "lastNormiertMs": 2435,
+      "last": 15.98
+    },
+    {
+      "name": "w6-p6",
+      "gemessenMs": 10287,
+      "lastNormiertMs": 632,
+      "last": 15.98
+    },
+    {
+      "name": "w7-p2",
+      "gemessenMs": 4955,
+      "lastNormiertMs": 414,
+      "last": 9.66
+    },
+    {
+      "name": "w5-p3",
+      "gemessenMs": 6263,
+      "lastNormiertMs": 385,
+      "last": 15.98
+    },
+    {
+      "name": "w5-p4",
+      "gemessenMs": 6122,
+      "lastNormiertMs": 376,
+      "last": 15.98
+    },
+    {
+      "name": "w5-p5",
+      "gemessenMs": 5124,
+      "lastNormiertMs": 314,
+      "last": 15.98
+    },
+    {
+      "name": "w5-p1",
+      "gemessenMs": 4288,
+      "lastNormiertMs": 263,
+      "last": 15.98
+    },
+    {
+      "name": "w5-p2",
+      "gemessenMs": 3886,
+      "lastNormiertMs": 238,
+      "last": 15.98
+    },
+    {
+      "name": "w5-p13",
+      "gemessenMs": 3678,
+      "lastNormiertMs": 226,
+      "last": 15.98
+    },
+    {
+      "name": "w5-p12",
+      "gemessenMs": 3682,
+      "lastNormiertMs": 225,
+      "last": 15.98
+    },
+    {
+      "name": "w6-p12",
+      "gemessenMs": 3606,
+      "lastNormiertMs": 222,
+      "last": 15.98
+    },
+    {
+      "name": "w6-p3",
+      "gemessenMs": 3567,
+      "lastNormiertMs": 219,
+      "last": 15.98
+    },
+    {
+      "name": "w6-p1",
+      "gemessenMs": 3551,
+      "lastNormiertMs": 218,
+      "last": 15.98
+    },
+    {
+      "name": "w6-p7",
+      "gemessenMs": 3500,
+      "lastNormiertMs": 215,
+      "last": 15.98
+    },
+    {
+      "name": "w6-p4",
+      "gemessenMs": 3501,
+      "lastNormiertMs": 214,
+      "last": 15.98
+    },
+    {
+      "name": "w5-p11",
+      "gemessenMs": 3460,
+      "lastNormiertMs": 213,
+      "last": 15.98
+    },
+    {
+      "name": "w6-p2",
+      "gemessenMs": 3416,
+      "lastNormiertMs": 209,
+      "last": 15.98
+    },
+    {
+      "name": "w5-p7",
+      "gemessenMs": 3368,
+      "lastNormiertMs": 207,
+      "last": 15.98
+    },
+    {
+      "name": "w5-p6",
+      "gemessenMs": 3349,
+      "lastNormiertMs": 205,
+      "last": 15.98
+    },
+    {
+      "name": "w6-p10",
+      "gemessenMs": 3273,
+      "lastNormiertMs": 202,
+      "last": 15.98
+    },
+    {
+      "name": "w5-p9",
+      "gemessenMs": 3243,
+      "lastNormiertMs": 198,
+      "last": 15.98
+    },
+    {
+      "name": "w6-p11",
+      "gemessenMs": 3221,
+      "lastNormiertMs": 197,
+      "last": 15.98
+    },
+    {
+      "name": "w6-p9",
+      "gemessenMs": 3144,
+      "lastNormiertMs": 193,
+      "last": 15.98
+    },
+    {
+      "name": "w5-p8",
+      "gemessenMs": 3034,
+      "lastNormiertMs": 187,
+      "last": 15.98
+    },
+    {
+      "name": "w5-p10",
+      "gemessenMs": 2681,
+      "lastNormiertMs": 164,
+      "last": 15.98
+    },
+    {
+      "name": "w6-p8",
+      "gemessenMs": 936,
+      "lastNormiertMs": 57,
+      "last": 15.98
+    },
+    {
+      "name": "w7-p1",
+      "gemessenMs": 197,
+      "lastNormiertMs": 18,
+      "last": 9.66
+    },
+    {
+      "name": "w8-p2",
+      "gemessenMs": 162,
+      "lastNormiertMs": 15,
+      "last": 9.66
+    }
+  ],
+  "last": {
+    "vorher": 7.92,
+    "nachher": 15.06
+  },
+  "kosten": {
+    "modus": "geteilt",
+    "browserMs": 1449,
+    "browserAufrufe": 21,
+    "kontextMs": 12909,
+    "kontexte": 110,
+    "seiten": 231,
+    "screenshotMs": 68411,
+    "screenshots": 94,
+    "jeSkript": [
+      {
+        "script": "w7-p1-generate.mjs",
+        "modus": "geteilt",
+        "browserS": 0.15,
+        "browserAufrufe": 2,
+        "kontextS": 0.3,
+        "kontexte": 4,
+        "screenshotS": 17.2,
+        "screenshots": 18
+      },
+      {
+        "script": "w7-p5-check.mjs",
+        "modus": "geteilt",
+        "browserS": 0.07,
+        "browserAufrufe": 2,
+        "kontextS": 0.08,
+        "kontexte": 4,
+        "screenshotS": 0,
+        "screenshots": 0
+      },
+      {
+        "script": "w7-p4-check.mjs",
+        "modus": "geteilt",
+        "browserS": 0.14,
+        "browserAufrufe": 2,
+        "kontextS": 0.72,
+        "kontexte": 6,
+        "screenshotS": 0,
+        "screenshots": 0
+      },
+      {
+        "script": "w8-p3-check.mjs",
+        "modus": "geteilt",
+        "browserS": 0.13,
+        "browserAufrufe": 2,
+        "kontextS": 0.78,
+        "kontexte": 7,
+        "screenshotS": 0,
+        "screenshots": 0
+      },
+      {
+        "script": "w8-p1-check.mjs",
+        "modus": "geteilt",
+        "browserS": 0.15,
+        "browserAufrufe": 2,
+        "kontextS": 2.24,
+        "kontexte": 17,
+        "screenshotS": 37.18,
+        "screenshots": 50
+      },
+      {
+        "script": "w8-p4-check.mjs",
+        "modus": "geteilt",
+        "browserS": 0.16,
+        "browserAufrufe": 3,
+        "kontextS": 4.12,
+        "kontexte": 27,
+        "screenshotS": 13.31,
+        "screenshots": 24
+      },
+      {
+        "script": "w7-p3-check.mjs",
+        "modus": "geteilt",
+        "browserS": 0.25,
+        "browserAufrufe": 2,
+        "kontextS": 0.2,
+        "kontexte": 3,
+        "screenshotS": 0,
+        "screenshots": 0
+      },
+      {
+        "script": "w6-p5-check.mjs",
+        "modus": "geteilt",
+        "browserS": 0.15,
+        "browserAufrufe": 2,
+        "kontextS": 4.27,
+        "kontexte": 36,
+        "screenshotS": 0,
+        "screenshots": 0
+      },
+      {
+        "script": "w13-p2-minigame-echt-check.mjs",
+        "modus": "geteilt",
+        "browserS": 0.12,
+        "browserAufrufe": 2,
+        "kontextS": 0.06,
+        "kontexte": 2,
+        "screenshotS": 0.72,
+        "screenshots": 2
+      },
+      {
+        "script": "w9-p2-check.mjs",
+        "modus": "geteilt",
+        "browserS": 0.12,
+        "browserAufrufe": 2,
+        "kontextS": 0.14,
+        "kontexte": 4,
+        "screenshotS": 0,
+        "screenshots": 0
+      }
+    ],
+    "browserStartMs": 79
+  },
+  "gruppen": {
+    "sw": [
+      "w7-p5",
+      "w8-p3",
+      "w8-p4",
+      "w9-p2"
+    ],
+    "parallel": [
+      "w5-p1",
+      "w5-p2",
+      "w5-p3",
+      "w5-p4",
+      "w5-p5",
+      "w5-p6",
+      "w5-p7",
+      "w5-p8",
+      "w5-p9",
+      "w5-p10",
+      "w5-p11",
+      "w5-p12",
+      "w5-p13",
+      "w6-p1",
+      "w6-p2",
+      "w6-p3",
+      "w6-p4",
+      "w6-p5",
+      "w6-p6",
+      "w6-p7",
+      "w6-p8",
+      "w6-p9",
+      "w6-p10",
+      "w6-p11",
+      "w6-p12",
+      "w7-p1",
+      "w7-p2",
+      "w7-p3",
+      "w7-p4",
+      "w8-p1",
+      "w8-p2",
+      "w9-p4",
+      "w13-p2"
+    ]
+  },
+  "gesamtMs": 123316,
+  "gesamtS": 123.32,
+  "gesamt": 37,
+  "gruen": 37,
+  "rot": 0,
+  "ergebnisse": [
+    {
+      "name": "w5-p1",
+      "datei": "w5-p1-check.mjs",
+      "wave": "w5",
+      "nummer": 1,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 2413,
+      "s": 2.41,
+      "gruppe": "parallel",
+      "tail": "OK   Auswahl Aufgabe oder Spiel und Minuten, MM:SS\nOK   TV-Seite geschützt und vorhanden\nOK   Fernbedienung: Pfeile wechseln Auswahl, OK startet/pausiert, Zurück setzt neu\nOK   Sichtbare Knöpfe Start/Pause, Neu, Zurück mit Testattributen\nOK   Ruhiger Ton am Ende (Web Audio, leise, folgt Ton-Schalter)\nOK   Große Ziffern ≥ 28 px (clamp, mindestens 96 px), TV-Text ab 28 px\nOK   Ziele ≥ 56 px und sichtbare Fokusringe\nOK   Kein Scrollen (feste Fläche, overflow hidden, flex mit min-height 0)\nOK   prefers-reduced-motion beachtet\nOK   Palette und Designregeln\nOK   Vitest Timer grün · 5 Tests bestanden\nW5 P1: alle Prüfungen bestanden.",
+      "grund": ""
+    },
+    {
+      "name": "w5-p2",
+      "datei": "w5-p2-check.mjs",
+      "wave": "w5",
+      "nummer": 2,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 3290,
+      "s": 3.29,
+      "gruppe": "parallel",
+      "tail": "OK   DB-Modell mit Ersteller und Migration\nOK   Regeln: Länge 2–40, Zeichen, keine Emojis\nOK   Dopplungsprüfung gegen Bibliothek und eigene Begriffe\nOK   Eigene Wörter werden Teil des Decks (Präfix eigen:, Kategorien reihum)\nOK   Hinzufügen: Familie/Admin, speichert mit Ersteller, prüft serverseitig\nOK   Löschen nur Admin\nOK   Seite geschützt und im Mehr-Menü verlinkt\nOK   Handy-Oberfläche: Eingabe, Hinzufügen, Liste mit Ersteller, Löschen nur Admin\nOK   Eigene Begriffe kommen beim Start und bei „Nochmal“ in die Partie\nOK   Designregeln: Palette, Schrift 16 px, Ziele 44 px, keine verbotenen CSS-Funktionen, keine Emojis\nOK   Vitest eigene Begriffe grün · 5 Tests bestanden\nW5 P2: alle Prüfungen bestanden.",
+      "grund": ""
+    },
+    {
+      "name": "w5-p3",
+      "datei": "w5-p3-check.mjs",
+      "wave": "w5",
+      "nummer": 3,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 3978,
+      "s": 3.98,
+      "gruppe": "parallel",
+      "tail": "OK   Wochentag als Setting: lesen, schreiben, Standard\nOK   Prüfung der Eingabe: nur 0–6, eindeutig, leer = kein Spieleabend\nOK   Regel: Spieleabend heute aus TagKey und Wochentagen\nOK   TV-Ansage nutzt den eingestellten Wochentag\nOK   Handy erinnert: ruhige Zeile Spieleabend heute am Start\nOK   Handy-Zeile: Schrift ≥ 16 px, Messing\nOK   Abend-Erinnerung nimmt den Hinweis an Spieleabend-Tagen mit\nOK   Verwaltung: Admin setzt den Wochentag (Auswahl im Einstellungsformular)\nOK   Handle: Auswahl auch für Rechner-Start\nOK   Designregeln: Palette, keine Emojis, keine verbotenen CSS-Funktionen\nOK   Vitest Spieleabend, Ansage und Abendversand grün · 20 Tests bestanden\nW5 P3: alle Prüfungen bestanden.",
+      "grund": ""
+    },
+    {
+      "name": "w5-p4",
+      "datei": "w5-p4-check.mjs",
+      "wave": "w5",
+      "nummer": 4,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 4045,
+      "s": 4.04,
+      "gruppe": "parallel",
+      "tail": "OK   Intervall geprüft: ganze Zahl 2 bis 60\nOK   Label und Fälligkeit: täglich, monatlich, alle X Tage\nOK   Vorkommen ohne Doppelung: Tag bei alle X Tage, Monat bei monatlich, Unique-Upsert\nOK   Nächstes Datum nach dem Abhaken (nextDueOn)\nOK   Datenbank: Spalte everyDays mit Migration\nOK   Persistenz: rhythmColumns und toRhythmSpec tragen everyDays\nOK   Formular: Optionen täglich, wöchentlich, monatlich, Alle X Tage\nOK   Formularprüfung: every_x_days nur mit gültiger Zahl\nOK   Oberfläche: Zahleneingabe 2–60 beim Anlegen und Bearbeiten\nOK   Designregeln: keine verbotenen CSS-Funktionen in den neuen Formularzeilen\nOK   Vitest Rhythmus und Aufgabenformular grün · 47 Tests bestanden\nW5 P4: alle Prüfungen bestanden.",
+      "grund": ""
+    },
+    {
+      "name": "w5-p5",
+      "datei": "w5-p5-check.mjs",
+      "wave": "w5",
+      "nummer": 5,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 3994,
+      "s": 3.99,
+      "gruppe": "parallel",
+      "tail": "OK   Uhrzeit 18:00 und Zeitfenster als reine Regel\nOK   Je Person abschaltbar, ohne Eintrag an\nOK   Ein Eintrag pro Person und Tag: Schlüssel, Fälligkeit, PushRun\nOK   Versand nur für eigene offene Aufgaben, ohne Urlaub/Abwesenheit und ohne Abgeschaltete\nOK   Kurzer Text ohne Emojis\nOK   Scheduler ruft den 18-Uhr-Versand auf\nOK   Einstellung in DB: Spalte, Migration, Vorlesen und Speichern\nOK   Schalter im Handy-Formular, nur eigene Person\nOK   Vitest Erinnerung 18 Uhr und Abendversand grün · 19 Tests bestanden\nW5 P5: alle Prüfungen bestanden.",
+      "grund": ""
+    },
+    {
+      "name": "w5-p6",
+      "datei": "w5-p6-check.mjs",
+      "wave": "w5",
+      "nummer": 6,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 3308,
+      "s": 3.31,
+      "gruppe": "parallel",
+      "tail": "OK   Fortschritt gedeckelt 0–100 % mit ruhigem Text\nOK   Geschaffte Aufgaben je Person und ISO-Woche aus TaskCompletion\nOK   Admin-Action setzt das Ziel (requireAdmin + revalidatePath)\nOK   Ruhiger Balken: Messing auf dunklem Track, aria progressbar, kein Neon\nOK   Handy: Startseite lädt den Fortschritt und zeigt den Balken\nOK   Handy: Schrift ≥ 16 px, Ziele ≥ 44 px\nOK   TV: geschützte Seite /tv/ziele mit Balken je Person\nOK   TV: Schrift ≥ 28 px, Ziele ≥ 56 px, kein Scrollen, Fokus sichtbar\nOK   Ziel-Formular für Admin in /personen\nOK   Palette und Designregeln\nOK   Vitest Wochenziel grün · 5 Tests bestanden\nW5 P6: alle Prüfungen bestanden.",
+      "grund": ""
+    },
+    {
+      "name": "w5-p7",
+      "datei": "w5-p7-check.mjs",
+      "wave": "w5",
+      "nummer": 7,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 3233,
+      "s": 3.23,
+      "gruppe": "parallel",
+      "tail": "OK   Regeln: zwei Bestätigungen, doppelte zählt nicht, Fremde abgelehnt\nOK   Regeln: Zuständigkeit und Punkte wandern mit\nOK   DB: TaskHandover trägt beide Bestätigungszeiten in Schema und Migration\nOK   Aktion: Anfragen nur durch die zuständige Person, Ablehnen alter offener Anfragen\nOK   Aktion: Bestätigen setzt Zeitstempel, erst zweite Bestätigung wechselt Zustand\nOK   Chronik-Eintrag beim Abschluss (Hausnotiz TAUSCH) und in der Hauschronik sichtbar\nOK   Handy-Anzeige: eigene und fremde Bestätigung, Bestätigen/Ablehnen\nOK   Auftrag über die Aufgabenkarte nutzt den neuen Tauschweg\nOK   Eingebunden in /meine und /bestaetigen\nOK   Handy-Maße und Palette in den Tausch-Regeln (≥ 16 px, Ziele ≥ 44 px, keine verbotenen CSS-Funktionen)\nOK   Vitest Tausch grün · 4 Tests bestanden\nW5 P7: alle Prüfungen bestanden.",
+      "grund": ""
+    },
+    {
+      "name": "w5-p8",
+      "datei": "w5-p8-check.mjs",
+      "wave": "w5",
+      "nummer": 8,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 2604,
+      "s": 2.6,
+      "gruppe": "parallel",
+      "tail": "OK   Urlaub-Regeln: Zeitfenster, abwesend am Tag, Erinnerung erlaubt\nOK   Ruhige TV-Zeile „im Urlaub“\nOK   Überfälliges wird während Abwesenheit unterdrückt\nOK   Keine Erinnerungen für Abwesende (Push-Scheduler)\nOK   TV-Daten enthalten die Urlaubs-Zeile\nOK   TV zeigt „Name · im Urlaub“ ruhig mit 28 px\nOK   Zeitraum je Person setzbar (Formular, bestehende Aktion, nur Admin/Familie)\nOK   Formular in der Verwaltung eingebunden\nOK   Handy: Schrift ≥ 16 px, Ziele ≥ 44 px\nOK   Palette und Designregeln\nOK   Vitest Urlaub grün · 4 Tests bestanden\nW5 P8: alle Prüfungen bestanden.",
+      "grund": ""
+    },
+    {
+      "name": "w5-p9",
+      "datei": "w5-p9-check.mjs",
+      "wave": "w5",
+      "nummer": 9,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 2899,
+      "s": 2.9,
+      "gruppe": "parallel",
+      "tail": "OK   TV-Seite geschützt und mit Daten vorbelegt\nOK   API liefert den Stand ohne Cache und nur für den TV\nOK   TV aktualisiert live per SSE und kurzem Takt (1,5 s), pausiert im Hintergrund\nOK   Handy-Liste ist live: SSE auf /api/events und Änderung wird veröffentlicht\nOK   TV-Zeilen groß und fokussierbar (≥ 28 px, ≥ 56 px Ziele)\nOK   Kein Scrollen am TV, Fokusring sichtbar\nOK   Fernbedienung: Pfeile bewegen Fokus, Escape/Zurück führt zurück\nOK   Testattribute für die Sichtprüfung\nOK   Palette und Designregeln\nOK   Reduced motion beachtet (Übergänge nur ohne Reduzierung)\nOK   Vitest Einkauf am TV grün · 5 Tests bestanden\nW5 P9: alle Prüfungen bestanden.",
+      "grund": ""
+    },
+    {
+      "name": "w5-p10",
+      "datei": "w5-p10-check.mjs",
+      "wave": "w5",
+      "nummer": 10,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 2627,
+      "s": 2.63,
+      "gruppe": "parallel",
+      "tail": "OK   Bild bleibt lokal: IndexedDB mit localStorage-Rückfall\nOK   keine Cloud, kein Upload: kein fetch, kein XMLHttpRequest, kein FormData, keine /api/-Route\nOK   keine Gesichtserkennung: kein face/mind/erkennung-Code\nOK   Bild wird auf dem Gerät verkleinert (canvas, dataURL, Qualität, JPEG)\nOK   Dateiauswahl für Bilder (auch Kamera am Handy)\nOK   Vorschau klein, groß auf Tipp mit Dialog\nOK   Schließen per Rand-Tipp, Knopf und Escape, Entfernen möglich\nOK   eingebunden: eigene Essen-Unterseite und ruhiger Link von /essen\nOK   Handy-Maße: Ziele ≥ 44 px, Schrift ≥ 16 px\nOK   Designregeln: kein :has(), kein color-mix(), kein subgrid, keine Emojis, nur Palette\nOK   Vitest Bon/Kühlschrank-Foto-Regeln grün · 4 Tests bestanden\nW5 P10: alle Prüfungen bestanden.",
+      "grund": ""
+    },
+    {
+      "name": "w5-p11",
+      "datei": "w5-p11-check.mjs",
+      "wave": "w5",
+      "nummer": 11,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 3073,
+      "s": 3.07,
+      "gruppe": "parallel",
+      "tail": "OK   Handy: sieben Tageskarten mit je einer Eingabe und Speichern\nOK   Handy wischbar: eigener Streifen mit Rastpunkten, Seite läuft nicht über\nOK   Handy-Maße: Schrift ≥ 16 px, Ziele ≥ 44 px\nOK   Einbindung in die Wochenseite\nOK   TV-Daten tragen die Hauptaufgabe von heute\nOK   TV zeigt die ruhige Zeile für heute in „Heute im Haus“\nOK   TV-Zeile: Schrift ≥ 28 px, einzeilig mit Ellipse, Messing nur als Akzent\nOK   W4/W5-Zeilen in TvDiashow nicht verloren (Urlaub, Figur, Begrüßung, Ansage)\nOK   Designregeln: Palette, keine verbotenen CSS-Funktionen, keine Emojis\nOK   reduced-motion beachtet (kein weiches Scrollen bei reduzierter Bewegung)\nOK   Vitest Wochenplan grün · 5 Tests bestanden\nW5 P11: alle Prüfungen bestanden.",
+      "grund": ""
+    },
+    {
+      "name": "w5-p12",
+      "datei": "w5-p12-check.mjs",
+      "wave": "w5",
+      "nummer": 12,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 3151,
+      "s": 3.15,
+      "gruppe": "parallel",
+      "tail": "OK   Winkel-Regeln: Sektor, Ziel, Drehung, Gewinner\nOK   Zufallsziel wiederholt nicht dasselbe Gericht\nOK   Ruhige Drehung (2,6 s, weiche Kurve), danach Ergebnis\nOK   Reduzierte Bewegung: sofortiges Ergebnis ohne Drehen\nOK   Ergebnis nennt das Gericht und den Tipp für die Zutaten am Handy\nOK   Fernbedienung: OK dreht, Pfeile wechseln, Zurück führt zu /tv/essen, Fokusstart sichtbar\nOK   TV-Seite vorhanden und geschützt (TV-Rolle, Wochenpack, Leerzustand)\nOK   TV-Maße und kein Scrollen: Schrift ≥ 28 px, Ziele ≥ 56 px, overflow hidden\nOK   Fokusring sichtbar, reduced-motion in CSS\nOK   Palette und Designregeln\nOK   Vitest Koch-Rad grün · 4 Tests bestanden\nW5 P12: alle Prüfungen bestanden.",
+      "grund": ""
+    },
+    {
+      "name": "w5-p13",
+      "datei": "w5-p13-check.mjs",
+      "wave": "w5",
+      "nummer": 13,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 2463,
+      "s": 2.46,
+      "gruppe": "parallel",
+      "tail": "OK   Fünf Pakete: Bad, Küche, Müll, Wäsche, Garten\nOK   Jedes Paket bringt mehrere Aufgaben mit Bereich, Punkten und Takt\nOK   Feste Importkennung und Dopplungsprüfung (Schlüssel und Titel)\nOK   Vorschau der Aufgaben vor dem Einfügen\nOK   Einfügen mit einem Tipp über Server-Action\nOK   Keine Dopplungen: feste ID, vorhandene Titel und Stand werden geprüft\nOK   Stand liegt in der Setting-Tabelle, kaputtes JSON fällt still zurück\nOK   Seite bindet die Pakete ein und lädt den Stand\nOK   Handy: Schrift ≥ 16 px, Ziele ≥ 44 px\nOK   Palette und Designregeln\nOK   Vitest Vorlagen-Pakete grün · 4 Tests bestanden\nW5 P13: alle Prüfungen bestanden.",
+      "grund": ""
+    },
+    {
+      "name": "w6-p1",
+      "datei": "w6-p1-check.mjs",
+      "wave": "w6",
+      "nummer": 1,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 2720,
+      "s": 2.72,
+      "gruppe": "parallel",
+      "tail": "OK   Fernbedienung: neue Ziele\nOK   Fernbedienung: Knopf timer\nOK   Fernbedienung: Knopf kochrad\nOK   Fernbedienung: Knopf einkauf\nOK   Fernbedienung: Knopf ziele\nOK   Fernbedienung: goto zum TV\nOK   Fernbedienung: bisherige Schnellwahl bleibt\nOK   Fernbedienung: Ziel 48 px\nOK   Fernbedienung: CSS 16 px / 48 px\nOK   Fernbedienung: Fokusring\nOK   Vitest lib/tv/remoteMenu.test.ts\n40/40 Prüfungen ok.",
+      "grund": ""
+    },
+    {
+      "name": "w6-p2",
+      "datei": "w6-p2-check.mjs",
+      "wave": "w6",
+      "nummer": 2,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 3034,
+      "s": 3.03,
+      "gruppe": "parallel",
+      "tail": "OK   Icon-Dateien vorhanden und in den erwarteten Größen\nOK   Splashscreens vorhanden und im Layout verlinkt\nOK   Service Worker: Shell-Cache v4, Offline für alle Shell-Seiten (Kern: Start und Einkauf), immer frisch für APIs/Activity/TV\nOK   Offline-Hülle: Streifen statt Fehlerfläche für Start und Einkauf, Update-Hinweis im Layout\nOK   Update-Hinweis: ruhiger Text, Neu laden und Später, nie auf dem TV, kein Auto-Reload\nOK   Update-Hinweis: Ziele ≥ 44 px, Text ≥ 16 px, Fokusring, Palette, reduced motion\nOK   Offline-Streifen: ruhiger Hinweis mit Erneut versuchen (≥ 44 px)\nOK   Datenschutzseite: ohne Tracking, ohne fremde Skripte/Fonts/Bilder, verlinkt\nOK   Layout: keine fremden Schriften oder Skripte neu hinzugekommen\nOK   Palette und Designregeln auf der Datenschutzseite\nOK   Vitest PWA-Hülle grün · 5 Tests bestanden\nW6 P2: alle Prüfungen bestanden.",
+      "grund": ""
+    },
+    {
+      "name": "w6-p3",
+      "datei": "w6-p3-check.mjs",
+      "wave": "w6",
+      "nummer": 3,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 3194,
+      "s": 3.19,
+      "gruppe": "parallel",
+      "tail": "OK   Seed ruft Prüfdaten nur über Schalter auf\nOK   Schalter: Produktion aus, Prüfumgebung an, explizit schaltbar\nOK   Feste IDs für Tausch, Urlaub und Einkauf\nOK   Idempotent: nur anlegen, wenn der Eintrag fehlt, kein update an Daten\nOK   Tausch: offene Anfrage Nico → Selina für eine Aufgabe von Nico\nOK   Urlaub: Lukas heute bis +3 Tage, Art VACATION\nOK   Einkauf: vier offene Artikel (Milch, Brot, Tomaten, Spülmittel)\nOK   Wahl der Tausch-Aufgabe ruhig und gemeinsam (kein privat/once/Müll/Garten)\nOK   Vitest Prüfdaten grün · 5 Tests bestanden\nW6 P3: alle Prüfungen bestanden.",
+      "grund": ""
+    },
+    {
+      "name": "w6-p4",
+      "datei": "w6-p4-check.mjs",
+      "wave": "w6",
+      "nummer": 4,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 3303,
+      "s": 3.3,
+      "gruppe": "parallel",
+      "tail": "OK   Zeilen je Person mit Ziel, Fortschritt und Zustand\nOK   Ruhiger Satz zu erreichten Zielen\nOK   Sonntagsmoment nur sonntags ab 17 Uhr, einmal je Woche\nOK   Wochenrückblick lädt Ziele und zeigt den Block\nOK   Handle mit reduzierter Bewegung ohne Einblendung, Knopf ≥ 44 px, Escape schließt\nOK   Balken als Fortschritt mit aria, Messing nur für erreicht\nOK   Text ab 16 px am Handy\nOK   Palette und Designregeln\nOK   Kein Neon und kein Blau (keine blauen Farbwerte)\nOK   Vitest Wochenziel-Rückblick grün · 4 Tests bestanden\nW6 P4: alle Prüfungen bestanden.",
+      "grund": ""
+    },
+    {
+      "name": "w6-p5",
+      "datei": "w6-p5-check.mjs",
+      "wave": "w6",
+      "nummer": 5,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 89126,
+      "s": 89.13,
+      "gruppe": "parallel",
+      "tail": "OK   /tv/koppeln                minFont=28px ziele≥246x56 contr<4.5=0 bgBild=4 fokus=button ring=ok\nOK   Nacht App 20:59 -> data-nacht=0 filter=none\nOK   Nacht App 21:00 -> data-nacht=1 filter=brightness(0.84) saturate(0.88)\nOK   Nacht App 06:59 -> data-nacht=1 filter=brightness(0.84) saturate(0.88)\nOK   Nacht App 07:00 -> data-nacht=0 filter=none\nOK   Nacht TV  20:59 -> data-nacht=0 filter=none\nOK   Nacht TV  21:00 -> data-nacht=1 filter=brightness(0.84) saturate(0.88)\nOK   Nacht TV  06:59 -> data-nacht=1 filter=brightness(0.84) saturate(0.88)\nOK   Nacht TV  07:00 -> data-nacht=0 filter=none\nW6 P5 TV-Audit: 34 grün, 0 rot, 0 übersprungen (34 Routen).\nNachtmodus (Uhrzeit-Simulation): 8/8 grün.\nBericht: screenshots/w6/tv-audit.json",
+      "grund": ""
+    },
+    {
+      "name": "w6-p6",
+      "datei": "w6-p6-check.mjs",
+      "wave": "w6",
+      "nummer": 6,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 7450,
+      "s": 7.45,
+      "gruppe": "parallel",
+      "tail": "OK   Kein Autoplay: spielt nur mit Geste und eingeschaltetem Klang\nOK   AudioContext wird nur in der Funktion erzeugt, nicht beim Laden\nOK   Klang-Schalter liegt in localStorage hausboard.klang.v1\nOK   Haptik dreistufig: aus, ruhig, voll; ruhig ein Impuls ≤ 30 ms\nOK   Bestehende Haptik-Schnittstelle bleibt (HAPTIK_MUSTER, vibriere)\nOK   Einstellungen: Schalter Klang und drei Haptik-Stufen\nOK   Klang-Hörprobe nur aus der Geste, kein Timer beim Laden\nOK   CSS: Palette, Ziele ≥ 44 px, ≥ 16 px, Fokusring, reduced motion\nOK   Keine Emojis in Formular und Einstellungen\nOK   Vitest lib/audio/ruhigeToene.test.ts grün · 5 Tests bestanden\nOK   Vitest lib/game/haptik.test.ts grün · 4 Tests bestanden\nW6 P6: alle Prüfungen bestanden.",
+      "grund": ""
+    },
+    {
+      "name": "w6-p7",
+      "datei": "w6-p7-check.mjs",
+      "wave": "w6",
+      "nummer": 7,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 3096,
+      "s": 3.1,
+      "gruppe": "parallel",
+      "tail": "OK   Dauer unter 1,5 s: 1200 ms sichtbar + 300 ms ausblenden\nOK   Reduzierte Bewegung, Rechner und schon gesehen: kein Auftritt\nOK   Einmal je Sitzung (sessionStorage), nicht je Tag\nOK   Reduzierte Bewegung: Komponente rendert nichts (früher Abbruch)\nOK   Harte Obergrenze: Ausblenden und Entfernen per Timer\nOK   Inhalt: Linienhaus in Messing, Figur, ein Satz\nOK   Nur am Handy-Start eingebunden, nicht am TV\nOK   Startseite bleibt Server-Komponente mit allen Daten\nOK   CSS: feste Fläche über der Startseite, kein Klickfang, ruhiges Ausblenden\nOK   Palette und Designregeln\nOK   Vitest Auftritt grün · 6 Tests bestanden\nW6 P7: alle Prüfungen bestanden.",
+      "grund": ""
+    },
+    {
+      "name": "w6-p8",
+      "datei": "w6-p8-check.mjs",
+      "wave": "w6",
+      "nummer": 8,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 676,
+      "s": 0.68,
+      "gruppe": "parallel",
+      "tail": "OK   Manifest verweist auf icon-512.png\nOK   Manifest verweist auf icon-maskable-512.png\nOK   Manifest: purpose maskable\nOK   Manifest: theme #0b0d10\nOK   Brand hausboard-app-icon-maskable.svg: lokal\nOK   Brand hausboard-app-icon.svg: lokal\nOK   Brand hausboard-full.svg: lokal\nOK   Brand hausboard-mark-dark.svg: lokal\nOK   Brand hausboard-mark-light.svg: lokal\nOK   Brand hausboard-mark.svg: lokal\nOK   Brand hausboard-wordmark.svg: lokal\nW6 P8: 56/56 Prüfungen grün.",
+      "grund": ""
+    },
+    {
+      "name": "w6-p9",
+      "datei": "w6-p9-check.mjs",
+      "wave": "w6",
+      "nummer": 9,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 2452,
+      "s": 2.45,
+      "gruppe": "parallel",
+      "tail": "OK   Foto-Helfer: nur Daten-URLs, ein Foto je Person, begrenzte Anzahl\nOK   Daten: DiaData trägt fotos additiv, bestehende W5-Felder bleiben\nOK   Lader: Fotos der Bewohner (oder des Gastes), Fehler fallen still auf leer\nOK   TV: ruhige Foto-Reihe in „Heute im Haus“, vorhandene Zeilen bleiben\nOK   Kein Flackern: Folien bleiben eingehängt, Fotos laden sofort und stabil\nOK   CSS: ruhige Überblendung (≤ 800 ms) nur ohne reduzierte Bewegung\nOK   CSS: feste Größe, Überlauf verborgen, Palette, keine verbotenen Funktionen\nOK   Vitest diashowFotos grün · 5 Tests bestanden\nW6 P9: alle Prüfungen bestanden.",
+      "grund": ""
+    },
+    {
+      "name": "w6-p10",
+      "datei": "w6-p10-check.mjs",
+      "wave": "w6",
+      "nummer": 10,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 2895,
+      "s": 2.9,
+      "gruppe": "parallel",
+      "tail": "OK   Nacht ab 21:00 bis 07:00 in Europe/Berlin\nOK   Stille Dimmung mit Faktoren unter 1\nOK   Client setzt html[data-nacht] und aktualisiert jede Minute\nOK   Dimmung nur als CSS an html[data-nacht=\"1\"]\nOK   Reduzierte Bewegung: kein Übergang\nOK   Layout bindet NachtModus ein und behält UpdateHinweis\nOK   Palette und Designregeln\nOK   Kein Neon und kein Blau in den CSS-Regeln\nOK   Kontrast im Nachtstand bleibt über 4,5:1 · #f2efe9 11.9:1, #9aa3ad 5.56:1, #c9a227 5.85:1\nOK   Vitest Nachtmodus grün · 3 Tests bestanden\nW6 P10: alle Prüfungen bestanden.",
+      "grund": ""
+    },
+    {
+      "name": "w6-p11",
+      "datei": "w6-p11-check.mjs",
+      "wave": "w6",
+      "nummer": 11,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 2671,
+      "s": 2.67,
+      "gruppe": "parallel",
+      "tail": "OK   Regeln: Euro lesen (deutsch/englisch, leer = löschen), Unsinn abgewiesen\nOK   Regeln: Monatsschlüssel, Monatslabel, Summen je Monat\nOK   Regeln: Aufgaben zählen im Monat der Erledigung, Einkauf im Monat des Abhakens\nOK   Server-Actions: Aufgabe und Einkauf, nur Haushalt, Betrag geprüft\nOK   Seite /ausgaben: ruhige Zahlenblöcke, Monatsliste, Einkauf- und Aufgabenliste\nOK   Handle: Betragsfeld mit 16 px, Ziel ≥ 44 px, Fokusring, Fehler in Gelb nur als Hinweis\nOK   Erfassung in Verwalten (Kostenfeld beim Bearbeiten) und Einkauf\nOK   Navigation und Ausgaben-Link vorhanden\nOK   Keine Diagramme/Neon/Blau, Palette, kein :has()/color-mix()/subgrid\nOK   Keine Emojis in den neuen Texten\nOK   Vitest Ausgaben grün · 6 Tests bestanden\nW6 P11: alle Prüfungen bestanden.",
+      "grund": ""
+    },
+    {
+      "name": "w6-p12",
+      "datei": "w6-p12-check.mjs",
+      "wave": "w6",
+      "nummer": 12,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 3696,
+      "s": 3.7,
+      "gruppe": "parallel",
+      "tail": "OK   Sprache: auf Demo, Konto und Mehr benutzt\nOK   Kontolöschung: Bestätigungswort LÖSCHEN, letzter Admin geschützt\nOK   Kontolöschung: entfernt Sitzungen, Push, Pausen, Passkeys, Code und Foto\nOK   Kontolöschung: Seite nur für Haushalt, Formular mit Bestätigung\nOK   Kontolöschung: von Einstellungen aus erreichbar\nOK   Datenschutzerklärung vorhanden und verlinkt\nOK   Beta-Hinweis ruhig, auf Demo, Konto und Mehr\nOK   Keine externen Tracker oder fremden Skripte auf den Store-Seiten\nOK   Keine Emojis, Palette und Designregeln\nOK   Ziele ≥ 44 px, Schrift ≥ 16 px\nOK   Vitest Sprache und Konto grün · 13 Tests bestanden\nW6 P12: alle Prüfungen bestanden.",
+      "grund": ""
+    },
+    {
+      "name": "w7-p1",
+      "datei": "w7-p1-check.mjs",
+      "wave": "w7",
+      "nummer": 1,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 212,
+      "s": 0.21,
+      "gruppe": "parallel",
+      "tail": "OK   DE und EN haben dieselben Felder\nOK   Generator nutzt den Demo-Raum /demo\nOK   Generator nutzt startTvCheck\nOK   Generator erzeugt Icon 1024×1024\nOK   Generator erzeugt Feature-Grafik 1024×500\nOK   Generator erzeugt Handy- und TV-Screenshots · Handy 414×896 mit Faktor 3\nOK   Generator erzeugt TV 1920×1080 im Rahmen · Inhalt 1680×945 im 1920×1080-Rahmen\nOK   Generator erzeugt beide Sprachen\nOK   Generator prüft waagerechten Überlauf\nOK   README vorhanden\nOK   keine fremden URLs im Store-Ordner\nW7 P1 Store-Paket: 41 grün, 0 rot.",
+      "grund": ""
+    },
+    {
+      "name": "w7-p2",
+      "datei": "w7-p2-check.mjs",
+      "wave": "w7",
+      "nummer": 2,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 4298,
+      "s": 4.3,
+      "gruppe": "parallel",
+      "tail": "OK   Start: Seite liest Cookie und reicht Texte an Handy und Rechner\nOK   Start: Handy und Rechner übersetzen Titel, Spieleabend, Serie, Figur\nOK   Einkauf: Seite liest Cookie und übergibt Board-Texte\nOK   Einkauf: Board übersetzt Hinweis, Leer-Zustände, Erledigt, Aufräumen\nOK   Aufgaben: TaskCard liest Cookie und übersetzt Karte und Knöpfe\nOK   Einstellungen: Seite liest Cookie, übersetzt Abschnitte und hat Sprache-Karte\nOK   Einstellungen: Klang/Haptik, Ton und Push-Auslöser übersetzt\nOK   Umschalter wirkt: auf Demo, Konto, Mehr und in Einstellungen, Änderung der Hinweis\nOK   Keine Server-Importe in Client-Dateien (next/headers nur serverseitig)\nOK   Keine Tracker, keine fremden Dienste, keine Emojis in den Bereichen\nOK   Vitest Sprache (Parität, Platzhalter, Cookie, kurze Texte) · 8 Tests bestanden\nW7 P2: alle Prüfungen bestanden.",
+      "grund": ""
+    },
+    {
+      "name": "w7-p3",
+      "datei": "w7-p3-check.mjs",
+      "wave": "w7",
+      "nummer": 3,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 29330,
+      "s": 29.33,
+      "gruppe": "parallel",
+      "tail": "OK   Tausch zeigt Nico → Selina\nOK   Nico bestätigt → wartet auf Selina — Wartet auf Selina\nOK   Selina sieht die Anfrage\nOK   Selina-Knopf heißt Annehmen — Annehmen\nOK   Tausch abgeschlossen: ACCEPTED — status=ACCEPTED, bestätigt von/an\nOK   Zuständigkeit gewandert zu Selina — Arbeitsflächen abwischen, Spüle sauber hinterlassen, Müll rausbringen → selina\nOK   Chronik-Eintrag Tausch — Tausch: „Arbeitsflächen abwischen, Spüle sauber hinterlassen, Müll rausbringen“ von Nico an Selina.\nOK   Anfrage verschwindet aus /meine\nOK   TV zeigt Lukas im Urlaub — Lukas · im Urlaub\nOK   TV-Foto-Reihe zeigt Selinas Testbild — 1 Foto, src=data:image/png;base64,iVBORw0K…\nOK   Einkauf live: Handy → TV unter 2 s — „Milch\" in 356 ms\nW7 P3: 18/18 grün",
+      "grund": ""
+    },
+    {
+      "name": "w7-p4",
+      "datei": "w7-p4-check.mjs",
+      "wave": "w7",
+      "nummer": 4,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 60753,
+      "s": 60.75,
+      "gruppe": "parallel",
+      "tail": "OK   Nacht TV 07:00 · data-nacht=0, filter=none\nOK   Auftritt erscheint beim ersten Öffnen · sichtbar=1\nOK   Auftritt weg binnen 1,5 s (unter VM-Last bis 3 s) · 1715 ms nach Erscheinen bis weg\nOK   Begrüßung danach nicht doppelt · sichtbare begr=0, handy-element=false, start=true\nOK   Merkzettel gesetzt · auftritt.tag=2027-01-02, begr=hausboard.begruessung.handy.nico\nOK   Neuladen: kein Auftritt, keine Begrüßung · auftritt=false, sichtbare begr=0\nOK   Reduziert: kein Auftritt, Begrüßung erscheint · auftritt=0, sichtbare begr=1, pfad=/, begr=rechner:0x0,handy:390x844, start=true, ls=hausboard.begruessung.rechner.nico-rechner,hausboard.welcome.seen.v1,hausboard.test.nacht,hausboard.begruessung.handy.nico, text=HAUSBOARD 12:00 TV steuern Samstag, 2. Januar Heute Heute si\nOK   TV-Foto Selina sichtbar · personen=selina src=data:image/png;base64,... alt=Selina\nOK   Höchstens ein Foto je Person · 1 Foto(s): selina\nOK   TV-Fotos normal mit Überblendung · transition=0.6s\nOK   TV-Fotos reduziert ohne Überblendung · reduced=true, transition=1e-05s (0.00001 s), opacity=1\nW7 P4: 18 grün, 0 rot.",
+      "grund": ""
+    },
+    {
+      "name": "w7-p5",
+      "datei": "w7-p5-check.mjs",
+      "wave": "w7",
+      "nummer": 5,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 60816,
+      "s": 60.82,
+      "gruppe": "sw",
+      "tail": "      \"schritt\": \"kosten-abgehakt\",\n      \"done\": true,\n      \"completedAt\": \"2027-01-02T04:15:44.990Z\"\n    },\n    {\n      \"schritt\": \"kosten-summe-text\",\n      \"summeText\": \"12,50 € | 0,00 €\",\n      \"einkaufListe\": \"W7 Testkauf erledigt Betrag für W7 Testkauf Kosten in Euro Speichern\"\n    }\n  ]\n}\nW7 P5: 15 Prüfungen grün, 0 Fehler.",
+      "grund": ""
+    },
+    {
+      "name": "w8-p1",
+      "datei": "w8-p1-check.mjs",
+      "wave": "w8",
+      "nummer": 1,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 80505,
+      "s": 80.5,
+      "gruppe": "parallel",
+      "tail": "   6692 ms  admin /einstellungen  (nav=6135, warten=465, spezial=17, text=74, shot=0)\n   6226 ms  tv    /tv/familieparty?test_dialog=familieparty-live&brett=2d  (nav=5150, warten=302, spezial=224, text=18, shot=532)\n   6197 ms  tv    /tv/familieparty?test_dialog=familieparty-minigame-glocken  (nav=4646, warten=447, spezial=0, text=33, shot=1071)\n   6030 ms  admin /wochenrueckblick  (nav=5279, warten=672, spezial=63, text=16, shot=0)\n   5880 ms  tv    /tv/uebersicht  (nav=4959, warten=317, spezial=0, text=22, shot=581)\n   5864 ms  tv    /tv/familieparty?test_dialog=familieparty-tv  (nav=2645, warten=451, spezial=0, text=10, shot=345, wiederholt)\n   5641 ms  admin /woche  (nav=4565, warten=905, spezial=136, text=25, shot=0)\n   5612 ms  admin /  (nav=3892, warten=480, spezial=36, text=157, shot=1046)\n   5496 ms  admin /tag  (nav=3746, warten=787, spezial=42, text=161, shot=760)\nScan: 78.3 s mit 8 Arbeitern (118 Seiten)\nW8 P1: 0 Reste\nW8 P1: alle Prüfungen bestanden, 0 Reste.",
+      "grund": ""
+    },
+    {
+      "name": "w8-p2",
+      "datei": "w8-p2-check.mjs",
+      "wave": "w8",
+      "nummer": 2,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 144,
+      "s": 0.14,
+      "gruppe": "parallel",
+      "tail": "OK   Texte store/texte/de.json lesbar\nOK   de: Langbeschreibung nennt Fotos, Kosten, Offline, Sprache · 1367 Zeichen\nOK   de: Langbeschreibung 600–1400 Zeichen · 1367\nOK   de: keine Emojis\nOK   de: keine fremden Links\nOK   Texte store/texte/en.json lesbar\nOK   en: Langbeschreibung nennt Fotos, Kosten, Offline, Sprache · 1289 Zeichen\nOK   en: Langbeschreibung 600–1400 Zeichen · 1289\nOK   en: keine Emojis\nOK   en: keine fremden Links\nOK   DE und EN haben dieselben Felder\nW8 P2 Store-Bilder: 42 grün, 0 rot.",
+      "grund": ""
+    },
+    {
+      "name": "w8-p3",
+      "datei": "w8-p3-check.mjs",
+      "wave": "w8",
+      "nummer": 3,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 78602,
+      "s": 78.6,
+      "gruppe": "sw",
+      "tail": "OK   Online wieder da Android (Pixel 7) · nach setOffline(false): „HAUSBOARD 12:00 TV steuern Samstag, 2. Januar Heute Heute sind 8 Aufga…\"\nOK   Offline iPhone (iPhone 13) / · letzter guter Stand, 249 Zeichen, Breite 390/390\nOK   Offline iPhone (iPhone 13) /einkauf · letzter guter Stand, 370 Zeichen, Breite 390/390\nOK   Offline iPhone (iPhone 13) /api bleibt im Netz · fetch('/api/events') → offline\nOK   Online wieder da iPhone (iPhone 13) · nach setOffline(false): „HAUSBOARD --:-- TV steuern Samstag, 2. Januar Heute Heute sind 8 Aufga…\"\nOK   PWA-Emulation standalone aktiv · controller=true, standalone=true\nOK   Update-Hinweis in installierter PWA · Banner: „Neue Fassung bereit. Neu laden Später\"\nOK   Update-Knöpfe ≥ 44×44 · Neu laden 172×48, Später 172×48\nOK   Später schließt ohne Neuladen · Banner=false, Marker=alt\nOK   Zweites Update-Banner erscheint · sichtbar=true, neue Fassung hausboard-shell-v6\nOK   Neu laden lädt neu und aktiviert den neuen Cache · Marker=weg, Caches=hausboard-shell-v6, controller=true\nW8 P3: 18 grün, 0 rot.",
+      "grund": ""
+    },
+    {
+      "name": "w8-p4",
+      "datei": "w8-p4-check.mjs",
+      "wave": "w8",
+      "nummer": 4,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 84137,
+      "s": 84.14,
+      "gruppe": "sw",
+      "tail": "OK   TaskSheet — Startfokus button.hb-iconbtn „Schließen“ 48×48, Ring, 8 Tab-Ziele (min 48×48), Fokusfalle, Escape\nOK   DishSheet — Startfokus button.hb-iconbtn „Schließen“ 48×48, Ring, 8 Tab-Ziele (min 48×48), Fokusfalle, Escape\nOK   MomentOverlay — Startfokus button.moment__close „Weiter“ 324×48, Ring, 8 Tab-Ziele (min 324×48), Fokusfalle, Escape\nOK   SonntagWochenzielMoment — Startfokus button.wzmom__knopf „Weiter“ 316×48, Ring, 8 Tab-Ziele (min 316×48), Fokusfalle, Escape\nOK   MomentOverlay-TV — Startfokus button.moment__close „Weiter“ 834×56, Ring, 8 Tab-Ziele (min 834×56), Fokusfalle, Escape\nOK   MissingSheet — Startfokus button.hb-iconbtn „Schließen“ 48×48, Ring, 8 Tab-Ziele (min 48×48), Fokusfalle, Escape\nOK   Update-Banner-Einkauf — auf /einkauf (DE): „Neue Fassung bereit. Neu laden Später“, Startfokus button.upd__btn „Später“ 161×48, Ring, 2 Tab-Ziele (min 161×48), Knöpfe Neu laden/Später, „Später“ schließt ohne Neuladen, sw.js wiederhergestellt\nOK   Update-Banner-Mehr-EN — auf /mehr (EN): „New version ready. Reload Later“, Startfokus button.upd__btn „Later“ 161×48, Ring, 2 Tab-Ziele (min 161×48), Knöpfe Reload/Later, „Later“ schließt ohne Neuladen, sw.js wiederhergestellt\nOK   Update-Banner-TV — auf /tv kein Update-Hinweis (neue Fassung hausboard-shell-v5 bereit, SW gesteuert=true)\nOK   Offline-Streifen — auf /einkauf (DE): „Offline – letzter Stand. Erneut versuchen“ sichtbar (onLine=false), Knopf button.offstreif__btn „Erneut versuchen“ 167×48 nach 20 Tab-Schritten erreichbar, Ring, kein Überlauf\nOK   Offline-Streifen-EN — auf /einkauf (EN): „Offline – last state. Try again“ sichtbar (onLine=false), Knopf button.offstreif__btn „Try again“ 112×48 nach 20 Tab-Schritten erreichbar, Ring, kein Überlauf\nW12 P5: 29 grün, 0 SKIP, 0 rot, Dauer 83.0 s",
+      "grund": ""
+    },
+    {
+      "name": "w9-p2",
+      "datei": "w9-p2-check.mjs",
+      "wave": "w9",
+      "nummer": 2,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 93024,
+      "s": 93.02,
+      "gruppe": "sw",
+      "tail": "          \"G8\",\n          \"G9\",\n          \"G10\"\n        ],\n        \"unvollstaendig\": [],\n        \"abweichend\": []\n      }\n    },\n    \"dauerSekunden\": 91.6\n  }\n}\nW9 P2: 30/30 grün, 0 rot, 91.6 s.",
+      "grund": ""
+    },
+    {
+      "name": "w9-p4",
+      "datei": "w9-p4-check.mjs",
+      "wave": "w9",
+      "nummer": 4,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 55136,
+      "s": 55.14,
+      "gruppe": "parallel",
+      "tail": "OK   Bild screenshots/handy-3.png · 1242×2688, 326783 Byte, sha256 44eb79e1f9bd…\nOK   Bild screenshots/tv-1.png · 1920×1080, 96003 Byte, sha256 ac61782b4487…\nOK   Bild screenshots/tv-2.png · 1920×1080, 234631 Byte, sha256 4b62433dde3c…\nOK   Bild screenshots/tv-3.png · 1920×1080, 229253 Byte, sha256 394926132ca0…\nOK   Bild screenshots/handy-en-1.png · 1242×2688, 168967 Byte, sha256 33ee630f2ff3…\nOK   Bild screenshots/handy-en-2.png · 1242×2688, 446826 Byte, sha256 7e853d224270…\nOK   Bild screenshots/handy-en-3.png · 1242×2688, 448624 Byte, sha256 8d7f5f3b5724…\nOK   Bild screenshots/tv-en-1.png · 1920×1080, 96278 Byte, sha256 af52ee2d6de3…\nOK   Bild screenshots/tv-en-2.png · 1920×1080, 229326 Byte, sha256 06c5f02d05f0…\nOK   Bild screenshots/tv-en-3.png · 1920×1080, 222891 Byte, sha256 21b5b8faf103…\nOK   store/ im Prüflauf unverändert · 17 Dateien geprüft\nW9 P4 Store-Bilder: 16/16 grün, 0 rot · 54.9 s",
+      "grund": ""
+    },
+    {
+      "name": "w13-p2",
+      "datei": "w13-p2-minigame-echt-check.mjs",
+      "wave": "w13",
+      "nummer": 2,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 31663,
+      "s": 31.66,
+      "gruppe": "parallel",
+      "tail": "OK   Echter Raum über Server-Runtime angelegt · code=359439, HTTP 200\nOK   Handy /spiele/familieparty/<code>: Minispiel-Rahmen sichtbar · HTTP 200, data-game=schleuse-horkheim, Phase=-\nOK   Handy-Minigame-UI im English-Modus ohne deutsche Reste · Reste: keine; englisch: Lock\nOK   TV /tv/familieparty?code=<code>: Seite lädt · HTTP 200\nOK   TV-Minigame-Bühne im English-Modus ohne deutsche Reste · Reste: keine; englisch: Lock, Round, seconds, Keys, Fame\nW13 P2: Minispiel-UI im echten Ablauf (EN) grün.",
+      "grund": ""
+    }
+  ]
+}
