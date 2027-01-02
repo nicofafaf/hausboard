@@ -26,6 +26,7 @@ function arg(name, defaultWert) {
 const maxVersuche = Math.round(arg("versuche", 3));
 const burnerAnzahl = Math.round(arg("burner", 12));
 const startlastGrenze = arg("startlast", 1.2);
+const gueltigeZiel = Math.round(arg("gueltige", 1));
 
 function leseLast() {
   try {
@@ -35,9 +36,10 @@ function leseLast() {
   }
 }
 
-const gesamt = { erstellt: new Date().toISOString(), burner: burnerAnzahl, startlastGrenze, versuche: maxVersuche, laeufe: [], gewaehlt: null };
+const gesamt = { erstellt: new Date().toISOString(), burner: burnerAnzahl, startlastGrenze, versuche: maxVersuche, gueltigeZiel, laeufe: [], gewaehlt: null, gueltige: [] };
 let gewaehlt = null;
-for (let lauf = 1; lauf <= maxVersuche; lauf += 1) {
+let gueltige = 0;
+for (let lauf = 1; lauf <= maxVersuche && gueltige < gueltigeZiel; lauf += 1) {
   const warteStart = Date.now();
   while (leseLast() >= startlastGrenze && Date.now() - warteStart < 180000) await sleep(1000);
   const warteS = Number(((Date.now() - warteStart) / 1000).toFixed(1));
@@ -65,9 +67,15 @@ for (let lauf = 1; lauf <= maxVersuche; lauf += 1) {
   }
   await sleep(1500);
   let bericht = null;
-  try {
-    bericht = JSON.parse(fs.readFileSync(REPORT_FILE, "utf8"));
-  } catch {
+  // Bei Zeitueberschritt/Fehler ist der alte Bericht ungueltig.
+  const abgebrochen = Boolean(res.error) || res.status === null || res.status === undefined;
+  if (!abgebrochen) {
+    try {
+      bericht = JSON.parse(fs.readFileSync(REPORT_FILE, "utf8"));
+    } catch {
+      bericht = null;
+    }
+  } else {
     bericht = null;
   }
   const verworfen = Boolean(bericht?.verwerfen?.verworfen);
@@ -92,13 +100,18 @@ for (let lauf = 1; lauf <= maxVersuche; lauf += 1) {
   };
   gesamt.laeufe.push(eintrag);
   console.log(
-    `Lauf ${lauf}: Start ${startLast} -> Ende ${eintrag.endeLast}, Dauer ${dauerS} s, gruen ${eintrag.gruen}, rot ${eintrag.rot}, verworfen=${verworfen}.`,
+    `Lauf ${lauf}: Start ${startLast} -> Ende ${eintrag.endeLast}, Dauer ${dauerS} s, gruen ${eintrag.gruen}, rot ${eintrag.rot}, verworfen=${verworfen}, abgebrochen=${abgebrochen}.`,
   );
-  if (!verworfen) {
+  if (!abgebrochen && bericht && !verworfen) {
+    gueltige += 1;
+    gesamt.gueltige.push(lauf);
     gewaehlt = eintrag;
-    break;
+    if (gueltige >= gueltigeZiel) break;
+  } else if (verworfen) {
+    console.log("  Fremdlastspitze: Lauf verworfen, neuer Versuch.");
+  } else {
+    console.log("  Lauf abgebrochen: neuer Versuch.");
   }
-  console.log("  Fremdlastspitze: Lauf verworfen, neuer Versuch.");
 }
 gesamt.gewaehlt = gewaehlt ? gewaehlt.lauf : null;
 try {
@@ -107,4 +120,4 @@ try {
 } catch {
   // egal
 }
-process.exit(gewaehlt && gewaehlt.exit === 0 ? 0 : 1);
+process.exit(gewaehlt && gewaehlt.exit === 0 && gueltige >= gueltigeZiel ? 0 : 1);
