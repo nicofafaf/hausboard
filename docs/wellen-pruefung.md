@@ -111,3 +111,11 @@ Ein reiner Fremdlastfall (≥ 15 ohne eigene Burner) ist der 23:00-Lauf; ein rei
 
 - Gesamtlauf mit eigenen Burnern: 37/37 gruen, 146,32 s. loadavg 1 min 1,46 -> 17,45; eigene Burner 4 -> 4; Fremdlast (1 min) 0 -> 13,45. Momentanlast 5 -> 7; davon eigen 4 -> 4, fremd 1 -> 3; Art `eigen` (Startwert), `artMittel` `gemischt`.
 - Kosten: Browser 1,9 s/21, Kontexte 16,6 s/110, Screenshots 78,2 s/94 (w8-p1 44,2 s/50 Shots, 2 Kopien; w8-p4 14,3 s/24 Shots; w7-p1-generate 17,4 s/18 Shots). Gegen W18 K2 (Screenshots 64,8 s/94 bei Last 15,34 -> 17,08; w8-p1 36,58 s/50; w8-p4 11,88 s/24) ist kein Gewinn messbar; die Last stieg im Lauf stark an und die Rasterung ist wieder auf dem W18-Stand.
+
+
+## W21 (2026-01-02)
+
+- P1: `evalMitLimit` laedt nach einem Zeitlimit die Seite neu (`page.reload`, eigenes Zeitlimit) und wiederholt den Aufruf einmal; Test in `lib/wellen-w21-p1.test.ts`.
+- P2: Bildcache prueft zu jeder Kopie den Blickpunkt-Schluessel (`scripts/lib/bildcache.mjs`). Passt er nicht, wird die Kopie verworfen und als Trefferfehler gezaehlt; `kosten.kopienJeSkript` und `kosten.trefferfehler` stehen im Bericht, die Konsole nennt sie je Skript. Test in `lib/wellen-w21-p2.test.ts`.
+- P3: `messeCpuLast` misst die Momentanlast als CPU-Busy-Anteil ueber 100 ms aus `/proc/stat`, mal Kernzahl; zusaetzlich bleiben die laufbereiten Prozesse aus `/proc/loadavg` als `runnableVorher/Nachher` im Bericht. Test in `lib/wellen-w21-p3.test.ts`.
+- P4: Nachtbeleg mit W20-Normalisierung neu gefahren: 12:00 37/37 in 101,64 s (Last 2,69 -> 11,15), 23:00 37/37 in 83,86 s (Last 2,45 -> 12,29). `w10-p1-seitenzeiten.json` und `w10-p1-ergebnis.json` sind jetzt ohne Detailabweichung gleich; Detailabweichungen nur noch w6 `tv-audit.json` (13 Felder) und w7 `p3-ergebnis.json` (1 Feld), gesamt 14 Felder in 2 Dateien, Schwellen 4/60/40 gruen.
