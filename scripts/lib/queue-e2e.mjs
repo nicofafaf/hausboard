@@ -8,9 +8,9 @@ export function queueE2eOptionen(kurz = false) {
     return {
       kurz: true,
       leaseMs: 800,
-      maxHalteMs: 1600,
-      minWarteMs: 1400,
-      maxWarteMs: 4500,
+      maxHalteMs: 600,
+      minWarteMs: 900,
+      maxWarteMs: 3200,
       zielMs: 5000,
     };
   }

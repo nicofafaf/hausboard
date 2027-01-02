@@ -143,26 +143,155 @@ async function withPrisma(url, fn) {
 function runDbPrepare(url) {
   log("Datenbank vorbereiten (Migrationen und Seed) …");
   const started = Date.now();
-  const res = spawnSync("npm", ["run", "db:prepare"], {
-    cwd: ROOT,
+  // W28 P4: direkte CLI-Aufrufe statt drei verschachtelter npm-Starts;
+  // prisma generate nur, wenn der Client noch fehlt (sonst bereits gebaut).
+  const env = {
+    ...process.env,
+    DATABASE_URL: url,
+    SESSION_SECRET: secret(),
     // W7 P3: Prüfdaten (Tausch, Urlaub, Einkauf, Testfoto) sind im Prüflauf immer aktiv.
-    env: {
-      ...process.env,
-      DATABASE_URL: url,
-      SESSION_SECRET: secret(),
-      HAUSBOARD_SEED_PRUEFDATEN: "1",
-      HAUSBOARD_TV_CHECK: "1",
-    },
-    encoding: "utf8",
-    timeout: 240000,
-  });
-  if (res.status !== 0) {
-    const tail = `${res.stdout ?? ""}\n${res.stderr ?? ""}`.trim().split("\n").slice(-20).join("\n");
-    throw new Error(
-      `Datenbank konnte nicht vorbereitet werden (npm run db:prepare, Exit ${res.status}).\n${tail}\nPrüfe die Postgres-Verbindung oder setze TV_CHECK_DATABASE_URL auf eine erreichbare Datenbank und starte den Befehl erneut.`,
-    );
+    HAUSBOARD_SEED_PRUEFDATEN: "1",
+    HAUSBOARD_TV_CHECK: "1",
+  };
+  const prismaCli = path.join(ROOT, "node_modules", "prisma", "build", "index.js");
+  const tsxCli = path.join(ROOT, "node_modules", "tsx", "dist", "cli.mjs");
+  const client = path.join(ROOT, "node_modules", ".prisma", "client", "index.js");
+  const schritte = [];
+  if (!fs.existsSync(client)) schritte.push([prismaCli, "generate"]);
+  schritte.push([prismaCli, "migrate", "deploy"]);
+  schritte.push([tsxCli, path.join(ROOT, "prisma", "seed.ts")]);
+  for (const args of schritte) {
+    const res = spawnSync(process.execPath, args, {
+      cwd: ROOT,
+      env,
+      encoding: "utf8",
+      timeout: 240000,
+    });
+    if (res.status !== 0) {
+      const tail = `${res.stdout ?? ""}\n${res.stderr ?? ""}`.trim().split("\n").slice(-20).join("\n");
+      throw new Error(
+        `Datenbank konnte nicht vorbereitet werden (${args[0].split(path.sep).slice(-2).join("/")} ${args.slice(1, 3).join(" ")}, Exit ${res.status}).\n${tail}\nPrüfe die Postgres-Verbindung oder setze TV_CHECK_DATABASE_URL auf eine erreichbare Datenbank und starte den Befehl erneut.`,
+      );
+    }
   }
   log(`Datenbank bereit (${((Date.now() - started) / 1000).toFixed(1)} s).`);
+}
+
+// W28 P4: Einmal vorbereitetes Postgres-Template (Migrationen + Seed) im
+// Temp-Ordner. Jeder Prüflauf kopiert nur noch das Datenverzeichnis und startet
+// Postgres neu; das spart initdb, Migrationen und Seed pro Lauf.
+function pgTemplateKey() {
+  const h = createHash("sha256");
+  h.update(`w28-pg-template-1|${process.env.HAUSBOARD_SEED_PRUEFDATEN ?? ""}|`);
+  const dateien = [
+    "package.json",
+    "prisma/schema.prisma",
+    "prisma/seed.ts",
+    "data/tasks.json",
+    "lib/seed/pruefdaten.ts",
+  ];
+  try {
+    for (const ordner of fs.readdirSync(path.join(ROOT, "prisma", "migrations")).sort()) {
+      const datei = path.join("prisma", "migrations", ordner, "migration.sql");
+      if (fs.existsSync(path.join(ROOT, datei))) dateien.push(datei);
+    }
+  } catch {
+    // Ohne Migrationen bleibt der übrige Schlüssel.
+  }
+  for (const rel of dateien) {
+    try {
+      const st = fs.statSync(path.join(ROOT, rel));
+      h.update(`${rel}|${st.size}|${Math.round(st.mtimeMs)}\n`);
+    } catch {
+      // Fehlende Datei ignorieren.
+    }
+  }
+  return h.digest("hex").slice(0, 16);
+}
+
+function postgresStarten(bin, dataDir, sockDir, pgLog, port) {
+  const start = spawnSync(
+    bin.pgCtl,
+    ["-D", dataDir, "-l", pgLog, "-o", `-p ${port} -k ${sockDir} -h 127.0.0.1 -F`, "-w", "start"],
+    { encoding: "utf8", timeout: 60000 },
+  );
+  if (start.status === 0) return null;
+  const tail = fs.existsSync(pgLog) ? fs.readFileSync(pgLog, "utf8").slice(-400) : "";
+  return tail || `pg_ctl Exit ${start.status}`;
+}
+
+async function ensurePgTemplate(bin) {
+  const ziel = path.join(os.tmpdir(), `hausboard-tv-db-template-${pgTemplateKey()}`);
+  const fertig = path.join(ziel, "pgdata", "PG_VERSION");
+  if (fs.existsSync(fertig)) return ziel;
+  const lock = `${ziel}.lock`;
+  let eigenerLock = false;
+  try {
+    fs.mkdirSync(lock);
+    eigenerLock = true;
+  } catch {
+    const bis = Date.now() + 180000;
+    while (Date.now() < bis) {
+      if (fs.existsSync(fertig)) return ziel;
+      try {
+        const st = fs.statSync(lock);
+        if (Date.now() - st.mtimeMs > 240000) {
+          fs.rmSync(lock, { recursive: true, force: true });
+          break;
+        }
+      } catch {
+        // Lock gerade weg: weiter versuchen.
+      }
+      await sleep(250);
+    }
+    if (fs.existsSync(fertig)) return ziel;
+    throw new Error("Postgres-Template wird gerade gebaut, war aber nicht rechtzeitig fertig.");
+  }
+  let baue = null;
+  try {
+    if (fs.existsSync(fertig)) return ziel;
+    const t = Date.now();
+    log("Eingebettete Datenbank: Template einmalig bauen …");
+    baue = fs.mkdtempSync(path.join(os.tmpdir(), "hausboard-tv-db-build-"));
+    const dataDir = path.join(baue, "pgdata");
+    const sockDir = path.join(baue, "sock");
+    const pgLog = path.join(baue, "pg.log");
+    fs.mkdirSync(sockDir, { recursive: true });
+    const init = spawnSync(bin.initdb, ["-D", dataDir, "-U", "hausboard", "--auth=trust", "-E", "UTF8", "--locale=C"], {
+      encoding: "utf8",
+      timeout: 120000,
+    });
+    if (init.status !== 0) {
+      throw new Error(`Eingebettete Datenbank konnte nicht angelegt werden (initdb Exit ${init.status}).\n${(init.stderr ?? "").slice(-400)}`);
+    }
+    const port = await freePort();
+    const fehler = postgresStarten(bin, dataDir, sockDir, pgLog, port);
+    if (fehler) throw new Error(`Eingebettete Datenbank konnte nicht starten.\n${fehler}`);
+    const url = `postgresql://hausboard@127.0.0.1:${port}/hausboard?schema=public`;
+    const adminUrl = `postgresql://hausboard@127.0.0.1:${port}/postgres?schema=public`;
+    await withPrisma(adminUrl, async (prisma) => {
+      try {
+        await prisma.$executeRawUnsafe('CREATE DATABASE "hausboard"');
+      } catch (err) {
+        if (!String(err).includes("already exists")) throw err;
+      }
+    });
+    runDbPrepare(url);
+    spawnSync(bin.pgCtl, ["-D", dataDir, "stop", "-m", "immediate"], { stdio: "ignore", timeout: 30000 });
+    try {
+      fs.renameSync(baue, ziel);
+      baue = null;
+    } catch (err) {
+      if (!fs.existsSync(fertig)) throw err;
+      fs.rmSync(baue, { recursive: true, force: true });
+      baue = null;
+    }
+    log(`Datenbank-Template bereit (${((Date.now() - t) / 1000).toFixed(1)} s).`);
+    return ziel;
+  } finally {
+    if (baue) fs.rmSync(baue, { recursive: true, force: true });
+    if (eigenerLock) fs.rmSync(lock, { recursive: true, force: true });
+  }
 }
 
 export function secret() {
@@ -209,32 +338,33 @@ export async function ensureDatabase() {
     );
   }
 
+  // W28 P4: Datenverzeichnis aus dem vorbereiteten Template kopieren.
+  const tKopie = Date.now();
+  const template = await ensurePgTemplate(bin);
   const baseDir = fs.mkdtempSync(path.join(os.tmpdir(), "hausboard-tv-check-"));
   const dataDir = path.join(baseDir, "pgdata");
   const sockDir = path.join(baseDir, "sock");
   const pgLog = path.join(baseDir, "pg.log");
   fs.mkdirSync(sockDir, { recursive: true });
-
-  const init = spawnSync(bin.initdb, ["-D", dataDir, "-U", "hausboard", "--auth=trust", "-E", "UTF8", "--locale=C"], {
-    encoding: "utf8",
-    timeout: 120000,
-  });
-  if (init.status !== 0) {
+  try {
+    // W28 P4: cp mit reflink, falls unterstuetzt, ist deutlich schneller als
+    // das Kopieren ueber Node (gemessen: ~0,1 s statt ~0,8 s fuer 64 MB).
+    const kopie = spawnSync("cp", ["-a", "--reflink=auto", path.join(template, "pgdata"), dataDir], {
+      encoding: "utf8",
+      timeout: 60000,
+    });
+    if (kopie.status !== 0) fs.cpSync(path.join(template, "pgdata"), dataDir, { recursive: true });
+  } catch (err) {
     fs.rmSync(baseDir, { recursive: true, force: true });
-    throw new Error(`Eingebettete Datenbank konnte nicht angelegt werden (initdb Exit ${init.status}).\n${(init.stderr ?? "").slice(-400)}`);
+    throw err;
   }
-
   const port = await freePort();
-  const start = spawnSync(
-    bin.pgCtl,
-    ["-D", dataDir, "-l", pgLog, "-o", `-p ${port} -k ${sockDir} -h 127.0.0.1`, "-w", "start"],
-    { encoding: "utf8", timeout: 60000 },
-  );
-  if (start.status !== 0) {
-    const tail = fs.existsSync(pgLog) ? fs.readFileSync(pgLog, "utf8").slice(-400) : "";
+  const fehler = postgresStarten(bin, dataDir, sockDir, pgLog, port);
+  if (fehler) {
     fs.rmSync(baseDir, { recursive: true, force: true });
-    throw new Error(`Eingebettete Datenbank konnte nicht starten (pg_ctl Exit ${start.status}).\n${tail}`);
+    throw new Error(`Eingebettete Datenbank konnte nicht starten.\n${fehler}`);
   }
+  log(`Eingebettete Datenbank gestartet (Kopie aus Template in ${Date.now() - tKopie} ms).`);
 
   const stopSync = () => {
     spawnSync(bin.pgCtl, ["-D", dataDir, "stop", "-m", "immediate"], { stdio: "ignore", timeout: 15000 });
@@ -243,17 +373,8 @@ export async function ensureDatabase() {
   registerCleanup({ sync: stopSync });
 
   const url = `postgresql://hausboard@127.0.0.1:${port}/hausboard?schema=public`;
-  const adminUrl = `postgresql://hausboard@127.0.0.1:${port}/postgres?schema=public`;
-  await withPrisma(adminUrl, async (prisma) => {
-    try {
-      await prisma.$executeRawUnsafe('CREATE DATABASE "hausboard"');
-    } catch (err) {
-      if (!String(err).includes("already exists")) throw err;
-    }
-  });
   process.env.DATABASE_URL = url;
   dbInfo = { url, own: true };
-  runDbPrepare(url);
   return dbInfo;
 }
 

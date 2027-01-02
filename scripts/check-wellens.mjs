@@ -712,56 +712,6 @@ async function main() {
   }
   skriptEnv.HAUSBOARD_KOSTEN_LOG = KOSTEN_LOG;
   skriptEnv.HAUSBOARD_BILD_CACHE = path.join(REPORT_DIR, ".bildcache");
-  if (args.queueE2e) {
-    const kurz = args.queueE2eKurz;
-    console.log(`Queue-E2E-Vorlauf (echter Halter, ${kurz ? "kurz: 0,8 s Lease / 1,6 s Haltezeit, Ziel unter 5 s E2E" : "max. 45 s Haltezeit"}) …`);
-    const qDatei = path.join(REPORT_DIR, "w24-p3.json");
-    try {
-      fs.rmSync(qDatei, { force: true });
-    } catch {
-      // egal
-    }
-    const t0 = Date.now();
-    const lauf = spawnSync(process.execPath, [path.join(SCRIPTS_DIR, "warteschlange-e2e-check.mjs")], {
-      cwd: ROOT,
-      env: { ...skriptEnv, ...(kurz ? { HAUSBOARD_QUEUE_E2E_KURZ: "1" } : {}) },
-      encoding: "utf8",
-      timeout: kurz ? 120000 : 180000,
-    });
-    const ms = Date.now() - t0;
-    const ausgabe = `${lauf.stdout ?? ""}${lauf.stderr ?? ""}`.trim();
-    let qBericht = null;
-    try {
-      qBericht = JSON.parse(fs.readFileSync(qDatei, "utf8"));
-    } catch {
-      qBericht = null;
-    }
-    const zielErreicht = qBericht?.zielErreicht ?? null;
-    queueE2e = {
-      ok: lauf.status === 0 && (!kurz || zielErreicht !== false),
-      status: lauf.status,
-      modus: kurz ? "kurz" : "lang",
-      ms,
-      s: Number((ms / 1000).toFixed(2)),
-      e2eMs: qBericht?.e2eMs ?? null,
-      e2eS: Number.isFinite(Number(qBericht?.e2eMs)) ? Number((Number(qBericht.e2eMs) / 1000).toFixed(2)) : null,
-      vorlaufMs: qBericht?.vorlaufMs ?? null,
-      dbMs: qBericht?.dbMs ?? null,
-      serverMs: qBericht?.serverMs ?? null,
-      browserMs: qBericht?.browserMs ?? null,
-      zielMs: qBericht?.zielMs ?? null,
-      zielErreicht,
-      tail: ausgabe.split("\n").slice(-4).join("\n"),
-    };
-    console.log(
-      `Queue-E2E: ${queueE2e.ok ? "grün" : "rot"} in ${(ms / 1000).toFixed(1)} s` +
-        (queueE2e.e2eMs != null
-          ? ` (E2E ${queueE2e.e2eS} s, Vorlauf ${(Number(queueE2e.vorlaufMs) / 1000).toFixed(1)} s: DB ${(Number(queueE2e.dbMs) / 1000).toFixed(1)} s, Server ${(Number(queueE2e.serverMs) / 1000).toFixed(1)} s, Browser ${(Number(queueE2e.browserMs) / 1000).toFixed(1)} s)`
-          : "") +
-        ".",
-    );
-    console.log("");
-  }
   const browserVorlauf = pathToFileURL(path.join(SCRIPTS_DIR, "lib", "pruef-browser-vorlauf.mjs")).href;
   const bisherigeOptionen = skriptEnv.NODE_OPTIONS ? `${skriptEnv.NODE_OPTIONS} ` : "";
   skriptEnv.NODE_OPTIONS = `${bisherigeOptionen}--import=${browserVorlauf}`.trim();
@@ -774,6 +724,12 @@ async function main() {
     if (!bisher.includes(vorlauf)) skriptEnv.NODE_OPTIONS = `${bisher}--import=${vorlauf}`.trim();
   }
   if (!sequenziell) {
+    // W28 P4: Kurzer Queue-E2E nutzt den gemeinsamen Pruefserver/SW-Proxy mit
+    // 800-ms-Lease; DB und Server werden nur einmal gestartet.
+    if (args.queueE2e && args.queueE2eKurz) {
+      skriptEnv.HAUSBOARD_QUEUE_LEASE_MS = "800";
+      process.env.HAUSBOARD_QUEUE_LEASE_MS = "800";
+    }
     try {
       shared = await startSharedCheck();
       Object.assign(skriptEnv, shared.env);
@@ -814,6 +770,93 @@ async function main() {
         sharedBrowser = null;
       }
     }
+  }
+  if (args.queueE2e) {
+    const kurz = args.queueE2eKurz;
+    console.log(`Queue-E2E-Vorlauf (echter Halter, ${kurz ? "kurz: 0,8 s Lease / 0,6 s Haltezeit, Ziel unter 5 s E2E" : "max. 45 s Haltezeit"}) …`);
+    const qDatei = path.join(REPORT_DIR, "w24-p3.json");
+    try {
+      fs.rmSync(qDatei, { force: true });
+    } catch {
+      // egal
+    }
+    const qEnv = { ...skriptEnv, ...(kurz ? { HAUSBOARD_QUEUE_E2E_KURZ: "1" } : {}) };
+    if (shared) {
+      qEnv.HAUSBOARD_QUEUE_SHARED = "1";
+      qEnv.BASE = shared.base;
+      qEnv.SW_BASE = shared.swBase;
+      qEnv.HAUSBOARD_SHARED_DB_MS = String(shared.timings.dbMs);
+      qEnv.HAUSBOARD_SHARED_SERVER_MS = String(shared.timings.serverMs);
+    }
+    const t0 = Date.now();
+    // W28 P4: asynchron starten, damit der gemeinsame SW-Proxy im selben
+    // Prozess waehrend des Queue-E2E weiter antworten kann.
+    const lauf = await new Promise((resolve) => {
+      const child = spawn(process.execPath, [path.join(SCRIPTS_DIR, "warteschlange-e2e-check.mjs")], {
+        cwd: ROOT,
+        env: qEnv,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      let stdout = "";
+      let stderr = "";
+      let timedOut = false;
+      child.stdout.on("data", (d) => (stdout += String(d)));
+      child.stderr.on("data", (d) => (stderr += String(d)));
+      const timer = setTimeout(() => {
+        timedOut = true;
+        try {
+          child.kill("SIGKILL");
+        } catch {
+          // Schon beendet.
+        }
+      }, kurz ? 120000 : 180000);
+      const fertig = (status) => {
+        clearTimeout(timer);
+        resolve({ status, stdout, stderr: timedOut ? `${stderr}\nQueue-E2E Zeitlimit ueberschritten.` : stderr });
+      };
+      child.on("error", (error) => fertig(null));
+      child.on("close", (code) => fertig(timedOut ? null : code));
+    });
+    const ms = Date.now() - t0;
+    const ausgabe = `${lauf.stdout ?? ""}${lauf.stderr ?? ""}`.trim();
+    let qBericht = null;
+    try {
+      qBericht = JSON.parse(fs.readFileSync(qDatei, "utf8"));
+    } catch {
+      qBericht = null;
+    }
+    const zielErreicht = qBericht?.zielErreicht ?? null;
+    queueE2e = {
+      ok: lauf.status === 0 && (!kurz || zielErreicht !== false),
+      status: lauf.status,
+      modus: kurz ? "kurz" : "lang",
+      ms,
+      s: Number((ms / 1000).toFixed(2)),
+      e2eMs: qBericht?.e2eMs ?? null,
+      e2eS: Number.isFinite(Number(qBericht?.e2eMs)) ? Number((Number(qBericht.e2eMs) / 1000).toFixed(2)) : null,
+      vorlaufMs: qBericht?.vorlaufMs ?? null,
+      dbMs: qBericht?.dbMs ?? null,
+      serverMs: qBericht?.serverMs ?? null,
+      browserMs: qBericht?.browserMs ?? null,
+      geteilt: Boolean(qBericht?.geteilt),
+      sharedStartMs:
+        qBericht?.geteilt === true ? Number(qBericht.dbMs || 0) + Number(qBericht.serverMs || 0) : null,
+      zielMs: qBericht?.zielMs ?? null,
+      zielErreicht,
+      tail: ausgabe.split("\n").slice(-4).join("\n"),
+    };
+    console.log(
+      `Queue-E2E: ${queueE2e.ok ? "grün" : "rot"} in ${(ms / 1000).toFixed(1)} s` +
+        (queueE2e.e2eMs != null
+          ? ` (E2E ${queueE2e.e2eS} s, Vorlauf ${(Number(queueE2e.vorlaufMs) / 1000).toFixed(1)} s` +
+            (queueE2e.geteilt
+              ? `, geteilter Server: DB ${(Number(queueE2e.dbMs) / 1000).toFixed(1)} s + Server ${(Number(queueE2e.serverMs) / 1000).toFixed(1)} s`
+              : `, DB ${(Number(queueE2e.dbMs) / 1000).toFixed(1)} s, Server ${(Number(queueE2e.serverMs) / 1000).toFixed(1)} s`) +
+            `, Browser ${(Number(queueE2e.browserMs) / 1000).toFixed(1)} s)`
+          : "") +
+        ".",
+    );
+    console.log("");
   }
   if (sofortAbbruch) {
     if (sharedBrowser) await sharedBrowser.close().catch(() => undefined);

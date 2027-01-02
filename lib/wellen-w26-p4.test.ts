@@ -9,11 +9,11 @@ describe("W26 P4: Queue-E2E Optionen lang und kurz", () => {
     expect(o.minWarteMs).toBe(55000);
     expect(o.maxWarteMs).toBe(90000);
   });
-  it("kurz: 800 ms Lease, 1,6 s Haltezeit und Ziel unter 5 s E2E", () => {
+  it("kurz: 800 ms Lease, 600 ms Haltezeit und Ziel unter 5 s E2E", () => {
     const o = queueE2eOptionen(true);
-    expect(o).toMatchObject({ kurz: true, leaseMs: 800, maxHalteMs: 1600, zielMs: 5000 });
-    expect(o.minWarteMs).toBe(1400);
-    expect(o.maxWarteMs).toBe(4500);
+    expect(o).toMatchObject({ kurz: true, leaseMs: 800, maxHalteMs: 600, zielMs: 5000 });
+    expect(o.minWarteMs).toBe(900);
+    expect(o.maxWarteMs).toBe(3200);
   });
   it("kurze Wartezeit ist deutlich kleiner als die lange", () => {
     expect(queueE2eOptionen(true).maxWarteMs).toBeLessThan(queueE2eOptionen(false).minWarteMs);

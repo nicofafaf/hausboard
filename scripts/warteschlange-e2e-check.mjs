@@ -52,16 +52,34 @@ let ok = false;
 const optionen = queueE2eOptionen(process.env.HAUSBOARD_QUEUE_E2E_KURZ === "1");
 const bericht = { ...optionen, verzoegerung: true };
 const tGesamt = Date.now();
+const geteilt = process.env.HAUSBOARD_QUEUE_SHARED === "1" && Boolean(process.env.BASE) && Boolean(process.env.SW_BASE);
 try {
   process.env.HAUSBOARD_QUEUE_LEASE_MS = String(optionen.leaseMs);
   process.env.HAUSBOARD_SW_LEASE_MS = String(optionen.leaseMs);
-  shared = await startSharedCheck();
-  bericht.dbMs = Math.round(shared.timings?.dbMs ?? 0);
-  bericht.serverMs = Math.round(shared.timings?.serverMs ?? 0);
-  // Der wartende Lauf im Elternprozess nutzt dieselbe Server-Warteschlange.
-  process.env.SW_QUEUE_BASE = shared.swBase;
-  process.env.SW_BASE = shared.swBase;
-  process.env.HAUSBOARD_SHARED_CHECK = "1";
+  if (geteilt) {
+    // W28 P4: Gemeinsamen Pruefserver/SW-Proxy aus check-wellens nutzen;
+    // DB/Server-Start wurde dort gemessen und nicht doppelt gestartet.
+    bericht.geteilt = true;
+    bericht.dbMs = Number(process.env.HAUSBOARD_SHARED_DB_MS) || 0;
+    bericht.serverMs = Number(process.env.HAUSBOARD_SHARED_SERVER_MS) || 0;
+    shared = {
+      base: process.env.BASE,
+      swBase: process.env.SW_BASE,
+      timings: { dbMs: bericht.dbMs, serverMs: bericht.serverMs },
+      cleanup: async () => undefined,
+    };
+    process.env.SW_QUEUE_BASE = shared.swBase;
+    process.env.SW_BASE = shared.swBase;
+    process.env.HAUSBOARD_SHARED_CHECK = "1";
+  } else {
+    shared = await startSharedCheck();
+    bericht.dbMs = Math.round(shared.timings?.dbMs ?? 0);
+    bericht.serverMs = Math.round(shared.timings?.serverMs ?? 0);
+    // Der wartende Lauf im Elternprozess nutzt dieselbe Server-Warteschlange.
+    process.env.SW_QUEUE_BASE = shared.swBase;
+    process.env.SW_BASE = shared.swBase;
+    process.env.HAUSBOARD_SHARED_CHECK = "1";
+  }
   const tBrowser = Date.now();
   browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
   bericht.browserMs = Date.now() - tBrowser;
