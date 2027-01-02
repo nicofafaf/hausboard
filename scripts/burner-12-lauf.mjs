@@ -13,6 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { BURNER_ZEITLIMIT_P90_FAKTOR, BURNER_ZEITLIMIT_SICHERHEITS_FAKTOR, burnerDauerTrend, burnerZeitlimitAusDauern, burnerZeitlimitMs, leseLetzteLaufdauern } from "./lib/burner-limit.mjs";
+import { navigationsRetryText } from "./lib/w9p2-offline.mjs";
 import {
   burnerStartOptionen,
   startLastEcht,
@@ -340,11 +341,13 @@ for (let lauf = startLauf; lauf <= maxVersuche && gueltige < gueltigeZiel; lauf 
     lastProbePunkte: bericht?.lastProbe?.punkte ?? [],
     bildcache: bericht?.bildcache ?? null,
     bildcacheRotprobe: bericht?.bildcacheRotprobe ?? null,
+    navigationsRetries: Array.isArray(bericht?.navigationsRetries) ? bericht.navigationsRetries : [],
     lockHeartbeat: bericht?.lockHeartbeat ?? null,
     kopienJeSkript: bericht?.kosten?.kopienJeSkript ?? null,
     ausgabeEnde: `${res.stdout ?? ""}${res.stderr ?? ""}`.trim().split("\n").slice(-8).join("\n"),
   };
   gesamt.laeufe.push(eintrag);
+  console.log(`Navigations-Retries: ${navigationsRetryText(eintrag.navigationsRetries)}.`);
   console.log(
     `Lauf ${lauf}: Start ${startLast} (fremd ${startFremd.last}, runnable ${startFremd.runnable}) -> Ende ${eintrag.endeLast}, Dauer ${dauerS} s, gruen ${eintrag.gruen}, rot ${eintrag.rot}, verworfen=${verworfen}, abgebrochen=${abgebrochen}.`,
   );

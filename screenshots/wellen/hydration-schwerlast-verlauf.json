@@ -37,12 +37,34 @@
       "lastWaehrend": 21.05,
       "lastNachher": 28.95,
       "buildId": null
+    },
+    {
+      "zeit": "2027-01-02T20:50:29.353Z",
+      "ok": true,
+      "dauerS": 49.83,
+      "budgetS": 360,
+      "stufe": 32,
+      "routen": [
+        "/tv/einkauf",
+        "/tv/budget",
+        "/tv/buehne",
+        "/tv/uebersicht"
+      ],
+      "faelleGesamt": 12,
+      "faelleOk": 12,
+      "fehlerquote": 0,
+      "retries": 0,
+      "heapSpitzeBytes": 89455736,
+      "rssSpitzeBytes": 222969856,
+      "lastWaehrend": 21.93,
+      "lastNachher": 28.61,
+      "buildId": null
     }
   ],
   "aktuell": {
-    "zeit": "2027-01-02T20:08:26.081Z",
+    "zeit": "2027-01-02T20:50:29.353Z",
     "ok": true,
-    "dauerS": 52.8,
+    "dauerS": 49.83,
     "budgetS": 360,
     "stufe": 32,
     "routen": [
@@ -53,31 +75,39 @@
     ],
     "faelleGesamt": 12,
     "faelleOk": 12,
-    "lastWaehrend": 21.05,
-    "lastNachher": 28.95,
+    "fehlerquote": 0,
+    "retries": 0,
+    "heapSpitzeBytes": 89455736,
+    "rssSpitzeBytes": 222969856,
+    "lastWaehrend": 21.93,
+    "lastNachher": 28.61,
     "buildId": null
   },
   "trend": {
     "dauer": {
-      "richtung": "steigend",
-      "aenderungS": 4.73,
-      "mittelS": 50.44,
-      "letzterS": 52.8,
-      "vorherS": 48.07
+      "richtung": "fallend",
+      "aenderungS": -2.97,
+      "mittelS": 50.23,
+      "letzterS": 49.83,
+      "vorherS": 52.8
     },
     "lastWaehrend": {
       "richtung": "steigend",
-      "aenderung": 0.52,
-      "mittel": 20.79,
-      "letzter": 21.05,
-      "vorher": 20.53
+      "aenderung": 0.88,
+      "mittel": 21.17,
+      "letzter": 21.93,
+      "vorher": 21.05
     },
     "lastNachher": {
-      "richtung": "steigend",
-      "aenderung": 0.9,
-      "mittel": 28.5,
-      "letzter": 28.95,
-      "vorher": 28.05
+      "richtung": "fallend",
+      "aenderung": -0.34,
+      "mittel": 28.54,
+      "letzter": 28.61,
+      "vorher": 28.95
     }
-  }
+  },
+  "warnungen": [
+    "Last waehrend steigt: +0.88 (letzter 21.93, vorher 21.05)"
+  ],
+  "warnung": "Last waehrend steigt: +0.88 (letzter 21.93, vorher 21.05)"
 }

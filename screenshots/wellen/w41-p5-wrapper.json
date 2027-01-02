@@ -1,0 +1,44 @@
+{
+  "gemessenAm": "2027-01-02T21:06:53.126Z",
+  "quelle": "Wrapperlauf burner-12-lauf.mjs",
+  "exit": 0,
+  "laufDauerS": 360.17,
+  "archivPfad": "screenshots/wellen/archiv/burner-laeufe-2027-01-02T21-05-23-293Z.json",
+  "abschlussRetries": [
+    {
+      "route": "/bereich/einstellungen",
+      "url": "http://127.0.0.1:46423/bereich/einstellungen",
+      "versuche": 2,
+      "ok": true,
+      "retryDauerMs": 599,
+      "gesamtDauerMs": 774,
+      "fehlversuche": [
+        {
+          "versuch": 1,
+          "fehler": "page.goto: Navigation to \"http://127.0.0.1:46423/bereich/einstellungen\" is interrupted by another navigation to \"http://127.0.0.1:46423/bereich/einstellungen\"\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:46423/bereich/einstellungen\", w",
+          "url": "http://127.0.0.1:46423/bereich/einstellungen",
+          "dauerMs": 299
+        }
+      ]
+    }
+  ],
+  "laufRetries": [
+    {
+      "route": "/bereich/einstellungen",
+      "url": "http://127.0.0.1:46423/bereich/einstellungen",
+      "versuche": 2,
+      "ok": true,
+      "retryDauerMs": 599,
+      "gesamtDauerMs": 774,
+      "fehlversuche": [
+        {
+          "versuch": 1,
+          "fehler": "page.goto: Navigation to \"http://127.0.0.1:46423/bereich/einstellungen\" is interrupted by another navigation to \"http://127.0.0.1:46423/bereich/einstellungen\"\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:46423/bereich/einstellungen\", w",
+          "url": "http://127.0.0.1:46423/bereich/einstellungen",
+          "dauerMs": 299
+        }
+      ]
+    }
+  ],
+  "wrapperZeile": "Navigations-Retries: /bereich/einstellungen (http://127.0.0.1:46423/bereich/einstellungen, 2 Versuche, 599 ms Retry)."
+}

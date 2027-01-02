@@ -370,7 +370,7 @@ if (TEIL === "alle") {
     const retries = Array.isArray(teilOut?.details?.offline?.navigationsRetries) ? teilOut.details.offline.navigationsRetries : [];
     if (retries.length > 0) {
       console.log(
-        `W9 P2 [Offline] Navigations-Retries: ${retries.slice(0, 8).map((r) => `${r.route} (${r.versuche} Versuche: ${r.fehlversuche.map((f) => `#${f.versuch}`).join(",")})`).join("; ")}.`,
+        `W9 P2 [Offline] Navigations-Retries: ${retries.slice(0, 8).map((r) => `${r.route ?? r.url} (${r.url ?? "-"}, ${r.versuche} Versuche, ${r.retryDauerMs ?? "?"} ms Retry: ${r.fehlversuche.map((f) => `#${f.versuch}${f.url ? ` ${f.url}` : ""} ${f.dauerMs ?? "?"} ms`).join(",")})`).join("; ")}.`,
       );
     }
   }
@@ -1041,13 +1041,16 @@ try {
             // W40 P5: Offline-Navigation mit Retry nur bei Navigationsabbruch und Diagnose.
             const nav = await mitNavigationsRetry(
               () => wpage.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 15000 }),
-              { maxVersuche: 4, warteMs: 300, schlaf: (ms) => wpage.waitForTimeout(ms) },
+              { maxVersuche: 4, warteMs: 300, url: `${base}${route}`, schlaf: (ms) => wpage.waitForTimeout(ms) },
             );
             if (nav.fehlversuche.length > 0) {
               details.offline.navigationsRetries.push({
                 route,
+                url: nav.url ?? `${base}${route}`,
                 versuche: nav.versuche,
                 ok: nav.ok,
+                retryDauerMs: nav.retryDauerMs,
+                gesamtDauerMs: nav.gesamtDauerMs,
                 fehlversuche: nav.fehlversuche,
               });
             }
@@ -1666,6 +1669,7 @@ details.dauerSekunden = Number(dauer);
 const rot = results.filter((r) => !r.ok);
 console.log("");
 console.log(JSON.stringify({ ok: results.length - rot.length, rot: rot.length, dauerSekunden: Number(dauer), results, details }, null, 2));
+if (TEIL === "alle") console.log(`W9P2_RETRY_DIAGNOSE ${JSON.stringify(details.navigationsRetries ?? [])}`);
 console.log(`\nW9 P2: ${results.length - rot.length}/${results.length} grün, ${rot.length} rot, ${dauer} s.`);
 if (rot.length > 0) {
   for (const r of rot) console.error(`  - ${r.name}: ${r.info}`);

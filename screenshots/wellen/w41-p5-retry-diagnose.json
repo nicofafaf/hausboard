@@ -1,0 +1,82 @@
+{
+  "gemessenAm": "2027-01-02T20:59:10.084Z",
+  "quelle": "npm run check:wellens Abschlusslauf",
+  "exit": 0,
+  "gruen": 37,
+  "rot": 0,
+  "gesamtS": 331.91,
+  "navigationsRetries": [
+    {
+      "route": "/bereich/einstellungen",
+      "url": "http://127.0.0.1:39659/bereich/einstellungen",
+      "versuche": 2,
+      "ok": true,
+      "retryDauerMs": 458,
+      "gesamtDauerMs": 644,
+      "fehlversuche": [
+        {
+          "versuch": 1,
+          "fehler": "page.goto: Navigation to \"http://127.0.0.1:39659/bereich/einstellungen\" is interrupted by another navigation to \"http://127.0.0.1:39659/bereich/einstellungen\"\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:39659/bereich/einstellungen\", w",
+          "url": "http://127.0.0.1:39659/bereich/einstellungen",
+          "dauerMs": 158
+        }
+      ]
+    },
+    {
+      "route": "/figur",
+      "url": "http://127.0.0.1:39659/figur",
+      "versuche": 2,
+      "ok": true,
+      "retryDauerMs": 431,
+      "gesamtDauerMs": 534,
+      "fehlversuche": [
+        {
+          "versuch": 1,
+          "fehler": "page.goto: Navigation to \"http://127.0.0.1:39659/figur\" is interrupted by another navigation to \"http://127.0.0.1:39659/figur\"\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:39659/figur\", waiting until \"domcontentloaded\"\u001b[22m\n",
+          "url": "http://127.0.0.1:39659/figur",
+          "dauerMs": 131
+        }
+      ]
+    }
+  ],
+  "navigationsRetryZeile": "/bereich/einstellungen (http://127.0.0.1:39659/bereich/einstellungen, 2 Versuche, 458 ms Retry); /figur (http://127.0.0.1:39659/figur, 2 Versuche, 431 ms Retry)",
+  "w9p2Ergebnis": {
+    "name": "w9-p2",
+    "ok": true,
+    "s": 52.61,
+    "navigationsRetries": [
+      {
+        "route": "/bereich/einstellungen",
+        "url": "http://127.0.0.1:39659/bereich/einstellungen",
+        "versuche": 2,
+        "ok": true,
+        "retryDauerMs": 458,
+        "gesamtDauerMs": 644,
+        "fehlversuche": [
+          {
+            "versuch": 1,
+            "fehler": "page.goto: Navigation to \"http://127.0.0.1:39659/bereich/einstellungen\" is interrupted by another navigation to \"http://127.0.0.1:39659/bereich/einstellungen\"\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:39659/bereich/einstellungen\", w",
+            "url": "http://127.0.0.1:39659/bereich/einstellungen",
+            "dauerMs": 158
+          }
+        ]
+      },
+      {
+        "route": "/figur",
+        "url": "http://127.0.0.1:39659/figur",
+        "versuche": 2,
+        "ok": true,
+        "retryDauerMs": 431,
+        "gesamtDauerMs": 534,
+        "fehlversuche": [
+          {
+            "versuch": 1,
+            "fehler": "page.goto: Navigation to \"http://127.0.0.1:39659/figur\" is interrupted by another navigation to \"http://127.0.0.1:39659/figur\"\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:39659/figur\", waiting until \"domcontentloaded\"\u001b[22m\n",
+            "url": "http://127.0.0.1:39659/figur",
+            "dauerMs": 131
+          }
+        ]
+      }
+    ]
+  }
+}

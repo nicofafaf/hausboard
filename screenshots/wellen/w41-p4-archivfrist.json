@@ -1,0 +1,30 @@
+{
+  "gemessenAm": "2027-01-02T20:45:49.701Z",
+  "quelleArchivDatei": "w9-p2-fortschritt-2027-01-02T20-03-31-239Z.json",
+  "ttlTage": 30,
+  "laengeAltVorher": 251,
+  "laengeFrischNachher": 358,
+  "bereinigung": {
+    "ttlTage": 30,
+    "jetztMs": 1798923600000,
+    "anzahlVorher": 2,
+    "anzahlNachher": 1,
+    "entferntAnzahl": 1,
+    "entfernt": [
+      "w9-p2-fortschritt-2026-12-01T10-00-00-000Z.json"
+    ]
+  },
+  "aktuell": {
+    "zeit": "2027-01-02T20:00:00.000Z",
+    "anzahl": 1,
+    "aeltesteDatei": "w9-p2-fortschritt-2027-01-01T10-00-00-000Z.json",
+    "aeltesteZeit": "2027-01-01T10:00:00.000Z",
+    "neuesteDatei": "w9-p2-fortschritt-2027-01-01T10-00-00-000Z.json",
+    "groesseBytes": 351
+  },
+  "warnungen": [
+    "Groesse steigt: +7 Bytes (letzter 358 Bytes, vorher 351 Bytes)"
+  ],
+  "warnung": "Groesse steigt: +7 Bytes (letzter 358 Bytes, vorher 351 Bytes)",
+  "verlaufLaeufe": 2
+}

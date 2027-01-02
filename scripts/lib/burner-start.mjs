@@ -530,6 +530,12 @@ export function aktualisiereUebersichtAbschluss(uebersichtDatei, gesamt, archiv 
       : null,
     // W40 P1: Zeitlimit-Trend (Median, 90%-Perzentil) der letzten zehn Laufdauern.
     zeitlimitTrend: gesamt?.zeitlimitTrend ?? null,
+    // W41 P5: Retry-Diagnose des gewaehlten Laufs im Wrapperbericht.
+    navigationsRetries: (() => {
+      const laeufe = Array.isArray(gesamt?.laeufe) ? gesamt.laeufe : [];
+      const gewaehlt = laeufe.find((l) => l?.lauf === gesamt?.gewaehlt) ?? null;
+      return Array.isArray(gewaehlt?.navigationsRetries) ? gewaehlt.navigationsRetries : [];
+    })(),
   };
   fs.mkdirSync(path.dirname(uebersichtDatei), { recursive: true });
   const tmp = `${uebersichtDatei}.tmp-${process.pid}`;
@@ -556,6 +562,13 @@ export function leseLetztenAbschluss(outFile) {
     archivPfad: b.archivPfad ?? null,
     laufDauerS: Number.isFinite(Number(b.laufDauerS)) ? Number(b.laufDauerS) : null,
     zeitlimitTrend: b.zeitlimitTrend ?? null,
+    ...(() => {
+      const laeufe = Array.isArray(b.laeufe) ? b.laeufe : [];
+      const gewaehlt = laeufe.find((l) => l?.lauf === b.gewaehlt) ?? null;
+      return Array.isArray(gewaehlt?.navigationsRetries) && gewaehlt.navigationsRetries.length > 0
+        ? { navigationsRetries: gewaehlt.navigationsRetries }
+        : {};
+    })(),
   };
 }
 

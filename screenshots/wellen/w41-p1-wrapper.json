@@ -1,0 +1,177 @@
+{
+  "gemessenAm": "2027-01-02T21:06:53.126Z",
+  "wrapper": {
+    "exit": 0,
+    "laufDauerS": 360.17,
+    "rotation": {
+      "maxDateien": 10,
+      "bestand": 7,
+      "entferntAnzahl": 0,
+      "entfernt": []
+    },
+    "rotationTrend": {
+      "maxLaeufe": 10,
+      "maxDateien": 10,
+      "laeufe": 3,
+      "bilanz": [
+        {
+          "datei": "burner-laeufe-2027-01-02T19-32-26-187Z.json",
+          "bestand": 10,
+          "maxDateien": 10,
+          "entferntAnzahl": 2,
+          "zeitlimitMs": 948000,
+          "zeitlimitQuelle": "verlauf",
+          "zeit": "2027-01-02T19:32:26.187Z"
+        },
+        {
+          "datei": "burner-laeufe-2027-01-02T20-27-33-456Z.json",
+          "bestand": 6,
+          "maxDateien": 10,
+          "entferntAnzahl": 0,
+          "zeitlimitMs": 948000,
+          "zeitlimitQuelle": "verlauf",
+          "zeit": "2027-01-02T20:27:33.456Z"
+        },
+        {
+          "datei": "burner-laeufe-2027-01-02T21-05-23-293Z.json",
+          "bestand": 7,
+          "maxDateien": 10,
+          "entferntAnzahl": 0,
+          "zeitlimitMs": 1555000,
+          "zeitlimitQuelle": "verlauf",
+          "zeit": "2027-01-02T21:05:23.293Z"
+        }
+      ],
+      "bestandAktuell": 7,
+      "entferntSumme": 2,
+      "entferntMittel": 0.67,
+      "entferntMax": 2,
+      "trend": "gleich",
+      "trendAenderung": 0,
+      "zeitlimitMs": 1555000,
+      "zeitlimitQuelle": "verlauf"
+    },
+    "zeitlimitTrend": {
+      "anzahl": 6,
+      "dauern": [
+        192.17,
+        192.17,
+        473.54,
+        436.55,
+        414.54,
+        513.39
+      ],
+      "medianS": 425.55,
+      "p90S": 493.47,
+      "medianAltS": 192.17,
+      "medianNeuS": 436.55,
+      "medianAenderungS": 244.38,
+      "trend": "steigend",
+      "warnung": "Median steigt: 192,17 s -> 436,55 s ueber 6 Laufdauern"
+    },
+    "zeitlimitAuto": {
+      "basis": "verlauf",
+      "anzahl": 5,
+      "maxDauerS": 513.39,
+      "p90S": 497.45,
+      "p90Faktor": 2.5,
+      "medianTrend": "steigend",
+      "medianSicherheitsfaktor": 1.25,
+      "medianSteigend": true,
+      "sicherheitsFaktor": 1.25,
+      "basisObergrenzeS": 1244,
+      "aufschlagS": 311,
+      "obergrenzeS": 1555,
+      "faktor": 2,
+      "minimumS": 120,
+      "ms": 1555000
+    },
+    "navigationsRetries": [
+      {
+        "route": "/bereich/einstellungen",
+        "url": "http://127.0.0.1:46423/bereich/einstellungen",
+        "versuche": 2,
+        "ok": true,
+        "retryDauerMs": 599,
+        "gesamtDauerMs": 774,
+        "fehlversuche": [
+          {
+            "versuch": 1,
+            "fehler": "page.goto: Navigation to \"http://127.0.0.1:46423/bereich/einstellungen\" is interrupted by another navigation to \"http://127.0.0.1:46423/bereich/einstellungen\"\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:46423/bereich/einstellungen\", w",
+            "url": "http://127.0.0.1:46423/bereich/einstellungen",
+            "dauerMs": 299
+          }
+        ]
+      }
+    ]
+  },
+  "archivPfad": "screenshots/wellen/archiv/burner-laeufe-2027-01-02T21-05-23-293Z.json",
+  "archiv": {
+    "zeitlimitMs": 1555000,
+    "zeitlimitQuelle": "verlauf",
+    "zeitlimitAuto": {
+      "basis": "verlauf",
+      "anzahl": 5,
+      "maxDauerS": 513.39,
+      "p90S": 497.45,
+      "p90Faktor": 2.5,
+      "medianTrend": "steigend",
+      "medianSicherheitsfaktor": 1.25,
+      "medianSteigend": true,
+      "sicherheitsFaktor": 1.25,
+      "basisObergrenzeS": 1244,
+      "aufschlagS": 311,
+      "obergrenzeS": 1555,
+      "faktor": 2,
+      "minimumS": 120,
+      "ms": 1555000
+    },
+    "zeitlimitTrend": {
+      "anzahl": 6,
+      "dauern": [
+        192.17,
+        192.17,
+        473.54,
+        436.55,
+        414.54,
+        513.39
+      ],
+      "medianS": 425.55,
+      "p90S": 493.47,
+      "medianAltS": 192.17,
+      "medianNeuS": 436.55,
+      "medianAenderungS": 244.38,
+      "trend": "steigend",
+      "warnung": "Median steigt: 192,17 s -> 436,55 s ueber 6 Laufdauern"
+    },
+    "laeufe": [
+      {
+        "lauf": 1,
+        "dauerS": 360.17,
+        "zeitlimitMs": 1555000,
+        "zeitlimitQuelle": "verlauf",
+        "erfolg": true,
+        "gruen": 37,
+        "rot": 0,
+        "navigationsRetries": [
+          {
+            "route": "/bereich/einstellungen",
+            "url": "http://127.0.0.1:46423/bereich/einstellungen",
+            "versuche": 2,
+            "ok": true,
+            "retryDauerMs": 599,
+            "gesamtDauerMs": 774,
+            "fehlversuche": [
+              {
+                "versuch": 1,
+                "fehler": "page.goto: Navigation to \"http://127.0.0.1:46423/bereich/einstellungen\" is interrupted by another navigation to \"http://127.0.0.1:46423/bereich/einstellungen\"\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:46423/bereich/einstellungen\", w",
+                "url": "http://127.0.0.1:46423/bereich/einstellungen",
+                "dauerMs": 299
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "gemessenAm": "2027-01-02T20:45:49.689Z",
+  "dauernChronologisch": [
+    192.17,
+    192.17,
+    473.54,
+    436.55,
+    414.54,
+    513.39
+  ],
+  "auto": {
+    "basis": "verlauf",
+    "anzahl": 5,
+    "maxDauerS": 513.39,
+    "p90S": 497.45,
+    "p90Faktor": 2.5,
+    "medianTrend": "steigend",
+    "medianSicherheitsfaktor": 1.25,
+    "medianSteigend": true,
+    "sicherheitsFaktor": 1.25,
+    "basisObergrenzeS": 1244,
+    "aufschlagS": 311,
+    "obergrenzeS": 1555,
+    "faktor": 2,
+    "minimumS": 120,
+    "ms": 1555000
+  },
+  "trend": {
+    "anzahl": 6,
+    "dauern": [
+      192.17,
+      192.17,
+      473.54,
+      436.55,
+      414.54,
+      513.39
+    ],
+    "medianS": 425.55,
+    "p90S": 493.47,
+    "medianAltS": 192.17,
+    "medianNeuS": 436.55,
+    "medianAenderungS": 244.38,
+    "trend": "steigend",
+    "warnung": "Median steigt: 192,17 s -> 436,55 s ueber 6 Laufdauern"
+  },
+  "p90Faktor": 2.5,
+  "sicherheitsFaktor": 1.25
+}

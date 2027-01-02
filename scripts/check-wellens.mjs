@@ -31,7 +31,7 @@ import { bildcacheStatus, bildcacheSelbstprobe } from "./lib/bildcache.mjs";
 import { fuehreBildcacheRotprobeAus } from "./lib/bildcache-rotprobe.mjs";
 import { bildcacheProtokollEintrag, bildcacheTrendStatus, schreibeBildcacheProtokoll } from "./lib/bildcache-kurz.mjs";
 import { hydrationTeilberichtAusErgebnis, hydrationSchwerlastEintrag, schreibeHydrationSchwerlastVerlauf } from "./lib/hydration-matrix.mjs";
-import { fortschrittArchivZusammenfassung, schreibeFortschrittArchivVerlauf } from "./lib/w9p2-offline.mjs";
+import { fortschrittArchivZusammenfassung, schreibeFortschrittArchivVerlauf, navigationsRetryText } from "./lib/w9p2-offline.mjs";
 import { messeLockHeartbeat, lockHeartbeatKurz, lockHeartbeatVerlaufEintrag, schreibeLockHeartbeatVerlauf } from "./lib/lock-heartbeat.mjs";
 import { leseLetztenAbschluss } from "./lib/burner-start.mjs";
 import { bewerteVerwerfen } from "./lib/verwerfen.mjs";
@@ -289,6 +289,17 @@ function letzteZeilen(text, anzahl = 12) {
 }
 
 const MAX_AUSGABE = 16 * 1024 * 1024;
+/** W41 P5: Retry-Diagnosezeile aus der Ausgabe von w9-p2 lesen. */
+function leseW9p2Retries(text) {
+  const m = /^W9P2_RETRY_DIAGNOSE (.+)$/m.exec(String(text ?? ""));
+  if (!m) return [];
+  try {
+    const liste = JSON.parse(m[1]);
+    return Array.isArray(liste) ? liste : [];
+  } catch {
+    return [];
+  }
+}
 const aktiveKinder = new Set();
 let sofortAbbruch = false;
 let sofortAbbruchMs = 0;
@@ -343,6 +354,7 @@ function laufeSkript(eintrag, env) {
         timedOut: false,
         tail: letzteZeilen(`${stdout}\n${stderr || String(error?.message ?? error)}`),
         abgeschnitten,
+        retryDiagnose: leseW9p2Retries(stdout),
       });
     });
     child.on("close", (code) => {
@@ -354,6 +366,7 @@ function laufeSkript(eintrag, env) {
         timedOut: zeitUeberschritten,
         tail: letzteZeilen(`${stdout}\n${stderr}${abgeschnitten ? "\n(Ausgabe gekürzt)" : ""}`),
         abgeschnitten,
+        retryDiagnose: leseW9p2Retries(stdout),
       });
     });
   });
@@ -717,6 +730,7 @@ function berichteErgebnis(eintrag, index, gruppe, res) {
     gruppe,
     tail: res.tail,
     grund,
+    ...(Array.isArray(res.retryDiagnose) && res.retryDiagnose.length > 0 ? { navigationsRetries: res.retryDiagnose } : {}),
   };
 }
 
@@ -997,6 +1011,8 @@ if (process.env.HAUSBOARD_BILDCACHE_ROTPROBE !== "0") {
     bildcacheProtokoll = { fehler: String(error?.message ?? error).slice(0, 180) };
   }
 }
+const navigationsRetries = ergebnisse.flatMap((e) => (Array.isArray(e?.navigationsRetries) ? e.navigationsRetries : []));
+const navigationsRetryZeile = navigationsRetryText(navigationsRetries);
 const bildcacheTrend = bildcacheTrendStatus(bildcacheProtokoll?.auswertung);
 const bildcacheArchivWarnungen = Array.isArray(bildcacheProtokoll?.jahresArchiv?.warnungen)
   ? bildcacheProtokoll.jahresArchiv.warnungen
@@ -1247,6 +1263,7 @@ if (hydrationSchwerlast) {
 console.log(
   `W9P2-Fortschritt-Archiv: ${w9p2FortschrittArchiv?.anzahl ?? 0} Dateien, ${w9p2FortschrittArchiv?.groesseBytes ?? 0} Bytes, aelteste ${w9p2FortschrittArchiv?.aeltesteDatei ?? "-"} (${w9p2FortschrittArchiv?.aeltesteZeit ?? "-"}), Trend Anzahl ${w9p2FortschrittArchiv?.trend?.anzahl?.richtung ?? "?"} (${w9p2FortschrittArchiv?.trend?.anzahl?.aenderung ?? "?"}), Groesse ${w9p2FortschrittArchiv?.trend?.groesseBytes?.richtung ?? "?"} (${w9p2FortschrittArchiv?.trend?.groesseBytes?.aenderung ?? "?"} Bytes), Loeschfrist ${w9p2FortschrittArchiv?.loeschfristTage ?? "?"} Tage, geloescht ${(w9p2FortschrittArchiv?.geloescht ?? []).length}${w9p2FortschrittArchiv?.warnung ? `, Warnung: ${w9p2FortschrittArchiv.warnung}` : ""}.`,
 );
+console.log(`Navigations-Retries: ${navigationsRetryZeile}.`);
 console.log(
   `Lastprotokoll: ${lastProbe.zusammenfassung.punkte} Punkte alle ${(PROBE_MS / 1000).toFixed(1)} s, eigen max ${lastProbe.zusammenfassung.eigenMax}, fremd max ${lastProbe.zusammenfassung.fremdMax}, fremd Mittel ${lastProbe.zusammenfassung.fremdMittel}, Momentan-Fremd max ${lastProbe.zusammenfassung.momentanFremdMax}, Mittel ${lastProbe.zusammenfassung.momentanFremdMittel}.`,
 );
@@ -1297,6 +1314,8 @@ try {
         bildcacheProtokoll,
         bildcacheTrend,
         bildcacheArchivWarnungen,
+        navigationsRetries,
+        navigationsRetryZeile,
         w9p2FortschrittArchiv,
         hydrationTeilbericht: hydrationTeilberichtAusErgebnis(path.join(REPORT_DIR, "..", "w10", "w10-p1-ergebnis.json")),
         hydrationSchwerlast,

@@ -266,31 +266,96 @@ export function istNavigationsAbbruch(fehler) {
   return /interrupted by another navigation|net::ERR_ABORTED/i.test(text);
 }
 
-/** W40 P5: Navigation mit Retry nur bei Navigationsabbruch und vollstaendiger Diagnose. */
+/** W41 P5: Tatsaechliche Abbruch-URL aus einer Playwright-Fehlermeldung lesen. */
+export function extrahiereNavigationsUrl(fehler) {
+  const text = String(fehler?.message ?? fehler ?? "");
+  const m = /Navigation to "([^"]+)"/i.exec(text) || /(https?:\/\/[^\s"']+)/i.exec(text);
+  return m ? (m[1] ?? m[0]) : null;
+}
+
+/** W40 P5/W41 P5: Navigation mit Retry nur bei Navigationsabbruch und vollstaendiger Diagnose (URL, Dauer). */
 export async function mitNavigationsRetry(aktion, optionen = {}) {
   const maxVersuche = Math.max(1, Math.min(10, Math.floor(Number(optionen?.maxVersuche) || 4)));
   const warteMs = Math.max(0, Number(optionen?.warteMs) || 300);
+  const zielUrl = optionen?.url ? String(optionen.url) : null;
   const schlaf = typeof optionen?.schlaf === "function"
     ? optionen.schlaf
     : (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const startMs = Date.now();
+  let retryDauerMs = 0;
+  let letzteUrl = zielUrl;
   const fehlversuche = [];
+  const gesamtDauer = () => Math.max(0, Date.now() - startMs);
   for (let versuch = 1; versuch <= maxVersuche; versuch += 1) {
+    const versuchStart = Date.now();
     try {
       const ergebnis = await aktion(versuch);
-      return { ok: true, ergebnis, versuche: versuch, fehlversuche, fehler: null };
+      return {
+        ok: true,
+        ergebnis,
+        versuche: versuch,
+        fehlversuche,
+        fehler: null,
+        url: zielUrl ?? letzteUrl,
+        retryDauerMs,
+        gesamtDauerMs: gesamtDauer(),
+      };
     } catch (error) {
       const text = String(error?.message ?? error ?? "");
+      const dauerMs = Math.max(0, Date.now() - versuchStart);
+      const abbruchUrl = extrahiereNavigationsUrl(text) ?? zielUrl ?? letzteUrl;
+      letzteUrl = abbruchUrl;
       if (!istNavigationsAbbruch(error)) {
-        return { ok: false, ergebnis: null, versuche: versuch, fehlversuche, fehler: text };
+        return {
+          ok: false,
+          ergebnis: null,
+          versuche: versuch,
+          fehlversuche,
+          fehler: text,
+          url: abbruchUrl,
+          retryDauerMs,
+          gesamtDauerMs: gesamtDauer(),
+        };
       }
-      fehlversuche.push({ versuch, fehler: text.slice(0, 240) });
+      fehlversuche.push({ versuch, fehler: text.slice(0, 240), url: abbruchUrl, dauerMs });
       if (versuch >= maxVersuche) {
-        return { ok: false, ergebnis: null, versuche: versuch, fehlversuche, fehler: text };
+        return {
+          ok: false,
+          ergebnis: null,
+          versuche: versuch,
+          fehlversuche,
+          fehler: text,
+          url: abbruchUrl,
+          retryDauerMs,
+          gesamtDauerMs: gesamtDauer(),
+        };
       }
-      if (warteMs > 0) await schlaf(warteMs);
+      retryDauerMs += dauerMs;
+      if (warteMs > 0) {
+        await schlaf(warteMs);
+        retryDauerMs += warteMs;
+      }
     }
   }
-  return { ok: false, ergebnis: null, versuche: maxVersuche, fehlversuche, fehler: "Navigation fehlgeschlagen" };
+  return {
+    ok: false,
+    ergebnis: null,
+    versuche: maxVersuche,
+    fehlversuche,
+    fehler: "Navigation fehlgeschlagen",
+    url: letzteUrl,
+    retryDauerMs,
+    gesamtDauerMs: gesamtDauer(),
+  };
+}
+
+/** W41 P5: Retry-Diagnose als eine kompakte Zeile mit URL und Retry-Dauer formatieren. */
+export function navigationsRetryText(retries) {
+  const liste = Array.isArray(retries) ? retries : [];
+  if (liste.length === 0) return "keine";
+  return liste
+    .map((r) => `${r?.route ?? r?.url ?? "?"} (${r?.url ?? "-"}, ${Number(r?.versuche) || 0} Versuche, ${Number(r?.retryDauerMs) || 0} ms Retry)`)
+    .join("; ");
 }
 
 /** W41 P4: Loeschfrist fuer W9P2-Archivdateien in Tagen. */

@@ -1,0 +1,30 @@
+{
+  "gemessenAm": "2027-01-02T20:45:49.699Z",
+  "jetztMs": 1798923600000,
+  "quelleLauf": "2027-01-02T18:13:19.370Z",
+  "angelegt": [
+    "bildcache-altbestand-2027.json"
+  ],
+  "warnungen": [],
+  "rotationsIndex": [
+    {
+      "jahr": 2026,
+      "anzahl": 0,
+      "letzteAuslagerung": "2026-12-20T12:00:00.000Z"
+    },
+    {
+      "jahr": 2027,
+      "anzahl": 0,
+      "letzteAuslagerung": "2027-01-02T21:00:00.000Z"
+    }
+  ],
+  "jahrDatei": {
+    "hinweis": "W41 P3: Automatisch angelegtes Jahresarchiv der Bildcache-Altbestaende beim ersten Lauf eines neuen Jahres.",
+    "jahr": 2027,
+    "anzahl": 0,
+    "letzteAuslagerung": "2027-01-02T21:00:00.000Z",
+    "automatischAngelegt": true,
+    "eintraege": []
+  },
+  "zweiterLaufAngelegt": []
+}
