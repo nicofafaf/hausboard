@@ -51,15 +51,21 @@ let kind = null;
 let ok = false;
 const optionen = queueE2eOptionen(process.env.HAUSBOARD_QUEUE_E2E_KURZ === "1");
 const bericht = { ...optionen, verzoegerung: true };
+const tGesamt = Date.now();
 try {
   process.env.HAUSBOARD_QUEUE_LEASE_MS = String(optionen.leaseMs);
   process.env.HAUSBOARD_SW_LEASE_MS = String(optionen.leaseMs);
   shared = await startSharedCheck();
+  bericht.dbMs = Math.round(shared.timings?.dbMs ?? 0);
+  bericht.serverMs = Math.round(shared.timings?.serverMs ?? 0);
   // Der wartende Lauf im Elternprozess nutzt dieselbe Server-Warteschlange.
   process.env.SW_QUEUE_BASE = shared.swBase;
   process.env.SW_BASE = shared.swBase;
   process.env.HAUSBOARD_SHARED_CHECK = "1";
+  const tBrowser = Date.now();
   browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+  bericht.browserMs = Date.now() - tBrowser;
+  bericht.vorlaufMs = Date.now() - tGesamt;
   const kindEnv = {
     ...process.env,
     ...shared.env,
@@ -91,6 +97,8 @@ try {
   }
   const tHalter = Date.now();
   bericht.halterDrinMs = tHalter - tStart;
+  // W27 P3: E2E getrennt vom Server-/Browser-Vorlauf messen (Halter drin bis Seite geladen).
+  const tE2e = Date.now();
 
   // Wartender Browser-Lauf ohne kuenstliche Verzoegerung.
   const ctx = await browser.newContext();
@@ -106,6 +114,7 @@ try {
     textLaenge = await page.evaluate(() => (document.body?.innerText || "").trim().length);
     seiteMs = Date.now() - t0;
   });
+  const e2eMs = Date.now() - tE2e;
   const halterLebt = kind.exitCode === null;
   const warteMs = tErteilt - tWarten;
   const seitHalterMs = tErteilt - tHalter;
@@ -116,11 +125,23 @@ try {
   bericht.textLaenge = textLaenge;
   // Heartbeat muss die Lease ueber maxHalteMs hinaus verlaengert haben; nach
   // maxHalteMs + Restlease wird die Sperre frei (Standard ~70 s, kurz ~3-4 s).
-  ok = seitHalterMs >= optionen.minWarteMs && seitHalterMs <= optionen.maxWarteMs && halterLebt && textLaenge > 0;
+  bericht.e2eMs = e2eMs;
+  bericht.gesamtMs = Date.now() - tGesamt;
+  bericht.zielMs = optionen.zielMs;
+  bericht.zielErreicht = optionen.zielMs == null ? null : e2eMs < optionen.zielMs;
+  ok =
+    seitHalterMs >= optionen.minWarteMs &&
+    seitHalterMs <= optionen.maxWarteMs &&
+    halterLebt &&
+    textLaenge > 0 &&
+    bericht.zielErreicht !== false;
   bericht.ok = ok;
   console.log(
-    `W24/W26 Warteschlange (${optionen.kurz ? "kurz" : "lang"}): Halter hing ${seitHalterMs} ms (${(seitHalterMs / 1000).toFixed(2)} s), ` +
-      `Halter lebte bei Erteilung=${halterLebt}, Seite lud in ${seiteMs} ms (${textLaenge} Zeichen), ok=${ok}`,
+    `W24/W26/W27 Warteschlange (${optionen.kurz ? "kurz" : "lang"}): Halter hing ${seitHalterMs} ms (${(seitHalterMs / 1000).toFixed(2)} s), ` +
+      `Halter lebte bei Erteilung=${halterLebt}, Seite lud in ${seiteMs} ms (${textLaenge} Zeichen), ` +
+      `E2E ${(e2eMs / 1000).toFixed(2)} s` +
+      (optionen.zielMs == null ? "" : ` (Ziel < ${(optionen.zielMs / 1000).toFixed(1)} s: ${bericht.zielErreicht ? "erreicht" : "verfehlt"})`) +
+      `, Vorlauf ${(Number(bericht.vorlaufMs) / 1000).toFixed(2)} s (DB ${(Number(bericht.dbMs) / 1000).toFixed(2)} s, Server ${(Number(bericht.serverMs) / 1000).toFixed(2)} s, Browser ${(Number(bericht.browserMs) / 1000).toFixed(2)} s), ok=${ok}`,
   );
 } catch (error) {
   bericht.fehler = String(error?.stack ?? error);

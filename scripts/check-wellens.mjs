@@ -710,7 +710,7 @@ async function main() {
   skriptEnv.HAUSBOARD_BILD_CACHE = path.join(REPORT_DIR, ".bildcache");
   if (args.queueE2e) {
     const kurz = args.queueE2eKurz;
-    console.log(`Queue-E2E-Vorlauf (echter Halter, ${kurz ? "kurz: 1,2 s Lease / 2,4 s Haltezeit" : "max. 45 s Haltezeit"}) …`);
+    console.log(`Queue-E2E-Vorlauf (echter Halter, ${kurz ? "kurz: 0,8 s Lease / 1,6 s Haltezeit, Ziel unter 5 s E2E" : "max. 45 s Haltezeit"}) …`);
     const qDatei = path.join(REPORT_DIR, "w24-p3.json");
     try {
       fs.rmSync(qDatei, { force: true });
