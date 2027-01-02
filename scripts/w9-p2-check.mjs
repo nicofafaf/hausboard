@@ -43,7 +43,20 @@ const { pool } = await import("./lib/pool.mjs");
 
 const startedAt = Date.now();
 const results = [];
-const details = {};
+const details = { phasen: {} };
+let phasenMarke = startedAt;
+function phaseFertig(name) {
+  const jetzt = Date.now();
+  details.phasen[name] = Number(((jetzt - phasenMarke) / 1000).toFixed(2));
+  phasenMarke = jetzt;
+}
+// W17 P1: Mehrere Seiten teilen sich einen Kontext und Service Worker. Die
+// Zahl ist über die Umgebung einstellbar. Gemessen (Einzellauf, 2. Januar
+// 2027): 3 Seiten 37,0 s (online 8,75 s, offline 3,88 s), 4 Seiten 43,1 s
+// (online 7,95 s, offline 3,02 s, Update-Phase schwankt), 5 Seiten hängen in
+// der Online-Runde. Deshalb bleibt 3 der Standard, aber jede Seite bekommt
+// feste Routen (keine zwei Arbeiter auf derselben Seite).
+const SEITEN = Math.max(1, Math.min(4, Number(process.env.W9_P2_SEITEN ?? 3) || 3));
 function pruefe(name, ok, info) {
   results.push({ name, ok: Boolean(ok), info: String(info ?? "") });
   console.log(`${ok ? "OK  " : "FAIL"} ${name}${info ? ` · ${info}` : ""}`);
@@ -393,6 +406,7 @@ try {
       if (swOriginal) fs.writeFileSync(swPath, swOriginal);
     }
     });
+    phaseFertig("update");
     await ctx.close().catch(() => undefined);
   }
 
@@ -414,16 +428,17 @@ try {
       const online = {};
       // W15 P2: Drei Seiten im selben Kontext laden die Routen gleichzeitig;
       // der Service Worker teilt sich einen Cache, jede Seite prüft nur ihre Route.
-      const onlineSeiten = await Promise.all([0, 1, 2].map(() => ctx.newPage()));
-      await pool(
-        ALLE_ROUTEN.map((route, i) => ({ route, seite: onlineSeiten[i % onlineSeiten.length] })),
-        3,
-        async ({ route, seite }) => {
-          const wpage = seite;
+      const onlineSeiten = await Promise.all(Array.from({ length: SEITEN }, () => ctx.newPage()));
+      // W17 P1: Jede Seite bekommt einen festen Streifen der Routenliste.
+      // Früher konnten zwei Arbeiter dieselbe Seite gleichzeitig benutzen; bei
+      // mehr als drei Seiten führte das zu hängenden Navigationen.
+      await pool(onlineSeiten, SEITEN, async (wpage, nr) => {
+        for (let idx = nr; idx < ALLE_ROUTEN.length; idx += SEITEN) {
+          const route = ALLE_ROUTEN[idx];
           let status = 0;
           let info = null;
           let err = null;
-          // W15: Bei drei parallelen Seiten kann eine Route unter Last einmal
+          // W15: Bei mehreren parallelen Seiten kann eine Route unter Last einmal
           // anlaufen; gleiche Prüfung mit zweitem Versuch (kein Abschwächen).
           for (let versuch = 0; versuch < 4; versuch += 1) {
             status = 0;
@@ -456,9 +471,10 @@ try {
             url: info?.url ?? "",
             err,
           };
-          return null;
-        },
-      );
+        }
+        return null;
+      });
+      phaseFertig("online");
       const onlineFehler = ALLE_ROUTEN.filter((r) => online[r].err || online[r].status >= 400 || online[r].len < 20);
       const shellsImCache = await page.evaluate(async () => {
         const names = (await caches.keys()).filter((n) => n.startsWith("hausboard-shell"));
@@ -530,11 +546,10 @@ try {
       // Offline: Flugmodus-Simulation.
       await ctx.setOffline(true);
       const offline = {};
-      const offlineRoh = await pool(
-        ALLE_ROUTEN.map((route, i) => ({ route, seite: onlineSeiten[i % onlineSeiten.length] })),
-        3,
-        async ({ route, seite }) => {
-          const wpage = seite;
+      const offlineRoh = new Array(ALLE_ROUTEN.length);
+      await pool(onlineSeiten, SEITEN, async (wpage, nr) => {
+        for (let idx = nr; idx < ALLE_ROUTEN.length; idx += SEITEN) {
+          const route = ALLE_ROUTEN[idx];
           let info = null;
           let err = null;
           try {
@@ -548,7 +563,6 @@ try {
                 await wpage.waitForTimeout(400);
               }
             }
-            await wpage.waitForTimeout(300);
             info = await leseTextSicher(wpage);
             // W10: ruhiges Nachfassen, falls die Seite noch einblendet (z. B. Shell-Übergang).
             for (let versuch = 0; versuch < 12 && info && info.len < 40 && !istRuhigeOfflineSeite(info.text); versuch += 1) {
@@ -563,9 +577,10 @@ try {
           } catch (e) {
             err = String(e?.message ?? e).slice(0, 140);
           }
-          return { route, info, err };
-        },
-      );
+          offlineRoh[idx] = { route, info, err };
+        }
+        return null;
+      });
       let okCount = 0;
       let letzterStand = 0;
       let offlineSeite = 0;
@@ -595,6 +610,7 @@ try {
           fehler: err,
         };
       }
+      phaseFertig("offline");
       for (const wp of onlineSeiten.slice(1)) await wp.close().catch(() => undefined);
       details.offline.online = online;
       details.offline.offline = offline;
@@ -777,6 +793,7 @@ try {
           titel: document.title,
         };
       });
+      phaseFertig("reconnect");
       const onlineEinkauf = online["/einkauf"];
       details.reconnect.einkauf = { frisch, onlineLen: onlineEinkauf.len };
       pruefe(

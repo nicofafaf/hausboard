@@ -627,34 +627,39 @@ async function neuerTvKontext(breite = 1280, hoehe = 720) {
 
 // W11: Unter Last (mehrere Arbeiter) kann das gestreamte HTML erst nach der
 // ersten Ankunft vollständig umgeschaltet sein. Deshalb warten, bis der sichtbare
-// Text zweimal hintereinander gleich bleibt (höchstens 4 s zusätzlich).
-async function warteAufStabilenText(page, startMs = 80) {
-  // W16 P1: load-Ereignis (HTML-Stream und Skripte fertig) + Schriften + zwei
-  // gleiche Textproben im 120-ms-Takt. Die frühere zusätzliche networkidle-
-  // Wartezeit kostete je Seite bis zu 700 ms, ohne mehr zu prüfen; Zwischen-
-  // stände mit Ladeplatzhalter bleiben ausgeschlossen.
-  await page.waitForLoadState("load", { timeout: 30000 }).catch(() => undefined);
+// Text mehrfach gleich bleibt.
+// W17 P1: Die Proben laufen in der Seite (ein evaluate statt drei Roundtrips),
+// 3 gleiche Proben im 80-ms-Takt. Kein fester Vorlauf mehr: der erste Text
+// zählt sofort; Ladeplatzhalter dürfen nicht als stabil gelten.
+async function warteAufStabilenText(page, startMs = 0) {
   await page
-    .evaluate(async () => {
-      if (document.fonts && document.fonts.ready) await document.fonts.ready.catch(() => undefined);
-    })
+    .evaluate(
+      async ({ start, takt }) => {
+        try {
+          if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        } catch {
+          // Ohne Schriftschnitt gilt der aktuelle Text.
+        }
+        if (start > 0) await new Promise((r) => setTimeout(r, start));
+        let letzter = "";
+        let gleich = 0;
+        for (let i = 0; i < 75 && gleich < 3; i += 1) {
+          const text = document.body?.innerText || "";
+          const ladeText = /wird geladen|Loading/i.test(text);
+          // Seiten mit Uhr/Countdown wechseln nur Ziffern; für die Stabilität
+          // zählt der Text ohne Zahlen, damit der Scan nicht 9 s auf einen Tick wartet.
+          const normalisiert = text.replace(/\d+/g, "0").replace(/\s+/g, " ").trim();
+          if (normalisiert && !ladeText && normalisiert === letzter) gleich += 1;
+          else {
+            letzter = normalisiert;
+            gleich = 0;
+          }
+          if (gleich < 3) await new Promise((r) => setTimeout(r, takt));
+        }
+      },
+      { start: startMs, takt: 80 },
+    )
     .catch(() => undefined);
-  if (startMs > 0) await page.waitForTimeout(startMs);
-  let letzter = "";
-  let gleich = 0;
-  for (let i = 0; i < 50 && gleich < 3; i += 1) {
-    const text = await page.evaluate(() => document.body.innerText || "").catch(() => "");
-    const ladeText = /wird geladen|Loading/i.test(text);
-    // W16 P1: Seiten mit Uhr/Countdown wechseln nur Ziffern; für die Stabilität
-    // zählt der Text ohne Zahlen, damit der Scan nicht 9 s auf einen Tick wartet.
-    const normalisiert = text.replace(/\d+/g, "0").replace(/\s+/g, " ").trim();
-    if (normalisiert && !ladeText && normalisiert === letzter) gleich += 1;
-    else {
-      letzter = normalisiert;
-      gleich = 0;
-    }
-    if (gleich < 3) await page.waitForTimeout(150);
-  }
 }
 
 async function geheZu(page, route) {
@@ -703,7 +708,7 @@ async function scanneAdmin(page, route, name) {
     wiederholt = true;
     await page.waitForTimeout(600);
     await geheZu(page, route);
-    await warteAufStabilenText(page, 150);
+    await warteAufStabilenText(page, 80);
     text = await page.evaluate(() => document.body.innerText || "");
     treffer = sammleTreffer(route, bereinige(text));
   }
@@ -735,7 +740,7 @@ async function scanneTv(page, route, name) {
   }
   const tNav = Date.now() - t0;
   const t1 = Date.now();
-  await warteAufStabilenText(page, 80);
+  await warteAufStabilenText(page);
   const tWarten = Date.now() - t1;
   const t2 = Date.now();
   // W12 P2: Beleg, dass das Brett im Headless-Lauf sichtbar ist (SVG-Felder/Figuren).
@@ -769,7 +774,7 @@ async function scanneTv(page, route, name) {
     wiederholt = true;
     await page.waitForTimeout(600);
     await geheZu(page, route);
-    await warteAufStabilenText(page, 150);
+    await warteAufStabilenText(page, 80);
     text = await page.evaluate(() => document.body.innerText || "");
     treffer = sammleTreffer(route, bereinige(text));
   }
@@ -810,7 +815,7 @@ try {
       try {
         await geheZu(page, "/tv/familieparty?test_dialog=familieparty-live&brett=2d");
         await page.waitForSelector('[data-brett="sichtbar"][data-fallback="2d"]', { timeout: 20000 }).catch(() => undefined);
-        await warteAufStabilenText(page, 150);
+        await warteAufStabilenText(page, 80);
         brett1920 = await page.evaluate(() => {
           const b = document.querySelector('[data-brett="sichtbar"][data-fallback="2d"]');
           if (!b) return { da: false, kreise: 0, wege: 0 };
