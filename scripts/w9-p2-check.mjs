@@ -44,7 +44,7 @@ const { startTvCheck } = await import("./lib/tv-check-env.mjs");
 const { mitSwSperre } = await import("./lib/sw-sperre.mjs");
 const { pool, mitSwWarteschlange } = await import("./lib/pool.mjs");
 const { leseLast, zaehleEigeneBurner } = await import("./lib/lastmessung.mjs");
-const { FORTSCHRITT_SCHEMA_VERSION, teileOfflineRouten, w9p2FremdLast, w9p2OfflineBudgetMs, offlineResumePlan, resumeFortschrittText, teilFortschrittEintrag, ladeTeilFortschritt, ladeFortschritt, teilRoteGruende, schreibeRotgruendeVerlauf, resumeTeilText } = await import("./lib/w9p2-offline.mjs");
+const { FORTSCHRITT_SCHEMA_VERSION, teileOfflineRouten, w9p2FremdLast, w9p2OfflineBudgetMs, offlineResumePlan, resumeFortschrittText, teilFortschrittEintrag, ladeTeilFortschritt, ladeFortschritt, teilRoteGruende, schreibeRotgruendeVerlauf, resumeTeilText, mitNavigationsRetry } = await import("./lib/w9p2-offline.mjs");
 
 const { W9P2_BUDGET_STANDARD_MS, W9P2_TEILE, W9P2_TEIL_LABEL, w9p2TeilBudgetMs, zeitlimitMs, zeitlimitText } = await import("./lib/skript-limit.mjs");
 
@@ -356,6 +356,7 @@ if (TEIL === "alle") {
       verschobenGrund: teilOut?.verschobenGrund ?? null,
       phasen: teilOut?.details?.phasen ?? null,
       resume: teilOut?.details?.offline?.resume ?? null,
+      navigationsRetries: Array.isArray(teilOut?.details?.offline?.navigationsRetries) ? teilOut.details.offline.navigationsRetries : [],
       schemaVersion: FORTSCHRITT_SCHEMA_VERSION,
       buildId: FORTSCHRITT_BUILD_ID,
       roteGruende: teilRote,
@@ -366,9 +367,16 @@ if (TEIL === "alle") {
     if (teilOut?.details?.offline?.resume?.aktiv) {
       console.log(`W9 P2 [Offline] ${resumeFortschrittText(teilOut.details.offline.resume)}`);
     }
+    const retries = Array.isArray(teilOut?.details?.offline?.navigationsRetries) ? teilOut.details.offline.navigationsRetries : [];
+    if (retries.length > 0) {
+      console.log(
+        `W9 P2 [Offline] Navigations-Retries: ${retries.slice(0, 8).map((r) => `${r.route} (${r.versuche} Versuche: ${r.fehlversuche.map((f) => `#${f.versuch}`).join(",")})`).join("; ")}.`,
+      );
+    }
   }
   const gesamtS = Number(((Date.now() - gesamtStart) / 1000).toFixed(2));
   details.teile = teileErgebnis;
+  details.navigationsRetries = teileErgebnis.offline?.navigationsRetries ?? [];
   details.resume = teileErgebnis.offline?.resume ?? null;
   details.resumeText = resumeFortschrittText(details.resume);
   details.teileResume = Object.fromEntries(
@@ -827,6 +835,7 @@ try {
         phase: "online",
         zwischenDatei: OFFLINE_ZWISCHEN_DATEI,
         resume: resumeInfo,
+        navigationsRetries: [],
       };
       merkeOfflineZwischenstand({
         zeit: new Date().toISOString(),
@@ -1029,16 +1038,20 @@ try {
           let info = null;
           let err = null;
           try {
-            // W12: Offline-Navigation kann unter Last einmal mit ERR_ABORTED abbrechen; zweiter Versuch.
-            for (let versuch = 0; versuch < 2; versuch += 1) {
-              try {
-                await wpage.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 15000 });
-                break;
-              } catch (fehler) {
-                if (versuch === 1) throw fehler;
-                await wpage.waitForTimeout(300);
-              }
+            // W40 P5: Offline-Navigation mit Retry nur bei Navigationsabbruch und Diagnose.
+            const nav = await mitNavigationsRetry(
+              () => wpage.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 15000 }),
+              { maxVersuche: 4, warteMs: 300, schlaf: (ms) => wpage.waitForTimeout(ms) },
+            );
+            if (nav.fehlversuche.length > 0) {
+              details.offline.navigationsRetries.push({
+                route,
+                versuche: nav.versuche,
+                ok: nav.ok,
+                fehlversuche: nav.fehlversuche,
+              });
             }
+            if (!nav.ok) throw new Error(nav.fehler ?? "Navigation fehlgeschlagen");
             info = await leseTextSicher(wpage);
             // W10: ruhiges Nachfassen, falls die Seite noch einblendet (z. B. Shell-Übergang).
             // W32 P2: hoechstens 8 x 150 ms statt 12 x 200 ms.
@@ -1157,7 +1170,7 @@ try {
         okCount === ALLE_ROUTEN.length,
         `${okCount}/${ALLE_ROUTEN.length} grün (${letzterStand} letzter guter Stand, ${offlineSeite} ruhige Offline-Seite, Streifen überall)${
           offlineFehler.length ? `; rot: ${offlineFehler.slice(0, 4).join(" | ")}` : ""
-        }`,
+        }${details.offline.navigationsRetries.length > 0 ? `; Retry: ${details.offline.navigationsRetries.slice(0, 6).map((r) => `${r.route} ${r.versuche}x${r.ok ? "ok" : "rot"}`).join(", ")}` : ""}`,
       );
 
       // W10 P4: dynamische Einzelspiel-Route offline → letzter guter Stand.

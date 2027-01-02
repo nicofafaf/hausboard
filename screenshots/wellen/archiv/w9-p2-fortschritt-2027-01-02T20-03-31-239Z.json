@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "buildId": "aq5cNeSrXC1_LHnkPGO6v",
+  "teile": {
+    "reconnect": {
+      "ok": true,
+      "rot": 0,
+      "results": [
+        {
+          "name": "x",
+          "ok": true
+        }
+      ]
+    }
+  },
+  "roteGruende": {}
+}

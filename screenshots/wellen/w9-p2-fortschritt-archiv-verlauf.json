@@ -1,0 +1,62 @@
+{
+  "hinweis": "W40 P4: Verlauf des W9P2-TTL-Archivs (Anzahl, aelteste Datei, Groesse) mit Trend.",
+  "schemaVersion": 1,
+  "laeufe": [
+    {
+      "zeit": "2027-01-02T20:04:02.409Z",
+      "anzahl": 1,
+      "aeltesteDatei": "w9-p2-fortschritt-2027-01-02T20-03-31-239Z.json",
+      "aeltesteZeit": "2027-01-02T20:03:31.239Z",
+      "neuesteDatei": "w9-p2-fortschritt-2027-01-02T20-03-31-239Z.json",
+      "groesseBytes": 251
+    },
+    {
+      "zeit": "2027-01-02T20:04:57.777Z",
+      "anzahl": 1,
+      "aeltesteDatei": "w9-p2-fortschritt-2027-01-02T20-03-31-239Z.json",
+      "aeltesteZeit": "2027-01-02T20:03:31.239Z",
+      "neuesteDatei": "w9-p2-fortschritt-2027-01-02T20-03-31-239Z.json",
+      "groesseBytes": 251
+    },
+    {
+      "zeit": "2027-01-02T20:16:03.055Z",
+      "anzahl": 1,
+      "aeltesteDatei": "w9-p2-fortschritt-2027-01-02T20-03-31-239Z.json",
+      "aeltesteZeit": "2027-01-02T20:03:31.239Z",
+      "neuesteDatei": "w9-p2-fortschritt-2027-01-02T20-03-31-239Z.json",
+      "groesseBytes": 251
+    },
+    {
+      "zeit": "2027-01-02T20:26:08.472Z",
+      "anzahl": 1,
+      "aeltesteDatei": "w9-p2-fortschritt-2027-01-02T20-03-31-239Z.json",
+      "aeltesteZeit": "2027-01-02T20:03:31.239Z",
+      "neuesteDatei": "w9-p2-fortschritt-2027-01-02T20-03-31-239Z.json",
+      "groesseBytes": 251
+    }
+  ],
+  "aktuell": {
+    "zeit": "2027-01-02T20:26:08.472Z",
+    "anzahl": 1,
+    "aeltesteDatei": "w9-p2-fortschritt-2027-01-02T20-03-31-239Z.json",
+    "aeltesteZeit": "2027-01-02T20:03:31.239Z",
+    "neuesteDatei": "w9-p2-fortschritt-2027-01-02T20-03-31-239Z.json",
+    "groesseBytes": 251
+  },
+  "trend": {
+    "anzahl": {
+      "richtung": "gleich",
+      "aenderung": 0,
+      "mittel": 1,
+      "letzter": 1,
+      "vorher": 1
+    },
+    "groesseBytes": {
+      "richtung": "gleich",
+      "aenderung": 0,
+      "mittel": 251,
+      "letzter": 251,
+      "vorher": 251
+    }
+  }
+}

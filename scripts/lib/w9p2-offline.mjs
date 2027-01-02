@@ -260,6 +260,39 @@ export function schreibeRotgruendeVerlauf(datei, eintrag, optionen = {}) {
   return { datei, verlauf };
 }
 
+/** W40 P5: Erkennt abgebrochene Navigationen (z. B. interrupted by another navigation). */
+export function istNavigationsAbbruch(fehler) {
+  const text = String(fehler?.message ?? fehler ?? "");
+  return /interrupted by another navigation|net::ERR_ABORTED/i.test(text);
+}
+
+/** W40 P5: Navigation mit Retry nur bei Navigationsabbruch und vollstaendiger Diagnose. */
+export async function mitNavigationsRetry(aktion, optionen = {}) {
+  const maxVersuche = Math.max(1, Math.min(10, Math.floor(Number(optionen?.maxVersuche) || 4)));
+  const warteMs = Math.max(0, Number(optionen?.warteMs) || 300);
+  const schlaf = typeof optionen?.schlaf === "function"
+    ? optionen.schlaf
+    : (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const fehlversuche = [];
+  for (let versuch = 1; versuch <= maxVersuche; versuch += 1) {
+    try {
+      const ergebnis = await aktion(versuch);
+      return { ok: true, ergebnis, versuche: versuch, fehlversuche, fehler: null };
+    } catch (error) {
+      const text = String(error?.message ?? error ?? "");
+      if (!istNavigationsAbbruch(error)) {
+        return { ok: false, ergebnis: null, versuche: versuch, fehlversuche, fehler: text };
+      }
+      fehlversuche.push({ versuch, fehler: text.slice(0, 240) });
+      if (versuch >= maxVersuche) {
+        return { ok: false, ergebnis: null, versuche: versuch, fehlversuche, fehler: text };
+      }
+      if (warteMs > 0) await schlaf(warteMs);
+    }
+  }
+  return { ok: false, ergebnis: null, versuche: maxVersuche, fehlversuche, fehler: "Navigation fehlgeschlagen" };
+}
+
 /** W40 P4: TTL-Archiv der W9P2-Fortschritte zusammenfassen (Anzahl, aelteste Datei, Groesse). */
 export function fortschrittArchivZusammenfassung(archivDir) {
   const leer = {

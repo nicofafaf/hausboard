@@ -1,0 +1,2303 @@
+{
+  "erstellt": "2027-01-02T20:08:29.025Z",
+  "filter": {
+    "nur": [
+      "w13"
+    ],
+    "ab": null
+  },
+  "modus": "parallel",
+  "nebenlaeufigkeit": 2,
+  "uhr": null,
+  "uhrIso": null,
+  "startreihenfolge": [
+    {
+      "name": "w13-p2",
+      "gemessenMs": 37766,
+      "lastNormiertMs": 6885,
+      "last": 4.92
+    }
+  ],
+  "last": {
+    "vorher": 0.98,
+    "nachher": 18.09,
+    "eigenVorher": 0,
+    "eigenNachher": 0,
+    "fremdVorher": 0.98,
+    "fremdNachher": 18.09,
+    "momentanVorher": 0,
+    "momentanNachher": 0,
+    "momentanEigenVorher": 0,
+    "momentanEigenNachher": 0,
+    "momentanFremdVorher": 0,
+    "momentanFremdNachher": 0,
+    "momentanArtVorher": "lastarm",
+    "momentanArtNachher": "lastarm",
+    "runnableVorher": 1,
+    "runnableNachher": 1,
+    "artVorher": "lastarm",
+    "artNachher": "lastarm",
+    "art": "lastarm",
+    "artMittel": "fremd"
+  },
+  "lastProbe": {
+    "intervallMs": 10000,
+    "punkte": [
+      {
+        "tMs": 109,
+        "last": {
+          "gesamt": 0.98,
+          "eigen": 0,
+          "fremd": 0.98,
+          "art": "lastarm"
+        },
+        "runnable": 1,
+        "harness": 1,
+        "momentan": {
+          "gesamt": 0,
+          "eigen": 0,
+          "fremd": 0,
+          "art": "lastarm"
+        }
+      },
+      {
+        "tMs": 10117,
+        "last": {
+          "gesamt": 0.83,
+          "eigen": 0,
+          "fremd": 0.83,
+          "art": "lastarm"
+        },
+        "runnable": 1,
+        "harness": 1,
+        "momentan": {
+          "gesamt": 0,
+          "eigen": 0,
+          "fremd": 0,
+          "art": "lastarm"
+        }
+      },
+      {
+        "tMs": 20122,
+        "last": {
+          "gesamt": 0.7,
+          "eigen": 0,
+          "fremd": 0.7,
+          "art": "lastarm"
+        },
+        "runnable": 1,
+        "harness": 1,
+        "momentan": {
+          "gesamt": 0,
+          "eigen": 0,
+          "fremd": 0,
+          "art": "lastarm"
+        }
+      },
+      {
+        "tMs": 36207,
+        "last": {
+          "gesamt": 0.62,
+          "eigen": 0,
+          "fremd": 0.62,
+          "art": "lastarm"
+        },
+        "runnable": 3,
+        "harness": 2,
+        "momentan": {
+          "gesamt": 1,
+          "eigen": 0,
+          "fremd": 1,
+          "art": "lastarm"
+        }
+      },
+      {
+        "tMs": 46208,
+        "last": {
+          "gesamt": 0.75,
+          "eigen": 0,
+          "fremd": 0.75,
+          "art": "lastarm"
+        },
+        "runnable": 2,
+        "harness": 2,
+        "momentan": {
+          "gesamt": 0,
+          "eigen": 0,
+          "fremd": 0,
+          "art": "lastarm"
+        }
+      },
+      {
+        "tMs": 56218,
+        "last": {
+          "gesamt": 1.49,
+          "eigen": 1.49,
+          "fremd": 0,
+          "art": "eigen"
+        },
+        "runnable": 6,
+        "harness": 5,
+        "momentan": {
+          "gesamt": 1,
+          "eigen": 1,
+          "fremd": 0,
+          "art": "eigen"
+        }
+      },
+      {
+        "tMs": 66217,
+        "last": {
+          "gesamt": 2.11,
+          "eigen": 2.11,
+          "fremd": 0,
+          "art": "eigen"
+        },
+        "runnable": 7,
+        "harness": 5,
+        "momentan": {
+          "gesamt": 2,
+          "eigen": 2,
+          "fremd": 0,
+          "art": "eigen"
+        }
+      },
+      {
+        "tMs": 76225,
+        "last": {
+          "gesamt": 3.09,
+          "eigen": 3.09,
+          "fremd": 0,
+          "art": "eigen"
+        },
+        "runnable": 12,
+        "harness": 9,
+        "momentan": {
+          "gesamt": 3,
+          "eigen": 3,
+          "fremd": 0,
+          "art": "eigen"
+        }
+      },
+      {
+        "tMs": 86238,
+        "last": {
+          "gesamt": 4,
+          "eigen": 4,
+          "fremd": 0,
+          "art": "eigen"
+        },
+        "runnable": 14,
+        "harness": 11,
+        "momentan": {
+          "gesamt": 3,
+          "eigen": 3,
+          "fremd": 0,
+          "art": "eigen"
+        }
+      },
+      {
+        "tMs": 90993,
+        "last": {
+          "gesamt": 4.4,
+          "eigen": 4.4,
+          "fremd": 0,
+          "art": "eigen"
+        },
+        "runnable": 1,
+        "harness": 1,
+        "momentan": {
+          "gesamt": 0,
+          "eigen": 0,
+          "fremd": 0,
+          "art": "lastarm"
+        }
+      }
+    ],
+    "zusammenfassung": {
+      "punkte": 10,
+      "eigenMax": 4.4,
+      "fremdMax": 0.98,
+      "fremdMittel": 0.39,
+      "momentanFremdMax": 1,
+      "momentanFremdMittel": 0.1,
+      "momentanHarnessMax": 11,
+      "momentanHarnessMittel": 3.8
+    }
+  },
+  "dbTemplate": {
+    "bauten": 0,
+    "treffer": 2,
+    "zugriffe": 2,
+    "trefferquote": 1,
+    "aufraeumenMs": 0,
+    "aufraeumenAufrufe": 2,
+    "entfernt": 0,
+    "lockMaxMs": 120000,
+    "cacheDir": "/workspace/chats/cff691880753e6c1cff0d2ac/.cache/tv-db",
+    "vorwaermen": {
+      "gebaut": false,
+      "ms": 2,
+      "cacheDir": "/workspace/chats/cff691880753e6c1cff0d2ac/.cache/tv-db"
+    }
+  },
+  "verwerfen": {
+    "aktiv": false,
+    "eigeneMin": 12,
+    "grenzeFremd": 14,
+    "minAufeinanderfolgende": 2,
+    "grenzeMomentanFremd": 20,
+    "minMomentanAufeinanderfolgende": 3,
+    "maxFolge": 0,
+    "maxFolgeMomentan": 0,
+    "verworfen": false,
+    "durch": [],
+    "stelle": null,
+    "stelleMomentan": null,
+    "grund": "kein 12-Burner-Lauf",
+    "fruehAbgebrochen": false,
+    "fruehAbbruchMs": null
+  },
+  "queueE2e": null,
+  "kosten": {
+    "modus": "geteilt",
+    "browserMs": 30,
+    "browserAufrufe": 2,
+    "kontextMs": 14,
+    "kontexte": 2,
+    "seiten": 2,
+    "screenshotMs": 282,
+    "screenshots": 2,
+    "kopien": 0,
+    "trefferfehler": 0,
+    "kopienJeSkript": {},
+    "jeSkript": [
+      {
+        "script": "w13-p2-minigame-echt-check.mjs",
+        "modus": "geteilt",
+        "browserS": 0.03,
+        "browserAufrufe": 2,
+        "kontextS": 0.01,
+        "kontexte": 2,
+        "screenshotS": 0.28,
+        "screenshots": 2,
+        "kopien": 0,
+        "trefferfehler": 0
+      }
+    ],
+    "browserStartMs": 41
+  },
+  "bildcache": {
+    "rot": false,
+    "trefferfehler": 0,
+    "meldung": "Bildcache: 0 Trefferfehler.",
+    "selbstprobe": {
+      "ok": true,
+      "trefferfehler": 2,
+      "rot": true,
+      "faelle": {
+        "schluessel": true,
+        "inhalt": true
+      }
+    }
+  },
+  "bildcacheRotprobe": {
+    "ok": true,
+    "zeit": "2027-01-02T20:04:57.774Z",
+    "dauerS": 8.71,
+    "unter20s": true,
+    "last": {
+      "start": 0.65,
+      "ende": 0.62,
+      "eigeneVorher": 0,
+      "eigeneNachher": 0
+    },
+    "urteil": {
+      "ok": true,
+      "gruende": [],
+      "dauerS": 8.71,
+      "unter20s": true,
+      "trefferfehler": 2,
+      "kopien": 2,
+      "trefferquote": 0.25,
+      "faelle": [
+        "fehlerzustande-handy-de",
+        "handy-en-start"
+      ]
+    },
+    "metrik": {
+      "kopien": 2,
+      "trefferfehler": 2,
+      "screenshots": 8,
+      "kontexte": 2,
+      "modus": "eigen"
+    },
+    "faelle": [
+      {
+        "fall": "fehlerzustande-handy-de",
+        "route": "/test-dialoge?test_dialog=fehler",
+        "blickpunkt": "fehlerzustande-handy-de",
+        "shots": 4,
+        "kopien": 1,
+        "trefferfehler": 1,
+        "trefferquote": 0.25
+      },
+      {
+        "fall": "handy-en-start",
+        "route": "/",
+        "blickpunkt": "handy-en-start",
+        "shots": 4,
+        "kopien": 1,
+        "trefferfehler": 1,
+        "trefferquote": 0.25
+      }
+    ],
+    "gruende": []
+  },
+  "bildcacheProtokoll": {
+    "datei": "/workspace/chats/cff691880753e6c1cff0d2ac/screenshots/wellen/bildcache-rotprobe.json",
+    "laeufe": 18,
+    "auswertung": {
+      "anzahl": 10,
+      "davonOk": 9,
+      "letzteTrefferquote": 0.25,
+      "mittlereTrefferquote": 0.25,
+      "besteTrefferquote": 0.25,
+      "kopienSumme": 20,
+      "trefferfehlerSumme": 20,
+      "jeBildpunkt": {
+        "fehlerzustande-handy-de": {
+          "anzahl": 10,
+          "shotsSumme": 40,
+          "kopienSumme": 10,
+          "trefferfehlerSumme": 10,
+          "trefferquote": 0.25,
+          "mittlereTrefferquote": 0.25,
+          "letzteTrefferquote": 0.25,
+          "minTrefferquote": 0.25,
+          "maxTrefferquote": 0.25,
+          "letzte5Quoten": [
+            0.25,
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "trend": {
+            "richtung": "gleich",
+            "aenderungProzent": 0,
+            "anzahl": 5,
+            "erste": 0.25,
+            "letzte": 0.25,
+            "quoten": [
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25
+            ],
+            "schwelleProzent": 20,
+            "warnungQuote": 0.2,
+            "warnung": null
+          },
+          "zeitreihe": [
+            {
+              "zeit": "2027-01-02T16:03:56.636Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
+            },
+            {
+              "zeit": "2027-01-02T16:31:33.043Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
+            },
+            {
+              "zeit": "2027-01-02T16:41:08.546Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
+            },
+            {
+              "zeit": "2027-01-02T16:46:15.990Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
+            },
+            {
+              "zeit": "2027-01-02T16:54:45.175Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
+            },
+            {
+              "zeit": "2027-01-02T17:12:56.369Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
+            },
+            {
+              "zeit": "2027-01-02T17:21:16.927Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
+            },
+            {
+              "zeit": "2027-01-02T18:00:34.442Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
+            },
+            {
+              "zeit": "2027-01-02T18:13:19.370Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
+            },
+            {
+              "zeit": "2027-01-02T20:04:57.774Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
+            }
+          ]
+        },
+        "handy-en-start": {
+          "anzahl": 10,
+          "shotsSumme": 40,
+          "kopienSumme": 10,
+          "trefferfehlerSumme": 10,
+          "trefferquote": 0.25,
+          "mittlereTrefferquote": 0.25,
+          "letzteTrefferquote": 0.25,
+          "minTrefferquote": 0.25,
+          "maxTrefferquote": 0.25,
+          "letzte5Quoten": [
+            0.25,
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "trend": {
+            "richtung": "gleich",
+            "aenderungProzent": 0,
+            "anzahl": 5,
+            "erste": 0.25,
+            "letzte": 0.25,
+            "quoten": [
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25
+            ],
+            "schwelleProzent": 20,
+            "warnungQuote": 0.2,
+            "warnung": null
+          },
+          "zeitreihe": [
+            {
+              "zeit": "2027-01-02T16:03:56.636Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
+            },
+            {
+              "zeit": "2027-01-02T16:31:33.043Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
+            },
+            {
+              "zeit": "2027-01-02T16:41:08.546Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
+            },
+            {
+              "zeit": "2027-01-02T16:46:15.990Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
+            },
+            {
+              "zeit": "2027-01-02T16:54:45.175Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
+            },
+            {
+              "zeit": "2027-01-02T17:12:56.369Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
+            },
+            {
+              "zeit": "2027-01-02T17:21:16.927Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
+            },
+            {
+              "zeit": "2027-01-02T18:00:34.442Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
+            },
+            {
+              "zeit": "2027-01-02T18:13:19.370Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
+            },
+            {
+              "zeit": "2027-01-02T20:04:57.774Z",
+              "shots": 4,
+              "kopien": 1,
+              "trefferfehler": 1,
+              "trefferquote": 0.25
+            }
+          ]
+        }
+      },
+      "trendWarnungAnzahl": 0,
+      "trendWarnungen": [],
+      "letzte5": {
+        "anzahl": 5,
+        "davonOk": 5,
+        "letzteTrefferquote": 0.25,
+        "mittlereTrefferquote": 0.25,
+        "besteTrefferquote": 0.25,
+        "kopienSumme": 10,
+        "trefferfehlerSumme": 10,
+        "jeBildpunkt": {
+          "fehlerzustande-handy-de": {
+            "anzahl": 5,
+            "shotsSumme": 20,
+            "kopienSumme": 5,
+            "trefferfehlerSumme": 5,
+            "trefferquote": 0.25,
+            "mittlereTrefferquote": 0.25,
+            "letzteTrefferquote": 0.25,
+            "minTrefferquote": 0.25,
+            "maxTrefferquote": 0.25,
+            "letzte5Quoten": [
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25
+            ],
+            "trend": {
+              "richtung": "gleich",
+              "aenderungProzent": 0,
+              "anzahl": 5,
+              "erste": 0.25,
+              "letzte": 0.25,
+              "quoten": [
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25
+              ],
+              "schwelleProzent": 20,
+              "warnungQuote": 0.2,
+              "warnung": null
+            },
+            "zeitreihe": [
+              {
+                "zeit": "2027-01-02T17:12:56.369Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T17:21:16.927Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T18:00:34.442Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T18:13:19.370Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T20:04:57.774Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              }
+            ]
+          },
+          "handy-en-start": {
+            "anzahl": 5,
+            "shotsSumme": 20,
+            "kopienSumme": 5,
+            "trefferfehlerSumme": 5,
+            "trefferquote": 0.25,
+            "mittlereTrefferquote": 0.25,
+            "letzteTrefferquote": 0.25,
+            "minTrefferquote": 0.25,
+            "maxTrefferquote": 0.25,
+            "letzte5Quoten": [
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25
+            ],
+            "trend": {
+              "richtung": "gleich",
+              "aenderungProzent": 0,
+              "anzahl": 5,
+              "erste": 0.25,
+              "letzte": 0.25,
+              "quoten": [
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25
+              ],
+              "schwelleProzent": 20,
+              "warnungQuote": 0.2,
+              "warnung": null
+            },
+            "zeitreihe": [
+              {
+                "zeit": "2027-01-02T17:12:56.369Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T17:21:16.927Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T18:00:34.442Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T18:13:19.370Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T20:04:57.774Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              }
+            ]
+          }
+        },
+        "trendWarnungAnzahl": 0,
+        "trendWarnungen": []
+      },
+      "alle": {
+        "anzahl": 18,
+        "davonOk": 15,
+        "letzteTrefferquote": 0.25,
+        "mittlereTrefferquote": 0.25,
+        "besteTrefferquote": 0.25,
+        "kopienSumme": 36,
+        "trefferfehlerSumme": 36,
+        "jeBildpunkt": {
+          "fehlerzustande-handy-de": {
+            "anzahl": 18,
+            "shotsSumme": 72,
+            "kopienSumme": 18,
+            "trefferfehlerSumme": 18,
+            "trefferquote": 0.25,
+            "mittlereTrefferquote": 0.25,
+            "letzteTrefferquote": 0.25,
+            "minTrefferquote": 0.25,
+            "maxTrefferquote": 0.25,
+            "letzte5Quoten": [
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25
+            ],
+            "trend": {
+              "richtung": "gleich",
+              "aenderungProzent": 0,
+              "anzahl": 5,
+              "erste": 0.25,
+              "letzte": 0.25,
+              "quoten": [
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25
+              ],
+              "schwelleProzent": 20,
+              "warnungQuote": 0.2,
+              "warnung": null
+            },
+            "zeitreihe": [
+              {
+                "zeit": "2027-01-02T14:26:35.833Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T14:49:52.972Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T14:58:01.415Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T15:04:03.556Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T15:24:34.798Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T15:34:41.515Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T15:45:46.187Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T15:55:15.971Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T16:03:56.636Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T16:31:33.043Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T16:41:08.546Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T16:46:15.990Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T16:54:45.175Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T17:12:56.369Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T17:21:16.927Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T18:00:34.442Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T18:13:19.370Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T20:04:57.774Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              }
+            ]
+          },
+          "handy-en-start": {
+            "anzahl": 18,
+            "shotsSumme": 72,
+            "kopienSumme": 18,
+            "trefferfehlerSumme": 18,
+            "trefferquote": 0.25,
+            "mittlereTrefferquote": 0.25,
+            "letzteTrefferquote": 0.25,
+            "minTrefferquote": 0.25,
+            "maxTrefferquote": 0.25,
+            "letzte5Quoten": [
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25
+            ],
+            "trend": {
+              "richtung": "gleich",
+              "aenderungProzent": 0,
+              "anzahl": 5,
+              "erste": 0.25,
+              "letzte": 0.25,
+              "quoten": [
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25
+              ],
+              "schwelleProzent": 20,
+              "warnungQuote": 0.2,
+              "warnung": null
+            },
+            "zeitreihe": [
+              {
+                "zeit": "2027-01-02T14:26:35.833Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T14:49:52.972Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T14:58:01.415Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T15:04:03.556Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T15:24:34.798Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T15:34:41.515Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T15:45:46.187Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T15:55:15.971Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T16:03:56.636Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T16:31:33.043Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T16:41:08.546Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T16:46:15.990Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T16:54:45.175Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T17:12:56.369Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T17:21:16.927Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T18:00:34.442Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T18:13:19.370Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              },
+              {
+                "zeit": "2027-01-02T20:04:57.774Z",
+                "shots": 4,
+                "kopien": 1,
+                "trefferfehler": 1,
+                "trefferquote": 0.25
+              }
+            ]
+          }
+        },
+        "trendWarnungAnzahl": 0,
+        "trendWarnungen": []
+      },
+      "altOhneKopien": {
+        "anzahl": 6,
+        "altbestand": 3,
+        "fehlversuche": 3,
+        "ausgeduennt": 0,
+        "kopienSumme": 0,
+        "trefferfehlerSumme": 6
+      }
+    },
+    "altOhneKopien": 6,
+    "altbestand": 3,
+    "fehlversuche": 3,
+    "altbestandAusgeduennt": 0,
+    "altbestandAusgelagert": 0,
+    "jahresArchiv": {
+      "dateien": [],
+      "anzahl": 0,
+      "rotationsIndex": [
+        {
+          "jahr": 2027,
+          "anzahl": 3,
+          "letzteAuslagerung": "2027-01-02T13:41:42.551Z"
+        }
+      ],
+      "warnungen": [],
+      "ok": true
+    }
+  },
+  "bildcacheTrend": {
+    "status": "ok",
+    "warnungAnzahl": 0,
+    "warnungen": []
+  },
+  "bildcacheArchivWarnungen": [],
+  "w9p2FortschrittArchiv": {
+    "zeit": "2027-01-02T20:04:57.777Z",
+    "anzahl": 1,
+    "aeltesteDatei": "w9-p2-fortschritt-2027-01-02T20-03-31-239Z.json",
+    "aeltesteZeit": "2027-01-02T20:03:31.239Z",
+    "neuesteDatei": "w9-p2-fortschritt-2027-01-02T20-03-31-239Z.json",
+    "groesseBytes": 251,
+    "trend": {
+      "anzahl": {
+        "richtung": "gleich",
+        "aenderung": 0,
+        "mittel": 1,
+        "letzter": 1,
+        "vorher": 1
+      },
+      "groesseBytes": {
+        "richtung": "gleich",
+        "aenderung": 0,
+        "mittel": 251,
+        "letzter": 251,
+        "vorher": 251
+      }
+    },
+    "laeufe": 2,
+    "verlaufDatei": "/workspace/chats/cff691880753e6c1cff0d2ac/screenshots/wellen/w9-p2-fortschritt-archiv-verlauf.json"
+  },
+  "hydrationTeilbericht": null,
+  "hydrationSchwerlast": {
+    "ok": true,
+    "exitCode": 0,
+    "dauerS": 52.8,
+    "budgetS": 360,
+    "stufe": 32,
+    "routen": [
+      "/tv/einkauf",
+      "/tv/budget",
+      "/tv/buehne",
+      "/tv/uebersicht"
+    ],
+    "faelleGesamt": 12,
+    "faelleOk": 12,
+    "lastWaehrend": 21.05,
+    "lastNachher": 28.95,
+    "beleg": "screenshots/w10/w10-p1-ergebnis.json",
+    "verlaufDatei": "/workspace/chats/cff691880753e6c1cff0d2ac/screenshots/wellen/hydration-schwerlast-verlauf.json",
+    "aktuell": {
+      "zeit": "2027-01-02T20:08:26.081Z",
+      "ok": true,
+      "dauerS": 52.8,
+      "budgetS": 360,
+      "stufe": 32,
+      "routen": [
+        "/tv/einkauf",
+        "/tv/budget",
+        "/tv/buehne",
+        "/tv/uebersicht"
+      ],
+      "faelleGesamt": 12,
+      "faelleOk": 12,
+      "lastWaehrend": 21.05,
+      "lastNachher": 28.95,
+      "buildId": null
+    },
+    "trend": {
+      "dauer": {
+        "richtung": "steigend",
+        "aenderungS": 4.73,
+        "mittelS": 50.44,
+        "letzterS": 52.8,
+        "vorherS": 48.07
+      },
+      "lastWaehrend": {
+        "richtung": "steigend",
+        "aenderung": 0.52,
+        "mittel": 20.79,
+        "letzter": 21.05,
+        "vorher": 20.53
+      },
+      "lastNachher": {
+        "richtung": "steigend",
+        "aenderung": 0.9,
+        "mittel": 28.5,
+        "letzter": 28.95,
+        "vorher": 28.05
+      }
+    }
+  },
+  "lockHeartbeat": {
+    "ok": true,
+    "deltaMs": 5000,
+    "heartbeatVorher": 1000000,
+    "heartbeatNachher": 1005000,
+    "heartbeatMs": 5000,
+    "lockMaxMs": 120000,
+    "buildDauerS": 3.56,
+    "ownerPid": 4242,
+    "ownerPidIstKind": true,
+    "eigenOk": true,
+    "fremdOk": false,
+    "fremdUnveraendert": true,
+    "frischStale": false,
+    "altStale": true,
+    "abgelaufenerLockOk": true,
+    "buildHeartbeatOk": true,
+    "buildHeartbeatAnzahl": 2,
+    "buildHeartbeatDeltaMs": 3533,
+    "buildHeartbeatMittelMs": 3403,
+    "buildHeartbeatLastOk": true,
+    "buildHeartbeatLastStufen": [
+      {
+        "eigeneBurner": 0,
+        "ok": true,
+        "mittelDeltaMs": 3403,
+        "minDeltaMs": 3272,
+        "maxDeltaMs": 3533,
+        "spanneMs": 261,
+        "abweichungMittelMs": 0,
+        "abweichungProzent": 0,
+        "last": {
+          "vorher": 0.73,
+          "waehrend": 0.73,
+          "eigeneVorher": 0,
+          "eigeneWaehrend": 0,
+          "nachher": 0.75,
+          "eigeneNachher": 0
+        }
+      },
+      {
+        "eigeneBurner": 4,
+        "ok": true,
+        "mittelDeltaMs": 8988,
+        "minDeltaMs": 8877,
+        "maxDeltaMs": 9099,
+        "spanneMs": 222,
+        "abweichungMittelMs": 5585,
+        "abweichungProzent": 164.1,
+        "last": {
+          "vorher": 0.75,
+          "waehrend": 0.75,
+          "eigeneVorher": 0,
+          "eigeneWaehrend": 4,
+          "nachher": 2.11,
+          "eigeneNachher": 0
+        }
+      },
+      {
+        "eigeneBurner": 8,
+        "ok": true,
+        "mittelDeltaMs": 9614,
+        "minDeltaMs": 8867,
+        "maxDeltaMs": 10360,
+        "spanneMs": 1493,
+        "abweichungMittelMs": 6211,
+        "abweichungProzent": 182.5,
+        "last": {
+          "vorher": 2.11,
+          "waehrend": 2.58,
+          "eigeneVorher": 0,
+          "eigeneWaehrend": 8,
+          "nachher": 4.4,
+          "eigeneNachher": 0
+        }
+      }
+    ],
+    "buildHeartbeatToleranz": {
+      "untenMs": 3272,
+      "obenMs": 10360,
+      "mittelMs": 7335,
+      "spanneMs": 7088
+    },
+    "buildHeartbeatWarnungAnzahl": 0,
+    "buildHeartbeatWarnungen": [],
+    "buildHeartbeatAusreisserStufen": [],
+    "heartbeat": {
+      "pid": 4242,
+      "host": "azznzm4fiq",
+      "token": "eigen",
+      "vorher": 1000000,
+      "nachher": 1005000,
+      "deltaMs": 5000,
+      "eigenOk": true,
+      "fremdOk": false,
+      "fremdUnveraendert": true
+    },
+    "buildHeartbeat": {
+      "eigeneBurner": 0,
+      "ok": true,
+      "anzahl": 2,
+      "builds": [
+        {
+          "buildNr": 1,
+          "eigeneBurner": 0,
+          "buildDauerS": 3.7,
+          "deltaMs": 3272,
+          "heartbeatAnzahl": 13,
+          "heartbeatMs": 250,
+          "startedAt": 1798920301677,
+          "letzterHeartbeatAt": 1798920304949,
+          "pid": 19363,
+          "pidIstKind": true,
+          "token": "31534ee4c4fa1e37",
+          "kindExit": 0,
+          "locksNachBuild": [],
+          "templatesNachBuild": [
+            "hausboard-tv-db-template-ebf6487c6f0d6003"
+          ],
+          "ok": true
+        },
+        {
+          "buildNr": 2,
+          "eigeneBurner": 0,
+          "buildDauerS": 3.98,
+          "deltaMs": 3533,
+          "heartbeatAnzahl": 14,
+          "heartbeatMs": 250,
+          "startedAt": 1798920305386,
+          "letzterHeartbeatAt": 1798920308919,
+          "pid": 19485,
+          "pidIstKind": true,
+          "token": "74a96497f3d5f6ec",
+          "kindExit": 0,
+          "locksNachBuild": [],
+          "templatesNachBuild": [
+            "hausboard-tv-db-template-ebf6487c6f0d6003"
+          ],
+          "ok": true
+        }
+      ],
+      "deltas": [
+        3272,
+        3533
+      ],
+      "mittelDeltaMs": 3403,
+      "minDeltaMs": 3272,
+      "maxDeltaMs": 3533,
+      "spanneMs": 261,
+      "toleranz": {
+        "minMs": 3272,
+        "maxMs": 3533,
+        "mittelMs": 3403,
+        "spanneMs": 261
+      },
+      "ausreisser": [],
+      "warnung": null,
+      "last": {
+        "vorher": 0.73,
+        "waehrend": 0.73,
+        "eigeneVorher": 0,
+        "eigeneWaehrend": 0,
+        "nachher": 0.75,
+        "eigeneNachher": 0
+      },
+      "abweichung": {
+        "mittelMs": 0,
+        "minMs": 0,
+        "maxMs": 0,
+        "prozent": 0
+      }
+    },
+    "buildHeartbeatLast": {
+      "ok": true,
+      "anzahl": 3,
+      "buildsGesamt": 6,
+      "baselineEigeneBurner": 0,
+      "stufen": [
+        {
+          "eigeneBurner": 0,
+          "ok": true,
+          "anzahl": 2,
+          "builds": [
+            {
+              "buildNr": 1,
+              "eigeneBurner": 0,
+              "buildDauerS": 3.7,
+              "deltaMs": 3272,
+              "heartbeatAnzahl": 13,
+              "heartbeatMs": 250,
+              "startedAt": 1798920301677,
+              "letzterHeartbeatAt": 1798920304949,
+              "pid": 19363,
+              "pidIstKind": true,
+              "token": "31534ee4c4fa1e37",
+              "kindExit": 0,
+              "locksNachBuild": [],
+              "templatesNachBuild": [
+                "hausboard-tv-db-template-ebf6487c6f0d6003"
+              ],
+              "ok": true
+            },
+            {
+              "buildNr": 2,
+              "eigeneBurner": 0,
+              "buildDauerS": 3.98,
+              "deltaMs": 3533,
+              "heartbeatAnzahl": 14,
+              "heartbeatMs": 250,
+              "startedAt": 1798920305386,
+              "letzterHeartbeatAt": 1798920308919,
+              "pid": 19485,
+              "pidIstKind": true,
+              "token": "74a96497f3d5f6ec",
+              "kindExit": 0,
+              "locksNachBuild": [],
+              "templatesNachBuild": [
+                "hausboard-tv-db-template-ebf6487c6f0d6003"
+              ],
+              "ok": true
+            }
+          ],
+          "deltas": [
+            3272,
+            3533
+          ],
+          "mittelDeltaMs": 3403,
+          "minDeltaMs": 3272,
+          "maxDeltaMs": 3533,
+          "spanneMs": 261,
+          "toleranz": {
+            "minMs": 3272,
+            "maxMs": 3533,
+            "mittelMs": 3403,
+            "spanneMs": 261
+          },
+          "ausreisser": [],
+          "warnung": null,
+          "last": {
+            "vorher": 0.73,
+            "waehrend": 0.73,
+            "eigeneVorher": 0,
+            "eigeneWaehrend": 0,
+            "nachher": 0.75,
+            "eigeneNachher": 0
+          },
+          "abweichung": {
+            "mittelMs": 0,
+            "minMs": 0,
+            "maxMs": 0,
+            "prozent": 0
+          }
+        },
+        {
+          "eigeneBurner": 4,
+          "ok": true,
+          "anzahl": 2,
+          "builds": [
+            {
+              "buildNr": 3,
+              "eigeneBurner": 4,
+              "buildDauerS": 9.97,
+              "deltaMs": 9099,
+              "heartbeatAnzahl": 36,
+              "heartbeatMs": 250,
+              "startedAt": 1798920310479,
+              "letzterHeartbeatAt": 1798920319578,
+              "pid": 19617,
+              "pidIstKind": true,
+              "token": "a98a24973a30e57d",
+              "kindExit": 0,
+              "locksNachBuild": [],
+              "templatesNachBuild": [
+                "hausboard-tv-db-template-ebf6487c6f0d6003"
+              ],
+              "ok": true
+            },
+            {
+              "buildNr": 4,
+              "eigeneBurner": 4,
+              "buildDauerS": 9.52,
+              "deltaMs": 8877,
+              "heartbeatAnzahl": 29,
+              "heartbeatMs": 250,
+              "startedAt": 1798920320378,
+              "letzterHeartbeatAt": 1798920329255,
+              "pid": 19747,
+              "pidIstKind": true,
+              "token": "fed6b0b1d309bcaa",
+              "kindExit": 0,
+              "locksNachBuild": [],
+              "templatesNachBuild": [
+                "hausboard-tv-db-template-ebf6487c6f0d6003"
+              ],
+              "ok": true
+            }
+          ],
+          "deltas": [
+            9099,
+            8877
+          ],
+          "mittelDeltaMs": 8988,
+          "minDeltaMs": 8877,
+          "maxDeltaMs": 9099,
+          "spanneMs": 222,
+          "toleranz": {
+            "minMs": 8877,
+            "maxMs": 9099,
+            "mittelMs": 8988,
+            "spanneMs": 222
+          },
+          "ausreisser": [],
+          "warnung": null,
+          "last": {
+            "vorher": 0.75,
+            "waehrend": 0.75,
+            "eigeneVorher": 0,
+            "eigeneWaehrend": 4,
+            "nachher": 2.11,
+            "eigeneNachher": 0
+          },
+          "abweichung": {
+            "mittelMs": 5585,
+            "minMs": 5605,
+            "maxMs": 5566,
+            "prozent": 164.1
+          }
+        },
+        {
+          "eigeneBurner": 8,
+          "ok": true,
+          "anzahl": 2,
+          "builds": [
+            {
+              "buildNr": 5,
+              "eigeneBurner": 8,
+              "buildDauerS": 9.69,
+              "deltaMs": 8867,
+              "heartbeatAnzahl": 35,
+              "heartbeatMs": 250,
+              "startedAt": 1798920331514,
+              "letzterHeartbeatAt": 1798920340381,
+              "pid": 19888,
+              "pidIstKind": true,
+              "token": "084741c3e8143942",
+              "kindExit": 0,
+              "locksNachBuild": [],
+              "templatesNachBuild": [
+                "hausboard-tv-db-template-ebf6487c6f0d6003"
+              ],
+              "ok": true
+            },
+            {
+              "buildNr": 6,
+              "eigeneBurner": 8,
+              "buildDauerS": 11.34,
+              "deltaMs": 10360,
+              "heartbeatAnzahl": 41,
+              "heartbeatMs": 250,
+              "startedAt": 1798920341333,
+              "letzterHeartbeatAt": 1798920351693,
+              "pid": 20015,
+              "pidIstKind": true,
+              "token": "3191a24d38f4c15b",
+              "kindExit": 0,
+              "locksNachBuild": [],
+              "templatesNachBuild": [
+                "hausboard-tv-db-template-ebf6487c6f0d6003"
+              ],
+              "ok": true
+            }
+          ],
+          "deltas": [
+            8867,
+            10360
+          ],
+          "mittelDeltaMs": 9614,
+          "minDeltaMs": 8867,
+          "maxDeltaMs": 10360,
+          "spanneMs": 1493,
+          "toleranz": {
+            "minMs": 8867,
+            "maxMs": 10360,
+            "mittelMs": 9614,
+            "spanneMs": 1493
+          },
+          "ausreisser": [],
+          "warnung": null,
+          "last": {
+            "vorher": 2.11,
+            "waehrend": 2.58,
+            "eigeneVorher": 0,
+            "eigeneWaehrend": 8,
+            "nachher": 4.4,
+            "eigeneNachher": 0
+          },
+          "abweichung": {
+            "mittelMs": 6211,
+            "minMs": 5595,
+            "maxMs": 6827,
+            "prozent": 182.5
+          }
+        }
+      ],
+      "toleranzfenster": {
+        "untenMs": 3272,
+        "obenMs": 10360,
+        "mittelMs": 7335,
+        "spanneMs": 7088
+      },
+      "abweichungJeStufe": [
+        {
+          "eigeneBurner": 0,
+          "mittelMs": 0,
+          "minMs": 0,
+          "maxMs": 0,
+          "prozent": 0
+        },
+        {
+          "eigeneBurner": 4,
+          "mittelMs": 5585,
+          "minMs": 5605,
+          "maxMs": 5566,
+          "prozent": 164.1
+        },
+        {
+          "eigeneBurner": 8,
+          "mittelMs": 6211,
+          "minMs": 5595,
+          "maxMs": 6827,
+          "prozent": 182.5
+        }
+      ],
+      "ausreisserSchwelleProzent": 30,
+      "ausreisserStufen": [],
+      "warnungAnzahl": 0,
+      "warnungen": [],
+      "heartbeatMs": 250,
+      "root": "/workspace/chats/cff691880753e6c1cff0d2ac",
+      "anzahlProStufe": 2
+    },
+    "freigabe": {
+      "eigenEntfernt": true,
+      "eigenNochDa": false,
+      "fremdEntfernt": false,
+      "fremdNochDa": true,
+      "fremdNochDaNachAufraeumen": true
+    },
+    "aufraeumen": {
+      "lockMaxMs": 120000,
+      "frischStale": false,
+      "altStale": true,
+      "frischNochDa": true,
+      "altNochDa": false,
+      "entfernt": [
+        "hausboard-tv-db-template-alt.lock"
+      ]
+    },
+    "ownerBeobachtet": {
+      "pid": 19229,
+      "host": "azznzm4fiq",
+      "token": "7876e1c873987375",
+      "startedAt": 1798920298055,
+      "heartbeatAt": 1798920298055,
+      "pidIstKind": true,
+      "beobachtetMs": 305,
+      "lockName": "hausboard-tv-db-template-ebf6487c6f0d6003.lock"
+    },
+    "locksNachBuild": [],
+    "templatesNachBuild": [
+      "hausboard-tv-db-template-ebf6487c6f0d6003"
+    ],
+    "abgelaufenerLock": {
+      "ok": true,
+      "altStale": true,
+      "erneuert": true,
+      "heartbeatDeltaMs": 125000,
+      "nachErneuerungStale": false,
+      "entfernt": [
+        "hausboard-tv-db-template-abgelaufen.lock"
+      ],
+      "altNochDa": false,
+      "neuErneuert": true,
+      "neuStale": false,
+      "neuNochDa": false
+    },
+    "verlaufDatei": "/workspace/chats/cff691880753e6c1cff0d2ac/screenshots/wellen/lock-heartbeat-verlauf.json",
+    "verlauf": [
+      {
+        "zeit": "2027-01-02T14:23:56.784Z",
+        "ok": true,
+        "deltaMs": 5000,
+        "buildDauerS": 4.06,
+        "heartbeatMs": 5000,
+        "abgelaufenerLockOk": true
+      },
+      {
+        "zeit": "2027-01-02T14:26:39.265Z",
+        "ok": true,
+        "deltaMs": 5000,
+        "buildDauerS": 3.4,
+        "heartbeatMs": 5000,
+        "abgelaufenerLockOk": true
+      },
+      {
+        "zeit": "2027-01-02T14:58:14.607Z",
+        "ok": true,
+        "deltaMs": 5000,
+        "buildDeltaMs": 2022,
+        "buildDauerS": 3.33,
+        "heartbeatMs": 5000,
+        "abgelaufenerLockOk": true
+      },
+      {
+        "zeit": "2027-01-02T15:04:17.493Z",
+        "ok": true,
+        "deltaMs": 5000,
+        "buildDeltaMs": 2780,
+        "buildDauerS": 3.68,
+        "heartbeatMs": 5000,
+        "abgelaufenerLockOk": true
+      },
+      {
+        "zeit": "2027-01-02T15:47:48.632Z",
+        "ok": true,
+        "deltaMs": 5000,
+        "buildDeltaMs": 10911,
+        "buildDauerS": 12.24,
+        "heartbeatMs": 5000,
+        "abgelaufenerLockOk": true
+      },
+      {
+        "zeit": "2027-01-02T15:57:20.481Z",
+        "ok": true,
+        "deltaMs": 5000,
+        "buildDeltaMs": 9855,
+        "buildDauerS": 16.71,
+        "heartbeatMs": 5000,
+        "abgelaufenerLockOk": true
+      },
+      {
+        "zeit": "2027-01-02T16:04:59.890Z",
+        "ok": true,
+        "deltaMs": 5000,
+        "buildDeltaMs": 3032,
+        "buildDauerS": 4.34,
+        "heartbeatMs": 5000,
+        "abgelaufenerLockOk": true
+      },
+      {
+        "zeit": "2027-01-02T16:42:04.712Z",
+        "ok": true,
+        "deltaMs": 5000,
+        "buildDeltaMs": 3279,
+        "buildDauerS": 4.06,
+        "heartbeatMs": 5000,
+        "abgelaufenerLockOk": true
+      },
+      {
+        "zeit": "2027-01-02T16:47:19.326Z",
+        "ok": true,
+        "deltaMs": 5000,
+        "buildDeltaMs": 4043,
+        "buildDauerS": 6.63,
+        "heartbeatMs": 5000,
+        "abgelaufenerLockOk": true
+      },
+      {
+        "zeit": "2027-01-02T16:57:22.676Z",
+        "ok": true,
+        "deltaMs": 5000,
+        "buildDeltaMs": 15220,
+        "buildDauerS": 16.61,
+        "heartbeatMs": 5000,
+        "abgelaufenerLockOk": true
+      },
+      {
+        "zeit": "2027-01-02T17:14:15.746Z",
+        "ok": true,
+        "deltaMs": 5000,
+        "buildDeltaMs": 3537,
+        "buildDauerS": 4.56,
+        "heartbeatMs": 5000,
+        "abgelaufenerLockOk": true
+      },
+      {
+        "zeit": "2027-01-02T17:23:06.203Z",
+        "ok": true,
+        "deltaMs": 5000,
+        "buildDeltaMs": 7846,
+        "buildDauerS": 7.98,
+        "heartbeatMs": 5000,
+        "abgelaufenerLockOk": true
+      },
+      {
+        "zeit": "2027-01-02T18:01:56.256Z",
+        "ok": true,
+        "deltaMs": 5000,
+        "buildDeltaMs": 4293,
+        "buildDauerS": 5.55,
+        "heartbeatMs": 5000,
+        "abgelaufenerLockOk": true,
+        "buildHeartbeatWarnungAnzahl": 0,
+        "buildHeartbeatWarnungen": [],
+        "buildHeartbeatAusreisserStufen": [],
+        "buildHeartbeatToleranz": {
+          "untenMs": 4032,
+          "obenMs": 17012,
+          "mittelMs": 10858,
+          "spanneMs": 12980
+        },
+        "buildHeartbeatLast": [
+          {
+            "eigeneBurner": 0,
+            "ok": true,
+            "mittelDeltaMs": 4163,
+            "last": {
+              "vorher": 9.92,
+              "waehrend": 9.92,
+              "eigeneVorher": 1,
+              "eigeneWaehrend": 1,
+              "nachher": 8.71,
+              "eigeneNachher": 1
+            }
+          },
+          {
+            "eigeneBurner": 4,
+            "ok": true,
+            "mittelDeltaMs": 11905,
+            "last": {
+              "vorher": 8.71,
+              "waehrend": 8.71,
+              "eigeneVorher": 1,
+              "eigeneWaehrend": 5,
+              "nachher": 8.09,
+              "eigeneNachher": 1
+            }
+          },
+          {
+            "eigeneBurner": 8,
+            "ok": true,
+            "mittelDeltaMs": 16507,
+            "last": {
+              "vorher": 8.09,
+              "waehrend": 8.09,
+              "eigeneVorher": 1,
+              "eigeneWaehrend": 9,
+              "nachher": 9.16,
+              "eigeneNachher": 1
+            }
+          }
+        ]
+      },
+      {
+        "zeit": "2027-01-02T18:14:30.556Z",
+        "ok": true,
+        "deltaMs": 5000,
+        "buildDeltaMs": 4288,
+        "buildDauerS": 4.6,
+        "heartbeatMs": 5000,
+        "abgelaufenerLockOk": true,
+        "buildHeartbeatWarnungAnzahl": 0,
+        "buildHeartbeatWarnungen": [],
+        "buildHeartbeatAusreisserStufen": [],
+        "buildHeartbeatToleranz": {
+          "untenMs": 4280,
+          "obenMs": 15160,
+          "mittelMs": 9640,
+          "spanneMs": 10880
+        },
+        "buildHeartbeatLast": [
+          {
+            "eigeneBurner": 0,
+            "ok": true,
+            "mittelDeltaMs": 4284,
+            "last": {
+              "vorher": 8.78,
+              "waehrend": 8.78,
+              "eigeneVorher": 0,
+              "eigeneWaehrend": 0,
+              "nachher": 7.81,
+              "eigeneNachher": 0
+            }
+          },
+          {
+            "eigeneBurner": 4,
+            "ok": true,
+            "mittelDeltaMs": 10960,
+            "last": {
+              "vorher": 7.81,
+              "waehrend": 7.5,
+              "eigeneVorher": 0,
+              "eigeneWaehrend": 4,
+              "nachher": 6.93,
+              "eigeneNachher": 0
+            }
+          },
+          {
+            "eigeneBurner": 8,
+            "ok": true,
+            "mittelDeltaMs": 13677,
+            "last": {
+              "vorher": 6.93,
+              "waehrend": 7.01,
+              "eigeneVorher": 0,
+              "eigeneWaehrend": 8,
+              "nachher": 7.92,
+              "eigeneNachher": 0
+            }
+          }
+        ]
+      },
+      {
+        "zeit": "2027-01-02T20:05:52.562Z",
+        "ok": true,
+        "deltaMs": 5000,
+        "buildDeltaMs": 3533,
+        "buildDauerS": 3.56,
+        "heartbeatMs": 5000,
+        "abgelaufenerLockOk": true,
+        "buildHeartbeatWarnungAnzahl": 0,
+        "buildHeartbeatWarnungen": [],
+        "buildHeartbeatAusreisserStufen": [],
+        "buildHeartbeatToleranz": {
+          "untenMs": 3272,
+          "obenMs": 10360,
+          "mittelMs": 7335,
+          "spanneMs": 7088
+        },
+        "buildHeartbeatLast": [
+          {
+            "eigeneBurner": 0,
+            "ok": true,
+            "mittelDeltaMs": 3403,
+            "last": {
+              "vorher": 0.73,
+              "waehrend": 0.73,
+              "eigeneVorher": 0,
+              "eigeneWaehrend": 0,
+              "nachher": 0.75,
+              "eigeneNachher": 0
+            }
+          },
+          {
+            "eigeneBurner": 4,
+            "ok": true,
+            "mittelDeltaMs": 8988,
+            "last": {
+              "vorher": 0.75,
+              "waehrend": 0.75,
+              "eigeneVorher": 0,
+              "eigeneWaehrend": 4,
+              "nachher": 2.11,
+              "eigeneNachher": 0
+            }
+          },
+          {
+            "eigeneBurner": 8,
+            "ok": true,
+            "mittelDeltaMs": 9614,
+            "last": {
+              "vorher": 2.11,
+              "waehrend": 2.58,
+              "eigeneVorher": 0,
+              "eigeneWaehrend": 8,
+              "nachher": 4.4,
+              "eigeneNachher": 0
+            }
+          }
+        ]
+      }
+    ],
+    "deltaTrend": {
+      "trend": "gleich",
+      "aenderungMs": 0,
+      "deltas": [
+        5000,
+        5000,
+        5000,
+        5000,
+        5000,
+        5000,
+        5000,
+        5000,
+        5000,
+        5000,
+        5000,
+        5000,
+        5000,
+        5000,
+        5000
+      ],
+      "vorher": 5000,
+      "letzter": 5000
+    },
+    "buildTrend": {
+      "trend": "fallend",
+      "aenderungMs": -755,
+      "deltas": [
+        2022,
+        2780,
+        10911,
+        9855,
+        3032,
+        3279,
+        4043,
+        15220,
+        3537,
+        7846,
+        4293,
+        4288,
+        3533
+      ],
+      "vorher": 4288,
+      "letzter": 3533
+    },
+    "warnTrend": {
+      "laeufe": 15,
+      "warnungAnzahl": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "warnungSumme": 0,
+      "warnungMax": 0,
+      "warnungTrend": {
+        "trend": "gleich",
+        "aenderungMs": 0,
+        "deltas": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "vorher": 0,
+        "letzter": 0
+      },
+      "warnungenLaeufe": 0,
+      "letzteWarnungen": [],
+      "ausreisserStufen": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "letzteAusreisserStufen": [],
+      "lastJeLauf": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+          {
+            "eigeneBurner": 0,
+            "ok": true,
+            "mittelDeltaMs": 4163,
+            "last": {
+              "vorher": 9.92,
+              "waehrend": 9.92,
+              "eigeneVorher": 1,
+              "eigeneWaehrend": 1,
+              "nachher": 8.71,
+              "eigeneNachher": 1
+            }
+          },
+          {
+            "eigeneBurner": 4,
+            "ok": true,
+            "mittelDeltaMs": 11905,
+            "last": {
+              "vorher": 8.71,
+              "waehrend": 8.71,
+              "eigeneVorher": 1,
+              "eigeneWaehrend": 5,
+              "nachher": 8.09,
+              "eigeneNachher": 1
+            }
+          },
+          {
+            "eigeneBurner": 8,
+            "ok": true,
+            "mittelDeltaMs": 16507,
+            "last": {
+              "vorher": 8.09,
+              "waehrend": 8.09,
+              "eigeneVorher": 1,
+              "eigeneWaehrend": 9,
+              "nachher": 9.16,
+              "eigeneNachher": 1
+            }
+          }
+        ],
+        [
+          {
+            "eigeneBurner": 0,
+            "ok": true,
+            "mittelDeltaMs": 4284,
+            "last": {
+              "vorher": 8.78,
+              "waehrend": 8.78,
+              "eigeneVorher": 0,
+              "eigeneWaehrend": 0,
+              "nachher": 7.81,
+              "eigeneNachher": 0
+            }
+          },
+          {
+            "eigeneBurner": 4,
+            "ok": true,
+            "mittelDeltaMs": 10960,
+            "last": {
+              "vorher": 7.81,
+              "waehrend": 7.5,
+              "eigeneVorher": 0,
+              "eigeneWaehrend": 4,
+              "nachher": 6.93,
+              "eigeneNachher": 0
+            }
+          },
+          {
+            "eigeneBurner": 8,
+            "ok": true,
+            "mittelDeltaMs": 13677,
+            "last": {
+              "vorher": 6.93,
+              "waehrend": 7.01,
+              "eigeneVorher": 0,
+              "eigeneWaehrend": 8,
+              "nachher": 7.92,
+              "eigeneNachher": 0
+            }
+          }
+        ],
+        [
+          {
+            "eigeneBurner": 0,
+            "ok": true,
+            "mittelDeltaMs": 3403,
+            "last": {
+              "vorher": 0.73,
+              "waehrend": 0.73,
+              "eigeneVorher": 0,
+              "eigeneWaehrend": 0,
+              "nachher": 0.75,
+              "eigeneNachher": 0
+            }
+          },
+          {
+            "eigeneBurner": 4,
+            "ok": true,
+            "mittelDeltaMs": 8988,
+            "last": {
+              "vorher": 0.75,
+              "waehrend": 0.75,
+              "eigeneVorher": 0,
+              "eigeneWaehrend": 4,
+              "nachher": 2.11,
+              "eigeneNachher": 0
+            }
+          },
+          {
+            "eigeneBurner": 8,
+            "ok": true,
+            "mittelDeltaMs": 9614,
+            "last": {
+              "vorher": 2.11,
+              "waehrend": 2.58,
+              "eigeneVorher": 0,
+              "eigeneWaehrend": 8,
+              "nachher": 4.4,
+              "eigeneNachher": 0
+            }
+          }
+        ]
+      ],
+      "letzteLast": [
+        {
+          "eigeneBurner": 0,
+          "ok": true,
+          "mittelDeltaMs": 3403,
+          "last": {
+            "vorher": 0.73,
+            "waehrend": 0.73,
+            "eigeneVorher": 0,
+            "eigeneWaehrend": 0,
+            "nachher": 0.75,
+            "eigeneNachher": 0
+          }
+        },
+        {
+          "eigeneBurner": 4,
+          "ok": true,
+          "mittelDeltaMs": 8988,
+          "last": {
+            "vorher": 0.75,
+            "waehrend": 0.75,
+            "eigeneVorher": 0,
+            "eigeneWaehrend": 4,
+            "nachher": 2.11,
+            "eigeneNachher": 0
+          }
+        },
+        {
+          "eigeneBurner": 8,
+          "ok": true,
+          "mittelDeltaMs": 9614,
+          "last": {
+            "vorher": 2.11,
+            "waehrend": 2.58,
+            "eigeneVorher": 0,
+            "eigeneWaehrend": 8,
+            "nachher": 4.4,
+            "eigeneNachher": 0
+          }
+        }
+      ]
+    }
+  },
+  "abschluss": {
+    "abgeschlossen": true,
+    "meldung": "Abschluss: Ziel erreicht (1/1 gueltige Laeufe, gewaehlt Lauf 1); Laufdauer 414.54 s, Archiv screenshots/wellen/archiv/burner-laeufe-2027-01-02T19-32-26-187Z.json.",
+    "gewaehlt": 1,
+    "gueltige": 1,
+    "ziel": 1,
+    "zeit": "2027-01-02T19:32:26.187Z",
+    "quelle": "archiv",
+    "datei": "/workspace/chats/cff691880753e6c1cff0d2ac/screenshots/wellen/archiv/burner-laeufe-2027-01-02T19-32-26-187Z.json",
+    "archivDatei": "/workspace/chats/cff691880753e6c1cff0d2ac/screenshots/wellen/archiv/burner-laeufe-2027-01-02T19-32-26-187Z.json",
+    "archivPfad": "screenshots/wellen/archiv/burner-laeufe-2027-01-02T19-32-26-187Z.json",
+    "laufDauerS": 414.54,
+    "zeitlimitTrend": null
+  },
+  "gruppen": {
+    "sw": [],
+    "parallel": [
+      "w13-p2"
+    ]
+  },
+  "gesamtMs": 90985,
+  "gesamtS": 90.98,
+  "gesamt": 1,
+  "gruen": 1,
+  "rot": 0,
+  "ergebnisse": [
+    {
+      "name": "w13-p2",
+      "datei": "w13-p2-minigame-echt-check.mjs",
+      "wave": "w13",
+      "nummer": 2,
+      "ok": true,
+      "exitCode": 0,
+      "ms": 24102,
+      "s": 24.1,
+      "gruppe": "parallel",
+      "tail": "OK   Echter Raum über Server-Runtime angelegt · code=077907, HTTP 200\nOK   Handy /spiele/familieparty/<code>: Minispiel-Rahmen sichtbar · HTTP 200, data-game=schleuse-horkheim, Phase=-\nOK   Handy-Minigame-UI im English-Modus ohne deutsche Reste · Reste: keine; englisch: Lock\nOK   Handy: Sprachmarke en + englischer Text unter Hydrationsverzoegerung (1200 ms) · Marke=en, 1456 ms, Chunks=25, englisch=Lock, Reste=keine\nOK   TV /tv/familieparty?code=<code>: Seite lädt · HTTP 200\nOK   TV-Minigame-Bühne im English-Modus ohne deutsche Reste · Reste: keine; englisch: Lock, Round, seconds, Keys, Fame\nOK   TV: Sprachmarke en + englischer Text unter Hydrationsverzoegerung (1200 ms) · Marke=en, 1379 ms, Chunks=34, englisch=Lock, Round, seconds, Keys, Fame, Reste=keine\nW13 P2: Minispiel-UI im echten Ablauf (EN) grün.",
+      "grund": ""
+    }
+  ]
+}

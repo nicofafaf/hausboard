@@ -1,0 +1,104 @@
+{
+  "gemessenAm": "2027-01-02T20:28:54.547Z",
+  "wrapper": {
+    "exit": 0,
+    "dauerS": 513.39,
+    "rotation": {
+      "maxDateien": 10,
+      "bestand": 6,
+      "entferntAnzahl": 0,
+      "entfernt": []
+    },
+    "rotationTrend": {
+      "maxLaeufe": 10,
+      "maxDateien": 10,
+      "laeufe": 2,
+      "bilanz": [
+        {
+          "datei": "burner-laeufe-2027-01-02T19-32-26-187Z.json",
+          "bestand": 10,
+          "maxDateien": 10,
+          "entferntAnzahl": 2,
+          "zeitlimitMs": 948000,
+          "zeitlimitQuelle": "verlauf",
+          "zeit": "2027-01-02T19:32:26.187Z"
+        },
+        {
+          "datei": "burner-laeufe-2027-01-02T20-27-33-456Z.json",
+          "bestand": 6,
+          "maxDateien": 10,
+          "entferntAnzahl": 0,
+          "zeitlimitMs": 948000,
+          "zeitlimitQuelle": "verlauf",
+          "zeit": "2027-01-02T20:27:33.456Z"
+        }
+      ],
+      "bestandAktuell": 6,
+      "entferntSumme": 2,
+      "entferntMittel": 1,
+      "entferntMax": 2,
+      "trend": "fallend",
+      "trendAenderung": -2,
+      "zeitlimitMs": 948000,
+      "zeitlimitQuelle": "verlauf"
+    },
+    "zeitlimitTrend": {
+      "anzahl": 5,
+      "dauern": [
+        192.17,
+        192.17,
+        473.54,
+        436.55,
+        414.54
+      ],
+      "medianS": 414.54,
+      "p90S": 458.74,
+      "medianAltS": 192.17,
+      "medianNeuS": 436.55,
+      "medianAenderungS": 244.38,
+      "trend": "steigend",
+      "warnung": "Median steigt: 192,17 s -> 436,55 s ueber 5 Laufdauern"
+    }
+  },
+  "archivPfad": "screenshots/wellen/archiv/burner-laeufe-2027-01-02T20-27-33-456Z.json",
+  "archiv": {
+    "zeitlimitMs": 948000,
+    "zeitlimitQuelle": "verlauf",
+    "zeitlimitTrend": {
+      "anzahl": 5,
+      "dauern": [
+        192.17,
+        192.17,
+        473.54,
+        436.55,
+        414.54
+      ],
+      "medianS": 414.54,
+      "p90S": 458.74,
+      "medianAltS": 192.17,
+      "medianNeuS": 436.55,
+      "medianAenderungS": 244.38,
+      "trend": "steigend",
+      "warnung": "Median steigt: 192,17 s -> 436,55 s ueber 5 Laufdauern"
+    },
+    "rotation": {
+      "maxDateien": 10,
+      "bestand": 6,
+      "entferntAnzahl": 0,
+      "entfernt": []
+    },
+    "laeufe": [
+      {
+        "lauf": 1,
+        "dauerS": 513.39,
+        "zeitlimitMs": 948000,
+        "zeitlimitQuelle": "verlauf",
+        "erfolg": true,
+        "gruen": 37,
+        "rot": 0,
+        "startLast": 2.24,
+        "endeLast": 9.51
+      }
+    ]
+  }
+}

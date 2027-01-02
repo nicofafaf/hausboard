@@ -1,0 +1,83 @@
+{
+  "hinweis": "W40 P2: Verlauf der optionalen Hydrations-Schwerlastlaeufe (Stufe 32, vier TV-Routen) mit Dauer- und Lasttrend.",
+  "schemaVersion": 1,
+  "laeufe": [
+    {
+      "zeit": "2027-01-02T18:32:17.801Z",
+      "ok": true,
+      "dauerS": 48.07,
+      "budgetS": 360,
+      "stufe": 32,
+      "routen": [
+        "/tv/einkauf",
+        "/tv/budget",
+        "/tv/buehne",
+        "/tv/uebersicht"
+      ],
+      "faelleGesamt": 12,
+      "faelleOk": 12,
+      "lastWaehrend": 20.53,
+      "lastNachher": 28.05,
+      "buildId": "ZqNybZJc55GfudIw3KawA"
+    },
+    {
+      "zeit": "2027-01-02T20:08:26.081Z",
+      "ok": true,
+      "dauerS": 52.8,
+      "budgetS": 360,
+      "stufe": 32,
+      "routen": [
+        "/tv/einkauf",
+        "/tv/budget",
+        "/tv/buehne",
+        "/tv/uebersicht"
+      ],
+      "faelleGesamt": 12,
+      "faelleOk": 12,
+      "lastWaehrend": 21.05,
+      "lastNachher": 28.95,
+      "buildId": null
+    }
+  ],
+  "aktuell": {
+    "zeit": "2027-01-02T20:08:26.081Z",
+    "ok": true,
+    "dauerS": 52.8,
+    "budgetS": 360,
+    "stufe": 32,
+    "routen": [
+      "/tv/einkauf",
+      "/tv/budget",
+      "/tv/buehne",
+      "/tv/uebersicht"
+    ],
+    "faelleGesamt": 12,
+    "faelleOk": 12,
+    "lastWaehrend": 21.05,
+    "lastNachher": 28.95,
+    "buildId": null
+  },
+  "trend": {
+    "dauer": {
+      "richtung": "steigend",
+      "aenderungS": 4.73,
+      "mittelS": 50.44,
+      "letzterS": 52.8,
+      "vorherS": 48.07
+    },
+    "lastWaehrend": {
+      "richtung": "steigend",
+      "aenderung": 0.52,
+      "mittel": 20.79,
+      "letzter": 21.05,
+      "vorher": 20.53
+    },
+    "lastNachher": {
+      "richtung": "steigend",
+      "aenderung": 0.9,
+      "mittel": 28.5,
+      "letzter": 28.95,
+      "vorher": 28.05
+    }
+  }
+}

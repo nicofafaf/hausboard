@@ -1,0 +1,27 @@
+{
+  "gemessenAm": "2027-01-02T20:03:30.974Z",
+  "stagnationTage": 30,
+  "jahreswechsel": {
+    "ok": false,
+    "warnungen": [
+      "Jahreswechsel: Jahresarchiv 2026 fehlt fuer 2027"
+    ]
+  },
+  "stagnation": {
+    "ok": false,
+    "warnungen": [
+      "Stagnation: keine Auslagerung seit 73 Tagen (Jahr 2026, letzte 2026-01-01T00:00:00.000Z, Schwelle 30 Tage)"
+    ]
+  },
+  "echterIndex": [
+    {
+      "jahr": 2027,
+      "anzahl": 3,
+      "letzteAuslagerung": "2027-01-02T13:41:42.551Z"
+    }
+  ],
+  "echteWarnungen": {
+    "ok": true,
+    "warnungen": []
+  }
+}

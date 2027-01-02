@@ -1,0 +1,45 @@
+{
+  "gemessenAm": "2027-01-02T20:04:02.410Z",
+  "w9p2Lauf": {
+    "budgetMs": 12000,
+    "fortsetzen": true,
+    "alteProgressDatei": "screenshots/wellen/w9-p2-fortschritt.json",
+    "archiviert": true
+  },
+  "zusammenfassung": {
+    "archivDir": "/workspace/chats/cff691880753e6c1cff0d2ac/screenshots/wellen/archiv",
+    "anzahl": 1,
+    "aeltesteDatei": "w9-p2-fortschritt-2027-01-02T20-03-31-239Z.json",
+    "aeltesteZeit": "2027-01-02T20:03:31.239Z",
+    "neuesteDatei": "w9-p2-fortschritt-2027-01-02T20-03-31-239Z.json",
+    "groesseBytes": 251
+  },
+  "verlauf": {
+    "datei": "screenshots/wellen/w9-p2-fortschritt-archiv-verlauf.json",
+    "laeufe": 1,
+    "aktuell": {
+      "zeit": "2027-01-02T20:04:02.409Z",
+      "anzahl": 1,
+      "aeltesteDatei": "w9-p2-fortschritt-2027-01-02T20-03-31-239Z.json",
+      "aeltesteZeit": "2027-01-02T20:03:31.239Z",
+      "neuesteDatei": "w9-p2-fortschritt-2027-01-02T20-03-31-239Z.json",
+      "groesseBytes": 251
+    },
+    "trend": {
+      "anzahl": {
+        "richtung": "zu-wenig-daten",
+        "aenderung": null,
+        "mittel": 1,
+        "letzter": 1,
+        "vorher": null
+      },
+      "groesseBytes": {
+        "richtung": "zu-wenig-daten",
+        "aenderung": null,
+        "mittel": 251,
+        "letzter": 251,
+        "vorher": null
+      }
+    }
+  }
+}

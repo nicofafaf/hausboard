@@ -1,0 +1,35 @@
+{
+  "gemessenAm": "2027-01-02T20:03:30.973Z",
+  "archivDir": "screenshots/wellen/archiv",
+  "dauernNeuesteZuerst": [
+    414.54,
+    436.55,
+    473.54,
+    192.17,
+    192.17
+  ],
+  "dauernChronologisch": [
+    192.17,
+    192.17,
+    473.54,
+    436.55,
+    414.54
+  ],
+  "trend": {
+    "anzahl": 5,
+    "dauern": [
+      192.17,
+      192.17,
+      473.54,
+      436.55,
+      414.54
+    ],
+    "medianS": 414.54,
+    "p90S": 458.74,
+    "medianAltS": 192.17,
+    "medianNeuS": 436.55,
+    "medianAenderungS": 244.38,
+    "trend": "steigend",
+    "warnung": "Median steigt: 192,17 s -> 436,55 s ueber 5 Laufdauern"
+  }
+}
