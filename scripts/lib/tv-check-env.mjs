@@ -182,6 +182,12 @@ function runDbPrepare(url) {
 // Postgres neu; das spart initdb, Migrationen und Seed pro Lauf.
 export const PG_TEMPLATE_VERSION = "w29-pg-template-1";
 
+/** W30 P3: Konfigurierbarer Cache-Ordner fuer das DB-Template. */
+export function pgTemplateCacheDir() {
+  const env = String(process.env.HAUSBOARD_TV_DB_CACHE ?? "").trim();
+  return env ? path.resolve(env) : os.tmpdir();
+}
+
 export function pgTemplateKey() {
   const h = createHash("sha256");
   h.update(`${PG_TEMPLATE_VERSION}|${process.env.HAUSBOARD_SEED_PRUEFDATEN ?? ""}|`);
@@ -223,7 +229,7 @@ function postgresStarten(bin, dataDir, sockDir, pgLog, port) {
 }
 
 export function raeumePgTemplatesAuf(optionen = {}) {
-  const tmpDir = optionen.tmpDir ?? os.tmpdir();
+  const tmpDir = optionen.tmpDir ?? pgTemplateCacheDir();
   const aktuell = optionen.aktuell ?? "";
   const version = optionen.version ?? PG_TEMPLATE_VERSION;
   const jetzt = Number(optionen.jetzt) || Date.now();
@@ -280,7 +286,9 @@ export function raeumePgTemplatesAuf(optionen = {}) {
 
 async function ensurePgTemplate(bin) {
   const key = pgTemplateKey();
-  const ziel = path.join(os.tmpdir(), `hausboard-tv-db-template-${key}`);
+  const cacheDir = pgTemplateCacheDir();
+  fs.mkdirSync(cacheDir, { recursive: true });
+  const ziel = path.join(cacheDir, `hausboard-tv-db-template-${key}`);
   const fertig = path.join(ziel, "pgdata", "PG_VERSION");
   const metaDatei = path.join(ziel, "template.json");
   const vorhanden = () => {
@@ -377,10 +385,12 @@ export async function waermePgTemplateVor() {
   const bin = findPgBin();
   if (!bin) throw new Error("Postgres-Binaries nicht gefunden.");
   const t = Date.now();
-  const ziel = path.join(os.tmpdir(), `hausboard-tv-db-template-${pgTemplateKey()}`);
+  const cacheDir = pgTemplateCacheDir();
+  fs.mkdirSync(cacheDir, { recursive: true });
+  const ziel = path.join(cacheDir, `hausboard-tv-db-template-${pgTemplateKey()}`);
   const warDa = fs.existsSync(path.join(ziel, "template.json")) && fs.existsSync(path.join(ziel, "pgdata", "PG_VERSION"));
   const pfad = await ensurePgTemplate(bin);
-  return { pfad, ms: Date.now() - t, gebaut: !warDa };
+  return { pfad, ms: Date.now() - t, gebaut: !warDa, cacheDir };
 }
 
 export function secret() {

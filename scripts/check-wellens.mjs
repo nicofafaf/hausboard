@@ -727,7 +727,9 @@ async function main() {
   // Lauf den Queue-E2E-Vorlauf unter 5 s haelt.
   try {
     const vor = await waermePgTemplateVor();
-    if (vor.gebaut) console.log(`DB-Template vorgewaermt in ${(vor.ms / 1000).toFixed(1)} s.`);
+    console.log(
+      `DB-Template ${vor.gebaut ? "gebaut (Cache-Miss)" : "Treffer (Cache-Hit)"} in ${(vor.ms / 1000).toFixed(2)} s, Cache ${vor.cacheDir}.`,
+    );
   } catch (error) {
     console.log(`DB-Template nicht vorgewaermt (${String(error?.message ?? error).split("\n")[0]}).`);
   }
