@@ -26,6 +26,7 @@ import { pathToFileURL } from "node:url";
 
 import { startSharedCheck } from "./lib/tv-check-env.mjs";
 import { leseLast, zaehleEigeneBurner, teileLast, klassifiziereLauf, leseMomentanLast, messeCpuLast, teileMomentan } from "./lib/lastmessung.mjs";
+import { bildcacheStatus } from "./lib/bildcache.mjs";
 
 const ROOT = process.cwd();
 const SCRIPTS_DIR = path.join(ROOT, "scripts");
@@ -797,7 +798,13 @@ try {
 }
 
 const gesamtMs = Date.now() - startGesamt;
-const rot = ergebnisse.filter((e) => !e.ok);
+const kosten = leseKosten(KOSTEN_LOG);
+// W22 P5: Bildcache-Trefferfehler sind ein roter Pruefpunkt.
+const bildcache = bildcacheStatus(kosten);
+const rot = [
+  ...ergebnisse.filter((e) => !e.ok),
+  ...(bildcache.rot ? [{ name: "Bildcache", ok: false, grund: bildcache.meldung, tail: "", code: 1, timedOut: false }] : []),
+];
 
 // Ausgabe in stabiler Reihenfolge: Welle, dann Punkt.
 for (const e of ergebnisse) {
@@ -829,7 +836,6 @@ console.log(
   `gesamt  ${String(ergebnisse.length).padStart(6)}  ${String(ergebnisse.length - rot.length).padStart(5)}  ${String(rot.length).padStart(4)}   ${dauer(gesamtMs)}`,
 );
 console.log(`Modus: ${modusText}`);
-const kosten = leseKosten(KOSTEN_LOG);
 kosten.browserStartMs = geteilterBrowserStartMs;
 kosten.jeSkript.sort((a, b) => b.screenshotS - a.screenshotS || b.kontextS - a.kontextS);
 console.log(
@@ -880,6 +886,7 @@ try {
         startreihenfolge,
         last: lastBericht(lastVorher, lastNachher, eigeneVorher, eigeneNachher, momentanVorher, momentanNachher, runnableVorher, runnableNachher),
         kosten,
+        bildcache,
         gruppen: {
           sw: plan.filter((p) => p.gruppe === "sw").map((p) => p.eintrag.name),
           parallel: plan.filter((p) => p.gruppe === "parallel").map((p) => p.eintrag.name),
@@ -887,7 +894,7 @@ try {
         gesamtMs,
         gesamtS: Number((gesamtMs / 1000).toFixed(2)),
         gesamt: ergebnisse.length,
-        gruen: ergebnisse.length - rot.length,
+        gruen: ergebnisse.length - ergebnisse.filter((e) => !e.ok).length,
         rot: rot.length,
         ergebnisse,
       },
