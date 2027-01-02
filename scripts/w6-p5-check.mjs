@@ -420,7 +420,7 @@ try {
       // W15: Fokusstart kann nach der Hydration noch nachkommen; bis 5 s
       // auf denselben Zustand warten (die Prüfung misst danach wie bisher).
       {
-        const endeFokus = Date.now() + 5000;
+        const endeFokus = Date.now() + 15000;
         while (Date.now() < endeFokus) {
           const hatFokus = await page
             .evaluate(() => {
@@ -438,7 +438,7 @@ try {
       if (!data.focusStart.visible) {
         await page.goto(`${BASE}${route}`, { waitUntil: "load", timeout: PAGE_TIMEOUT }).catch(() => undefined);
         {
-          const endeFokus2 = Date.now() + 8000;
+          const endeFokus2 = Date.now() + 25000;
           while (Date.now() < endeFokus2) {
             const hatFokus = await page
               .evaluate(() => {

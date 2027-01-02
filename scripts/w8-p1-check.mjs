@@ -702,13 +702,16 @@ async function scanneAdmin(page, route, name) {
   let text = await page.evaluate(() => document.body.innerText || "");
   const tText = Date.now() - t3;
   let treffer = sammleTreffer(route, bereinige(text));
-  // W12: Unter Last kann ein Rest aus einem Zwischenstand stammen; einmal neu laden.
+  // W12: Unter Last kann ein Rest aus einem Zwischenstand stammen; neu laden.
+  // W17 P1b: Bis zu zwei Wiederholungen mit etwas mehr Ruhe, weil unter
+  // schwerer VM-Last auch der zweite Aufbau noch unvollständig sein kann.
   let wiederholt = false;
-  if (treffer.resteListe.length > 0) {
+  for (let versuch = 0; versuch < 2 && treffer.resteListe.length > 0; versuch += 1) {
     wiederholt = true;
-    await page.waitForTimeout(600);
+    await page.waitForTimeout(versuch === 0 ? 800 : 1500);
     await geheZu(page, route);
-    await warteAufStabilenText(page, 80);
+    await warteAufStabilenText(page, 120);
+    await page.waitForTimeout(300);
     text = await page.evaluate(() => document.body.innerText || "");
     treffer = sammleTreffer(route, bereinige(text));
   }

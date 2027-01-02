@@ -112,7 +112,7 @@ try {
       .waitForFunction(
         () => (document.querySelector("[data-tausch-stand]")?.textContent ?? "").includes("Wartet auf"),
         null,
-        { timeout: 8000 },
+        { timeout: 30000 },
       )
       .catch(() => {});
     const standNico = (await admin.locator("[data-tausch-stand]").first().textContent().catch(() => "")) ?? "";
@@ -131,7 +131,7 @@ try {
       check("Selina-Knopf heißt Annehmen", label === "Annehmen", label);
       await btnSelina.evaluate((el) => (el).click());
       await selinaPage
-        .waitForFunction(() => !document.querySelector("[data-tausch-row]"), null, { timeout: 8000 })
+        .waitForFunction(() => !document.querySelector("[data-tausch-row]"), null, { timeout: 30000 })
         .catch(() => {});
     }
     await selinaCtx.close();

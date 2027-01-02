@@ -121,10 +121,18 @@ export async function klickeSicher(page, selector, { timeout = 20000, minW = 2, 
         // (Bewegung/Abdeckung) hängen, obwohl das Element sichtbar im Bild
         // liegt. Dann löst ein echter DOM-Klick den Handler aus; die Prüfung
         // misst danach weiter den echten Zustand (z. B. Banner geschlossen).
-        await page.evaluate((sel) => {
-          const el = document.querySelector(sel);
-          if (el instanceof HTMLElement) el.click();
-        }, selector);
+        try {
+          await page.evaluate((sel) => {
+            const el = document.querySelector(sel);
+            if (el instanceof HTMLElement) el.click();
+          }, selector);
+        } catch (error) {
+          // W17 P1c: Startet der Klick sofort eine Navigation, ist der
+          // Ausführungskontext weg, bevor evaluate zurückkommt. Der Klick ist
+          // dann trotzdem ausgelöst; nicht in eine Warteschleife laufen.
+          if (/Execution context was destroyed|navigat/i.test(String(error?.message ?? error))) return true;
+          throw error;
+        }
       }
       return true;
     } catch (error) {

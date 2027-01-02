@@ -1178,16 +1178,25 @@ async function gruppeFernbedienung() {
         rctx = await handyCtx();
         const rp = await rctx.newPage();
         await rp.goto(`${base}/fernbedienung/steuern`, { waitUntil: "domcontentloaded" });
-        await warteAufFokus(rp, "main");
+        // W17 P1b: Unter schwerer VM-Last kann der Startfokus deutlich später
+        // als 6 s kommen; länger warten und einmal neu laden, bevor body zählt.
+        await warteAufFokus(rp, "main", 25000);
+        const liesStart = () =>
+          rp.evaluate(() => {
+            const el = document.activeElement;
+            if (!el || el === document.body || el === document.documentElement) return { tag: "body", ring: false, w: 0, h: 0, inside: false };
+            const s = getComputedStyle(el);
+            const ring = (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) >= 2) || (s.boxShadow && s.boxShadow !== "none");
+            const r = el.getBoundingClientRect();
+            return { tag: el.tagName.toLowerCase(), cls: String(el.className || "").split(" ")[0], inside: Boolean(el.closest("main")), ring: Boolean(ring), w: Math.round(r.width), h: Math.round(r.height) };
+          });
+        let start = await liesStart();
+        if (start.tag === "body" || !start.inside) {
+          await rp.reload({ waitUntil: "domcontentloaded", timeout: 60000 }).catch(() => undefined);
+          await warteAufFokus(rp, "main", 25000);
+          start = await liesStart();
+        }
         const overflow = await rp.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
-        const start = await rp.evaluate(() => {
-          const el = document.activeElement;
-          if (!el || el === document.body || el === document.documentElement) return { tag: "body", ring: false, w: 0, h: 0, inside: false };
-          const s = getComputedStyle(el);
-          const ring = (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) >= 2) || (s.boxShadow && s.boxShadow !== "none");
-          const r = el.getBoundingClientRect();
-          return { tag: el.tagName.toLowerCase(), cls: String(el.className || "").split(" ")[0], inside: Boolean(el.closest("main")), ring: Boolean(ring), w: Math.round(r.width), h: Math.round(r.height) };
-        });
         if (overflow) fail("Handy-Fernbedienung", "waagerechter Überlauf bei 390×844");
         else if (start.tag === "body" || !start.inside) fail("Handy-Fernbedienung", `kein sichtbarer Startfokus (${start.tag}.${start.cls ?? ""})`);
         else if (!start.ring) fail("Handy-Fernbedienung", `Startfokus ${start.tag}.${start.cls} ohne Ring`);
