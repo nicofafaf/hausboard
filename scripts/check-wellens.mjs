@@ -1132,7 +1132,7 @@ if (lockHeartbeat) {
       .map((s) => `${s.eigeneBurner} Burner: ${s.ok ? "ok" : "rot"}, Min ${s.minDeltaMs ?? "?"} / Mittel ${s.mittelDeltaMs ?? "?"} / Max ${s.maxDeltaMs ?? "?"} ms, Spanne ${s.spanneMs ?? "?"} ms, Abweichung ${s.abweichung?.mittelMs ?? "?"} ms (${s.abweichung?.prozent ?? "?"} %), Last ${s.last?.vorher ?? "?"} -> ${s.last?.waehrend ?? "?"} -> ${s.last?.nachher ?? "?"} (eigene ${s.last?.eigeneVorher ?? "?"} -> ${s.last?.eigeneWaehrend ?? "?"} -> ${s.last?.eigeneNachher ?? "?"})`)
       .join("; ");
     console.log(
-      `Build-Heartbeat Laststufen: ${bhl.ok ? "grün" : "rot"}, Toleranzfenster ${bhl.toleranzfenster?.untenMs ?? "?"}-${bhl.toleranzfenster?.obenMs ?? "?"} ms (Mittel ${bhl.toleranzfenster?.mittelMs ?? "?"} ms, Spanne ${bhl.toleranzfenster?.spanneMs ?? "?"} ms); ${stufenText}.`,
+      `Build-Heartbeat Laststufen: ${bhl.ok ? "grün" : "rot"}, Toleranzfenster ${bhl.toleranzfenster?.untenMs ?? "?"}-${bhl.toleranzfenster?.obenMs ?? "?"} ms (Mittel ${bhl.toleranzfenster?.mittelMs ?? "?"} ms, Spanne ${bhl.toleranzfenster?.spanneMs ?? "?"} ms), Warnungen ${bhl.warnungAnzahl ?? 0}${(bhl.warnungen ?? []).length > 0 ? ` (${bhl.warnungen.join(" | ")})` : ""}; ${stufenText}.`,
     );
   }
 }
