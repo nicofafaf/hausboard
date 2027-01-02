@@ -12,7 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
-import { burnerZeitlimitAusDauern, burnerZeitlimitMs, leseLetzteLaufdauern } from "./lib/burner-limit.mjs";
+import { burnerDauerTrend, burnerZeitlimitAusDauern, burnerZeitlimitMs, leseLetzteLaufdauern } from "./lib/burner-limit.mjs";
 import {
   burnerStartOptionen,
   startLastEcht,
@@ -50,11 +50,17 @@ const gueltigeZiel = Math.round(arg("gueltige", 1));
 const timeoutS = arg("timeout", 0);
 // W38 P5: ohne --timeout das Limit automatisch aus den letzten Laufdauern ableiten.
 const autoZeitlimit = burnerZeitlimitAusDauern(leseLetzteLaufdauern(OUT_FILE, 5));
+// W40 P1: Median und 90%-Perzentil der letzten zehn Laufdauern (chronologisch) trenden.
+const dauerTrend = burnerDauerTrend(leseLetzteLaufdauern(OUT_FILE, 10).reverse());
 const zeitlimitMs = timeoutS > 0 ? Math.round(timeoutS * 1000) : autoZeitlimit.ms;
 const zeitlimitQuelle = timeoutS > 0 ? "argument" : autoZeitlimit.basis;
 console.log(
   `Zeitlimit: ${zeitlimitMs} ms (${zeitlimitQuelle === "argument" ? `--timeout ${timeoutS} s` : `auto: ${autoZeitlimit.anzahl} Laufdauern, max ${autoZeitlimit.maxDauerS ?? "-"} s, Faktor ${autoZeitlimit.faktor}, Obergrenze ${autoZeitlimit.obergrenzeS} s`}).`,
 );
+console.log(
+  `Zeitlimit-Trend: ${dauerTrend.anzahl} Laufdauern, Median ${dauerTrend.medianS ?? "-"} s, 90%-Perzentil ${dauerTrend.p90S ?? "-"} s, Trend ${dauerTrend.trend}${dauerTrend.medianAenderungS !== null ? ` (${dauerTrend.medianAenderungS > 0 ? "+" : ""}${dauerTrend.medianAenderungS} s)` : ""}.`,
+);
+if (dauerTrend.warnung) console.warn(`Warnung: ${dauerTrend.warnung}.`);
 const maxWarteArg = process.argv.includes("--max-warte") ? Number(process.argv[process.argv.indexOf("--max-warte") + 1]) : NaN;
 const startOptionen = burnerStartOptionen(
   Number.isFinite(maxWarteArg) && maxWarteArg >= 0 ? maxWarteArg : 30,
@@ -145,6 +151,7 @@ const gesamt = {
   zeitlimitMs,
   zeitlimitQuelle,
   zeitlimitAuto: autoZeitlimit,
+  zeitlimitTrend: dauerTrend,
   rotProbe,
   abgeschlossen: false,
   abschlussMeldung: null,

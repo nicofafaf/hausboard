@@ -88,3 +88,72 @@ export function burnerZeitlimitAusDauern(dauern, optionen = {}) {
     ms: obergrenzeS * 1000,
   };
 }
+
+/** W40 P1: Quantil (linear interpoliert) einer aufsteigend sortierten Liste. */
+function quantilS(liste, anteil) {
+  if (!Array.isArray(liste) || liste.length === 0) return null;
+  const s = [...liste].sort((a, b) => a - b);
+  const pos = (s.length - 1) * anteil;
+  const unten = Math.floor(pos);
+  const oben = Math.ceil(pos);
+  const wert = s[unten] + (s[oben] - s[unten]) * (pos - unten);
+  return Math.round(wert * 100) / 100;
+}
+
+/** W40 P1: Median, 90%-Perzentil und Median-Trend der letzten zehn Laufdauern. */
+export function burnerDauerTrend(dauern, optionen = {}) {
+  const max = Math.max(1, Math.floor(Number(optionen?.max) || 10));
+  const liste = (Array.isArray(dauern) ? dauern : [])
+    .map(Number)
+    .filter((n) => Number.isFinite(n) && n > 0)
+    .slice(-max);
+  if (liste.length === 0) {
+    return {
+      anzahl: 0,
+      dauern: [],
+      medianS: null,
+      p90S: null,
+      medianAltS: null,
+      medianNeuS: null,
+      medianAenderungS: null,
+      trend: "zu-wenig-daten",
+      warnung: null,
+    };
+  }
+  const medianS = quantilS(liste, 0.5);
+  const p90S = quantilS(liste, 0.9);
+  if (liste.length < 2) {
+    return {
+      anzahl: liste.length,
+      dauern: liste,
+      medianS,
+      p90S,
+      medianAltS: null,
+      medianNeuS: null,
+      medianAenderungS: null,
+      trend: "zu-wenig-daten",
+      warnung: null,
+    };
+  }
+  const mitte = Math.floor(liste.length / 2);
+  const alt = liste.slice(0, mitte);
+  const neu = liste.slice(mitte);
+  const medianAltS = quantilS(alt, 0.5);
+  const medianNeuS = quantilS(neu, 0.5);
+  const medianAenderungS = Math.round((medianNeuS - medianAltS) * 100) / 100;
+  const trend = medianAenderungS > 0 ? "steigend" : medianAenderungS < 0 ? "fallend" : "gleich";
+  const warnung = trend === "steigend"
+    ? `Median steigt: ${String(medianAltS).replace(".", ",")} s -> ${String(medianNeuS).replace(".", ",")} s ueber ${liste.length} Laufdauern`
+    : null;
+  return {
+    anzahl: liste.length,
+    dauern: liste,
+    medianS,
+    p90S,
+    medianAltS,
+    medianNeuS,
+    medianAenderungS,
+    trend,
+    warnung,
+  };
+}

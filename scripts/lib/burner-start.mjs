@@ -519,6 +519,8 @@ export function aktualisiereUebersichtAbschluss(uebersichtDatei, gesamt, archiv 
     rotationTrend: archiv?.archiviert
       ? (archiv?.rotationTrend ?? rotationBilanzTrend(path.join(path.dirname(uebersichtDatei), "archiv"), 10))
       : null,
+    // W40 P1: Zeitlimit-Trend (Median, 90%-Perzentil) der letzten zehn Laufdauern.
+    zeitlimitTrend: gesamt?.zeitlimitTrend ?? null,
   };
   fs.mkdirSync(path.dirname(uebersichtDatei), { recursive: true });
   const tmp = `${uebersichtDatei}.tmp-${process.pid}`;
@@ -544,6 +546,7 @@ export function leseLetztenAbschluss(outFile) {
     archivDatei: quelle.quelle === "archiv" ? quelle.datei : null,
     archivPfad: b.archivPfad ?? null,
     laufDauerS: Number.isFinite(Number(b.laufDauerS)) ? Number(b.laufDauerS) : null,
+    zeitlimitTrend: b.zeitlimitTrend ?? null,
   };
 }
 
