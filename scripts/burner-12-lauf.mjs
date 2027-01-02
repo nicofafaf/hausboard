@@ -13,7 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { burnerZeitlimitMs } from "./lib/burner-limit.mjs";
-import { burnerStartOptionen, startLastEcht, wrapperLaufUrteil } from "./lib/burner-start.mjs";
+import { burnerStartOptionen, startLastEcht, wrapperLaufUrteil, fremdStartanteil } from "./lib/burner-start.mjs";
 
 const ROOT = process.cwd();
 const SCRIPTS_DIR = path.join(ROOT, "scripts");
@@ -73,35 +73,40 @@ const gesamt = {
 let gewaehlt = null;
 let gueltige = 0;
 for (let lauf = 1; lauf <= maxVersuche && gueltige < gueltigeZiel; lauf += 1) {
-  const warteStart = Date.now();
-  let startPruefung = startLastEcht(leseLast(), leseRunnable(), { startlast: startlastGrenze });
-  while (
-    !startOptionen.startTrotz &&
-    startPruefung.echt &&
-    Date.now() - warteStart < startOptionen.maxWarteMs
-  ) {
-    await sleep(500);
-    startPruefung = startLastEcht(leseLast(), leseRunnable(), { startlast: startlastGrenze });
-  }
-  const warteS = Number(((Date.now() - warteStart) / 1000).toFixed(1));
-  const lastBeiStart = leseLast();
-  const runnableBeiStart = leseRunnable();
-  startPruefung = startLastEcht(lastBeiStart, runnableBeiStart, { startlast: startlastGrenze });
-  const startTrotzLast = lastBeiStart >= startlastGrenze;
-  const startGrund = startOptionen.startTrotz
-    ? "starttrotz"
-    : startTrotzLast
-      ? startPruefung.echt
-        ? "max-warte"
-        : startPruefung.grund
-      : "last-unter-grenze";
+  // W29 P5: Eigene Burner laufen schon, damit die Startlast um ihren Anteil
+  // bereinigt werden kann (Fremdanteil statt Gesamtlast).
   const pids = [];
   for (let i = 0; i < burnerAnzahl; i += 1) {
     const p = spawn("yes", [], { cwd: ROOT, env: { ...process.env, HAUSBOARD_BURNER: "1" }, stdio: "ignore" });
     pids.push(p);
   }
   await sleep(1000);
-  const startLast = leseLast();
+  const leseFremd = () => fremdStartanteil(leseLast(), leseRunnable(), burnerAnzahl);
+  const warteStart = Date.now();
+  let fremdJetzt = leseFremd();
+  let startPruefung = startLastEcht(fremdJetzt.last, fremdJetzt.runnable, { startlast: startlastGrenze });
+  while (
+    !startOptionen.startTrotz &&
+    startPruefung.echt &&
+    Date.now() - warteStart < startOptionen.maxWarteMs
+  ) {
+    await sleep(500);
+    fremdJetzt = leseFremd();
+    startPruefung = startLastEcht(fremdJetzt.last, fremdJetzt.runnable, { startlast: startlastGrenze });
+  }
+  const warteS = Number(((Date.now() - warteStart) / 1000).toFixed(1));
+  const lastBeiStart = leseLast();
+  const runnableBeiStart = leseRunnable();
+  const startFremd = fremdStartanteil(lastBeiStart, runnableBeiStart, burnerAnzahl);
+  const startTrotzLast = startFremd.last >= startlastGrenze;
+  const startGrund = startOptionen.startTrotz
+    ? "starttrotz"
+    : startTrotzLast
+      ? startPruefung.echt
+        ? "max-warte"
+        : startPruefung.grund
+      : "fremd-unter-grenze";
+  const startLast = lastBeiStart;
   const t0 = Date.now();
   const res = spawnSync(process.execPath, [path.join(SCRIPTS_DIR, "check-wellens.mjs")], {
     cwd: ROOT,
@@ -139,6 +144,8 @@ for (let lauf = 1; lauf <= maxVersuche && gueltige < gueltigeZiel; lauf += 1) {
     startTrotzLast,
     startGrund,
     startRunnable: runnableBeiStart,
+    startFremdLast: startFremd.last,
+    startFremdRunnable: startFremd.runnable,
     startLast,
     endeLast: leseLast(),
     exit: res.status,
@@ -159,7 +166,7 @@ for (let lauf = 1; lauf <= maxVersuche && gueltige < gueltigeZiel; lauf += 1) {
   };
   gesamt.laeufe.push(eintrag);
   console.log(
-    `Lauf ${lauf}: Start ${startLast} -> Ende ${eintrag.endeLast}, Dauer ${dauerS} s, gruen ${eintrag.gruen}, rot ${eintrag.rot}, verworfen=${verworfen}, abgebrochen=${abgebrochen}.`,
+    `Lauf ${lauf}: Start ${startLast} (fremd ${startFremd.last}, runnable ${startFremd.runnable}) -> Ende ${eintrag.endeLast}, Dauer ${dauerS} s, gruen ${eintrag.gruen}, rot ${eintrag.rot}, verworfen=${verworfen}, abgebrochen=${abgebrochen}.`,
   );
   if (urteil.gueltig && urteil.erfolg) {
     gueltige += 1;

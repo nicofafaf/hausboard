@@ -46,3 +46,14 @@ export function wrapperLaufUrteil(bericht, optionen = {}) {
   const erfolg = !verworfen && status === 0 && rot === 0;
   return { abgebrochen: false, verworfen, gueltig: !verworfen, erfolg, roteGruende };
 }
+
+/**
+ * W29 P5: Startlast auf den Fremdanteil stuetzen. Eigene Burner sind bereits
+ * gestartet; ihre Zahl wird aus 1-min-Last und laufbereiten Prozessen entfernt.
+ */
+export function fremdStartanteil(gesamtLast, runnable, eigeneBurner = 0) {
+  const eigene = Math.max(0, Number(eigeneBurner) || 0);
+  const last = Math.max(0, Math.round(((Number(gesamtLast) || 0) - eigene) * 100) / 100);
+  const fremdRunnable = Math.max(0, Math.round(((Number(runnable) || 0) - eigene) * 100) / 100);
+  return { last, runnable: fremdRunnable, eigene };
+}
