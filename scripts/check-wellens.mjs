@@ -276,6 +276,9 @@ function letzteZeilen(text, anzahl = 12) {
 }
 
 const MAX_AUSGABE = 16 * 1024 * 1024;
+const aktiveKinder = new Set();
+let sofortAbbruch = false;
+let sofortAbbruchMs = 0;
 
 /** Startet ein Skript asynchron, puffert stdout/stderr und liefert das Ergebnis. */
 function laufeSkript(eintrag, env) {
@@ -287,6 +290,7 @@ function laufeSkript(eintrag, env) {
       env,
       stdio: ["ignore", "pipe", "pipe"],
     });
+    aktiveKinder.add(child);
     let stdout = "";
     let stderr = "";
     let abgeschnitten = false;
@@ -319,6 +323,7 @@ function laufeSkript(eintrag, env) {
     }, 15 * 60 * 1000);
     child.on("error", (error) => {
       clearTimeout(timer);
+      aktiveKinder.delete(child);
       resolve({
         ms: Date.now() - t0,
         code: 1,
@@ -329,6 +334,7 @@ function laufeSkript(eintrag, env) {
     });
     child.on("close", (code) => {
       clearTimeout(timer);
+      aktiveKinder.delete(child);
       resolve({
         ms: Date.now() - t0,
         code: zeitUeberschritten ? 124 : (code ?? 1),
@@ -654,6 +660,18 @@ const PROBE_MS = Number(process.env.HAUSBOARD_LAST_PROBE_MS) > 0 ? Math.max(100,
 const lastProben = [];
 function nimmLastProbe() {
   lastProben.push(lastProbePunkt(Date.now() - startGesamt, leseLast(), zaehleEigeneBurner(), leseMomentanLast()));
+  // W27 P2: Neu verworfen -> laufende Pruefskripte sofort beenden.
+  if (!sofortAbbruch && bewerteVerwerfen(lastProben).verworfen) {
+    sofortAbbruch = true;
+    sofortAbbruchMs = Date.now() - startGesamt;
+    for (const kind of aktiveKinder) {
+      try {
+        kind.kill("SIGKILL");
+      } catch {
+        // Schon beendet.
+      }
+    }
+  }
 }
 nimmLastProbe();
 const lastProbeTimer = setInterval(nimmLastProbe, PROBE_MS);
@@ -693,6 +711,12 @@ async function main() {
   if (args.queueE2e) {
     const kurz = args.queueE2eKurz;
     console.log(`Queue-E2E-Vorlauf (echter Halter, ${kurz ? "kurz: 1,2 s Lease / 2,4 s Haltezeit" : "max. 45 s Haltezeit"}) …`);
+    const qDatei = path.join(REPORT_DIR, "w24-p3.json");
+    try {
+      fs.rmSync(qDatei, { force: true });
+    } catch {
+      // egal
+    }
     const t0 = Date.now();
     const lauf = spawnSync(process.execPath, [path.join(SCRIPTS_DIR, "warteschlange-e2e-check.mjs")], {
       cwd: ROOT,
@@ -702,15 +726,36 @@ async function main() {
     });
     const ms = Date.now() - t0;
     const ausgabe = `${lauf.stdout ?? ""}${lauf.stderr ?? ""}`.trim();
+    let qBericht = null;
+    try {
+      qBericht = JSON.parse(fs.readFileSync(qDatei, "utf8"));
+    } catch {
+      qBericht = null;
+    }
+    const zielErreicht = qBericht?.zielErreicht ?? null;
     queueE2e = {
-      ok: lauf.status === 0,
+      ok: lauf.status === 0 && (!kurz || zielErreicht !== false),
       status: lauf.status,
       modus: kurz ? "kurz" : "lang",
       ms,
       s: Number((ms / 1000).toFixed(2)),
+      e2eMs: qBericht?.e2eMs ?? null,
+      e2eS: Number.isFinite(Number(qBericht?.e2eMs)) ? Number((Number(qBericht.e2eMs) / 1000).toFixed(2)) : null,
+      vorlaufMs: qBericht?.vorlaufMs ?? null,
+      dbMs: qBericht?.dbMs ?? null,
+      serverMs: qBericht?.serverMs ?? null,
+      browserMs: qBericht?.browserMs ?? null,
+      zielMs: qBericht?.zielMs ?? null,
+      zielErreicht,
       tail: ausgabe.split("\n").slice(-4).join("\n"),
     };
-    console.log(`Queue-E2E: ${queueE2e.ok ? "grün" : "rot"} in ${(ms / 1000).toFixed(1)} s.`);
+    console.log(
+      `Queue-E2E: ${queueE2e.ok ? "grün" : "rot"} in ${(ms / 1000).toFixed(1)} s` +
+        (queueE2e.e2eMs != null
+          ? ` (E2E ${queueE2e.e2eS} s, Vorlauf ${(Number(queueE2e.vorlaufMs) / 1000).toFixed(1)} s: DB ${(Number(queueE2e.dbMs) / 1000).toFixed(1)} s, Server ${(Number(queueE2e.serverMs) / 1000).toFixed(1)} s, Browser ${(Number(queueE2e.browserMs) / 1000).toFixed(1)} s)`
+          : "") +
+        ".",
+    );
     console.log("");
   }
   const browserVorlauf = pathToFileURL(path.join(SCRIPTS_DIR, "lib", "pruef-browser-vorlauf.mjs")).href;
@@ -743,6 +788,10 @@ async function main() {
       console.log(`Gemeinsame Ressourcen nicht verfügbar (${String(error?.message ?? error).split("\n")[0]}); jedes Skript startet selbst.`);
       shared = null;
     }
+    if (sofortAbbruch) {
+      if (shared) await shared.cleanup();
+      return;
+    }
     if (process.env.HAUSBOARD_BROWSER_TEILEN !== "0") {
       try {
         const { chromium } = await import("playwright");
@@ -761,6 +810,11 @@ async function main() {
         sharedBrowser = null;
       }
     }
+  }
+  if (sofortAbbruch) {
+    if (sharedBrowser) await sharedBrowser.close().catch(() => undefined);
+    if (shared) await shared.cleanup();
+    return;
   }
   const kindEnv = (p) => {
     const e = { ...skriptEnv };
@@ -781,6 +835,7 @@ async function main() {
 
   if (sequenziell) {
     for (const p of offen) {
+      if (sofortAbbruch) break;
       const res = await laufeSkript(p.eintrag, kindEnv(p));
       berichteErgebnis(p.eintrag, p.index, "sequenziell", res);
     }
@@ -811,6 +866,7 @@ async function main() {
   // public/sw.js im temporären Serverwurzelverzeichnis (startTvCheck swKopie).
   const swStrang = Promise.all(
     swListe.map(async (p) => {
+      if (sofortAbbruch) return;
       const res = await laufeSkript(p.eintrag, kindEnv(p));
       berichteErgebnis(p.eintrag, p.index, "sw", res);
     }),
@@ -822,7 +878,7 @@ async function main() {
       for (;;) {
         const i = naechster;
         naechster += 1;
-        if (i >= parallelListe.length) return;
+        if (i >= parallelListe.length || sofortAbbruch) return;
         const p = parallelListe[i];
         const res = await laufeSkript(p.eintrag, kindEnv(p));
         berichteErgebnis(p.eintrag, p.index, "parallel", res);
@@ -849,11 +905,31 @@ nimmLastProbe();
 const lastProbe = { intervallMs: PROBE_MS, punkte: lastProben, zusammenfassung: lastProbeZusammenfassung(lastProben) };
 // W25 P2: 12-Burner-Lauf bei anhaltender Fremdlastspitze verwerfen.
 const verwerfen = bewerteVerwerfen(lastProben);
+verwerfen.fruehAbgebrochen = sofortAbbruch;
+verwerfen.fruehAbbruchMs = sofortAbbruch ? Math.round(sofortAbbruchMs) : null;
 const kosten = leseKosten(KOSTEN_LOG);
 // W22 P5: Bildcache-Trefferfehler sind ein roter Pruefpunkt.
 // W24 P4: Der kurze Vorlauf prueft den Trefferfehler-Pfad in jedem Standardlauf.
 const selbstprobe = bildcacheSelbstprobe();
 const bildcache = { ...bildcacheStatus(kosten), selbstprobe };
+// W27 P2: Bei fruehem Abbruch koennen Skripte ungestartet bleiben.
+for (const p of plan) {
+  if (!ergebnisse[p.index]) {
+    ergebnisse[p.index] = {
+      name: p.eintrag.name,
+      datei: p.eintrag.file ?? `${p.eintrag.name}-check.mjs`,
+      wave: p.eintrag.wave,
+      nummer: p.eintrag.nummer,
+      ok: false,
+      exitCode: null,
+      ms: 0,
+      s: 0,
+      gruppe: "abgebrochen",
+      tail: "Frueh abgebrochen: Verwerfen",
+      grund: "Frueh abgebrochen: Verwerfen",
+    };
+  }
+}
 const rot = [
   ...ergebnisse.filter((e) => !e.ok),
   ...(bildcache.rot ? [{ name: "Bildcache", ok: false, grund: bildcache.meldung, tail: "", code: 1, timedOut: false }] : []),
@@ -915,12 +991,12 @@ if (topKosten.length > 0) {
 }
 
 console.log(
-  `Lastprotokoll: ${lastProbe.zusammenfassung.punkte} Punkte alle ${(PROBE_MS / 1000).toFixed(1)} s, eigen max ${lastProbe.zusammenfassung.eigenMax}, fremd max ${lastProbe.zusammenfassung.fremdMax}, fremd Mittel ${lastProbe.zusammenfassung.fremdMittel}.`,
+  `Lastprotokoll: ${lastProbe.zusammenfassung.punkte} Punkte alle ${(PROBE_MS / 1000).toFixed(1)} s, eigen max ${lastProbe.zusammenfassung.eigenMax}, fremd max ${lastProbe.zusammenfassung.fremdMax}, fremd Mittel ${lastProbe.zusammenfassung.fremdMittel}, Momentan-Fremd max ${lastProbe.zusammenfassung.momentanFremdMax}, Mittel ${lastProbe.zusammenfassung.momentanFremdMittel}.`,
 );
 if (verwerfen.aktiv) {
   console.log(
     verwerfen.verworfen
-      ? `Lauf verworfen: ${verwerfen.grund}.`
+      ? `Lauf verworfen: ${verwerfen.grund}.${sofortAbbruch ? ` Frueh abgebrochen nach ${(sofortAbbruchMs / 1000).toFixed(1)} s.` : ""}`
       : `Lauf nicht verworfen: ${verwerfen.grund}.`,
   );
 }
@@ -980,4 +1056,4 @@ try {
   console.log("Hinweis: Bericht konnte nicht geschrieben werden.");
 }
 
-process.exit(rot.length > 0 ? 1 : verwerfen.verworfen ? 2 : 0);
+process.exit(verwerfen.verworfen ? 2 : rot.length > 0 ? 1 : 0);
