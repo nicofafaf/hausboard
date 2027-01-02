@@ -21,6 +21,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
+import { pathToFileURL } from "node:url";
 
 import { startSharedCheck } from "./lib/tv-check-env.mjs";
 
@@ -59,7 +60,7 @@ function checkEnv() {
 }
 
 function parseArgs(argv) {
-  const out = { nur: null, ab: null, parallel: STANDARD_PARALLEL, sequenziell: false };
+  const out = { nur: null, ab: null, parallel: STANDARD_PARALLEL, sequenziell: false, uhr: null };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--nur" && argv[i + 1]) {
@@ -80,6 +81,12 @@ function parseArgs(argv) {
       if (Number.isInteger(n) && n >= 1) out.parallel = Math.min(n, 8);
     } else if (arg === "--sequenziell") {
       out.sequenziell = true;
+    } else if (arg === "--uhr" && argv[i + 1]) {
+      if (/^([01]?\d|2[0-3]):[0-5]\d$/.test(argv[i + 1])) out.uhr = argv[i + 1];
+      i += 1;
+    } else if (arg.startsWith("--uhr=")) {
+      const wert = arg.slice("--uhr=".length);
+      if (/^([01]?\d|2[0-3]):[0-5]\d$/.test(wert)) out.uhr = wert;
     }
   }
   if (process.env.CHECK_WELLEN_PARALLEL) {
@@ -208,6 +215,31 @@ function buildIstAktuell() {
     if (newestMtime(path.join(ROOT, dir)) > builtAt) return false;
   }
   return true;
+}
+
+/** Heutiges Datum in Berlin, zur gewünschten Stunde/Minute als ISO in UTC. */
+function berlinUhrIso(uhr) {
+  const [stunde, minute] = uhr.split(":").map(Number);
+  const tag = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
+  const [jahr, monat, tagNr] = tag.split("-").map(Number);
+  const soll = Date.UTC(jahr, monat - 1, tagNr, stunde, minute, 0);
+  const fmt = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Europe/Berlin",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+  let schaetzung = soll;
+  for (let i = 0; i < 3; i += 1) {
+    const p = Object.fromEntries(fmt.formatToParts(new Date(schaetzung)).map((x) => [x.type, x.value]));
+    const stundeZeigt = Number(p.hour) === 24 ? 0 : Number(p.hour);
+    const angezeigt = Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), stundeZeigt, Number(p.minute));
+    schaetzung += soll - angezeigt;
+  }
+  return new Date(schaetzung).toISOString();
 }
 
 function dauer(ms) {
@@ -425,6 +457,9 @@ if (sequenziell) {
   modusText = `parallel, bis ${nebenlaeufigkeit} übrige Skripte, alle parallel, SW-Skripte mit eigener sw.js-Kopie`;
 }
 console.log(`Wellen-Prüfung: ${liste.length} Skripte (${wellenNamen.join(", ")}) ${modusText}.`);
+if (args.uhr) {
+  console.log(`Playwright-Uhr: ${args.uhr} Berlin (${berlinUhrIso(args.uhr)}), Nachtmodus im Testmodus auf auto.`);
+}
 console.log("");
 
 const ergebnisse = new Array(liste.length).fill(null);
@@ -452,6 +487,14 @@ function berichteErgebnis(eintrag, index, gruppe, res) {
 async function main() {
   let shared = null;
   const skriptEnv = { ...env };
+  if (args.uhr) {
+    const iso = berlinUhrIso(args.uhr);
+    skriptEnv.HAUSBOARD_PRUEF_UHR = args.uhr;
+    skriptEnv.HAUSBOARD_PRUEF_UHR_ISO = iso;
+    const vorlauf = pathToFileURL(path.join(SCRIPTS_DIR, "lib", "pruef-uhr-vorlauf.mjs")).href;
+    const bisher = skriptEnv.NODE_OPTIONS ? `${skriptEnv.NODE_OPTIONS} ` : "";
+    if (!bisher.includes(vorlauf)) skriptEnv.NODE_OPTIONS = `${bisher}--import=${vorlauf}`.trim();
+  }
   if (!sequenziell) {
     try {
       shared = await startSharedCheck();
@@ -599,6 +642,8 @@ try {
         filter: { nur: args.nur, ab: args.ab },
         modus: sequenziell ? "sequenziell" : "parallel",
         nebenlaeufigkeit,
+        uhr: args.uhr,
+        uhrIso: args.uhr ? berlinUhrIso(args.uhr) : null,
         startreihenfolge,
         gruppen: {
           sw: plan.filter((p) => p.gruppe === "sw").map((p) => p.eintrag.name),

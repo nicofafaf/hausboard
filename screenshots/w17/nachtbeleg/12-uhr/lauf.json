@@ -1,0 +1,11 @@
+{
+  "uhr": "12:00",
+  "ordner": "12-uhr",
+  "exitCode": 0,
+  "dauerS": 98.6,
+  "loadVorher": "9.55 6.79 4.31",
+  "loadNachher": "14.05 9.72 5.65",
+  "gestartet": "2027-01-02T01:34:20.188Z",
+  "beendet": "2027-01-02T01:35:58.787Z",
+  "kopierteDateien": 97
+}

@@ -30,6 +30,10 @@ Auch `CHECK_WELLEN_PARALLEL=3 npm run check:wellen` setzt die Nebenläufigkeit.
 - **Veralteter Build:** Ist `.next` älter als eine App-Datei (gleiche Prüfung wie `needsBuild()` im Harness), läuft der Lauf automatisch seriell. Sonst würden mehrere Skripte gleichzeitig `npm run build` starten. Vorher einmal `npm run build` ausführen, dann läuft der Lauf parallel.
 - Die Ausgabe jedes Skripts wird gepuffert. Die Zeilen erscheinen am Ende in fester Reihenfolge (Welle, dann Punkt).
 
+## Nachtmodus-Beleg (seit W17)
+
+`npm run nacht:beleg` führt nacheinander zwei volle Gesamtläufe mit der Playwright-Uhr auf 12:00 Berlin und 23:00 Berlin aus und vergleicht danach Ergebnis-JSONs und Screenshots. Einzeln geht das mit `node scripts/nachtmodus-beleg.mjs --lauf 12`, `--lauf 23` und `--vergleich`. Für die Uhr setzt der Läufer `HAUSBOARD_PRUEF_UHR_ISO` und lädt `scripts/lib/pruef-uhr-vorlauf.mjs` über `NODE_OPTIONS=--import=…`; der Vorlauf stellt jede Seite vor ihrer ersten Navigation und schaltet den Test-Nachtmodus auf `auto`. Store-Bild-Generator (`w7-p1-generate.mjs`, `w9-p4`) bleibt unverändert auf seiner festen 12:00-Zeit. Bericht: `screenshots/w17/nachtbeleg/vergleich.json` und `vergleich.md`.
+
 ## Startreihenfolge aus Messwerten (seit W17)
 
 Die Reihenfolge der parallelen Skripte kommt nicht mehr aus festen Gewichten. `scripts/check-wellens.mjs` liest `screenshots/wellen/startzeiten.json`: je Skript der gleitende Mittelwert aus den letzten Läufen (0,5 alt + 0,5 neu). Nach jedem Lauf wird die Datei mit den aktuellen Messwerten fortgeschrieben. Fehlt sie, dient der letzte Bericht `screenshots/wellen/uebersicht.json` als Quelle; noch nie gemessene Skripte starten in Planreihenfolge. Im Bericht steht die verwendete Reihenfolge unter `startreihenfolge` mit `gemessenMs`.

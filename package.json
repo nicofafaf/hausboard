@@ -12,6 +12,7 @@
     "check:wellen": "node scripts/check-wellens.mjs",
     "check:wellens": "node scripts/check-wellens.mjs",
     "messkarte:pruefen": "node scripts/check-geraetemessungen.mjs",
+    "nacht:beleg": "node scripts/nachtmodus-beleg.mjs",
     "assets:check": "node scripts/asset-check.mjs",
     "brand:assets": "tsx scripts/brand-assets.ts",
     "welt:pruefen": "node scripts/pruefe-weltkarte.mjs",
