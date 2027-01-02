@@ -26,6 +26,7 @@ import { pathToFileURL } from "node:url";
 
 import { startSharedCheck } from "./lib/tv-check-env.mjs";
 import { leseLast, zaehleEigeneBurner, teileLast, klassifiziereLauf, leseMomentanLast, messeCpuLast, teileMomentan } from "./lib/lastmessung.mjs";
+import { lastProbePunkt, lastProbeZusammenfassung } from "./lib/lastmessung.mjs";
 import { bildcacheStatus, bildcacheSelbstprobe } from "./lib/bildcache.mjs";
 
 const ROOT = process.cwd();
@@ -636,6 +637,16 @@ const runnableVorher = leseMomentanLast();
 // W21 P3: Momentanlast als CPU-Zeitvergleich ueber 100 ms (/proc/stat).
 const momentanVorher = messeCpuLast();
 
+// W25 P1: Lastprotokoll waehrend des Laufs, alle 10 s (per Umgebung kuerzer).
+const PROBE_MS = Number(process.env.HAUSBOARD_LAST_PROBE_MS) > 0 ? Math.max(100, Number(process.env.HAUSBOARD_LAST_PROBE_MS)) : 10000;
+const lastProben = [];
+function nimmLastProbe() {
+  lastProben.push(lastProbePunkt(Date.now() - startGesamt, leseLast(), zaehleEigeneBurner(), leseMomentanLast()));
+}
+nimmLastProbe();
+const lastProbeTimer = setInterval(nimmLastProbe, PROBE_MS);
+lastProbeTimer.unref?.();
+
 function berichteErgebnis(eintrag, index, gruppe, res) {
   const ok = res.code === 0;
   const grund = res.timedOut ? "Zeitüberschreitung (15 min)" : ok ? "" : `Exit ${res.code}`;
@@ -798,6 +809,9 @@ try {
 }
 
 const gesamtMs = Date.now() - startGesamt;
+clearInterval(lastProbeTimer);
+nimmLastProbe();
+const lastProbe = { intervallMs: PROBE_MS, punkte: lastProben, zusammenfassung: lastProbeZusammenfassung(lastProben) };
 const kosten = leseKosten(KOSTEN_LOG);
 // W22 P5: Bildcache-Trefferfehler sind ein roter Pruefpunkt.
 // W24 P4: Der kurze Vorlauf prueft den Trefferfehler-Pfad in jedem Standardlauf.
@@ -860,6 +874,9 @@ if (topKosten.length > 0) {
   );
 }
 
+console.log(
+  `Lastprotokoll: ${lastProbe.zusammenfassung.punkte} Punkte alle ${(PROBE_MS / 1000).toFixed(1)} s, eigen max ${lastProbe.zusammenfassung.eigenMax}, fremd max ${lastProbe.zusammenfassung.fremdMax}, fremd Mittel ${lastProbe.zusammenfassung.fremdMittel}.`,
+);
 if (rot.length > 0) {
   console.log("");
   console.log(`Rot (${rot.length}):`);
@@ -890,6 +907,7 @@ try {
         uhrIso: args.uhr ? berlinUhrIso(args.uhr) : null,
         startreihenfolge,
         last: lastBericht(lastVorher, lastNachher, eigeneVorher, eigeneNachher, momentanVorher, momentanNachher, runnableVorher, runnableNachher),
+        lastProbe,
         kosten,
         bildcache,
         gruppen: {
