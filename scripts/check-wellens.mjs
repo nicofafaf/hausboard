@@ -26,7 +26,7 @@ import { pathToFileURL } from "node:url";
 
 import { startSharedCheck, waermePgTemplateVor, pgTemplateStatistik } from "./lib/tv-check-env.mjs";
 import { leseLast, zaehleEigeneBurner, teileLast, klassifiziereLauf, leseMomentanLast, messeCpuLast, teileMomentan, zaehleRunnableBaum } from "./lib/lastmessung.mjs";
-import { lastProbePunkt, lastProbeZusammenfassung } from "./lib/lastmessung.mjs";
+import { eigeneReserve, lastProbePunkt, lastProbeZusammenfassung } from "./lib/lastmessung.mjs";
 import { bildcacheStatus, bildcacheSelbstprobe } from "./lib/bildcache.mjs";
 import { fuehreBildcacheRotprobeAus } from "./lib/bildcache-rotprobe.mjs";
 import { bildcacheProtokollEintrag, schreibeBildcacheProtokoll } from "./lib/bildcache-kurz.mjs";
@@ -667,12 +667,19 @@ const momentanVorher = messeCpuLast();
 // W25 P1: Lastprotokoll waehrend des Laufs, alle 10 s (per Umgebung kuerzer).
 const PROBE_MS = Number(process.env.HAUSBOARD_LAST_PROBE_MS) > 0 ? Math.max(100, Number(process.env.HAUSBOARD_LAST_PROBE_MS)) : 10000;
 const lastProben = [];
+let eigeneReserveStand = eigeneVorher;
 function nimmLastProbe() {
   // W28 P2: Eigene Pruefserver-/Browser-Prozesse (Nachfahren dieses Prozesses)
   // getrennt ausweisen und nicht als fremde Momentanlast zaehlen.
+  // W37 P4: Eigene Burnerlast klingt in der 1-min-Last nach, auch wenn die
+  // eigenen Burner schon beendet sind; Reserve verhindert falsches Verwerfen.
   const runnable = leseMomentanLast();
   const harness = zaehleRunnableBaum(process.pid);
-  lastProben.push(lastProbePunkt(Date.now() - startGesamt, leseLast(), zaehleEigeneBurner(), runnable, harness));
+  const gesamt = leseLast();
+  const eigeneAktuell = zaehleEigeneBurner();
+  eigeneReserveStand = eigeneReserve(eigeneReserveStand, eigeneAktuell);
+  const effektivEigen = Math.max(eigeneAktuell, Math.min(gesamt, eigeneReserveStand));
+  lastProben.push(lastProbePunkt(Date.now() - startGesamt, gesamt, effektivEigen, runnable, harness));
   // W27 P2: Neu verworfen -> laufende Pruefskripte sofort beenden.
   if (!sofortAbbruch && bewerteVerwerfen(lastProben).verworfen) {
     sofortAbbruch = true;

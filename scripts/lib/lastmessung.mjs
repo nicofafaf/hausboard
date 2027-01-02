@@ -219,6 +219,15 @@ export function lastProbePunkt(tMs, gesamtLast, eigeneBurner, runnable = null, h
   return punkt;
 }
 
+/** W37 P4: Eigene Burnerlast aus der 1-min-Last nachklingen lassen (10-s-Takt, Faktor 0.85 entspricht dem Abklingen der 1-min-Last). */
+export const EIGENE_RESERVE_FAKTOR = 0.85;
+export function eigeneReserve(vorherigeReserve, aktuelleBurner, faktor = EIGENE_RESERVE_FAKTOR) {
+  const vorher = Math.max(0, Number(vorherigeReserve) || 0);
+  const aktuell = Math.max(0, Number(aktuelleBurner) || 0);
+  const f = Math.min(1, Math.max(0, Number(faktor) || 0));
+  return Math.max(aktuell, Number((vorher * f).toFixed(2)));
+}
+
 export function lastProbeZusammenfassung(punkte) {
   const liste = Array.isArray(punkte) ? punkte : [];
   const fremd = liste.map((p) => Number(p?.last?.fremd) || 0);

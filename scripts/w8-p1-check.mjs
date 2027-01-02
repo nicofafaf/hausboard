@@ -402,6 +402,7 @@ const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "
 // englischer Text vorliegen; verbotene deutsche Begriffe duerfen fehlen.
 let sprachmarkePruefung = null;
 async function pruefeSprachmarkeMitVerzoegerung() {
+  const p4Start = Date.now();
   const pfade = {};
   const stufen = HYDRATION_LAST_STUFEN.map((n) => hydrationFaelleFuerStufe(n));
   const faelle = stufen.flatMap((s) => s.faelle);
@@ -612,12 +613,19 @@ async function pruefeSprachmarkeMitVerzoegerung() {
   const eigeneNachher = zaehleEigeneBurner();
   const eigeneWaehrendMax = stufenErgebnis.reduce((m, s) => Math.max(m, s.eigeneWaehrend), 0);
   const profil = HYDRATION_LASTPROFIL;
+  const sprachmarkeDauerS = Number(((Date.now() - p4Start) / 1000).toFixed(2));
+  const zeitbudgetS = Number(profil.zeitbudgetS ?? profil.maxLaufzeitS);
+  const zeitbudgetOk = Number.isFinite(zeitbudgetS) && zeitbudgetS > 0 && sprachmarkeDauerS <= zeitbudgetS;
   sprachmarkePruefung = {
     ok:
       Object.keys(pfade).length === faelle.length &&
       Object.values(pfade).every((p) => p.ok) &&
       stufenErgebnis.length === HYDRATION_LAST_STUFEN.length &&
-      stufenErgebnis.every((s) => s.ok),
+      stufenErgebnis.every((s) => s.ok) &&
+      zeitbudgetOk,
+    dauerS: sprachmarkeDauerS,
+    zeitbudgetS,
+    zeitbudgetOk,
     delaysMs: HYDRATION_DELAYS_MS,
     lastStufen: HYDRATION_LAST_STUFEN,
     routes: [...new Set(faelle.map((f) => f.route))],

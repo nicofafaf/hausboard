@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 // @ts-expect-error JS-Modul ohne Typdeklaration
 import { HYDRATION_LASTPROFIL, HYDRATION_LAST_STUFEN, SPRACHMARKE_FAELLE, hydrationFaelle, hydrationFaelleFuerStufe } from "../scripts/lib/hydration-matrix.mjs";
 
-describe("W36 P4: Hydrationsmatrix mit /tv/uebersicht und Laststufe 16", () => {
-  it("hat zehn Routen und 30 Faelle", () => {
+describe("W36 P4: Hydrationsmatrix mit /tv/uebersicht und Laststufe 16 (W37 P4 erweitert)", () => {
+  it("hat zwoelf Routen und 36 Faelle", () => {
     expect(SPRACHMARKE_FAELLE.map((f: { route: string }) => f.route)).toEqual([
       "/",
       "/einkauf",
@@ -15,20 +15,24 @@ describe("W36 P4: Hydrationsmatrix mit /tv/uebersicht und Laststufe 16", () => {
       "/tv/koppeln",
       "/tv/buehne",
       "/tv/uebersicht",
+      "/tv/einkauf",
+      "/tv/budget",
     ]);
-    expect(hydrationFaelle()).toHaveLength(30);
-    expect(HYDRATION_LAST_STUFEN).toEqual([0, 2, 4, 8, 12, 16]);
-    expect(HYDRATION_LASTPROFIL.stufen).toEqual([0, 2, 4, 8, 12, 16]);
+    expect(hydrationFaelle()).toHaveLength(36);
+    expect(HYDRATION_LAST_STUFEN).toEqual([0, 2, 4, 8, 12, 16, 20, 24]);
+    expect(HYDRATION_LASTPROFIL.stufen).toEqual([0, 2, 4, 8, 12, 16, 20, 24]);
   });
 
-  it("verteilt die zehn Routen auf sechs Stufen; Stufe 16 faehrt /tv/uebersicht", () => {
+  it("verteilt die zwoelf Routen auf acht Stufen; Stufe 16 faehrt /tv/uebersicht", () => {
     const stufen = HYDRATION_LAST_STUFEN.map((n: number) => hydrationFaelleFuerStufe(n));
-    expect(stufen.map((s: { eigeneBurner: number }) => s.eigeneBurner)).toEqual([0, 2, 4, 8, 12, 16]);
-    expect(stufen.map((s: { faelle: unknown[] }) => s.faelle.length)).toEqual([6, 6, 6, 6, 3, 3]);
+    expect(stufen.map((s: { eigeneBurner: number }) => s.eigeneBurner)).toEqual([0, 2, 4, 8, 12, 16, 20, 24]);
+    expect(stufen.map((s: { faelle: unknown[] }) => s.faelle.length)).toEqual([6, 6, 6, 6, 3, 3, 3, 3]);
     const routen = stufen.flatMap((s: { routen: string[] }) => s.routen);
-    expect(new Set(routen).size).toBe(10);
+    expect(new Set(routen).size).toBe(12);
     expect(stufen[4].routen).toContain("/tv/buehne");
     expect(stufen[5].routen).toEqual(["/tv/uebersicht"]);
+    expect(stufen[6].routen).toEqual(["/tv/einkauf"]);
+    expect(stufen[7].routen).toEqual(["/tv/budget"]);
   });
 
   it("nutzt fuer /tv/uebersicht dieselben Begriffe wie fuer /tv", () => {
