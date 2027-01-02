@@ -532,7 +532,9 @@ try {
               const res = await dp.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 15000 });
               status = res?.status() ?? 0;
               // Auf die echte 404-Seite warten (Streaming unter Last), nicht auf alte DOM-Reste.
-              for (let versuch = 0; versuch < 30; versuch += 1) {
+              // W17 P1d: Unter Last kann die gestreamte 404-Seite laenger brauchen;
+              // bis 12 s warten statt nur 3 s.
+              for (let versuch = 0; versuch < 120; versuch += 1) {
                 info = await leseTextSicher(dp);
                 if (route !== "/dev/heute" || (/404/.test(info.text ?? "") && /could not be found/i.test(info.text ?? ""))) break;
                 await dp.waitForTimeout(100);
