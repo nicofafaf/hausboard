@@ -1,5 +1,5 @@
 {
-  "hinweis": "W34 P3: Verlauf des Lock-Heartbeats ueber die letzten Wellenlaeufe; Delta in ms und Trend zum vorherigen Lauf.",
+  "hinweis": "W35 P1: Verlauf des Lock-Heartbeats ueber die letzten Wellenlaeufe; Delta der Szenariomessung (deltaMs) und echtes Build-Delta (buildDeltaMs) samt Trend zum vorherigen Lauf.",
   "laeufe": [
     {
       "zeit": "2027-01-02T14:23:56.784Z",
@@ -14,6 +14,24 @@
       "ok": true,
       "deltaMs": 5000,
       "buildDauerS": 3.4,
+      "heartbeatMs": 5000,
+      "abgelaufenerLockOk": true
+    },
+    {
+      "zeit": "2027-01-02T14:58:14.607Z",
+      "ok": true,
+      "deltaMs": 5000,
+      "buildDeltaMs": 2022,
+      "buildDauerS": 3.33,
+      "heartbeatMs": 5000,
+      "abgelaufenerLockOk": true
+    },
+    {
+      "zeit": "2027-01-02T15:04:17.493Z",
+      "ok": true,
+      "deltaMs": 5000,
+      "buildDeltaMs": 2780,
+      "buildDauerS": 3.68,
       "heartbeatMs": 5000,
       "abgelaufenerLockOk": true
     }

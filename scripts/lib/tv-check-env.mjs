@@ -188,6 +188,12 @@ let pgTemplateZaehler = { bauten: 0, treffer: 0, aufraeumenMs: 0, aufraeumenAufr
 /** W32 P3: Lock-Owner mit PID, Host, Token und Heartbeat. */
 export const PG_TEMPLATE_LOCK_HEARTBEAT_MS = 5000;
 
+/** W35 P1: Heartbeat-Intervall fuer echte Build-Messungen (Default bleibt 5000 ms). */
+export function pgTemplateLockHeartbeatMs(env = process.env) {
+  const roh = Number(env?.HAUSBOARD_PG_TEMPLATE_LOCK_HEARTBEAT_MS);
+  return Number.isFinite(roh) && roh >= 250 ? Math.min(60000, Math.round(roh)) : PG_TEMPLATE_LOCK_HEARTBEAT_MS;
+}
+
 export function schreibeLockOwner(lockPfad, optionen = {}) {
   const jetzt = Number(optionen.jetzt) || Date.now();
   const token = String(optionen.token ?? randomBytes(8).toString("hex"));
@@ -435,17 +441,16 @@ async function ensurePgTemplate(bin) {
   let eigenerLock = false;
   let token = "";
   let heartbeat = null;
+  const heartbeatMs = pgTemplateLockHeartbeatMs();
+  // W35 P1: Der Template-Build blockiert den Event-Loop (initdb/Prisma per
+  // spawnSync). Deshalb laeuft der Heartbeat in einem kleinen Kindprozess, der
+  // den eigenen Lock waehrend des gesamten echten Builds aktualisiert.
   const starteHeartbeat = () => {
-    heartbeat = setInterval(() => {
-      try {
-        if (!aktualisiereLockHeartbeat(lock, token)) {
-          // Lock wurde inzwischen von einem anderen Prozess uebernommen.
-          clearInterval(heartbeat);
-        }
-      } catch {
-        // Naechster Heartbeat versucht es erneut.
-      }
-    }, PG_TEMPLATE_LOCK_HEARTBEAT_MS);
+    const hbCode = `const fs=require("fs"),path=require("path");const lock=process.argv[1],token=process.argv[2],ms=Number(process.argv[3]);const t=setInterval(()=>{try{const p=path.join(lock,"owner.json");const o=JSON.parse(fs.readFileSync(p,"utf8"));if(o.token!==token){clearInterval(t);process.exit(0);}o.heartbeatAt=Date.now();fs.writeFileSync(p,JSON.stringify(o));const d=new Date();fs.utimesSync(lock,d,d);}catch{}},ms);setTimeout(()=>{clearInterval(t);process.exit(0);},180000);`;
+    heartbeat = spawn(process.execPath, ["-e", hbCode, lock, token, String(heartbeatMs)], {
+      cwd: ROOT,
+      stdio: "ignore",
+    });
     heartbeat.unref?.();
   };
   const belegeLock = () => {
@@ -538,7 +543,13 @@ async function ensurePgTemplate(bin) {
     log(`Datenbank-Template bereit (${((Date.now() - t) / 1000).toFixed(1)} s).`);
     return ziel;
   } finally {
-    if (heartbeat) clearInterval(heartbeat);
+    if (heartbeat) {
+      try {
+        heartbeat.kill("SIGTERM");
+      } catch {
+        // Schon beendet.
+      }
+    }
     if (baue) fs.rmSync(baue, { recursive: true, force: true });
     if (eigenerLock) gibLockFrei(lock, token);
   }

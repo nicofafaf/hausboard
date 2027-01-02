@@ -991,6 +991,7 @@ try {
   lockHeartbeat = {
     ...lockHeartbeatKurz(messung),
     heartbeat: messung.heartbeat,
+    buildHeartbeat: messung.buildHeartbeat ?? null,
     freigabe: messung.freigabe,
     aufraeumen: messung.aufraeumen,
     ownerBeobachtet: messung.build?.ownerBeobachtet ?? null,
@@ -1001,7 +1002,13 @@ try {
   try {
     const verlaufDatei = path.join(REPORT_DIR, "lock-heartbeat-verlauf.json");
     const verlauf = schreibeLockHeartbeatVerlauf(verlaufDatei, lockHeartbeatVerlaufEintrag(lockHeartbeat));
-    lockHeartbeat = { ...lockHeartbeat, verlaufDatei, verlauf: verlauf.verlauf, deltaTrend: verlauf.trend };
+    lockHeartbeat = {
+      ...lockHeartbeat,
+      verlaufDatei,
+      verlauf: verlauf.verlauf,
+      deltaTrend: verlauf.trend,
+      buildTrend: verlauf.buildTrend,
+    };
   } catch (error) {
     lockHeartbeat = { ...lockHeartbeat, verlaufFehler: String(error?.message ?? error).slice(0, 180) };
   }
@@ -1109,8 +1116,13 @@ console.log(
 );
 if (lockHeartbeat) {
   const hb = lockHeartbeat.heartbeat ?? {};
+  const bh = lockHeartbeat.buildHeartbeat ?? {};
+  const buildDeltas = (bh.builds ?? []).map((b) => `${b.deltaMs} ms / ${b.buildDauerS} s / ${b.heartbeatAnzahl} HB`).join(", ");
   console.log(
-    `Lock-Heartbeat: ${lockHeartbeat.ok ? "grün" : "rot"}, Delta ${lockHeartbeat.deltaMs ?? "?"} ms (${hb.vorher ?? "?"} -> ${hb.nachher ?? "?"}), Trend ${lockHeartbeat.deltaTrend?.trend ?? "?"} (${lockHeartbeat.deltaTrend?.aenderungMs ?? "?"} ms), Verlauf ${lockHeartbeat.verlauf?.length ?? 0} Laeufe, abgelaufener Lock=${lockHeartbeat.abgelaufenerLockOk}, Build ${lockHeartbeat.buildDauerS ?? "?"} s, Owner-PID ${lockHeartbeat.ownerPid ?? "?"} (Kind=${lockHeartbeat.ownerPidIstKind}), eigen=${lockHeartbeat.eigenOk}, fremd=${lockHeartbeat.fremdOk}, fremd unveraendert=${lockHeartbeat.fremdUnveraendert}, frisch stale=${lockHeartbeat.frischStale}, alt stale=${lockHeartbeat.altStale}.`,
+    `Lock-Heartbeat: ${lockHeartbeat.ok ? "grün" : "rot"}, Szenario-Delta ${lockHeartbeat.deltaMs ?? "?"} ms (${hb.vorher ?? "?"} -> ${hb.nachher ?? "?"}), Trend ${lockHeartbeat.deltaTrend?.trend ?? "?"} (${lockHeartbeat.deltaTrend?.aenderungMs ?? "?"} ms), Verlauf ${lockHeartbeat.verlauf?.length ?? 0} Laeufe, abgelaufener Lock=${lockHeartbeat.abgelaufenerLockOk}, Build ${lockHeartbeat.buildDauerS ?? "?"} s, Owner-PID ${lockHeartbeat.ownerPid ?? "?"} (Kind=${lockHeartbeat.ownerPidIstKind}), eigen=${lockHeartbeat.eigenOk}, fremd=${lockHeartbeat.fremdOk}, fremd unveraendert=${lockHeartbeat.fremdUnveraendert}, frisch stale=${lockHeartbeat.frischStale}, alt stale=${lockHeartbeat.altStale}.`,
+  );
+  console.log(
+    `Lock-Heartbeat echte Builds: ${bh.ok ? "grün" : "rot"}, ${bh.anzahl ?? 0} Builds, Delta Mittel ${bh.mittelDeltaMs ?? "?"} ms (${buildDeltas || "-"}), Build-Trend ${lockHeartbeat.buildTrend?.trend ?? "?"} (${lockHeartbeat.buildTrend?.aenderungMs ?? "?"} ms), Verlauf Build-Deltas ${(lockHeartbeat.verlauf ?? []).map((e) => e.buildDeltaMs ?? "-").join(", ")}.`,
   );
 }
 if (bildcacheRotprobe) {

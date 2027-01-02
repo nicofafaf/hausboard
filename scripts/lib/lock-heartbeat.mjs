@@ -41,6 +41,14 @@ export function lockHeartbeatKurz(ergebnis) {
     frischStale: ergebnis?.aufraeumen?.frischStale ?? null,
     altStale: ergebnis?.aufraeumen?.altStale ?? null,
     abgelaufenerLockOk: ergebnis?.abgelaufenerLock?.ok ?? null,
+    buildHeartbeatOk: Boolean(ergebnis?.buildHeartbeat?.ok),
+    buildHeartbeatAnzahl: Number(ergebnis?.buildHeartbeat?.anzahl) || 0,
+    buildHeartbeatDeltaMs: Number.isFinite(Number(ergebnis?.buildHeartbeat?.builds?.at(-1)?.deltaMs))
+      ? Number(ergebnis.buildHeartbeat.builds.at(-1).deltaMs)
+      : null,
+    buildHeartbeatMittelMs: Number.isFinite(Number(ergebnis?.buildHeartbeat?.mittelDeltaMs))
+      ? Number(ergebnis.buildHeartbeat.mittelDeltaMs)
+      : null,
   };
 }
 
@@ -50,16 +58,19 @@ export function lockHeartbeatVerlaufEintrag(kurz) {
     zeit: kurz?.zeit ?? new Date().toISOString(),
     ok: Boolean(kurz?.ok),
     deltaMs: Number.isFinite(Number(kurz?.deltaMs)) ? Number(kurz.deltaMs) : null,
+    buildDeltaMs: Number.isFinite(Number(kurz?.buildDeltaMs ?? kurz?.buildHeartbeatDeltaMs))
+      ? Number(kurz?.buildDeltaMs ?? kurz?.buildHeartbeatDeltaMs)
+      : null,
     buildDauerS: Number.isFinite(Number(kurz?.buildDauerS)) ? Number(kurz.buildDauerS) : null,
     heartbeatMs: Number.isFinite(Number(kurz?.heartbeatMs)) ? Number(kurz.heartbeatMs) : null,
     abgelaufenerLockOk: kurz?.abgelaufenerLockOk ?? null,
   };
 }
 
-/** W34 P3: Delta-Trend aus den letzten Verlaufseintraegen. */
-export function lockHeartbeatTrend(verlauf) {
+/** W34 P3/W35 P1: Delta-Trend aus den letzten Verlaufseintraegen. */
+export function lockHeartbeatTrend(verlauf, feld = "deltaMs") {
   const liste = Array.isArray(verlauf) ? verlauf : [];
-  const deltas = liste.map((e) => Number(e?.deltaMs)).filter((n) => Number.isFinite(n));
+  const deltas = liste.map((e) => Number(e?.[feld])).filter((n) => Number.isFinite(n));
   if (deltas.length < 2) return { trend: "zu-wenig-daten", aenderungMs: null, deltas };
   const vorher = deltas[deltas.length - 2];
   const letzter = deltas[deltas.length - 1];
@@ -90,7 +101,8 @@ export function schreibeLockHeartbeatVerlauf(datei, eintrag, maxLaeufe = 20) {
     tmp,
     JSON.stringify(
       {
-        hinweis: "W34 P3: Verlauf des Lock-Heartbeats ueber die letzten Wellenlaeufe; Delta in ms und Trend zum vorherigen Lauf.",
+        hinweis:
+          "W35 P1: Verlauf des Lock-Heartbeats ueber die letzten Wellenlaeufe; Delta der Szenariomessung (deltaMs) und echtes Build-Delta (buildDeltaMs) samt Trend zum vorherigen Lauf.",
         laeufe,
       },
       null,
@@ -98,7 +110,125 @@ export function schreibeLockHeartbeatVerlauf(datei, eintrag, maxLaeufe = 20) {
     ),
   );
   fs.renameSync(tmp, datei);
-  return { datei, laeufe: laeufe.length, verlauf: laeufe, trend: lockHeartbeatTrend(laeufe) };
+  return {
+    datei,
+    laeufe: laeufe.length,
+    verlauf: laeufe,
+    trend: lockHeartbeatTrend(laeufe),
+    buildTrend: lockHeartbeatTrend(laeufe, "buildDeltaMs"),
+  };
+}
+
+/** W35 P1: Trend und Mittel ueber echte Build-Heartbeats mehrerer Builds. */
+export function buildHeartbeatAusBeobachtungen(builds) {
+  const liste = (Array.isArray(builds) ? builds : []).map((b) => ({
+    ...b,
+    deltaMs: Number(b?.deltaMs) || 0,
+    buildDauerS: Number(b?.buildDauerS) || 0,
+    heartbeatAnzahl: Number(b?.heartbeatAnzahl) || 0,
+  }));
+  const ok =
+    liste.length >= 2 &&
+    liste.every((b) => b.deltaMs > 0 && b.buildDauerS > 0 && b.heartbeatAnzahl >= 1);
+  const deltas = liste.map((b) => b.deltaMs);
+  const mittelDeltaMs = liste.length > 0 ? Math.round(deltas.reduce((a, b) => a + b, 0) / liste.length) : null;
+  return {
+    ok,
+    anzahl: liste.length,
+    builds: liste,
+    deltas,
+    mittelDeltaMs,
+    minDeltaMs: liste.length > 0 ? Math.min(...deltas) : null,
+    maxDeltaMs: liste.length > 0 ? Math.max(...deltas) : null,
+    trend: lockHeartbeatTrend(liste.map((b) => ({ deltaMs: b.deltaMs }))),
+  };
+}
+
+/** W35 P1: Mehrere echte Template-Builds in frischen Caches messen. */
+export async function messeBuildHeartbeats({ root = process.cwd(), anzahl = 3, heartbeatMs = 250 } = {}) {
+  const builds = [];
+  const moduleUrl = pathToFileURL(path.join(root, "scripts", "lib", "tv-check-env.mjs")).href;
+  const code = `import { waermePgTemplateVor } from ${JSON.stringify(moduleUrl)}; const r = await waermePgTemplateVor(); console.log(JSON.stringify(r));`;
+  for (let i = 0; i < Math.max(1, Number(anzahl) || 3); i += 1) {
+    const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), "w35-build-hb-"));
+    const t0 = Date.now();
+    let owner = null;
+    let letzteHeartbeat = 0;
+    let herzschlaege = 0;
+    try {
+      const child = spawn(process.execPath, ["--input-type=module", "-e", code], {
+        cwd: root,
+        env: {
+          ...process.env,
+          HAUSBOARD_TV_DB_CACHE: cacheDir,
+          HAUSBOARD_PG_TEMPLATE_LOCK_HEARTBEAT_MS: String(heartbeatMs),
+        },
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      child.stdout.resume();
+      child.stderr.resume();
+      const ende = new Promise((resolve) => child.on("close", (codeWert) => resolve(codeWert)));
+      while (child.exitCode === null) {
+        let eintraege = [];
+        try {
+          eintraege = fs.readdirSync(cacheDir, { withFileTypes: true });
+        } catch {
+          eintraege = [];
+        }
+        const lockEintrag = eintraege.find(
+          (e) => e.isDirectory() && e.name.startsWith("hausboard-tv-db-template-") && e.name.endsWith(".lock"),
+        );
+        if (lockEintrag) {
+          const o = leseLockOwner(path.join(cacheDir, lockEintrag.name));
+          if (o) {
+            if (!owner) {
+              owner = { ...o, pidIstKind: o.pid === child.pid, lockName: lockEintrag.name };
+              letzteHeartbeat = Number(o.heartbeatAt) || 0;
+            }
+            const hb = Number(o.heartbeatAt) || 0;
+            if (hb > letzteHeartbeat) {
+              herzschlaege += 1;
+              letzteHeartbeat = hb;
+            }
+          }
+        }
+        await new Promise((r) => setTimeout(r, 30));
+      }
+      const kindExit = await ende;
+      const locksNachBuild = fs.existsSync(cacheDir)
+        ? fs.readdirSync(cacheDir).filter((n) => n.startsWith("hausboard-tv-db-template-") && n.endsWith(".lock"))
+        : [];
+      const templatesNachBuild = fs.existsSync(cacheDir)
+        ? fs.readdirSync(cacheDir).filter((n) => n.startsWith("hausboard-tv-db-template-") && !n.endsWith(".lock") && !n.includes(".alt-"))
+        : [];
+      const buildDauerS = Number(((Date.now() - t0) / 1000).toFixed(2));
+      const deltaMs = owner ? Math.max(0, letzteHeartbeat - Number(owner.startedAt || 0)) : 0;
+      builds.push({
+        buildNr: i + 1,
+        buildDauerS,
+        deltaMs,
+        heartbeatAnzahl: herzschlaege,
+        heartbeatMs,
+        startedAt: owner?.startedAt ?? null,
+        letzterHeartbeatAt: letzteHeartbeat || null,
+        pid: owner?.pid ?? null,
+        pidIstKind: owner?.pidIstKind ?? false,
+        token: owner?.token ?? null,
+        kindExit,
+        locksNachBuild,
+        templatesNachBuild,
+        ok:
+          kindExit === 0 &&
+          Boolean(owner?.pidIstKind && owner?.token) &&
+          deltaMs > 0 &&
+          herzschlaege >= 1 &&
+          locksNachBuild.length === 0,
+      });
+    } finally {
+      fs.rmSync(cacheDir, { recursive: true, force: true });
+    }
+  }
+  return { ...buildHeartbeatAusBeobachtungen(builds), heartbeatMs, root };
 }
 
 /**
@@ -232,6 +362,10 @@ export async function messeLockHeartbeat({ root = process.cwd(), out = null } = 
     ? fs.readdirSync(cacheDir).filter((n) => n.startsWith("hausboard-tv-db-template-") && !n.endsWith(".lock") && !n.includes(".alt-"))
     : [];
   const buildDauerS = Number(((Date.now() - t0) / 1000).toFixed(2));
+  // W35 P1: zusaetzlich mehrere echte Builds mit Heartbeat-Kindprozess messen.
+  // 250 ms Takt, damit das kurze Build-Fenster mehrere echte Herzschlaege und
+  // unterschiedliche Deltas je nach Build-Dauer abbildet.
+  const buildHeartbeat = await messeBuildHeartbeats({ root, anzahl: 3, heartbeatMs: 250 });
 
   const testDir = fs.mkdtempSync(path.join(os.tmpdir(), "w33-lock-test-"));
   let heartbeat = null;
@@ -319,10 +453,12 @@ export async function messeLockHeartbeat({ root = process.cwd(), out = null } = 
     aufraeumen?.altStale === true &&
     aufraeumen?.frischNochDa === true &&
     aufraeumen?.altNochDa === false &&
-    abgelaufenerLock?.ok === true;
+    abgelaufenerLock?.ok === true &&
+    buildHeartbeat?.ok === true;
   const ergebnis = {
     ok,
     zeit: new Date().toISOString(),
+    buildHeartbeat,
     build: {
       kindExit,
       dauerS: buildDauerS,
