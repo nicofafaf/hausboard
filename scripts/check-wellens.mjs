@@ -28,6 +28,7 @@ const ROOT = process.cwd();
 const SCRIPTS_DIR = path.join(ROOT, "scripts");
 const REPORT_DIR = path.join(ROOT, "screenshots", "wellen");
 const REPORT_FILE = path.join(REPORT_DIR, "uebersicht.json");
+const STARTZEITEN_FILE = path.join(REPORT_DIR, "startzeiten.json");
 
 /** Pflichtumfang je Welle; W8 und W9 werden dynamisch ergänzt (was da ist). */
 const PFLICHT = {
@@ -292,25 +293,82 @@ function laufeSkript(eintrag, env) {
 }
 
 /**
- * Grobe Startreihenfolge: lange Stufen zuerst, damit wenige Arbeiter die
- * Wanduhr nicht durch einen späten langen Lauf strecken. Die Zahlen sind
- * Erfahrungswerte aus W9, keine Messwerte für den Bericht.
+ * W17 P4: Startreihenfolge aus gemessenen Laufzeiten statt fester Gewichte.
+ * Quelle ist screenshots/wellen/startzeiten.json (gleitender Mittelwert der
+ * letzten Läufe, nach jedem Lauf automatisch fortgeschrieben). Fehlt die
+ * Datei, dient der letzte Bericht uebersicht.json als Messquelle; ist auch der
+ * leer, starten noch nie gemessene Skripte in Planreihenfolge (Gewicht 0).
  */
-const START_GEWICHT = {
-  "w8-p4": 130,
-  "w8-p1": 120,
-  "w9-p2": 100,
-  "w7-p4": 95,
-  "w7-p5": 80,
-  "w6-p5": 75,
-  "w8-p3": 60,
-  "w9-p4": 45,
-  "w7-p3": 40,
-  "w13-p2": 35,
-};
+function ladeGemesseneZeiten() {
+  const zeiten = new Map();
+  try {
+    const roh = JSON.parse(fs.readFileSync(STARTZEITEN_FILE, "utf8"));
+    for (const [name, wert] of Object.entries(roh?.eintraege ?? {})) {
+      const ms = Number(wert?.mittelMs ?? wert?.ms ?? 0);
+      if (Number.isFinite(ms) && ms > 0) zeiten.set(name, ms);
+    }
+  } catch {
+    // Noch keine Startzeiten-Datei: unten der letzte Bericht.
+  }
+  if (zeiten.size === 0) {
+    try {
+      const roh = JSON.parse(fs.readFileSync(REPORT_FILE, "utf8"));
+      for (const e of roh?.ergebnisse ?? []) {
+        const ms = Number(e?.ms ?? 0);
+        if (Number.isFinite(ms) && ms > 0) zeiten.set(e.name, ms);
+      }
+    } catch {
+      // Auch kein Bericht: Planreihenfolge.
+    }
+  }
+  return zeiten;
+}
+
+const gemesseneZeiten = ladeGemesseneZeiten();
 
 function startGewicht(eintrag) {
-  return START_GEWICHT[eintrag.name] ?? 10;
+  return gemesseneZeiten.get(eintrag.name) ?? 0;
+}
+
+/** Schreibt die aktuelle Messung als gleitenden Mittelwert für den nächsten Lauf fort. */
+function schreibeStartzeiten(ergebnisse) {
+  let alt = {};
+  try {
+    alt = JSON.parse(fs.readFileSync(STARTZEITEN_FILE, "utf8"))?.eintraege ?? {};
+  } catch {
+    alt = {};
+  }
+  const neu = { ...alt };
+  const stand = new Date().toISOString();
+  for (const e of ergebnisse) {
+    if (!e || !Number.isFinite(e.ms) || e.ms <= 0) continue;
+    const vorher = alt[e.name];
+    const mittelMs = vorher?.mittelMs
+      ? Math.round(Number(vorher.mittelMs) * 0.5 + e.ms * 0.5)
+      : Math.round(e.ms);
+    neu[e.name] = {
+      mittelMs,
+      letzterMs: Math.round(e.ms),
+      laeufe: (Number(vorher?.laeufe) || 0) + 1,
+      stand,
+    };
+  }
+  try {
+    fs.writeFileSync(
+      STARTZEITEN_FILE,
+      JSON.stringify(
+        {
+          hinweis:
+            "W17 P4: gemessene Laufzeiten für die Startreihenfolge; mittelMs ist der gleitende Mittelwert aus laeufe Läufen (0,5 alt + 0,5 neu). Wird von scripts/check-wellens.mjs automatisch fortgeschrieben.",
+          eintraege: neu,
+        },
+        null,
+        2,
+      ),
+    );
+  } catch {
+    // Fehlt der Ordner, bleibt die Reihenfolge für diesen Lauf wie geladen.
+  }
 }
 
 function fehlenderEintrag(eintrag) {
@@ -370,6 +428,7 @@ console.log(`Wellen-Prüfung: ${liste.length} Skripte (${wellenNamen.join(", ")}
 console.log("");
 
 const ergebnisse = new Array(liste.length).fill(null);
+let startreihenfolge = [];
 const startGesamt = Date.now();
 
 function berichteErgebnis(eintrag, index, gruppe, res) {
@@ -447,6 +506,7 @@ async function main() {
   const parallelListe = offen
     .filter((p) => p.gruppe !== "sw")
     .sort((a, b) => startGewicht(b.eintrag) - startGewicht(a.eintrag) || a.index - b.index);
+  startreihenfolge = parallelListe.map((p) => ({ name: p.eintrag.name, gemessenMs: startGewicht(p.eintrag) }));
 
   // W11: SW-Skripte laufen parallel; jeder Prüflauf hat eine eigene Kopie von
   // public/sw.js im temporären Serverwurzelverzeichnis (startTvCheck swKopie).
@@ -539,6 +599,7 @@ try {
         filter: { nur: args.nur, ab: args.ab },
         modus: sequenziell ? "sequenziell" : "parallel",
         nebenlaeufigkeit,
+        startreihenfolge,
         gruppen: {
           sw: plan.filter((p) => p.gruppe === "sw").map((p) => p.eintrag.name),
           parallel: plan.filter((p) => p.gruppe === "parallel").map((p) => p.eintrag.name),
@@ -554,6 +615,7 @@ try {
       2,
     ),
   );
+  schreibeStartzeiten(ergebnisse);
   console.log(`Bericht: screenshots/wellen/uebersicht.json`);
 } catch {
   console.log("Hinweis: Bericht konnte nicht geschrieben werden.");

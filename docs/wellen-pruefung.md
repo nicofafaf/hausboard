@@ -30,6 +30,10 @@ Auch `CHECK_WELLEN_PARALLEL=3 npm run check:wellen` setzt die Nebenläufigkeit.
 - **Veralteter Build:** Ist `.next` älter als eine App-Datei (gleiche Prüfung wie `needsBuild()` im Harness), läuft der Lauf automatisch seriell. Sonst würden mehrere Skripte gleichzeitig `npm run build` starten. Vorher einmal `npm run build` ausführen, dann läuft der Lauf parallel.
 - Die Ausgabe jedes Skripts wird gepuffert. Die Zeilen erscheinen am Ende in fester Reihenfolge (Welle, dann Punkt).
 
+## Startreihenfolge aus Messwerten (seit W17)
+
+Die Reihenfolge der parallelen Skripte kommt nicht mehr aus festen Gewichten. `scripts/check-wellens.mjs` liest `screenshots/wellen/startzeiten.json`: je Skript der gleitende Mittelwert aus den letzten Läufen (0,5 alt + 0,5 neu). Nach jedem Lauf wird die Datei mit den aktuellen Messwerten fortgeschrieben. Fehlt sie, dient der letzte Bericht `screenshots/wellen/uebersicht.json` als Quelle; noch nie gemessene Skripte starten in Planreihenfolge. Im Bericht steht die verwendete Reihenfolge unter `startreihenfolge` mit `gemessenMs`.
+
 ## Was der Lauf zeigt
 
 - Je Skript eine Zeile: `OK   w5-p1   1.2 s` oder `ROT  w7-p3   183.4 s  Exit 1`.

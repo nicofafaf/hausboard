@@ -1,0 +1,227 @@
+{
+  "hinweis": "W17 P4: gemessene Laufzeiten für die Startreihenfolge; mittelMs ist der gleitende Mittelwert aus laeufe Läufen (0,5 alt + 0,5 neu). Wird von scripts/check-wellens.mjs automatisch fortgeschrieben.",
+  "eintraege": {
+    "w5-p1": {
+      "mittelMs": 2465,
+      "letzterMs": 1691,
+      "laeufe": 2,
+      "stand": "2027-01-02T01:20:56.888Z"
+    },
+    "w5-p2": {
+      "mittelMs": 3117,
+      "letzterMs": 2232,
+      "laeufe": 2,
+      "stand": "2027-01-02T01:20:56.888Z"
+    },
+    "w5-p3": {
+      "mittelMs": 3517,
+      "letzterMs": 2597,
+      "laeufe": 2,
+      "stand": "2027-01-02T01:20:56.888Z"
+    },
+    "w5-p4": {
+      "mittelMs": 3247,
+      "letzterMs": 2504,
+      "laeufe": 2,
+      "stand": "2027-01-02T01:20:56.888Z"
+    },
+    "w5-p5": {
+      "mittelMs": 2822,
+      "letzterMs": 2383,
+      "laeufe": 2,
+      "stand": "2027-01-02T01:20:56.888Z"
+    },
+    "w5-p6": {
+      "mittelMs": 2157,
+      "letzterMs": 1913,
+      "laeufe": 2,
+      "stand": "2027-01-02T01:20:56.888Z"
+    },
+    "w5-p7": {
+      "mittelMs": 2019,
+      "letzterMs": 1722,
+      "laeufe": 2,
+      "stand": "2027-01-02T01:20:56.888Z"
+    },
+    "w5-p8": {
+      "mittelMs": 1491,
+      "letzterMs": 1478,
+      "laeufe": 2,
+      "stand": "2027-01-02T01:20:56.888Z"
+    },
+    "w5-p9": {
+      "mittelMs": 1854,
+      "letzterMs": 1985,
+      "laeufe": 2,
+      "stand": "2027-01-02T01:20:56.888Z"
+    },
+    "w5-p10": {
+      "mittelMs": 1133,
+      "letzterMs": 769,
+      "laeufe": 2,
+      "stand": "2027-01-02T01:20:56.888Z"
+    },
+    "w5-p11": {
+      "mittelMs": 1566,
+      "letzterMs": 1604,
+      "laeufe": 2,
+      "stand": "2027-01-02T01:20:56.888Z"
+    },
+    "w5-p12": {
+      "mittelMs": 1832,
+      "letzterMs": 1978,
+      "laeufe": 2,
+      "stand": "2027-01-02T01:20:56.888Z"
+    },
+    "w5-p13": {
+      "mittelMs": 1651,
+      "letzterMs": 1623,
+      "laeufe": 2,
+      "stand": "2027-01-02T01:20:56.888Z"
+    },
+    "w6-p1": {
+      "mittelMs": 1328,
+      "letzterMs": 1328,
+      "laeufe": 1,
+      "stand": "2027-01-02T01:20:34.698Z"
+    },
+    "w6-p2": {
+      "mittelMs": 1322,
+      "letzterMs": 1322,
+      "laeufe": 1,
+      "stand": "2027-01-02T01:20:34.698Z"
+    },
+    "w6-p3": {
+      "mittelMs": 1435,
+      "letzterMs": 1435,
+      "laeufe": 1,
+      "stand": "2027-01-02T01:20:34.698Z"
+    },
+    "w6-p4": {
+      "mittelMs": 1626,
+      "letzterMs": 1626,
+      "laeufe": 1,
+      "stand": "2027-01-02T01:20:34.698Z"
+    },
+    "w6-p5": {
+      "mittelMs": 81504,
+      "letzterMs": 81504,
+      "laeufe": 1,
+      "stand": "2027-01-02T01:20:34.698Z"
+    },
+    "w6-p6": {
+      "mittelMs": 2936,
+      "letzterMs": 2936,
+      "laeufe": 1,
+      "stand": "2027-01-02T01:20:34.698Z"
+    },
+    "w6-p7": {
+      "mittelMs": 1343,
+      "letzterMs": 1343,
+      "laeufe": 1,
+      "stand": "2027-01-02T01:20:34.698Z"
+    },
+    "w6-p8": {
+      "mittelMs": 301,
+      "letzterMs": 301,
+      "laeufe": 1,
+      "stand": "2027-01-02T01:20:34.698Z"
+    },
+    "w6-p9": {
+      "mittelMs": 1305,
+      "letzterMs": 1305,
+      "laeufe": 1,
+      "stand": "2027-01-02T01:20:34.698Z"
+    },
+    "w6-p10": {
+      "mittelMs": 1790,
+      "letzterMs": 1790,
+      "laeufe": 1,
+      "stand": "2027-01-02T01:20:34.698Z"
+    },
+    "w6-p11": {
+      "mittelMs": 2017,
+      "letzterMs": 2017,
+      "laeufe": 1,
+      "stand": "2027-01-02T01:20:34.698Z"
+    },
+    "w6-p12": {
+      "mittelMs": 1852,
+      "letzterMs": 1852,
+      "laeufe": 1,
+      "stand": "2027-01-02T01:20:34.698Z"
+    },
+    "w7-p1": {
+      "mittelMs": 61,
+      "letzterMs": 61,
+      "laeufe": 1,
+      "stand": "2027-01-02T01:20:34.698Z"
+    },
+    "w7-p2": {
+      "mittelMs": 1549,
+      "letzterMs": 1549,
+      "laeufe": 1,
+      "stand": "2027-01-02T01:20:34.698Z"
+    },
+    "w7-p3": {
+      "mittelMs": 37241,
+      "letzterMs": 37241,
+      "laeufe": 1,
+      "stand": "2027-01-02T01:20:34.698Z"
+    },
+    "w7-p4": {
+      "mittelMs": 66469,
+      "letzterMs": 66469,
+      "laeufe": 1,
+      "stand": "2027-01-02T01:20:34.698Z"
+    },
+    "w7-p5": {
+      "mittelMs": 51037,
+      "letzterMs": 51037,
+      "laeufe": 1,
+      "stand": "2027-01-02T01:20:34.698Z"
+    },
+    "w8-p1": {
+      "mittelMs": 75093,
+      "letzterMs": 75093,
+      "laeufe": 1,
+      "stand": "2027-01-02T01:20:34.698Z"
+    },
+    "w8-p2": {
+      "mittelMs": 136,
+      "letzterMs": 136,
+      "laeufe": 1,
+      "stand": "2027-01-02T01:20:34.698Z"
+    },
+    "w8-p3": {
+      "mittelMs": 71956,
+      "letzterMs": 71956,
+      "laeufe": 1,
+      "stand": "2027-01-02T01:20:34.698Z"
+    },
+    "w8-p4": {
+      "mittelMs": 74596,
+      "letzterMs": 74596,
+      "laeufe": 1,
+      "stand": "2027-01-02T01:20:34.698Z"
+    },
+    "w9-p2": {
+      "mittelMs": 88104,
+      "letzterMs": 88104,
+      "laeufe": 1,
+      "stand": "2027-01-02T01:20:34.698Z"
+    },
+    "w9-p4": {
+      "mittelMs": 37674,
+      "letzterMs": 37674,
+      "laeufe": 1,
+      "stand": "2027-01-02T01:20:34.698Z"
+    },
+    "w13-p2": {
+      "mittelMs": 27276,
+      "letzterMs": 27276,
+      "laeufe": 1,
+      "stand": "2027-01-02T01:20:34.698Z"
+    }
+  }
+}
