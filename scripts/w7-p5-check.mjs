@@ -153,16 +153,6 @@ try {
     if (hasShell) ok("sw-cache", `Cache hält / und /einkauf (${JSON.stringify(cacheKeys).slice(0, 120)})`);
     else fail("sw-cache", `Cache unvollständig: ${JSON.stringify(cacheKeys)}`);
 
-    // W23 P2: Gemeinsamer Dialog-Blickpunkt mit w8-p4 (MomentOverlay, 390x844).
-    // Der Bildcache kopiert die Aufnahme ueber die Skriptgrenze.
-    try {
-      await page.goto(`${base}/test-dialoge?test_dialog=moment`, { waitUntil: "domcontentloaded" });
-      await page.waitForSelector('.moment__panel[role="dialog"]', { timeout: 10000 });
-      await page.screenshot({ path: path.join(ROOT, "screenshots", "w7", "w7-p5-moment-dialog-390x844.png") });
-    } catch {
-      // Der gemeinsame Blickpunkt ist ein Bonus; der SW-Test laeuft danach weiter.
-    }
-
     await ctx.setOffline(true);
 
     const probe = async (route) => {
@@ -214,6 +204,16 @@ try {
     else fail("offline-api", `API verhielt sich offline anders: ${apiState}`);
 
     await ctx.setOffline(false);
+    // W23 P2: Gemeinsamer Dialog-/Banner-Testfall mit w8-p4 (Fehlerzustaende, 390x844).
+    // Der Bildcache kopiert die Aufnahme ueber die Skriptgrenze.
+    try {
+      await page.goto(`${base}/test-dialoge?test_dialog=fehler`, { waitUntil: "domcontentloaded" });
+      await page.waitForSelector('[data-test-dialoge][data-test-dialog="fehler"]', { timeout: 10000 });
+      await page.waitForTimeout(600);
+      await page.screenshot({ path: path.join(ROOT, "screenshots", "w7", "w7-p5-fehlerzustande-390x844.png") });
+    } catch {
+      // Der gemeinsame Blickpunkt ist ein Bonus; der SW-Test laeuft danach weiter.
+    }
     await ctx.close();
   }
 
