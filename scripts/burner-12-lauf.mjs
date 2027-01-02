@@ -12,7 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
-import { burnerDauerTrend, burnerZeitlimitAusDauern, burnerZeitlimitMs, leseLetzteLaufdauern } from "./lib/burner-limit.mjs";
+import { BURNER_ZEITLIMIT_P90_FAKTOR, BURNER_ZEITLIMIT_SICHERHEITS_FAKTOR, burnerDauerTrend, burnerZeitlimitAusDauern, burnerZeitlimitMs, leseLetzteLaufdauern } from "./lib/burner-limit.mjs";
 import {
   burnerStartOptionen,
   startLastEcht,
@@ -48,14 +48,18 @@ const burnerAnzahl = Math.round(arg("burner", 12));
 const startlastGrenze = arg("startlast", 1.2);
 const gueltigeZiel = Math.round(arg("gueltige", 1));
 const timeoutS = arg("timeout", 0);
-// W38 P5: ohne --timeout das Limit automatisch aus den letzten Laufdauern ableiten.
-const autoZeitlimit = burnerZeitlimitAusDauern(leseLetzteLaufdauern(OUT_FILE, 5));
+// W38 P5/W41 P1: ohne --timeout das Limit automatisch aus den letzten Laufdauern ableiten (P90-Kopplung und Median-Sicherheitsfaktor).
+const letzteDauernChronologisch = leseLetzteLaufdauern(OUT_FILE, 10).reverse();
+const autoZeitlimit = burnerZeitlimitAusDauern(letzteDauernChronologisch.slice(-5), {
+  p90Faktor: BURNER_ZEITLIMIT_P90_FAKTOR,
+  medianSicherheitsfaktor: BURNER_ZEITLIMIT_SICHERHEITS_FAKTOR,
+});
 // W40 P1: Median und 90%-Perzentil der letzten zehn Laufdauern (chronologisch) trenden.
-const dauerTrend = burnerDauerTrend(leseLetzteLaufdauern(OUT_FILE, 10).reverse());
+const dauerTrend = burnerDauerTrend(letzteDauernChronologisch);
 const zeitlimitMs = timeoutS > 0 ? Math.round(timeoutS * 1000) : autoZeitlimit.ms;
 const zeitlimitQuelle = timeoutS > 0 ? "argument" : autoZeitlimit.basis;
 console.log(
-  `Zeitlimit: ${zeitlimitMs} ms (${zeitlimitQuelle === "argument" ? `--timeout ${timeoutS} s` : `auto: ${autoZeitlimit.anzahl} Laufdauern, max ${autoZeitlimit.maxDauerS ?? "-"} s, Faktor ${autoZeitlimit.faktor}, Obergrenze ${autoZeitlimit.obergrenzeS} s`}).`,
+  `Zeitlimit: ${zeitlimitMs} ms (${zeitlimitQuelle === "argument" ? `--timeout ${timeoutS} s` : `auto: ${autoZeitlimit.anzahl} Laufdauern, max ${autoZeitlimit.maxDauerS ?? "-"} s, P90 ${autoZeitlimit.p90S ?? "-"} s, Faktor ${autoZeitlimit.faktor}, P90-Faktor ${autoZeitlimit.p90Faktor}, Median-Trend ${autoZeitlimit.medianTrend}, Sicherheitsfaktor ${autoZeitlimit.sicherheitsFaktor}, Basis ${autoZeitlimit.basisObergrenzeS} s, Aufschlag ${autoZeitlimit.aufschlagS} s, Obergrenze ${autoZeitlimit.obergrenzeS} s`}).`,
 );
 console.log(
   `Zeitlimit-Trend: ${dauerTrend.anzahl} Laufdauern, Median ${dauerTrend.medianS ?? "-"} s, 90%-Perzentil ${dauerTrend.p90S ?? "-"} s, Trend ${dauerTrend.trend}${dauerTrend.medianAenderungS !== null ? ` (${dauerTrend.medianAenderungS > 0 ? "+" : ""}${dauerTrend.medianAenderungS} s)` : ""}.`,

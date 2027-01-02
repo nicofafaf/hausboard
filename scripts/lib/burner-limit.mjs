@@ -56,9 +56,15 @@ export function leseLetzteLaufdauern(outFile, max = 5) {
   return dauern;
 }
 
-/** W38 P5: Wrapper-Zeitlimit aus den letzten Laufdauern ableiten (Faktor 2, mind. 120 s). */
+/** W41 P1: Faktoren fuer P90-Kopplung und Median-Sicherheitsfaktor des Auto-Limits. */
+export const BURNER_ZEITLIMIT_P90_FAKTOR = 2.5;
+export const BURNER_ZEITLIMIT_SICHERHEITS_FAKTOR = 1.25;
+
+/** W38 P5/W41 P1: Wrapper-Zeitlimit aus den letzten Laufdauern ableiten (Faktor 2, mind. 120 s; optional P90 und Median-Sicherheit). */
 export function burnerZeitlimitAusDauern(dauern, optionen = {}) {
   const faktor = Number(optionen?.faktor) > 0 ? Number(optionen.faktor) : 2;
+  const p90Faktor = Number(optionen?.p90Faktor) > 0 ? Number(optionen.p90Faktor) : 2;
+  const medianSicherheitsfaktor = Number(optionen?.medianSicherheitsfaktor) > 0 ? Number(optionen.medianSicherheitsfaktor) : 1;
   const minimumS = Number(optionen?.minimumS) > 0 ? Number(optionen.minimumS) : 120;
   const standardObergrenzeS = Number(optionen?.standardObergrenzeS) > 0 ? Number(optionen.standardObergrenzeS) : 240;
   const liste = (Array.isArray(dauern) ? dauern : [])
@@ -69,6 +75,13 @@ export function burnerZeitlimitAusDauern(dauern, optionen = {}) {
       basis: "standard",
       anzahl: 0,
       maxDauerS: null,
+      p90S: null,
+      p90Faktor,
+      medianTrend: "zu-wenig-daten",
+      medianSicherheitsfaktor,
+      sicherheitsFaktor: 1,
+      basisObergrenzeS: standardObergrenzeS,
+      aufschlagS: 0,
       obergrenzeS: standardObergrenzeS,
       faktor,
       minimumS,
@@ -76,12 +89,25 @@ export function burnerZeitlimitAusDauern(dauern, optionen = {}) {
     };
   }
   const maxDauerS = Math.max(...liste);
-  const rohS = maxDauerS * faktor;
-  const obergrenzeS = Math.max(minimumS, Math.ceil(rohS));
+  const p90S = quantilS(liste, 0.9);
+  const medianTrend = burnerDauerTrend(liste).trend;
+  const basisRohS = Math.max(maxDauerS * faktor, (p90S ?? maxDauerS) * p90Faktor);
+  const basisObergrenzeS = Math.max(minimumS, Math.ceil(basisRohS));
+  const medianSteigend = medianTrend === "steigend";
+  const sicherheitsFaktor = medianSteigend ? medianSicherheitsfaktor : 1;
+  const obergrenzeS = Math.max(minimumS, Math.ceil(basisObergrenzeS * sicherheitsFaktor));
   return {
     basis: "verlauf",
     anzahl: liste.length,
     maxDauerS,
+    p90S,
+    p90Faktor,
+    medianTrend,
+    medianSicherheitsfaktor,
+    medianSteigend,
+    sicherheitsFaktor,
+    basisObergrenzeS,
+    aufschlagS: obergrenzeS - basisObergrenzeS,
     obergrenzeS,
     faktor,
     minimumS,
