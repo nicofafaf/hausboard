@@ -95,48 +95,65 @@ async function nachtSimulieren() {
     { name: "App", pfad: "/", state: ADMIN_STATE },
     { name: "TV", pfad: "/tv", state: TV_STATE },
   ];
-  const faelle = [];
-  for (const ziel of ziele) for (const fall of NACHT_FAELLE) faelle.push({ ziel, fall });
-  const eintraege = await pool(faelle, 3, async ({ ziel, fall }) => {
-    const c = await browser.newContext({
-      viewport: { width: 1280, height: 720 },
-      storageState: ziel.state,
-      reducedMotion: "reduce",
-      locale: "de-DE",
-    });
-    // W16: Nacht-Test schaltet den im Testmodus gepinnten Tag-Look explizit
-    // auf Uhrzeit-Simulation ("auto") um.
-    await c.addInitScript(() => {
-      try {
-        window.localStorage.setItem("hausboard.test.nacht", "auto");
-        if (location.pathname === "/" || location.pathname === "") {
-          window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
-          window.localStorage.setItem("hausboard.auftritt.tag.v1", "2027-01-15");
+  // W18 P2: Ein Kontext je Ziel statt je Uhrzeit; jede Uhrzeit bekommt eine
+  // eigene Seite im selben Kontext (weniger doppelte Kontextaufbauten).
+  const vorbereitet = await Promise.all(
+    ziele.map(async (ziel) => {
+      const c = await browser.newContext({
+        viewport: { width: 1280, height: 720 },
+        storageState: ziel.state,
+        reducedMotion: "reduce",
+        locale: "de-DE",
+      });
+      // W16: Nacht-Test schaltet den im Testmodus gepinnten Tag-Look explizit
+      // auf Uhrzeit-Simulation ("auto") um.
+      await c.addInitScript(() => {
+        try {
+          window.localStorage.setItem("hausboard.test.nacht", "auto");
+          if (location.pathname === "/" || location.pathname === "") {
+            window.localStorage.setItem("hausboard.welcome.seen.v1", "1");
+            window.localStorage.setItem("hausboard.auftritt.tag.v1", "2027-01-15");
+          }
+        } catch {
+          // egal
         }
-      } catch {
-        // egal
+      });
+      return { ziel, c };
+    }),
+  );
+  // Die Seiten eines Kontexts laufen nacheinander: page.clock.install gilt je
+  // Seite, aber parallele Seiten im selben Kontext stören sich unter Last.
+  const gruppen = await Promise.all(
+    vorbereitet.map(async ({ ziel, c }) => {
+      const liste = [];
+      for (const fall of NACHT_FAELLE) {
+        const fehler = [];
+        let attr = null;
+        let filter = "";
+        let p = null;
+        try {
+          p = await c.newPage();
+          await p.clock.install({ time: new Date(fall.time) });
+          await p.goto(`${BASE}${ziel.pfad}`, { waitUntil: "domcontentloaded", timeout: PAGE_TIMEOUT });
+          await p.waitForFunction(() => document.documentElement.hasAttribute("data-nacht"), null, { timeout: 20000, polling: 100 });
+          await p.waitForTimeout(150);
+          attr = await p.evaluate(() => document.documentElement.getAttribute("data-nacht"));
+          filter = await p.evaluate(() => getComputedStyle(document.body).filter);
+          if (attr !== fall.erwartet) fehler.push(`data-nacht=${attr}, erwartet ${fall.erwartet}`);
+          if (fall.erwartet === "1" && !/brightness\(/.test(filter)) fehler.push(`Filter fehlt (${filter})`);
+          if (fall.erwartet === "0" && filter !== "none") fehler.push(`Filter an am Tag (${filter})`);
+        } catch (error) {
+          fehler.push(`Fehler: ${String(error?.message ?? error).slice(0, 120)}`);
+        } finally {
+          await p?.close().catch(() => undefined);
+        }
+        liste.push({ ziel: ziel.name, zeit: fall.label, dataNacht: attr, filter, erwartet: fall.erwartet, ok: fehler.length === 0, fehler });
       }
-    });
-    const p = await c.newPage();
-    const fehler = [];
-    let attr = null;
-    let filter = "";
-    try {
-      await p.clock.install({ time: new Date(fall.time) });
-      await p.goto(`${BASE}${ziel.pfad}`, { waitUntil: "domcontentloaded", timeout: PAGE_TIMEOUT });
-      await p.waitForFunction(() => document.documentElement.hasAttribute("data-nacht"), null, { timeout: 8000 });
-      await p.waitForTimeout(150);
-      attr = await p.evaluate(() => document.documentElement.getAttribute("data-nacht"));
-      filter = await p.evaluate(() => getComputedStyle(document.body).filter);
-      if (attr !== fall.erwartet) fehler.push(`data-nacht=${attr}, erwartet ${fall.erwartet}`);
-      if (fall.erwartet === "1" && !/brightness\(/.test(filter)) fehler.push(`Filter fehlt (${filter})`);
-      if (fall.erwartet === "0" && filter !== "none") fehler.push(`Filter an am Tag (${filter})`);
-    } catch (error) {
-      fehler.push(`Fehler: ${String(error?.message ?? error).slice(0, 120)}`);
-    }
-    await c.close().catch(() => undefined);
-    return { ziel: ziel.name, zeit: fall.label, dataNacht: attr, filter, erwartet: fall.erwartet, ok: fehler.length === 0, fehler };
-  });
+      await c.close().catch(() => undefined);
+      return liste;
+    }),
+  );
+  const eintraege = gruppen.flat();
   for (const eintrag of eintraege) {
     console.log(
       `${eintrag.ok ? "OK  " : "FAIL"} Nacht ${eintrag.ziel.padEnd(3)} ${eintrag.zeit} -> data-nacht=${eintrag.dataNacht ?? "?"} filter=${eintrag.filter || "?"}${eintrag.fehler.length ? ` · ${eintrag.fehler.join("; ")}` : ""}`,
@@ -436,9 +453,9 @@ try {
       // W15: Ging der Fokusstart beim Warten auf die Hydration verloren (unter
       // Last möglich), Seite frisch laden und denselben Zustand erneut messen.
       if (!data.focusStart.visible) {
-        await page.goto(`${BASE}${route}`, { waitUntil: "load", timeout: PAGE_TIMEOUT }).catch(() => undefined);
+        await page.goto(`${BASE}${route}`, { waitUntil: "domcontentloaded", timeout: PAGE_TIMEOUT }).catch(() => undefined);
         {
-          const endeFokus2 = Date.now() + 25000;
+          const endeFokus2 = Date.now() + 30000;
           while (Date.now() < endeFokus2) {
             const hatFokus = await page
               .evaluate(() => {

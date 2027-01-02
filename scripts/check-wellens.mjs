@@ -19,6 +19,7 @@
  * Exit 0, wenn alles grün ist, sonst 1.
  */
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { pathToFileURL } from "node:url";
@@ -30,6 +31,7 @@ const SCRIPTS_DIR = path.join(ROOT, "scripts");
 const REPORT_DIR = path.join(ROOT, "screenshots", "wellen");
 const REPORT_FILE = path.join(REPORT_DIR, "uebersicht.json");
 const STARTZEITEN_FILE = path.join(REPORT_DIR, "startzeiten.json");
+const KOSTEN_LOG = path.join(os.tmpdir(), `hausboard-kosten-${process.pid}-${Date.now()}.jsonl`);
 
 /** Pflichtumfang je Welle; W8 und W9 werden dynamisch ergänzt (was da ist). */
 const PFLICHT = {
@@ -403,6 +405,56 @@ function schreibeStartzeiten(ergebnisse) {
   }
 }
 
+/** W18 P2: Kostenzeilen aus dem Browser-Vorlauf zusammenfassen. */
+function leseKosten(datei) {
+  const out = {
+    modus: "",
+    browserMs: 0,
+    browserAufrufe: 0,
+    kontextMs: 0,
+    kontexte: 0,
+    seiten: 0,
+    screenshotMs: 0,
+    screenshots: 0,
+    jeSkript: [],
+  };
+  try {
+    const zeilen = fs.readFileSync(datei, "utf8").split("\n").filter(Boolean);
+    for (const zeile of zeilen) {
+      const e = JSON.parse(zeile);
+      if (!e || typeof e !== "object") continue;
+      out.browserMs += Number(e.browserMs) || 0;
+      out.browserAufrufe += Number(e.browserAufrufe) || 0;
+      out.kontextMs += Number(e.kontextMs) || 0;
+      out.kontexte += Number(e.kontexte) || 0;
+      out.seiten += Number(e.seiten) || 0;
+      out.screenshotMs += Number(e.screenshotMs) || 0;
+      out.screenshots += Number(e.screenshots) || 0;
+      if (e.modus === "geteilt") out.modus = "geteilt";
+      else if (!out.modus && e.modus) out.modus = e.modus;
+      out.jeSkript.push({
+        script: e.script,
+        modus: e.modus,
+        browserS: Number(((Number(e.browserMs) || 0) / 1000).toFixed(2)),
+        browserAufrufe: Number(e.browserAufrufe) || 0,
+        kontextS: Number(((Number(e.kontextMs) || 0) / 1000).toFixed(2)),
+        kontexte: Number(e.kontexte) || 0,
+        screenshotS: Number(((Number(e.screenshotMs) || 0) / 1000).toFixed(2)),
+        screenshots: Number(e.screenshots) || 0,
+      });
+    }
+  } catch {
+    // Keine Kostenzeilen: leere Summen.
+  }
+  try {
+    fs.unlinkSync(datei);
+  } catch {
+    // egal
+  }
+  for (const key of ["browserMs", "kontextMs", "screenshotMs"]) out[key] = Math.round(out[key]);
+  return out;
+}
+
 function fehlenderEintrag(eintrag) {
   return {
     name: eintrag.name,
@@ -464,6 +516,7 @@ console.log("");
 
 const ergebnisse = new Array(liste.length).fill(null);
 let startreihenfolge = [];
+let geteilterBrowserStartMs = 0;
 const startGesamt = Date.now();
 
 function berichteErgebnis(eintrag, index, gruppe, res) {
@@ -486,7 +539,19 @@ function berichteErgebnis(eintrag, index, gruppe, res) {
 
 async function main() {
   let shared = null;
+  let sharedBrowser = null;
   const skriptEnv = { ...env };
+  // W18 P2: Gemeinsamer Browser und Kostenmessung für alle Prüfskripte.
+  // Der Vorlauf ist für Skripte ohne Playwright wirkungslos (nur ein Datei-Blick).
+  try {
+    fs.rmSync(KOSTEN_LOG, { force: true });
+  } catch {
+    // egal
+  }
+  skriptEnv.HAUSBOARD_KOSTEN_LOG = KOSTEN_LOG;
+  const browserVorlauf = pathToFileURL(path.join(SCRIPTS_DIR, "lib", "pruef-browser-vorlauf.mjs")).href;
+  const bisherigeOptionen = skriptEnv.NODE_OPTIONS ? `${skriptEnv.NODE_OPTIONS} ` : "";
+  skriptEnv.NODE_OPTIONS = `${bisherigeOptionen}--import=${browserVorlauf}`.trim();
   if (args.uhr) {
     const iso = berlinUhrIso(args.uhr);
     skriptEnv.HAUSBOARD_PRUEF_UHR = args.uhr;
@@ -506,12 +571,31 @@ async function main() {
       );
       console.log("");
       process.once("SIGINT", async () => {
+        await sharedBrowser?.close().catch(() => undefined);
         await shared?.cleanup();
         process.exit(130);
       });
     } catch (error) {
       console.log(`Gemeinsame Ressourcen nicht verfügbar (${String(error?.message ?? error).split("\n")[0]}); jedes Skript startet selbst.`);
       shared = null;
+    }
+    if (process.env.HAUSBOARD_BROWSER_TEILEN !== "0") {
+      try {
+        const { chromium } = await import("playwright");
+        const t0 = Date.now();
+        sharedBrowser = await chromium.launchServer({
+          headless: true,
+          args: ["--no-sandbox", "--disable-dev-shm-usage"],
+          env: { ...env },
+        });
+        geteilterBrowserStartMs = Date.now() - t0;
+        skriptEnv.HAUSBOARD_BROWSER_WS = sharedBrowser.wsEndpoint();
+        console.log(`Gemeinsamer Browser: 1 Start in ${(geteilterBrowserStartMs / 1000).toFixed(1)} s.`);
+        console.log("");
+      } catch (error) {
+        console.log(`Gemeinsamer Browser nicht verfügbar (${String(error?.message ?? error).split("\n")[0]}); jedes Skript startet selbst.`);
+        sharedBrowser = null;
+      }
     }
   }
   const kindEnv = (p) => {
@@ -576,6 +660,7 @@ async function main() {
   })();
 
   await Promise.all([swStrang, parallelStrang]);
+  if (sharedBrowser) await sharedBrowser.close().catch(() => undefined);
   if (shared) await shared.cleanup();
 }
 
@@ -619,6 +704,11 @@ console.log(
   `gesamt  ${String(ergebnisse.length).padStart(6)}  ${String(ergebnisse.length - rot.length).padStart(5)}  ${String(rot.length).padStart(4)}   ${dauer(gesamtMs)}`,
 );
 console.log(`Modus: ${modusText}`);
+const kosten = leseKosten(KOSTEN_LOG);
+kosten.browserStartMs = geteilterBrowserStartMs;
+console.log(
+  `Kosten: Browser ${(kosten.browserMs / 1000).toFixed(1)} s in ${kosten.browserAufrufe} Aufrufen (${kosten.modus || "—"}), Kontexte ${(kosten.kontextMs / 1000).toFixed(1)} s / ${kosten.kontexte}, Screenshots ${(kosten.screenshotMs / 1000).toFixed(1)} s / ${kosten.screenshots}`,
+);
 
 if (rot.length > 0) {
   console.log("");
@@ -645,6 +735,7 @@ try {
         uhr: args.uhr,
         uhrIso: args.uhr ? berlinUhrIso(args.uhr) : null,
         startreihenfolge,
+        kosten,
         gruppen: {
           sw: plan.filter((p) => p.gruppe === "sw").map((p) => p.eintrag.name),
           parallel: plan.filter((p) => p.gruppe === "parallel").map((p) => p.eintrag.name),
