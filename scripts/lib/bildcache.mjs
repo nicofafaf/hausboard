@@ -71,8 +71,9 @@ export function bildcacheStatus(kosten) {
 }
 
 
-/** W24 P4: Kurzer Vorlauf fuer den Standard-Gesamtlauf. Speichert einen
- * Blickpunkt und prueft ihn absichtlich mit vertauschtem Schluessel. */
+/** W24 P4/W25 P5: Kurzer Vorlauf fuer den Standard-Gesamtlauf. Speichert
+ * einen Blickpunkt und prueft ihn absichtlich mit vertauschtem Schluessel
+ * sowie mit gleicher Kennung und anderem sichtbaren Text. */
 export function bildcacheSelbstprobe() {
   const ordner = fs.mkdtempSync(path.join(os.tmpdir(), "hb-bildcache-probe-"));
   try {
@@ -80,12 +81,20 @@ export function bildcacheSelbstprobe() {
     const schluessel = bildSchluessel(inf, "dev", "selbstprobe");
     const datei = bildCacheDatei(ordner, schluessel);
     speichereBildCache(ordner, schluessel, Buffer.from("probe"), datei);
-    const treffer = pruefeBildCacheTreffer(ordner, `${schluessel}|absichtlich-vertauscht`, path.join(ordner, "ziel.png"), datei);
-    const status = bildcacheStatus({ trefferfehler: treffer.trefferfehler ? 1 : 0 });
+    const ziel = path.join(ordner, "ziel.png");
+    const schluesselFall = pruefeBildCacheTreffer(ordner, `${schluessel}|absichtlich-vertauscht`, ziel, datei);
+    const inhaltSchluessel = bildSchluessel({ ...inf, textHash: "1:2" }, "dev", "selbstprobe");
+    const inhaltFall = pruefeBildCacheTreffer(ordner, inhaltSchluessel, ziel, datei);
+    const trefferfehler = (schluesselFall.trefferfehler ? 1 : 0) + (inhaltFall.trefferfehler ? 1 : 0);
+    const status = bildcacheStatus({ trefferfehler });
     return {
-      ok: Boolean(treffer.trefferfehler && !treffer.treffer && status.rot),
-      trefferfehler: treffer.trefferfehler ? 1 : 0,
+      ok: Boolean(schluesselFall.trefferfehler && !schluesselFall.treffer && inhaltFall.trefferfehler && !inhaltFall.treffer && status.rot),
+      trefferfehler,
       rot: status.rot,
+      faelle: {
+        schluessel: Boolean(schluesselFall.trefferfehler && !schluesselFall.treffer),
+        inhalt: Boolean(inhaltFall.trefferfehler && !inhaltFall.treffer),
+      },
     };
   } finally {
     fs.rmSync(ordner, { recursive: true, force: true });
