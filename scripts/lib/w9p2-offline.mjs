@@ -28,3 +28,50 @@ export function w9p2OfflineBudgetMs(basisMs, fremdLast) {
   const faktor = fremd >= 8 ? 2 : fremd >= 4 ? 1.5 : 1;
   return Math.min(W9P2_OFFLINE_BUDGET_MAX_MS, Math.max(basis, Math.round(basis * faktor)));
 }
+
+/**
+ * W35 P3: Resume-Plan aus einem verschobenen Offline-Zwischenstand. Eine
+ * Gruppe wird nur uebersprungen, wenn ihre Online- und Offline-Ergebnisse
+ * vollstaendig und gruen sind und die Routendaten wirklich gespeichert sind.
+ */
+export function offlineResumePlan(zwischenstand, gruppen) {
+  const liste = Array.isArray(gruppen) ? gruppen : [];
+  const ids = liste.map((g) => g.id);
+  const aktiv = Boolean(zwischenstand && zwischenstand.verschoben === true);
+  if (!aktiv) return { aktiv: false, skip: [], offen: ids, verschobenGrund: null };
+  const online = zwischenstand.online && typeof zwischenstand.online === "object" ? zwischenstand.online : {};
+  const offline = zwischenstand.offline && typeof zwischenstand.offline === "object" ? zwischenstand.offline : {};
+  const skip = [];
+  const offen = [];
+  for (const g of liste) {
+    const routen = Array.isArray(g.routen) ? g.routen : [];
+    const st = zwischenstand.gruppen?.[g.id];
+    const onlineDataOk = routen.length > 0 && routen.every((r) => {
+      const o = online[r];
+      return Boolean(o) && !o.err && Number(o.status) < 400 && Number(o.len) >= 20;
+    });
+    const onlineOk =
+      Number(st?.online?.routen) === routen.length &&
+      Number(st?.online?.ok) === routen.length &&
+      onlineDataOk;
+    const offlineDataOk = routen.length > 0 && routen.every((r) => {
+      const o = offline[r];
+      return (
+        Boolean(o) &&
+        typeof o === "object" &&
+        typeof o.art === "string" &&
+        Number(o.len) >= 0 &&
+        typeof o.breite === "string" &&
+        typeof o.streifen === "boolean" &&
+        !o.fehler
+      );
+    });
+    const offlineOk =
+      Number(st?.offline?.routen) === routen.length &&
+      Number(st?.offline?.ok) === routen.length &&
+      offlineDataOk;
+    if (onlineOk && offlineOk) skip.push(g.id);
+    else offen.push(g.id);
+  }
+  return { aktiv: true, skip, offen, verschobenGrund: zwischenstand.verschobenGrund ?? null };
+}

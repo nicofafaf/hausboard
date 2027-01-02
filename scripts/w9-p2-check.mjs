@@ -44,7 +44,7 @@ const { startTvCheck } = await import("./lib/tv-check-env.mjs");
 const { mitSwSperre } = await import("./lib/sw-sperre.mjs");
 const { pool, mitSwWarteschlange } = await import("./lib/pool.mjs");
 const { leseLast, zaehleEigeneBurner } = await import("./lib/lastmessung.mjs");
-const { teileOfflineRouten, w9p2FremdLast, w9p2OfflineBudgetMs } = await import("./lib/w9p2-offline.mjs");
+const { teileOfflineRouten, w9p2FremdLast, w9p2OfflineBudgetMs, offlineResumePlan } = await import("./lib/w9p2-offline.mjs");
 
 const { W9P2_BUDGET_STANDARD_MS, W9P2_TEILE, W9P2_TEIL_LABEL, w9p2TeilBudgetMs, zeitlimitMs, zeitlimitText } = await import("./lib/skript-limit.mjs");
 
@@ -53,6 +53,7 @@ const startedAt = Date.now();
 // Offline, Reconnect). Jeder Teil laeuft als eigener Prozess mit eigenem
 // Zeitbudget; der Elternprozess misst die Gesamtzeit und fasst zusammen.
 const TEIL = String(process.env.W9P2_TEIL || "alle").trim();
+const FORTSETZEN = process.env.W9P2_FORTSETZEN === "1" || process.argv.includes("--fortsetzen");
 if (TEIL !== "alle" && !W9P2_TEILE.includes(TEIL)) {
   console.error(`W9 P2: unbekannter Teil „${TEIL}“ (erlaubt: ${W9P2_TEILE.join(", ")})`);
   process.exit(1);
@@ -181,7 +182,12 @@ if (TEIL === "alle") {
       : budget;
     const lauf = spawnSync(process.execPath, [path.join(ROOT, "scripts", "w9-p2-check.mjs")], {
       cwd: ROOT,
-      env: { ...process.env, W9P2_TEIL: teil, W9P2_TEIL_AUSGABE: datei },
+      env: {
+        ...process.env,
+        W9P2_TEIL: teil,
+        W9P2_TEIL_AUSGABE: datei,
+        W9P2_FORTSETZEN: FORTSETZEN ? "1" : (process.env.W9P2_FORTSETZEN ?? ""),
+      },
       encoding: "utf8",
       timeout: spawnBudget + 45000,
       maxBuffer: 16 * 1024 * 1024,
@@ -230,6 +236,7 @@ if (TEIL === "alle") {
       verschoben,
       verschobenGrund: teilOut?.verschobenGrund ?? null,
       phasen: teilOut?.details?.phasen ?? null,
+      resume: teilOut?.details?.offline?.resume ?? null,
     };
     console.log(
       `W9 P2 [${W9P2_TEIL_LABEL[teil]}]: ${verschoben ? "verschoben" : okTeil ? "grün" : "rot"}, ${dauerS} s (Budget ${zeitlimitText(Number(teilOut?.details?.budgetMs) || spawnBudget)}), ${teilOut?.ok ?? 0}/${teilOut?.results?.length ?? 0} grün${verschoben ? `; ${teilOut?.verschobenGrund ?? "kein Grund"}` : ""}.`,
@@ -628,6 +635,39 @@ try {
       // W34 P1: Zwei Gruppen mit Zwischenergebnissen; nach jeder Gruppe wird
       // der Stand gesichert, damit ein Budgetende nicht alles verliert.
       const offlineGruppen = teileOfflineRouten(ALLE_ROUTEN);
+      // W35 P3: verschobenen Zwischenstand als Resume-Punkt lesen; gruene
+      // Gruppen werden aus dem Stand wiederhergestellt und nicht erneut gefahren.
+      let resume = { aktiv: false, skip: [], offen: offlineGruppen.map((g) => g.id), verschobenGrund: null };
+      let resumeStand = null;
+      if (FORTSETZEN && OFFLINE_ZWISCHEN_DATEI && fs.existsSync(OFFLINE_ZWISCHEN_DATEI)) {
+        try {
+          const stand = JSON.parse(fs.readFileSync(OFFLINE_ZWISCHEN_DATEI, "utf8"));
+          const plan = offlineResumePlan(stand, offlineGruppen);
+          if (plan.aktiv) {
+            resume = plan;
+            resumeStand = stand;
+          }
+        } catch {
+          resumeStand = null;
+        }
+      }
+      const resumeSkip = new Set(resume.skip);
+      const zwischenOnline = {};
+      const zwischenOffline = {};
+      const resumeInfo = {
+        aktiv: resume.aktiv,
+        skip: resume.skip,
+        offen: resume.offen,
+        quelle: resumeStand ? OFFLINE_ZWISCHEN_DATEI : null,
+        verschobenGrund: resume.verschobenGrund ?? null,
+        uebernommen: { online: 0, offline: 0 },
+        gerannt: [],
+      };
+      if (FORTSETZEN) {
+        console.log(
+          `W9 P2 [Offline]: Fortsetzen ${resume.aktiv ? `aktiv, uebersprungen ${resume.skip.join(",") || "keine"}, offen ${resume.offen.join(",")}` : "inaktiv (kein verschobener Zwischenstand)"}.`,
+        );
+      }
       details.offline = {
         cacheVorher: shellCache,
         shellsImCache: 0,
@@ -635,6 +675,7 @@ try {
         gruppen: {},
         phase: "online",
         zwischenDatei: OFFLINE_ZWISCHEN_DATEI,
+        resume: resumeInfo,
       };
       merkeOfflineZwischenstand({
         zeit: new Date().toISOString(),
@@ -650,6 +691,18 @@ try {
       // Früher konnten zwei Arbeiter dieselbe Seite gleichzeitig benutzen; bei
       // mehr als drei Seiten führte das zu hängenden Navigationen.
       for (const gruppe of offlineGruppen) {
+        if (resumeSkip.has(gruppe.id) && resumeStand) {
+          for (const route of gruppe.routen) {
+            if (resumeStand.online?.[route]) {
+              online[route] = { ...resumeStand.online[route] };
+              zwischenOnline[route] = online[route];
+              resumeInfo.uebernommen.online += 1;
+            }
+          }
+          details.offline.gruppen[gruppe.id] = { ...(resumeStand.gruppen?.[gruppe.id] ?? {}) };
+          continue;
+        }
+        resumeInfo.gerannt.push(`${gruppe.id}:online`);
         await pool(onlineSeiten, SEITEN, async (wpage, nr) => {
         for (let idx = nr; idx < gruppe.routen.length; idx += SEITEN) {
           const route = gruppe.routen[idx];
@@ -698,12 +751,14 @@ try {
           ...(details.offline.gruppen[gruppe.id] ?? {}),
           online: { routen: gruppe.routen.length, ok: onlineOk },
         };
+        for (const r of gruppe.routen) if (online[r]) zwischenOnline[r] = online[r];
         merkeOfflineZwischenstand({
           zeit: new Date().toISOString(),
           phase: "online",
           gruppe: gruppe.id,
           gruppen: details.offline.gruppen,
-          online: Object.fromEntries(gruppe.routen.map((r) => [r, online[r]])),
+          online: { ...zwischenOnline },
+          offline: { ...zwischenOffline },
           details: { budgetBasisMs: BUDGET_BASIS_MS, budgetMs: BUDGET_MS, fremdLast: offlineFremdLast },
         });
       }
@@ -805,6 +860,17 @@ try {
       details.offline.phase = "offline";
       for (const gruppe of offlineGruppen) {
         const gruppenIndizes = gruppe.routen.map((route) => ALLE_ROUTEN.indexOf(route)).filter((idx) => idx >= 0);
+        if (resumeSkip.has(gruppe.id) && resumeStand) {
+          for (const idx of gruppenIndizes) {
+            const route = ALLE_ROUTEN[idx];
+            const s = resumeStand.offline?.[route] ?? null;
+            offlineRoh[idx] = { route, info: null, err: null, saved: s ? { ...s } : null };
+            if (s) resumeInfo.uebernommen.offline += 1;
+          }
+          details.offline.gruppen[gruppe.id] = { ...(resumeStand.gruppen?.[gruppe.id] ?? {}) };
+          continue;
+        }
+        resumeInfo.gerannt.push(`${gruppe.id}:offline`);
         await pool(onlineSeiten, SEITEN, async (wpage, nr) => {
         for (let gi = nr; gi < gruppenIndizes.length; gi += SEITEN) {
           const idx = gruppenIndizes[gi];
@@ -852,28 +918,27 @@ try {
           ...(details.offline.gruppen[gruppe.id] ?? {}),
           offline: { routen: gruppenIndizes.length, ok: offlineOk },
         };
+        for (const idx of gruppenIndizes) {
+          const x = offlineRoh[idx];
+          zwischenOffline[ALLE_ROUTEN[idx]] = x
+            ? {
+                art: !x.info || x.err ? "Fehler" : istRuhigeOfflineSeite(x.info.text) ? "ruhige Offline-Seite" : "letzter guter Stand",
+                len: x.info?.len ?? 0,
+                breite: x.info ? `${x.info.scrollWidth}/${x.info.innerWidth}` : "—",
+                streifen: Boolean(x.info?.offstreif),
+                titel: x.info?.titel ?? "",
+                text: x.info?.text?.slice(0, 160) ?? "",
+                fehler: x.err ?? null,
+              }
+            : null;
+        }
         merkeOfflineZwischenstand({
           zeit: new Date().toISOString(),
           phase: "offline",
           gruppe: gruppe.id,
           gruppen: details.offline.gruppen,
-          offline: Object.fromEntries(
-            gruppenIndizes.map((idx) => {
-              const x = offlineRoh[idx];
-              return [
-                ALLE_ROUTEN[idx],
-                x
-                  ? {
-                      art: !x.info || x.err ? "Fehler" : istRuhigeOfflineSeite(x.info.text) ? "ruhige Offline-Seite" : "letzter guter Stand",
-                      len: x.info?.len ?? 0,
-                      breite: x.info ? `${x.info.scrollWidth}/${x.info.innerWidth}` : "—",
-                      streifen: Boolean(x.info?.offstreif),
-                      fehler: x.err ?? null,
-                    }
-                  : null,
-              ];
-            }),
-          ),
+          online: { ...zwischenOnline },
+          offline: { ...zwischenOffline },
           details: { budgetBasisMs: BUDGET_BASIS_MS, budgetMs: BUDGET_MS, fremdLast: offlineFremdLast },
         });
       }
@@ -881,17 +946,38 @@ try {
       let letzterStand = 0;
       let offlineSeite = 0;
       const offlineFehler = [];
-      for (const { route, info, err } of offlineRoh) {
-        const art = !info || err ? "Fehler" : istRuhigeOfflineSeite(info.text) ? "ruhige Offline-Seite" : "letzter guter Stand";
-        // Letzter guter Stand: mindestens 40 Zeichen Seite (nicht leer, keine
-        // Browser-Fehlerseite). Umleitungs-Aliasse liefern seit W10 P4 den
-        // letzten guten Stand ihres Ziels aus dem Cache.
-        const textOk = Boolean(info) && info.len >= 40 && !istBrowserFehler(info.text);
-        const breiteOk = Boolean(info) && info.scrollWidth <= info.innerWidth + 1;
-        // Die ruhige Offline-Seite bringt ihre eigene Meldung mit; der ruhige
-        // Streifen über dem letzten guten Stand muss dort sichtbar sein.
-        const streifenOk = art === "ruhige Offline-Seite" ? true : Boolean(info?.offstreif);
-        const ok = !err && textOk && breiteOk && streifenOk;
+      for (const eintrag of offlineRoh) {
+        if (!eintrag) continue;
+        const { route } = eintrag;
+        const err = eintrag.saved ? (eintrag.saved.fehler ?? null) : (eintrag.err ?? null);
+        let info = eintrag.info;
+        let art;
+        let ok;
+        if (eintrag.saved) {
+          const s = eintrag.saved;
+          const [sw, iw] = String(s.breite ?? "0/0").split("/").map(Number);
+          info = {
+            len: Number(s.len) || 0,
+            scrollWidth: Number.isFinite(sw) ? sw : 0,
+            innerWidth: Number.isFinite(iw) ? iw : 0,
+            offstreif: Boolean(s.streifen),
+            titel: s.titel ?? "",
+            text: s.text ?? (s.art === "ruhige Offline-Seite" ? "Offline" : "Text"),
+          };
+          art = String(s.art ?? "letzter guter Stand");
+          ok = !err && info.len >= 40 && s.streifen === true && breiteOkMobile(s.breite) && art !== "Fehler";
+        } else {
+          art = !info || err ? "Fehler" : istRuhigeOfflineSeite(info.text) ? "ruhige Offline-Seite" : "letzter guter Stand";
+          // Letzter guter Stand: mindestens 40 Zeichen Seite (nicht leer, keine
+          // Browser-Fehlerseite). Umleitungs-Aliasse liefern seit W10 P4 den
+          // letzten guten Stand ihres Ziels aus dem Cache.
+          const textOk = Boolean(info) && info.len >= 40 && !istBrowserFehler(info.text);
+          const breiteOk = Boolean(info) && info.scrollWidth <= info.innerWidth + 1;
+          // Die ruhige Offline-Seite bringt ihre eigene Meldung mit; der ruhige
+          // Streifen über dem letzten guten Stand muss dort sichtbar sein.
+          const streifenOk = art === "ruhige Offline-Seite" ? true : Boolean(info?.offstreif);
+          ok = !err && textOk && breiteOk && streifenOk;
+        }
         if (ok) okCount += 1;
         if (art === "letzter guter Stand") letzterStand += 1;
         if (art === "ruhige Offline-Seite") offlineSeite += 1;
@@ -914,6 +1000,7 @@ try {
       details.offline.okCount = okCount;
       details.offline.letzterStand = letzterStand;
       details.offline.offlineSeite = offlineSeite;
+      details.offline.resume = { ...resumeInfo, erfolgreich: true };
       pruefe(
         "Offline: alle Shell-Routen liefern letzten Stand oder ruhige Offline-Seite",
         okCount === ALLE_ROUTEN.length,
@@ -1050,8 +1137,25 @@ try {
         zeit: new Date().toISOString(),
         phase: "abschluss",
         gruppe: null,
+        verschoben: false,
         gruppen: details.offline.gruppen,
-        offline: Object.fromEntries(ALLE_ROUTEN.map((r) => [r, offline[r] ? { art: offline[r].art, len: offline[r].len, streifen: offline[r].streifen } : null])),
+        online: { ...online },
+        offline: Object.fromEntries(
+          ALLE_ROUTEN.map((r) => [
+            r,
+            offline[r]
+              ? {
+                  art: offline[r].art,
+                  len: offline[r].len,
+                  breite: offline[r].breite,
+                  streifen: offline[r].streifen,
+                  titel: offline[r].titel ?? "",
+                  text: offline[r].text ?? "",
+                  fehler: offline[r].fehler ?? null,
+                }
+              : null,
+          ]),
+        ),
         details: { budgetBasisMs: BUDGET_BASIS_MS, budgetMs: BUDGET_MS, fremdLast: offlineFremdLast },
       });
     } catch (error) {
