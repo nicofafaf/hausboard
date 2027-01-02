@@ -391,6 +391,58 @@ const { base, states, cleanup } = await startTvCheck({
   stateSpecs: { W8_ADMIN: "admin", W8_TV: "tv" },
 });
 const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+
+// W30 P4: Browser-Test der Sprachmarke unter kuenstlicher Hydrationsverzoegerung.
+// Die JS-Chunks werden per Route 1200 ms spaet geliefert; vor der Hydration darf
+// data-sprache fehlen, danach muss die Marke erscheinen und der Text englisch sein.
+let sprachmarkePruefung = null;
+async function pruefeSprachmarkeMitVerzoegerung() {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.addCookies([
+    { name: "hausboard.sprache", value: "en", domain: "127.0.0.1", path: "/", expires: Math.floor(Date.now() / 1000) + 3600 },
+  ]);
+  const page = await ctx.newPage();
+  let chunkAnfragen = 0;
+  await page.route("**/_next/static/chunks/**", async (route) => {
+    chunkAnfragen += 1;
+    await new Promise((r) => setTimeout(r, 1200));
+    await route.continue().catch(() => undefined);
+  });
+  const t0 = Date.now();
+  try {
+    await page.goto(`${base}/`, { waitUntil: "domcontentloaded", timeout: 30000 });
+    const vorher = await page.evaluate(() => ({
+      marke: document.documentElement?.dataset?.sprache ?? null,
+      text: (document.body?.innerText || "").slice(0, 80),
+    }));
+    const gesetzt = await warteAufSprachmarke(page, "en", 15000);
+    const warteMs = Date.now() - t0;
+    const nachher = await page.evaluate(() => ({
+      marke: document.documentElement?.dataset?.sprache ?? null,
+      text: (document.body?.innerText || "").slice(0, 160),
+    }));
+    sprachmarkePruefung = {
+      ok: gesetzt && nachher.marke === "en" && vorher.marke === null && chunkAnfragen > 0 && warteMs >= 800,
+      chunkAnfragen,
+      markeVorher: vorher.marke,
+      markeNachher: nachher.marke,
+      warteMs,
+      textVorher: vorher.text,
+      textNachher: nachher.text,
+    };
+    check(
+      "Sprachmarke unter Hydrationsverzoegerung (1200 ms)",
+      Boolean(sprachmarkePruefung.ok),
+      `Marke vor warten=${vorher.marke ?? "fehlt"}, danach=${nachher.marke ?? "fehlt"}, ${warteMs} ms, Chunks=${chunkAnfragen}`,
+    );
+  } catch (error) {
+    sprachmarkePruefung = { ok: false, fehler: String(error?.message ?? error).slice(0, 200) };
+    check("Sprachmarke unter Hydrationsverzoegerung (1200 ms)", false, sprachmarkePruefung.fehler);
+  } finally {
+    await ctx.close().catch(() => undefined);
+  }
+}
+await pruefeSprachmarkeMitVerzoegerung();
 const allow = inhaltsAllowlist();
 // W13 P1: Quellenindex erst bauen, wenn wirklich ein Rest gefunden wurde.
 // Bei 0 Resten (Normalfall) wird keine Quelldatei gelesen; damit entfällt der
@@ -1012,6 +1064,7 @@ try {
         arbeiter: Math.min(ARBEITER, scanNaechte.length),
         seiten: scanNaechte.length,
         reste: reste.length,
+        sprachmarke: sprachmarkePruefung,
         quellenindex: q
           ? { quelle: q.quelle, dauerMs: q.dauerMs, anzahl: q.anzahl, schluessel: q.schluessel }
           : null,
