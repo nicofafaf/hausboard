@@ -28,6 +28,8 @@ import { startSharedCheck, waermePgTemplateVor, pgTemplateStatistik } from "./li
 import { leseLast, zaehleEigeneBurner, teileLast, klassifiziereLauf, leseMomentanLast, messeCpuLast, teileMomentan, zaehleRunnableBaum } from "./lib/lastmessung.mjs";
 import { lastProbePunkt, lastProbeZusammenfassung } from "./lib/lastmessung.mjs";
 import { bildcacheStatus, bildcacheSelbstprobe } from "./lib/bildcache.mjs";
+import { fuehreBildcacheRotprobeAus } from "./lib/bildcache-rotprobe.mjs";
+import { bildcacheProtokollEintrag, schreibeBildcacheProtokoll } from "./lib/bildcache-kurz.mjs";
 import { messeLockHeartbeat, lockHeartbeatKurz } from "./lib/lock-heartbeat.mjs";
 import { bewerteVerwerfen } from "./lib/verwerfen.mjs";
 import { SKRIPT_ZEITLIMIT_STANDARD_MS, zeitlimitMs, zeitlimitText } from "./lib/skript-limit.mjs";
@@ -964,6 +966,24 @@ try {
   process.exitCode = 1;
 }
 
+// W33 P5: Kurze Bildcache-Rotprobe als fester Teil des Standard-Wellenlaufs.
+// Sie nutzt einen eigenen kurzen Pruefserver, eigenen Temp-Bildcache und
+// schreibt ihr Ergebnis dauerhaft nach screenshots/wellen/bildcache-rotprobe.json.
+let bildcacheRotprobe = null;
+let bildcacheProtokoll = null;
+if (process.env.HAUSBOARD_BILDCACHE_ROTPROBE !== "0") {
+  try {
+    bildcacheRotprobe = fuehreBildcacheRotprobeAus({ root: ROOT, env });
+  } catch (error) {
+    bildcacheRotprobe = { ok: false, dauerS: null, fehler: String(error?.message ?? error).slice(0, 180) };
+  }
+  try {
+    const eintrag = bildcacheProtokollEintrag(bildcacheRotprobe);
+    bildcacheProtokoll = schreibeBildcacheProtokoll(path.join(REPORT_DIR, "bildcache-rotprobe.json"), eintrag);
+  } catch (error) {
+    bildcacheProtokoll = { fehler: String(error?.message ?? error).slice(0, 180) };
+  }
+}
 // W33 P3: Heartbeat-Messung aus W32 P3 als fester Bestandteil des Berichts.
 let lockHeartbeat = null;
 try {
@@ -1018,6 +1038,9 @@ const rot = [
   ...(bildcache.rot ? [{ name: "Bildcache", ok: false, grund: bildcache.meldung, tail: "", code: 1, timedOut: false }] : []),
   ...(!selbstprobe.ok
     ? [{ name: "Bildcache-Vorlauf", ok: false, grund: "Trefferfehler-Selbstprobe hat nicht ausgeloest.", tail: "", code: 1, timedOut: false }]
+    : []),
+  ...(bildcacheRotprobe && !bildcacheRotprobe.ok
+    ? [{ name: "Bildcache-Rotprobe", ok: false, grund: `Rotprobe rot: ${(bildcacheRotprobe.gruende ?? []).join("; ") || bildcacheRotprobe.fehler || "unbekannt"}`, tail: "", code: 1, timedOut: false }]
     : []),
   ...(queueE2e && !queueE2e.ok
     ? [{ name: "warteschlange-e2e", ok: false, grund: `Queue-E2E rot (Exit ${queueE2e.status})`, tail: queueE2e.tail || "", code: 1, timedOut: false }]
@@ -1082,6 +1105,15 @@ if (lockHeartbeat) {
     `Lock-Heartbeat: ${lockHeartbeat.ok ? "grün" : "rot"}, Delta ${lockHeartbeat.deltaMs ?? "?"} ms (${hb.vorher ?? "?"} -> ${hb.nachher ?? "?"}), Build ${lockHeartbeat.buildDauerS ?? "?"} s, Owner-PID ${lockHeartbeat.ownerPid ?? "?"} (Kind=${lockHeartbeat.ownerPidIstKind}), eigen=${lockHeartbeat.eigenOk}, fremd=${lockHeartbeat.fremdOk}, fremd unveraendert=${lockHeartbeat.fremdUnveraendert}, frisch stale=${lockHeartbeat.frischStale}, alt stale=${lockHeartbeat.altStale}.`,
   );
 }
+if (bildcacheRotprobe) {
+  const rp = bildcacheRotprobe;
+  const punkte = (rp.faelle ?? [])
+    .map((f) => `${f.fall}: ${f.shots} Aufnahmen, ${f.kopien} Kopien, ${f.trefferfehler} Trefferfehler, Trefferquote ${f.trefferquote ?? 0}`)
+    .join("; ");
+  console.log(
+    `Bildcache-Rotprobe: ${rp.ok ? "grün" : "rot"}, ${rp.dauerS ?? "?"} s, unter20s=${rp.unter20s}, Gesamt ${rp.metrik?.screenshots ?? 0} Aufnahmen / ${rp.metrik?.kopien ?? 0} Kopien / ${rp.metrik?.trefferfehler ?? 0} Trefferfehler, eigene Burner ${rp.last?.eigeneVorher ?? "?"} -> ${rp.last?.eigeneNachher ?? "?"}, Last ${rp.last?.start ?? "?"} -> ${rp.last?.ende ?? "?"}; ${punkte || "keine Bildpunkte"}.`,
+  );
+}
 console.log(
   `Lastprotokoll: ${lastProbe.zusammenfassung.punkte} Punkte alle ${(PROBE_MS / 1000).toFixed(1)} s, eigen max ${lastProbe.zusammenfassung.eigenMax}, fremd max ${lastProbe.zusammenfassung.fremdMax}, fremd Mittel ${lastProbe.zusammenfassung.fremdMittel}, Momentan-Fremd max ${lastProbe.zusammenfassung.momentanFremdMax}, Mittel ${lastProbe.zusammenfassung.momentanFremdMittel}.`,
 );
@@ -1128,6 +1160,8 @@ try {
         queueE2e,
         kosten,
         bildcache,
+        bildcacheRotprobe,
+        bildcacheProtokoll,
         lockHeartbeat,
         gruppen: {
           sw: plan.filter((p) => p.gruppe === "sw").map((p) => p.eintrag.name),

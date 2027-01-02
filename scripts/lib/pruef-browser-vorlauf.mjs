@@ -50,6 +50,9 @@ if (brauchtPlaywright) {
     kopien: 0,
     trefferfehler: 0,
   };
+  // W33 P5: Die aktuelle Messung fuer den kurzen Bildcache-Lauf abrufbar
+  // machen, damit je Bildpunkt Trefferquote und Kopien protokolliert werden.
+  globalThis.__HAUSBOARD_BILDCACHE_METRIK = metrik;
   const cdpJeSeite = new WeakMap();
   const darfSchnellShot = schnellShot && basisName !== "w7-p1-generate.mjs";
 

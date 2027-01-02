@@ -45,8 +45,16 @@ export function wrapperLaufUrteil(bericht, optionen = {}) {
     grund: e.grund ?? "",
     tail: String(e.tail ?? "").split("\n").slice(-6).join("\n"),
   }));
-  // W33 P3: lockHeartbeat ist ein eigenes Berichtsfeld ohne 38. Check; ein
-  // roter Befund muss trotzdem als roter Grund gesichert werden.
+  // W33 P3/P5: lockHeartbeat und Bildcache-Rotprobe sind eigene Berichtsfelder
+  // ohne 38. Check; ein roter Befund muss trotzdem als roter Grund gesichert
+  // werden, auch wenn die 37er-Liste gruen ist.
+  if (bericht.bildcacheRotprobe && !bericht.bildcacheRotprobe.ok) {
+    roteGruende.push({
+      name: "Bildcache-Rotprobe",
+      grund: `Rotprobe rot: ${(bericht.bildcacheRotprobe.gruende ?? []).join("; ") || bericht.bildcacheRotprobe.fehler || "unbekannt"}`,
+      tail: "",
+    });
+  }
   if (bericht.lockHeartbeat && !bericht.lockHeartbeat.ok) {
     roteGruende.push({
       name: "Lock-Heartbeat",

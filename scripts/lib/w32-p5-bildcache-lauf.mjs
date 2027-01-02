@@ -34,6 +34,12 @@ let browser = null;
 try {
   browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
   for (const fall of BILDCACHE_KURZ_FAELLE) {
+    const metrikGlobal = globalThis.__HAUSBOARD_BILDCACHE_METRIK;
+    const anfang = {
+      screenshots: Number(metrikGlobal?.screenshots) || 0,
+      kopien: Number(metrikGlobal?.kopien) || 0,
+      trefferfehler: Number(metrikGlobal?.trefferfehler) || 0,
+    };
     const ctx = await browser.newContext({
       viewport: fall.viewport,
       deviceScaleFactor: 2,
@@ -66,7 +72,25 @@ try {
       await page.waitForTimeout(120);
       process.env.HAUSBOARD_BILD_CACHE_FEHLER = "1";
       await page.screenshot(optionen);
-      console.log(JSON.stringify({ fall: fall.id, route: fall.route, blickpunkt: fall.blickpunkt, shots: 3 }));
+      const m = globalThis.__HAUSBOARD_BILDCACHE_METRIK;
+      const delta = {
+        shots: (Number(m?.screenshots) || 0) - anfang.screenshots,
+        kopien: (Number(m?.kopien) || 0) - anfang.kopien,
+        trefferfehler: (Number(m?.trefferfehler) || 0) - anfang.trefferfehler,
+      };
+      const shots = Math.max(3, delta.shots || 0);
+      const trefferquote = shots > 0 ? Number((delta.kopien / shots).toFixed(3)) : 0;
+      console.log(
+        JSON.stringify({
+          fall: fall.id,
+          route: fall.route,
+          blickpunkt: fall.blickpunkt,
+          shots,
+          kopien: Math.max(0, delta.kopien),
+          trefferfehler: Math.max(0, delta.trefferfehler),
+          trefferquote,
+        }),
+      );
     } finally {
       await ctx.close().catch(() => undefined);
     }

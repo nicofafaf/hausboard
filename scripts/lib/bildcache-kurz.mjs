@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 /**
  * W32 P5: Kurze Bildcache-Rotprobe.
  * Nur zwei betroffene Bildpunkte werden im echten Browser aufgenommen:
@@ -57,4 +59,67 @@ export function urteilBildcacheKurz(ergebnis) {
     kopien,
     faelle: faelle.map(fallId).filter(Boolean),
   };
+}
+
+/**
+ * W33 P5: Dauerhaftes Protokoll der kurzen Bildcache-Rotprobe. Je Lauf werden
+ * Laufzeit, Last, eigene Burner vorher/nachher und je Bildpunkt Trefferquote,
+ * Kopien und Trefferfehler gespeichert.
+ */
+export function bildcacheProtokollEintrag(ergebnis) {
+  const m = ergebnis?.metrik ?? {};
+  const punkte = (Array.isArray(ergebnis?.faelle) ? ergebnis.faelle : []).map((f) => ({
+    id: f.fall ?? f.id ?? "?",
+    route: f.route ?? "",
+    blickpunkt: f.blickpunkt ?? "",
+    shots: Number(f.shots) || 0,
+    kopien: Number(f.kopien) || 0,
+    trefferfehler: Number(f.trefferfehler) || 0,
+    trefferquote: Number(f.trefferquote) || 0,
+  }));
+  const screenshots = Number(m.screenshots) || 0;
+  const kopien = Number(m.kopien) || 0;
+  return {
+    zeit: ergebnis?.zeit ?? new Date().toISOString(),
+    ok: Boolean(ergebnis?.ok),
+    dauerS: Number.isFinite(Number(ergebnis?.dauerS)) ? Number(ergebnis.dauerS) : null,
+    unter20s: Boolean(ergebnis?.unter20s),
+    last: ergebnis?.last ?? null,
+    metrik: {
+      screenshots,
+      kopien,
+      trefferfehler: Number(m.trefferfehler) || 0,
+      kontexte: Number(m.kontexte) || 0,
+    },
+    trefferquote: screenshots > 0 ? Number((kopien / screenshots).toFixed(3)) : 0,
+    punkte,
+  };
+}
+
+export function schreibeBildcacheProtokoll(datei, lauf, maxLaeufe = 50) {
+  let laeufe = [];
+  try {
+    const alt = JSON.parse(fs.readFileSync(datei, "utf8"));
+    if (Array.isArray(alt?.laeufe)) laeufe = alt.laeufe;
+  } catch {
+    laeufe = [];
+  }
+  laeufe.push(lauf);
+  if (laeufe.length > maxLaeufe) laeufe = laeufe.slice(-maxLaeufe);
+  fs.mkdirSync(path.dirname(datei), { recursive: true });
+  const tmp = `${datei}.tmp-${process.pid}`;
+  fs.writeFileSync(
+    tmp,
+    JSON.stringify(
+      {
+        hinweis:
+          "W33 P5: dauerhaftes Protokoll der kurzen Bildcache-Rotprobe im Standard-Wellenlauf; Trefferquote = Kopien / Aufnahmen je Bildpunkt, dazu Trefferfehler, Laufzeit, Last und eigene Burner vorher/nachher.",
+        laeufe,
+      },
+      null,
+      2,
+    ),
+  );
+  fs.renameSync(tmp, datei);
+  return { datei, laeufe: laeufe.length };
 }
