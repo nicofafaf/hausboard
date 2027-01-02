@@ -293,7 +293,51 @@ export async function mitNavigationsRetry(aktion, optionen = {}) {
   return { ok: false, ergebnis: null, versuche: maxVersuche, fehlversuche, fehler: "Navigation fehlgeschlagen" };
 }
 
-/** W40 P4: TTL-Archiv der W9P2-Fortschritte zusammenfassen (Anzahl, aelteste Datei, Groesse). */
+/** W41 P4: Loeschfrist fuer W9P2-Archivdateien in Tagen. */
+export const W9P2_ARCHIV_TTL_TAGE = 30;
+
+/** W41 P4: Archivdateien aelter als die Loeschfrist entfernen. */
+export function fortschrittArchivBereinigen(archivDir, optionen = {}) {
+  const ttlTage = Number.isFinite(Number(optionen?.ttlTage)) && Number(optionen.ttlTage) > 0
+    ? Number(optionen.ttlTage)
+    : W9P2_ARCHIV_TTL_TAGE;
+  const jetztMs = Number.isFinite(Number(optionen?.jetztMs)) ? Number(optionen.jetztMs) : Date.now();
+  const grenzeMs = ttlTage * 24 * 3600 * 1000;
+  let namen = [];
+  try {
+    namen = fs.readdirSync(archivDir).filter((n) => /^w9-p2-fortschritt-.*\.json$/.test(n));
+  } catch {
+    return { ttlTage, jetztMs, anzahlVorher: 0, anzahlNachher: 0, entferntAnzahl: 0, entfernt: [] };
+  }
+  const entfernt = [];
+  for (const name of namen.sort()) {
+    const voll = path.join(archivDir, name);
+    let mtimeMs = NaN;
+    try {
+      mtimeMs = fs.statSync(voll).mtimeMs;
+    } catch {
+      continue;
+    }
+    if (jetztMs - mtimeMs > grenzeMs) {
+      try {
+        fs.rmSync(voll, { force: true });
+        entfernt.push(name);
+      } catch {
+        // Einzelne Datei bleibt liegen; der naechste Lauf raeumt weiter auf.
+      }
+    }
+  }
+  return {
+    ttlTage,
+    jetztMs,
+    anzahlVorher: namen.length,
+    anzahlNachher: namen.length - entfernt.length,
+    entferntAnzahl: entfernt.length,
+    entfernt,
+  };
+}
+
+/** W40 P4/W41 P4: TTL-Archiv der W9P2-Fortschritte zusammenfassen (Anzahl, aelteste Datei, Groesse). */
 export function fortschrittArchivZusammenfassung(archivDir) {
   const leer = {
     archivDir,
@@ -362,23 +406,50 @@ export function schreibeFortschrittArchivVerlauf(datei, zusammenfassung, optione
     vorhanden = { laeufe: [] };
   }
   const maxLaeufe = Math.max(1, Math.floor(Number(optionen?.maxLaeufe) || 20));
+  const jetztMs = Number.isFinite(Number(optionen?.jetztMs))
+    ? Number(optionen.jetztMs)
+    : (Number.isFinite(Date.parse(String(optionen?.zeit ?? ""))) ? Date.parse(String(optionen.zeit)) : Date.now());
+  const archivDir = optionen?.archivDir ?? zusammenfassung?.archivDir ?? null;
+  const bereinigung = archivDir
+    ? fortschrittArchivBereinigen(archivDir, { jetztMs, ttlTage: optionen?.ttlTage })
+    : {
+        ttlTage: Number.isFinite(Number(optionen?.ttlTage)) && Number(optionen.ttlTage) > 0 ? Number(optionen.ttlTage) : W9P2_ARCHIV_TTL_TAGE,
+        jetztMs,
+        anzahlVorher: null,
+        anzahlNachher: null,
+        entferntAnzahl: 0,
+        entfernt: [],
+      };
+  const aktuelleZusammenfassung = bereinigung.entferntAnzahl > 0 && archivDir
+    ? fortschrittArchivZusammenfassung(archivDir)
+    : zusammenfassung;
   const laeufe = [...vorhanden.laeufe, {
     zeit: optionen?.zeit ?? new Date().toISOString(),
-    anzahl: Number.isFinite(Number(zusammenfassung?.anzahl)) ? Number(zusammenfassung.anzahl) : 0,
-    aeltesteDatei: zusammenfassung?.aeltesteDatei ?? null,
-    aeltesteZeit: zusammenfassung?.aeltesteZeit ?? null,
-    neuesteDatei: zusammenfassung?.neuesteDatei ?? null,
-    groesseBytes: Number.isFinite(Number(zusammenfassung?.groesseBytes)) ? Number(zusammenfassung.groesseBytes) : 0,
+    anzahl: Number.isFinite(Number(aktuelleZusammenfassung?.anzahl)) ? Number(aktuelleZusammenfassung.anzahl) : 0,
+    aeltesteDatei: aktuelleZusammenfassung?.aeltesteDatei ?? null,
+    aeltesteZeit: aktuelleZusammenfassung?.aeltesteZeit ?? null,
+    neuesteDatei: aktuelleZusammenfassung?.neuesteDatei ?? null,
+    groesseBytes: Number.isFinite(Number(aktuelleZusammenfassung?.groesseBytes)) ? Number(aktuelleZusammenfassung.groesseBytes) : 0,
   }].slice(-maxLaeufe);
   const aktuell = laeufe.at(-1) ?? null;
+  const trend = {
+    anzahl: archivTrendWert(laeufe, "anzahl", "aenderung"),
+    groesseBytes: archivTrendWert(laeufe, "groesseBytes", "aenderung"),
+  };
+  const warnungen = [];
+  if (trend.groesseBytes.richtung === "steigend") {
+    warnungen.push(
+      `Groesse steigt: +${trend.groesseBytes.aenderung} Bytes (letzter ${trend.groesseBytes.letzter} Bytes, vorher ${trend.groesseBytes.vorher} Bytes)`,
+    );
+  }
   const verlauf = {
     schemaVersion: 1,
+    loeschfristTage: bereinigung.ttlTage,
     laeufe,
     aktuell,
-    trend: {
-      anzahl: archivTrendWert(laeufe, "anzahl", "aenderung"),
-      groesseBytes: archivTrendWert(laeufe, "groesseBytes", "aenderung"),
-    },
+    trend,
+    warnungen,
+    warnung: warnungen.length > 0 ? warnungen.join("; ") : null,
   };
   fs.mkdirSync(path.dirname(datei), { recursive: true });
   const tmp = `${datei}.tmp-${process.pid}`;
@@ -394,7 +465,7 @@ export function schreibeFortschrittArchivVerlauf(datei, zusammenfassung, optione
     ),
   );
   fs.renameSync(tmp, datei);
-  return { datei, verlauf };
+  return { datei, verlauf, bereinigung };
 }
 
 /** W37 P3/W38 P3: Fortschritt fuer einen abgeschlossenen gruenen Teil (Update/Offline/Reconnect). */

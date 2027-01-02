@@ -1009,6 +1009,10 @@ try {
   w9p2FortschrittArchiv = {
     ...rv.verlauf.aktuell,
     trend: rv.verlauf.trend,
+    warnungen: rv.verlauf.warnungen,
+    warnung: rv.verlauf.warnung,
+    loeschfristTage: rv.verlauf.loeschfristTage,
+    geloescht: rv.bereinigung?.entfernt ?? [],
     laeufe: rv.verlauf.laeufe.length,
     verlaufDatei: archivVerlaufDatei,
   };
@@ -1241,7 +1245,7 @@ if (hydrationSchwerlast) {
   );
 }
 console.log(
-  `W9P2-Fortschritt-Archiv: ${w9p2FortschrittArchiv?.anzahl ?? 0} Dateien, ${w9p2FortschrittArchiv?.groesseBytes ?? 0} Bytes, aelteste ${w9p2FortschrittArchiv?.aeltesteDatei ?? "-"} (${w9p2FortschrittArchiv?.aeltesteZeit ?? "-"}), Trend Anzahl ${w9p2FortschrittArchiv?.trend?.anzahl?.richtung ?? "?"} (${w9p2FortschrittArchiv?.trend?.anzahl?.aenderung ?? "?"}), Groesse ${w9p2FortschrittArchiv?.trend?.groesseBytes?.richtung ?? "?"} (${w9p2FortschrittArchiv?.trend?.groesseBytes?.aenderung ?? "?"} Bytes).`,
+  `W9P2-Fortschritt-Archiv: ${w9p2FortschrittArchiv?.anzahl ?? 0} Dateien, ${w9p2FortschrittArchiv?.groesseBytes ?? 0} Bytes, aelteste ${w9p2FortschrittArchiv?.aeltesteDatei ?? "-"} (${w9p2FortschrittArchiv?.aeltesteZeit ?? "-"}), Trend Anzahl ${w9p2FortschrittArchiv?.trend?.anzahl?.richtung ?? "?"} (${w9p2FortschrittArchiv?.trend?.anzahl?.aenderung ?? "?"}), Groesse ${w9p2FortschrittArchiv?.trend?.groesseBytes?.richtung ?? "?"} (${w9p2FortschrittArchiv?.trend?.groesseBytes?.aenderung ?? "?"} Bytes), Loeschfrist ${w9p2FortschrittArchiv?.loeschfristTage ?? "?"} Tage, geloescht ${(w9p2FortschrittArchiv?.geloescht ?? []).length}${w9p2FortschrittArchiv?.warnung ? `, Warnung: ${w9p2FortschrittArchiv.warnung}` : ""}.`,
 );
 console.log(
   `Lastprotokoll: ${lastProbe.zusammenfassung.punkte} Punkte alle ${(PROBE_MS / 1000).toFixed(1)} s, eigen max ${lastProbe.zusammenfassung.eigenMax}, fremd max ${lastProbe.zusammenfassung.fremdMax}, fremd Mittel ${lastProbe.zusammenfassung.fremdMittel}, Momentan-Fremd max ${lastProbe.zusammenfassung.momentanFremdMax}, Mittel ${lastProbe.zusammenfassung.momentanFremdMittel}.`,
