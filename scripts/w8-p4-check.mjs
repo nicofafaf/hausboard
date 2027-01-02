@@ -228,6 +228,8 @@ const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "
 async function handyCtx(extra = {}, br = browser) {
   const ctx = await br.newContext({
     viewport: { width: 390, height: 844 },
+    // W19 P4: kleinere Rasterung fuer die Screenshot-Kosten; Layout bleibt 390x844.
+    deviceScaleFactor: extra.deviceScaleFactor ?? 0.75,
     isMobile: true,
     hasTouch: true,
     storageState: states.W8_ADMIN,
@@ -282,6 +284,7 @@ async function pruefeTestseite(name, url, sprache, viewport, minSize, optionen =
       viewport,
       isMobile: handy,
       hasTouch: handy,
+      deviceScaleFactor: handy ? 0.75 : 1,
       storageState: states.W8_ADMIN,
     });
     await tctx.addInitScript((tag) => {

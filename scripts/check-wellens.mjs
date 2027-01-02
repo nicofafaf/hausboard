@@ -800,9 +800,19 @@ console.log(
 console.log(`Modus: ${modusText}`);
 const kosten = leseKosten(KOSTEN_LOG);
 kosten.browserStartMs = geteilterBrowserStartMs;
+kosten.jeSkript.sort((a, b) => b.screenshotS - a.screenshotS || b.kontextS - a.kontextS);
 console.log(
   `Kosten: Browser ${(kosten.browserMs / 1000).toFixed(1)} s in ${kosten.browserAufrufe} Aufrufen (${kosten.modus || "—"}), Kontexte ${(kosten.kontextMs / 1000).toFixed(1)} s / ${kosten.kontexte}, Screenshots ${(kosten.screenshotMs / 1000).toFixed(1)} s / ${kosten.screenshots}`,
 );
+const topKosten = kosten.jeSkript.filter((k) => k.screenshots > 0 || k.kontexte > 0).slice(0, 5);
+if (topKosten.length > 0) {
+  console.log(
+    `Kosten je Skript (Top 5): ${topKosten
+      .map((k) => `${k.script} ${k.screenshotS.toFixed(1)} s / ${k.screenshots} Shots, ${k.kontextS.toFixed(1)} s / ${k.kontexte} Kontexte`)
+      .join("; ")}`,
+  );
+}
+
 if (rot.length > 0) {
   console.log("");
   console.log(`Rot (${rot.length}):`);

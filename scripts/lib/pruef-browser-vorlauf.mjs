@@ -59,7 +59,9 @@ if (brauchtPlaywright) {
           opts &&
           typeof opts === "object" &&
           typeof opts.path === "string" &&
-          Object.keys(opts).every((k) => k === "path");
+          Object.keys(opts).every((k) => k === "path" || k === "scale") &&
+          (opts.scale === undefined || opts.scale === "css" || opts.scale === "device");
+        const cssScale = opts?.scale === "css";
         if (darfSchnellShot && nurPfad) {
           try {
             let cdp = cdpJeSeite.get(page);
@@ -79,7 +81,7 @@ if (brauchtPlaywright) {
                 format: "png",
                 optimizeForSpeed: true,
                 captureBeyondViewport: false,
-                clip: { x: inf.x, y: inf.y, width: inf.w, height: inf.h, scale: inf.dpr },
+                clip: { x: inf.x, y: inf.y, width: inf.w, height: inf.h, scale: cssScale ? 1 : inf.dpr },
               });
               const puffer = Buffer.from(antwort.data, "base64");
               fs.mkdirSync(path.dirname(opts.path), { recursive: true });
