@@ -28,6 +28,7 @@ import { startSharedCheck } from "./lib/tv-check-env.mjs";
 import { leseLast, zaehleEigeneBurner, teileLast, klassifiziereLauf, leseMomentanLast, messeCpuLast, teileMomentan } from "./lib/lastmessung.mjs";
 import { lastProbePunkt, lastProbeZusammenfassung } from "./lib/lastmessung.mjs";
 import { bildcacheStatus, bildcacheSelbstprobe } from "./lib/bildcache.mjs";
+import { bewerteVerwerfen } from "./lib/verwerfen.mjs";
 
 const ROOT = process.cwd();
 const SCRIPTS_DIR = path.join(ROOT, "scripts");
@@ -65,7 +66,7 @@ function checkEnv() {
 }
 
 function parseArgs(argv) {
-  const out = { nur: null, ab: null, parallel: STANDARD_PARALLEL, sequenziell: false, uhr: null };
+  const out = { nur: null, ab: null, parallel: STANDARD_PARALLEL, sequenziell: false, uhr: null, queueE2e: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--nur" && argv[i + 1]) {
@@ -86,6 +87,8 @@ function parseArgs(argv) {
       if (Number.isInteger(n) && n >= 1) out.parallel = Math.min(n, 8);
     } else if (arg === "--sequenziell") {
       out.sequenziell = true;
+    } else if (arg === "--queue-e2e") {
+      out.queueE2e = true;
     } else if (arg === "--uhr" && argv[i + 1]) {
       if (/^([01]?\d|2[0-3]):[0-5]\d$/.test(argv[i + 1])) out.uhr = argv[i + 1];
       i += 1;
@@ -94,6 +97,7 @@ function parseArgs(argv) {
       if (/^([01]?\d|2[0-3]):[0-5]\d$/.test(wert)) out.uhr = wert;
     }
   }
+  if (process.env.HAUSBOARD_QUEUE_E2E === "1") out.queueE2e = true;
   if (process.env.CHECK_WELLEN_PARALLEL) {
     const n = Number(process.env.CHECK_WELLEN_PARALLEL);
     if (Number.isInteger(n) && n >= 1) out.parallel = Math.min(n, 8);
@@ -628,6 +632,7 @@ if (args.uhr) {
 console.log("");
 
 const ergebnisse = new Array(liste.length).fill(null);
+let queueE2e = null;
 let startreihenfolge = [];
 let geteilterBrowserStartMs = 0;
 const startGesamt = Date.now();
@@ -678,6 +683,27 @@ async function main() {
   }
   skriptEnv.HAUSBOARD_KOSTEN_LOG = KOSTEN_LOG;
   skriptEnv.HAUSBOARD_BILD_CACHE = path.join(REPORT_DIR, ".bildcache");
+  if (args.queueE2e) {
+    console.log("Queue-E2E-Vorlauf (echter Halter, max. 45 s Haltezeit) …");
+    const t0 = Date.now();
+    const lauf = spawnSync(process.execPath, [path.join(SCRIPTS_DIR, "warteschlange-e2e-check.mjs")], {
+      cwd: ROOT,
+      env: { ...skriptEnv },
+      encoding: "utf8",
+      timeout: 180000,
+    });
+    const ms = Date.now() - t0;
+    const ausgabe = `${lauf.stdout ?? ""}${lauf.stderr ?? ""}`.trim();
+    queueE2e = {
+      ok: lauf.status === 0,
+      status: lauf.status,
+      ms,
+      s: Number((ms / 1000).toFixed(2)),
+      tail: ausgabe.split("\n").slice(-4).join("\n"),
+    };
+    console.log(`Queue-E2E: ${queueE2e.ok ? "grün" : "rot"} in ${(ms / 1000).toFixed(1)} s.`);
+    console.log("");
+  }
   const browserVorlauf = pathToFileURL(path.join(SCRIPTS_DIR, "lib", "pruef-browser-vorlauf.mjs")).href;
   const bisherigeOptionen = skriptEnv.NODE_OPTIONS ? `${skriptEnv.NODE_OPTIONS} ` : "";
   skriptEnv.NODE_OPTIONS = `${bisherigeOptionen}--import=${browserVorlauf}`.trim();
@@ -812,6 +838,8 @@ const gesamtMs = Date.now() - startGesamt;
 clearInterval(lastProbeTimer);
 nimmLastProbe();
 const lastProbe = { intervallMs: PROBE_MS, punkte: lastProben, zusammenfassung: lastProbeZusammenfassung(lastProben) };
+// W25 P2: 12-Burner-Lauf bei anhaltender Fremdlastspitze verwerfen.
+const verwerfen = bewerteVerwerfen(lastProben);
 const kosten = leseKosten(KOSTEN_LOG);
 // W22 P5: Bildcache-Trefferfehler sind ein roter Pruefpunkt.
 // W24 P4: Der kurze Vorlauf prueft den Trefferfehler-Pfad in jedem Standardlauf.
@@ -822,6 +850,9 @@ const rot = [
   ...(bildcache.rot ? [{ name: "Bildcache", ok: false, grund: bildcache.meldung, tail: "", code: 1, timedOut: false }] : []),
   ...(!selbstprobe.ok
     ? [{ name: "Bildcache-Vorlauf", ok: false, grund: "Trefferfehler-Selbstprobe hat nicht ausgeloest.", tail: "", code: 1, timedOut: false }]
+    : []),
+  ...(queueE2e && !queueE2e.ok
+    ? [{ name: "warteschlange-e2e", ok: false, grund: `Queue-E2E rot (Exit ${queueE2e.status})`, tail: queueE2e.tail || "", code: 1, timedOut: false }]
     : []),
 ];
 
@@ -877,6 +908,13 @@ if (topKosten.length > 0) {
 console.log(
   `Lastprotokoll: ${lastProbe.zusammenfassung.punkte} Punkte alle ${(PROBE_MS / 1000).toFixed(1)} s, eigen max ${lastProbe.zusammenfassung.eigenMax}, fremd max ${lastProbe.zusammenfassung.fremdMax}, fremd Mittel ${lastProbe.zusammenfassung.fremdMittel}.`,
 );
+if (verwerfen.aktiv) {
+  console.log(
+    verwerfen.verworfen
+      ? `Lauf verworfen: ${verwerfen.grund}.`
+      : `Lauf nicht verworfen: ${verwerfen.grund}.`,
+  );
+}
 if (rot.length > 0) {
   console.log("");
   console.log(`Rot (${rot.length}):`);
@@ -908,6 +946,8 @@ try {
         startreihenfolge,
         last: lastBericht(lastVorher, lastNachher, eigeneVorher, eigeneNachher, momentanVorher, momentanNachher, runnableVorher, runnableNachher),
         lastProbe,
+        verwerfen,
+        queueE2e,
         kosten,
         bildcache,
         gruppen: {
@@ -931,4 +971,4 @@ try {
   console.log("Hinweis: Bericht konnte nicht geschrieben werden.");
 }
 
-process.exit(rot.length > 0 ? 1 : 0);
+process.exit(rot.length > 0 ? 1 : verwerfen.verworfen ? 2 : 0);
