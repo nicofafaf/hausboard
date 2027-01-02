@@ -1,15 +1,196 @@
 {
-  "hinweis": "W34 P5: dauerhaftes Protokoll der kurzen Bildcache-Rotprobe im Standard-Wellenlauf; Trefferquote = Kopien / Aufnahmen je Bildpunkt, dazu Auswertung der letzten 10 Laeufe, Trefferfehler, Laufzeit, Last und eigene Burner vorher/nachher.",
+  "hinweis": "W35 P2: dauerhaftes Protokoll der kurzen Bildcache-Rotprobe im Standard-Wellenlauf; Trefferquote = Kopien / Aufnahmen je Bildpunkt, dazu Auswertung letzte 5 und alle gueltigen Laeufe sowie getrennte Altlaeufe ohne Kopien (altOhneKopien).",
   "auswertung": {
-    "anzahl": 5,
+    "anzahl": 4,
     "davonOk": 4,
     "letzteTrefferquote": 0.25,
-    "mittlereTrefferquote": 0.05,
+    "mittlereTrefferquote": 0.25,
     "besteTrefferquote": 0.25,
-    "kopienSumme": 2,
-    "trefferfehlerSumme": 8
+    "kopienSumme": 8,
+    "trefferfehlerSumme": 8,
+    "letzte5": {
+      "anzahl": 4,
+      "davonOk": 4,
+      "letzteTrefferquote": 0.25,
+      "mittlereTrefferquote": 0.25,
+      "besteTrefferquote": 0.25,
+      "kopienSumme": 8,
+      "trefferfehlerSumme": 8
+    },
+    "alle": {
+      "anzahl": 4,
+      "davonOk": 4,
+      "letzteTrefferquote": 0.25,
+      "mittlereTrefferquote": 0.25,
+      "besteTrefferquote": 0.25,
+      "kopienSumme": 8,
+      "trefferfehlerSumme": 8
+    },
+    "altOhneKopien": {
+      "anzahl": 6,
+      "kopienSumme": 0,
+      "trefferfehlerSumme": 6
+    }
   },
   "laeufe": [
+    {
+      "zeit": "2027-01-02T14:26:35.833Z",
+      "ok": true,
+      "dauerS": 8.56,
+      "unter20s": true,
+      "last": {
+        "start": 10.83,
+        "ende": 10.85,
+        "eigeneVorher": 0,
+        "eigeneNachher": 0
+      },
+      "metrik": {
+        "screenshots": 8,
+        "kopien": 2,
+        "trefferfehler": 2,
+        "kontexte": 2
+      },
+      "trefferquote": 0.25,
+      "punkte": [
+        {
+          "id": "fehlerzustande-handy-de",
+          "route": "/test-dialoge?test_dialog=fehler",
+          "blickpunkt": "fehlerzustande-handy-de",
+          "shots": 4,
+          "kopien": 1,
+          "trefferfehler": 1,
+          "trefferquote": 0.25
+        },
+        {
+          "id": "handy-en-start",
+          "route": "/",
+          "blickpunkt": "handy-en-start",
+          "shots": 4,
+          "kopien": 1,
+          "trefferfehler": 1,
+          "trefferquote": 0.25
+        }
+      ]
+    },
+    {
+      "zeit": "2027-01-02T14:49:52.972Z",
+      "ok": true,
+      "dauerS": 8.14,
+      "unter20s": true,
+      "last": {
+        "start": 1.36,
+        "ende": 1.22,
+        "eigeneVorher": 0,
+        "eigeneNachher": 0
+      },
+      "metrik": {
+        "screenshots": 8,
+        "kopien": 2,
+        "trefferfehler": 2,
+        "kontexte": 2
+      },
+      "trefferquote": 0.25,
+      "punkte": [
+        {
+          "id": "fehlerzustande-handy-de",
+          "route": "/test-dialoge?test_dialog=fehler",
+          "blickpunkt": "fehlerzustande-handy-de",
+          "shots": 4,
+          "kopien": 1,
+          "trefferfehler": 1,
+          "trefferquote": 0.25
+        },
+        {
+          "id": "handy-en-start",
+          "route": "/",
+          "blickpunkt": "handy-en-start",
+          "shots": 4,
+          "kopien": 1,
+          "trefferfehler": 1,
+          "trefferquote": 0.25
+        }
+      ]
+    },
+    {
+      "zeit": "2027-01-02T14:58:01.415Z",
+      "ok": true,
+      "dauerS": 10.33,
+      "unter20s": true,
+      "last": {
+        "start": 12.23,
+        "ende": 10.5,
+        "eigeneVorher": 1,
+        "eigeneNachher": 1
+      },
+      "metrik": {
+        "screenshots": 8,
+        "kopien": 2,
+        "trefferfehler": 2,
+        "kontexte": 2
+      },
+      "trefferquote": 0.25,
+      "punkte": [
+        {
+          "id": "fehlerzustande-handy-de",
+          "route": "/test-dialoge?test_dialog=fehler",
+          "blickpunkt": "fehlerzustande-handy-de",
+          "shots": 4,
+          "kopien": 1,
+          "trefferfehler": 1,
+          "trefferquote": 0.25
+        },
+        {
+          "id": "handy-en-start",
+          "route": "/",
+          "blickpunkt": "handy-en-start",
+          "shots": 4,
+          "kopien": 1,
+          "trefferfehler": 1,
+          "trefferquote": 0.25
+        }
+      ]
+    },
+    {
+      "zeit": "2027-01-02T15:04:03.556Z",
+      "ok": true,
+      "dauerS": 8.4,
+      "unter20s": true,
+      "last": {
+        "start": 9.85,
+        "ende": 8.41,
+        "eigeneVorher": 0,
+        "eigeneNachher": 0
+      },
+      "metrik": {
+        "screenshots": 8,
+        "kopien": 2,
+        "trefferfehler": 2,
+        "kontexte": 2
+      },
+      "trefferquote": 0.25,
+      "punkte": [
+        {
+          "id": "fehlerzustande-handy-de",
+          "route": "/test-dialoge?test_dialog=fehler",
+          "blickpunkt": "fehlerzustande-handy-de",
+          "shots": 4,
+          "kopien": 1,
+          "trefferfehler": 1,
+          "trefferquote": 0.25
+        },
+        {
+          "id": "handy-en-start",
+          "route": "/",
+          "blickpunkt": "handy-en-start",
+          "shots": 4,
+          "kopien": 1,
+          "trefferfehler": 1,
+          "trefferquote": 0.25
+        }
+      ]
+    }
+  ],
+  "altOhneKopien": [
     {
       "zeit": "2027-01-02T13:27:56.398Z",
       "ok": false,
@@ -148,43 +329,44 @@
       ]
     },
     {
-      "zeit": "2027-01-02T14:26:35.833Z",
-      "ok": true,
-      "dauerS": 8.56,
-      "unter20s": true,
+      "zeit": "2027-01-02T14:47:24.265Z",
+      "ok": false,
+      "dauerS": 60.06,
+      "unter20s": false,
       "last": {
-        "start": 10.83,
-        "ende": 10.85,
+        "start": 0.77,
+        "ende": 1.13,
         "eigeneVorher": 0,
         "eigeneNachher": 0
       },
       "metrik": {
-        "screenshots": 8,
-        "kopien": 2,
-        "trefferfehler": 2,
-        "kontexte": 2
+        "screenshots": 0,
+        "kopien": 0,
+        "trefferfehler": 0,
+        "kontexte": 0
       },
-      "trefferquote": 0.25,
-      "punkte": [
-        {
-          "id": "fehlerzustande-handy-de",
-          "route": "/test-dialoge?test_dialog=fehler",
-          "blickpunkt": "fehlerzustande-handy-de",
-          "shots": 4,
-          "kopien": 1,
-          "trefferfehler": 1,
-          "trefferquote": 0.25
-        },
-        {
-          "id": "handy-en-start",
-          "route": "/",
-          "blickpunkt": "handy-en-start",
-          "shots": 4,
-          "kopien": 1,
-          "trefferfehler": 1,
-          "trefferquote": 0.25
-        }
-      ]
+      "trefferquote": 0,
+      "punkte": []
+    },
+    {
+      "zeit": "2027-01-02T14:47:36.034Z",
+      "ok": false,
+      "dauerS": 1.92,
+      "unter20s": true,
+      "last": {
+        "start": 1.27,
+        "ende": 1.27,
+        "eigeneVorher": 0,
+        "eigeneNachher": 0
+      },
+      "metrik": {
+        "screenshots": 0,
+        "kopien": 0,
+        "trefferfehler": 0,
+        "kontexte": 0
+      },
+      "trefferquote": 0,
+      "punkte": []
     }
   ]
 }

@@ -103,17 +103,32 @@ export function bildcacheProtokollEintrag(ergebnis) {
   };
 }
 
-/** W34 P5: Auswertung ueber die letzten Laeufe (Standard: 10). */
-export function bildcacheProtokollAuswertung(daten, maxLaeufe = 10) {
-  const alle = Array.isArray(daten?.laeufe) ? daten.laeufe : [];
-  const letzte = alle.slice(-Math.max(1, Number(maxLaeufe) || 10));
-  const quoten = letzte.map((e) => Number(e?.trefferquote)).filter(Number.isFinite);
-  const kopienSumme = letzte.reduce((s, e) => s + (Number(e?.metrik?.kopien) || 0), 0);
-  const trefferfehlerSumme = letzte.reduce((s, e) => s + (Number(e?.metrik?.trefferfehler) || 0), 0);
+/** W35 P2: Altlauf ohne echte Kopie (vor der Kopien-Regel) erkennen. */
+export function istBildcacheAltlauf(eintrag) {
+  const metrik = eintrag?.metrik;
+  if (!metrik || typeof metrik !== "object") return false;
+  const kopien = Number(metrik.kopien) || 0;
+  const quote = Number(eintrag?.trefferquote);
+  return kopien <= 0 && (!Number.isFinite(quote) || quote <= 0);
+}
+
+/** W35 P2: Altlaeufe ohne Kopien von gueltigen Laeufen trennen. */
+export function bildcacheProtokollBereinigen(daten) {
+  const laeufe = Array.isArray(daten?.laeufe) ? daten.laeufe : [];
+  const vorhandeneAlt = Array.isArray(daten?.altOhneKopien) ? daten.altOhneKopien : [];
+  const alt = [...vorhandeneAlt, ...laeufe.filter(istBildcacheAltlauf)];
+  const sauber = laeufe.filter((e) => !istBildcacheAltlauf(e));
+  return { laeufe: sauber, altOhneKopien: alt };
+}
+
+function auswertungBlock(laeufe) {
+  const quoten = laeufe.map((e) => Number(e?.trefferquote)).filter(Number.isFinite);
+  const kopienSumme = laeufe.reduce((s, e) => s + (Number(e?.metrik?.kopien) || 0), 0);
+  const trefferfehlerSumme = laeufe.reduce((s, e) => s + (Number(e?.metrik?.trefferfehler) || 0), 0);
   const summeQuote = quoten.reduce((s, q) => s + q, 0);
   return {
-    anzahl: letzte.length,
-    davonOk: letzte.filter((e) => e?.ok).length,
+    anzahl: laeufe.length,
+    davonOk: laeufe.filter((e) => e?.ok).length,
     letzteTrefferquote: quoten.length > 0 ? quoten[quoten.length - 1] : null,
     mittlereTrefferquote: quoten.length > 0 ? Number((summeQuote / quoten.length).toFixed(3)) : null,
     besteTrefferquote: quoten.length > 0 ? Math.max(...quoten) : null,
@@ -122,32 +137,54 @@ export function bildcacheProtokollAuswertung(daten, maxLaeufe = 10) {
   };
 }
 
+/** W35 P2: Auswertung getrennt fuer letzte 5 und alle gueltigen Laeufe; Altlaeufe ohne Kopien bleiben aussen vor. */
+export function bildcacheProtokollAuswertung(daten, maxLaeufe = 10) {
+  const bereinigt = bildcacheProtokollBereinigen(daten);
+  const alle = bereinigt.laeufe;
+  const letzte = alle.slice(-Math.max(1, Number(maxLaeufe) || 10));
+  const letzte5 = alle.slice(-5);
+  return {
+    ...auswertungBlock(letzte),
+    letzte5: auswertungBlock(letzte5),
+    alle: auswertungBlock(alle),
+    altOhneKopien: {
+      anzahl: bereinigt.altOhneKopien.length,
+      kopienSumme: 0,
+      trefferfehlerSumme: bereinigt.altOhneKopien.reduce((s, e) => s + (Number(e?.metrik?.trefferfehler) || 0), 0),
+    },
+  };
+}
+
 export function schreibeBildcacheProtokoll(datei, lauf, maxLaeufe = 50) {
+  let altDaten = {};
   let laeufe = [];
   try {
-    const alt = JSON.parse(fs.readFileSync(datei, "utf8"));
-    if (Array.isArray(alt?.laeufe)) laeufe = alt.laeufe;
+    altDaten = JSON.parse(fs.readFileSync(datei, "utf8"));
+    if (Array.isArray(altDaten?.laeufe)) laeufe = altDaten.laeufe;
   } catch {
     laeufe = [];
   }
   laeufe.push(lauf);
+  const bereinigt = bildcacheProtokollBereinigen({ laeufe, altOhneKopien: altDaten?.altOhneKopien ?? [] });
+  laeufe = bereinigt.laeufe;
   if (laeufe.length > maxLaeufe) laeufe = laeufe.slice(-maxLaeufe);
   fs.mkdirSync(path.dirname(datei), { recursive: true });
   const tmp = `${datei}.tmp-${process.pid}`;
-  const auswertung = bildcacheProtokollAuswertung({ laeufe }, 10);
+  const auswertung = bildcacheProtokollAuswertung({ laeufe, altOhneKopien: bereinigt.altOhneKopien }, 10);
   fs.writeFileSync(
     tmp,
     JSON.stringify(
       {
         hinweis:
-          "W34 P5: dauerhaftes Protokoll der kurzen Bildcache-Rotprobe im Standard-Wellenlauf; Trefferquote = Kopien / Aufnahmen je Bildpunkt, dazu Auswertung der letzten 10 Laeufe, Trefferfehler, Laufzeit, Last und eigene Burner vorher/nachher.",
+          "W35 P2: dauerhaftes Protokoll der kurzen Bildcache-Rotprobe im Standard-Wellenlauf; Trefferquote = Kopien / Aufnahmen je Bildpunkt, dazu Auswertung letzte 5 und alle gueltigen Laeufe sowie getrennte Altlaeufe ohne Kopien (altOhneKopien).",
         auswertung,
         laeufe,
+        altOhneKopien: bereinigt.altOhneKopien,
       },
       null,
       2,
     ),
   );
   fs.renameSync(tmp, datei);
-  return { datei, laeufe: laeufe.length, auswertung };
+  return { datei, laeufe: laeufe.length, auswertung, altOhneKopien: bereinigt.altOhneKopien.length };
 }
