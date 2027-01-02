@@ -25,6 +25,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
 import { startSharedCheck } from "./lib/tv-check-env.mjs";
+import { leseLast, zaehleEigeneBurner, teileLast, klassifiziereLauf } from "./lib/lastmessung.mjs";
 
 const ROOT = process.cwd();
 const SCRIPTS_DIR = path.join(ROOT, "scripts");
@@ -333,15 +334,6 @@ function laufeSkript(eintrag, env) {
  * Datei, dient der letzte Bericht uebersicht.json als Messquelle; ist auch der
  * leer, starten noch nie gemessene Skripte in Planreihenfolge (Gewicht 0).
  */
-function leseLast() {
-  try {
-    const last = Number(fs.readFileSync("/proc/loadavg", "utf8").trim().split(/\s+/)[0]);
-    return Number.isFinite(last) && last >= 0 ? last : 0;
-  } catch {
-    return 0;
-  }
-}
-
 function ladeGemesseneZeiten() {
   const zeiten = new Map();
   try {
@@ -382,8 +374,25 @@ function startGewicht(eintrag) {
   return Number(wert.mittelMsNormiert ?? wert.mittelMs ?? 0) || 0;
 }
 
+/** W19 P1: Gesamtlast in eigene Burnerlast und Fremdlast aufteilen. */
+function lastBericht(vorher, nachher, eigenVorher, eigenNachher) {
+  const a = teileLast(vorher, eigenVorher);
+  const b = teileLast(nachher, eigenNachher);
+  return {
+    vorher: Number(vorher.toFixed(2)),
+    nachher: Number(nachher.toFixed(2)),
+    eigenVorher: Number(a.eigen.toFixed(2)),
+    eigenNachher: Number(b.eigen.toFixed(2)),
+    fremdVorher: a.fremd,
+    fremdNachher: b.fremd,
+    artVorher: a.art,
+    artNachher: b.art,
+    art: klassifiziereLauf(vorher, nachher, eigenVorher, eigenNachher),
+  };
+}
+
 /** Schreibt die aktuelle Messung als gleitenden Mittelwert für den nächsten Lauf fort. */
-function schreibeStartzeiten(ergebnisse, lastVorher, lastNachher) {
+function schreibeStartzeiten(ergebnisse, lastVorher, lastNachher, eigeneVorher = 0, eigeneNachher = 0) {
   let alt = {};
   try {
     alt = JSON.parse(fs.readFileSync(STARTZEITEN_FILE, "utf8"))?.eintraege ?? {};
@@ -392,6 +401,9 @@ function schreibeStartzeiten(ergebnisse, lastVorher, lastNachher) {
   }
   const last = Number(((lastVorher + lastNachher) / 2).toFixed(2));
   const lastFuerNorm = Math.max(0.1, last || 1);
+  const lastEigen = Number(((eigeneVorher + eigeneNachher) / 2).toFixed(2));
+  const lastFremd = Number(Math.max(0, last - lastEigen).toFixed(2));
+  const lastArt = klassifiziereLauf(lastVorher, lastNachher, eigeneVorher, eigeneNachher);
   const stand = new Date().toISOString();
   const neu = {};
   // W18 P4: Bestehende Einträge ohne Normierung einmal mit der aktuellen Last initialisieren.
@@ -407,6 +419,9 @@ function schreibeStartzeiten(ergebnisse, lastVorher, lastNachher) {
       last: wert.last ?? last,
       lastVorher: wert.lastVorher ?? last,
       lastNachher: wert.lastNachher ?? last,
+      lastEigen: wert.lastEigen ?? lastEigen,
+      lastFremd: wert.lastFremd ?? lastFremd,
+      lastArt: wert.lastArt ?? lastArt,
       laeufe: Number(wert.laeufe) || 0,
     };
   }
@@ -429,6 +444,9 @@ function schreibeStartzeiten(ergebnisse, lastVorher, lastNachher) {
       last,
       lastVorher: Number(lastVorher.toFixed(2)),
       lastNachher: Number(lastNachher.toFixed(2)),
+      lastEigen,
+      lastFremd,
+      lastArt,
       laeufe: (Number(vorher?.laeufe) || 0) + 1,
       stand,
     };
@@ -585,6 +603,7 @@ let startreihenfolge = [];
 let geteilterBrowserStartMs = 0;
 const startGesamt = Date.now();
 const lastVorher = leseLast();
+const eigeneVorher = zaehleEigeneBurner();
 
 function berichteErgebnis(eintrag, index, gruppe, res) {
   const ok = res.code === 0;
@@ -784,7 +803,6 @@ kosten.browserStartMs = geteilterBrowserStartMs;
 console.log(
   `Kosten: Browser ${(kosten.browserMs / 1000).toFixed(1)} s in ${kosten.browserAufrufe} Aufrufen (${kosten.modus || "—"}), Kontexte ${(kosten.kontextMs / 1000).toFixed(1)} s / ${kosten.kontexte}, Screenshots ${(kosten.screenshotMs / 1000).toFixed(1)} s / ${kosten.screenshots}`,
 );
-
 if (rot.length > 0) {
   console.log("");
   console.log(`Rot (${rot.length}):`);
@@ -798,6 +816,7 @@ if (rot.length > 0) {
 }
 
 const lastNachher = leseLast();
+const eigeneNachher = zaehleEigeneBurner();
 try {
   fs.mkdirSync(REPORT_DIR, { recursive: true });
   fs.writeFileSync(
@@ -811,7 +830,7 @@ try {
         uhr: args.uhr,
         uhrIso: args.uhr ? berlinUhrIso(args.uhr) : null,
         startreihenfolge,
-        last: { vorher: Number(lastVorher.toFixed(2)), nachher: Number(lastNachher.toFixed(2)) },
+        last: lastBericht(lastVorher, lastNachher, eigeneVorher, eigeneNachher),
         kosten,
         gruppen: {
           sw: plan.filter((p) => p.gruppe === "sw").map((p) => p.eintrag.name),
@@ -828,7 +847,7 @@ try {
       2,
     ),
   );
-  schreibeStartzeiten(ergebnisse, lastVorher, lastNachher);
+  schreibeStartzeiten(ergebnisse, lastVorher, lastNachher, eigeneVorher, eigeneNachher);
   console.log(`Bericht: screenshots/wellen/uebersicht.json`);
 } catch {
   console.log("Hinweis: Bericht konnte nicht geschrieben werden.");
