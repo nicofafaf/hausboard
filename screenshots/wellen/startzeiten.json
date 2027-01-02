@@ -1,227 +1,412 @@
 {
-  "hinweis": "W17 P4: gemessene Laufzeiten für die Startreihenfolge; mittelMs ist der gleitende Mittelwert aus laeufe Läufen (0,5 alt + 0,5 neu). Wird von scripts/check-wellens.mjs automatisch fortgeschrieben.",
+  "hinweis": "W18 P4: gemessene Laufzeiten für die Startreihenfolge; mittelMs ist der gleitende Mittelwert aus laeufe Läufen (0,5 alt + 0,5 neu), mittelMsNormiert = gemessene Zeit geteilt durch die VM-Last (Mittel aus Last vorher/nachher). Das Startgewicht nutzt mittelMsNormiert, sonst mittelMs. Wird von scripts/check-wellens.mjs automatisch fortgeschrieben.",
   "eintraege": {
     "w5-p1": {
-      "mittelMs": 2465,
-      "letzterMs": 1691,
-      "laeufe": 2,
-      "stand": "2027-01-02T01:20:56.888Z"
+      "mittelMs": 4288,
+      "mittelMsNormiert": 263,
+      "letzterMs": 4393,
+      "normiertMs": 275,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 10,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w5-p2": {
-      "mittelMs": 3117,
-      "letzterMs": 2232,
-      "laeufe": 2,
-      "stand": "2027-01-02T01:20:56.888Z"
+      "mittelMs": 3886,
+      "mittelMsNormiert": 238,
+      "letzterMs": 3588,
+      "normiertMs": 225,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 10,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w5-p3": {
-      "mittelMs": 3517,
-      "letzterMs": 2597,
-      "laeufe": 2,
-      "stand": "2027-01-02T01:20:56.888Z"
+      "mittelMs": 6263,
+      "mittelMsNormiert": 385,
+      "letzterMs": 6707,
+      "normiertMs": 420,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 10,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w5-p4": {
-      "mittelMs": 3247,
-      "letzterMs": 2504,
-      "laeufe": 2,
-      "stand": "2027-01-02T01:20:56.888Z"
+      "mittelMs": 6122,
+      "mittelMsNormiert": 376,
+      "letzterMs": 6540,
+      "normiertMs": 409,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 10,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w5-p5": {
-      "mittelMs": 2822,
-      "letzterMs": 2383,
-      "laeufe": 2,
-      "stand": "2027-01-02T01:20:56.888Z"
+      "mittelMs": 5124,
+      "mittelMsNormiert": 314,
+      "letzterMs": 5142,
+      "normiertMs": 322,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 10,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w5-p6": {
-      "mittelMs": 2157,
-      "letzterMs": 1913,
-      "laeufe": 2,
-      "stand": "2027-01-02T01:20:56.888Z"
+      "mittelMs": 3349,
+      "mittelMsNormiert": 205,
+      "letzterMs": 3156,
+      "normiertMs": 197,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 10,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w5-p7": {
-      "mittelMs": 2019,
-      "letzterMs": 1722,
-      "laeufe": 2,
-      "stand": "2027-01-02T01:20:56.888Z"
+      "mittelMs": 3368,
+      "mittelMsNormiert": 207,
+      "letzterMs": 3470,
+      "normiertMs": 217,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 10,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w5-p8": {
-      "mittelMs": 1491,
-      "letzterMs": 1478,
-      "laeufe": 2,
-      "stand": "2027-01-02T01:20:56.888Z"
+      "mittelMs": 3034,
+      "mittelMsNormiert": 187,
+      "letzterMs": 3289,
+      "normiertMs": 206,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 10,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w5-p9": {
-      "mittelMs": 1854,
-      "letzterMs": 1985,
-      "laeufe": 2,
-      "stand": "2027-01-02T01:20:56.888Z"
+      "mittelMs": 3243,
+      "mittelMsNormiert": 198,
+      "letzterMs": 3028,
+      "normiertMs": 189,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 10,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w5-p10": {
-      "mittelMs": 1133,
-      "letzterMs": 769,
-      "laeufe": 2,
-      "stand": "2027-01-02T01:20:56.888Z"
+      "mittelMs": 2681,
+      "mittelMsNormiert": 164,
+      "letzterMs": 2640,
+      "normiertMs": 165,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 10,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w5-p11": {
-      "mittelMs": 1566,
-      "letzterMs": 1604,
-      "laeufe": 2,
-      "stand": "2027-01-02T01:20:56.888Z"
+      "mittelMs": 3460,
+      "mittelMsNormiert": 213,
+      "letzterMs": 4086,
+      "normiertMs": 256,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 10,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w5-p12": {
-      "mittelMs": 1832,
-      "letzterMs": 1978,
-      "laeufe": 2,
-      "stand": "2027-01-02T01:20:56.888Z"
+      "mittelMs": 3682,
+      "mittelMsNormiert": 225,
+      "letzterMs": 3442,
+      "normiertMs": 215,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 10,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w5-p13": {
-      "mittelMs": 1651,
-      "letzterMs": 1623,
-      "laeufe": 2,
-      "stand": "2027-01-02T01:20:56.888Z"
+      "mittelMs": 3678,
+      "mittelMsNormiert": 226,
+      "letzterMs": 3914,
+      "normiertMs": 245,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 10,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w6-p1": {
-      "mittelMs": 1328,
-      "letzterMs": 1328,
-      "laeufe": 1,
-      "stand": "2027-01-02T01:20:34.698Z"
+      "mittelMs": 3551,
+      "mittelMsNormiert": 218,
+      "letzterMs": 3858,
+      "normiertMs": 241,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 9,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w6-p2": {
-      "mittelMs": 1322,
-      "letzterMs": 1322,
-      "laeufe": 1,
-      "stand": "2027-01-02T01:20:34.698Z"
+      "mittelMs": 3416,
+      "mittelMsNormiert": 209,
+      "letzterMs": 3165,
+      "normiertMs": 198,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 9,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w6-p3": {
-      "mittelMs": 1435,
-      "letzterMs": 1435,
-      "laeufe": 1,
-      "stand": "2027-01-02T01:20:34.698Z"
+      "mittelMs": 3567,
+      "mittelMsNormiert": 219,
+      "letzterMs": 3781,
+      "normiertMs": 237,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 9,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w6-p4": {
-      "mittelMs": 1626,
-      "letzterMs": 1626,
-      "laeufe": 1,
-      "stand": "2027-01-02T01:20:34.698Z"
+      "mittelMs": 3501,
+      "mittelMsNormiert": 214,
+      "letzterMs": 3347,
+      "normiertMs": 209,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 9,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w6-p5": {
-      "mittelMs": 81504,
-      "letzterMs": 81504,
-      "laeufe": 1,
-      "stand": "2027-01-02T01:20:34.698Z"
+      "mittelMs": 121918,
+      "mittelMsNormiert": 7497,
+      "letzterMs": 147681,
+      "normiertMs": 9242,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 9,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w6-p6": {
-      "mittelMs": 2936,
-      "letzterMs": 2936,
-      "laeufe": 1,
-      "stand": "2027-01-02T01:20:34.698Z"
+      "mittelMs": 10287,
+      "mittelMsNormiert": 632,
+      "letzterMs": 11617,
+      "normiertMs": 727,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 9,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w6-p7": {
-      "mittelMs": 1343,
-      "letzterMs": 1343,
-      "laeufe": 1,
-      "stand": "2027-01-02T01:20:34.698Z"
+      "mittelMs": 3500,
+      "mittelMsNormiert": 215,
+      "letzterMs": 3830,
+      "normiertMs": 240,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 9,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w6-p8": {
-      "mittelMs": 301,
-      "letzterMs": 301,
-      "laeufe": 1,
-      "stand": "2027-01-02T01:20:34.698Z"
+      "mittelMs": 936,
+      "mittelMsNormiert": 57,
+      "letzterMs": 818,
+      "normiertMs": 51,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 9,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w6-p9": {
-      "mittelMs": 1305,
-      "letzterMs": 1305,
-      "laeufe": 1,
-      "stand": "2027-01-02T01:20:34.698Z"
+      "mittelMs": 3144,
+      "mittelMsNormiert": 193,
+      "letzterMs": 3397,
+      "normiertMs": 213,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 9,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w6-p10": {
-      "mittelMs": 1790,
-      "letzterMs": 1790,
-      "laeufe": 1,
-      "stand": "2027-01-02T01:20:34.698Z"
+      "mittelMs": 3273,
+      "mittelMsNormiert": 202,
+      "letzterMs": 3749,
+      "normiertMs": 235,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 9,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w6-p11": {
-      "mittelMs": 2017,
-      "letzterMs": 2017,
-      "laeufe": 1,
-      "stand": "2027-01-02T01:20:34.698Z"
+      "mittelMs": 3221,
+      "mittelMsNormiert": 197,
+      "letzterMs": 3259,
+      "normiertMs": 204,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 9,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w6-p12": {
-      "mittelMs": 1852,
-      "letzterMs": 1852,
-      "laeufe": 1,
-      "stand": "2027-01-02T01:20:34.698Z"
+      "mittelMs": 3606,
+      "mittelMsNormiert": 222,
+      "letzterMs": 3800,
+      "normiertMs": 238,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 9,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w7-p1": {
-      "mittelMs": 61,
-      "letzterMs": 61,
-      "laeufe": 1,
-      "stand": "2027-01-02T01:20:34.698Z"
+      "mittelMs": 148,
+      "mittelMsNormiert": 10,
+      "letzterMs": 157,
+      "normiertMs": 10,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 9,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w7-p2": {
-      "mittelMs": 1549,
-      "letzterMs": 1549,
-      "laeufe": 1,
-      "stand": "2027-01-02T01:20:34.698Z"
+      "mittelMs": 4733,
+      "mittelMsNormiert": 291,
+      "letzterMs": 5124,
+      "normiertMs": 321,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 9,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w7-p3": {
-      "mittelMs": 37241,
-      "letzterMs": 37241,
-      "laeufe": 1,
-      "stand": "2027-01-02T01:20:34.698Z"
+      "mittelMs": 34081,
+      "mittelMsNormiert": 2093,
+      "letzterMs": 39860,
+      "normiertMs": 2494,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 9,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w7-p4": {
-      "mittelMs": 66469,
-      "letzterMs": 66469,
-      "laeufe": 1,
-      "stand": "2027-01-02T01:20:34.698Z"
+      "mittelMs": 78511,
+      "mittelMsNormiert": 4821,
+      "letzterMs": 90013,
+      "normiertMs": 5633,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 9,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w7-p5": {
-      "mittelMs": 51037,
-      "letzterMs": 51037,
-      "laeufe": 1,
-      "stand": "2027-01-02T01:20:34.698Z"
+      "mittelMs": 75902,
+      "mittelMsNormiert": 4664,
+      "letzterMs": 88974,
+      "normiertMs": 5568,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 9,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w8-p1": {
-      "mittelMs": 75093,
-      "letzterMs": 75093,
-      "laeufe": 1,
-      "stand": "2027-01-02T01:20:34.698Z"
+      "mittelMs": 105302,
+      "mittelMsNormiert": 6467,
+      "letzterMs": 122612,
+      "normiertMs": 7673,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 9,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w8-p2": {
-      "mittelMs": 136,
-      "letzterMs": 136,
-      "laeufe": 1,
-      "stand": "2027-01-02T01:20:34.698Z"
+      "mittelMs": 111,
+      "mittelMsNormiert": 7,
+      "letzterMs": 141,
+      "normiertMs": 9,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 9,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w8-p3": {
-      "mittelMs": 71956,
-      "letzterMs": 71956,
-      "laeufe": 1,
-      "stand": "2027-01-02T01:20:34.698Z"
+      "mittelMs": 98215,
+      "mittelMsNormiert": 6038,
+      "letzterMs": 117704,
+      "normiertMs": 7366,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 9,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w8-p4": {
-      "mittelMs": 74596,
-      "letzterMs": 74596,
-      "laeufe": 1,
-      "stand": "2027-01-02T01:20:34.698Z"
+      "mittelMs": 108199,
+      "mittelMsNormiert": 6645,
+      "letzterMs": 126300,
+      "normiertMs": 7904,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 9,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w9-p2": {
-      "mittelMs": 88104,
-      "letzterMs": 88104,
-      "laeufe": 1,
-      "stand": "2027-01-02T01:20:34.698Z"
+      "mittelMs": 120524,
+      "mittelMsNormiert": 7400,
+      "letzterMs": 138303,
+      "normiertMs": 8655,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 9,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w9-p4": {
-      "mittelMs": 37674,
-      "letzterMs": 37674,
-      "laeufe": 1,
-      "stand": "2027-01-02T01:20:34.698Z"
+      "mittelMs": 60866,
+      "mittelMsNormiert": 3735,
+      "letzterMs": 67142,
+      "normiertMs": 4202,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 9,
+      "stand": "2027-01-02T03:57:55.815Z"
     },
     "w13-p2": {
-      "mittelMs": 27276,
-      "letzterMs": 27276,
-      "laeufe": 1,
-      "stand": "2027-01-02T01:20:34.698Z"
+      "mittelMs": 39661,
+      "mittelMsNormiert": 2435,
+      "letzterMs": 44961,
+      "normiertMs": 2814,
+      "last": 15.98,
+      "lastVorher": 16,
+      "lastNachher": 15.96,
+      "laeufe": 9,
+      "stand": "2027-01-02T03:57:55.815Z"
     }
   }
 }

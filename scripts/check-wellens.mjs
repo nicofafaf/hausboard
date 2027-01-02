@@ -333,13 +333,28 @@ function laufeSkript(eintrag, env) {
  * Datei, dient der letzte Bericht uebersicht.json als Messquelle; ist auch der
  * leer, starten noch nie gemessene Skripte in Planreihenfolge (Gewicht 0).
  */
+function leseLast() {
+  try {
+    const last = Number(fs.readFileSync("/proc/loadavg", "utf8").trim().split(/\s+/)[0]);
+    return Number.isFinite(last) && last >= 0 ? last : 0;
+  } catch {
+    return 0;
+  }
+}
+
 function ladeGemesseneZeiten() {
   const zeiten = new Map();
   try {
     const roh = JSON.parse(fs.readFileSync(STARTZEITEN_FILE, "utf8"));
     for (const [name, wert] of Object.entries(roh?.eintraege ?? {})) {
-      const ms = Number(wert?.mittelMs ?? wert?.ms ?? 0);
-      if (Number.isFinite(ms) && ms > 0) zeiten.set(name, ms);
+      const mittelMsNormiert = Number(wert?.mittelMsNormiert ?? 0);
+      const mittelMs = Number(wert?.mittelMs ?? wert?.ms ?? 0);
+      const last = wert?.last == null ? null : Number(wert.last);
+      if (Number.isFinite(mittelMsNormiert) && mittelMsNormiert > 0) {
+        zeiten.set(name, { mittelMs, mittelMsNormiert, last });
+      } else if (Number.isFinite(mittelMs) && mittelMs > 0) {
+        zeiten.set(name, { mittelMs, mittelMsNormiert: null, last });
+      }
     }
   } catch {
     // Noch keine Startzeiten-Datei: unten der letzte Bericht.
@@ -349,7 +364,7 @@ function ladeGemesseneZeiten() {
       const roh = JSON.parse(fs.readFileSync(REPORT_FILE, "utf8"));
       for (const e of roh?.ergebnisse ?? []) {
         const ms = Number(e?.ms ?? 0);
-        if (Number.isFinite(ms) && ms > 0) zeiten.set(e.name, ms);
+        if (Number.isFinite(ms) && ms > 0) zeiten.set(e.name, { mittelMs: ms, mittelMsNormiert: null, last: null });
       }
     } catch {
       // Auch kein Bericht: Planreihenfolge.
@@ -361,28 +376,59 @@ function ladeGemesseneZeiten() {
 const gemesseneZeiten = ladeGemesseneZeiten();
 
 function startGewicht(eintrag) {
-  return gemesseneZeiten.get(eintrag.name) ?? 0;
+  const wert = gemesseneZeiten.get(eintrag.name);
+  if (!wert) return 0;
+  // W18 P4: lastnormiert hat Vorrang vor der rohen Zeit.
+  return Number(wert.mittelMsNormiert ?? wert.mittelMs ?? 0) || 0;
 }
 
 /** Schreibt die aktuelle Messung als gleitenden Mittelwert für den nächsten Lauf fort. */
-function schreibeStartzeiten(ergebnisse) {
+function schreibeStartzeiten(ergebnisse, lastVorher, lastNachher) {
   let alt = {};
   try {
     alt = JSON.parse(fs.readFileSync(STARTZEITEN_FILE, "utf8"))?.eintraege ?? {};
   } catch {
     alt = {};
   }
-  const neu = { ...alt };
+  const last = Number(((lastVorher + lastNachher) / 2).toFixed(2));
+  const lastFuerNorm = Math.max(0.1, last || 1);
   const stand = new Date().toISOString();
+  const neu = {};
+  // W18 P4: Bestehende Einträge ohne Normierung einmal mit der aktuellen Last initialisieren.
+  for (const [name, wert] of Object.entries(alt)) {
+    if (!wert || typeof wert !== "object") continue;
+    const mittelMs = Math.round(Number(wert.mittelMs ?? wert.ms ?? 0));
+    if (!(mittelMs > 0)) continue;
+    neu[name] = {
+      ...wert,
+      mittelMs,
+      mittelMsNormiert:
+        Number(wert.mittelMsNormiert) > 0 ? Math.round(Number(wert.mittelMsNormiert)) : Math.round(mittelMs / lastFuerNorm),
+      last: wert.last ?? last,
+      lastVorher: wert.lastVorher ?? last,
+      lastNachher: wert.lastNachher ?? last,
+      laeufe: Number(wert.laeufe) || 0,
+    };
+  }
   for (const e of ergebnisse) {
     if (!e || !Number.isFinite(e.ms) || e.ms <= 0) continue;
-    const vorher = alt[e.name];
+    const vorher = neu[e.name];
     const mittelMs = vorher?.mittelMs
       ? Math.round(Number(vorher.mittelMs) * 0.5 + e.ms * 0.5)
       : Math.round(e.ms);
+    const normiertMs = Math.round(e.ms / lastFuerNorm);
+    const mittelMsNormiert =
+      Number(vorher?.mittelMsNormiert) > 0
+        ? Math.round(Number(vorher.mittelMsNormiert) * 0.5 + normiertMs * 0.5)
+        : normiertMs;
     neu[e.name] = {
       mittelMs,
+      mittelMsNormiert,
       letzterMs: Math.round(e.ms),
+      normiertMs,
+      last,
+      lastVorher: Number(lastVorher.toFixed(2)),
+      lastNachher: Number(lastNachher.toFixed(2)),
       laeufe: (Number(vorher?.laeufe) || 0) + 1,
       stand,
     };
@@ -393,7 +439,7 @@ function schreibeStartzeiten(ergebnisse) {
       JSON.stringify(
         {
           hinweis:
-            "W17 P4: gemessene Laufzeiten für die Startreihenfolge; mittelMs ist der gleitende Mittelwert aus laeufe Läufen (0,5 alt + 0,5 neu). Wird von scripts/check-wellens.mjs automatisch fortgeschrieben.",
+            "W18 P4: gemessene Laufzeiten für die Startreihenfolge; mittelMs ist der gleitende Mittelwert aus laeufe Läufen (0,5 alt + 0,5 neu), mittelMsNormiert = gemessene Zeit geteilt durch die VM-Last (Mittel aus Last vorher/nachher). Das Startgewicht nutzt mittelMsNormiert, sonst mittelMs. Wird von scripts/check-wellens.mjs automatisch fortgeschrieben.",
           eintraege: neu,
         },
         null,
@@ -518,6 +564,7 @@ const ergebnisse = new Array(liste.length).fill(null);
 let startreihenfolge = [];
 let geteilterBrowserStartMs = 0;
 const startGesamt = Date.now();
+const lastVorher = leseLast();
 
 function berichteErgebnis(eintrag, index, gruppe, res) {
   const ok = res.code === 0;
@@ -633,7 +680,15 @@ async function main() {
   const parallelListe = offen
     .filter((p) => p.gruppe !== "sw")
     .sort((a, b) => startGewicht(b.eintrag) - startGewicht(a.eintrag) || a.index - b.index);
-  startreihenfolge = parallelListe.map((p) => ({ name: p.eintrag.name, gemessenMs: startGewicht(p.eintrag) }));
+  startreihenfolge = parallelListe.map((p) => {
+    const wert = gemesseneZeiten.get(p.eintrag.name);
+    return {
+      name: p.eintrag.name,
+      gemessenMs: wert?.mittelMs ?? 0,
+      lastNormiertMs: startGewicht(p.eintrag),
+      last: wert?.last ?? null,
+    };
+  });
 
   // W11: SW-Skripte laufen parallel; jeder Prüflauf hat eine eigene Kopie von
   // public/sw.js im temporären Serverwurzelverzeichnis (startTvCheck swKopie).
@@ -722,6 +777,7 @@ if (rot.length > 0) {
   console.log("Alles grün.");
 }
 
+const lastNachher = leseLast();
 try {
   fs.mkdirSync(REPORT_DIR, { recursive: true });
   fs.writeFileSync(
@@ -735,6 +791,7 @@ try {
         uhr: args.uhr,
         uhrIso: args.uhr ? berlinUhrIso(args.uhr) : null,
         startreihenfolge,
+        last: { vorher: Number(lastVorher.toFixed(2)), nachher: Number(lastNachher.toFixed(2)) },
         kosten,
         gruppen: {
           sw: plan.filter((p) => p.gruppe === "sw").map((p) => p.eintrag.name),
@@ -751,7 +808,7 @@ try {
       2,
     ),
   );
-  schreibeStartzeiten(ergebnisse);
+  schreibeStartzeiten(ergebnisse, lastVorher, lastNachher);
   console.log(`Bericht: screenshots/wellen/uebersicht.json`);
 } catch {
   console.log("Hinweis: Bericht konnte nicht geschrieben werden.");

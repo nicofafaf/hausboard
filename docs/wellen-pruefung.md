@@ -36,7 +36,7 @@ Auch `CHECK_WELLEN_PARALLEL=3 npm run check:wellen` setzt die Nebenläufigkeit.
 
 ## Startreihenfolge aus Messwerten (seit W17)
 
-Die Reihenfolge der parallelen Skripte kommt nicht mehr aus festen Gewichten. `scripts/check-wellens.mjs` liest `screenshots/wellen/startzeiten.json`: je Skript der gleitende Mittelwert aus den letzten Läufen (0,5 alt + 0,5 neu). Nach jedem Lauf wird die Datei mit den aktuellen Messwerten fortgeschrieben. Fehlt sie, dient der letzte Bericht `screenshots/wellen/uebersicht.json` als Quelle; noch nie gemessene Skripte starten in Planreihenfolge. Im Bericht steht die verwendete Reihenfolge unter `startreihenfolge` mit `gemessenMs`.
+Die Reihenfolge der parallelen Skripte kommt nicht mehr aus festen Gewichten. `scripts/check-wellens.mjs` liest `screenshots/wellen/startzeiten.json`: je Skript der gleitende Mittelwert aus den letzten Läufen (0,5 alt + 0,5 neu). Nach jedem Lauf wird die Datei mit den aktuellen Messwerten fortgeschrieben. Fehlt sie, dient der letzte Bericht `screenshots/wellen/uebersicht.json` als Quelle; noch nie gemessene Skripte starten in Planreihenfolge. W18 P4: Zusätzlich wird die Zeit lastnormiert fortgeschrieben (`mittelMsNormiert = Zeit / VM-Last`, Last als Mittel aus `/proc/loadavg` vorher/nachher; Felder `last`, `lastVorher`, `lastNachher`, `normiertMs`). Das Startgewicht ist `mittelMsNormiert`, ersatzweise `mittelMs`; bestehende Einträge ohne Normierung werden beim ersten Schreiben mit der aktuellen Last initialisiert. Im Bericht steht die verwendete Reihenfolge unter `startreihenfolge` mit `gemessenMs`, `lastNormiertMs` und `last`.
 
 ## Was der Lauf zeigt
 
