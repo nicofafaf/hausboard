@@ -44,7 +44,7 @@ const { startTvCheck } = await import("./lib/tv-check-env.mjs");
 const { mitSwSperre } = await import("./lib/sw-sperre.mjs");
 const { pool, mitSwWarteschlange } = await import("./lib/pool.mjs");
 const { leseLast, zaehleEigeneBurner } = await import("./lib/lastmessung.mjs");
-const { teileOfflineRouten, w9p2FremdLast, w9p2OfflineBudgetMs, offlineResumePlan, resumeFortschrittText } = await import("./lib/w9p2-offline.mjs");
+const { teileOfflineRouten, w9p2FremdLast, w9p2OfflineBudgetMs, offlineResumePlan, resumeFortschrittText, teilFortschrittEintrag, ladeTeilFortschritt, resumeTeilText } = await import("./lib/w9p2-offline.mjs");
 
 const { W9P2_BUDGET_STANDARD_MS, W9P2_TEILE, W9P2_TEIL_LABEL, w9p2TeilBudgetMs, zeitlimitMs, zeitlimitText } = await import("./lib/skript-limit.mjs");
 
@@ -69,6 +69,8 @@ const BUDGET_MS = !istTeil ? null : TEIL === "offline" ? w9p2OfflineBudgetMs(BUD
 const OFFLINE_ZWISCHEN_DATEI = TEIL === "offline"
   ? process.env.W9P2_OFFLINE_ZWISCHEN || path.join(ROOT, "screenshots", "wellen", "w9-p2-offline-zwischen.json")
   : null;
+// W37 P3: Fortschritt fuer alle drei Teile (Update-Banner, Offline, Reconnect).
+const FORTSCHRITT_DATEI = process.env.W9P2_FORTSCHRITT_DATEI || path.join(ROOT, "screenshots", "wellen", "w9-p2-fortschritt.json");
 const results = [];
 const details = {
   phasen: {},
@@ -167,8 +169,55 @@ function pruefe(name, ok, info) {
 if (TEIL === "alle") {
   const gesamtStart = Date.now();
   const teileErgebnis = {};
+  let fortschritt = {};
+  if (FORTSETZEN) {
+    try {
+      const roh = JSON.parse(fs.readFileSync(FORTSCHRITT_DATEI, "utf8"));
+      if (roh && typeof roh === "object" && roh.teile && typeof roh.teile === "object") fortschritt = roh.teile;
+    } catch {
+      fortschritt = {};
+    }
+  } else {
+    try {
+      fs.rmSync(FORTSCHRITT_DATEI, { force: true });
+    } catch {
+      // egal
+    }
+  }
   console.log("W9 P2: Teile Update-Banner, Offline, Reconnect mit je eigenem Zeitbudget.");
   for (const teil of W9P2_TEILE) {
+    // W37 P3: gruenen Teil aus dem Zwischenstand uebernehmen und ueberspringen.
+    const gespeichert = FORTSETZEN ? ladeTeilFortschritt({ teile: fortschritt }, teil) : null;
+    if (gespeichert) {
+      const dauerS = Number.isFinite(Number(gespeichert.dauerS)) ? Number(gespeichert.dauerS) : 0;
+      for (const r of gespeichert.results) results.push(r);
+      const resume = {
+        aktiv: true,
+        quelle: "zwischenstand",
+        uebersprungen: true,
+        ergebnisse: gespeichert.ergebnisse,
+        dauerS,
+        zeit: gespeichert.zeit ?? null,
+      };
+      teileErgebnis[teil] = {
+        label: W9P2_TEIL_LABEL[teil],
+        ok: true,
+        dauerS,
+        budgetMs: gespeichert.budgetMs ?? null,
+        budgetBasisMs: gespeichert.budgetMs ?? null,
+        fremdLast: gespeichert.details?.fremdLast ?? null,
+        ergebnisse: gespeichert.ergebnisse,
+        gruen: gespeichert.gruen,
+        rot: 0,
+        verschoben: false,
+        verschobenGrund: null,
+        phasen: gespeichert.details?.phasen ?? null,
+        resume: teil === "offline" ? (gespeichert.details?.offline?.resume ?? resume) : resume,
+        uebersprungen: true,
+      };
+      console.log(`W9 P2 [${W9P2_TEIL_LABEL[teil]}] ${resumeTeilText(teil, gespeichert, W9P2_TEIL_LABEL[teil])}`);
+      continue;
+    }
     const t0 = Date.now();
     // W36 P3: optionales Teil-Budget HAUSBOARD_W9P2_BUDGET_<TEIL>_MS fuer den Elternprozess.
     const spezBudget = Number(process.env[`HAUSBOARD_W9P2_BUDGET_${teil.toUpperCase()}_MS`]);
@@ -230,6 +279,33 @@ if (TEIL === "alle") {
       );
     }
     const verschoben = Boolean(teilOut?.verschoben);
+    if (okTeil && !verschoben) {
+      const eintrag = teilFortschrittEintrag(teil, teilOut, dauerS);
+      if (eintrag) {
+        fortschritt[teil] = eintrag;
+        try {
+          fs.mkdirSync(path.dirname(FORTSCHRITT_DATEI), { recursive: true });
+          const tmp = `${FORTSCHRITT_DATEI}.tmp-${process.pid}`;
+          fs.writeFileSync(
+            tmp,
+            JSON.stringify(
+              {
+                hinweis:
+                  "W37 P3: Zwischenstand der Teile Update-Banner, Offline, Reconnect; gruene Teile werden bei --fortsetzen uebernommen und uebersprungen.",
+                teil,
+                zeit: new Date().toISOString(),
+                teile: fortschritt,
+              },
+              null,
+              2,
+            ),
+          );
+          fs.renameSync(tmp, FORTSCHRITT_DATEI);
+        } catch {
+          // Fortschritt ist Zusatzinformation; der Lauf laeuft weiter.
+        }
+      }
+    }
     teileErgebnis[teil] = {
       label: W9P2_TEIL_LABEL[teil],
       ok: okTeil,
@@ -256,6 +332,10 @@ if (TEIL === "alle") {
   details.teile = teileErgebnis;
   details.resume = teileErgebnis.offline?.resume ?? null;
   details.resumeText = resumeFortschrittText(details.resume);
+  details.teileResume = Object.fromEntries(
+    W9P2_TEILE.map((teil) => [teil, teileErgebnis[teil]?.uebersprungen === true ? teileErgebnis[teil].resume : null]),
+  );
+  details.fortschrittDatei = FORTSCHRITT_DATEI;
   details.gesamtS = gesamtS;
   for (const teil of W9P2_TEILE) {
     if (teileErgebnis[teil]?.phasen) details.phasen[teil] = teileErgebnis[teil].phasen;

@@ -87,3 +87,41 @@ export function resumeFortschrittText(resume) {
   const erfolg = resume.erfolgreich === true ? ", erfolgreich" : "";
   return `Fortsetzen: aktiv, uebersprungen ${skip}, offen ${offen}, uebernommen ${online}/${offline}, gefahren ${gerannt}${erfolg}.`;
 }
+
+/** W37 P3: Fortschritt fuer einen abgeschlossenen gruenen Teil (Update/Offline/Reconnect). */
+export function teilFortschrittEintrag(teil, ausgabe, dauerS = null) {
+  if (!teil || !ausgabe || ausgabe.verschoben === true) return null;
+  const rot = Number(ausgabe.rot) || 0;
+  const okAnzahl = Number(ausgabe.ok) || 0;
+  if (!(okAnzahl > 0) || rot > 0 || !Array.isArray(ausgabe.results)) return null;
+  const dauer = Number.isFinite(Number(dauerS))
+    ? Number(dauerS)
+    : (Number.isFinite(Number(ausgabe.dauerSekunden)) ? Number(ausgabe.dauerSekunden) : null);
+  return {
+    teil,
+    ok: true,
+    zeit: new Date().toISOString(),
+    dauerS: dauer,
+    budgetMs: ausgabe.details?.budgetMs ?? null,
+    ergebnisse: ausgabe.results.length,
+    gruen: okAnzahl,
+    rot,
+    results: ausgabe.results,
+    details: ausgabe.details ?? {},
+  };
+}
+
+/** W37 P3: Gueltigen gruenen Teil-Fortschritt lesen. */
+export function ladeTeilFortschritt(daten, teil) {
+  const eintrag = daten?.teile?.[teil];
+  if (!eintrag || eintrag.ok !== true || Number(eintrag.rot) !== 0) return null;
+  if (!Array.isArray(eintrag.results) || eintrag.results.length === 0) return null;
+  return eintrag;
+}
+
+/** W37 P3: Kompakte Konsolenzeile fuer einen uebersprungenen Teil. */
+export function resumeTeilText(teil, eintrag, label = teil) {
+  const anzahl = Number(eintrag?.ergebnisse ?? eintrag?.results?.length ?? 0);
+  const dauer = Number.isFinite(Number(eintrag?.dauerS)) ? `${Number(eintrag.dauerS)} s` : "? s";
+  return `Fortsetzen ${label}: aus Zwischenstand uebernommen (${anzahl} Ergebnisse, ${dauer}).`;
+}
