@@ -50,6 +50,10 @@ let ok = false;
 const bericht = { leaseMs: 30000, maxHalteMs: 45000, verzoegerung: true };
 try {
   shared = await startSharedCheck();
+  // Der wartende Lauf im Elternprozess nutzt dieselbe Server-Warteschlange.
+  process.env.SW_QUEUE_BASE = shared.swBase;
+  process.env.SW_BASE = shared.swBase;
+  process.env.HAUSBOARD_SHARED_CHECK = "1";
   browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
   const kindEnv = {
     ...process.env,
