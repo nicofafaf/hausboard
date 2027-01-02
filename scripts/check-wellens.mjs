@@ -29,7 +29,7 @@ import { leseLast, zaehleEigeneBurner, teileLast, klassifiziereLauf, leseMomenta
 import { eigeneReserve, lastProbePunkt, lastProbeZusammenfassung } from "./lib/lastmessung.mjs";
 import { bildcacheStatus, bildcacheSelbstprobe } from "./lib/bildcache.mjs";
 import { fuehreBildcacheRotprobeAus } from "./lib/bildcache-rotprobe.mjs";
-import { bildcacheProtokollEintrag, schreibeBildcacheProtokoll } from "./lib/bildcache-kurz.mjs";
+import { bildcacheProtokollEintrag, bildcacheTrendStatus, schreibeBildcacheProtokoll } from "./lib/bildcache-kurz.mjs";
 import { messeLockHeartbeat, lockHeartbeatKurz, lockHeartbeatVerlaufEintrag, schreibeLockHeartbeatVerlauf } from "./lib/lock-heartbeat.mjs";
 import { leseLetztenAbschluss } from "./lib/burner-start.mjs";
 import { bewerteVerwerfen } from "./lib/verwerfen.mjs";
@@ -992,6 +992,7 @@ if (process.env.HAUSBOARD_BILDCACHE_ROTPROBE !== "0") {
     bildcacheProtokoll = { fehler: String(error?.message ?? error).slice(0, 180) };
   }
 }
+const bildcacheTrend = bildcacheTrendStatus(bildcacheProtokoll?.auswertung);
 // W33 P3: Heartbeat-Messung aus W32 P3 als fester Bestandteil des Berichts.
 let lockHeartbeat = null;
 try {
@@ -1150,7 +1151,7 @@ if (bildcacheRotprobe) {
     .map((f) => `${f.fall}: ${f.shots} Aufnahmen, ${f.kopien} Kopien, ${f.trefferfehler} Trefferfehler, Trefferquote ${f.trefferquote ?? 0}`)
     .join("; ");
   console.log(
-    `Bildcache-Rotprobe: ${rp.ok ? "grün" : "rot"}, ${rp.dauerS ?? "?"} s, unter20s=${rp.unter20s}, Gesamt ${rp.metrik?.screenshots ?? 0} Aufnahmen / ${rp.metrik?.kopien ?? 0} Kopien / ${rp.metrik?.trefferfehler ?? 0} Trefferfehler, Trefferquote ${rp.urteil?.trefferquote ?? 0}, eigene Burner ${rp.last?.eigeneVorher ?? "?"} -> ${rp.last?.eigeneNachher ?? "?"}, Last ${rp.last?.start ?? "?"} -> ${rp.last?.ende ?? "?"}; ${punkte || "keine Bildpunkte"}; Protokoll ${bildcacheProtokoll?.laeufe ?? "?"} gueltige Laeufe, ohne Kopien getrennt: Altbestand ${bildcacheProtokoll?.auswertung?.altOhneKopien?.altbestand ?? 0}, Fehlversuche ${bildcacheProtokoll?.auswertung?.altOhneKopien?.fehlversuche ?? 0} (gesamt ${bildcacheProtokoll?.auswertung?.altOhneKopien?.anzahl ?? 0}); letzte 5: ${bildcacheProtokoll?.auswertung?.letzte5?.anzahl ?? 0} Laeufe, ok ${bildcacheProtokoll?.auswertung?.letzte5?.davonOk ?? "?"}, Quote letzte ${bildcacheProtokoll?.auswertung?.letzte5?.letzteTrefferquote ?? "?"}, Mittel ${bildcacheProtokoll?.auswertung?.letzte5?.mittlereTrefferquote ?? "?"}, Kopien ${bildcacheProtokoll?.auswertung?.letzte5?.kopienSumme ?? "?"}; alle: ${bildcacheProtokoll?.auswertung?.alle?.anzahl ?? 0} Laeufe, ok ${bildcacheProtokoll?.auswertung?.alle?.davonOk ?? "?"}, Mittel ${bildcacheProtokoll?.auswertung?.alle?.mittlereTrefferquote ?? "?"}, Kopien ${bildcacheProtokoll?.auswertung?.alle?.kopienSumme ?? "?"}; je Bildpunkt: ${Object.entries(bildcacheProtokoll?.auswertung?.jeBildpunkt ?? {}).map(([id, p]) => `${id} Quote ${p?.trefferquote ?? "?"} (${p?.kopienSumme ?? 0}/${p?.shotsSumme ?? 0} Kopien/Aufnahmen, ${p?.anzahl ?? 0} Laeufe, Trend ${p?.trend?.richtung ?? "?"} ${p?.trend?.aenderungProzent ?? "?"} %${p?.trend?.warnung ? `, Warnung: ${p.trend.warnung}` : ""})`).join("; ") || "-"}; Trendwarnungen ${bildcacheProtokoll?.auswertung?.trendWarnungAnzahl ?? 0}; Jahresarchiv ${bildcacheProtokoll?.jahresArchiv?.anzahl ?? 0} Eintraege in ${(bildcacheProtokoll?.jahresArchiv?.dateien ?? []).length} Dateien.`,
+    `Bildcache-Rotprobe: ${rp.ok ? "grün" : "rot"}, ${rp.dauerS ?? "?"} s, unter20s=${rp.unter20s}, Gesamt ${rp.metrik?.screenshots ?? 0} Aufnahmen / ${rp.metrik?.kopien ?? 0} Kopien / ${rp.metrik?.trefferfehler ?? 0} Trefferfehler, Trefferquote ${rp.urteil?.trefferquote ?? 0}, eigene Burner ${rp.last?.eigeneVorher ?? "?"} -> ${rp.last?.eigeneNachher ?? "?"}, Last ${rp.last?.start ?? "?"} -> ${rp.last?.ende ?? "?"}; ${punkte || "keine Bildpunkte"}; Protokoll ${bildcacheProtokoll?.laeufe ?? "?"} gueltige Laeufe, ohne Kopien getrennt: Altbestand ${bildcacheProtokoll?.auswertung?.altOhneKopien?.altbestand ?? 0}, Fehlversuche ${bildcacheProtokoll?.auswertung?.altOhneKopien?.fehlversuche ?? 0} (gesamt ${bildcacheProtokoll?.auswertung?.altOhneKopien?.anzahl ?? 0}); letzte 5: ${bildcacheProtokoll?.auswertung?.letzte5?.anzahl ?? 0} Laeufe, ok ${bildcacheProtokoll?.auswertung?.letzte5?.davonOk ?? "?"}, Quote letzte ${bildcacheProtokoll?.auswertung?.letzte5?.letzteTrefferquote ?? "?"}, Mittel ${bildcacheProtokoll?.auswertung?.letzte5?.mittlereTrefferquote ?? "?"}, Kopien ${bildcacheProtokoll?.auswertung?.letzte5?.kopienSumme ?? "?"}; alle: ${bildcacheProtokoll?.auswertung?.alle?.anzahl ?? 0} Laeufe, ok ${bildcacheProtokoll?.auswertung?.alle?.davonOk ?? "?"}, Mittel ${bildcacheProtokoll?.auswertung?.alle?.mittlereTrefferquote ?? "?"}, Kopien ${bildcacheProtokoll?.auswertung?.alle?.kopienSumme ?? "?"}; je Bildpunkt: ${Object.entries(bildcacheProtokoll?.auswertung?.jeBildpunkt ?? {}).map(([id, p]) => `${id} Quote ${p?.trefferquote ?? "?"} (${p?.kopienSumme ?? 0}/${p?.shotsSumme ?? 0} Kopien/Aufnahmen, ${p?.anzahl ?? 0} Laeufe, Trend ${p?.trend?.richtung ?? "?"} ${p?.trend?.aenderungProzent ?? "?"} %${p?.trend?.warnung ? `, Warnung: ${p.trend.warnung}` : ""})`).join("; ") || "-"}; Trendwarnungen ${bildcacheProtokoll?.auswertung?.trendWarnungAnzahl ?? 0}; Trendstatus ${bildcacheTrend?.status ?? "?"}; Jahresarchiv ${bildcacheProtokoll?.jahresArchiv?.anzahl ?? 0} Eintraege in ${(bildcacheProtokoll?.jahresArchiv?.dateien ?? []).length} Dateien; Rotationsindex ${(bildcacheProtokoll?.jahresArchiv?.rotationsIndex ?? []).map((x) => `${x.jahr}:${x.anzahl}@${x.letzteAuslagerung ?? "-"}`).join(", ") || "-"}.`,
   );
 }
 console.log(
@@ -1201,6 +1202,7 @@ try {
         bildcache,
         bildcacheRotprobe,
         bildcacheProtokoll,
+        bildcacheTrend,
         lockHeartbeat,
         abschluss: leseLetztenAbschluss(path.join(REPORT_DIR, "burner-laeufe.json")),
         gruppen: {

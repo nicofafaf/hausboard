@@ -19,6 +19,48 @@ export const BILDCACHE_ALTBESTAND_FRIST_TAGE = 14;
 export const BILDCACHE_TREND_SCHWELLE_PROZENT = 20;
 export const BILDCACHE_TREND_WARNUNG_QUOTE = 0.2;
 
+/** W39 P2: Trendwarnungen als eigenen Status fuer uebersicht.json. */
+export function bildcacheTrendStatus(auswertung) {
+  const warnungen = Array.isArray(auswertung?.trendWarnungen) ? auswertung.trendWarnungen : [];
+  const anzahl = Number.isFinite(Number(auswertung?.trendWarnungAnzahl))
+    ? Number(auswertung.trendWarnungAnzahl)
+    : warnungen.length;
+  return {
+    status: anzahl > 0 ? "warnung" : "ok",
+    warnungAnzahl: anzahl,
+    warnungen,
+  };
+}
+
+/** W39 P2: Rotationsindex der Jahresarchive (Jahr, Anzahl, letzte Auslagerung). */
+export function bildcacheArchivIndex(archivDir) {
+  const index = [];
+  let namen = [];
+  try {
+    namen = fs.readdirSync(archivDir).filter((n) => /^bildcache-altbestand-.*\.json$/.test(n));
+  } catch {
+    return index;
+  }
+  for (const name of namen) {
+    let alt;
+    try {
+      alt = JSON.parse(fs.readFileSync(path.join(archivDir, name), "utf8"));
+    } catch {
+      continue;
+    }
+    const eintraege = Array.isArray(alt?.eintraege) ? alt.eintraege : [];
+    const m = /^bildcache-altbestand-(.*)\.json$/.exec(name);
+    const jahr = alt?.jahr ?? m?.[1] ?? "unbekannt";
+    const zeiten = eintraege.map((e) => String(e?.zeit ?? "")).filter((z) => Number.isFinite(Date.parse(z))).sort();
+    index.push({
+      jahr: /^\d{4}$/.test(String(jahr)) ? Number(jahr) : jahr,
+      anzahl: Number.isFinite(Number(alt?.anzahl)) ? Number(alt.anzahl) : eintraege.length,
+      letzteAuslagerung: alt?.letzteAuslagerung ?? (zeiten.length > 0 ? zeiten[zeiten.length - 1] : null),
+    });
+  }
+  return index.sort((a, b) => String(a.jahr).localeCompare(String(b.jahr)));
+}
+
 /** W38 P2: Letzte 5 Quoten als steigend/fallend/gleich bewerten und unter der Schwelle warnen. */
 export function bildcacheTrend(quoten) {
   const liste = (Array.isArray(quoten) ? quoten : []).map(Number).filter(Number.isFinite).slice(-5);
@@ -308,7 +350,8 @@ export function schreibeBildcacheProtokoll(datei, lauf, maxLaeufe = 50, optionen
   laeufe = bereinigt.laeufe;
   if (laeufe.length > maxLaeufe) laeufe = laeufe.slice(-maxLaeufe);
   fs.mkdirSync(path.dirname(datei), { recursive: true });
-  // W38 P2: ausgeduennte Altbestaende zusaetzlich in ein Jahresarchiv auslagern.
+  // W38 P2/W39 P2: ausgeduennte Altbestaende zusaetzlich in ein Jahresarchiv auslagern.
+  const jetztMs = Number.isFinite(Number(optionen?.jetztMs)) ? Number(optionen.jetztMs) : Date.now();
   const archivDir = optionen?.archivDir ?? path.join(path.dirname(datei), "archiv");
   const nachJahr = new Map();
   for (const e of bereinigt.altbestandAusgelagertListe ?? []) {
@@ -334,8 +377,10 @@ export function schreibeBildcacheProtokoll(datei, lauf, maxLaeufe = 50, optionen
       tmpArchiv,
       JSON.stringify(
         {
-          hinweis: "W38 P2: Jahresarchiv der ausgeduennten Bildcache-Altbestaende ohne Kopie.",
+          hinweis: "W38 P2/W39 P2: Jahresarchiv der ausgeduennten Bildcache-Altbestaende ohne Kopie mit Rotationsindex.",
           jahr: /^\d{4}$/.test(jahr) ? Number(jahr) : jahr,
+          anzahl: eintraege.length,
+          letzteAuslagerung: new Date(jetztMs).toISOString(),
           eintraege,
         },
         null,
@@ -348,7 +393,7 @@ export function schreibeBildcacheProtokoll(datei, lauf, maxLaeufe = 50, optionen
   }
   const tmp = `${datei}.tmp-${process.pid}`;
   const auswertung = bildcacheProtokollAuswertung({ laeufe, altOhneKopien: bereinigt.altOhneKopien }, 10, optionen);
-  const jahresArchiv = { dateien: archivDateien, anzahl: archivAnzahl };
+  const jahresArchiv = { dateien: archivDateien, anzahl: archivAnzahl, rotationsIndex: bildcacheArchivIndex(archivDir) };
   fs.writeFileSync(
     tmp,
     JSON.stringify(
