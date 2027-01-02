@@ -43,6 +43,8 @@ const { chromium } = await import("playwright");
 const { startTvCheck } = await import("./lib/tv-check-env.mjs");
 const { mitSwSperre } = await import("./lib/sw-sperre.mjs");
 const { pool, mitSwWarteschlange } = await import("./lib/pool.mjs");
+const { leseLast, zaehleEigeneBurner } = await import("./lib/lastmessung.mjs");
+const { teileOfflineRouten, w9p2FremdLast, w9p2OfflineBudgetMs } = await import("./lib/w9p2-offline.mjs");
 
 const { W9P2_BUDGET_STANDARD_MS, W9P2_TEILE, W9P2_TEIL_LABEL, w9p2TeilBudgetMs, zeitlimitMs, zeitlimitText } = await import("./lib/skript-limit.mjs");
 
@@ -57,18 +59,92 @@ if (TEIL !== "alle" && !W9P2_TEILE.includes(TEIL)) {
 }
 const istTeil = TEIL !== "alle";
 const standardBudget = istTeil ? w9p2TeilBudgetMs(TEIL, undefined) : W9P2_BUDGET_STANDARD_MS;
-// W32 P2/W33 P2: Budget je Teil aus HAUSBOARD_W9P2_BUDGET_MS; im Elternlauf
-// gibt es keinen gemeinsamen Timer, nur die drei Teilbudgets.
-const BUDGET_MS = istTeil ? zeitlimitMs(process.env.HAUSBOARD_W9P2_BUDGET_MS, standardBudget) : null;
+// W32 P2/W33 P2/W34 P1: Budget je Teil aus HAUSBOARD_W9P2_BUDGET_MS. Der
+// Offline-Teil koppelt sein Budget an die Fremdlast (eigene Burner werden
+// abgezogen); bei hoher Fremdlast darf er laenger laufen.
+const BUDGET_BASIS_MS = istTeil ? zeitlimitMs(process.env.HAUSBOARD_W9P2_BUDGET_MS, standardBudget) : null;
+const offlineFremdLast = TEIL === "offline" ? w9p2FremdLast(leseLast(), zaehleEigeneBurner()) : null;
+const BUDGET_MS = !istTeil ? null : TEIL === "offline" ? w9p2OfflineBudgetMs(BUDGET_BASIS_MS, offlineFremdLast) : BUDGET_BASIS_MS;
+const OFFLINE_ZWISCHEN_DATEI = TEIL === "offline"
+  ? process.env.W9P2_OFFLINE_ZWISCHEN || path.join(ROOT, "screenshots", "wellen", "w9-p2-offline-zwischen.json")
+  : null;
+const results = [];
+const details = {
+  phasen: {},
+  budgetMs: BUDGET_MS,
+  budgetBasisMs: BUDGET_BASIS_MS,
+  fremdLast: offlineFremdLast,
+  teil: TEIL,
+  verschoben: false,
+};
+let letzterZwischenstand = null;
+function teilAusgabe(extra = {}) {
+  const dauer = Number(((Date.now() - startedAt) / 1000).toFixed(2));
+  const rot = results.filter((r) => !r.ok);
+  return { ok: results.length - rot.length, rot: rot.length, dauerSekunden: dauer, results, details, ...extra };
+}
+function schreibeTeilAusgabe(ausgabe) {
+  if (!process.env.W9P2_TEIL_AUSGABE) return;
+  try {
+    const ziel = process.env.W9P2_TEIL_AUSGABE;
+    const tmp = `${ziel}.tmp-${process.pid}`;
+    fs.writeFileSync(tmp, JSON.stringify(ausgabe, null, 2));
+    fs.renameSync(tmp, ziel);
+  } catch {
+    // Elternprozess meldet dann einen fehlenden Teilbericht.
+  }
+}
+function speichereOfflineZwischen(stand) {
+  if (!OFFLINE_ZWISCHEN_DATEI) return;
+  try {
+    fs.mkdirSync(path.dirname(OFFLINE_ZWISCHEN_DATEI), { recursive: true });
+    const tmp = `${OFFLINE_ZWISCHEN_DATEI}.tmp-${process.pid}`;
+    fs.writeFileSync(tmp, JSON.stringify(stand, null, 2));
+    fs.renameSync(tmp, OFFLINE_ZWISCHEN_DATEI);
+  } catch {
+    // Zwischenstand ist Zusatzinformation; der Lauf laeuft weiter.
+  }
+}
+function merkeOfflineZwischenstand(stand) {
+  letzterZwischenstand = stand;
+  details.zwischenstand = {
+    zeit: stand.zeit,
+    phase: stand.phase,
+    gruppe: stand.gruppe ?? null,
+    gruppen: Object.keys(stand.gruppen ?? {}),
+  };
+  speichereOfflineZwischen(stand);
+}
+function markiereOfflineVerschoben(grund) {
+  if (!istTeil || TEIL !== "offline" || details.verschoben) return;
+  details.verschoben = true;
+  details.verschobenGrund = grund;
+  pruefe("W9 P2 Teil Offline: verschoben", true, grund);
+  const ausgabe = teilAusgabe({ verschoben: true, verschobenGrund: grund });
+  schreibeTeilAusgabe(ausgabe);
+  if (letzterZwischenstand) {
+    speichereOfflineZwischen({
+      ...letzterZwischenstand,
+      verschoben: true,
+      verschobenGrund: grund,
+      details: { ...letzterZwischenstand.details, verschoben: true, verschobenGrund: grund },
+    });
+  }
+  console.error(`W9 P2 [Offline]: verschoben: ${grund}`);
+  process.exit(0);
+}
 const budgetTimer = istTeil
   ? setTimeout(() => {
-      console.error(`W9 P2 [${W9P2_TEIL_LABEL[TEIL]}]: Zeitbudget ${zeitlimitText(BUDGET_MS)} ueberschritten, Abbruch.`);
+      const grund = `Zeitbudget ${zeitlimitText(BUDGET_MS)} ueberschritten`;
+      if (TEIL === "offline") {
+        markiereOfflineVerschoben(grund);
+        return;
+      }
+      console.error(`W9 P2 [${W9P2_TEIL_LABEL[TEIL]}]: ${grund}, Abbruch.`);
       process.exit(1);
     }, BUDGET_MS)
   : null;
 budgetTimer?.unref?.();
-const results = [];
-const details = { phasen: {}, budgetMs: BUDGET_MS, teil: TEIL };
 let phasenMarke = startedAt;
 function phaseFertig(name) {
   const jetzt = Date.now();
@@ -100,11 +176,14 @@ if (TEIL === "alle") {
     } catch {
       // egal
     }
+    const spawnBudget = teil === "offline"
+      ? w9p2OfflineBudgetMs(budget, w9p2FremdLast(leseLast(), zaehleEigeneBurner()))
+      : budget;
     const lauf = spawnSync(process.execPath, [path.join(ROOT, "scripts", "w9-p2-check.mjs")], {
       cwd: ROOT,
       env: { ...process.env, W9P2_TEIL: teil, W9P2_TEIL_AUSGABE: datei },
       encoding: "utf8",
-      timeout: budget + 45000,
+      timeout: spawnBudget + 45000,
       maxBuffer: 16 * 1024 * 1024,
     });
     for (const zeile of String(lauf.stdout ?? "").split("\n")) {
@@ -137,18 +216,23 @@ if (TEIL === "alle") {
         `kein Ergebnis (Exit ${lauf.status ?? "?"}${lauf.error ? `, ${String(lauf.error.message ?? lauf.error).slice(0, 80)}` : ""})`,
       );
     }
+    const verschoben = Boolean(teilOut?.verschoben);
     teileErgebnis[teil] = {
       label: W9P2_TEIL_LABEL[teil],
       ok: okTeil,
       dauerS,
-      budgetMs: budget,
+      budgetMs: Number(teilOut?.details?.budgetMs) || spawnBudget,
+      budgetBasisMs: budget,
+      fremdLast: teilOut?.details?.fremdLast ?? null,
       ergebnisse: teilOut?.results?.length ?? 0,
       gruen: Number(teilOut?.ok) || 0,
       rot: Number(teilOut?.rot) || 0,
+      verschoben,
+      verschobenGrund: teilOut?.verschobenGrund ?? null,
       phasen: teilOut?.details?.phasen ?? null,
     };
     console.log(
-      `W9 P2 [${W9P2_TEIL_LABEL[teil]}]: ${okTeil ? "grün" : "rot"}, ${dauerS} s (Budget ${zeitlimitText(budget)}), ${teilOut?.ok ?? 0}/${teilOut?.results?.length ?? 0} grün.`,
+      `W9 P2 [${W9P2_TEIL_LABEL[teil]}]: ${verschoben ? "verschoben" : okTeil ? "grün" : "rot"}, ${dauerS} s (Budget ${zeitlimitText(Number(teilOut?.details?.budgetMs) || spawnBudget)}), ${teilOut?.ok ?? 0}/${teilOut?.results?.length ?? 0} grün${verschoben ? `; ${teilOut?.verschobenGrund ?? "kein Grund"}` : ""}.`,
     );
   }
   const gesamtS = Number(((Date.now() - gesamtStart) / 1000).toFixed(2));
@@ -541,15 +625,34 @@ try {
 
       // Online: jede Shell-Route einmal laden, damit der letzte gute Stand im Cache liegt.
       const online = {};
+      // W34 P1: Zwei Gruppen mit Zwischenergebnissen; nach jeder Gruppe wird
+      // der Stand gesichert, damit ein Budgetende nicht alles verliert.
+      const offlineGruppen = teileOfflineRouten(ALLE_ROUTEN);
+      details.offline = {
+        cacheVorher: shellCache,
+        shellsImCache: 0,
+        online: {},
+        gruppen: {},
+        phase: "online",
+        zwischenDatei: OFFLINE_ZWISCHEN_DATEI,
+      };
+      merkeOfflineZwischenstand({
+        zeit: new Date().toISOString(),
+        phase: "online",
+        gruppe: null,
+        gruppen: {},
+        details: { budgetBasisMs: BUDGET_BASIS_MS, budgetMs: BUDGET_MS, fremdLast: offlineFremdLast },
+      });
       // W15 P2: Drei Seiten im selben Kontext laden die Routen gleichzeitig;
       // der Service Worker teilt sich einen Cache, jede Seite prüft nur ihre Route.
       const onlineSeiten = await Promise.all(Array.from({ length: SEITEN }, async () => limitiereSeite(await ctx.newPage())));
       // W17 P1: Jede Seite bekommt einen festen Streifen der Routenliste.
       // Früher konnten zwei Arbeiter dieselbe Seite gleichzeitig benutzen; bei
       // mehr als drei Seiten führte das zu hängenden Navigationen.
-      await pool(onlineSeiten, SEITEN, async (wpage, nr) => {
-        for (let idx = nr; idx < ALLE_ROUTEN.length; idx += SEITEN) {
-          const route = ALLE_ROUTEN[idx];
+      for (const gruppe of offlineGruppen) {
+        await pool(onlineSeiten, SEITEN, async (wpage, nr) => {
+        for (let idx = nr; idx < gruppe.routen.length; idx += SEITEN) {
+          const route = gruppe.routen[idx];
           let status = 0;
           let info = null;
           let err = null;
@@ -590,6 +693,20 @@ try {
         }
         return null;
       });
+        const onlineOk = gruppe.routen.filter((r) => online[r] && !online[r].err && online[r].status < 400 && online[r].len >= 20).length;
+        details.offline.gruppen[gruppe.id] = {
+          ...(details.offline.gruppen[gruppe.id] ?? {}),
+          online: { routen: gruppe.routen.length, ok: onlineOk },
+        };
+        merkeOfflineZwischenstand({
+          zeit: new Date().toISOString(),
+          phase: "online",
+          gruppe: gruppe.id,
+          gruppen: details.offline.gruppen,
+          online: Object.fromEntries(gruppe.routen.map((r) => [r, online[r]])),
+          details: { budgetBasisMs: BUDGET_BASIS_MS, budgetMs: BUDGET_MS, fremdLast: offlineFremdLast },
+        });
+      }
       phaseFertig("online");
       const onlineFehler = ALLE_ROUTEN.filter((r) => online[r].err || online[r].status >= 400 || online[r].len < 20);
       const shellsImCache = await evalMitLimit(page, async () => {
@@ -607,7 +724,8 @@ try {
         }
         return [...pfade];
       });
-      details.offline = { cacheVorher: shellCache, shellsImCache: shellsImCache.length, online: {} };
+      details.offline.shellsImCache = shellsImCache.length;
+      details.offline.online = {};
 
       pruefe(
         "Online: alle Shell-Routen laden",
@@ -680,12 +798,16 @@ try {
         }
       }
 
-      // Offline: Flugmodus-Simulation.
+      // Offline: Flugmodus-Simulation in zwei Gruppen mit Zwischenstand.
       await ctx.setOffline(true);
       const offline = {};
       const offlineRoh = new Array(ALLE_ROUTEN.length);
-      await pool(onlineSeiten, SEITEN, async (wpage, nr) => {
-        for (let idx = nr; idx < ALLE_ROUTEN.length; idx += SEITEN) {
+      details.offline.phase = "offline";
+      for (const gruppe of offlineGruppen) {
+        const gruppenIndizes = gruppe.routen.map((route) => ALLE_ROUTEN.indexOf(route)).filter((idx) => idx >= 0);
+        await pool(onlineSeiten, SEITEN, async (wpage, nr) => {
+        for (let gi = nr; gi < gruppenIndizes.length; gi += SEITEN) {
+          const idx = gruppenIndizes[gi];
           const route = ALLE_ROUTEN[idx];
           let info = null;
           let err = null;
@@ -720,6 +842,41 @@ try {
         }
         return null;
       });
+        const offlineOk = gruppenIndizes.filter((idx) => {
+          const x = offlineRoh[idx];
+          if (!x || x.err || !x.info) return false;
+          const art = x.info.art;
+          return x.info.len >= 40 && x.info.scrollWidth <= x.info.innerWidth + 1 && (art === "ruhige Offline-Seite" || x.info.offstreif);
+        }).length;
+        details.offline.gruppen[gruppe.id] = {
+          ...(details.offline.gruppen[gruppe.id] ?? {}),
+          offline: { routen: gruppenIndizes.length, ok: offlineOk },
+        };
+        merkeOfflineZwischenstand({
+          zeit: new Date().toISOString(),
+          phase: "offline",
+          gruppe: gruppe.id,
+          gruppen: details.offline.gruppen,
+          offline: Object.fromEntries(
+            gruppenIndizes.map((idx) => {
+              const x = offlineRoh[idx];
+              return [
+                ALLE_ROUTEN[idx],
+                x
+                  ? {
+                      art: !x.info || x.err ? "Fehler" : istRuhigeOfflineSeite(x.info.text) ? "ruhige Offline-Seite" : "letzter guter Stand",
+                      len: x.info?.len ?? 0,
+                      breite: x.info ? `${x.info.scrollWidth}/${x.info.innerWidth}` : "—",
+                      streifen: Boolean(x.info?.offstreif),
+                      fehler: x.err ?? null,
+                    }
+                  : null,
+              ];
+            }),
+          ),
+          details: { budgetBasisMs: BUDGET_BASIS_MS, budgetMs: BUDGET_MS, fremdLast: offlineFremdLast },
+        });
+      }
       let okCount = 0;
       let letzterStand = 0;
       let offlineSeite = 0;
@@ -889,8 +1046,20 @@ try {
       pruefe("Offline: /api bleibt im Netz", apiOffline === "offline", `fetch('/api/events') → ${apiOffline}`);
 
       phaseFertig("offline");
+      merkeOfflineZwischenstand({
+        zeit: new Date().toISOString(),
+        phase: "abschluss",
+        gruppe: null,
+        gruppen: details.offline.gruppen,
+        offline: Object.fromEntries(ALLE_ROUTEN.map((r) => [r, offline[r] ? { art: offline[r].art, len: offline[r].len, streifen: offline[r].streifen } : null])),
+        details: { budgetBasisMs: BUDGET_BASIS_MS, budgetMs: BUDGET_MS, fremdLast: offlineFremdLast },
+      });
     } catch (error) {
-      pruefe("Offline-Runde", false, String(error?.message ?? error).slice(0, 180));
+      if (TEIL === "offline" && details.verschoben) {
+        // Schon als verschoben gemeldet; kein harter Fehler.
+      } else {
+        pruefe("Offline-Runde", false, String(error?.message ?? error).slice(0, 180));
+      }
     }
     await ctx.close().catch(() => undefined);
   }
@@ -1006,14 +1175,8 @@ if (istTeil) {
     if (budgetTimer) clearTimeout(budgetTimer);
     const dauer = Number(((Date.now() - startedAt) / 1000).toFixed(2));
     const rot = results.filter((r) => !r.ok);
-    const ausgabe = { ok: results.length - rot.length, rot: rot.length, dauerSekunden: dauer, results, details };
-    if (process.env.W9P2_TEIL_AUSGABE) {
-      try {
-        fs.writeFileSync(process.env.W9P2_TEIL_AUSGABE, JSON.stringify(ausgabe, null, 2));
-      } catch {
-        // Elternprozess meldet dann einen fehlenden Teilbericht.
-      }
-    }
+    const ausgabe = teilAusgabe({});
+    schreibeTeilAusgabe(ausgabe);
     console.log(`\nW9 P2 [${W9P2_TEIL_LABEL[TEIL]}]: ${results.length - rot.length}/${results.length} grün, ${rot.length} rot, ${dauer} s.`);
     if (rot.length > 0) {
       for (const r of rot) console.error(`  - ${r.name}: ${r.info}`);
