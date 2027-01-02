@@ -70,3 +70,34 @@ export function zaehleEigeneBurner(procRoot = "/proc", marker = "HAUSBOARD_BURNE
 export function leseLastAufteilung(procRoot = "/proc") {
   return teileLast(leseLast(), zaehleEigeneBurner(procRoot));
 }
+
+
+/**
+ * W20 P3: Momentanlast als Anzahl laufbereiter Prozesse (4. Feld von
+ * /proc/loadavg, Zähler vor dem Schrägstrich). Anders als die 1-Minuten-Last
+ * reagiert sie sofort auf eigene Burner und fremde Prozesse.
+ */
+export function leseMomentanLast(fsModul = fs) {
+  try {
+    const feld = String(fsModul.readFileSync("/proc/loadavg", "utf8")).trim().split(/\s+/)[3] ?? "";
+    const laufend = Number(feld.split("/")[0]);
+    return Number.isFinite(laufend) && laufend >= 0 ? laufend : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/** Teilt die Momentanlast in eigene Burner und fremde laufbereite Prozesse. */
+export function teileMomentan(gesamtMomentan, eigeneBurner) {
+  const gesamt = runde(Math.max(0, Number(gesamtMomentan) || 0));
+  const eigene = runde(Math.min(gesamt, Math.max(0, Number(eigeneBurner) || 0)));
+  const fremd = runde(Math.max(0, gesamt - eigene));
+  let art;
+  // Bis 2 fremde laufbereite Prozesse sind Messumgebung (Shell, Prüfserver);
+  // erst ab 3 gilt der Lauf als gemischt.
+  if (eigene >= 1 && fremd >= 3) art = "gemischt";
+  else if (eigene >= 1) art = "eigen";
+  else if (gesamt >= 4) art = "fremd";
+  else art = "lastarm";
+  return { gesamt, eigen: eigene, fremd, art };
+}

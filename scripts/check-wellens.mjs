@@ -25,7 +25,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
 import { startSharedCheck } from "./lib/tv-check-env.mjs";
-import { leseLast, zaehleEigeneBurner, teileLast, klassifiziereLauf } from "./lib/lastmessung.mjs";
+import { leseLast, zaehleEigeneBurner, teileLast, klassifiziereLauf, leseMomentanLast, teileMomentan } from "./lib/lastmessung.mjs";
 
 const ROOT = process.cwd();
 const SCRIPTS_DIR = path.join(ROOT, "scripts");
@@ -375,9 +375,13 @@ function startGewicht(eintrag) {
 }
 
 /** W19 P1: Gesamtlast in eigene Burnerlast und Fremdlast aufteilen. */
-function lastBericht(vorher, nachher, eigenVorher, eigenNachher) {
+function lastBericht(vorher, nachher, eigenVorher, eigenNachher, momentanVorher = 0, momentanNachher = 0) {
   const a = teileLast(vorher, eigenVorher);
   const b = teileLast(nachher, eigenNachher);
+  // W20 P3: Lastart aus der Momentanlast (laufbereite Prozesse), nicht aus loadavg 1 min.
+  const m = teileMomentan(momentanVorher, eigenVorher);
+  const n = teileMomentan(momentanNachher, eigeneNachher ?? eigenNachher);
+  const art = m.art !== "lastarm" ? m.art : n.art;
   return {
     vorher: Number(vorher.toFixed(2)),
     nachher: Number(nachher.toFixed(2)),
@@ -385,14 +389,23 @@ function lastBericht(vorher, nachher, eigenVorher, eigenNachher) {
     eigenNachher: Number(b.eigen.toFixed(2)),
     fremdVorher: a.fremd,
     fremdNachher: b.fremd,
-    artVorher: a.art,
-    artNachher: b.art,
-    art: klassifiziereLauf(vorher, nachher, eigenVorher, eigenNachher),
+    momentanVorher: m.gesamt,
+    momentanNachher: n.gesamt,
+    momentanEigenVorher: m.eigen,
+    momentanEigenNachher: n.eigen,
+    momentanFremdVorher: m.fremd,
+    momentanFremdNachher: n.fremd,
+    momentanArtVorher: m.art,
+    momentanArtNachher: n.art,
+    artVorher: m.art,
+    artNachher: n.art,
+    art,
+    artMittel: klassifiziereLauf(vorher, nachher, eigenVorher, eigeneNachher),
   };
 }
 
 /** Schreibt die aktuelle Messung als gleitenden Mittelwert für den nächsten Lauf fort. */
-function schreibeStartzeiten(ergebnisse, lastVorher, lastNachher, eigeneVorher = 0, eigeneNachher = 0) {
+function schreibeStartzeiten(ergebnisse, lastVorher, lastNachher, eigeneVorher = 0, eigeneNachher = 0, momentanVorher = 0, momentanNachher = 0) {
   let alt = {};
   try {
     alt = JSON.parse(fs.readFileSync(STARTZEITEN_FILE, "utf8"))?.eintraege ?? {};
@@ -403,7 +416,9 @@ function schreibeStartzeiten(ergebnisse, lastVorher, lastNachher, eigeneVorher =
   const lastFuerNorm = Math.max(0.1, last || 1);
   const lastEigen = Number(((eigeneVorher + eigeneNachher) / 2).toFixed(2));
   const lastFremd = Number(Math.max(0, last - lastEigen).toFixed(2));
-  const lastArt = klassifiziereLauf(lastVorher, lastNachher, eigeneVorher, eigeneNachher);
+  const mArt = teileMomentan(momentanVorher, eigeneVorher).art;
+  const nArt = teileMomentan(momentanNachher, eigeneNachher).art;
+  const lastArt = mArt !== "lastarm" ? mArt : nArt;
   const stand = new Date().toISOString();
   const neu = {};
   // W18 P4: Bestehende Einträge ohne Normierung einmal mit der aktuellen Last initialisieren.
@@ -607,6 +622,7 @@ let geteilterBrowserStartMs = 0;
 const startGesamt = Date.now();
 const lastVorher = leseLast();
 const eigeneVorher = zaehleEigeneBurner();
+const momentanVorher = leseMomentanLast();
 
 function berichteErgebnis(eintrag, index, gruppe, res) {
   const ok = res.code === 0;
@@ -831,6 +847,7 @@ if (rot.length > 0) {
 
 const lastNachher = leseLast();
 const eigeneNachher = zaehleEigeneBurner();
+const momentanNachher = leseMomentanLast();
 try {
   fs.mkdirSync(REPORT_DIR, { recursive: true });
   fs.writeFileSync(
@@ -844,7 +861,7 @@ try {
         uhr: args.uhr,
         uhrIso: args.uhr ? berlinUhrIso(args.uhr) : null,
         startreihenfolge,
-        last: lastBericht(lastVorher, lastNachher, eigeneVorher, eigeneNachher),
+        last: lastBericht(lastVorher, lastNachher, eigeneVorher, eigeneNachher, momentanVorher, momentanNachher),
         kosten,
         gruppen: {
           sw: plan.filter((p) => p.gruppe === "sw").map((p) => p.eintrag.name),
@@ -861,7 +878,7 @@ try {
       2,
     ),
   );
-  schreibeStartzeiten(ergebnisse, lastVorher, lastNachher, eigeneVorher, eigeneNachher);
+  schreibeStartzeiten(ergebnisse, lastVorher, lastNachher, eigeneVorher, eigeneNachher, momentanVorher, momentanNachher);
   console.log(`Bericht: screenshots/wellen/uebersicht.json`);
 } catch {
   console.log("Hinweis: Bericht konnte nicht geschrieben werden.");
