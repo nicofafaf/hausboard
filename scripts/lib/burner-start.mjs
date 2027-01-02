@@ -62,6 +62,22 @@ export function wrapperLaufUrteil(bericht, optionen = {}) {
       tail: "",
     });
   }
+  // W39 P1: steigt die Warnungszahl ueber zwei Laeufe, ist der Lauf rot.
+  const warnTrend = bericht.lockHeartbeat?.warnTrend;
+  const warnZahlen = Array.isArray(warnTrend?.warnungAnzahl) ? warnTrend.warnungAnzahl.map(Number) : [];
+  if (
+    bericht.lockHeartbeat?.ok !== false &&
+    warnTrend?.warnungTrend?.trend === "steigend" &&
+    warnZahlen.length >= 2 &&
+    warnZahlen[warnZahlen.length - 1] > warnZahlen[warnZahlen.length - 2]
+  ) {
+    const warnungen = Array.isArray(warnTrend.letzteWarnungen) ? warnTrend.letzteWarnungen : [];
+    roteGruende.push({
+      name: "Lock-Heartbeat-Warnungen",
+      grund: `Warnungszahl steigt ueber zwei Laeufe: ${warnZahlen[warnZahlen.length - 2]} -> ${warnZahlen[warnZahlen.length - 1]}${warnungen.length > 0 ? ` (${warnungen.join(" | ")})` : ""}`,
+      tail: "",
+    });
+  }
   const rot = Math.max(Number(bericht.rot ?? 0) || 0, roteGruende.length);
   const erfolg = !verworfen && status === 0 && rot === 0;
   return { abgebrochen: false, verworfen, gueltig: !verworfen, erfolg, roteGruende };

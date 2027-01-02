@@ -134,7 +134,48 @@ export function schreibeLockHeartbeatVerlauf(datei, eintrag, maxLaeufe = 20) {
     laeufe = [];
   }
   laeufe.push(eintrag);
-  if (laeufe.length > maxLaeufe) laeufe = laeufe.slice(-maxLaeufe);
+  let ausgelagert = [];
+  if (laeufe.length > maxLaeufe) {
+    ausgelagert = laeufe.slice(0, laeufe.length - maxLaeufe);
+    laeufe = laeufe.slice(-maxLaeufe);
+  }
+  // W39 P1: aelteste Eintraege ab der Grenze in ein Jahresarchiv auslagern.
+  const archivDir = path.join(path.dirname(datei), "archiv");
+  const nachJahr = new Map();
+  for (const e of ausgelagert) {
+    const jahr = /^\d{4}/.test(String(e?.zeit ?? "")) ? String(e.zeit).slice(0, 4) : "unbekannt";
+    if (!nachJahr.has(jahr)) nachJahr.set(jahr, []);
+    nachJahr.get(jahr).push(e);
+  }
+  const archivDateien = [];
+  for (const [jahr, neue] of [...nachJahr.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+    const ziel = path.join(archivDir, `lock-heartbeat-verlauf-${jahr}.json`);
+    let vorhanden = [];
+    try {
+      const alt = JSON.parse(fs.readFileSync(ziel, "utf8"));
+      if (Array.isArray(alt?.eintraege)) vorhanden = alt.eintraege;
+    } catch {
+      vorhanden = [];
+    }
+    const eintraege = [...vorhanden, ...neue];
+    fs.mkdirSync(archivDir, { recursive: true });
+    const tmpArchiv = `${ziel}.tmp-${process.pid}`;
+    fs.writeFileSync(
+      tmpArchiv,
+      JSON.stringify(
+        {
+          hinweis: "W39 P1: Jahresarchiv der aus dem Heartbeat-Verlauf rotierten Eintraege.",
+          jahr: /^\d{4}$/.test(jahr) ? Number(jahr) : jahr,
+          eintraege,
+        },
+        null,
+        2,
+      ),
+    );
+    fs.renameSync(tmpArchiv, ziel);
+    archivDateien.push(ziel);
+  }
+  const jahresArchiv = { dateien: archivDateien, anzahl: ausgelagert.length };
   const warnTrend = buildHeartbeatWarnTrend(laeufe);
   fs.mkdirSync(path.dirname(datei), { recursive: true });
   const tmp = `${datei}.tmp-${process.pid}`;
@@ -146,6 +187,7 @@ export function schreibeLockHeartbeatVerlauf(datei, eintrag, maxLaeufe = 20) {
           "W35 P1: Verlauf des Lock-Heartbeats ueber die letzten Wellenlaeufe; Delta der Szenariomessung (deltaMs) und echtes Build-Delta (buildDeltaMs) samt Trend zum vorherigen Lauf. W38 P1: Warnhistorie, Ausreisser-Stufen und Last je Stufe mit Warntrend.",
         laeufe,
         warnTrend,
+        jahresArchiv,
       },
       null,
       2,
@@ -159,6 +201,8 @@ export function schreibeLockHeartbeatVerlauf(datei, eintrag, maxLaeufe = 20) {
     trend: lockHeartbeatTrend(laeufe),
     buildTrend: lockHeartbeatTrend(laeufe, "buildDeltaMs"),
     warnTrend,
+    archiviert: ausgelagert.length,
+    jahresArchiv,
   };
 }
 
