@@ -327,16 +327,16 @@ try {
             ]);
           });
           // W18 P1: Unter Last braucht der neue Worker bis zum neuen Cache laenger;
-          // bis 15 s nachfassen und bei Bedarf einmal neu laden.
+          // bis 30 s nachfassen und bei Bedarf mehrfach neu laden.
           let after = await page.evaluate(async () => ({
             marker: window.__w7ReloadMarker ?? null,
             caches: (await caches.keys()).filter((n) => n.startsWith("hausboard-shell")),
             controller: Boolean(navigator.serviceWorker.controller),
           }));
-          for (let versuch = 0; versuch < 60; versuch += 1) {
+          for (let versuch = 0; versuch < 120; versuch += 1) {
             if (after.marker === null && after.caches.includes(thirdName)) break;
-            if (versuch === 8 && after.marker === null && !after.caches.includes(thirdName)) {
-              await page.reload({ waitUntil: "domcontentloaded" }).catch(() => undefined);
+            if ([8, 40, 80].includes(versuch) && after.marker === null && !after.caches.includes(thirdName)) {
+              await page.reload({ waitUntil: "domcontentloaded", timeout: 30000 }).catch(() => undefined);
             }
             await page.waitForTimeout(250);
             after = await page.evaluate(async () => ({

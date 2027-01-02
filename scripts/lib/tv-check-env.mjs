@@ -23,6 +23,7 @@ import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { chromium } from "playwright";
+import { createSwWarteschlange } from "./sw-warteschlange.mjs";
 
 export const ROOT = process.cwd();
 const DEFAULT_SECRET = "hausboard-tv-check-secret-mindestens-32-zeichen";
@@ -554,31 +555,17 @@ function startSwProxy(backendBase) {
   const backend = new URL(backendBase);
   const karten = new Map();
   let laufNr = 0;
-  // W17 P2: FIFO-Warteschlange für die teuren SW-Schreib-/Reload-Zustände.
-  // Nur ein Lauf hält sie; weitere warten auf ihre Antwort (Long-Poll), bis
-  // release den nächsten freigibt. Kein Startaufwand, keine zusätzliche DB.
-  const warteschlange = { besetzt: null, wartend: [] };
+  // W17 P2 / W19 P3: FIFO-Warteschlange für die teuren SW-Schreib-/Reload-
+  // Zustände. Seit W19 mit Lease (Heartbeat) und Abbruch bei toten Haltern:
+  // ein hängender Halter blockiert keinen Folgelauf mehr.
+  const LEASE_MS = 30000;
+  const warteschlange = createSwWarteschlange({ leaseMs: LEASE_MS });
+  const leaseTimer = setInterval(() => warteschlange.pruefe(), 1000);
+  leaseTimer.unref?.();
   const queueAntwort = (res, status, body = "{}") => {
     if (res.writableEnded) return;
     res.writeHead(status, { "content-type": "application/json" });
     res.end(body);
-  };
-  const queueFreigeben = (id) => {
-    if (warteschlange.besetzt !== id) {
-      const idx = warteschlange.wartend.findIndex((w) => w.id === id);
-      if (idx >= 0) {
-        const [w] = warteschlange.wartend.splice(idx, 1);
-        queueAntwort(w.res, 200);
-      }
-      return;
-    }
-    const naechster = warteschlange.wartend.shift();
-    if (naechster) {
-      warteschlange.besetzt = naechster.id;
-      queueAntwort(naechster.res, 200);
-    } else {
-      warteschlange.besetzt = null;
-    }
   };
   const server = http.createServer((req, res) => {
     const url = req.url || "/";
@@ -588,8 +575,11 @@ function startSwProxy(backendBase) {
       req.on("data", (c) => (body += c));
       req.on("end", () => {
         let id = "";
+        let pid = null;
         try {
-          id = String(JSON.parse(body).id ?? "");
+          const daten = JSON.parse(body);
+          id = String(daten.id ?? "");
+          pid = Number.isInteger(Number(daten.pid)) && Number(daten.pid) > 0 ? Number(daten.pid) : null;
         } catch {
           // Ungültiger Aufruf.
         }
@@ -597,26 +587,35 @@ function startSwProxy(backendBase) {
           queueAntwort(res, 400);
           return;
         }
-        if (!warteschlange.besetzt || warteschlange.besetzt === id) {
-          warteschlange.besetzt = id;
-          queueAntwort(res, 200);
-          return;
+        if (!pid) {
+          const m = /^(\d+)-/.exec(id);
+          if (m) pid = Number(m[1]);
         }
-        const eintrag = { id, res, erledigt: false };
-        warteschlange.wartend.push(eintrag);
-        // Nicht req.on("close"): das feuert bereits nach dem Lesen des Bodys,
-        // obwohl die Antwort noch offen ist. res.on("close") ohne writableEnded
-        // erkennt nur abgebrochene Wartende.
-        res.on("close", () => {
-          if (eintrag.erledigt || res.writableEnded) return;
-          const idx = warteschlange.wartend.indexOf(eintrag);
-          if (idx >= 0) warteschlange.wartend.splice(idx, 1);
-        });
-        const altEnd = res.end.bind(res);
-        res.end = (...args) => {
-          eintrag.erledigt = true;
-          return altEnd(...args);
-        };
+        const antwort = (status) => queueAntwort(res, status);
+        const ergebnis = warteschlange.erwerben(id, pid, antwort);
+        if (ergebnis === "wartet") {
+          res.on("close", () => {
+            if (!res.writableEnded) warteschlange.entfernen(id);
+          });
+        }
+      });
+      return;
+    }
+    if (pfad === "/__sw/queue/heartbeat" && req.method === "POST") {
+      let body = "";
+      req.on("data", (c) => (body += c));
+      req.on("end", () => {
+        let id = "";
+        let pid = null;
+        try {
+          const daten = JSON.parse(body);
+          id = String(daten.id ?? "");
+          pid = Number.isInteger(Number(daten.pid)) && Number(daten.pid) > 0 ? Number(daten.pid) : null;
+        } catch {
+          // Ungültiger Aufruf.
+        }
+        const ok = Boolean(id) && warteschlange.verlaengern(id, pid);
+        queueAntwort(res, ok ? 200 : 409, JSON.stringify({ ok }));
       });
       return;
     }
@@ -630,7 +629,7 @@ function startSwProxy(backendBase) {
         } catch {
           // Ungültiger Aufruf.
         }
-        if (id) queueFreigeben(id);
+        if (id) warteschlange.freigeben(id);
         queueAntwort(res, 200);
       });
       return;
@@ -713,6 +712,7 @@ function startSwProxy(backendBase) {
         cleanup: () =>
           new Promise((fertig) => {
             try {
+              clearInterval(leaseTimer);
               server.close(() => fertig());
               server.closeAllConnections?.();
             } catch {

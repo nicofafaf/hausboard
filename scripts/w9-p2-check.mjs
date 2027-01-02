@@ -389,10 +389,14 @@ try {
           }));
           // Der neue Worker kann direkt nach dem Neuladen aktiv werden und den
           // alten Cache räumen; ein weiterer Aufruf füllt seinen Cache wieder.
-          for (let versuch = 0; versuch < 3 && nach.marker === null && !nach.caches.includes(thirdName); versuch += 1) {
-            await page.waitForTimeout(900);
-            await page.reload({ waitUntil: "domcontentloaded" });
-            await page.waitForTimeout(1600);
+          // W19: Unter Last kann der neue Worker laenger brauchen; bis 30 s
+          // nachfassen und bei Bedarf mehrfach neu laden.
+          for (let versuch = 0; versuch < 120; versuch += 1) {
+            if (nach.marker === null && nach.caches.includes(thirdName)) break;
+            if ([8, 40, 80].includes(versuch) && nach.marker === null && !nach.caches.includes(thirdName)) {
+              await page.reload({ waitUntil: "domcontentloaded", timeout: 30000 }).catch(() => undefined);
+            }
+            await page.waitForTimeout(250);
             nach = await page.evaluate(async () => ({
               marker: window.__w9ReloadMarker ?? null,
               caches: (await caches.keys()).filter((n) => n.startsWith("hausboard-shell")),

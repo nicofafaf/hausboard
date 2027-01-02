@@ -40,16 +40,38 @@ export async function mitSwWarteschlange(fn, { timeoutMs = 180000 } = {}) {
     return mitSwSperre(fn, { timeoutMs });
   }
   const id = `${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const LEASE_MS = 30000;
   let erhalten = false;
+  let heartbeat = null;
+  const halteLease = () => {
+    if (heartbeat) return;
+    heartbeat = setInterval(() => {
+      fetch(`${base}/__sw/queue/heartbeat`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id, pid: process.pid }),
+        signal: AbortSignal.timeout(10000),
+      })
+        .then((r) => {
+          if (!r.ok) {
+            clearInterval(heartbeat);
+            heartbeat = null;
+          }
+        })
+        .catch(() => undefined);
+    }, Math.max(1000, Math.floor(LEASE_MS / 3)));
+    heartbeat.unref?.();
+  };
   try {
     const res = await fetch(`${base}/__sw/queue/acquire`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ id }),
+      body: JSON.stringify({ id, pid: process.pid, leaseMs: LEASE_MS }),
       signal: AbortSignal.timeout(timeoutMs),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     erhalten = true;
+    halteLease();
   } catch (error) {
     // Ist der Queue-Endpunkt nicht erreichbar, bleibt die Dateisperre als
     // Rückfall; der Prüflauf bricht nicht an einem Infrastrukturfehler ab.
@@ -62,6 +84,10 @@ export async function mitSwWarteschlange(fn, { timeoutMs = 180000 } = {}) {
   try {
     return await fn();
   } finally {
+    if (heartbeat) {
+      clearInterval(heartbeat);
+      heartbeat = null;
+    }
     if (erhalten) {
       await fetch(`${base}/__sw/queue/release`, {
         method: "POST",

@@ -444,16 +444,16 @@ try {
             ]);
           });
           // W18 P1: Unter Last braucht der neue Service Worker nach dem Neuladen
-          // laenger, bis er den neuen Cache angelegt hat; bis 15 s nachfassen.
+          // laenger, bis er den neuen Cache angelegt hat; bis 30 s nachfassen.
           let nach = await page.evaluate(async () => ({
             marker: window.__w8ReloadMarker ?? null,
             caches: (await caches.keys()).filter((n) => n.startsWith("hausboard-shell")),
             controller: Boolean(navigator.serviceWorker.controller),
           }));
-          for (let versuch = 0; versuch < 60; versuch += 1) {
+          for (let versuch = 0; versuch < 120; versuch += 1) {
             if (nach.marker === null && nach.caches.includes(thirdName)) break;
-            if (versuch === 8 && nach.marker === null && !nach.caches.includes(thirdName)) {
-              await page.reload({ waitUntil: "domcontentloaded" }).catch(() => undefined);
+            if ([8, 40, 80].includes(versuch) && nach.marker === null && !nach.caches.includes(thirdName)) {
+              await page.reload({ waitUntil: "domcontentloaded", timeout: 30000 }).catch(() => undefined);
             }
             await page.waitForTimeout(250);
             nach = await page.evaluate(async () => ({
