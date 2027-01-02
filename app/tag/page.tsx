@@ -65,8 +65,13 @@ export default async function DeinTagPage() {
   const duty = view.duty === "frei" ? s("frei") : view.duty;
   // Müllhinweis aus der bestehenden Ansicht; die Karte bleibt für Admins
   // unverändert erreichbar, der Weg zum Nachtragen steht auf /haus und /muell.
+  // W32 P4: Der Müllhinweis ist zusammengesetzt („Heute · Restmüll“). Die
+  // Einzelteile übersetzen, sonst bleibt der deutsche Termin stehen.
   const muellText = muell.next
-    ? s(view.muellHint)
+    ? view.muellHint
+        .split(/( · | \+ )/)
+        .map((teil) => s(teil))
+        .join("")
     : muell.configured
       ? s("Keine kommenden Termine")
       : canEdit

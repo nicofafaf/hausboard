@@ -1,129 +1,439 @@
 {
-  "generatedAt": "2027-01-01T23:54:36.437Z",
-  "scanDauerS": 92.6,
+  "generatedAt": "2027-01-02T12:54:22.226Z",
+  "scanDauerS": 40.6,
   "arbeiter": 8,
   "seiten": 118,
   "reste": 0,
+  "resteDetails": [],
+  "sprachmarke": {
+    "ok": true,
+    "delaysMs": [
+      600,
+      1200,
+      1800
+    ],
+    "routes": [
+      "/",
+      "/einkauf",
+      "/personen"
+    ],
+    "pfade": {
+      "/@600ms": {
+        "key": "/@600ms",
+        "route": "/",
+        "delayMs": 600,
+        "ok": true,
+        "chunkAnfragen": 19,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 2118,
+        "mindestWarteMs": 360,
+        "textMs": 2768,
+        "erwartet": [
+          "Today",
+          "Control TV",
+          "Game night today"
+        ],
+        "erwartetGefunden": [
+          "Today",
+          "Control TV",
+          "Game night today"
+        ],
+        "verboten": [
+          "Heute",
+          "Bereiche",
+          "Zuhause"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "HAUSBOARD\n\n--:--\nControl TV\n\nSaturday 2 January\n\nToday\n\n8 tasks open today. No waste dates set.\n\nGame night today\n\n0 of ",
+        "textNachher": "HAUSBOARD\n\n13:52\nControl TV\n\nSaturday 2 January\n\nToday\n\n8 tasks open today. No waste dates set.\n\nGame night today\n\n0 of 5\n8 tasks open\nFigure\nNico\nToday\nEveryday\nKitchen\nGames\nHouse\nBack\nStart"
+      },
+      "/einkauf@600ms": {
+        "key": "/einkauf@600ms",
+        "route": "/einkauf",
+        "delayMs": 600,
+        "ok": true,
+        "chunkAnfragen": 17,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 1411,
+        "mindestWarteMs": 360,
+        "textMs": 1762,
+        "erwartet": [
+          "What is missing?",
+          "SHOPPING",
+          "Add",
+          "Costs"
+        ],
+        "erwartetGefunden": [
+          "What is missing?",
+          "SHOPPING",
+          "Add",
+          "Costs"
+        ],
+        "verboten": [
+          "Was fehlt?",
+          "Einkaufsliste",
+          "TV steuern",
+          "Heute",
+          "SONSTIGES"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "Wird geladen",
+        "textNachher": "TV IS ON\n\nBudget\n\nArrows, OK and areas on the phone\n\nControl TV\n\n· SHOPPING\n\nConnect\n\n12:53\n\n‹\nToday\n\nSHOPPING\n\n What is missing?\nFruit\nVegetables\nMeat\nDairy\nPantry\nFruit and vegetables\nDairy products\nDrinks\nHousehold\nAdd\nMeal card\n\n4 of 4 left\n\nTap to check off. Swipe to delete.\n\nOTHER\nMilch\n2 l\nBrot\n1 Laib\nTomaten\n500 g\nSpülmittel\n1\nCosts\nControl TV\nToday\nEveryday\nKitchen\nGames\nHouse\nMore"
+      },
+      "/personen@600ms": {
+        "key": "/personen@600ms",
+        "route": "/personen",
+        "delayMs": 600,
+        "ok": true,
+        "chunkAnfragen": 17,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 951,
+        "mindestWarteMs": 360,
+        "textMs": 1368,
+        "erwartet": [
+          "People",
+          "Create person",
+          "Role",
+          "Save"
+        ],
+        "erwartetGefunden": [
+          "People",
+          "Create person",
+          "Save"
+        ],
+        "verboten": [
+          "Personen",
+          "Person anlegen",
+          "Rolle",
+          "Speichern",
+          "Löschen",
+          "Tage"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "· PEOPLE\n\nConnect\n\n--:--\n\n‹\nBack\n\nADMIN AREA\n\nSecurity word\n\nAdmin actions need a security word. Set it first under Sett",
+        "textNachher": "TV IS ON\n\nStart\n\nArrows, OK and areas on the phone\n\nControl TV\n\n· PEOPLE\n\nConnect\n\n12:53\n\n‹\nBack\n\nADMIN AREA\n\nSecurity word\n\nAdmin actions need a security word. Set it first under Settings › People › Your access.\n\nTo settings\nPeople\n Create person\nCreate\nGuest\nVacation\nLukas · im Urlaub · 02.01.–05.01.\nBack again\nPerson\nNico\nSelina\nLukas\nReason\nim Urlaub\nkrank\nunterwegs\nFrom\nTo\nAdd\nWeekly goal\nNico\nSave\nSelina\nSave\nLukas\nSave\n\nEmpty means: no goal.\n\nN\nNico\nAdmin\nToday 13:52\nSelina\nAdmin\nNever\nL\n"
+      },
+      "/@1200ms": {
+        "key": "/@1200ms",
+        "route": "/",
+        "delayMs": 1200,
+        "ok": true,
+        "chunkAnfragen": 19,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 1656,
+        "mindestWarteMs": 720,
+        "textMs": 2031,
+        "erwartet": [
+          "Today",
+          "Control TV",
+          "Game night today"
+        ],
+        "erwartetGefunden": [
+          "Today",
+          "Control TV",
+          "Game night today"
+        ],
+        "verboten": [
+          "Heute",
+          "Bereiche",
+          "Zuhause"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "HAUSBOARD\n\n--:--\nControl TV\n\nSaturday 2 January\n\nToday\n\n8 tasks open today. No waste dates set.\n\nGame night today\n\n0 of ",
+        "textNachher": "HAUSBOARD\n\n13:53\nControl TV\n\nSaturday 2 January\n\nToday\n\n8 tasks open today. No waste dates set.\n\nGame night today\n\n0 of 5\n8 tasks open\nFigure\nNico\nToday\nEveryday\nKitchen\nGames\nHouse\nBack\nStart"
+      },
+      "/einkauf@1200ms": {
+        "key": "/einkauf@1200ms",
+        "route": "/einkauf",
+        "delayMs": 1200,
+        "ok": true,
+        "chunkAnfragen": 17,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 1687,
+        "mindestWarteMs": 720,
+        "textMs": 2096,
+        "erwartet": [
+          "What is missing?",
+          "SHOPPING",
+          "Add",
+          "Costs"
+        ],
+        "erwartetGefunden": [
+          "What is missing?",
+          "SHOPPING",
+          "Add",
+          "Costs"
+        ],
+        "verboten": [
+          "Was fehlt?",
+          "Einkaufsliste",
+          "TV steuern",
+          "Heute",
+          "SONSTIGES"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "Wird geladen",
+        "textNachher": "TV IS ON\n\nTV\n\nArrows, OK and areas on the phone\n\nControl TV\n\n· SHOPPING\n\nConnect\n\n12:53\n\n‹\nToday\n\nSHOPPING\n\n What is missing?\nFruit\nVegetables\nMeat\nDairy\nPantry\nFruit and vegetables\nDairy products\nDrinks\nHousehold\nAdd\nMeal card\n\n5 of 5 left\n\nTap to check off. Swipe to delete.\n\nOTHER\nMilch\n2 l\nBrot\n1 Laib\nTomaten\n500 g\nSpülmittel\n1\nW7 Testkauf\n1\nCosts\nControl TV\nToday\nEveryday\nKitchen\nGames\nHouse\nMore"
+      },
+      "/personen@1200ms": {
+        "key": "/personen@1200ms",
+        "route": "/personen",
+        "delayMs": 1200,
+        "ok": true,
+        "chunkAnfragen": 17,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 1507,
+        "mindestWarteMs": 720,
+        "textMs": 1830,
+        "erwartet": [
+          "People",
+          "Create person",
+          "Role",
+          "Save"
+        ],
+        "erwartetGefunden": [
+          "People",
+          "Create person",
+          "Save"
+        ],
+        "verboten": [
+          "Personen",
+          "Person anlegen",
+          "Rolle",
+          "Speichern",
+          "Löschen",
+          "Tage"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "Wird geladen",
+        "textNachher": "TV IS ON\n\nTV\n\nArrows, OK and areas on the phone\n\nControl TV\n\n· PEOPLE\n\nConnect\n\n12:53\n\n‹\nBack\n\nADMIN AREA\n\nSecurity word\n\nAdmin actions need a security word. Set it first under Settings › People › Your access.\n\nTo settings\nPeople\n Create person\nCreate\nGuest\nVacation\nLukas · im Urlaub · 02.01.–05.01.\nBack again\nPerson\nNico\nSelina\nLukas\nReason\nim Urlaub\nkrank\nunterwegs\nFrom\nTo\nAdd\nWeekly goal\nNico\nSave\nSelina\nSave\nLukas\nSave\n\nEmpty means: no goal.\n\nN\nNico\nAdmin\nToday 13:52\nSelina\nAdmin\nNever\nL\nLuk"
+      },
+      "/@1800ms": {
+        "key": "/@1800ms",
+        "route": "/",
+        "delayMs": 1800,
+        "ok": true,
+        "chunkAnfragen": 19,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 2024,
+        "mindestWarteMs": 1080,
+        "textMs": 2279,
+        "erwartet": [
+          "Today",
+          "Control TV",
+          "Game night today"
+        ],
+        "erwartetGefunden": [
+          "Today",
+          "Control TV",
+          "Game night today"
+        ],
+        "verboten": [
+          "Heute",
+          "Bereiche",
+          "Zuhause"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "HAUSBOARD\n\n--:--\nControl TV\n\nSaturday 2 January\n\nToday\n\n8 tasks open today. Waste heute: Restmüll.\n\nGame night today\n\n0 ",
+        "textNachher": "HAUSBOARD\n\n13:53\nControl TV\n\nSaturday 2 January\n\nToday\n\n8 tasks open today. Waste heute: Restmüll.\n\nGame night today\n\n0 of 5\n8 tasks open\nFigure\nNico\nToday\nEveryday\nKitchen\nGames\nHouse\nBack\nStart"
+      },
+      "/einkauf@1800ms": {
+        "key": "/einkauf@1800ms",
+        "route": "/einkauf",
+        "delayMs": 1800,
+        "ok": true,
+        "chunkAnfragen": 17,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 2002,
+        "mindestWarteMs": 1080,
+        "textMs": 2270,
+        "erwartet": [
+          "What is missing?",
+          "SHOPPING",
+          "Add",
+          "Costs"
+        ],
+        "erwartetGefunden": [
+          "What is missing?",
+          "SHOPPING",
+          "Add",
+          "Costs"
+        ],
+        "verboten": [
+          "Was fehlt?",
+          "Einkaufsliste",
+          "TV steuern",
+          "Heute",
+          "SONSTIGES"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "· SHOPPING\n\nConnect\n\n--:--\n\n‹\nToday\n\nSHOPPING\n\n What is missing?\nFruit\nVegetables\nMeat\nDairy\nPantry\nFruit and vegetables",
+        "textNachher": "· SHOPPING\n\nConnect\n\n12:53\n\n‹\nToday\n\nSHOPPING\n\n What is missing?\nFruit\nVegetables\nMeat\nDairy\nPantry\nFruit and vegetables\nDairy products\nDrinks\nHousehold\nAdd\nMeal card\n\n3 of 4 left\n\nTap to check off. Swipe to delete.\n\nOTHER\nBrot\n1 Laib\nTomaten\n500 g\nSpülmittel\n1\nDone · 1 item\nCosts\nControl TV\nToday\nEveryday\nKitchen\nGames\nHouse\nMore"
+      },
+      "/personen@1800ms": {
+        "key": "/personen@1800ms",
+        "route": "/personen",
+        "delayMs": 1800,
+        "ok": true,
+        "chunkAnfragen": 17,
+        "markeVorher": null,
+        "markeNachher": "en",
+        "warteMs": 1982,
+        "mindestWarteMs": 1080,
+        "textMs": 2298,
+        "erwartet": [
+          "People",
+          "Create person",
+          "Role",
+          "Save"
+        ],
+        "erwartetGefunden": [
+          "People",
+          "Create person",
+          "Save"
+        ],
+        "verboten": [
+          "Personen",
+          "Person anlegen",
+          "Rolle",
+          "Speichern",
+          "Löschen",
+          "Tage"
+        ],
+        "verbotenGefunden": [],
+        "textVorher": "· PEOPLE\n\nConnect\n\n--:--\n\n‹\nBack\n\nADMIN AREA\n\nSecurity word\n\nAdmin actions need a security word. Set it first under Sett",
+        "textNachher": "· PEOPLE\n\nConnect\n\n12:53\n\n‹\nBack\n\nADMIN AREA\n\nSecurity word\n\nAdmin actions need a security word. Set it first under Settings › People › Your access.\n\nTo settings\nPeople\n Create person\nCreate\nGuest\nVacation\nLukas · im Urlaub · 02.01.–05.01.\nBack again\nPerson\nNico\nSelina\nLukas\nReason\nim Urlaub\nkrank\nunterwegs\nFrom\nTo\nAdd\nWeekly goal\nNico\nSave\nSelina\nSave\nLukas\nSave\n\nEmpty means: no goal.\n\nN\nNico\nAdmin\nToday 13:52\nSelina\nAdmin\nToday 13:53\nL\nLukas\nAdmin\nNever\nCreate person\nControl TV\nToday\nEveryday\n"
+      }
+    }
+  },
   "quellenindex": {
-    "quelle": "warm aus Datei",
-    "dauerMs": 79,
+    "quelle": "kalt neu gebaut",
+    "dauerMs": 3145,
     "anzahl": 196,
-    "schluessel": "151832d2b9e6d3ee62459be0a3757ddc3d0d4f50826aab355d29ab1a6111544b"
+    "schluessel": "bdb60fdd1ff1f4b48364b01502e2bcf1d6f40694f08f462e35589b35cd67a8a1"
   },
   "seitenzeiten": {
     "statistik": {
-      "summe": 667173,
-      "mittel": 5654,
-      "median": 3725,
-      "p90": 10097
+      "summe": 276547,
+      "mittel": 2344,
+      "median": 1829,
+      "p90": 2963
     },
     "summeKategorien": {
-      "nav": 448170,
-      "warten": 162022,
-      "spezial": 5282,
-      "text": 5663,
-      "screenshot": 40127
+      "nav": 62077,
+      "warten": 202270,
+      "spezial": 532,
+      "text": 2222,
+      "screenshot": 9132
     },
     "top20": [
       {
-        "route": "/tv/familieparty?test_dialog=familieparty-duell-ergebnis",
-        "art": "tv",
-        "gesamt": 32336
-      },
-      {
         "route": "/tv/familieparty?test_dialog=familieparty-zug",
         "art": "tv",
-        "gesamt": 31883
-      },
-      {
-        "route": "/tv/familieparty?test_dialog=familieparty-duell",
-        "art": "tv",
-        "gesamt": 31528
-      },
-      {
-        "route": "/tv/familieparty?test_dialog=familieparty-live",
-        "art": "tv",
-        "gesamt": 27664
-      },
-      {
-        "route": "/tv/familieparty?test_dialog=familieparty-duell-sieg",
-        "art": "tv",
-        "gesamt": 23022
-      },
-      {
-        "route": "/einstellungen",
-        "art": "admin",
-        "gesamt": 15973
-      },
-      {
-        "route": "/tv/familieparty?test_dialog=familieparty-minigame-zweirad",
-        "art": "tv",
-        "gesamt": 14096
+        "gesamt": 9279
       },
       {
         "route": "/tv/familieparty?test_dialog=familieparty-zoll",
         "art": "tv",
-        "gesamt": 12982
+        "gesamt": 9207
       },
       {
-        "route": "/tv/familieparty?test_dialog=familieparty-minigame-boot",
+        "route": "/tv/familieparty?test_dialog=familieparty-duell-sieg",
         "art": "tv",
-        "gesamt": 12245
+        "gesamt": 8942
       },
       {
-        "route": "/tv/schwarzmarkt?test_dialog=schwarzmarkt-lauf",
+        "route": "/tv/familieparty?test_dialog=familieparty-duell",
         "art": "tv",
-        "gesamt": 11833
+        "gesamt": 8890
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-live",
+        "art": "tv",
+        "gesamt": 8803
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-duell-ergebnis",
+        "art": "tv",
+        "gesamt": 8752
       },
       {
         "route": "/tv/familieparty?test_dialog=familieparty-ergebnis",
         "art": "tv",
-        "gesamt": 11705
+        "gesamt": 7012
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-minigame-zweirad",
+        "art": "tv",
+        "gesamt": 4731
+      },
+      {
+        "route": "/tv/figur?test_dialog=figur-pose",
+        "art": "tv",
+        "gesamt": 3462
+      },
+      {
+        "route": "/tv/schwarzmarkt?test_dialog=schwarzmarkt-lauf",
+        "art": "tv",
+        "gesamt": 2981
       },
       {
         "route": "/tv/familieparty?test_dialog=familieparty-gabelung",
         "art": "tv",
-        "gesamt": 10097
+        "gesamt": 2965
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-minigame-boot",
+        "art": "tv",
+        "gesamt": 2963
       },
       {
         "route": "/tv/familieparty?test_dialog=familieparty-minigame-horkheim",
         "art": "tv",
-        "gesamt": 9540
+        "gesamt": 2891
       },
       {
-        "route": "/tv/nullstunde?test_dialog=nullstunde-lauf",
+        "route": "/tv/familieparty?test_dialog=familieparty-minigame-labor",
         "art": "tv",
-        "gesamt": 9321
-      },
-      {
-        "route": "/tv/familieparty?test_dialog=familieparty-minigame-heilbronn-schleuse",
-        "art": "tv",
-        "gesamt": 9311
-      },
-      {
-        "route": "/tv/figur",
-        "art": "tv",
-        "gesamt": 8940
-      },
-      {
-        "route": "/tv/schwarzmarkt?test_dialog=schwarzmarkt-wertung",
-        "art": "tv",
-        "gesamt": 8889
-      },
-      {
-        "route": "/mehr",
-        "art": "admin",
-        "gesamt": 8612
+        "gesamt": 2826
       },
       {
         "route": "/",
         "art": "admin",
-        "gesamt": 8328
+        "gesamt": 2768
       },
       {
-        "route": "/tv/familieparty?test_dialog=familieparty-minigame-glocken",
+        "route": "/essen/sammlung",
+        "art": "admin",
+        "gesamt": 2708
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-minigame-turm",
         "art": "tv",
-        "gesamt": 7969
+        "gesamt": 2684
+      },
+      {
+        "route": "/tv/nullstunde?test_dialog=nullstunde-lauf",
+        "art": "tv",
+        "gesamt": 2383
+      },
+      {
+        "route": "/tv/familieparty?test_dialog=familieparty-minigame",
+        "art": "tv",
+        "gesamt": 2381
+      },
+      {
+        "route": "/personen",
+        "art": "admin",
+        "gesamt": 2325
       }
     ]
   }

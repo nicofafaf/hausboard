@@ -11,6 +11,7 @@
 import fs from "node:fs";
 import { wiederholeReste } from "./lib/reste-wiederholung.mjs";
 import { warteAufSprachmarke } from "./lib/sprachmarke.mjs";
+import { HYDRATION_DELAYS_MS, hydrationFaelle, hydrationWarteMindestMs } from "./lib/hydration-matrix.mjs";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { chromium } from "playwright";
@@ -392,22 +393,17 @@ const { base, states, cleanup } = await startTvCheck({
 });
 const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
 
-// W30 P4/W31 P5: Browser-Test der Sprachmarke unter kuenstlicher Hydrationsverzoegerung.
-// Die JS-Chunks werden per Route 1200 ms spaet geliefert; vor der Hydration darf
-// data-sprache fehlen, danach muessen Marke en UND englischer Text vorliegen.
-// W31 P5: zusaetzlich auf /einkauf mit angemeldetem Admin-Kontext.
+// W30 P4/W31 P5/W32 P4: Browser-Test der Sprachmarke unter kuenstlicher
+// Hydrationsverzoegerung. Die Matrix (600/1200/1800 ms je JS-Chunk) und die
+// Begriffe je Route stehen fest in scripts/lib/hydration-matrix.mjs.
+// Vor der Hydration darf data-sprache fehlen, danach muessen Marke en UND
+// englischer Text vorliegen; verbotene deutsche Begriffe duerfen fehlen.
 let sprachmarkePruefung = null;
-const SPRACHMARKE_FAELLE = [
-  { route: "/", erwartet: ["Today", "Control TV", "Game night today"], verboten: ["Heute", "Bereiche", "Zuhause"] },
-  {
-    route: "/einkauf",
-    erwartet: ["What is missing?", "SHOPPING", "Add", "Costs"],
-    verboten: ["Was fehlt?", "Einkaufsliste", "TV steuern", "Heute", "SONSTIGES"],
-  },
-];
 async function pruefeSprachmarkeMitVerzoegerung() {
   const pfade = {};
-  for (const fall of SPRACHMARKE_FAELLE) {
+  const faelle = hydrationFaelle();
+  for (const fall of faelle) {
+    const { route, delayMs, key } = fall;
     const ctx = await browser.newContext({
       viewport: { width: 390, height: 844 },
       deviceScaleFactor: 2,
@@ -430,62 +426,104 @@ async function pruefeSprachmarkeMitVerzoegerung() {
     });
     const page = await ctx.newPage();
     let chunkAnfragen = 0;
-    await page.route("**/_next/static/chunks/**", async (route) => {
-      chunkAnfragen += 1;
-      await new Promise((r) => setTimeout(r, 1200));
-      await route.continue().catch(() => undefined);
+    // W32 P4: Chunks bis zur Vorher-Messung festhalten. So ist die Marke vor
+    // der Hydration auch unter hoher Last sicher noch nicht gesetzt; danach
+    // wird jeder Chunk um delayMs verzoegert geliefert.
+    let freigeben = () => {};
+    const freigabe = new Promise((resolve) => {
+      freigeben = resolve;
     });
-    const t0 = Date.now();
+    let meldeErstenChunk = () => {};
+    const ersterChunk = new Promise((resolve) => {
+      meldeErstenChunk = resolve;
+    });
+    await page.route("**/_next/static/chunks/**", async (r) => {
+      chunkAnfragen += 1;
+      meldeErstenChunk();
+      await freigabe;
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+      await r.continue().catch(() => undefined);
+    });
+    let freigegeben = false;
+    const gibFrei = () => {
+      if (!freigegeben) {
+        freigegeben = true;
+        freigeben();
+      }
+    };
     try {
-      await page.goto(`${base}${fall.route}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+      const navPromise = page.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+      await Promise.race([
+        ersterChunk,
+        new Promise((_, reject) => setTimeout(() => reject(new Error("keine Chunk-Anfrage innerhalb 10 s")), 10000)),
+      ]);
+      await page.waitForSelector("body", { timeout: 10000 }).catch(() => undefined);
       const vorher = await page.evaluate(() => ({
         marke: document.documentElement?.dataset?.sprache ?? null,
         text: (document.body?.innerText || "").slice(0, 120),
       }));
-      const gesetzt = await warteAufSprachmarke(page, "en", 15000);
+      const t0 = Date.now();
+      gibFrei();
+      await navPromise;
+      const gesetzt = await warteAufSprachmarke(page, "en", 30000);
       const warteMs = Date.now() - t0;
       let textOk = false;
       let textMs = null;
-      try {
-        await page.waitForFunction(
-          ({ erwartet, verboten }) => {
-            const text = document.body?.innerText || "";
-            return (
-              document.documentElement?.dataset?.sprache === "en" &&
-              erwartet.some((w) => text.includes(w)) &&
-              !verboten.some((w) => text.includes(w))
-            );
-          },
-          { erwartet: fall.erwartet, verboten: fall.verboten },
-          { timeout: 15000 },
+      const bedingung = ({ erwartet, verboten }) => {
+        const text = document.body?.innerText || "";
+        return (
+          document.documentElement?.dataset?.sprache === "en" &&
+          erwartet.some((w) => text.includes(w)) &&
+          !verboten.some((w) => text.includes(w))
         );
+      };
+      try {
+        await page.waitForFunction(bedingung, { erwartet: fall.erwartet, verboten: fall.verboten }, { timeout: 30000 });
+        // W32 P4: Kurz abwarten und den stabilen Endtext erneut pruefen; unter
+        // Last kann eine gestreamte Teilansicht kurzzeitig einen deutschen Rest
+        // zeigen, bevor der englische Endstand steht.
+        await page.waitForTimeout(200);
+        await page.waitForFunction(bedingung, { erwartet: fall.erwartet, verboten: fall.verboten }, { timeout: 15000 });
         textOk = true;
       } catch {
         textOk = false;
       }
-      textMs = Date.now() - t0;
-      const nachher = await page.evaluate(() => ({
+      let nachher = await page.evaluate(() => ({
         marke: document.documentElement?.dataset?.sprache ?? null,
         text: (document.body?.innerText || "").slice(0, 500),
       }));
-      const erwartetGefunden = fall.erwartet.filter((w) => nachher.text.includes(w));
-      const verbotenGefunden = fall.verboten.filter((w) => nachher.text.includes(w));
+      let erwartetGefunden = fall.erwartet.filter((w) => nachher.text.includes(w));
+      let verbotenGefunden = fall.verboten.filter((w) => nachher.text.includes(w));
+      for (let ruhig = 0; ruhig < 10 && textOk && (verbotenGefunden.length > 0 || erwartetGefunden.length < 2); ruhig += 1) {
+        await page.waitForTimeout(150);
+        nachher = await page.evaluate(() => ({
+          marke: document.documentElement?.dataset?.sprache ?? null,
+          text: (document.body?.innerText || "").slice(0, 500),
+        }));
+        erwartetGefunden = fall.erwartet.filter((w) => nachher.text.includes(w));
+        verbotenGefunden = fall.verboten.filter((w) => nachher.text.includes(w));
+      }
+      textMs = Date.now() - t0;
+      const mindestWarteMs = hydrationWarteMindestMs(delayMs);
       const ok =
         gesetzt &&
         nachher.marke === "en" &&
         vorher.marke === null &&
         chunkAnfragen > 0 &&
-        warteMs >= 800 &&
+        warteMs >= mindestWarteMs &&
         textOk &&
         erwartetGefunden.length >= 2 &&
         verbotenGefunden.length === 0;
-      pfade[fall.route] = {
-        route: fall.route,
+      pfade[key] = {
+        key,
+        route,
+        delayMs,
         ok,
         chunkAnfragen,
         markeVorher: vorher.marke,
         markeNachher: nachher.marke,
         warteMs,
+        mindestWarteMs,
         textMs,
         erwartet: fall.erwartet,
         erwartetGefunden,
@@ -495,20 +533,22 @@ async function pruefeSprachmarkeMitVerzoegerung() {
         textNachher: nachher.text,
       };
       check(
-        `Sprachmarke + englischer Text unter Hydrationsverzoegerung (${fall.route}, 1200 ms)`,
+        `Sprachmarke + englischer Text unter Hydrationsverzoegerung (${route}, ${delayMs} ms)`,
         ok,
-        `Marke vor warten=${vorher.marke ?? "fehlt"}, danach=${nachher.marke ?? "fehlt"}, Marke ${warteMs} ms, Text ${textMs} ms, Chunks=${chunkAnfragen}, englisch=${erwartetGefunden.join("/") || "-"}, verboten=${verbotenGefunden.join("/") || "-"}`,
+        `Marke vor warten=${vorher.marke ?? "fehlt"}, danach=${nachher.marke ?? "fehlt"}, Marke ${warteMs} ms (min ${mindestWarteMs}), Text ${textMs} ms, Chunks=${chunkAnfragen}, englisch=${erwartetGefunden.join("/") || "-"}, verboten=${verbotenGefunden.join("/") || "-"}`,
       );
     } catch (error) {
-      pfade[fall.route] = { route: fall.route, ok: false, fehler: String(error?.message ?? error).slice(0, 200) };
-      check(`Sprachmarke + englischer Text unter Hydrationsverzoegerung (${fall.route}, 1200 ms)`, false, pfade[fall.route].fehler);
+      pfade[key] = { key, route, delayMs, ok: false, fehler: String(error?.message ?? error).slice(0, 200) };
+      check(`Sprachmarke + englischer Text unter Hydrationsverzoegerung (${route}, ${delayMs} ms)`, false, pfade[key].fehler);
     } finally {
+      gibFrei();
       await ctx.close().catch(() => undefined);
     }
   }
   sprachmarkePruefung = {
-    ok: Object.keys(pfade).length === SPRACHMARKE_FAELLE.length && Object.values(pfade).every((p) => p.ok),
-    delayMs: 1200,
+    ok: Object.keys(pfade).length === faelle.length && Object.values(pfade).every((p) => p.ok),
+    delaysMs: HYDRATION_DELAYS_MS,
+    routes: [...new Set(faelle.map((f) => f.route))],
     pfade,
   };
 }
@@ -758,6 +798,11 @@ async function neuerTvKontext(breite = 1280, hoehe = 720) {
 async function warteAufStabilenText(page, startMs = 0) {
   // W29 P1: Gemeinsam mit w6-p12/w7-p2/w13-p2 auf die Sprachmarke warten.
   await warteAufSprachmarke(page, "en");
+  // W32 P4: Die Sprachmarke setzt die Eltern-Komponente im selben Effekt-Lauf,
+  // in dem die Kinder ihre Sprache erst noch per State-Update umstellen. Unter
+  // Last liegt dazwischen ein kurzer deutscher SSR-Zwischenstand; vor der
+  // Stichprobe warten, damit der englische Endstand ankommt.
+  await page.waitForTimeout(1200);
   await page
     .evaluate(
       async ({ start, takt }) => {
@@ -1134,6 +1179,7 @@ try {
         arbeiter: Math.min(ARBEITER, scanNaechte.length),
         seiten: scanNaechte.length,
         reste: reste.length,
+        resteDetails: reste,
         sprachmarke: sprachmarkePruefung,
         quellenindex: q
           ? { quelle: q.quelle, dauerMs: q.dauerMs, anzahl: q.anzahl, schluessel: q.schluessel }

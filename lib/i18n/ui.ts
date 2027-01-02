@@ -997,6 +997,8 @@ const SEITEN_EN: Record<string, string> = {
   "Weiter schauen": "Keep watching",
   "Zug am TV ansehen oder starten": "View or start the draw on TV",
   "TV an": "TV on",
+  // W32 P4: TvLiveBanner nutzt s(next.label); hier fehlte die NAV-Uebersetzung.
+  "TV steuern": "Control TV",
   "Am TV": "On TV",
   "TV läuft": "TV is on",
   "{wer} {tun}": "{wer} {tun}",
