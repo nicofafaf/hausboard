@@ -997,6 +997,10 @@ const SEITEN_EN: Record<string, string> = {
   "Weiter schauen": "Keep watching",
   "Zug am TV ansehen oder starten": "View or start the draw on TV",
   "TV an": "TV on",
+  // W33 P4: Hinweis fuer Handys auf /tv (app/tv/layout.tsx).
+  "Hinweis für das Handy": "Note for the phone",
+  "Am Fernseher öffnen": "Open on the television",
+  "Die TV-Ansicht ist für den großen Bildschirm gebaut. Steuere sie am Handy über die Fernbedienung, statt sie im kleinen Fenster zu öffnen.": "The TV view is built for the large screen. Control it on the phone with the remote instead of opening it in this small window.",
   // W32 P4: TvLiveBanner nutzt s(next.label); hier fehlte die NAV-Uebersetzung.
   "TV steuern": "Control TV",
   "Am TV": "On TV",

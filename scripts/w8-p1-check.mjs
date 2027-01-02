@@ -11,7 +11,9 @@
 import fs from "node:fs";
 import { wiederholeReste } from "./lib/reste-wiederholung.mjs";
 import { warteAufSprachmarke } from "./lib/sprachmarke.mjs";
-import { HYDRATION_DELAYS_MS, hydrationFaelle, hydrationWarteMindestMs } from "./lib/hydration-matrix.mjs";
+import { HYDRATION_DELAYS_MS, HYDRATION_LASTPROFIL, hydrationFaelle, hydrationWarteMindestMs } from "./lib/hydration-matrix.mjs";
+import { spawn } from "node:child_process";
+import { leseLast, zaehleEigeneBurner } from "./lib/lastmessung.mjs";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { chromium } from "playwright";
@@ -402,6 +404,39 @@ let sprachmarkePruefung = null;
 async function pruefeSprachmarkeMitVerzoegerung() {
   const pfade = {};
   const faelle = hydrationFaelle();
+  // W33 P4: Definirtes Lastprofil fuer die Matrix: feste Zahl eigener
+  // Burner, Last vorher/nachher wird im Ergebnis protokolliert. Die Burner
+  // werden in einer eigenen Prozessgruppe gestartet und danach beendet.
+  const profil = HYDRATION_LASTPROFIL;
+  const lastVorher = leseLast();
+  const eigeneVorher = zaehleEigeneBurner();
+  const burnerPids = [];
+  const beendeBurner = () => {
+    for (const p of burnerPids) {
+      try {
+        process.kill(-p.pid, "SIGKILL");
+      } catch {
+        try {
+          p.kill("SIGKILL");
+        } catch {
+          // Schon beendet.
+        }
+      }
+    }
+  };
+  for (let i = 0; i < profil.eigeneBurner; i += 1) {
+    const p = spawn("yes", [], {
+      env: { ...process.env, HAUSBOARD_BURNER: "1" },
+      stdio: "ignore",
+      detached: true,
+    });
+    p.unref();
+    burnerPids.push(p);
+  }
+  process.once("exit", beendeBurner);
+  if (burnerPids.length > 0) await new Promise((r) => setTimeout(r, 1000));
+  const eigeneWaehrend = zaehleEigeneBurner();
+  try {
   for (const fall of faelle) {
     const { route, delayMs, key } = fall;
     const ctx = await browser.newContext({
@@ -545,10 +580,26 @@ async function pruefeSprachmarkeMitVerzoegerung() {
       await ctx.close().catch(() => undefined);
     }
   }
+  } finally {
+    beendeBurner();
+    await new Promise((r) => setTimeout(r, 400));
+    process.removeListener("exit", beendeBurner);
+  }
+  const lastNachher = leseLast();
+  const eigeneNachher = zaehleEigeneBurner();
   sprachmarkePruefung = {
     ok: Object.keys(pfade).length === faelle.length && Object.values(pfade).every((p) => p.ok),
     delaysMs: HYDRATION_DELAYS_MS,
     routes: [...new Set(faelle.map((f) => f.route))],
+    last: {
+      profil: profil.beschreibung,
+      eigeneBurner: profil.eigeneBurner,
+      eigeneWaehrend,
+      vorher: lastVorher,
+      nachher: lastNachher,
+      eigeneVorher,
+      eigeneNachher,
+    },
     pfade,
   };
 }

@@ -19,6 +19,7 @@ import "./tv-controller.css";
 import "./buehne/haus3d-tv.css";
 import "./tv-frame.css";
 import "./tv-handy.css";
+import { serverS } from "@/lib/i18n/seite";
 
 /**
  * Gemeinsame Tastensteuerung für alle TV-Ansichten unter /tv; jede Seite
@@ -27,7 +28,8 @@ import "./tv-handy.css";
  * Die Fußzeile liegt als eigene Zeile unter dem Inhalt, nie darüber.
  * Runde 30: „Nico steuert“ erscheint auf allen TV-Seiten (TvControllerNotice).
  */
-export default function TvLayout({ children }: { children: React.ReactNode }) {
+export default async function TvLayout({ children }: { children: React.ReactNode }) {
+  const { s } = await serverS();
   return (
     <>
       <div className="tv-leinwand">
@@ -50,12 +52,11 @@ export default function TvLayout({ children }: { children: React.ReactNode }) {
       <TvSpielUebergang />
       <TvRemoteBridge />
       <TvIdleRest />
-      <div className="tv-handy-hinweis" role="note" aria-label="Hinweis für das Handy">
+      <div className="tv-handy-hinweis" role="note" aria-label={s("Hinweis für das Handy")}>
         <p className="tv-handy-hinweis__kicker">HausBoard · TV</p>
-        <p className="tv-handy-hinweis__titel">Am Fernseher öffnen</p>
+        <p className="tv-handy-hinweis__titel">{s("Am Fernseher öffnen")}</p>
         <p className="tv-handy-hinweis__text">
-          Die TV-Ansicht ist für den großen Bildschirm gebaut. Steuere sie am Handy über die
-          Fernbedienung, statt sie im kleinen Fenster zu öffnen.
+          {s("Die TV-Ansicht ist für den großen Bildschirm gebaut. Steuere sie am Handy über die Fernbedienung, statt sie im kleinen Fenster zu öffnen.")}
         </p>
       </div>
     </>

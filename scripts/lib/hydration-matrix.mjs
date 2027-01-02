@@ -22,7 +22,34 @@ export const SPRACHMARKE_FAELLE = [
     erwartet: ["People", "Create person", "Role", "Save"],
     verboten: ["Personen", "Person anlegen", "Rolle", "Speichern", "Löschen", "Tage"],
   },
+  // W33 P4: drei weitere Routen der Matrix.
+  {
+    route: "/mehr",
+    erwartet: ["More", "The plan", "Shopping list", "Dates"],
+    verboten: ["Mehr", "Der Plan", "Einkaufsliste", "Termine", "Einrichten"],
+  },
+  {
+    route: "/ausgaben",
+    erwartet: ["Costs", "What did it cost?", "Totals", "Months"],
+    verboten: ["Ausgaben", "Was hat es gekostet?", "Summen", "Monate"],
+  },
+  {
+    route: "/tv",
+    erwartet: ["Open on the television", "The TV view is built for the large screen", "Control it on the phone"],
+    verboten: ["Am Fernseher öffnen", "Die TV-Ansicht", "Fernbedienung"],
+  },
 ];
+
+/**
+ * W33 P4: Definirtes Lastprofil fuer die Matrix: vier eigene Burner laufen
+ * waehrend der Matrix und werden danach beendet. Last vorher/nachher wird im
+ * Ergebnis (`sprachmarke.last`) protokolliert.
+ */
+export const HYDRATION_LASTPROFIL = {
+  eigeneBurner: 4,
+  beschreibung: "4 eigene Burner (yes, HAUSBOARD_BURNER=1, Prozessgruppe je Burner)",
+  maxLaufzeitS: 240,
+};
 
 export function hydrationFaelle() {
   const out = [];
