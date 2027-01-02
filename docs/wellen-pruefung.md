@@ -94,6 +94,6 @@ Alle Zeiten und Lasten aus den Laufberichten; Last = 1-Minuten-Loadavg vor → n
 - Vergleich: Detailabweichungen 3 Dateien (w10 `seitenzeiten.json` 1, w6 `tv-audit.json` 11, w7 `p3-ergebnis.json` 1), 13 Felder gesamt, 11 je Datei; Schwellen 4/60/40 grün; Prüfaussagen 0 abweichend.
 - Gesamtlauf mit eigenen Burnern: 37/37 grün, 156,74 s, Last 15,26 → 16,12; eigene Last 4 → 4, Fremdlast 11,26 → 12,12 (Art `gemischt`). Kosten: Browser 2,57 s / 21 Aufrufe, Kontexte 28,53 s / 110, Screenshots 102,47 s / 94; je Skript w8-p1 56,12 s / 50 Shots (Kontexte 3,75 s / 17), w8-p4 21,50 s / 24 Shots (Kontexte 10,83 s / 27), w7-p1-generate 23,70 s / 18 Shots. Gegenüber W18 K2 (w8-p1 36,58 s / 50, w8-p4 11,88 s / 24 bei Last 15,34 → 17,08) ist in diesem Lauf keine niedrigere Screenshot-Zeit messbar; die Rasterung ist kleiner (CSS-Maßstab bzw. DPR 0,75), die Kosten je Skript stehen im Bericht.
 - SW-Warteschlange: Testfälle in `lib/wellen-w19.test.ts` (7 Tests grün, u. a. Lease-Ablauf, toter Halter, Heartbeat).
-- Startzeiten: 37 Einträge, max. Abweichung `normiertMs` 0,49 ms (Grenze 2), Verhältnis 0,906–0,943 (Grenze 0,5–2,0).
+- Startzeiten: 37 Einträge, max. Abweichung `normiertMs` 0,5 ms (Grenze 2), Verhältnis 0,973–1,08 (Grenze 0,5–2,0).
 
 Ein reiner Fremdlastfall (≥ 15 ohne eigene Burner) ist der 23:00-Lauf; ein reiner eigener Lastfall ohne nennenswerte Fremdlast trat nicht auf, der Burner-Lauf ist `gemischt` und weist beide Anteile getrennt aus.
