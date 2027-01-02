@@ -29,7 +29,7 @@ export const HAPTIK_MUSTER: Record<HaptikArt, readonly number[]> = {
   fehler: [24],
   timer10: [25],
   timer5: [25, 60, 25],
-  timer0: [120],
+  timer0: [60, 60],
   buzzer: [45, 30, 45],
   jury: [16, 36, 16],
   juryOk: [18],
