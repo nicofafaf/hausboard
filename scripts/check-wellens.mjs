@@ -66,7 +66,7 @@ function checkEnv() {
 }
 
 function parseArgs(argv) {
-  const out = { nur: null, ab: null, parallel: STANDARD_PARALLEL, sequenziell: false, uhr: null, queueE2e: false };
+  const out = { nur: null, ab: null, parallel: STANDARD_PARALLEL, sequenziell: false, uhr: null, queueE2e: false, queueE2eKurz: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--nur" && argv[i + 1]) {
@@ -89,6 +89,9 @@ function parseArgs(argv) {
       out.sequenziell = true;
     } else if (arg === "--queue-e2e") {
       out.queueE2e = true;
+    } else if (arg === "--queue-e2e-kurz") {
+      out.queueE2e = true;
+      out.queueE2eKurz = true;
     } else if (arg === "--uhr" && argv[i + 1]) {
       if (/^([01]?\d|2[0-3]):[0-5]\d$/.test(argv[i + 1])) out.uhr = argv[i + 1];
       i += 1;
@@ -98,6 +101,10 @@ function parseArgs(argv) {
     }
   }
   if (process.env.HAUSBOARD_QUEUE_E2E === "1") out.queueE2e = true;
+  if (process.env.HAUSBOARD_QUEUE_E2E_KURZ === "1") {
+    out.queueE2e = true;
+    out.queueE2eKurz = true;
+  }
   if (process.env.CHECK_WELLEN_PARALLEL) {
     const n = Number(process.env.CHECK_WELLEN_PARALLEL);
     if (Number.isInteger(n) && n >= 1) out.parallel = Math.min(n, 8);
@@ -684,19 +691,21 @@ async function main() {
   skriptEnv.HAUSBOARD_KOSTEN_LOG = KOSTEN_LOG;
   skriptEnv.HAUSBOARD_BILD_CACHE = path.join(REPORT_DIR, ".bildcache");
   if (args.queueE2e) {
-    console.log("Queue-E2E-Vorlauf (echter Halter, max. 45 s Haltezeit) …");
+    const kurz = args.queueE2eKurz;
+    console.log(`Queue-E2E-Vorlauf (echter Halter, ${kurz ? "kurz: 1,2 s Lease / 2,4 s Haltezeit" : "max. 45 s Haltezeit"}) …`);
     const t0 = Date.now();
     const lauf = spawnSync(process.execPath, [path.join(SCRIPTS_DIR, "warteschlange-e2e-check.mjs")], {
       cwd: ROOT,
-      env: { ...skriptEnv },
+      env: { ...skriptEnv, ...(kurz ? { HAUSBOARD_QUEUE_E2E_KURZ: "1" } : {}) },
       encoding: "utf8",
-      timeout: 180000,
+      timeout: kurz ? 120000 : 180000,
     });
     const ms = Date.now() - t0;
     const ausgabe = `${lauf.stdout ?? ""}${lauf.stderr ?? ""}`.trim();
     queueE2e = {
       ok: lauf.status === 0,
       status: lauf.status,
+      modus: kurz ? "kurz" : "lang",
       ms,
       s: Number((ms / 1000).toFixed(2)),
       tail: ausgabe.split("\n").slice(-4).join("\n"),

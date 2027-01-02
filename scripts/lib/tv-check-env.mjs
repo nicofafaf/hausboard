@@ -558,7 +558,7 @@ function startSwProxy(backendBase) {
   // W17 P2 / W19 P3: FIFO-Warteschlange für die teuren SW-Schreib-/Reload-
   // Zustände. Seit W19 mit Lease (Heartbeat) und Abbruch bei toten Haltern:
   // ein hängender Halter blockiert keinen Folgelauf mehr.
-  const LEASE_MS = 30000;
+  const LEASE_MS = Number(process.env.HAUSBOARD_QUEUE_LEASE_MS) > 0 ? Number(process.env.HAUSBOARD_QUEUE_LEASE_MS) : 30000;
   const warteschlange = createSwWarteschlange({ leaseMs: LEASE_MS });
   const leaseTimer = setInterval(() => warteschlange.pruefe(), 1000);
   leaseTimer.unref?.();

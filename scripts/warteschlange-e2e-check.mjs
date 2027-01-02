@@ -23,6 +23,7 @@ if (fs.existsSync(CHROME_LIBS)) {
 const { startSharedCheck } = await import("./lib/tv-check-env.mjs");
 const { limitiereSeite } = await import("./lib/eval-limit.mjs");
 const { mitSwWarteschlange } = await import("./lib/pool.mjs");
+const { queueE2eOptionen } = await import("./lib/queue-e2e.mjs");
 
 const istHalter = process.argv.includes("--halter");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -33,10 +34,11 @@ if (istHalter) {
   const ctx = await browser.newContext();
   const page = limitiereSeite(await ctx.newPage());
   try {
+    const halteMs = Number(process.env.HAUSBOARD_QUEUE_E2E_HALTE_MS) > 0 ? Number(process.env.HAUSBOARD_QUEUE_E2E_HALTE_MS) : 45000;
     await mitSwWarteschlange(async () => {
       fs.writeSync(1, "HALTER_DRIN\n");
       await page.goto(`${process.env.BASE}/`, { waitUntil: "domcontentloaded" });
-    });
+    }, { maxHalteMs: halteMs });
   } catch {
     // Wird vom Elternprozess nach dem Nachweis beendet.
   }
@@ -47,8 +49,11 @@ let shared = null;
 let browser = null;
 let kind = null;
 let ok = false;
-const bericht = { leaseMs: 30000, maxHalteMs: 45000, verzoegerung: true };
+const optionen = queueE2eOptionen(process.env.HAUSBOARD_QUEUE_E2E_KURZ === "1");
+const bericht = { ...optionen, verzoegerung: true };
 try {
+  process.env.HAUSBOARD_QUEUE_LEASE_MS = String(optionen.leaseMs);
+  process.env.HAUSBOARD_SW_LEASE_MS = String(optionen.leaseMs);
   shared = await startSharedCheck();
   // Der wartende Lauf im Elternprozess nutzt dieselbe Server-Warteschlange.
   process.env.SW_QUEUE_BASE = shared.swBase;
@@ -64,6 +69,9 @@ try {
     HAUSBOARD_BILD_CACHE: "",
     HAUSBOARD_PRUEF_VERZOEGERUNG: "1",
     HAUSBOARD_PRUEF_LIMIT_MS: "120000",
+    HAUSBOARD_QUEUE_E2E_HALTE_MS: String(optionen.maxHalteMs),
+    HAUSBOARD_QUEUE_LEASE_MS: String(optionen.leaseMs),
+    HAUSBOARD_SW_LEASE_MS: String(optionen.leaseMs),
   };
   kind = spawn(process.execPath, [path.join(ROOT, "scripts", "warteschlange-e2e-check.mjs"), "--halter"], {
     cwd: ROOT,
@@ -106,12 +114,12 @@ try {
   bericht.halterLebtBeiErteilung = halterLebt;
   bericht.seiteMs = seiteMs;
   bericht.textLaenge = textLaenge;
-  // Heartbeat muss die 30-s-Lease ueber 45 s hinaus verlaengert haben; nach
-  // maxHalteMs 45 s + Restlease 30 s wird die Sperre um etwa 70 s frei.
-  ok = seitHalterMs >= 55000 && seitHalterMs <= 90000 && halterLebt && textLaenge > 0;
+  // Heartbeat muss die Lease ueber maxHalteMs hinaus verlaengert haben; nach
+  // maxHalteMs + Restlease wird die Sperre frei (Standard ~70 s, kurz ~3-4 s).
+  ok = seitHalterMs >= optionen.minWarteMs && seitHalterMs <= optionen.maxWarteMs && halterLebt && textLaenge > 0;
   bericht.ok = ok;
   console.log(
-    `W24 P3 Warteschlange: Halter hing ${seitHalterMs} ms (${(seitHalterMs / 1000).toFixed(2)} s), ` +
+    `W24/W26 Warteschlange (${optionen.kurz ? "kurz" : "lang"}): Halter hing ${seitHalterMs} ms (${(seitHalterMs / 1000).toFixed(2)} s), ` +
       `Halter lebte bei Erteilung=${halterLebt}, Seite lud in ${seiteMs} ms (${textLaenge} Zeichen), ok=${ok}`,
   );
 } catch (error) {
