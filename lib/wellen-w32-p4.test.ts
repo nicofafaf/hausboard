@@ -3,16 +3,16 @@ import { describe, expect, it } from "vitest";
 import { HYDRATION_DELAYS_MS, SPRACHMARKE_FAELLE, hydrationFaelle, hydrationWarteMindestMs } from "../scripts/lib/hydration-matrix.mjs";
 
 describe("W32 P4: Hydrationsmatrix fuer die Sprachmarke", () => {
-  it("kombiniert 600/1200/1800 ms mit neun Routen (W35 P4: plus /tv/buehne)", () => {
+  it("kombiniert 600/1200/1800 ms mit zehn Routen (W36 P4: plus /tv/uebersicht)", () => {
     expect(HYDRATION_DELAYS_MS).toEqual([600, 1200, 1800]);
     expect(SPRACHMARKE_FAELLE.map((f: { route: string }) => f.route)).toEqual(
-      expect.arrayContaining(["/", "/einkauf", "/personen", "/mehr", "/ausgaben", "/tv", "/einstellungen", "/tv/koppeln", "/tv/buehne"]),
+      expect.arrayContaining(["/", "/einkauf", "/personen", "/mehr", "/ausgaben", "/tv", "/einstellungen", "/tv/koppeln", "/tv/buehne", "/tv/uebersicht"]),
     );
     const faelle = hydrationFaelle();
-    expect(faelle).toHaveLength(27);
-    expect(new Set(faelle.map((f: { key: string }) => f.key)).size).toBe(27);
+    expect(faelle).toHaveLength(30);
+    expect(new Set(faelle.map((f: { key: string }) => f.key)).size).toBe(30);
     for (const delay of HYDRATION_DELAYS_MS) {
-      expect(faelle.filter((f: { delayMs: number }) => f.delayMs === delay)).toHaveLength(9);
+      expect(faelle.filter((f: { delayMs: number }) => f.delayMs === delay)).toHaveLength(10);
     }
   });
   it("dokumentiert je Route englische und verbotene deutsche Begriffe", () => {

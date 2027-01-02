@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { HYDRATION_LASTPROFIL, SPRACHMARKE_FAELLE, hydrationFaelle } from "../scripts/lib/hydration-matrix.mjs";
 
 describe("W33 P4: Hydrationsmatrix erweitert", () => {
-  it("kombiniert 600/1200/1800 ms mit neun Routen (W35 P4 erweitert)", () => {
+  it("kombiniert 600/1200/1800 ms mit zehn Routen (W36 P4 erweitert)", () => {
     expect(SPRACHMARKE_FAELLE.map((f: { route: string }) => f.route)).toEqual([
       "/",
       "/einkauf",
@@ -14,8 +14,9 @@ describe("W33 P4: Hydrationsmatrix erweitert", () => {
       "/einstellungen",
       "/tv/koppeln",
       "/tv/buehne",
+      "/tv/uebersicht",
     ]);
-    expect(hydrationFaelle()).toHaveLength(27);
+    expect(hydrationFaelle()).toHaveLength(30);
   });
   it("dokumentiert englische und verbotene deutsche Begriffe fuer die neuen Routen", () => {
     const byRoute = Object.fromEntries(SPRACHMARKE_FAELLE.map((f: { route: string }) => [f.route, f]));

@@ -49,26 +49,33 @@ export const SPRACHMARKE_FAELLE = [
     erwartet: ["Open on the television", "The TV view is built for the large screen", "Control it on the phone"],
     verboten: ["Am Fernseher öffnen", "Die TV-Ansicht", "Fernbedienung"],
   },
-  // W35 P4: /tv/buehne mit denselben Begriffen wie /tv; insgesamt 9 Routen x 3 Delays = 27 Faelle.
+  // W35 P4: /tv/buehne mit denselben Begriffen wie /tv.
   {
     route: "/tv/buehne",
+    erwartet: ["Open on the television", "The TV view is built for the large screen", "Control it on the phone"],
+    verboten: ["Am Fernseher öffnen", "Die TV-Ansicht", "Fernbedienung"],
+  },
+  // W36 P4: /tv/uebersicht mit denselben Begriffen wie /tv; insgesamt 10 Routen x 3 Delays = 30 Faelle.
+  {
+    route: "/tv/uebersicht",
     erwartet: ["Open on the television", "The TV view is built for the large screen", "Control it on the phone"],
     verboten: ["Am Fernseher öffnen", "Die TV-Ansicht", "Fernbedienung"],
   },
 ];
 
 /**
- * W35 P4: Lastprofil in Stufen 0/2/4/8/12 eigene Burner. Die 9 Routen werden
+ * W36 P4: Lastprofil in Stufen 0/2/4/8/12/16 eigene Burner. Die 10 Routen werden
  * als zusammenhaengende Bloecke verteilt: Stufen 0/2/4/8 je 2 Routen (6 Faelle),
- * Stufe 12 bekommt /tv/buehne (3 Faelle); die Routen sind ueber die Stufen disjunkt.
+ * Stufe 12 bekommt /tv/buehne, Stufe 16 /tv/uebersicht (je 3 Faelle); die Routen
+ * sind ueber die Stufen disjunkt.
  */
-export const HYDRATION_LAST_STUFEN = [0, 2, 4, 8, 12];
+export const HYDRATION_LAST_STUFEN = [0, 2, 4, 8, 12, 16];
 
 export const HYDRATION_LASTPROFIL = {
   eigeneBurner: 4,
   stufen: HYDRATION_LAST_STUFEN,
-  beschreibung: "Laststufen 0/2/4/8/12 eigene Burner (yes, HAUSBOARD_BURNER=1, Prozessgruppe je Burner)",
-  maxLaufzeitS: 300,
+  beschreibung: "Laststufen 0/2/4/8/12/16 eigene Burner (yes, HAUSBOARD_BURNER=1, Prozessgruppe je Burner)",
+  maxLaufzeitS: 360,
 };
 
 export function hydrationFaelle() {
