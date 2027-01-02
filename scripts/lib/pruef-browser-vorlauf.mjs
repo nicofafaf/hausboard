@@ -95,7 +95,9 @@ if (brauchtPlaywright) {
               let cacheDatei = "";
               if (cacheOrdner) {
                 cacheDatei = bildCacheDatei(cacheOrdner, schluessel);
-                const treffer = pruefeBildCacheTreffer(cacheOrdner, schluessel, opts.path, cacheDatei);
+                // W23 P5: Absichtlich vertauschter Schluessel fuer den Trefferfehler-Nachweis.
+                const pruefSchluessel = process.env.HAUSBOARD_BILD_CACHE_FEHLER === "1" ? `${schluessel}|absichtlich-vertauscht` : schluessel;
+                const treffer = pruefeBildCacheTreffer(cacheOrdner, pruefSchluessel, opts.path, cacheDatei);
                 if (treffer.treffer) {
                   metrik.kopien += 1;
                   return treffer.puffer;
