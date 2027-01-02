@@ -23,6 +23,9 @@ import {
   pruefeLaufberichtSchema,
   fortsetzungAusBericht,
   fortsetzungsStatus,
+  archiviereLaufbericht,
+  findeLaufberichtFuerFortsetzung,
+  aktualisiereUebersichtAbschluss,
   LAUFBERICHT_SCHEMA_VERSION,
 } from "./lib/burner-start.mjs";
 
@@ -80,12 +83,14 @@ function leseRunnable() {
 
 let vorhanden = null;
 let fortsetzung = null;
+let fortsetzungQuelle = null;
 if (fortsetzen) {
-  if (!fs.existsSync(OUT_FILE)) {
-    console.warn(`Fortsetzen: ${OUT_FILE} fehlt, starte neu.`);
+  const quelle = findeLaufberichtFuerFortsetzung(OUT_FILE);
+  if (!quelle) {
+    console.warn(`Fortsetzen: ${OUT_FILE} und kein Archiv gefunden, starte neu.`);
   } else {
     try {
-      const roh = JSON.parse(fs.readFileSync(OUT_FILE, "utf8"));
+      const roh = quelle.bericht;
       const pruefung = pruefeLaufberichtSchema(roh);
       if (!pruefung.bericht) {
         console.error(`Fortsetzen nicht moeglich: ${pruefung.fehler.join("; ")}`);
@@ -94,8 +99,10 @@ if (fortsetzen) {
       const plan = fortsetzungAusBericht(pruefung.bericht, { gueltigeZiel });
       const status = fortsetzungsStatus(plan);
       vorhanden = pruefung.bericht;
+      fortsetzungQuelle = quelle;
       fortsetzung = {
-        datei: OUT_FILE,
+        datei: quelle.datei,
+        quelle: quelle.quelle,
         schemaOk: pruefung.ok,
         uebernommen: plan.laeufe.length,
         kaputteEintraege: pruefung.kaputteLaeufe.length,
@@ -108,7 +115,7 @@ if (fortsetzen) {
       };
       if (!pruefung.ok) {
         console.warn(
-          `Warnung: ${pruefung.kaputteLaeufe.length} kaputte Eintraege in ${OUT_FILE} verworfen; ${plan.laeufe.length} gueltige Versuche uebernommen.`,
+          `Warnung: ${pruefung.kaputteLaeufe.length} kaputte Eintraege in ${quelle.datei} verworfen; ${plan.laeufe.length} gueltige Versuche uebernommen.`,
         );
       }
       console.log(status.meldung);
@@ -159,11 +166,28 @@ function sichereZwischenstand() {
     // Ein Schreibfehler darf den Lauf nicht stoppen.
   }
 }
-sichereZwischenstand();
+if (!fortsetzung?.abgeschlossen) sichereZwischenstand();
 if (fortsetzung?.abgeschlossen) {
   gesamt.abgeschlossen = true;
-  gesamt.abschlussMeldung = fortsetzung.meldung;
-  sichereZwischenstand();
+  gesamt.abschlussMeldung = `Abschluss: Ziel erreicht (${gesamt.gueltige.length}/${gueltigeZiel} gueltige Laeufe, gewaehlt Lauf ${vorhanden?.gewaehlt ?? gesamt.gewaehlt ?? "-"}).`;
+  gesamt.zuletztAktualisiert = new Date().toISOString();
+  let archiv = null;
+  try {
+    if (fortsetzungQuelle?.quelle === "archiv") {
+      archiv = { archiviert: true, datei: fortsetzungQuelle.datei, aktivEntfernt: false, grund: "bereits-archiviert" };
+    } else {
+      archiv = archiviereLaufbericht(OUT_FILE, gesamt);
+    }
+  } catch (error) {
+    console.warn(`Archivieren fehlgeschlagen: ${String(error?.message ?? error)}`);
+    sichereZwischenstand();
+  }
+  try {
+    aktualisiereUebersichtAbschluss(REPORT_FILE, gesamt, archiv);
+  } catch {
+    // Abschlussmeldung ist Zusatzinformation.
+  }
+  console.log(gesamt.abschlussMeldung);
   process.exit(0);
 }
 for (let lauf = startLauf; lauf <= maxVersuche && gueltige < gueltigeZiel; lauf += 1) {
@@ -310,6 +334,23 @@ gesamt.abgeschlossen = zielErreicht;
 gesamt.abschlussMeldung = zielErreicht
   ? `Abschluss: Ziel erreicht (${gueltige}/${gueltigeZiel} gueltige Laeufe, gewaehlt Lauf ${gewaehlt.lauf}).`
   : `Abschluss: Ziel nicht erreicht (${gueltige}/${gueltigeZiel} gueltige Laeufe, gewaehlt Lauf ${gewaehlt?.lauf ?? "-"}).`;
-sichereZwischenstand();
+gesamt.zuletztAktualisiert = new Date().toISOString();
+let archiv = null;
+if (zielErreicht) {
+  try {
+    archiv = archiviereLaufbericht(OUT_FILE, gesamt);
+  } catch (error) {
+    console.warn(`Archivieren fehlgeschlagen: ${String(error?.message ?? error)}`);
+    sichereZwischenstand();
+  }
+} else {
+  sichereZwischenstand();
+}
+try {
+  aktualisiereUebersichtAbschluss(REPORT_FILE, gesamt, archiv);
+} catch {
+  // Abschlussmeldung ist Zusatzinformation.
+}
 console.log(gesamt.abschlussMeldung);
+if (archiv?.archiviert) console.log(`Bericht archiviert: ${archiv.datei}`);
 process.exit(zielErreicht ? 0 : 1);

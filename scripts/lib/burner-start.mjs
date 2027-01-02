@@ -233,6 +233,111 @@ export function fortsetzungAusBericht(bericht, optionen = {}) {
   };
 }
 
+/** W35 P5: Erfolgreichen Laufbericht atomar ins Archiv rotieren und aktive Datei entfernen. */
+export function archiviereLaufbericht(outFile, gesamt, optionen = {}) {
+  if (!gesamt || gesamt.abgeschlossen !== true) {
+    return { archiviert: false, datei: null, aktivEntfernt: false, grund: "ziel-nicht-erreicht" };
+  }
+  const archivDir = optionen.archivDir || path.join(path.dirname(outFile), "archiv");
+  fs.mkdirSync(archivDir, { recursive: true });
+  const stamp = String(gesamt.zuletztAktualisiert || new Date().toISOString()).replace(/[^0-9A-Za-z-]/g, "-");
+  let datei = path.join(archivDir, `burner-laeufe-${stamp}.json`);
+  let nr = 2;
+  while (fs.existsSync(datei)) {
+    datei = path.join(archivDir, `burner-laeufe-${stamp}-${nr}.json`);
+    nr += 1;
+  }
+  const tmp = `${datei}.tmp-${process.pid}`;
+  fs.writeFileSync(tmp, JSON.stringify(gesamt, null, 2));
+  fs.renameSync(tmp, datei);
+  let aktivEntfernt = false;
+  if (fs.existsSync(outFile)) {
+    fs.rmSync(outFile, { force: true });
+    aktivEntfernt = true;
+  }
+  return { archiviert: true, datei, aktivEntfernt, grund: "ziel-erreicht", zeit: new Date().toISOString() };
+}
+
+/** W35 P5: Fuer die Fortsetzung zuerst aktive Datei, sonst den neuesten archivierten Bericht nutzen. */
+export function findeLaufberichtFuerFortsetzung(outFile) {
+  const lese = (datei) => {
+    try {
+      const bericht = JSON.parse(fs.readFileSync(datei, "utf8"));
+      return bericht && typeof bericht === "object" && !Array.isArray(bericht) ? bericht : null;
+    } catch {
+      return null;
+    }
+  };
+  if (fs.existsSync(outFile)) {
+    const bericht = lese(outFile);
+    if (bericht) return { datei: outFile, quelle: "aktiv", bericht };
+  }
+  const archivDir = path.join(path.dirname(outFile), "archiv");
+  if (!fs.existsSync(archivDir)) return null;
+  let dateien = [];
+  try {
+    dateien = fs
+      .readdirSync(archivDir)
+      .filter((n) => /^burner-laeufe-.*\.json$/.test(n))
+      .map((n) => {
+        const datei = path.join(archivDir, n);
+        return { datei, mtimeMs: fs.statSync(datei).mtimeMs };
+      })
+      .sort((a, b) => b.mtimeMs - a.mtimeMs || b.datei.localeCompare(a.datei));
+  } catch {
+    dateien = [];
+  }
+  for (const d of dateien) {
+    const bericht = lese(d.datei);
+    if (bericht) return { datei: d.datei, quelle: "archiv", bericht };
+  }
+  return null;
+}
+
+/** W35 P5: Abschlussmeldung des Wrappers in uebersicht.json sichtbar machen. */
+export function aktualisiereUebersichtAbschluss(uebersichtDatei, gesamt, archiv = null) {
+  let uebersicht = {};
+  try {
+    const roh = JSON.parse(fs.readFileSync(uebersichtDatei, "utf8"));
+    if (roh && typeof roh === "object" && !Array.isArray(roh)) uebersicht = roh;
+  } catch {
+    uebersicht = {};
+  }
+  uebersicht.abschluss = {
+    abgeschlossen: gesamt?.abgeschlossen === true,
+    meldung: gesamt?.abschlussMeldung ?? "",
+    gewaehlt: gesamt?.gewaehlt ?? null,
+    gueltige: Array.isArray(gesamt?.gueltige) ? gesamt.gueltige.length : 0,
+    ziel: Math.max(1, Number(gesamt?.gueltigeZiel) || 1),
+    zeit: new Date().toISOString(),
+    archiviert: Boolean(archiv?.archiviert),
+    archivDatei: archiv?.archiviert ? (archiv?.datei ?? null) : null,
+  };
+  fs.mkdirSync(path.dirname(uebersichtDatei), { recursive: true });
+  const tmp = `${uebersichtDatei}.tmp-${process.pid}`;
+  fs.writeFileSync(tmp, JSON.stringify(uebersicht, null, 2));
+  fs.renameSync(tmp, uebersichtDatei);
+  return { ok: true, datei: uebersichtDatei, abschluss: uebersicht.abschluss };
+}
+
+/** W35 P5: Letzten Abschluss (aktiv oder Archiv) fuer den Wellenbericht lesen. */
+export function leseLetztenAbschluss(outFile) {
+  const quelle = findeLaufberichtFuerFortsetzung(outFile);
+  if (!quelle) return null;
+  const b = quelle.bericht;
+  return {
+    abgeschlossen: b.abgeschlossen === true,
+    meldung: b.abschlussMeldung ?? "",
+    gewaehlt: b.gewaehlt ?? null,
+    gueltige: Array.isArray(b.gueltige) ? b.gueltige.length : 0,
+    ziel: Math.max(1, Number(b.gueltigeZiel) || 1),
+    zeit: b.zuletztAktualisiert ?? b.erstellt ?? null,
+    quelle: quelle.quelle,
+    datei: quelle.datei,
+    archivDatei: quelle.quelle === "archiv" ? quelle.datei : null,
+  };
+}
+
 /** W34 P2: Klare Abschlussmeldung fuer --fortsetzen; startet nicht doppelt. */
 export function fortsetzungsStatus(plan) {
   const abgeschlossen = Boolean(plan?.abgeschlossen);

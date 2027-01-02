@@ -31,6 +31,7 @@ import { bildcacheStatus, bildcacheSelbstprobe } from "./lib/bildcache.mjs";
 import { fuehreBildcacheRotprobeAus } from "./lib/bildcache-rotprobe.mjs";
 import { bildcacheProtokollEintrag, schreibeBildcacheProtokoll } from "./lib/bildcache-kurz.mjs";
 import { messeLockHeartbeat, lockHeartbeatKurz, lockHeartbeatVerlaufEintrag, schreibeLockHeartbeatVerlauf } from "./lib/lock-heartbeat.mjs";
+import { leseLetztenAbschluss } from "./lib/burner-start.mjs";
 import { bewerteVerwerfen } from "./lib/verwerfen.mjs";
 import { SKRIPT_ZEITLIMIT_STANDARD_MS, zeitlimitMs, zeitlimitText } from "./lib/skript-limit.mjs";
 
@@ -1183,6 +1184,7 @@ try {
         bildcacheRotprobe,
         bildcacheProtokoll,
         lockHeartbeat,
+        abschluss: leseLetztenAbschluss(path.join(REPORT_DIR, "burner-laeufe.json")),
         gruppen: {
           sw: plan.filter((p) => p.gruppe === "sw").map((p) => p.eintrag.name),
           parallel: plan.filter((p) => p.gruppe === "parallel").map((p) => p.eintrag.name),
