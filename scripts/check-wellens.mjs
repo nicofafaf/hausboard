@@ -1017,6 +1017,7 @@ try {
       verlauf: verlauf.verlauf,
       deltaTrend: verlauf.trend,
       buildTrend: verlauf.buildTrend,
+      warnTrend: verlauf.warnTrend,
     };
   } catch (error) {
     lockHeartbeat = { ...lockHeartbeat, verlaufFehler: String(error?.message ?? error).slice(0, 180) };
@@ -1139,7 +1140,7 @@ if (lockHeartbeat) {
       .map((s) => `${s.eigeneBurner} Burner: ${s.ok ? "ok" : "rot"}, Min ${s.minDeltaMs ?? "?"} / Mittel ${s.mittelDeltaMs ?? "?"} / Max ${s.maxDeltaMs ?? "?"} ms, Spanne ${s.spanneMs ?? "?"} ms, Abweichung ${s.abweichung?.mittelMs ?? "?"} ms (${s.abweichung?.prozent ?? "?"} %), Last ${s.last?.vorher ?? "?"} -> ${s.last?.waehrend ?? "?"} -> ${s.last?.nachher ?? "?"} (eigene ${s.last?.eigeneVorher ?? "?"} -> ${s.last?.eigeneWaehrend ?? "?"} -> ${s.last?.eigeneNachher ?? "?"})`)
       .join("; ");
     console.log(
-      `Build-Heartbeat Laststufen: ${bhl.ok ? "grün" : "rot"}, Toleranzfenster ${bhl.toleranzfenster?.untenMs ?? "?"}-${bhl.toleranzfenster?.obenMs ?? "?"} ms (Mittel ${bhl.toleranzfenster?.mittelMs ?? "?"} ms, Spanne ${bhl.toleranzfenster?.spanneMs ?? "?"} ms), Warnungen ${bhl.warnungAnzahl ?? 0}${(bhl.warnungen ?? []).length > 0 ? ` (${bhl.warnungen.join(" | ")})` : ""}; ${stufenText}.`,
+      `Build-Heartbeat Laststufen: ${bhl.ok ? "grün" : "rot"}, Toleranzfenster ${bhl.toleranzfenster?.untenMs ?? "?"}-${bhl.toleranzfenster?.obenMs ?? "?"} ms (Mittel ${bhl.toleranzfenster?.mittelMs ?? "?"} ms, Spanne ${bhl.toleranzfenster?.spanneMs ?? "?"} ms), Warnungen ${bhl.warnungAnzahl ?? 0}${(bhl.warnungen ?? []).length > 0 ? ` (${bhl.warnungen.join(" | ")})` : ""}; Warntrend ${lockHeartbeat.warnTrend?.warnungTrend?.trend ?? "?"} (${lockHeartbeat.warnTrend?.warnungTrend?.aenderungMs ?? "?"}, Summe ${lockHeartbeat.warnTrend?.warnungSumme ?? 0}, Ausreisser-Stufen ${(lockHeartbeat.warnTrend?.letzteAusreisserStufen ?? []).join("/") || "-"}); ${stufenText}.`,
     );
   }
 }

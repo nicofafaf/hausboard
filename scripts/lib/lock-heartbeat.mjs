@@ -61,6 +61,7 @@ export function lockHeartbeatKurz(ergebnis) {
           spanneMs: s.spanneMs,
           abweichungMittelMs: s.abweichung?.mittelMs ?? null,
           abweichungProzent: s.abweichung?.prozent ?? null,
+          last: s.last ?? null,
         }))
       : [],
     buildHeartbeatToleranz: ergebnis?.buildHeartbeatLast?.toleranzfenster ?? null,
@@ -86,8 +87,25 @@ export function lockHeartbeatVerlaufEintrag(kurz) {
     buildDauerS: Number.isFinite(Number(kurz?.buildDauerS)) ? Number(kurz.buildDauerS) : null,
     heartbeatMs: Number.isFinite(Number(kurz?.heartbeatMs)) ? Number(kurz.heartbeatMs) : null,
     abgelaufenerLockOk: kurz?.abgelaufenerLockOk ?? null,
+    // W38 P1: Warnhistorie, Ausreisser-Stufen und Last je Stufe fuer den Wartrend.
+    buildHeartbeatWarnungAnzahl: Number(kurz?.buildHeartbeatWarnungAnzahl) || 0,
+    buildHeartbeatWarnungen: Array.isArray(kurz?.buildHeartbeatWarnungen) ? kurz.buildHeartbeatWarnungen : [],
+    buildHeartbeatAusreisserStufen: Array.isArray(kurz?.buildHeartbeatAusreisserStufen)
+      ? kurz.buildHeartbeatAusreisserStufen
+      : [],
+    buildHeartbeatToleranz: kurz?.buildHeartbeatToleranz ?? null,
+    buildHeartbeatLast: Array.isArray(kurz?.buildHeartbeatLastStufen)
+      ? kurz.buildHeartbeatLastStufen.map((s) => ({
+          eigeneBurner: Math.max(0, Number(s?.eigeneBurner) || 0),
+          ok: Boolean(s?.ok),
+          mittelDeltaMs: Number.isFinite(Number(s?.mittelDeltaMs)) ? Number(s.mittelDeltaMs) : null,
+          last: s?.last ?? null,
+        }))
+      : [],
   };
 }
+
+/** W38 P1: Warntrend ueber die Laeufe des Heartbeat-Verlaufs. */
 
 /** W34 P3/W35 P1: Delta-Trend aus den letzten Verlaufseintraegen. */
 export function lockHeartbeatTrend(verlauf, feld = "deltaMs") {
@@ -117,6 +135,7 @@ export function schreibeLockHeartbeatVerlauf(datei, eintrag, maxLaeufe = 20) {
   }
   laeufe.push(eintrag);
   if (laeufe.length > maxLaeufe) laeufe = laeufe.slice(-maxLaeufe);
+  const warnTrend = buildHeartbeatWarnTrend(laeufe);
   fs.mkdirSync(path.dirname(datei), { recursive: true });
   const tmp = `${datei}.tmp-${process.pid}`;
   fs.writeFileSync(
@@ -124,8 +143,9 @@ export function schreibeLockHeartbeatVerlauf(datei, eintrag, maxLaeufe = 20) {
     JSON.stringify(
       {
         hinweis:
-          "W35 P1: Verlauf des Lock-Heartbeats ueber die letzten Wellenlaeufe; Delta der Szenariomessung (deltaMs) und echtes Build-Delta (buildDeltaMs) samt Trend zum vorherigen Lauf.",
+          "W35 P1: Verlauf des Lock-Heartbeats ueber die letzten Wellenlaeufe; Delta der Szenariomessung (deltaMs) und echtes Build-Delta (buildDeltaMs) samt Trend zum vorherigen Lauf. W38 P1: Warnhistorie, Ausreisser-Stufen und Last je Stufe mit Warntrend.",
         laeufe,
+        warnTrend,
       },
       null,
       2,
@@ -138,6 +158,38 @@ export function schreibeLockHeartbeatVerlauf(datei, eintrag, maxLaeufe = 20) {
     verlauf: laeufe,
     trend: lockHeartbeatTrend(laeufe),
     buildTrend: lockHeartbeatTrend(laeufe, "buildDeltaMs"),
+    warnTrend,
+  };
+}
+
+/** W38 P1: Warnungen, Ausreisser-Stufen und Last ueber Wellen trenden. */
+export function buildHeartbeatWarnTrend(verlauf) {
+  const liste = Array.isArray(verlauf) ? verlauf : [];
+  const warnungAnzahl = liste.map((e) => Math.max(0, Number(e?.buildHeartbeatWarnungAnzahl) || 0));
+  const ausreisserStufen = liste.map((e) => (Array.isArray(e?.buildHeartbeatAusreisserStufen) ? e.buildHeartbeatAusreisserStufen : []));
+  const lastJeLauf = liste.map((e) => {
+    if (Array.isArray(e?.buildHeartbeatLast)) return e.buildHeartbeatLast;
+    return [];
+  });
+  const letzte = liste.at(-1) ?? null;
+  const letzteLast = Array.isArray(letzte?.buildHeartbeatLast) ? letzte.buildHeartbeatLast : [];
+  return {
+    laeufe: liste.length,
+    warnungAnzahl,
+    warnungSumme: warnungAnzahl.reduce((a, b) => a + b, 0),
+    warnungMax: warnungAnzahl.length > 0 ? Math.max(...warnungAnzahl) : 0,
+    warnungTrend: lockHeartbeatTrend(
+      warnungAnzahl.map((n) => ({ warnungAnzahl: n })),
+      "warnungAnzahl",
+    ),
+    warnungenLaeufe: warnungAnzahl.filter((n) => n > 0).length,
+    letzteWarnungen: Array.isArray(letzte?.buildHeartbeatWarnungen) ? letzte.buildHeartbeatWarnungen : [],
+    ausreisserStufen,
+    letzteAusreisserStufen: Array.isArray(letzte?.buildHeartbeatAusreisserStufen)
+      ? letzte.buildHeartbeatAusreisserStufen
+      : [],
+    lastJeLauf,
+    letzteLast: letzteLast.length > 0 ? letzteLast : (letzte?.buildHeartbeatLast ?? null),
   };
 }
 
