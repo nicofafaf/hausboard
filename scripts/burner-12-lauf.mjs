@@ -10,6 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
+import { burnerZeitlimitMs } from "./lib/burner-limit.mjs";
 
 const ROOT = process.cwd();
 const SCRIPTS_DIR = path.join(ROOT, "scripts");
@@ -27,6 +28,8 @@ const maxVersuche = Math.round(arg("versuche", 3));
 const burnerAnzahl = Math.round(arg("burner", 12));
 const startlastGrenze = arg("startlast", 1.2);
 const gueltigeZiel = Math.round(arg("gueltige", 1));
+const timeoutS = arg("timeout", 0);
+const zeitlimitMs = timeoutS > 0 ? Math.round(timeoutS * 1000) : burnerZeitlimitMs();
 
 function leseLast() {
   try {
@@ -36,7 +39,7 @@ function leseLast() {
   }
 }
 
-const gesamt = { erstellt: new Date().toISOString(), burner: burnerAnzahl, startlastGrenze, versuche: maxVersuche, gueltigeZiel, laeufe: [], gewaehlt: null, gueltige: [] };
+const gesamt = { erstellt: new Date().toISOString(), burner: burnerAnzahl, startlastGrenze, versuche: maxVersuche, gueltigeZiel, zeitlimitMs, laeufe: [], gewaehlt: null, gueltige: [] };
 let gewaehlt = null;
 let gueltige = 0;
 for (let lauf = 1; lauf <= maxVersuche && gueltige < gueltigeZiel; lauf += 1) {
@@ -55,7 +58,7 @@ for (let lauf = 1; lauf <= maxVersuche && gueltige < gueltigeZiel; lauf += 1) {
     cwd: ROOT,
     env: process.env,
     encoding: "utf8",
-    timeout: 600000,
+    timeout: zeitlimitMs,
   });
   const dauerS = Number(((Date.now() - t0) / 1000).toFixed(2));
   for (const p of pids) {
