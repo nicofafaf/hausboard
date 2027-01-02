@@ -421,12 +421,38 @@ export function schreibeBildcacheProtokoll(datei, lauf, maxLaeufe = 50, optionen
     archivDateien.push(ziel);
     archivAnzahl += neue.length;
   }
+  // W41 P3: Beim ersten Lauf eines neuen Jahres das fehlende Jahresarchiv automatisch anlegen.
+  const jetztJahr = new Date(jetztMs).getUTCFullYear();
+  const jahresZiel = path.join(archivDir, `bildcache-altbestand-${jetztJahr}.json`);
+  const angelegt = [];
+  if (!fs.existsSync(jahresZiel)) {
+    fs.mkdirSync(archivDir, { recursive: true });
+    const tmpJahr = `${jahresZiel}.tmp-${process.pid}`;
+    fs.writeFileSync(
+      tmpJahr,
+      JSON.stringify(
+        {
+          hinweis: "W41 P3: Automatisch angelegtes Jahresarchiv der Bildcache-Altbestaende beim ersten Lauf eines neuen Jahres.",
+          jahr: jetztJahr,
+          anzahl: 0,
+          letzteAuslagerung: new Date(jetztMs).toISOString(),
+          automatischAngelegt: true,
+          eintraege: [],
+        },
+        null,
+        2,
+      ),
+    );
+    fs.renameSync(tmpJahr, jahresZiel);
+    angelegt.push(jahresZiel);
+  }
   const tmp = `${datei}.tmp-${process.pid}`;
   const auswertung = bildcacheProtokollAuswertung({ laeufe, altOhneKopien: bereinigt.altOhneKopien }, 10, optionen);
   const rotationsIndex = bildcacheArchivIndex(archivDir);
   const archivWarnungen = bildcacheArchivWarnungen(rotationsIndex, { jetztMs });
   const jahresArchiv = {
     dateien: archivDateien,
+    angelegt,
     anzahl: archivAnzahl,
     rotationsIndex,
     warnungen: archivWarnungen.warnungen,
