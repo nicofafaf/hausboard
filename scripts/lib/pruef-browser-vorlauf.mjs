@@ -18,6 +18,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { bildCacheDatei, bildSchluessel, pruefeBildCacheTreffer, speichereBildCache } from "./bildcache.mjs";
 
 const ws = process.env.HAUSBOARD_BROWSER_WS || "";
 const kostenLog = process.env.HAUSBOARD_KOSTEN_LOG || "";
@@ -47,6 +48,7 @@ if (brauchtPlaywright) {
     screenshotMs: 0,
     screenshots: 0,
     kopien: 0,
+    trefferfehler: 0,
   };
   const cdpJeSeite = new WeakMap();
   const darfSchnellShot = schnellShot && basisName !== "w7-p1-generate.mjs";
@@ -89,19 +91,16 @@ if (brauchtPlaywright) {
               // W20 P4: Gemeinsamer Blickpunkt (URL, Viewport, sichtbarer Text, Dialoge)
               // wird als Kopie wiederverwendet statt erneut aufgenommen.
               const cacheOrdner = process.env.HAUSBOARD_BILD_CACHE || "";
-              const schluessel = `${inf.href}|${inf.w}x${inf.h}@${inf.dpr}|${inf.x},${inf.y}|${inf.dialoge}|${inf.textHash}|${cssScale ? "css" : "dev"}`;
+              const schluessel = bildSchluessel(inf, cssScale ? "css" : "dev");
               let cacheDatei = "";
               if (cacheOrdner) {
-                let h = 2166136261;
-                for (let i = 0; i < schluessel.length; i += 1) h = Math.imul(h ^ schluessel.charCodeAt(i), 16777619) >>> 0;
-                cacheDatei = path.join(cacheOrdner, `${h.toString(16)}.png`);
-                if (fs.existsSync(cacheDatei)) {
-                  const puffer = fs.readFileSync(cacheDatei);
-                  fs.mkdirSync(path.dirname(opts.path), { recursive: true });
-                  fs.writeFileSync(opts.path, puffer);
+                cacheDatei = bildCacheDatei(cacheOrdner, schluessel);
+                const treffer = pruefeBildCacheTreffer(cacheOrdner, schluessel, opts.path, cacheDatei);
+                if (treffer.treffer) {
                   metrik.kopien += 1;
-                  return puffer;
+                  return treffer.puffer;
                 }
+                if (treffer.trefferfehler) metrik.trefferfehler += 1;
               }
               const antwort = await cdp.send("Page.captureScreenshot", {
                 format: "png",
@@ -112,10 +111,9 @@ if (brauchtPlaywright) {
               const puffer = Buffer.from(antwort.data, "base64");
               fs.mkdirSync(path.dirname(opts.path), { recursive: true });
               fs.writeFileSync(opts.path, puffer);
-              if (cacheDatei) {
+              if (cacheOrdner) {
                 try {
-                  fs.mkdirSync(path.dirname(cacheDatei), { recursive: true });
-                  fs.writeFileSync(cacheDatei, puffer);
+                  speichereBildCache(cacheOrdner, schluessel, puffer, cacheDatei);
                 } catch {}
               }
               return puffer;

@@ -496,6 +496,8 @@ function leseKosten(datei) {
     screenshotMs: 0,
     screenshots: 0,
     kopien: 0,
+    trefferfehler: 0,
+    kopienJeSkript: {},
     jeSkript: [],
   };
   try {
@@ -511,6 +513,10 @@ function leseKosten(datei) {
       out.screenshotMs += Number(e.screenshotMs) || 0;
       out.screenshots += Number(e.screenshots) || 0;
       out.kopien += Number(e.kopien) || 0;
+      out.trefferfehler += Number(e.trefferfehler) || 0;
+      if (Number(e.kopien) > 0 || Number(e.trefferfehler) > 0) {
+        out.kopienJeSkript[e.script] = { kopien: Number(e.kopien) || 0, trefferfehler: Number(e.trefferfehler) || 0 };
+      }
       if (e.modus === "geteilt") out.modus = "geteilt";
       else if (!out.modus && e.modus) out.modus = e.modus;
       out.jeSkript.push({
@@ -523,6 +529,7 @@ function leseKosten(datei) {
         screenshotS: Number(((Number(e.screenshotMs) || 0) / 1000).toFixed(2)),
         screenshots: Number(e.screenshots) || 0,
         kopien: Number(e.kopien) || 0,
+        trefferfehler: Number(e.trefferfehler) || 0,
       });
     }
   } catch {
@@ -824,6 +831,11 @@ kosten.jeSkript.sort((a, b) => b.screenshotS - a.screenshotS || b.kontextS - a.k
 console.log(
   `Kosten: Browser ${(kosten.browserMs / 1000).toFixed(1)} s in ${kosten.browserAufrufe} Aufrufen (${kosten.modus || "—"}), Kontexte ${(kosten.kontextMs / 1000).toFixed(1)} s / ${kosten.kontexte}, Screenshots ${(kosten.screenshotMs / 1000).toFixed(1)} s / ${kosten.screenshots}`,
 );
+if (kosten.kopien > 0 || kosten.trefferfehler > 0) {
+  const teile = Object.entries(kosten.kopienJeSkript).map(([name, w]) => `${name}: ${w.kopien} Kopien, ${w.trefferfehler} Trefferfehler`);
+  console.log(`Bildcache: ${kosten.kopien} Kopien, ${kosten.trefferfehler} Trefferfehler (${teile.join("; ")})`);
+}
+if (kosten.trefferfehler > 0) console.error(`Bildcache-Trefferfehler: ${kosten.trefferfehler} – Kopie zeigte einen anderen Blickpunkt.`);
 const topKosten = kosten.jeSkript.filter((k) => k.screenshots > 0 || k.kontexte > 0).slice(0, 5);
 if (topKosten.length > 0) {
   console.log(
