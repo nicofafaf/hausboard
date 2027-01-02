@@ -78,6 +78,15 @@ export function wrapperLaufUrteil(bericht, optionen = {}) {
       tail: "",
     });
   }
+  // W40 P3: Warnungen der Bildcache-Archivrotation sind ein roter Grund.
+  const archivWarnungen = Array.isArray(bericht.bildcacheArchivWarnungen) ? bericht.bildcacheArchivWarnungen : [];
+  if (archivWarnungen.length > 0) {
+    roteGruende.push({
+      name: "Bildcache-Archiv-Rotation",
+      grund: `Archivrotation: ${archivWarnungen.join(" | ")}`,
+      tail: "",
+    });
+  }
   const rot = Math.max(Number(bericht.rot ?? 0) || 0, roteGruende.length);
   const erfolg = !verworfen && status === 0 && rot === 0;
   return { abgebrochen: false, verworfen, gueltig: !verworfen, erfolg, roteGruende };

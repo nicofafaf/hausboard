@@ -32,6 +32,36 @@ export function bildcacheTrendStatus(auswertung) {
   };
 }
 
+/** W40 P3: Schwelle fuer stagnierende Auslagerungen im Bildcache-Jahresarchiv. */
+export const BILDCACHE_ARCHIV_STAGNATION_TAGE = 30;
+
+/** W40 P3: Warnungen bei Jahreswechsel oder stagnierender Auslagerung. */
+export function bildcacheArchivWarnungen(rotationsIndex, optionen = {}) {
+  const jetztMs = Number.isFinite(Number(optionen?.jetztMs)) ? Number(optionen.jetztMs) : Date.now();
+  const jetztJahr = new Date(jetztMs).getUTCFullYear();
+  const stagnationTage = Number(optionen?.stagnationTage) > 0
+    ? Number(optionen.stagnationTage)
+    : BILDCACHE_ARCHIV_STAGNATION_TAGE;
+  const liste = Array.isArray(rotationsIndex) ? rotationsIndex : [];
+  const warnungen = [];
+  const jahre = liste.map((e) => Number(e?.jahr)).filter((j) => Number.isInteger(j) && j > 0);
+  if (jahre.length > 0) {
+    const maxJahr = Math.max(...jahre);
+    if (maxJahr < jetztJahr) {
+      warnungen.push(`Jahreswechsel: Jahresarchiv ${maxJahr} fehlt fuer ${jetztJahr}`);
+    }
+  }
+  for (const e of liste) {
+    const zeit = Date.parse(String(e?.letzteAuslagerung ?? ""));
+    if (!Number.isFinite(zeit)) continue;
+    const tage = Math.floor((jetztMs - zeit) / (24 * 3600 * 1000));
+    if (tage > stagnationTage) {
+      warnungen.push(`Stagnation: keine Auslagerung seit ${tage} Tagen (Jahr ${e.jahr}, letzte ${e.letzteAuslagerung}, Schwelle ${stagnationTage} Tage)`);
+    }
+  }
+  return { ok: warnungen.length === 0, warnungen };
+}
+
 /** W39 P2: Rotationsindex der Jahresarchive (Jahr, Anzahl, letzte Auslagerung). */
 export function bildcacheArchivIndex(archivDir) {
   const index = [];
@@ -393,7 +423,15 @@ export function schreibeBildcacheProtokoll(datei, lauf, maxLaeufe = 50, optionen
   }
   const tmp = `${datei}.tmp-${process.pid}`;
   const auswertung = bildcacheProtokollAuswertung({ laeufe, altOhneKopien: bereinigt.altOhneKopien }, 10, optionen);
-  const jahresArchiv = { dateien: archivDateien, anzahl: archivAnzahl, rotationsIndex: bildcacheArchivIndex(archivDir) };
+  const rotationsIndex = bildcacheArchivIndex(archivDir);
+  const archivWarnungen = bildcacheArchivWarnungen(rotationsIndex, { jetztMs });
+  const jahresArchiv = {
+    dateien: archivDateien,
+    anzahl: archivAnzahl,
+    rotationsIndex,
+    warnungen: archivWarnungen.warnungen,
+    ok: archivWarnungen.ok,
+  };
   fs.writeFileSync(
     tmp,
     JSON.stringify(
