@@ -13,7 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { burnerZeitlimitMs } from "./lib/burner-limit.mjs";
-import { burnerStartOptionen, startLastEcht, wrapperLaufUrteil, fremdStartanteil } from "./lib/burner-start.mjs";
+import { burnerStartOptionen, startLastEcht, wrapperLaufUrteil, fremdStartanteil, eigenesAbklingen } from "./lib/burner-start.mjs";
 
 const ROOT = process.cwd();
 const SCRIPTS_DIR = path.join(ROOT, "scripts");
@@ -42,6 +42,8 @@ const startOptionen = burnerStartOptionen(
 // (HAUSBOARD_BILD_CACHE_FEHLER=1), damit der Wrapper Wiederholung und
 // roteGruende end-to-end zeigt; die folgenden Versuche laufen normal.
 const rotProbe = process.argv.includes("--rot-probe");
+// W31 P1: Abklingen der eigenen Burner zwischen zwei Versuchen abwarten.
+const abklingenArg = process.argv.includes("--abklingen") ? Number(process.argv[process.argv.indexOf("--abklingen") + 1]) : NaN;
 
 function leseLast() {
   try {
@@ -70,6 +72,12 @@ const gesamt = {
   gueltigeZiel,
   zeitlimitMs,
   rotProbe,
+  abklingen: {
+    standardS: eigenesAbklingen(burnerAnzahl).s,
+    maxRestLast: eigenesAbklingen(burnerAnzahl).maxRestLast,
+    ueberschriebenS: Number.isFinite(abklingenArg) && abklingenArg >= 0 ? abklingenArg : null,
+    gesamtS: 0,
+  },
   laeufe: [],
   gewaehlt: null,
   gueltige: [],
@@ -78,6 +86,21 @@ const gesamt = {
 let gewaehlt = null;
 let gueltige = 0;
 for (let lauf = 1; lauf <= maxVersuche && gueltige < gueltigeZiel; lauf += 1) {
+  // W31 P1: Vor dem naechsten Versuch warten, bis die eigenen Burner des
+  // Vorlaufs aus der 1-min-Last abgeklungen sind. Sonst wuerde check-wellens
+  // das Abklingen als Fremdlast sehen und den Folgeversuch faelschlich verwerfen.
+  let abklingenS = 0;
+  let abklingenLast = null;
+  if (lauf > 1) {
+    const standard = eigenesAbklingen(burnerAnzahl);
+    abklingenS = Number.isFinite(abklingenArg) && abklingenArg >= 0 ? abklingenArg : standard.s;
+    if (abklingenS > 0) {
+      console.log(`Warte ${abklingenS} s auf Abklingen der eigenen Burner aus Lauf ${lauf - 1} …`);
+      await sleep(abklingenS * 1000);
+    }
+    abklingenLast = leseLast();
+    gesamt.abklingen.gesamtS += abklingenS;
+  }
   // W29 P5: Eigene Burner laufen schon, damit die Startlast um ihren Anteil
   // bereinigt werden kann (Fremdanteil statt Gesamtlast).
   const pids = [];
@@ -146,6 +169,8 @@ for (let lauf = 1; lauf <= maxVersuche && gueltige < gueltigeZiel; lauf += 1) {
   const verworfen = urteil.verworfen;
   const eintrag = {
     lauf,
+    abklingenS,
+    abklingenLast,
     warteS,
     maxWarteS: startOptionen.maxWarteS,
     startTrotzLast,

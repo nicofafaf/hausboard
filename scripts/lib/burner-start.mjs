@@ -57,3 +57,18 @@ export function fremdStartanteil(gesamtLast, runnable, eigeneBurner = 0) {
   const fremdRunnable = Math.max(0, Math.round(((Number(runnable) || 0) - eigene) * 100) / 100);
   return { last, runnable: fremdRunnable, eigene };
 }
+
+/**
+ * W31 P1: Eigenes Abklingen zwischen Wrapper-Versuchen. Die 1-min-Last der
+ * eigenen Burner des Vorlaufs zaehlt nach dem Beenden noch kurz als Last.
+ * Die Linux-1-min-Last klingt mit tau = 60 s ab; gewartet wird, bis der
+ * geschaetzte Eigenanteil hoechstens maxRestLast betraegt.
+ */
+export function eigenesAbklingen(burnerAnzahl, optionen = {}) {
+  const eigene = Math.max(0, Number(burnerAnzahl) || 0);
+  const maxRestLast = Math.max(0.1, Number(optionen.maxRestLast ?? 4) || 4);
+  const tauS = Math.max(1, Number(optionen.tauS ?? 60) || 60);
+  if (eigene <= maxRestLast) return { ms: 0, s: 0, maxRestLast, tauS };
+  const s = Math.round(tauS * Math.log(eigene / maxRestLast));
+  return { ms: s * 1000, s, maxRestLast, tauS };
+}
