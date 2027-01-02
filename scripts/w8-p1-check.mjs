@@ -9,6 +9,7 @@
  * Aufruf: node scripts/w8-p1-check.mjs
  */
 import fs from "node:fs";
+import { wiederholeReste } from "./lib/reste-wiederholung.mjs";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { chromium } from "playwright";
@@ -701,20 +702,23 @@ async function scanneAdmin(page, route, name) {
   const t3 = Date.now();
   let text = await page.evaluate(() => document.body.innerText || "");
   const tText = Date.now() - t3;
-  let treffer = sammleTreffer(route, bereinige(text));
-  // W12: Unter Last kann ein Rest aus einem Zwischenstand stammen; neu laden.
-  // W17 P1b: Bis zu zwei Wiederholungen mit etwas mehr Ruhe, weil unter
-  // schwerer VM-Last auch der zweite Aufbau noch unvollständig sein kann.
-  let wiederholt = false;
-  for (let versuch = 0; versuch < 2 && treffer.resteListe.length > 0; versuch += 1) {
-    wiederholt = true;
-    await page.waitForTimeout(versuch === 0 ? 800 : 1500);
-    await geheZu(page, route);
-    await warteAufStabilenText(page, 120);
-    await page.waitForTimeout(300);
-    text = await page.evaluate(() => document.body.innerText || "");
-    treffer = sammleTreffer(route, bereinige(text));
-  }
+  // W12/W17: Unter Last kann ein Rest aus einem Zwischenstand stammen; neu laden.
+  // W24 P1: Fluechtige Lade-Texte ("Wird geladen") bekommen eine Extra-Runde;
+  // echte deutsche Reste bleiben nach den Wiederholungen rot.
+  const pruefung = await wiederholeReste({
+    messen: async () => {
+      text = await page.evaluate(() => document.body.innerText || "");
+      return { treffer: sammleTreffer(route, bereinige(text)), text };
+    },
+    neuLaden: async (versuch) => {
+      await page.waitForTimeout(versuch === 0 ? 800 : 1500);
+      await geheZu(page, route);
+      await warteAufStabilenText(page, 120);
+      await page.waitForTimeout(300);
+    },
+  });
+  const treffer = pruefung.treffer;
+  const wiederholt = pruefung.wiederholt;
   const t4 = Date.now();
   const { hits, resteListe } = treffer;
   if (route === "/" || route === "/mehr") {
