@@ -24,6 +24,8 @@ import {
   fortsetzungAusBericht,
   fortsetzungsStatus,
   archiviereLaufbericht,
+  relativerArchivPfad,
+  abschlussMeldungErweitert,
   findeLaufberichtFuerFortsetzung,
   aktualisiereUebersichtAbschluss,
   LAUFBERICHT_SCHEMA_VERSION,
@@ -168,20 +170,34 @@ function sichereZwischenstand() {
 }
 if (!fortsetzung?.abgeschlossen) sichereZwischenstand();
 if (fortsetzung?.abgeschlossen) {
+  const gewaehltEintrag = vorhanden?.gewaehlt != null ? (gesamt.laeufe.find((l) => l.lauf === vorhanden.gewaehlt) ?? null) : null;
+  gesamt.laufDauerS = Number.isFinite(Number(gewaehltEintrag?.dauerS)) ? Number(gewaehltEintrag.dauerS) : null;
   gesamt.abgeschlossen = true;
   gesamt.abschlussMeldung = `Abschluss: Ziel erreicht (${gesamt.gueltige.length}/${gueltigeZiel} gueltige Laeufe, gewaehlt Lauf ${vorhanden?.gewaehlt ?? gesamt.gewaehlt ?? "-"}).`;
   gesamt.zuletztAktualisiert = new Date().toISOString();
   let archiv = null;
   try {
     if (fortsetzungQuelle?.quelle === "archiv") {
-      archiv = { archiviert: true, datei: fortsetzungQuelle.datei, aktivEntfernt: false, grund: "bereits-archiviert" };
+      const rel = relativerArchivPfad(fortsetzungQuelle.datei, ROOT);
+      const meldung = abschlussMeldungErweitert(gesamt.abschlussMeldung, gesamt.laufDauerS, rel);
+      archiv = {
+        archiviert: true,
+        datei: fortsetzungQuelle.datei,
+        relativerPfad: rel,
+        meldung,
+        laufDauerS: gesamt.laufDauerS,
+        aktivEntfernt: false,
+        grund: "bereits-archiviert",
+      };
     } else {
-      archiv = archiviereLaufbericht(OUT_FILE, gesamt);
+      archiv = archiviereLaufbericht(OUT_FILE, gesamt, { basisDir: ROOT });
     }
   } catch (error) {
     console.warn(`Archivieren fehlgeschlagen: ${String(error?.message ?? error)}`);
     sichereZwischenstand();
   }
+  gesamt.abschlussMeldung =
+    archiv?.meldung ?? abschlussMeldungErweitert(gesamt.abschlussMeldung, gesamt.laufDauerS, archiv?.relativerPfad ?? null);
   try {
     aktualisiereUebersichtAbschluss(REPORT_FILE, gesamt, archiv);
   } catch {
@@ -329,6 +345,7 @@ for (let lauf = startLauf; lauf <= maxVersuche && gueltige < gueltigeZiel; lauf 
   sichereZwischenstand();
 }
 gesamt.gewaehlt = gewaehlt ? gewaehlt.lauf : null;
+gesamt.laufDauerS = gewaehlt && Number.isFinite(Number(gewaehlt.dauerS)) ? Number(gewaehlt.dauerS) : null;
 const zielErreicht = Boolean(gewaehlt && gueltige >= gueltigeZiel);
 gesamt.abgeschlossen = zielErreicht;
 gesamt.abschlussMeldung = zielErreicht
@@ -338,12 +355,15 @@ gesamt.zuletztAktualisiert = new Date().toISOString();
 let archiv = null;
 if (zielErreicht) {
   try {
-    archiv = archiviereLaufbericht(OUT_FILE, gesamt);
+    archiv = archiviereLaufbericht(OUT_FILE, gesamt, { basisDir: ROOT });
+    if (archiv?.meldung) gesamt.abschlussMeldung = archiv.meldung;
   } catch (error) {
     console.warn(`Archivieren fehlgeschlagen: ${String(error?.message ?? error)}`);
+    gesamt.abschlussMeldung = abschlussMeldungErweitert(gesamt.abschlussMeldung, gesamt.laufDauerS, null);
     sichereZwischenstand();
   }
 } else {
+  gesamt.abschlussMeldung = abschlussMeldungErweitert(gesamt.abschlussMeldung, gesamt.laufDauerS, null);
   sichereZwischenstand();
 }
 try {
@@ -352,5 +372,5 @@ try {
   // Abschlussmeldung ist Zusatzinformation.
 }
 console.log(gesamt.abschlussMeldung);
-if (archiv?.archiviert) console.log(`Bericht archiviert: ${archiv.datei}`);
+if (archiv?.archiviert) console.log(`Bericht archiviert: ${archiv.relativerPfad ?? archiv.datei}`);
 process.exit(zielErreicht ? 0 : 1);

@@ -233,7 +233,35 @@ export function fortsetzungAusBericht(bericht, optionen = {}) {
   };
 }
 
-/** W35 P5: Erfolgreichen Laufbericht atomar ins Archiv rotieren und aktive Datei entfernen. */
+/** W36 P5: Relative Archivangabe (POSIX-Trenner) fuer Meldung und Bericht. */
+export function relativerArchivPfad(datei, basisDir = process.cwd()) {
+  if (!datei) return null;
+  return path.relative(basisDir || process.cwd(), datei).split(path.sep).join("/");
+}
+
+/** W36 P5: Abschlussmeldung um Laufdauer und relativen Archivpfad ergaenzen. */
+export function abschlussMeldungErweitert(meldung, dauerS, archivPfad = null) {
+  const basis = String(meldung ?? "").trim().replace(/[.;]+$/, "");
+  const zusatz = [];
+  const dauer = Number(dauerS);
+  if (dauerS !== null && dauerS !== undefined && Number.isFinite(dauer) && dauer >= 0) zusatz.push(`Laufdauer ${dauer} s`);
+  if (archivPfad) zusatz.push(`Archiv ${archivPfad}`);
+  if (zusatz.length === 0) return basis ? `${basis}.` : "";
+  return basis ? `${basis}; ${zusatz.join(", ")}.` : `${zusatz.join(", ")}.`;
+}
+
+/** W36 P5: Maximal die letzten 10 Archivdateien behalten. */
+export const ARCHIV_MAX_DATEIEN = 10;
+
+function laufDauerAusBericht(gesamt) {
+  if (gesamt?.laufDauerS !== null && gesamt?.laufDauerS !== undefined && Number.isFinite(Number(gesamt.laufDauerS))) {
+    return Number(gesamt.laufDauerS);
+  }
+  const gewaehlt = Array.isArray(gesamt?.laeufe) ? gesamt.laeufe.find((l) => l?.lauf === gesamt?.gewaehlt) : null;
+  return Number.isFinite(Number(gewaehlt?.dauerS)) ? Number(gewaehlt.dauerS) : null;
+}
+
+/** W35 P5/W36 P5: Erfolgreichen Laufbericht atomar ins Archiv rotieren, aktive Datei entfernen und auf 10 Dateien begrenzen. */
 export function archiviereLaufbericht(outFile, gesamt, optionen = {}) {
   if (!gesamt || gesamt.abgeschlossen !== true) {
     return { archiviert: false, datei: null, aktivEntfernt: false, grund: "ziel-nicht-erreicht" };
@@ -247,15 +275,57 @@ export function archiviereLaufbericht(outFile, gesamt, optionen = {}) {
     datei = path.join(archivDir, `burner-laeufe-${stamp}-${nr}.json`);
     nr += 1;
   }
+  const relativerPfad = relativerArchivPfad(datei, optionen.basisDir || process.cwd());
+  const laufDauerS = laufDauerAusBericht(gesamt);
+  const meldung = abschlussMeldungErweitert(gesamt.abschlussMeldung, laufDauerS, relativerPfad);
+  const inhalt = { ...gesamt, abschlussMeldung: meldung, laufDauerS, archivPfad: relativerPfad };
   const tmp = `${datei}.tmp-${process.pid}`;
-  fs.writeFileSync(tmp, JSON.stringify(gesamt, null, 2));
+  fs.writeFileSync(tmp, JSON.stringify(inhalt, null, 2));
   fs.renameSync(tmp, datei);
   let aktivEntfernt = false;
   if (fs.existsSync(outFile)) {
     fs.rmSync(outFile, { force: true });
     aktivEntfernt = true;
   }
-  return { archiviert: true, datei, aktivEntfernt, grund: "ziel-erreicht", zeit: new Date().toISOString() };
+  const maxDateien = Math.max(1, Math.floor(Number(optionen.maxArchivDateien) || ARCHIV_MAX_DATEIEN));
+  const entfernt = [];
+  try {
+    const vorhanden = fs
+      .readdirSync(archivDir)
+      .filter((n) => /^burner-laeufe-.*\.json$/.test(n))
+      .map((n) => {
+        const voll = path.join(archivDir, n);
+        let mtimeMs = 0;
+        try {
+          mtimeMs = fs.statSync(voll).mtimeMs;
+        } catch {
+          mtimeMs = 0;
+        }
+        return { voll, name: n, mtimeMs };
+      })
+      .sort((a, b) => b.mtimeMs - a.mtimeMs || b.name.localeCompare(a.name));
+    for (const alt of vorhanden.slice(maxDateien)) {
+      try {
+        fs.rmSync(alt.voll, { force: true });
+        entfernt.push(alt.voll);
+      } catch {
+        // Einzelne Datei bleibt liegen; naechster Lauf raeumt weiter auf.
+      }
+    }
+  } catch {
+    // Aufraeumen ist Zusatz; der Bericht ist geschrieben.
+  }
+  return {
+    archiviert: true,
+    datei,
+    relativerPfad,
+    meldung,
+    laufDauerS,
+    entfernt,
+    aktivEntfernt,
+    grund: "ziel-erreicht",
+    zeit: new Date().toISOString(),
+  };
 }
 
 /** W35 P5: Fuer die Fortsetzung zuerst aktive Datei, sonst den neuesten archivierten Bericht nutzen. */
@@ -312,6 +382,7 @@ export function aktualisiereUebersichtAbschluss(uebersichtDatei, gesamt, archiv 
     zeit: new Date().toISOString(),
     archiviert: Boolean(archiv?.archiviert),
     archivDatei: archiv?.archiviert ? (archiv?.datei ?? null) : null,
+    archivPfad: archiv?.archiviert ? (archiv?.relativerPfad ?? null) : null,
   };
   fs.mkdirSync(path.dirname(uebersichtDatei), { recursive: true });
   const tmp = `${uebersichtDatei}.tmp-${process.pid}`;
@@ -335,6 +406,8 @@ export function leseLetztenAbschluss(outFile) {
     quelle: quelle.quelle,
     datei: quelle.datei,
     archivDatei: quelle.quelle === "archiv" ? quelle.datei : null,
+    archivPfad: b.archivPfad ?? null,
+    laufDauerS: Number.isFinite(Number(b.laufDauerS)) ? Number(b.laufDauerS) : null,
   };
 }
 
