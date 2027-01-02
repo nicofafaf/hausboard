@@ -1,8 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 /**
- * W32 P5: Kurze Bildcache-Rotprobe.
- * Nur zwei betroffene Bildpunkte werden im echten Browser aufgenommen:
+ * W32 P5 / W34 P5: Kurze Bildcache-Rotprobe.
+ * Zwei betroffene Bildpunkte werden im echten Browser aufgenommen. Jeder
+ * Punkt erzeugt zuerst eine echte Kopie (Trefferquote > 0), danach wird mit
+ * absichtlich vertauschtem Schluessel ein Trefferfehler nachgewiesen:
  *  - /test-dialoge?test_dialog=fehler (Handy DE, geteilter Blickpunkt
  *    fehlerzustande-handy-de aus w7-p5/w8-p4)
  *  - / (Handy EN, Startseite handy-en-start aus w8-p1)
@@ -38,6 +40,9 @@ export function urteilBildcacheKurz(ergebnis) {
   const dauerS = Number(ergebnis?.dauerS);
   const trefferfehler = Number(ergebnis?.trefferfehler) || 0;
   const kopien = Number(ergebnis?.kopien) || 0;
+  const trefferquote = Number.isFinite(Number(ergebnis?.trefferquote))
+    ? Number(ergebnis.trefferquote)
+    : (Number(ergebnis?.shots) > 0 ? Number((kopien / Number(ergebnis.shots)).toFixed(3)) : 0);
   const faelle = Array.isArray(ergebnis?.faelle) ? ergebnis.faelle : [];
   if (!(dauerS < BILDCACHE_KURZ_MAX_S)) gruende.push(`Dauer ${Number.isFinite(dauerS) ? dauerS.toFixed(2) : "?"} s nicht unter ${BILDCACHE_KURZ_MAX_S} s`);
   if (faelle.length !== BILDCACHE_KURZ_FAELLE.length) gruende.push(`nur ${faelle.length}/${BILDCACHE_KURZ_FAELLE.length} Bildpunkte gelaufen`);
@@ -48,7 +53,8 @@ export function urteilBildcacheKurz(ergebnis) {
     else if (typeof gelaufen === "object" && !(Number(gelaufen.shots) >= 3)) gruende.push(`Bildpunkt ${fall.id}: ${gelaufen.shots ?? 0} statt mindestens 3 Aufnahmen`);
   }
   if (trefferfehler < BILDCACHE_KURZ_FAELLE.length) gruende.push(`nur ${trefferfehler} Trefferfehler statt mindestens ${BILDCACHE_KURZ_FAELLE.length}`);
-  if (kopien !== 0) gruende.push(`${kopien} Kopien trotz vertauschtem Schluessel`);
+  if (kopien < 1) gruende.push(`keine echte Kopie (${kopien} Kopien, Trefferquote ${trefferquote})`);
+  if (!(trefferquote > 0)) gruende.push(`Trefferquote ${trefferquote} nicht groesser als 0`);
   if (ergebnis?.fehler) gruende.push(String(ergebnis.fehler).slice(0, 180));
   return {
     ok: gruende.length === 0,
@@ -57,6 +63,7 @@ export function urteilBildcacheKurz(ergebnis) {
     unter20s: Number.isFinite(dauerS) && dauerS < BILDCACHE_KURZ_MAX_S,
     trefferfehler,
     kopien,
+    trefferquote,
     faelle: faelle.map(fallId).filter(Boolean),
   };
 }
@@ -96,6 +103,25 @@ export function bildcacheProtokollEintrag(ergebnis) {
   };
 }
 
+/** W34 P5: Auswertung ueber die letzten Laeufe (Standard: 10). */
+export function bildcacheProtokollAuswertung(daten, maxLaeufe = 10) {
+  const alle = Array.isArray(daten?.laeufe) ? daten.laeufe : [];
+  const letzte = alle.slice(-Math.max(1, Number(maxLaeufe) || 10));
+  const quoten = letzte.map((e) => Number(e?.trefferquote)).filter(Number.isFinite);
+  const kopienSumme = letzte.reduce((s, e) => s + (Number(e?.metrik?.kopien) || 0), 0);
+  const trefferfehlerSumme = letzte.reduce((s, e) => s + (Number(e?.metrik?.trefferfehler) || 0), 0);
+  const summeQuote = quoten.reduce((s, q) => s + q, 0);
+  return {
+    anzahl: letzte.length,
+    davonOk: letzte.filter((e) => e?.ok).length,
+    letzteTrefferquote: quoten.length > 0 ? quoten[quoten.length - 1] : null,
+    mittlereTrefferquote: quoten.length > 0 ? Number((summeQuote / quoten.length).toFixed(3)) : null,
+    besteTrefferquote: quoten.length > 0 ? Math.max(...quoten) : null,
+    kopienSumme,
+    trefferfehlerSumme,
+  };
+}
+
 export function schreibeBildcacheProtokoll(datei, lauf, maxLaeufe = 50) {
   let laeufe = [];
   try {
@@ -108,12 +134,14 @@ export function schreibeBildcacheProtokoll(datei, lauf, maxLaeufe = 50) {
   if (laeufe.length > maxLaeufe) laeufe = laeufe.slice(-maxLaeufe);
   fs.mkdirSync(path.dirname(datei), { recursive: true });
   const tmp = `${datei}.tmp-${process.pid}`;
+  const auswertung = bildcacheProtokollAuswertung({ laeufe }, 10);
   fs.writeFileSync(
     tmp,
     JSON.stringify(
       {
         hinweis:
-          "W33 P5: dauerhaftes Protokoll der kurzen Bildcache-Rotprobe im Standard-Wellenlauf; Trefferquote = Kopien / Aufnahmen je Bildpunkt, dazu Trefferfehler, Laufzeit, Last und eigene Burner vorher/nachher.",
+          "W34 P5: dauerhaftes Protokoll der kurzen Bildcache-Rotprobe im Standard-Wellenlauf; Trefferquote = Kopien / Aufnahmen je Bildpunkt, dazu Auswertung der letzten 10 Laeufe, Trefferfehler, Laufzeit, Last und eigene Burner vorher/nachher.",
+        auswertung,
         laeufe,
       },
       null,
@@ -121,5 +149,5 @@ export function schreibeBildcacheProtokoll(datei, lauf, maxLaeufe = 50) {
     ),
   );
   fs.renameSync(tmp, datei);
-  return { datei, laeufe: laeufe.length };
+  return { datei, laeufe: laeufe.length, auswertung };
 }

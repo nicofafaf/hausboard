@@ -1119,7 +1119,7 @@ if (bildcacheRotprobe) {
     .map((f) => `${f.fall}: ${f.shots} Aufnahmen, ${f.kopien} Kopien, ${f.trefferfehler} Trefferfehler, Trefferquote ${f.trefferquote ?? 0}`)
     .join("; ");
   console.log(
-    `Bildcache-Rotprobe: ${rp.ok ? "grün" : "rot"}, ${rp.dauerS ?? "?"} s, unter20s=${rp.unter20s}, Gesamt ${rp.metrik?.screenshots ?? 0} Aufnahmen / ${rp.metrik?.kopien ?? 0} Kopien / ${rp.metrik?.trefferfehler ?? 0} Trefferfehler, eigene Burner ${rp.last?.eigeneVorher ?? "?"} -> ${rp.last?.eigeneNachher ?? "?"}, Last ${rp.last?.start ?? "?"} -> ${rp.last?.ende ?? "?"}; ${punkte || "keine Bildpunkte"}.`,
+    `Bildcache-Rotprobe: ${rp.ok ? "grün" : "rot"}, ${rp.dauerS ?? "?"} s, unter20s=${rp.unter20s}, Gesamt ${rp.metrik?.screenshots ?? 0} Aufnahmen / ${rp.metrik?.kopien ?? 0} Kopien / ${rp.metrik?.trefferfehler ?? 0} Trefferfehler, Trefferquote ${rp.urteil?.trefferquote ?? 0}, eigene Burner ${rp.last?.eigeneVorher ?? "?"} -> ${rp.last?.eigeneNachher ?? "?"}, Last ${rp.last?.start ?? "?"} -> ${rp.last?.ende ?? "?"}; ${punkte || "keine Bildpunkte"}; Protokoll ${bildcacheProtokoll?.laeufe ?? "?"} Laeufe, Auswertung letzte ${bildcacheProtokoll?.auswertung?.anzahl ?? "?"}: ok ${bildcacheProtokoll?.auswertung?.davonOk ?? "?"}, Quote letzte ${bildcacheProtokoll?.auswertung?.letzteTrefferquote ?? "?"}, Mittel ${bildcacheProtokoll?.auswertung?.mittlereTrefferquote ?? "?"}, Kopien ${bildcacheProtokoll?.auswertung?.kopienSumme ?? "?"}.`,
   );
 }
 console.log(

@@ -74,10 +74,14 @@ export function fuehreBildcacheRotprobeAus({ root = process.cwd(), env = process
   const dauerS = Number(((Date.now() - t0) / 1000).toFixed(2));
   const endeLast = leseLast();
   const eigeneNachher = zaehleEigeneBurner();
+  const gesamteShots = Number(metrik?.screenshots) || faelle.reduce((s, f) => s + (Number(f.shots) || 0), 0);
+  const trefferquote = gesamteShots > 0 ? Number(((Number(metrik?.kopien) || 0) / gesamteShots).toFixed(3)) : 0;
   const urteil = urteilBildcacheKurz({
     dauerS,
     trefferfehler: metrik?.trefferfehler ?? 0,
     kopien: metrik?.kopien ?? 0,
+    trefferquote,
+    shots: gesamteShots,
     faelle,
     fehler,
   });

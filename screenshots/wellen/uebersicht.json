@@ -1,5 +1,5 @@
 {
-  "erstellt": "2027-01-02T13:41:46.460Z",
+  "erstellt": "2027-01-02T14:26:39.373Z",
   "filter": {
     "nur": null,
     "ab": null
@@ -11,210 +11,210 @@
   "startreihenfolge": [
     {
       "name": "w8-p1",
-      "gemessenMs": 130599,
-      "lastNormiertMs": 40787,
-      "last": 2.26
+      "gemessenMs": 133660,
+      "lastNormiertMs": 32020,
+      "last": 5.88
     },
     {
       "name": "w6-p5",
-      "gemessenMs": 63763,
-      "lastNormiertMs": 19663,
-      "last": 2.26
+      "gemessenMs": 67266,
+      "lastNormiertMs": 15849,
+      "last": 5.88
     },
     {
       "name": "w13-p2",
-      "gemessenMs": 42115,
-      "lastNormiertMs": 13223,
-      "last": 2.26
+      "gemessenMs": 41978,
+      "lastNormiertMs": 10170,
+      "last": 5.88
     },
     {
       "name": "w9-p4",
-      "gemessenMs": 26328,
-      "lastNormiertMs": 11145,
-      "last": 1.47
+      "gemessenMs": 38558,
+      "lastNormiertMs": 9891,
+      "last": 5.88
     },
     {
       "name": "w7-p4",
-      "gemessenMs": 31165,
-      "lastNormiertMs": 9617,
-      "last": 2.26
+      "gemessenMs": 33779,
+      "lastNormiertMs": 7903,
+      "last": 5.88
     },
     {
       "name": "w7-p3",
-      "gemessenMs": 24271,
-      "lastNormiertMs": 7738,
-      "last": 2.26
+      "gemessenMs": 25824,
+      "lastNormiertMs": 6197,
+      "last": 5.88
     },
     {
       "name": "w6-p6",
-      "gemessenMs": 7355,
-      "lastNormiertMs": 2090,
-      "last": 2.26
+      "gemessenMs": 8174,
+      "lastNormiertMs": 1810,
+      "last": 5.88
     },
     {
       "name": "w5-p3",
-      "gemessenMs": 5821,
-      "lastNormiertMs": 1950,
-      "last": 2.26
-    },
-    {
-      "name": "w6-p3",
-      "gemessenMs": 5117,
-      "lastNormiertMs": 1734,
-      "last": 2.26
-    },
-    {
-      "name": "w7-p2",
-      "gemessenMs": 4985,
-      "lastNormiertMs": 1680,
-      "last": 2.26
+      "gemessenMs": 5739,
+      "lastNormiertMs": 1456,
+      "last": 5.88
     },
     {
       "name": "w5-p4",
-      "gemessenMs": 5198,
-      "lastNormiertMs": 1659,
-      "last": 2.26
+      "gemessenMs": 5319,
+      "lastNormiertMs": 1292,
+      "last": 5.88
     },
     {
-      "name": "w5-p13",
-      "gemessenMs": 4910,
-      "lastNormiertMs": 1649,
-      "last": 2.26
+      "name": "w6-p3",
+      "gemessenMs": 5056,
+      "lastNormiertMs": 1292,
+      "last": 5.88
+    },
+    {
+      "name": "w7-p2",
+      "gemessenMs": 4696,
+      "lastNormiertMs": 1215,
+      "last": 5.88
     },
     {
       "name": "w5-p12",
-      "gemessenMs": 4957,
-      "lastNormiertMs": 1647,
-      "last": 2.26
+      "gemessenMs": 4758,
+      "lastNormiertMs": 1211,
+      "last": 5.88
     },
     {
-      "name": "w6-p12",
-      "gemessenMs": 4869,
-      "lastNormiertMs": 1615,
-      "last": 2.26
-    },
-    {
-      "name": "w5-p10",
-      "gemessenMs": 5081,
-      "lastNormiertMs": 1614,
-      "last": 2.26
+      "name": "w5-p13",
+      "gemessenMs": 4352,
+      "lastNormiertMs": 1147,
+      "last": 5.88
     },
     {
       "name": "w5-p5",
-      "gemessenMs": 4877,
-      "lastNormiertMs": 1600,
-      "last": 2.26
+      "gemessenMs": 4341,
+      "lastNormiertMs": 1124,
+      "last": 5.88
     },
     {
-      "name": "w6-p4",
-      "gemessenMs": 4772,
-      "lastNormiertMs": 1541,
-      "last": 2.26
-    },
-    {
-      "name": "w6-p10",
-      "gemessenMs": 4832,
-      "lastNormiertMs": 1482,
-      "last": 2.26
-    },
-    {
-      "name": "w5-p8",
-      "gemessenMs": 4277,
-      "lastNormiertMs": 1342,
-      "last": 2.26
-    },
-    {
-      "name": "w5-p2",
-      "gemessenMs": 3948,
-      "lastNormiertMs": 1293,
-      "last": 2.26
-    },
-    {
-      "name": "w5-p9",
-      "gemessenMs": 3828,
-      "lastNormiertMs": 1251,
-      "last": 2.26
+      "name": "w6-p12",
+      "gemessenMs": 4296,
+      "lastNormiertMs": 1124,
+      "last": 5.88
     },
     {
       "name": "w5-p7",
-      "gemessenMs": 3770,
-      "lastNormiertMs": 1224,
-      "last": 2.26
+      "gemessenMs": 4767,
+      "lastNormiertMs": 1102,
+      "last": 5.88
     },
     {
-      "name": "w6-p7",
-      "gemessenMs": 3559,
-      "lastNormiertMs": 1216,
-      "last": 2.26
+      "name": "w5-p10",
+      "gemessenMs": 4231,
+      "lastNormiertMs": 1095,
+      "last": 5.88
+    },
+    {
+      "name": "w5-p2",
+      "gemessenMs": 4480,
+      "lastNormiertMs": 1073,
+      "last": 5.88
+    },
+    {
+      "name": "w5-p9",
+      "gemessenMs": 4421,
+      "lastNormiertMs": 1052,
+      "last": 5.88
+    },
+    {
+      "name": "w6-p4",
+      "gemessenMs": 3789,
+      "lastNormiertMs": 1009,
+      "last": 5.88
+    },
+    {
+      "name": "w6-p10",
+      "gemessenMs": 3621,
+      "lastNormiertMs": 946,
+      "last": 5.88
     },
     {
       "name": "w6-p9",
-      "gemessenMs": 3540,
-      "lastNormiertMs": 1171,
-      "last": 2.26
+      "gemessenMs": 3698,
+      "lastNormiertMs": 914,
+      "last": 5.88
     },
     {
-      "name": "w5-p11",
-      "gemessenMs": 3600,
-      "lastNormiertMs": 1149,
-      "last": 2.26
-    },
-    {
-      "name": "w5-p1",
-      "gemessenMs": 3556,
-      "lastNormiertMs": 1136,
-      "last": 2.26
-    },
-    {
-      "name": "w6-p1",
-      "gemessenMs": 3676,
-      "lastNormiertMs": 1123,
-      "last": 2.26
-    },
-    {
-      "name": "w6-p2",
-      "gemessenMs": 3271,
-      "lastNormiertMs": 1099,
-      "last": 2.26
+      "name": "w5-p8",
+      "gemessenMs": 3429,
+      "lastNormiertMs": 891,
+      "last": 5.88
     },
     {
       "name": "w6-p11",
-      "gemessenMs": 3506,
-      "lastNormiertMs": 1097,
-      "last": 2.26
+      "gemessenMs": 3521,
+      "lastNormiertMs": 849,
+      "last": 5.88
+    },
+    {
+      "name": "w6-p7",
+      "gemessenMs": 3135,
+      "lastNormiertMs": 839,
+      "last": 5.88
+    },
+    {
+      "name": "w5-p11",
+      "gemessenMs": 3227,
+      "lastNormiertMs": 817,
+      "last": 5.88
     },
     {
       "name": "w5-p6",
-      "gemessenMs": 3433,
-      "lastNormiertMs": 1048,
-      "last": 2.26
+      "gemessenMs": 3390,
+      "lastNormiertMs": 809,
+      "last": 5.88
+    },
+    {
+      "name": "w5-p1",
+      "gemessenMs": 3114,
+      "lastNormiertMs": 795,
+      "last": 5.88
+    },
+    {
+      "name": "w6-p2",
+      "gemessenMs": 3021,
+      "lastNormiertMs": 785,
+      "last": 5.88
+    },
+    {
+      "name": "w6-p1",
+      "gemessenMs": 3126,
+      "lastNormiertMs": 781,
+      "last": 5.88
     },
     {
       "name": "w6-p8",
-      "gemessenMs": 656,
-      "lastNormiertMs": 185,
-      "last": 2.26
-    },
-    {
-      "name": "w8-p2",
-      "gemessenMs": 87,
-      "lastNormiertMs": 25,
-      "last": 2.26
+      "gemessenMs": 668,
+      "lastNormiertMs": 150,
+      "last": 5.88
     },
     {
       "name": "w7-p1",
-      "gemessenMs": 79,
-      "lastNormiertMs": 20,
-      "last": 2.26
+      "gemessenMs": 86,
+      "lastNormiertMs": 18,
+      "last": 5.88
+    },
+    {
+      "name": "w8-p2",
+      "gemessenMs": 75,
+      "lastNormiertMs": 18,
+      "last": 5.88
     }
   ],
   "last": {
-    "vorher": 2.61,
-    "nachher": 9.16,
+    "vorher": 2.51,
+    "nachher": 10.06,
     "eigenVorher": 0,
     "eigenNachher": 0,
-    "fremdVorher": 2.61,
-    "fremdNachher": 9.16,
+    "fremdVorher": 2.51,
+    "fremdNachher": 10.06,
     "momentanVorher": 0,
     "momentanNachher": 0,
     "momentanEigenVorher": 0,
@@ -224,7 +224,7 @@
     "momentanArtVorher": "lastarm",
     "momentanArtNachher": "lastarm",
     "runnableVorher": 1,
-    "runnableNachher": 2,
+    "runnableNachher": 1,
     "artVorher": "lastarm",
     "artNachher": "lastarm",
     "art": "lastarm",
@@ -234,11 +234,11 @@
     "intervallMs": 10000,
     "punkte": [
       {
-        "tMs": 104,
+        "tMs": 110,
         "last": {
-          "gesamt": 2.61,
+          "gesamt": 2.51,
           "eigen": 0,
-          "fremd": 2.61,
+          "fremd": 2.51,
           "art": "lastarm"
         },
         "runnable": 1,
@@ -253,166 +253,64 @@
       {
         "tMs": 10131,
         "last": {
-          "gesamt": 4.84,
-          "eigen": 4,
-          "fremd": 0.84,
-          "art": "eigen"
-        },
-        "runnable": 13,
-        "harness": 7,
-        "momentan": {
-          "gesamt": 6,
-          "eigen": 4,
-          "fremd": 2,
-          "art": "eigen"
-        }
-      },
-      {
-        "tMs": 20164,
-        "last": {
-          "gesamt": 6.95,
-          "eigen": 4,
-          "fremd": 2.95,
-          "art": "gemischt"
-        },
-        "runnable": 16,
-        "harness": 12,
-        "momentan": {
-          "gesamt": 4,
-          "eigen": 4,
-          "fremd": 0,
-          "art": "eigen"
-        }
-      },
-      {
-        "tMs": 30157,
-        "last": {
-          "gesamt": 8.98,
-          "eigen": 4,
-          "fremd": 4.98,
-          "art": "gemischt"
-        },
-        "runnable": 17,
-        "harness": 10,
-        "momentan": {
-          "gesamt": 7,
-          "eigen": 4,
-          "fremd": 3,
-          "art": "gemischt"
-        }
-      },
-      {
-        "tMs": 40150,
-        "last": {
-          "gesamt": 10.03,
-          "eigen": 4,
-          "fremd": 6.03,
-          "art": "gemischt"
-        },
-        "runnable": 20,
-        "harness": 10,
-        "momentan": {
-          "gesamt": 10,
-          "eigen": 4,
-          "fremd": 6,
-          "art": "gemischt"
-        }
-      },
-      {
-        "tMs": 50183,
-        "last": {
-          "gesamt": 12.14,
-          "eigen": 4,
-          "fremd": 8.14,
-          "art": "gemischt"
-        },
-        "runnable": 15,
-        "harness": 7,
-        "momentan": {
-          "gesamt": 8,
-          "eigen": 4,
-          "fremd": 4,
-          "art": "gemischt"
-        }
-      },
-      {
-        "tMs": 60170,
-        "last": {
-          "gesamt": 12.96,
-          "eigen": 4,
-          "fremd": 8.96,
-          "art": "gemischt"
-        },
-        "runnable": 22,
-        "harness": 10,
-        "momentan": {
-          "gesamt": 12,
-          "eigen": 4,
-          "fremd": 8,
-          "art": "gemischt"
-        }
-      },
-      {
-        "tMs": 70156,
-        "last": {
-          "gesamt": 13.44,
-          "eigen": 4,
-          "fremd": 9.44,
-          "art": "gemischt"
-        },
-        "runnable": 15,
-        "harness": 7,
-        "momentan": {
-          "gesamt": 8,
-          "eigen": 4,
-          "fremd": 4,
-          "art": "gemischt"
-        }
-      },
-      {
-        "tMs": 80178,
-        "last": {
-          "gesamt": 13.86,
-          "eigen": 4,
-          "fremd": 9.86,
-          "art": "gemischt"
-        },
-        "runnable": 23,
-        "harness": 13,
-        "momentan": {
-          "gesamt": 10,
-          "eigen": 4,
-          "fremd": 6,
-          "art": "gemischt"
-        }
-      },
-      {
-        "tMs": 90165,
-        "last": {
-          "gesamt": 14.71,
-          "eigen": 4,
-          "fremd": 10.71,
-          "art": "gemischt"
-        },
-        "runnable": 17,
-        "harness": 14,
-        "momentan": {
-          "gesamt": 3,
-          "eigen": 3,
-          "fremd": 0,
-          "art": "eigen"
-        }
-      },
-      {
-        "tMs": 100168,
-        "last": {
-          "gesamt": 14.87,
+          "gesamt": 4.3,
           "eigen": 0,
-          "fremd": 14.87,
+          "fremd": 4.3,
           "art": "lastarm"
         },
-        "runnable": 26,
-        "harness": 11,
+        "runnable": 15,
+        "harness": 5,
+        "momentan": {
+          "gesamt": 10,
+          "eigen": 0,
+          "fremd": 10,
+          "art": "fremd"
+        }
+      },
+      {
+        "tMs": 20143,
+        "last": {
+          "gesamt": 7.59,
+          "eigen": 0,
+          "fremd": 7.59,
+          "art": "lastarm"
+        },
+        "runnable": 18,
+        "harness": 7,
+        "momentan": {
+          "gesamt": 11,
+          "eigen": 0,
+          "fremd": 11,
+          "art": "fremd"
+        }
+      },
+      {
+        "tMs": 30147,
+        "last": {
+          "gesamt": 8.12,
+          "eigen": 0,
+          "fremd": 8.12,
+          "art": "lastarm"
+        },
+        "runnable": 13,
+        "harness": 8,
+        "momentan": {
+          "gesamt": 5,
+          "eigen": 0,
+          "fremd": 5,
+          "art": "fremd"
+        }
+      },
+      {
+        "tMs": 40152,
+        "last": {
+          "gesamt": 9.17,
+          "eigen": 0,
+          "fremd": 9.17,
+          "art": "lastarm"
+        },
+        "runnable": 24,
+        "harness": 9,
         "momentan": {
           "gesamt": 15,
           "eigen": 0,
@@ -421,66 +319,151 @@
         }
       },
       {
-        "tMs": 110161,
+        "tMs": 50146,
         "last": {
-          "gesamt": 14.98,
-          "eigen": 0,
-          "fremd": 14.98,
-          "art": "lastarm"
+          "gesamt": 10.04,
+          "eigen": 2,
+          "fremd": 8.04,
+          "art": "gemischt"
+        },
+        "runnable": 16,
+        "harness": 8,
+        "momentan": {
+          "gesamt": 8,
+          "eigen": 2,
+          "fremd": 6,
+          "art": "gemischt"
+        }
+      },
+      {
+        "tMs": 60146,
+        "last": {
+          "gesamt": 11.62,
+          "eigen": 2,
+          "fremd": 9.62,
+          "art": "gemischt"
         },
         "runnable": 14,
-        "harness": 5,
+        "harness": 9,
         "momentan": {
-          "gesamt": 9,
-          "eigen": 0,
-          "fremd": 9,
-          "art": "fremd"
+          "gesamt": 5,
+          "eigen": 2,
+          "fremd": 3,
+          "art": "gemischt"
         }
       },
       {
-        "tMs": 120160,
+        "tMs": 70161,
         "last": {
-          "gesamt": 14.59,
-          "eigen": 0,
-          "fremd": 14.59,
-          "art": "lastarm"
+          "gesamt": 12.67,
+          "eigen": 4,
+          "fremd": 8.67,
+          "art": "gemischt"
         },
-        "runnable": 12,
-        "harness": 5,
+        "runnable": 15,
+        "harness": 8,
         "momentan": {
           "gesamt": 7,
-          "eigen": 0,
-          "fremd": 7,
-          "art": "fremd"
+          "eigen": 4,
+          "fremd": 3,
+          "art": "gemischt"
         }
       },
       {
-        "tMs": 130159,
+        "tMs": 80142,
         "last": {
-          "gesamt": 13.73,
-          "eigen": 0,
-          "fremd": 13.73,
-          "art": "lastarm"
+          "gesamt": 12.71,
+          "eigen": 4,
+          "fremd": 8.71,
+          "art": "gemischt"
         },
-        "runnable": 17,
-        "harness": 5,
+        "runnable": 14,
+        "harness": 10,
         "momentan": {
-          "gesamt": 12,
-          "eigen": 0,
-          "fremd": 12,
-          "art": "fremd"
+          "gesamt": 4,
+          "eigen": 4,
+          "fremd": 0,
+          "art": "eigen"
         }
       },
       {
-        "tMs": 140155,
+        "tMs": 90148,
         "last": {
-          "gesamt": 12.59,
+          "gesamt": 13.46,
+          "eigen": 8,
+          "fremd": 5.46,
+          "art": "gemischt"
+        },
+        "runnable": 18,
+        "harness": 15,
+        "momentan": {
+          "gesamt": 3,
+          "eigen": 3,
+          "fremd": 0,
+          "art": "eigen"
+        }
+      },
+      {
+        "tMs": 100159,
+        "last": {
+          "gesamt": 14.13,
+          "eigen": 8,
+          "fremd": 6.13,
+          "art": "gemischt"
+        },
+        "runnable": 20,
+        "harness": 13,
+        "momentan": {
+          "gesamt": 7,
+          "eigen": 7,
+          "fremd": 0,
+          "art": "eigen"
+        }
+      },
+      {
+        "tMs": 110151,
+        "last": {
+          "gesamt": 13.25,
           "eigen": 0,
-          "fremd": 12.59,
+          "fremd": 13.25,
           "art": "lastarm"
         },
         "runnable": 2,
-        "harness": 2,
+        "harness": 1,
+        "momentan": {
+          "gesamt": 1,
+          "eigen": 0,
+          "fremd": 1,
+          "art": "lastarm"
+        }
+      },
+      {
+        "tMs": 120156,
+        "last": {
+          "gesamt": 13.19,
+          "eigen": 0,
+          "fremd": 13.19,
+          "art": "lastarm"
+        },
+        "runnable": 14,
+        "harness": 4,
+        "momentan": {
+          "gesamt": 10,
+          "eigen": 0,
+          "fremd": 10,
+          "art": "fremd"
+        }
+      },
+      {
+        "tMs": 130148,
+        "last": {
+          "gesamt": 12.89,
+          "eigen": 0,
+          "fremd": 12.89,
+          "art": "lastarm"
+        },
+        "runnable": 1,
+        "harness": 1,
         "momentan": {
           "gesamt": 0,
           "eigen": 0,
@@ -489,11 +472,28 @@
         }
       },
       {
-        "tMs": 152151,
+        "tMs": 140148,
         "last": {
-          "gesamt": 9.87,
+          "gesamt": 11.69,
           "eigen": 0,
-          "fremd": 9.87,
+          "fremd": 11.69,
+          "art": "lastarm"
+        },
+        "runnable": 1,
+        "harness": 1,
+        "momentan": {
+          "gesamt": 0,
+          "eigen": 0,
+          "fremd": 0,
+          "art": "lastarm"
+        }
+      },
+      {
+        "tMs": 152922,
+        "last": {
+          "gesamt": 10.85,
+          "eigen": 0,
+          "fremd": 10.85,
           "art": "lastarm"
         },
         "runnable": 3,
@@ -506,11 +506,11 @@
         }
       },
       {
-        "tMs": 155939,
+        "tMs": 156340,
         "last": {
-          "gesamt": 9.16,
+          "gesamt": 10.06,
           "eigen": 0,
-          "fremd": 9.16,
+          "fremd": 10.06,
           "art": "lastarm"
         },
         "runnable": 1,
@@ -525,13 +525,13 @@
     ],
     "zusammenfassung": {
       "punkte": 17,
-      "eigenMax": 4,
-      "fremdMax": 14.98,
-      "fremdMittel": 9.08,
+      "eigenMax": 8,
+      "fremdMax": 13.25,
+      "fremdMittel": 8.84,
       "momentanFremdMax": 15,
-      "momentanFremdMittel": 4.53,
-      "momentanHarnessMax": 14,
-      "momentanHarnessMittel": 7.18
+      "momentanFremdMittel": 3.82,
+      "momentanHarnessMax": 15,
+      "momentanHarnessMittel": 6.06
     }
   },
   "dbTemplate": {
@@ -539,14 +539,14 @@
     "treffer": 2,
     "zugriffe": 2,
     "trefferquote": 1,
-    "aufraeumenMs": 1,
+    "aufraeumenMs": 0,
     "aufraeumenAufrufe": 2,
     "entfernt": 0,
     "lockMaxMs": 120000,
     "cacheDir": "/workspace/chats/cff691880753e6c1cff0d2ac/.cache/tv-db",
     "vorwaermen": {
       "gebaut": false,
-      "ms": 3,
+      "ms": 5,
       "cacheDir": "/workspace/chats/cff691880753e6c1cff0d2ac/.cache/tv-db"
     }
   },
@@ -557,14 +557,11 @@
     "minAufeinanderfolgende": 2,
     "grenzeMomentanFremd": 20,
     "minMomentanAufeinanderfolgende": 3,
-    "maxFolge": 3,
+    "maxFolge": 0,
     "maxFolgeMomentan": 0,
     "verworfen": false,
     "durch": [],
-    "stelle": {
-      "tMs": 110161,
-      "fremd": 14.98
-    },
+    "stelle": null,
     "stelleMomentan": null,
     "grund": "kein 12-Burner-Lauf",
     "fruehAbgebrochen": false,
@@ -573,12 +570,12 @@
   "queueE2e": null,
   "kosten": {
     "modus": "geteilt",
-    "browserMs": 2510,
+    "browserMs": 1860,
     "browserAufrufe": 25,
-    "kontextMs": 22158,
-    "kontexte": 129,
-    "seiten": 250,
-    "screenshotMs": 43422,
+    "kontextMs": 10506,
+    "kontexte": 135,
+    "seiten": 256,
+    "screenshotMs": 34949,
     "screenshots": 95,
     "kopien": 3,
     "trefferfehler": 0,
@@ -596,11 +593,11 @@
       {
         "script": "w8-p1-check.mjs",
         "modus": "geteilt",
-        "browserS": 0.12,
+        "browserS": 0.16,
         "browserAufrufe": 2,
-        "kontextS": 2.11,
-        "kontexte": 35,
-        "screenshotS": 17.34,
+        "kontextS": 1.46,
+        "kontexte": 41,
+        "screenshotS": 15.65,
         "screenshots": 50,
         "kopien": 2,
         "trefferfehler": 0
@@ -608,11 +605,11 @@
       {
         "script": "w7-p1-generate.mjs",
         "modus": "geteilt",
-        "browserS": 0.23,
+        "browserS": 0.16,
         "browserAufrufe": 2,
-        "kontextS": 0.39,
+        "kontextS": 0.05,
         "kontexte": 4,
-        "screenshotS": 16.34,
+        "screenshotS": 9.19,
         "screenshots": 18,
         "kopien": 0,
         "trefferfehler": 0
@@ -620,11 +617,11 @@
       {
         "script": "w8-p4-check.mjs",
         "modus": "geteilt",
-        "browserS": 0.44,
+        "browserS": 0.18,
         "browserAufrufe": 3,
-        "kontextS": 10.47,
+        "kontextS": 2.73,
         "kontexte": 27,
-        "screenshotS": 8.46,
+        "screenshotS": 8.91,
         "screenshots": 24,
         "kopien": 0,
         "trefferfehler": 0
@@ -632,11 +629,11 @@
       {
         "script": "w13-p2-minigame-echt-check.mjs",
         "modus": "geteilt",
-        "browserS": 0.22,
+        "browserS": 0.16,
         "browserAufrufe": 2,
-        "kontextS": 0.27,
+        "kontextS": 0.62,
         "kontexte": 2,
-        "screenshotS": 1.2,
+        "screenshotS": 1.09,
         "screenshots": 2,
         "kopien": 0,
         "trefferfehler": 0
@@ -646,9 +643,9 @@
         "modus": "geteilt",
         "browserS": 0.13,
         "browserAufrufe": 2,
-        "kontextS": 0.51,
+        "kontextS": 0.18,
         "kontexte": 4,
-        "screenshotS": 0.1,
+        "screenshotS": 0.11,
         "screenshots": 1,
         "kopien": 1,
         "trefferfehler": 0
@@ -656,22 +653,10 @@
       {
         "script": "w6-p5-check.mjs",
         "modus": "geteilt",
-        "browserS": 0.13,
+        "browserS": 0.14,
         "browserAufrufe": 2,
-        "kontextS": 5.43,
+        "kontextS": 3.11,
         "kontexte": 36,
-        "screenshotS": 0,
-        "screenshots": 0,
-        "kopien": 0,
-        "trefferfehler": 0
-      },
-      {
-        "script": "w7-p4-check.mjs",
-        "modus": "geteilt",
-        "browserS": 0.26,
-        "browserAufrufe": 2,
-        "kontextS": 1.62,
-        "kontexte": 6,
         "screenshotS": 0,
         "screenshots": 0,
         "kopien": 0,
@@ -680,9 +665,9 @@
       {
         "script": "w8-p3-check.mjs",
         "modus": "geteilt",
-        "browserS": 0.19,
+        "browserS": 0.29,
         "browserAufrufe": 2,
-        "kontextS": 0.74,
+        "kontextS": 1.53,
         "kontexte": 7,
         "screenshotS": 0,
         "screenshots": 0,
@@ -690,12 +675,12 @@
         "trefferfehler": 0
       },
       {
-        "script": "w9-p2-check.mjs",
+        "script": "w7-p4-check.mjs",
         "modus": "geteilt",
-        "browserS": 0.18,
+        "browserS": 0.12,
         "browserAufrufe": 2,
-        "kontextS": 0.23,
-        "kontexte": 3,
+        "kontextS": 0.39,
+        "kontexte": 6,
         "screenshotS": 0,
         "screenshots": 0,
         "kopien": 0,
@@ -704,10 +689,10 @@
       {
         "script": "w9-p2-check.mjs",
         "modus": "geteilt",
-        "browserS": 0.27,
+        "browserS": 0.12,
         "browserAufrufe": 2,
-        "kontextS": 0.21,
-        "kontexte": 1,
+        "kontextS": 0.15,
+        "kontexte": 3,
         "screenshotS": 0,
         "screenshots": 0,
         "kopien": 0,
@@ -716,7 +701,7 @@
       {
         "script": "w7-p3-check.mjs",
         "modus": "geteilt",
-        "browserS": 0.19,
+        "browserS": 0.12,
         "browserAufrufe": 2,
         "kontextS": 0.15,
         "kontexte": 3,
@@ -730,7 +715,19 @@
         "modus": "geteilt",
         "browserS": 0.17,
         "browserAufrufe": 2,
-        "kontextS": 0.03,
+        "kontextS": 0.1,
+        "kontexte": 1,
+        "screenshotS": 0,
+        "screenshots": 0,
+        "kopien": 0,
+        "trefferfehler": 0
+      },
+      {
+        "script": "w9-p2-check.mjs",
+        "modus": "geteilt",
+        "browserS": 0.1,
+        "browserAufrufe": 2,
+        "kontextS": 0.02,
         "kontexte": 1,
         "screenshotS": 0,
         "screenshots": 0,
@@ -750,7 +747,7 @@
         "trefferfehler": 0
       }
     ],
-    "browserStartMs": 38
+    "browserStartMs": 62
   },
   "bildcache": {
     "rot": false,
@@ -768,31 +765,32 @@
   },
   "bildcacheRotprobe": {
     "ok": true,
-    "zeit": "2027-01-02T13:41:42.551Z",
-    "dauerS": 8.6,
+    "zeit": "2027-01-02T14:26:35.833Z",
+    "dauerS": 8.56,
     "unter20s": true,
     "last": {
-      "start": 11.58,
-      "ende": 9.87,
+      "start": 10.83,
+      "ende": 10.85,
       "eigeneVorher": 0,
       "eigeneNachher": 0
     },
     "urteil": {
       "ok": true,
       "gruende": [],
-      "dauerS": 8.6,
+      "dauerS": 8.56,
       "unter20s": true,
       "trefferfehler": 2,
-      "kopien": 0,
+      "kopien": 2,
+      "trefferquote": 0.25,
       "faelle": [
         "fehlerzustande-handy-de",
         "handy-en-start"
       ]
     },
     "metrik": {
-      "kopien": 0,
+      "kopien": 2,
       "trefferfehler": 2,
-      "screenshots": 6,
+      "screenshots": 8,
       "kontexte": 2,
       "modus": "eigen"
     },
@@ -801,26 +799,35 @@
         "fall": "fehlerzustande-handy-de",
         "route": "/test-dialoge?test_dialog=fehler",
         "blickpunkt": "fehlerzustande-handy-de",
-        "shots": 3,
-        "kopien": 0,
+        "shots": 4,
+        "kopien": 1,
         "trefferfehler": 1,
-        "trefferquote": 0
+        "trefferquote": 0.25
       },
       {
         "fall": "handy-en-start",
         "route": "/",
         "blickpunkt": "handy-en-start",
-        "shots": 3,
-        "kopien": 0,
+        "shots": 4,
+        "kopien": 1,
         "trefferfehler": 1,
-        "trefferquote": 0
+        "trefferquote": 0.25
       }
     ],
     "gruende": []
   },
   "bildcacheProtokoll": {
     "datei": "/workspace/chats/cff691880753e6c1cff0d2ac/screenshots/wellen/bildcache-rotprobe.json",
-    "laeufe": 4
+    "laeufe": 5,
+    "auswertung": {
+      "anzahl": 5,
+      "davonOk": 4,
+      "letzteTrefferquote": 0.25,
+      "mittlereTrefferquote": 0.05,
+      "besteTrefferquote": 0.25,
+      "kopienSumme": 2,
+      "trefferfehlerSumme": 8
+    }
   },
   "lockHeartbeat": {
     "ok": true,
@@ -829,7 +836,7 @@
     "heartbeatNachher": 1005000,
     "heartbeatMs": 5000,
     "lockMaxMs": 120000,
-    "buildDauerS": 3.77,
+    "buildDauerS": 3.4,
     "ownerPid": 4242,
     "ownerPidIstKind": true,
     "eigenOk": true,
@@ -837,6 +844,7 @@
     "fremdUnveraendert": true,
     "frischStale": false,
     "altStale": true,
+    "abgelaufenerLockOk": true,
     "heartbeat": {
       "pid": 4242,
       "host": "azznzm4fiq",
@@ -866,19 +874,62 @@
       ]
     },
     "ownerBeobachtet": {
-      "pid": 20484,
+      "pid": 13610,
       "host": "azznzm4fiq",
-      "token": "d90d9c066d638d3f",
-      "startedAt": 1798897302881,
-      "heartbeatAt": 1798897302881,
+      "token": "5bc2aa6fb06ec2dd",
+      "startedAt": 1798899996101,
+      "heartbeatAt": 1798899996101,
       "pidIstKind": true,
-      "beobachtetMs": 336,
+      "beobachtetMs": 275,
       "lockName": "hausboard-tv-db-template-ebf6487c6f0d6003.lock"
     },
     "locksNachBuild": [],
     "templatesNachBuild": [
       "hausboard-tv-db-template-ebf6487c6f0d6003"
-    ]
+    ],
+    "abgelaufenerLock": {
+      "ok": true,
+      "altStale": true,
+      "erneuert": true,
+      "heartbeatDeltaMs": 125000,
+      "nachErneuerungStale": false,
+      "entfernt": [
+        "hausboard-tv-db-template-abgelaufen.lock"
+      ],
+      "altNochDa": false,
+      "neuErneuert": true,
+      "neuStale": false,
+      "neuNochDa": false
+    },
+    "verlaufDatei": "/workspace/chats/cff691880753e6c1cff0d2ac/screenshots/wellen/lock-heartbeat-verlauf.json",
+    "verlauf": [
+      {
+        "zeit": "2027-01-02T14:23:56.784Z",
+        "ok": true,
+        "deltaMs": 5000,
+        "buildDauerS": 4.06,
+        "heartbeatMs": 5000,
+        "abgelaufenerLockOk": true
+      },
+      {
+        "zeit": "2027-01-02T14:26:39.265Z",
+        "ok": true,
+        "deltaMs": 5000,
+        "buildDauerS": 3.4,
+        "heartbeatMs": 5000,
+        "abgelaufenerLockOk": true
+      }
+    ],
+    "deltaTrend": {
+      "trend": "gleich",
+      "aenderungMs": 0,
+      "deltas": [
+        5000,
+        5000
+      ],
+      "vorher": 5000,
+      "letzter": 5000
+    }
   },
   "gruppen": {
     "sw": [
@@ -923,8 +974,8 @@
       "w13-p2"
     ]
   },
-  "gesamtMs": 155937,
-  "gesamtS": 155.94,
+  "gesamtMs": 156338,
+  "gesamtS": 156.34,
   "gesamt": 37,
   "gruen": 37,
   "rot": 0,
@@ -936,8 +987,8 @@
       "nummer": 1,
       "ok": true,
       "exitCode": 0,
-      "ms": 2672,
-      "s": 2.67,
+      "ms": 4724,
+      "s": 4.72,
       "gruppe": "parallel",
       "tail": "OK   Auswahl Aufgabe oder Spiel und Minuten, MM:SS\nOK   TV-Seite geschützt und vorhanden\nOK   Fernbedienung: Pfeile wechseln Auswahl, OK startet/pausiert, Zurück setzt neu\nOK   Sichtbare Knöpfe Start/Pause, Neu, Zurück mit Testattributen\nOK   Ruhiger Ton am Ende (Web Audio, leise, folgt Ton-Schalter)\nOK   Große Ziffern ≥ 28 px (clamp, mindestens 96 px), TV-Text ab 28 px\nOK   Ziele ≥ 56 px und sichtbare Fokusringe\nOK   Kein Scrollen (feste Fläche, overflow hidden, flex mit min-height 0)\nOK   prefers-reduced-motion beachtet\nOK   Palette und Designregeln\nOK   Vitest Timer grün · 5 Tests bestanden\nW5 P1: alle Prüfungen bestanden.",
       "grund": ""
@@ -949,8 +1000,8 @@
       "nummer": 2,
       "ok": true,
       "exitCode": 0,
-      "ms": 5012,
-      "s": 5.01,
+      "ms": 3643,
+      "s": 3.64,
       "gruppe": "parallel",
       "tail": "OK   DB-Modell mit Ersteller und Migration\nOK   Regeln: Länge 2–40, Zeichen, keine Emojis\nOK   Dopplungsprüfung gegen Bibliothek und eigene Begriffe\nOK   Eigene Wörter werden Teil des Decks (Präfix eigen:, Kategorien reihum)\nOK   Hinzufügen: Familie/Admin, speichert mit Ersteller, prüft serverseitig\nOK   Löschen nur Admin\nOK   Seite geschützt und im Mehr-Menü verlinkt\nOK   Handy-Oberfläche: Eingabe, Hinzufügen, Liste mit Ersteller, Löschen nur Admin\nOK   Eigene Begriffe kommen beim Start und bei „Nochmal“ in die Partie\nOK   Designregeln: Palette, Schrift 16 px, Ziele 44 px, keine verbotenen CSS-Funktionen, keine Emojis\nOK   Vitest eigene Begriffe grün · 5 Tests bestanden\nW5 P2: alle Prüfungen bestanden.",
       "grund": ""
@@ -962,8 +1013,8 @@
       "nummer": 3,
       "ok": true,
       "exitCode": 0,
-      "ms": 5657,
-      "s": 5.66,
+      "ms": 4857,
+      "s": 4.86,
       "gruppe": "parallel",
       "tail": "OK   Wochentag als Setting: lesen, schreiben, Standard\nOK   Prüfung der Eingabe: nur 0–6, eindeutig, leer = kein Spieleabend\nOK   Regel: Spieleabend heute aus TagKey und Wochentagen\nOK   TV-Ansage nutzt den eingestellten Wochentag\nOK   Handy erinnert: ruhige Zeile Spieleabend heute am Start\nOK   Handy-Zeile: Schrift ≥ 16 px, Messing\nOK   Abend-Erinnerung nimmt den Hinweis an Spieleabend-Tagen mit\nOK   Verwaltung: Admin setzt den Wochentag (Auswahl im Einstellungsformular)\nOK   Handle: Auswahl auch für Rechner-Start\nOK   Designregeln: Palette, keine Emojis, keine verbotenen CSS-Funktionen\nOK   Vitest Spieleabend, Ansage und Abendversand grün · 20 Tests bestanden\nW5 P3: alle Prüfungen bestanden.",
       "grund": ""
@@ -975,8 +1026,8 @@
       "nummer": 4,
       "ok": true,
       "exitCode": 0,
-      "ms": 5439,
-      "s": 5.44,
+      "ms": 5738,
+      "s": 5.74,
       "gruppe": "parallel",
       "tail": "OK   Intervall geprüft: ganze Zahl 2 bis 60\nOK   Label und Fälligkeit: täglich, monatlich, alle X Tage\nOK   Vorkommen ohne Doppelung: Tag bei alle X Tage, Monat bei monatlich, Unique-Upsert\nOK   Nächstes Datum nach dem Abhaken (nextDueOn)\nOK   Datenbank: Spalte everyDays mit Migration\nOK   Persistenz: rhythmColumns und toRhythmSpec tragen everyDays\nOK   Formular: Optionen täglich, wöchentlich, monatlich, Alle X Tage\nOK   Formularprüfung: every_x_days nur mit gültiger Zahl\nOK   Oberfläche: Zahleneingabe 2–60 beim Anlegen und Bearbeiten\nOK   Designregeln: keine verbotenen CSS-Funktionen in den neuen Formularzeilen\nOK   Vitest Rhythmus und Aufgabenformular grün · 47 Tests bestanden\nW5 P4: alle Prüfungen bestanden.",
       "grund": ""
@@ -988,8 +1039,8 @@
       "nummer": 5,
       "ok": true,
       "exitCode": 0,
-      "ms": 3804,
-      "s": 3.8,
+      "ms": 4446,
+      "s": 4.45,
       "gruppe": "parallel",
       "tail": "OK   Uhrzeit 18:00 und Zeitfenster als reine Regel\nOK   Je Person abschaltbar, ohne Eintrag an\nOK   Ein Eintrag pro Person und Tag: Schlüssel, Fälligkeit, PushRun\nOK   Versand nur für eigene offene Aufgaben, ohne Urlaub/Abwesenheit und ohne Abgeschaltete\nOK   Kurzer Text ohne Emojis\nOK   Scheduler ruft den 18-Uhr-Versand auf\nOK   Einstellung in DB: Spalte, Migration, Vorlesen und Speichern\nOK   Schalter im Handy-Formular, nur eigene Person\nOK   Vitest Erinnerung 18 Uhr und Abendversand grün · 19 Tests bestanden\nW5 P5: alle Prüfungen bestanden.",
       "grund": ""
@@ -1001,8 +1052,8 @@
       "nummer": 6,
       "ok": true,
       "exitCode": 0,
-      "ms": 3347,
-      "s": 3.35,
+      "ms": 4787,
+      "s": 4.79,
       "gruppe": "parallel",
       "tail": "OK   Fortschritt gedeckelt 0–100 % mit ruhigem Text\nOK   Geschaffte Aufgaben je Person und ISO-Woche aus TaskCompletion\nOK   Admin-Action setzt das Ziel (requireAdmin + revalidatePath)\nOK   Ruhiger Balken: Messing auf dunklem Track, aria progressbar, kein Neon\nOK   Handy: Startseite lädt den Fortschritt und zeigt den Balken\nOK   Handy: Schrift ≥ 16 px, Ziele ≥ 44 px\nOK   TV: geschützte Seite /tv/ziele mit Balken je Person\nOK   TV: Schrift ≥ 28 px, Ziele ≥ 56 px, kein Scrollen, Fokus sichtbar\nOK   Ziel-Formular für Admin in /personen\nOK   Palette und Designregeln\nOK   Vitest Wochenziel grün · 5 Tests bestanden\nW5 P6: alle Prüfungen bestanden.",
       "grund": ""
@@ -1014,8 +1065,8 @@
       "nummer": 7,
       "ok": true,
       "exitCode": 0,
-      "ms": 5763,
-      "s": 5.76,
+      "ms": 4549,
+      "s": 4.55,
       "gruppe": "parallel",
       "tail": "OK   Regeln: zwei Bestätigungen, doppelte zählt nicht, Fremde abgelehnt\nOK   Regeln: Zuständigkeit und Punkte wandern mit\nOK   DB: TaskHandover trägt beide Bestätigungszeiten in Schema und Migration\nOK   Aktion: Anfragen nur durch die zuständige Person, Ablehnen alter offener Anfragen\nOK   Aktion: Bestätigen setzt Zeitstempel, erst zweite Bestätigung wechselt Zustand\nOK   Chronik-Eintrag beim Abschluss (Hausnotiz TAUSCH) und in der Hauschronik sichtbar\nOK   Handy-Anzeige: eigene und fremde Bestätigung, Bestätigen/Ablehnen\nOK   Auftrag über die Aufgabenkarte nutzt den neuen Tauschweg\nOK   Eingebunden in /meine und /bestaetigen\nOK   Handy-Maße und Palette in den Tausch-Regeln (≥ 16 px, Ziele ≥ 44 px, keine verbotenen CSS-Funktionen)\nOK   Vitest Tausch grün · 4 Tests bestanden\nW5 P7: alle Prüfungen bestanden.",
       "grund": ""
@@ -1027,8 +1078,8 @@
       "nummer": 8,
       "ok": true,
       "exitCode": 0,
-      "ms": 2581,
-      "s": 2.58,
+      "ms": 4649,
+      "s": 4.65,
       "gruppe": "parallel",
       "tail": "OK   Urlaub-Regeln: Zeitfenster, abwesend am Tag, Erinnerung erlaubt\nOK   Ruhige TV-Zeile „im Urlaub“\nOK   Überfälliges wird während Abwesenheit unterdrückt\nOK   Keine Erinnerungen für Abwesende (Push-Scheduler)\nOK   TV-Daten enthalten die Urlaubs-Zeile\nOK   TV zeigt „Name · im Urlaub“ ruhig mit 28 px\nOK   Zeitraum je Person setzbar (Formular, bestehende Aktion, nur Admin/Familie)\nOK   Formular in der Verwaltung eingebunden\nOK   Handy: Schrift ≥ 16 px, Ziele ≥ 44 px\nOK   Palette und Designregeln\nOK   Vitest Urlaub grün · 4 Tests bestanden\nW5 P8: alle Prüfungen bestanden.",
       "grund": ""
@@ -1040,8 +1091,8 @@
       "nummer": 9,
       "ok": true,
       "exitCode": 0,
-      "ms": 5014,
-      "s": 5.01,
+      "ms": 3672,
+      "s": 3.67,
       "gruppe": "parallel",
       "tail": "OK   TV-Seite geschützt und mit Daten vorbelegt\nOK   API liefert den Stand ohne Cache und nur für den TV\nOK   TV aktualisiert live per SSE und kurzem Takt (1,5 s), pausiert im Hintergrund\nOK   Handy-Liste ist live: SSE auf /api/events und Änderung wird veröffentlicht\nOK   TV-Zeilen groß und fokussierbar (≥ 28 px, ≥ 56 px Ziele)\nOK   Kein Scrollen am TV, Fokusring sichtbar\nOK   Fernbedienung: Pfeile bewegen Fokus, Escape/Zurück führt zurück\nOK   Testattribute für die Sichtprüfung\nOK   Palette und Designregeln\nOK   Reduced motion beachtet (Übergänge nur ohne Reduzierung)\nOK   Vitest Einkauf am TV grün · 5 Tests bestanden\nW5 P9: alle Prüfungen bestanden.",
       "grund": ""
@@ -1053,8 +1104,8 @@
       "nummer": 10,
       "ok": true,
       "exitCode": 0,
-      "ms": 3380,
-      "s": 3.38,
+      "ms": 3677,
+      "s": 3.68,
       "gruppe": "parallel",
       "tail": "OK   Bild bleibt lokal: IndexedDB mit localStorage-Rückfall\nOK   keine Cloud, kein Upload: kein fetch, kein XMLHttpRequest, kein FormData, keine /api/-Route\nOK   keine Gesichtserkennung: kein face/mind/erkennung-Code\nOK   Bild wird auf dem Gerät verkleinert (canvas, dataURL, Qualität, JPEG)\nOK   Dateiauswahl für Bilder (auch Kamera am Handy)\nOK   Vorschau klein, groß auf Tipp mit Dialog\nOK   Schließen per Rand-Tipp, Knopf und Escape, Entfernen möglich\nOK   eingebunden: eigene Essen-Unterseite und ruhiger Link von /essen\nOK   Handy-Maße: Ziele ≥ 44 px, Schrift ≥ 16 px\nOK   Designregeln: kein :has(), kein color-mix(), kein subgrid, keine Emojis, nur Palette\nOK   Vitest Bon/Kühlschrank-Foto-Regeln grün · 4 Tests bestanden\nW5 P10: alle Prüfungen bestanden.",
       "grund": ""
@@ -1066,8 +1117,8 @@
       "nummer": 11,
       "ok": true,
       "exitCode": 0,
-      "ms": 2854,
-      "s": 2.85,
+      "ms": 5429,
+      "s": 5.43,
       "gruppe": "parallel",
       "tail": "OK   Handy: sieben Tageskarten mit je einer Eingabe und Speichern\nOK   Handy wischbar: eigener Streifen mit Rastpunkten, Seite läuft nicht über\nOK   Handy-Maße: Schrift ≥ 16 px, Ziele ≥ 44 px\nOK   Einbindung in die Wochenseite\nOK   TV-Daten tragen die Hauptaufgabe von heute\nOK   TV zeigt die ruhige Zeile für heute in „Heute im Haus“\nOK   TV-Zeile: Schrift ≥ 28 px, einzeilig mit Ellipse, Messing nur als Akzent\nOK   W4/W5-Zeilen in TvDiashow nicht verloren (Urlaub, Figur, Begrüßung, Ansage)\nOK   Designregeln: Palette, keine verbotenen CSS-Funktionen, keine Emojis\nOK   reduced-motion beachtet (kein weiches Scrollen bei reduzierter Bewegung)\nOK   Vitest Wochenplan grün · 5 Tests bestanden\nW5 P11: alle Prüfungen bestanden.",
       "grund": ""
@@ -1079,8 +1130,8 @@
       "nummer": 12,
       "ok": true,
       "exitCode": 0,
-      "ms": 4558,
-      "s": 4.56,
+      "ms": 4109,
+      "s": 4.11,
       "gruppe": "parallel",
       "tail": "OK   Winkel-Regeln: Sektor, Ziel, Drehung, Gewinner\nOK   Zufallsziel wiederholt nicht dasselbe Gericht\nOK   Ruhige Drehung (2,6 s, weiche Kurve), danach Ergebnis\nOK   Reduzierte Bewegung: sofortiges Ergebnis ohne Drehen\nOK   Ergebnis nennt das Gericht und den Tipp für die Zutaten am Handy\nOK   Fernbedienung: OK dreht, Pfeile wechseln, Zurück führt zu /tv/essen, Fokusstart sichtbar\nOK   TV-Seite vorhanden und geschützt (TV-Rolle, Wochenpack, Leerzustand)\nOK   TV-Maße und kein Scrollen: Schrift ≥ 28 px, Ziele ≥ 56 px, overflow hidden\nOK   Fokusring sichtbar, reduced-motion in CSS\nOK   Palette und Designregeln\nOK   Vitest Koch-Rad grün · 4 Tests bestanden\nW5 P12: alle Prüfungen bestanden.",
       "grund": ""
@@ -1092,8 +1143,8 @@
       "nummer": 13,
       "ok": true,
       "exitCode": 0,
-      "ms": 3794,
-      "s": 3.79,
+      "ms": 3595,
+      "s": 3.6,
       "gruppe": "parallel",
       "tail": "OK   Fünf Pakete: Bad, Küche, Müll, Wäsche, Garten\nOK   Jedes Paket bringt mehrere Aufgaben mit Bereich, Punkten und Takt\nOK   Feste Importkennung und Dopplungsprüfung (Schlüssel und Titel)\nOK   Vorschau der Aufgaben vor dem Einfügen\nOK   Einfügen mit einem Tipp über Server-Action\nOK   Keine Dopplungen: feste ID, vorhandene Titel und Stand werden geprüft\nOK   Stand liegt in der Setting-Tabelle, kaputtes JSON fällt still zurück\nOK   Seite bindet die Pakete ein und lädt den Stand\nOK   Handy: Schrift ≥ 16 px, Ziele ≥ 44 px\nOK   Palette und Designregeln\nOK   Vitest Vorlagen-Pakete grün · 4 Tests bestanden\nW5 P13: alle Prüfungen bestanden.",
       "grund": ""
@@ -1105,8 +1156,8 @@
       "nummer": 1,
       "ok": true,
       "exitCode": 0,
-      "ms": 2576,
-      "s": 2.58,
+      "ms": 3792,
+      "s": 3.79,
       "gruppe": "parallel",
       "tail": "OK   Fernbedienung: neue Ziele\nOK   Fernbedienung: Knopf timer\nOK   Fernbedienung: Knopf kochrad\nOK   Fernbedienung: Knopf einkauf\nOK   Fernbedienung: Knopf ziele\nOK   Fernbedienung: goto zum TV\nOK   Fernbedienung: bisherige Schnellwahl bleibt\nOK   Fernbedienung: Ziel 48 px\nOK   Fernbedienung: CSS 16 px / 48 px\nOK   Fernbedienung: Fokusring\nOK   Vitest lib/tv/remoteMenu.test.ts\n40/40 Prüfungen ok.",
       "grund": ""
@@ -1118,8 +1169,8 @@
       "nummer": 2,
       "ok": true,
       "exitCode": 0,
-      "ms": 2771,
-      "s": 2.77,
+      "ms": 4070,
+      "s": 4.07,
       "gruppe": "parallel",
       "tail": "OK   Icon-Dateien vorhanden und in den erwarteten Größen\nOK   Splashscreens vorhanden und im Layout verlinkt\nOK   Service Worker: Shell-Cache v4, Offline für alle Shell-Seiten (Kern: Start und Einkauf), immer frisch für APIs/Activity/TV\nOK   Offline-Hülle: Streifen statt Fehlerfläche für Start und Einkauf, Update-Hinweis im Layout\nOK   Update-Hinweis: ruhiger Text, Neu laden und Später, nie auf dem TV, kein Auto-Reload\nOK   Update-Hinweis: Ziele ≥ 44 px, Text ≥ 16 px, Fokusring, Palette, reduced motion\nOK   Offline-Streifen: ruhiger Hinweis mit Erneut versuchen (≥ 44 px)\nOK   Datenschutzseite: ohne Tracking, ohne fremde Skripte/Fonts/Bilder, verlinkt\nOK   Layout: keine fremden Schriften oder Skripte neu hinzugekommen\nOK   Palette und Designregeln auf der Datenschutzseite\nOK   Vitest PWA-Hülle grün · 5 Tests bestanden\nW6 P2: alle Prüfungen bestanden.",
       "grund": ""
@@ -1131,8 +1182,8 @@
       "nummer": 3,
       "ok": true,
       "exitCode": 0,
-      "ms": 4995,
-      "s": 5,
+      "ms": 5076,
+      "s": 5.08,
       "gruppe": "parallel",
       "tail": "OK   Seed ruft Prüfdaten nur über Schalter auf\nOK   Schalter: Produktion aus, Prüfumgebung an, explizit schaltbar\nOK   Feste IDs für Tausch, Urlaub und Einkauf\nOK   Idempotent: nur anlegen, wenn der Eintrag fehlt, kein update an Daten\nOK   Tausch: offene Anfrage Nico → Selina für eine Aufgabe von Nico\nOK   Urlaub: Lukas heute bis +3 Tage, Art VACATION\nOK   Einkauf: vier offene Artikel (Milch, Brot, Tomaten, Spülmittel)\nOK   Wahl der Tausch-Aufgabe ruhig und gemeinsam (kein privat/once/Müll/Garten)\nOK   Vitest Prüfdaten grün · 5 Tests bestanden\nW6 P3: alle Prüfungen bestanden.",
       "grund": ""
@@ -1144,8 +1195,8 @@
       "nummer": 4,
       "ok": true,
       "exitCode": 0,
-      "ms": 2805,
-      "s": 2.81,
+      "ms": 4446,
+      "s": 4.45,
       "gruppe": "parallel",
       "tail": "OK   Zeilen je Person mit Ziel, Fortschritt und Zustand\nOK   Ruhiger Satz zu erreichten Zielen\nOK   Sonntagsmoment nur sonntags ab 17 Uhr, einmal je Woche\nOK   Wochenrückblick lädt Ziele und zeigt den Block\nOK   Handle mit reduzierter Bewegung ohne Einblendung, Knopf ≥ 44 px, Escape schließt\nOK   Balken als Fortschritt mit aria, Messing nur für erreicht\nOK   Text ab 16 px am Handy\nOK   Palette und Designregeln\nOK   Kein Neon und kein Blau (keine blauen Farbwerte)\nOK   Vitest Wochenziel-Rückblick grün · 4 Tests bestanden\nW6 P4: alle Prüfungen bestanden.",
       "grund": ""
@@ -1157,8 +1208,8 @@
       "nummer": 5,
       "ok": true,
       "exitCode": 0,
-      "ms": 70768,
-      "s": 70.77,
+      "ms": 57869,
+      "s": 57.87,
       "gruppe": "parallel",
       "tail": "OK   /tv/uebersicht             minFont=28px ziele≥83x56 contr<4.5=0 bgBild=0 fokus=a ring=ok\nOK   Nacht App 20:59 -> data-nacht=0 filter=none\nOK   Nacht App 21:00 -> data-nacht=1 filter=brightness(0.84) saturate(0.88)\nOK   Nacht App 06:59 -> data-nacht=1 filter=brightness(0.84) saturate(0.88)\nOK   Nacht App 07:00 -> data-nacht=0 filter=none\nOK   Nacht TV  20:59 -> data-nacht=0 filter=none\nOK   Nacht TV  21:00 -> data-nacht=1 filter=brightness(0.84) saturate(0.88)\nOK   Nacht TV  06:59 -> data-nacht=1 filter=brightness(0.84) saturate(0.88)\nOK   Nacht TV  07:00 -> data-nacht=0 filter=none\nW6 P5 TV-Audit: 34 grün, 0 rot, 0 übersprungen (34 Routen).\nNachtmodus (Uhrzeit-Simulation): 8/8 grün.\nBericht: screenshots/w6/tv-audit.json",
       "grund": ""
@@ -1170,8 +1221,8 @@
       "nummer": 6,
       "ok": true,
       "exitCode": 0,
-      "ms": 8992,
-      "s": 8.99,
+      "ms": 6544,
+      "s": 6.54,
       "gruppe": "parallel",
       "tail": "OK   Kein Autoplay: spielt nur mit Geste und eingeschaltetem Klang\nOK   AudioContext wird nur in der Funktion erzeugt, nicht beim Laden\nOK   Klang-Schalter liegt in localStorage hausboard.klang.v1\nOK   Haptik dreistufig: aus, ruhig, voll; ruhig ein Impuls ≤ 30 ms\nOK   Bestehende Haptik-Schnittstelle bleibt (HAPTIK_MUSTER, vibriere)\nOK   Einstellungen: Schalter Klang und drei Haptik-Stufen\nOK   Klang-Hörprobe nur aus der Geste, kein Timer beim Laden\nOK   CSS: Palette, Ziele ≥ 44 px, ≥ 16 px, Fokusring, reduced motion\nOK   Keine Emojis in Formular und Einstellungen\nOK   Vitest lib/audio/ruhigeToene.test.ts grün · 5 Tests bestanden\nOK   Vitest lib/game/haptik.test.ts grün · 4 Tests bestanden\nW6 P6: alle Prüfungen bestanden.",
       "grund": ""
@@ -1183,8 +1234,8 @@
       "nummer": 7,
       "ok": true,
       "exitCode": 0,
-      "ms": 2711,
-      "s": 2.71,
+      "ms": 5607,
+      "s": 5.61,
       "gruppe": "parallel",
       "tail": "OK   Dauer unter 1,5 s: 1200 ms sichtbar + 300 ms ausblenden\nOK   Reduzierte Bewegung, Rechner und schon gesehen: kein Auftritt\nOK   Einmal je Sitzung (sessionStorage), nicht je Tag\nOK   Reduzierte Bewegung: Komponente rendert nichts (früher Abbruch)\nOK   Harte Obergrenze: Ausblenden und Entfernen per Timer\nOK   Inhalt: Linienhaus in Messing, Figur, ein Satz\nOK   Nur am Handy-Start eingebunden, nicht am TV\nOK   Startseite bleibt Server-Komponente mit allen Daten\nOK   CSS: feste Fläche über der Startseite, kein Klickfang, ruhiges Ausblenden\nOK   Palette und Designregeln\nOK   Vitest Auftritt grün · 6 Tests bestanden\nW6 P7: alle Prüfungen bestanden.",
       "grund": ""
@@ -1196,8 +1247,8 @@
       "nummer": 8,
       "ok": true,
       "exitCode": 0,
-      "ms": 679,
-      "s": 0.68,
+      "ms": 1124,
+      "s": 1.12,
       "gruppe": "parallel",
       "tail": "OK   Manifest verweist auf icon-512.png\nOK   Manifest verweist auf icon-maskable-512.png\nOK   Manifest: purpose maskable\nOK   Manifest: theme #0b0d10\nOK   Brand hausboard-app-icon-maskable.svg: lokal\nOK   Brand hausboard-app-icon.svg: lokal\nOK   Brand hausboard-full.svg: lokal\nOK   Brand hausboard-mark-dark.svg: lokal\nOK   Brand hausboard-mark-light.svg: lokal\nOK   Brand hausboard-mark.svg: lokal\nOK   Brand hausboard-wordmark.svg: lokal\nW6 P8: 56/56 Prüfungen grün.",
       "grund": ""
@@ -1209,8 +1260,8 @@
       "nummer": 9,
       "ok": true,
       "exitCode": 0,
-      "ms": 3856,
-      "s": 3.86,
+      "ms": 4728,
+      "s": 4.73,
       "gruppe": "parallel",
       "tail": "OK   Foto-Helfer: nur Daten-URLs, ein Foto je Person, begrenzte Anzahl\nOK   Daten: DiaData trägt fotos additiv, bestehende W5-Felder bleiben\nOK   Lader: Fotos der Bewohner (oder des Gastes), Fehler fallen still auf leer\nOK   TV: ruhige Foto-Reihe in „Heute im Haus“, vorhandene Zeilen bleiben\nOK   Kein Flackern: Folien bleiben eingehängt, Fotos laden sofort und stabil\nOK   CSS: ruhige Überblendung (≤ 800 ms) nur ohne reduzierte Bewegung\nOK   CSS: feste Größe, Überlauf verborgen, Palette, keine verbotenen Funktionen\nOK   Vitest diashowFotos grün · 5 Tests bestanden\nW6 P9: alle Prüfungen bestanden.",
       "grund": ""
@@ -1222,8 +1273,8 @@
       "nummer": 10,
       "ok": true,
       "exitCode": 0,
-      "ms": 2409,
-      "s": 2.41,
+      "ms": 4460,
+      "s": 4.46,
       "gruppe": "parallel",
       "tail": "OK   Nacht ab 21:00 bis 07:00 in Europe/Berlin\nOK   Stille Dimmung mit Faktoren unter 1\nOK   Client setzt html[data-nacht] und aktualisiert jede Minute\nOK   Dimmung nur als CSS an html[data-nacht=\"1\"]\nOK   Reduzierte Bewegung: kein Übergang\nOK   Layout bindet NachtModus ein und behält UpdateHinweis\nOK   Palette und Designregeln\nOK   Kein Neon und kein Blau in den CSS-Regeln\nOK   Kontrast im Nachtstand bleibt über 4,5:1 · #f2efe9 11.9:1, #9aa3ad 5.56:1, #c9a227 5.85:1\nOK   Vitest Nachtmodus grün · 3 Tests bestanden\nW6 P10: alle Prüfungen bestanden.",
       "grund": ""
@@ -1235,8 +1286,8 @@
       "nummer": 11,
       "ok": true,
       "exitCode": 0,
-      "ms": 3535,
-      "s": 3.54,
+      "ms": 5089,
+      "s": 5.09,
       "gruppe": "parallel",
       "tail": "OK   Regeln: Euro lesen (deutsch/englisch, leer = löschen), Unsinn abgewiesen\nOK   Regeln: Monatsschlüssel, Monatslabel, Summen je Monat\nOK   Regeln: Aufgaben zählen im Monat der Erledigung, Einkauf im Monat des Abhakens\nOK   Server-Actions: Aufgabe und Einkauf, nur Haushalt, Betrag geprüft\nOK   Seite /ausgaben: ruhige Zahlenblöcke, Monatsliste, Einkauf- und Aufgabenliste\nOK   Handle: Betragsfeld mit 16 px, Ziel ≥ 44 px, Fokusring, Fehler in Gelb nur als Hinweis\nOK   Erfassung in Verwalten (Kostenfeld beim Bearbeiten) und Einkauf\nOK   Navigation und Ausgaben-Link vorhanden\nOK   Keine Diagramme/Neon/Blau, Palette, kein :has()/color-mix()/subgrid\nOK   Keine Emojis in den neuen Texten\nOK   Vitest Ausgaben grün · 6 Tests bestanden\nW6 P11: alle Prüfungen bestanden.",
       "grund": ""
@@ -1248,8 +1299,8 @@
       "nummer": 12,
       "ok": true,
       "exitCode": 0,
-      "ms": 3722,
-      "s": 3.72,
+      "ms": 4697,
+      "s": 4.7,
       "gruppe": "parallel",
       "tail": "OK   Sprache: auf Demo, Konto und Mehr benutzt\nOK   Kontolöschung: Bestätigungswort LÖSCHEN, letzter Admin geschützt\nOK   Kontolöschung: entfernt Sitzungen, Push, Pausen, Passkeys, Code und Foto\nOK   Kontolöschung: Seite nur für Haushalt, Formular mit Bestätigung\nOK   Kontolöschung: von Einstellungen aus erreichbar\nOK   Datenschutzerklärung vorhanden und verlinkt\nOK   Beta-Hinweis ruhig, auf Demo, Konto und Mehr\nOK   Keine externen Tracker oder fremden Skripte auf den Store-Seiten\nOK   Keine Emojis, Palette und Designregeln\nOK   Ziele ≥ 44 px, Schrift ≥ 16 px\nOK   Vitest Sprache und Konto grün · 13 Tests bestanden\nW6 P12: alle Prüfungen bestanden.",
       "grund": ""
@@ -1261,8 +1312,8 @@
       "nummer": 1,
       "ok": true,
       "exitCode": 0,
-      "ms": 92,
-      "s": 0.09,
+      "ms": 175,
+      "s": 0.17,
       "gruppe": "parallel",
       "tail": "OK   DE und EN haben dieselben Felder\nOK   Generator nutzt den Demo-Raum /demo\nOK   Generator nutzt startTvCheck\nOK   Generator erzeugt Icon 1024×1024\nOK   Generator erzeugt Feature-Grafik 1024×500\nOK   Generator erzeugt Handy- und TV-Screenshots · Handy 414×896 mit Faktor 3\nOK   Generator erzeugt TV 1920×1080 im Rahmen · Inhalt 1680×945 im 1920×1080-Rahmen\nOK   Generator erzeugt beide Sprachen\nOK   Generator prüft waagerechten Überlauf\nOK   README vorhanden\nOK   keine fremden URLs im Store-Ordner\nW7 P1 Store-Paket: 41 grün, 0 rot.",
       "grund": ""
@@ -1274,8 +1325,8 @@
       "nummer": 2,
       "ok": true,
       "exitCode": 0,
-      "ms": 4407,
-      "s": 4.41,
+      "ms": 5136,
+      "s": 5.14,
       "gruppe": "parallel",
       "tail": "OK   Start: Seite liest Cookie und reicht Texte an Handy und Rechner\nOK   Start: Handy und Rechner übersetzen Titel, Spieleabend, Serie, Figur\nOK   Einkauf: Seite liest Cookie und übergibt Board-Texte\nOK   Einkauf: Board übersetzt Hinweis, Leer-Zustände, Erledigt, Aufräumen\nOK   Aufgaben: TaskCard liest Cookie und übersetzt Karte und Knöpfe\nOK   Einstellungen: Seite liest Cookie, übersetzt Abschnitte und hat Sprache-Karte\nOK   Einstellungen: Klang/Haptik, Ton und Push-Auslöser übersetzt\nOK   Umschalter wirkt: auf Demo, Konto, Mehr und in Einstellungen, Änderung der Hinweis\nOK   Keine Server-Importe in Client-Dateien (next/headers nur serverseitig)\nOK   Keine Tracker, keine fremden Dienste, keine Emojis in den Bereichen\nOK   Vitest Sprache (Parität, Platzhalter, Cookie, kurze Texte) · 8 Tests bestanden\nW7 P2: alle Prüfungen bestanden.",
       "grund": ""
@@ -1287,10 +1338,10 @@
       "nummer": 3,
       "ok": true,
       "exitCode": 0,
-      "ms": 27376,
-      "s": 27.38,
+      "ms": 21635,
+      "s": 21.64,
       "gruppe": "parallel",
-      "tail": "OK   Tausch zeigt Nico → Selina\nOK   Nico bestätigt → wartet auf Selina — Wartet auf Selina\nOK   Selina sieht die Anfrage\nOK   Selina-Knopf heißt Annehmen — Annehmen\nOK   Tausch abgeschlossen: ACCEPTED — status=ACCEPTED, bestätigt von/an\nOK   Zuständigkeit gewandert zu Selina — Arbeitsflächen abwischen, Spüle sauber hinterlassen, Müll rausbringen → selina\nOK   Chronik-Eintrag Tausch — Tausch: „Arbeitsflächen abwischen, Spüle sauber hinterlassen, Müll rausbringen“ von Nico an Selina.\nOK   Anfrage verschwindet aus /meine\nOK   TV zeigt Lukas im Urlaub — Lukas · im Urlaub\nOK   TV-Foto-Reihe zeigt Selinas Testbild — 1 Foto, src=data:image/png;base64,iVBORw0K…\nOK   Einkauf live: Handy → TV unter 2 s — „Milch\" in 475 ms\nW7 P3: 18/18 grün",
+      "tail": "OK   Tausch zeigt Nico → Selina\nOK   Nico bestätigt → wartet auf Selina — Wartet auf Selina\nOK   Selina sieht die Anfrage\nOK   Selina-Knopf heißt Annehmen — Annehmen\nOK   Tausch abgeschlossen: ACCEPTED — status=ACCEPTED, bestätigt von/an\nOK   Zuständigkeit gewandert zu Selina — Arbeitsflächen abwischen, Spüle sauber hinterlassen, Müll rausbringen → selina\nOK   Chronik-Eintrag Tausch — Tausch: „Arbeitsflächen abwischen, Spüle sauber hinterlassen, Müll rausbringen“ von Nico an Selina.\nOK   Anfrage verschwindet aus /meine\nOK   TV zeigt Lukas im Urlaub — Lukas · im Urlaub\nOK   TV-Foto-Reihe zeigt Selinas Testbild — 1 Foto, src=data:image/png;base64,iVBORw0K…\nOK   Einkauf live: Handy → TV unter 2 s — „Milch\" in 232 ms\nW7 P3: 18/18 grün",
       "grund": ""
     },
     {
@@ -1300,10 +1351,10 @@
       "nummer": 4,
       "ok": true,
       "exitCode": 0,
-      "ms": 36393,
-      "s": 36.39,
+      "ms": 25488,
+      "s": 25.49,
       "gruppe": "parallel",
-      "tail": "OK   Nacht TV 07:00 · data-nacht=0, filter=none\nOK   Auftritt erscheint beim ersten Öffnen · sichtbar=1\nOK   Auftritt weg binnen 1,5 s (unter VM-Last bis 3 s) · 1316 ms nach Erscheinen bis weg\nOK   Begrüßung danach nicht doppelt · sichtbare begr=0, handy-element=false, start=true\nOK   Merkzettel gesetzt · auftritt.tag=2027-01-02, begr=hausboard.begruessung.handy.nico\nOK   Neuladen: kein Auftritt, keine Begrüßung · auftritt=false, sichtbare begr=0\nOK   Reduziert: kein Auftritt, Begrüßung erscheint · auftritt=0, sichtbare begr=1, pfad=/, begr=rechner:0x0,handy:390x844, start=true, ls=hausboard.begruessung.rechner.nico-rechner,hausboard.welcome.seen.v1,hausboard.begruessung.handy.nico, text=HAUSBOARD 14:40 TV steuern Samstag, 2. Januar Heute Heute si\nOK   TV-Foto Selina sichtbar · personen=selina src=data:image/png;base64,... alt=Selina\nOK   Höchstens ein Foto je Person · 1 Foto(s): selina\nOK   TV-Fotos normal mit Überblendung · transition=0.6s\nOK   TV-Fotos reduziert ohne Überblendung · reduced=true, transition=1e-05s (0.00001 s), opacity=1\nW7 P4: 18 grün, 0 rot.",
+      "tail": "OK   Nacht TV 07:00 · data-nacht=0, filter=none\nOK   Auftritt erscheint beim ersten Öffnen · sichtbar=1\nOK   Auftritt weg binnen 1,5 s (unter VM-Last bis 3 s) · 1232 ms nach Erscheinen bis weg\nOK   Begrüßung danach nicht doppelt · sichtbare begr=0, handy-element=false, start=true\nOK   Merkzettel gesetzt · auftritt.tag=2027-01-02, begr=hausboard.begruessung.handy.nico\nOK   Neuladen: kein Auftritt, keine Begrüßung · auftritt=false, sichtbare begr=0\nOK   Reduziert: kein Auftritt, Begrüßung erscheint · auftritt=0, sichtbare begr=1, pfad=/, begr=rechner:0x0,handy:390x844, start=true, ls=hausboard.begruessung.rechner.nico-rechner,hausboard.welcome.seen.v1,hausboard.begruessung.handy.nico, text=HAUSBOARD 15:24 TV steuern Samstag, 2. Januar Heute Heute si\nOK   TV-Foto Selina sichtbar · personen=selina src=data:image/png;base64,... alt=Selina\nOK   Höchstens ein Foto je Person · 1 Foto(s): selina\nOK   TV-Fotos normal mit Überblendung · transition=0.6s\nOK   TV-Fotos reduziert ohne Überblendung · reduced=true, transition=1e-05s (0.00001 s), opacity=1\nW7 P4: 18 grün, 0 rot.",
       "grund": ""
     },
     {
@@ -1313,10 +1364,10 @@
       "nummer": 5,
       "ok": true,
       "exitCode": 0,
-      "ms": 61682,
-      "s": 61.68,
+      "ms": 38696,
+      "s": 38.7,
       "gruppe": "sw",
-      "tail": "      \"schritt\": \"kosten-abgehakt\",\n      \"done\": true,\n      \"completedAt\": \"2027-01-02T13:40:13.175Z\"\n    },\n    {\n      \"schritt\": \"kosten-summe-text\",\n      \"summeText\": \"12,50 € | 0,00 €\",\n      \"einkaufListe\": \"W7 Testkauf erledigt Betrag für W7 Testkauf Kosten in Euro Speichern\"\n    }\n  ]\n}\nW7 P5: 15 Prüfungen grün, 0 Fehler.",
+      "tail": "      \"schritt\": \"kosten-abgehakt\",\n      \"done\": true,\n      \"completedAt\": \"2027-01-02T14:24:42.048Z\"\n    },\n    {\n      \"schritt\": \"kosten-summe-text\",\n      \"summeText\": \"12,50 € | 0,00 €\",\n      \"einkaufListe\": \"W7 Testkauf erledigt Betrag für W7 Testkauf Kosten in Euro Speichern\"\n    }\n  ]\n}\nW7 P5: 15 Prüfungen grün, 0 Fehler.",
       "grund": ""
     },
     {
@@ -1326,10 +1377,10 @@
       "nummer": 1,
       "ok": true,
       "exitCode": 0,
-      "ms": 136721,
-      "s": 136.72,
+      "ms": 138006,
+      "s": 138.01,
       "gruppe": "parallel",
-      "tail": "   3149 ms  tv    /tv/schwarzmarkt?test_dialog=schwarzmarkt-lauf  (nav=360, warten=2410, spezial=0, text=8, shot=371)\n   2920 ms  tv    /tv/nullstunde?test_dialog=nullstunde-lauf  (nav=446, warten=2140, spezial=0, text=31, shot=303)\n   2813 ms  tv    /tv/familieparty?test_dialog=familieparty-gabelung  (nav=381, warten=1972, spezial=0, text=197, shot=262)\n   2578 ms  tv    /tv/figur?test_dialog=figur-pose  (nav=286, warten=1969, spezial=0, text=87, shot=235)\n   2536 ms  tv    /tv/familieparty?test_dialog=familieparty-minigame-horkheim  (nav=761, warten=1546, spezial=0, text=13, shot=213)\n   2535 ms  admin /  (nav=401, warten=1463, spezial=11, text=8, shot=488)\n   2449 ms  tv    /tv/familieparty?test_dialog=familieparty-live&brett=2d  (nav=544, warten=1550, spezial=161, text=7, shot=186)\n   2354 ms  tv    /tv/familieparty?test_dialog=familieparty-minigame-heilbronn-schleuse  (nav=660, warten=1540, spezial=0, text=4, shot=150)\n   2352 ms  admin /mehr  (nav=484, warten=1537, spezial=14, text=4, shot=309)\nScan: 42.9 s mit 8 Arbeitern (118 Seiten)\nW8 P1: 0 Reste\nW8 P1: alle Prüfungen bestanden, 0 Reste.",
+      "tail": "   2805 ms  admin /personen  (nav=518, warten=1538, spezial=6, text=35, shot=705)\n   2695 ms  tv    /tv/schwarzmarkt?test_dialog=schwarzmarkt-lauf  (nav=273, warten=1688, spezial=0, text=22, shot=712)\n   2594 ms  tv    /tv/familieparty?test_dialog=familieparty-live&brett=2d  (nav=472, warten=1481, spezial=172, text=14, shot=455)\n   2590 ms  tv    /tv/nullstunde?test_dialog=nullstunde-lauf  (nav=405, warten=1808, spezial=0, text=14, shot=363)\n   2585 ms  admin /haus  (nav=750, warten=1469, spezial=11, text=10, shot=337)\n   2473 ms  tv    /tv/familieparty?test_dialog=familieparty-minigame-horkheim  (nav=716, warten=1592, spezial=0, text=3, shot=161)\n   2457 ms  tv    /tv/figur  (nav=302, warten=2064, spezial=0, text=91, shot=0)\n   2400 ms  admin /  (nav=498, warten=1512, spezial=6, text=7, shot=375)\n   2349 ms  tv    /tv/familieparty?test_dialog=familieparty-minigame-flagship  (nav=502, warten=1653, spezial=0, text=5, shot=188)\nScan: 39.8 s mit 8 Arbeitern (118 Seiten)\nW8 P1: 0 Reste\nW8 P1: alle Prüfungen bestanden, 0 Reste.",
       "grund": ""
     },
     {
@@ -1339,8 +1390,8 @@
       "nummer": 2,
       "ok": true,
       "exitCode": 0,
-      "ms": 63,
-      "s": 0.06,
+      "ms": 152,
+      "s": 0.15,
       "gruppe": "parallel",
       "tail": "OK   Texte store/texte/de.json lesbar\nOK   de: Langbeschreibung nennt Fotos, Kosten, Offline, Sprache · 1367 Zeichen\nOK   de: Langbeschreibung 600–1400 Zeichen · 1367\nOK   de: keine Emojis\nOK   de: keine fremden Links\nOK   Texte store/texte/en.json lesbar\nOK   en: Langbeschreibung nennt Fotos, Kosten, Offline, Sprache · 1289 Zeichen\nOK   en: Langbeschreibung 600–1400 Zeichen · 1289\nOK   en: keine Emojis\nOK   en: keine fremden Links\nOK   DE und EN haben dieselben Felder\nW8 P2 Store-Bilder: 42 grün, 0 rot.",
       "grund": ""
@@ -1352,8 +1403,8 @@
       "nummer": 3,
       "ok": true,
       "exitCode": 0,
-      "ms": 68643,
-      "s": 68.64,
+      "ms": 44549,
+      "s": 44.55,
       "gruppe": "sw",
       "tail": "OK   Online wieder da Android (Pixel 7) · nach setOffline(false): „HAUSBOARD --:-- TV steuern Samstag, 2. Januar Heute Heute sind 8 Aufga…\"\nOK   Offline iPhone (iPhone 13) / · letzter guter Stand, 249 Zeichen, Breite 390/390\nOK   Offline iPhone (iPhone 13) /einkauf · letzter guter Stand, 356 Zeichen, Breite 390/390\nOK   Offline iPhone (iPhone 13) /api bleibt im Netz · fetch('/api/events') → offline\nOK   Online wieder da iPhone (iPhone 13) · nach setOffline(false): „HAUSBOARD --:-- TV steuern Samstag, 2. Januar Heute Heute sind 8 Aufga…\"\nOK   PWA-Emulation standalone aktiv · controller=true, standalone=true\nOK   Update-Hinweis in installierter PWA · Banner: „Neue Fassung bereit. Neu laden Später\"\nOK   Update-Knöpfe ≥ 44×44 · Neu laden 172×48, Später 172×48\nOK   Später schließt ohne Neuladen · Banner=false, Marker=alt\nOK   Zweites Update-Banner erscheint · sichtbar=true, neue Fassung hausboard-shell-v6\nOK   Neu laden lädt neu und aktiviert den neuen Cache · Marker=weg, Caches=hausboard-shell-v6, controller=true\nW8 P3: 18 grün, 0 rot.",
       "grund": ""
@@ -1365,10 +1416,10 @@
       "nummer": 4,
       "ok": true,
       "exitCode": 0,
-      "ms": 81260,
-      "s": 81.26,
+      "ms": 60633,
+      "s": 60.63,
       "gruppe": "sw",
-      "tail": "OK   MomentOverlay-TV — Startfokus button.moment__close „Weiter“ 834×56, Ring, 8 Tab-Ziele (min 834×56), Fokusfalle, Escape\nOK   SonntagWochenzielMoment — Startfokus button.wzmom__knopf „Weiter“ 316×48, Ring, 8 Tab-Ziele (min 316×48), Fokusfalle, Escape\nOK   TaskSheet — Startfokus button.hb-iconbtn „Schließen“ 48×48, Ring, 8 Tab-Ziele (min 48×48), Fokusfalle, Escape\nOK   MissingSheet — Startfokus button.hb-iconbtn „Schließen“ 48×48, Ring, 8 Tab-Ziele (min 48×48), Fokusfalle, Escape\nOK   DishSheet — Startfokus button.hb-iconbtn „Schließen“ 48×48, Ring, 8 Tab-Ziele (min 48×48), Fokusfalle, Escape\nOK   MomentOverlay — Startfokus button.moment__close „Weiter“ 324×48, Ring, 8 Tab-Ziele (min 324×48), Fokusfalle, Escape\nOK   Update-Banner-Einkauf — auf /einkauf (DE): „Neue Fassung bereit. Neu laden Später“, Startfokus button.upd__btn „Später“ 161×48, Ring, 2 Tab-Ziele (min 161×48), Knöpfe Neu laden/Später, „Später“ schließt ohne Neuladen, sw.js wiederhergestellt\nOK   Update-Banner-Mehr-EN — auf /mehr (EN): „New version ready. Reload Later“, Startfokus button.upd__btn „Later“ 161×48, Ring, 2 Tab-Ziele (min 161×48), Knöpfe Reload/Later, „Later“ schließt ohne Neuladen, sw.js wiederhergestellt\nOK   Update-Banner-TV — auf /tv kein Update-Hinweis (neue Fassung hausboard-shell-v5 bereit, SW gesteuert=true)\nOK   Offline-Streifen — auf /einkauf (DE): „Offline – letzter Stand. Erneut versuchen“ sichtbar (onLine=false), Knopf button.offstreif__btn „Erneut versuchen“ 167×48 nach 20 Tab-Schritten erreichbar, Ring, kein Überlauf\nOK   Offline-Streifen-EN — auf /einkauf (EN): „Offline – last state. Try again“ sichtbar (onLine=false), Knopf button.offstreif__btn „Try again“ 112×48 nach 20 Tab-Schritten erreichbar, Ring, kein Überlauf\nW12 P5: 29 grün, 0 SKIP, 0 rot, Dauer 80.0 s",
+      "tail": "OK   BonFoto — Startfokus button.bonfoto__knopf „Schließen“ 108×48, Ring, Escape\nOK   Update-Banner-Mehr-EN — auf /mehr (EN): „New version ready. Reload Later“, Startfokus button.upd__btn „Later“ 161×48, Ring, 2 Tab-Ziele (min 161×48), Knöpfe Reload/Later, „Later“ schließt ohne Neuladen, sw.js wiederhergestellt\nOK   MomentOverlay-TV — Startfokus button.moment__close „Weiter“ 834×56, Ring, 8 Tab-Ziele (min 834×56), Fokusfalle, Escape\nOK   TaskSheet — Startfokus button.hb-iconbtn „Schließen“ 48×48, Ring, 8 Tab-Ziele (min 48×48), Fokusfalle, Escape\nOK   SonntagWochenzielMoment — Startfokus button.wzmom__knopf „Weiter“ 316×48, Ring, 8 Tab-Ziele (min 316×48), Fokusfalle, Escape\nOK   MissingSheet — Startfokus button.hb-iconbtn „Schließen“ 48×48, Ring, 8 Tab-Ziele (min 48×48), Fokusfalle, Escape\nOK   DishSheet — Startfokus button.hb-iconbtn „Schließen“ 48×48, Ring, 8 Tab-Ziele (min 48×48), Fokusfalle, Escape\nOK   MomentOverlay — Startfokus button.moment__close „Weiter“ 324×48, Ring, 8 Tab-Ziele (min 324×48), Fokusfalle, Escape\nOK   Update-Banner-TV — auf /tv kein Update-Hinweis (neue Fassung hausboard-shell-v5 bereit, SW gesteuert=true)\nOK   Offline-Streifen — auf /einkauf (DE): „Offline – letzter Stand. Erneut versuchen“ sichtbar (onLine=false), Knopf button.offstreif__btn „Erneut versuchen“ 167×48 nach 20 Tab-Schritten erreichbar, Ring, kein Überlauf\nOK   Offline-Streifen-EN — auf /einkauf (EN): „Offline – last state. Try again“ sichtbar (onLine=false), Knopf button.offstreif__btn „Try again“ 112×48 nach 20 Tab-Schritten erreichbar, Ring, kein Überlauf\nW12 P5: 29 grün, 0 SKIP, 0 rot, Dauer 59.8 s",
       "grund": ""
     },
     {
@@ -1378,10 +1429,10 @@
       "nummer": 2,
       "ok": true,
       "exitCode": 0,
-      "ms": 90995,
-      "s": 91,
+      "ms": 67741,
+      "s": 67.74,
       "gruppe": "sw",
-      "tail": "          \"G8\",\n          \"G9\",\n          \"G10\"\n        ],\n        \"unvollstaendig\": [],\n        \"abweichend\": []\n      }\n    },\n    \"dauerSekunden\": 90.3\n  }\n}\nW9 P2: 30/30 grün, 0 rot, 90.3 s.",
+      "tail": "          \"G8\",\n          \"G9\",\n          \"G10\"\n        ],\n        \"unvollstaendig\": [],\n        \"abweichend\": []\n      }\n    },\n    \"dauerSekunden\": 66.5\n  }\n}\nW9 P2: 30/30 grün, 0 rot, 66.5 s.",
       "grund": ""
     },
     {
@@ -1391,10 +1442,10 @@
       "nummer": 4,
       "ok": true,
       "exitCode": 0,
-      "ms": 50787,
-      "s": 50.79,
+      "ms": 32271,
+      "s": 32.27,
       "gruppe": "parallel",
-      "tail": "OK   Bild screenshots/handy-3.png · 1242×2688, 326783 Byte, sha256 44eb79e1f9bd…\nOK   Bild screenshots/tv-1.png · 1920×1080, 96003 Byte, sha256 ac61782b4487…\nOK   Bild screenshots/tv-2.png · 1920×1080, 234631 Byte, sha256 4b62433dde3c…\nOK   Bild screenshots/tv-3.png · 1920×1080, 229253 Byte, sha256 394926132ca0…\nOK   Bild screenshots/handy-en-1.png · 1242×2688, 168967 Byte, sha256 33ee630f2ff3…\nOK   Bild screenshots/handy-en-2.png · 1242×2688, 446826 Byte, sha256 7e853d224270…\nOK   Bild screenshots/handy-en-3.png · 1242×2688, 448624 Byte, sha256 8d7f5f3b5724…\nOK   Bild screenshots/tv-en-1.png · 1920×1080, 96278 Byte, sha256 af52ee2d6de3…\nOK   Bild screenshots/tv-en-2.png · 1920×1080, 229326 Byte, sha256 06c5f02d05f0…\nOK   Bild screenshots/tv-en-3.png · 1920×1080, 222891 Byte, sha256 21b5b8faf103…\nOK   store/ im Prüflauf unverändert · 17 Dateien geprüft\nW9 P4 Store-Bilder: 16/16 grün, 0 rot · 50.6 s",
+      "tail": "OK   Bild screenshots/handy-3.png · 1242×2688, 326783 Byte, sha256 44eb79e1f9bd…\nOK   Bild screenshots/tv-1.png · 1920×1080, 96003 Byte, sha256 ac61782b4487…\nOK   Bild screenshots/tv-2.png · 1920×1080, 234631 Byte, sha256 4b62433dde3c…\nOK   Bild screenshots/tv-3.png · 1920×1080, 229253 Byte, sha256 394926132ca0…\nOK   Bild screenshots/handy-en-1.png · 1242×2688, 168967 Byte, sha256 33ee630f2ff3…\nOK   Bild screenshots/handy-en-2.png · 1242×2688, 446826 Byte, sha256 7e853d224270…\nOK   Bild screenshots/handy-en-3.png · 1242×2688, 448624 Byte, sha256 8d7f5f3b5724…\nOK   Bild screenshots/tv-en-1.png · 1920×1080, 96278 Byte, sha256 af52ee2d6de3…\nOK   Bild screenshots/tv-en-2.png · 1920×1080, 229326 Byte, sha256 06c5f02d05f0…\nOK   Bild screenshots/tv-en-3.png · 1920×1080, 222891 Byte, sha256 21b5b8faf103…\nOK   store/ im Prüflauf unverändert · 17 Dateien geprüft\nW9 P4 Store-Bilder: 16/16 grün, 0 rot · 32.0 s",
       "grund": ""
     },
     {
@@ -1404,10 +1455,10 @@
       "nummer": 2,
       "ok": true,
       "exitCode": 0,
-      "ms": 41840,
-      "s": 41.84,
+      "ms": 40091,
+      "s": 40.09,
       "gruppe": "parallel",
-      "tail": "OK   Echter Raum über Server-Runtime angelegt · code=284938, HTTP 200\nOK   Handy /spiele/familieparty/<code>: Minispiel-Rahmen sichtbar · HTTP 200, data-game=schleuse-horkheim, Phase=-\nOK   Handy-Minigame-UI im English-Modus ohne deutsche Reste · Reste: keine; englisch: Lock\nOK   Handy: Sprachmarke en + englischer Text unter Hydrationsverzoegerung (1200 ms) · Marke=en, 10459 ms, Chunks=25, englisch=Lock, Reste=keine\nOK   TV /tv/familieparty?code=<code>: Seite lädt · HTTP 200\nOK   TV-Minigame-Bühne im English-Modus ohne deutsche Reste · Reste: keine; englisch: Lock, Round, seconds, Keys, Fame\nOK   TV: Sprachmarke en + englischer Text unter Hydrationsverzoegerung (1200 ms) · Marke=en, 3822 ms, Chunks=34, englisch=Lock, Round, seconds, Keys, Fame, Reste=keine\nW13 P2: Minispiel-UI im echten Ablauf (EN) grün.",
+      "tail": "OK   Echter Raum über Server-Runtime angelegt · code=751417, HTTP 200\nOK   Handy /spiele/familieparty/<code>: Minispiel-Rahmen sichtbar · HTTP 200, data-game=schleuse-horkheim, Phase=-\nOK   Handy-Minigame-UI im English-Modus ohne deutsche Reste · Reste: keine; englisch: Lock\nOK   Handy: Sprachmarke en + englischer Text unter Hydrationsverzoegerung (1200 ms) · Marke=en, 9725 ms, Chunks=25, englisch=Lock, Reste=keine\nOK   TV /tv/familieparty?code=<code>: Seite lädt · HTTP 200\nOK   TV-Minigame-Bühne im English-Modus ohne deutsche Reste · Reste: keine; englisch: Lock, Round, seconds, Keys, Fame\nOK   TV: Sprachmarke en + englischer Text unter Hydrationsverzoegerung (1200 ms) · Marke=en, 3644 ms, Chunks=34, englisch=Lock, Round, seconds, Keys, Fame, Reste=keine\nW13 P2: Minispiel-UI im echten Ablauf (EN) grün.",
       "grund": ""
     }
   ]

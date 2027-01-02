@@ -1,5 +1,14 @@
 {
-  "hinweis": "W33 P5: dauerhaftes Protokoll der kurzen Bildcache-Rotprobe im Standard-Wellenlauf; Trefferquote = Kopien / Aufnahmen je Bildpunkt, dazu Trefferfehler, Laufzeit, Last und eigene Burner vorher/nachher.",
+  "hinweis": "W34 P5: dauerhaftes Protokoll der kurzen Bildcache-Rotprobe im Standard-Wellenlauf; Trefferquote = Kopien / Aufnahmen je Bildpunkt, dazu Auswertung der letzten 10 Laeufe, Trefferfehler, Laufzeit, Last und eigene Burner vorher/nachher.",
+  "auswertung": {
+    "anzahl": 5,
+    "davonOk": 4,
+    "letzteTrefferquote": 0.25,
+    "mittlereTrefferquote": 0.05,
+    "besteTrefferquote": 0.25,
+    "kopienSumme": 2,
+    "trefferfehlerSumme": 8
+  },
   "laeufe": [
     {
       "zeit": "2027-01-02T13:27:56.398Z",
@@ -135,6 +144,45 @@
           "kopien": 0,
           "trefferfehler": 1,
           "trefferquote": 0
+        }
+      ]
+    },
+    {
+      "zeit": "2027-01-02T14:26:35.833Z",
+      "ok": true,
+      "dauerS": 8.56,
+      "unter20s": true,
+      "last": {
+        "start": 10.83,
+        "ende": 10.85,
+        "eigeneVorher": 0,
+        "eigeneNachher": 0
+      },
+      "metrik": {
+        "screenshots": 8,
+        "kopien": 2,
+        "trefferfehler": 2,
+        "kontexte": 2
+      },
+      "trefferquote": 0.25,
+      "punkte": [
+        {
+          "id": "fehlerzustande-handy-de",
+          "route": "/test-dialoge?test_dialog=fehler",
+          "blickpunkt": "fehlerzustande-handy-de",
+          "shots": 4,
+          "kopien": 1,
+          "trefferfehler": 1,
+          "trefferquote": 0.25
+        },
+        {
+          "id": "handy-en-start",
+          "route": "/",
+          "blickpunkt": "handy-en-start",
+          "shots": 4,
+          "kopien": 1,
+          "trefferfehler": 1,
+          "trefferquote": 0.25
         }
       ]
     }

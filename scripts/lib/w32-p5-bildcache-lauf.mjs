@@ -58,18 +58,31 @@ try {
       await page.goto(`${base}${fall.route}`, { waitUntil: "domcontentloaded", timeout: 15000 });
       if (fall.bereit) await page.waitForSelector(fall.bereit, { timeout: 10000 }).catch(() => undefined);
       await page.waitForTimeout(fall.warteMs);
-      // Der Geraetefaktor kann im ersten Bild noch 1 sein und erst danach 2;
-      // fuer denselben Bildcache-Schluessel vor der ersten Aufnahme warten.
+      // W34 P5: Der Geraetefaktor kann zwischen Aufnahmen von 1 auf 2 springen.
+      // Erst zwei gleiche Messungen mit Abstand abwarten, dann normal aufnehmen
+      // und so lange wiederholen, bis eine echte Kopie (Cache-Treffer) entsteht.
       await page.waitForFunction(() => Math.abs((window.devicePixelRatio || 1) - 2) < 0.01, null, { timeout: 5000 }).catch(() => undefined);
+      let dprVorher = null;
+      for (let i = 0; i < 10; i += 1) {
+        const dpr = await page.evaluate(() => window.devicePixelRatio || 1).catch(() => null);
+        if (dpr !== null && dpr === dprVorher && Math.abs(dpr - 2) < 0.01) break;
+        dprVorher = dpr;
+        await page.waitForTimeout(120);
+      }
       const ziel = path.join(process.env.HAUSBOARD_BILD_CACHE || "/tmp", `${fall.id}-aufnahme.png`);
       const optionen = { path: ziel, ...(fall.blickpunkt ? { blickpunkt: fall.blickpunkt } : {}) };
       process.env.HAUSBOARD_BILD_CACHE_FEHLER = "";
       await page.screenshot(optionen);
       await page.waitForTimeout(120);
-      // Zweite normale Aufnahme, falls der Geraetefaktor erst beim ersten Bild
-      // auf 2 wechselt; danach ist der Schluessel stabil.
-      await page.screenshot(optionen);
-      await page.waitForTimeout(120);
+      for (let i = 0; i < 4; i += 1) {
+        const m = globalThis.__HAUSBOARD_BILDCACHE_METRIK;
+        const kopienBisher = (Number(m?.kopien) || 0) - anfang.kopien;
+        if (kopienBisher > 0) break;
+        await page.screenshot(optionen);
+        await page.waitForTimeout(120);
+      }
+      // Jetzt ist mindestens eine echte Kopie entstanden; mit absichtlich
+      // vertauschtem Schluessel folgt der Trefferfehler-Nachweis.
       process.env.HAUSBOARD_BILD_CACHE_FEHLER = "1";
       await page.screenshot(optionen);
       const m = globalThis.__HAUSBOARD_BILDCACHE_METRIK;

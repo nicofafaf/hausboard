@@ -6,7 +6,8 @@ function ergebnis(over = {}) {
   return {
     dauerS: 8.5,
     trefferfehler: 2,
-    kopien: 0,
+    kopien: 2,
+    trefferquote: 0.333,
     faelle: BILDCACHE_KURZ_FAELLE.map((f: { id: string }) => ({ id: f.id, shots: 3 })),
     ...over,
   };
@@ -26,7 +27,8 @@ describe("W32 P5: kurze Bildcache-Rotprobe", () => {
     expect(urteilBildcacheKurz(ergebnis({ dauerS: 20 })).ok).toBe(false);
     expect(urteilBildcacheKurz(ergebnis({ dauerS: 25.4 })).ok).toBe(false);
     expect(urteilBildcacheKurz(ergebnis({ trefferfehler: 1 })).ok).toBe(false);
-    expect(urteilBildcacheKurz(ergebnis({ kopien: 1 })).ok).toBe(false);
+    expect(urteilBildcacheKurz(ergebnis({ kopien: 0, trefferquote: 0 })).ok).toBe(false);
+    expect(urteilBildcacheKurz(ergebnis({ kopien: 2, trefferquote: 0 })).ok).toBe(false);
     expect(urteilBildcacheKurz(ergebnis({ faelle: [{ id: "handy-en-start", shots: 3 }] })).ok).toBe(false);
     expect(urteilBildcacheKurz(ergebnis({ faelle: [{ id: "handy-en-start", shots: 1 }, { id: "fehlerzustande-handy-de", shots: 3 }] })).ok).toBe(false);
     expect(urteilBildcacheKurz(ergebnis({ fehler: "Browser kaputt" })).ok).toBe(false);
