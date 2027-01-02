@@ -31,6 +31,7 @@ import { bildcacheStatus, bildcacheSelbstprobe } from "./lib/bildcache.mjs";
 import { fuehreBildcacheRotprobeAus } from "./lib/bildcache-rotprobe.mjs";
 import { bildcacheProtokollEintrag, bildcacheTrendStatus, schreibeBildcacheProtokoll } from "./lib/bildcache-kurz.mjs";
 import { hydrationTeilberichtAusErgebnis, hydrationSchwerlastEintrag, schreibeHydrationSchwerlastVerlauf } from "./lib/hydration-matrix.mjs";
+import { fortschrittArchivZusammenfassung, schreibeFortschrittArchivVerlauf } from "./lib/w9p2-offline.mjs";
 import { messeLockHeartbeat, lockHeartbeatKurz, lockHeartbeatVerlaufEintrag, schreibeLockHeartbeatVerlauf } from "./lib/lock-heartbeat.mjs";
 import { leseLetztenAbschluss } from "./lib/burner-start.mjs";
 import { bewerteVerwerfen } from "./lib/verwerfen.mjs";
@@ -1000,6 +1001,20 @@ const bildcacheTrend = bildcacheTrendStatus(bildcacheProtokoll?.auswertung);
 const bildcacheArchivWarnungen = Array.isArray(bildcacheProtokoll?.jahresArchiv?.warnungen)
   ? bildcacheProtokoll.jahresArchiv.warnungen
   : [];
+// W40 P4: W9P2-TTL-Archiv zusammenfassen und ueber Laeufe trenden.
+let w9p2FortschrittArchiv = fortschrittArchivZusammenfassung(path.join(REPORT_DIR, "archiv"));
+try {
+  const archivVerlaufDatei = path.join(REPORT_DIR, "w9-p2-fortschritt-archiv-verlauf.json");
+  const rv = schreibeFortschrittArchivVerlauf(archivVerlaufDatei, w9p2FortschrittArchiv);
+  w9p2FortschrittArchiv = {
+    ...rv.verlauf.aktuell,
+    trend: rv.verlauf.trend,
+    laeufe: rv.verlauf.laeufe.length,
+    verlaufDatei: archivVerlaufDatei,
+  };
+} catch (error) {
+  w9p2FortschrittArchiv = { ...w9p2FortschrittArchiv, verlaufFehler: String(error?.message ?? error).slice(0, 180) };
+}
 // W33 P3: Heartbeat-Messung aus W32 P3 als fester Bestandteil des Berichts.
 let lockHeartbeat = null;
 try {
@@ -1220,6 +1235,9 @@ if (hydrationSchwerlast) {
   );
 }
 console.log(
+  `W9P2-Fortschritt-Archiv: ${w9p2FortschrittArchiv?.anzahl ?? 0} Dateien, ${w9p2FortschrittArchiv?.groesseBytes ?? 0} Bytes, aelteste ${w9p2FortschrittArchiv?.aeltesteDatei ?? "-"} (${w9p2FortschrittArchiv?.aeltesteZeit ?? "-"}), Trend Anzahl ${w9p2FortschrittArchiv?.trend?.anzahl?.richtung ?? "?"} (${w9p2FortschrittArchiv?.trend?.anzahl?.aenderung ?? "?"}), Groesse ${w9p2FortschrittArchiv?.trend?.groesseBytes?.richtung ?? "?"} (${w9p2FortschrittArchiv?.trend?.groesseBytes?.aenderung ?? "?"} Bytes).`,
+);
+console.log(
   `Lastprotokoll: ${lastProbe.zusammenfassung.punkte} Punkte alle ${(PROBE_MS / 1000).toFixed(1)} s, eigen max ${lastProbe.zusammenfassung.eigenMax}, fremd max ${lastProbe.zusammenfassung.fremdMax}, fremd Mittel ${lastProbe.zusammenfassung.fremdMittel}, Momentan-Fremd max ${lastProbe.zusammenfassung.momentanFremdMax}, Mittel ${lastProbe.zusammenfassung.momentanFremdMittel}.`,
 );
 if (verwerfen.aktiv) {
@@ -1269,6 +1287,7 @@ try {
         bildcacheProtokoll,
         bildcacheTrend,
         bildcacheArchivWarnungen,
+        w9p2FortschrittArchiv,
         hydrationTeilbericht: hydrationTeilberichtAusErgebnis(path.join(REPORT_DIR, "..", "w10", "w10-p1-ergebnis.json")),
         hydrationSchwerlast,
         lockHeartbeat,

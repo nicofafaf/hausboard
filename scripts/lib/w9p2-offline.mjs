@@ -260,6 +260,110 @@ export function schreibeRotgruendeVerlauf(datei, eintrag, optionen = {}) {
   return { datei, verlauf };
 }
 
+/** W40 P4: TTL-Archiv der W9P2-Fortschritte zusammenfassen (Anzahl, aelteste Datei, Groesse). */
+export function fortschrittArchivZusammenfassung(archivDir) {
+  const leer = {
+    archivDir,
+    anzahl: 0,
+    aeltesteDatei: null,
+    aeltesteZeit: null,
+    neuesteDatei: null,
+    groesseBytes: 0,
+  };
+  let dateien = [];
+  try {
+    dateien = fs
+      .readdirSync(archivDir)
+      .filter((n) => /^w9-p2-fortschritt-.*\.json$/.test(n))
+      .map((name) => {
+        const voll = path.join(archivDir, name);
+        try {
+          const st = fs.statSync(voll);
+          return { name, mtimeMs: st.mtimeMs, groesseBytes: st.size };
+        } catch {
+          return null;
+        }
+      })
+      .filter(Boolean)
+      .sort((a, b) => a.mtimeMs - b.mtimeMs || a.name.localeCompare(b.name));
+  } catch {
+    return leer;
+  }
+  if (dateien.length === 0) return leer;
+  const aelteste = dateien[0];
+  const neueste = dateien[dateien.length - 1];
+  return {
+    archivDir,
+    anzahl: dateien.length,
+    aeltesteDatei: aelteste.name,
+    aeltesteZeit: new Date(aelteste.mtimeMs).toISOString(),
+    neuesteDatei: neueste.name,
+    groesseBytes: dateien.reduce((summe, d) => summe + d.groesseBytes, 0),
+  };
+}
+
+function archivTrendWert(laeufe, feld, aenderungFeld) {
+  const werte = laeufe.map((l) => Number(l?.[feld])).filter(Number.isFinite);
+  if (werte.length === 0) return { richtung: "zu-wenig-daten", [aenderungFeld]: null, mittel: null, letzter: null, vorher: null };
+  const mittel = Math.round((werte.reduce((a, b) => a + b, 0) / werte.length) * 100) / 100;
+  if (werte.length < 2) return { richtung: "zu-wenig-daten", [aenderungFeld]: null, mittel, letzter: werte.at(-1), vorher: null };
+  const letzter = werte.at(-1);
+  const vorher = werte.at(-2);
+  const aenderung = Math.round((letzter - vorher) * 100) / 100;
+  return {
+    richtung: aenderung > 0 ? "steigend" : aenderung < 0 ? "fallend" : "gleich",
+    [aenderungFeld]: aenderung,
+    mittel,
+    letzter,
+    vorher,
+  };
+}
+
+/** W40 P4: Zusammenfassung des TTL-Archivs ueber Laeufe trenden und atomar speichern. */
+export function schreibeFortschrittArchivVerlauf(datei, zusammenfassung, optionen = {}) {
+  let vorhanden = { laeufe: [] };
+  try {
+    const alt = JSON.parse(fs.readFileSync(datei, "utf8"));
+    if (Array.isArray(alt?.laeufe)) vorhanden = alt;
+  } catch {
+    vorhanden = { laeufe: [] };
+  }
+  const maxLaeufe = Math.max(1, Math.floor(Number(optionen?.maxLaeufe) || 20));
+  const laeufe = [...vorhanden.laeufe, {
+    zeit: optionen?.zeit ?? new Date().toISOString(),
+    anzahl: Number.isFinite(Number(zusammenfassung?.anzahl)) ? Number(zusammenfassung.anzahl) : 0,
+    aeltesteDatei: zusammenfassung?.aeltesteDatei ?? null,
+    aeltesteZeit: zusammenfassung?.aeltesteZeit ?? null,
+    neuesteDatei: zusammenfassung?.neuesteDatei ?? null,
+    groesseBytes: Number.isFinite(Number(zusammenfassung?.groesseBytes)) ? Number(zusammenfassung.groesseBytes) : 0,
+  }].slice(-maxLaeufe);
+  const aktuell = laeufe.at(-1) ?? null;
+  const verlauf = {
+    schemaVersion: 1,
+    laeufe,
+    aktuell,
+    trend: {
+      anzahl: archivTrendWert(laeufe, "anzahl", "aenderung"),
+      groesseBytes: archivTrendWert(laeufe, "groesseBytes", "aenderung"),
+    },
+  };
+  fs.mkdirSync(path.dirname(datei), { recursive: true });
+  const tmp = `${datei}.tmp-${process.pid}`;
+  fs.writeFileSync(
+    tmp,
+    JSON.stringify(
+      {
+        hinweis: "W40 P4: Verlauf des W9P2-TTL-Archivs (Anzahl, aelteste Datei, Groesse) mit Trend.",
+        ...verlauf,
+      },
+      null,
+      2,
+    ),
+  );
+  fs.renameSync(tmp, datei);
+  return { datei, verlauf };
+}
+
 /** W37 P3/W38 P3: Fortschritt fuer einen abgeschlossenen gruenen Teil (Update/Offline/Reconnect). */
 export function teilFortschrittEintrag(teil, ausgabe, dauerS = null, optionen = {}) {
   if (!teil || !ausgabe || ausgabe.verschoben === true) return null;
