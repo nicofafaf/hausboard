@@ -101,3 +101,43 @@ export function teileMomentan(gesamtMomentan, eigeneBurner) {
   else art = "lastarm";
   return { gesamt, eigen: eigene, fremd, art };
 }
+
+
+/**
+ * W21 P3: Momentanlast aus dem CPU-Zeitvergleich (/proc/stat).
+ * Summe der Busy-Zeit (ohne idle/iowait) geteilt durch die gesamte CPU-Zeit,
+ * multipliziert mit der Kernzahl. Kurze Spitzen werden so ueber das Messintervall
+ * gemittelt; die Werte liegen zwischen 0 und der Kernzahl.
+ */
+function cpuZahlen(text) {
+  const zeile = String(text).split("\n").find((z) => /^cpu\s/.test(z));
+  if (!zeile) return null;
+  const felder = zeile.trim().split(/\s+/).slice(1).map(Number);
+  if (felder.length < 4 || felder.some((n) => !Number.isFinite(n))) return null;
+  return { total: felder.reduce((a, b) => a + b, 0), idle: (felder[3] || 0) + (felder[4] || 0) };
+}
+
+export function cpuLastAus(textVorher, textNachher) {
+  const kernZeilen = String(textNachher).split("\n").filter((z) => /^cpu\d+\s/.test(z));
+  const kerne = Math.max(1, kernZeilen.length);
+  const a = cpuZahlen(textVorher);
+  const b = cpuZahlen(textNachher);
+  if (!a || !b) return 0;
+  const dTotal = b.total - a.total;
+  const dIdle = b.idle - a.idle;
+  if (!(dTotal > 0)) return 0;
+  const busy = Math.min(dTotal, Math.max(0, dTotal - dIdle));
+  return runde((busy / dTotal) * kerne);
+}
+
+export function messeCpuLast(procRoot = "/proc", dauerMs = 100) {
+  try {
+    const a = fs.readFileSync(`${procRoot}/stat`, "utf8");
+    const warte = new Int32Array(new SharedArrayBuffer(4));
+    Atomics.wait(warte, 0, 0, Math.max(10, Number(dauerMs) || 100));
+    const b = fs.readFileSync(`${procRoot}/stat`, "utf8");
+    return cpuLastAus(a, b);
+  } catch {
+    return leseMomentanLast(fs);
+  }
+}

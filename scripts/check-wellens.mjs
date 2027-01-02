@@ -25,7 +25,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
 import { startSharedCheck } from "./lib/tv-check-env.mjs";
-import { leseLast, zaehleEigeneBurner, teileLast, klassifiziereLauf, leseMomentanLast, teileMomentan } from "./lib/lastmessung.mjs";
+import { leseLast, zaehleEigeneBurner, teileLast, klassifiziereLauf, leseMomentanLast, messeCpuLast, teileMomentan } from "./lib/lastmessung.mjs";
 
 const ROOT = process.cwd();
 const SCRIPTS_DIR = path.join(ROOT, "scripts");
@@ -375,7 +375,7 @@ function startGewicht(eintrag) {
 }
 
 /** W19 P1: Gesamtlast in eigene Burnerlast und Fremdlast aufteilen. */
-function lastBericht(vorher, nachher, eigenVorher, eigenNachher, momentanVorher = 0, momentanNachher = 0) {
+function lastBericht(vorher, nachher, eigenVorher, eigenNachher, momentanVorher = 0, momentanNachher = 0, runnableVorher = 0, runnableNachher = 0) {
   const a = teileLast(vorher, eigenVorher);
   const b = teileLast(nachher, eigenNachher);
   // W20 P3: Lastart aus der Momentanlast (laufbereite Prozesse), nicht aus loadavg 1 min.
@@ -397,6 +397,8 @@ function lastBericht(vorher, nachher, eigenVorher, eigenNachher, momentanVorher 
     momentanFremdNachher: n.fremd,
     momentanArtVorher: m.art,
     momentanArtNachher: n.art,
+    runnableVorher,
+    runnableNachher,
     artVorher: m.art,
     artNachher: n.art,
     art,
@@ -629,7 +631,9 @@ let geteilterBrowserStartMs = 0;
 const startGesamt = Date.now();
 const lastVorher = leseLast();
 const eigeneVorher = zaehleEigeneBurner();
-const momentanVorher = leseMomentanLast();
+const runnableVorher = leseMomentanLast();
+// W21 P3: Momentanlast als CPU-Zeitvergleich ueber 100 ms (/proc/stat).
+const momentanVorher = messeCpuLast();
 
 function berichteErgebnis(eintrag, index, gruppe, res) {
   const ok = res.code === 0;
@@ -859,7 +863,8 @@ if (rot.length > 0) {
 
 const lastNachher = leseLast();
 const eigeneNachher = zaehleEigeneBurner();
-const momentanNachher = leseMomentanLast();
+const runnableNachher = leseMomentanLast();
+const momentanNachher = messeCpuLast();
 try {
   fs.mkdirSync(REPORT_DIR, { recursive: true });
   fs.writeFileSync(
@@ -873,7 +878,7 @@ try {
         uhr: args.uhr,
         uhrIso: args.uhr ? berlinUhrIso(args.uhr) : null,
         startreihenfolge,
-        last: lastBericht(lastVorher, lastNachher, eigeneVorher, eigeneNachher, momentanVorher, momentanNachher),
+        last: lastBericht(lastVorher, lastNachher, eigeneVorher, eigeneNachher, momentanVorher, momentanNachher, runnableVorher, runnableNachher),
         kosten,
         gruppen: {
           sw: plan.filter((p) => p.gruppe === "sw").map((p) => p.eintrag.name),
