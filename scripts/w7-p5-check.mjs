@@ -15,6 +15,7 @@
  *
  * Aufruf: node scripts/w7-p5-check.mjs
  */
+import { evalMitLimit } from "./lib/eval-limit.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
@@ -136,7 +137,7 @@ try {
     await warteAufCache("/");
     await page.goto(`${base}/einkauf`, { waitUntil: "domcontentloaded" });
     await warteAufCache("/einkauf");
-    const cacheKeys = await page.evaluate(async () => {
+    const cacheKeys = await evalMitLimit(page, async () => {
       const names = await caches.keys();
       const out = {};
       for (const name of names) {
@@ -160,7 +161,7 @@ try {
       try {
         await page.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 15000 });
         await page.waitForTimeout(400);
-        text = await page.evaluate(() => document.body?.innerText ?? "");
+        text = await evalMitLimit(page, () => document.body?.innerText ?? "");
       } catch (e) {
         err = String(e?.message ?? e).slice(0, 160);
       }
@@ -226,10 +227,10 @@ try {
 
     await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
     await waitController(page);
-    await page.evaluate(() => {
+    await evalMitLimit(page, () => {
       window.__w7Marker = "alt";
     });
-    const vorher = await page.evaluate(async () => (await caches.keys()).filter((n) => n.startsWith("hausboard-shell")));
+    const vorher = await evalMitLimit(page, async () => (await caches.keys()).filter((n) => n.startsWith("hausboard-shell")));
     info.push({ schritt: "update-vorher", originalName, nextName, vorher });
 
     // Echter neuer Service Worker: Datei mit erhöhtem Cache-Namen ausliefern.
@@ -237,7 +238,7 @@ try {
       await mitSwWarteschlange(async () => {
         fs.writeFileSync(swPath, swOriginal.replace(originalName, nextName));
         await page.waitForTimeout(1100); // Zeitstempel der Datei unterscheidet sich sicher
-        await page.evaluate(async () => {
+        await evalMitLimit(page, async () => {
           const reg = await navigator.serviceWorker.getRegistration();
           if (reg) await reg.update();
         });
@@ -254,7 +255,7 @@ try {
         ? (await page.locator("[data-update-hinweis]").innerText()).replace(/\s+/g, " ").trim()
         : "";
       const buttonSizes = banner
-        ? await page.evaluate(() => {
+        ? await evalMitLimit(page, () => {
             const els = Array.from(document.querySelectorAll("[data-update-hinweis] button"));
             return els.map((el) => {
               const r = el.getBoundingClientRect();
@@ -277,7 +278,7 @@ try {
         // „Später": Banner weg, kein Neuladen.
         await klickeSicher(page, "[data-update-spaeter]");
         await page.waitForTimeout(400);
-        const afterSpaeter = await page.evaluate(() => ({
+        const afterSpaeter = await evalMitLimit(page, () => ({
           banner: Boolean(document.querySelector("[data-update-hinweis]")),
           marker: window.__w7Marker ?? null,
         }));
@@ -294,7 +295,7 @@ try {
           await page.reload({ waitUntil: "domcontentloaded" });
         });
         await page.waitForTimeout(900);
-        const nachSpaeter = await page.evaluate(async () => ({
+        const nachSpaeter = await evalMitLimit(page, async () => ({
           caches: (await caches.keys()).filter((n) => n.startsWith("hausboard-shell")),
           controller: Boolean(navigator.serviceWorker.controller),
         }));
@@ -303,7 +304,7 @@ try {
         await mitSwWarteschlange(async () => {
           fs.writeFileSync(swPath, swOriginal.replace(originalName, thirdName));
           await page.waitForTimeout(1100);
-          await page.evaluate(async () => {
+          await evalMitLimit(page, async () => {
             const reg = await navigator.serviceWorker.getRegistration();
             if (reg) await reg.update();
           });
@@ -317,7 +318,7 @@ try {
           banner2 = false;
         }
         if (banner2) {
-          await page.evaluate(() => {
+          await evalMitLimit(page, () => {
             window.__w7ReloadMarker = "da";
           });
           await mitSwWarteschlange(async () => {
@@ -328,7 +329,7 @@ try {
           });
           // W18 P1: Unter Last braucht der neue Worker bis zum neuen Cache laenger;
           // bis 30 s nachfassen und bei Bedarf mehrfach neu laden.
-          let after = await page.evaluate(async () => ({
+          let after = await evalMitLimit(page, async () => ({
             marker: window.__w7ReloadMarker ?? null,
             caches: (await caches.keys()).filter((n) => n.startsWith("hausboard-shell")),
             controller: Boolean(navigator.serviceWorker.controller),
@@ -339,7 +340,7 @@ try {
               await page.reload({ waitUntil: "domcontentloaded", timeout: 30000 }).catch(() => undefined);
             }
             await page.waitForTimeout(250);
-            after = await page.evaluate(async () => ({
+            after = await evalMitLimit(page, async () => ({
               marker: window.__w7ReloadMarker ?? null,
               caches: (await caches.keys()).filter((n) => n.startsWith("hausboard-shell")),
               controller: Boolean(navigator.serviceWorker.controller),
@@ -384,7 +385,7 @@ try {
         await overlayZu.click({ force: true, timeout: 1500 }).catch(() => {});
       }
       await page.waitForTimeout(200);
-      await page.evaluate(() => {
+      await evalMitLimit(page, () => {
         if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
       });
       const stops = [];
@@ -392,7 +393,7 @@ try {
       let fehlversuche = 0;
       for (let i = 0; i < 20; i++) {
         await page.keyboard.press("Tab");
-        const el = await page.evaluate(() => {
+        const el = await evalMitLimit(page, () => {
           const a = document.activeElement;
           if (!(a instanceof HTMLElement) || a === document.body || a === document.documentElement) return null;
           const r = a.getBoundingClientRect();
@@ -492,14 +493,14 @@ try {
 
       // W14: Knopf mittig ins Bild holen (nicht unter Kopf-/Fußleiste), dann klicken.
       const mitteKlicken = async (el) => {
-        await el.evaluate((k) => k.scrollIntoView({ block: "center", inline: "center" })).catch(() => undefined);
+        await evalMitLimit(el, (k) => k.scrollIntoView({ block: "center", inline: "center" })).catch(() => undefined);
         await page.waitForTimeout(200);
         try {
           await el.click({ timeout: 5000 });
         } catch {
           // W14: Bei überlappender Feld-/Knopfgeometrie den echten Klick am
           // Element auslösen (das Formular und die Server-Aktion laufen normal).
-          await el.evaluate((k) => k.click());
+          await evalMitLimit(el, (k) => k.click());
         }
       };
 
@@ -534,7 +535,7 @@ try {
       // Eintrag abhaken, damit er im Monat der Erledigung zählt.
       const row = page.locator(`.shopnow__row:has-text("W7 Testkauf") button`).first();
       if ((await row.count()) > 0) {
-        await row.evaluate((k) => k.scrollIntoView({ block: "center", inline: "center" })).catch(() => undefined);
+        await evalMitLimit(row, (k) => k.scrollIntoView({ block: "center", inline: "center" })).catch(() => undefined);
         await page.waitForTimeout(200);
         await row.click({ force: true });
         // W18 P1: Auf das Abhaken in der DB warten (unter Last kann die Server-Aktion dauern).

@@ -23,6 +23,7 @@
  * Protokoll: docs/pwa-pruefung-ergebnis.md
  * Aufruf: node scripts/w9-p2-check.mjs
  */
+import { evalMitLimit } from "./lib/eval-limit.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { klickeSicher, warteAufOverlay, warteBis } from "./lib/warte.mjs";
@@ -217,7 +218,7 @@ async function leseTextSicher(page) {
 }
 
 const leseText = (page) =>
-  page.evaluate(() => {
+  evalMitLimit(page, () => {
     const text = (document.body?.innerText ?? "").replace(/\s+/g, " ").trim();
     return {
       text: text.slice(0, 240),
@@ -283,22 +284,22 @@ try {
     const page = await ctx.newPage();
     try {
       const controlled = await ensureController(page);
-      const standalone = await page.evaluate(() => window.matchMedia("(display-mode: standalone)").matches);
+      const standalone = await evalMitLimit(page, () => window.matchMedia("(display-mode: standalone)").matches);
       await page.waitForTimeout(900);
-      const cacheVorher = await page.evaluate(async () => (await caches.keys()).filter((n) => n.startsWith("hausboard-shell")));
+      const cacheVorher = await evalMitLimit(page, async () => (await caches.keys()).filter((n) => n.startsWith("hausboard-shell")));
       pruefe(
         "PWA-Emulation standalone aktiv",
         controlled && standalone === true && cacheVorher.includes(originalName),
         `controller=${controlled}, standalone=${standalone}, Cache=${cacheVorher.join(",") || "keine"}`,
       );
 
-      await page.evaluate(() => {
+      await evalMitLimit(page, () => {
         window.__w9Marker = "alt";
       });
       await mitSwWarteschlange(async () => {
         fs.writeFileSync(swPath, swOriginal.replace(originalName, nextName));
         await page.waitForTimeout(1100);
-        await page.evaluate(async () => {
+        await evalMitLimit(page, async () => {
           const reg = await navigator.serviceWorker.getRegistration();
           if (reg) await reg.update();
         });
@@ -315,7 +316,7 @@ try {
         ? (await page.locator("[data-update-hinweis]").innerText()).replace(/\s+/g, " ").trim()
         : "";
       const knoepfe = banner
-        ? await page.evaluate(() =>
+        ? await evalMitLimit(page, () =>
             Array.from(document.querySelectorAll("[data-update-hinweis] button")).map((el) => {
               const r = el.getBoundingClientRect();
               return { text: el.textContent?.trim(), w: Math.round(r.width), h: Math.round(r.height) };
@@ -337,7 +338,7 @@ try {
       if (banner) {
         await klickeSicher(page, "[data-update-spaeter]");
         await page.waitForTimeout(400);
-        const nachSpaeter = await page.evaluate(() => ({
+        const nachSpaeter = await evalMitLimit(page, () => ({
           banner: Boolean(document.querySelector("[data-update-hinweis]")),
           marker: window.__w9Marker ?? null,
           onLine: navigator.onLine,
@@ -357,7 +358,7 @@ try {
         await mitSwWarteschlange(async () => {
           fs.writeFileSync(swPath, swOriginal.replace(originalName, thirdName));
           await page.waitForTimeout(1100);
-          await page.evaluate(async () => {
+          await evalMitLimit(page, async () => {
             const reg = await navigator.serviceWorker.getRegistration();
             if (reg) await reg.update();
           });
@@ -372,7 +373,7 @@ try {
         }
         pruefe("Zweites Update-Banner erscheint", banner2, `sichtbar=${banner2}, neue Fassung ${thirdName}`);
         if (banner2) {
-          await page.evaluate(() => {
+          await evalMitLimit(page, () => {
             window.__w9ReloadMarker = "da";
           });
           await mitSwWarteschlange(async () => {
@@ -382,7 +383,7 @@ try {
             ]);
           });
           await page.waitForTimeout(1600);
-          let nach = await page.evaluate(async () => ({
+          let nach = await evalMitLimit(page, async () => ({
             marker: window.__w9ReloadMarker ?? null,
             caches: (await caches.keys()).filter((n) => n.startsWith("hausboard-shell")),
             controller: Boolean(navigator.serviceWorker.controller),
@@ -397,7 +398,7 @@ try {
               await page.reload({ waitUntil: "domcontentloaded", timeout: 30000 }).catch(() => undefined);
             }
             await page.waitForTimeout(250);
-            nach = await page.evaluate(async () => ({
+            nach = await evalMitLimit(page, async () => ({
               marker: window.__w9ReloadMarker ?? null,
               caches: (await caches.keys()).filter((n) => n.startsWith("hausboard-shell")),
               controller: Boolean(navigator.serviceWorker.controller),
@@ -429,7 +430,7 @@ try {
     const page = await ctx.newPage();
     try {
       const controlled = await ensureController(page);
-      const shellCache = await page.evaluate(async () => {
+      const shellCache = await evalMitLimit(page, async () => {
         const names = (await caches.keys()).filter((n) => n.startsWith("hausboard-shell"));
         return names;
       });
@@ -486,7 +487,7 @@ try {
       });
       phaseFertig("online");
       const onlineFehler = ALLE_ROUTEN.filter((r) => online[r].err || online[r].status >= 400 || online[r].len < 20);
-      const shellsImCache = await page.evaluate(async () => {
+      const shellsImCache = await evalMitLimit(page, async () => {
         const names = (await caches.keys()).filter((n) => n.startsWith("hausboard-shell"));
         const pfade = new Set();
         for (const name of names) {
@@ -686,7 +687,7 @@ try {
       const uPage = await unbesuchtCtx.newPage();
       try {
         const uControlled = await ensureController(uPage);
-        const cachePfade = await uPage.evaluate(async () => {
+        const cachePfade = await evalMitLimit(uPage, async () => {
           const names = (await caches.keys()).filter((n) => n.startsWith("hausboard-shell"));
           const out = [];
           for (const name of names) {
@@ -715,7 +716,7 @@ try {
       {
         await ctx.setOffline(true);
         await page.waitForTimeout(150);
-        const devImCache = await page.evaluate(async (dev) => {
+        const devImCache = await evalMitLimit(page, async (dev) => {
           const names = (await caches.keys()).filter((n) => n.startsWith("hausboard-shell"));
           const treffer = [];
           for (const name of names) {
@@ -728,7 +729,7 @@ try {
           return treffer;
         }, DEV_ROUTEN);
         const holeDevOffline = () =>
-          page.evaluate(async (dev) => {
+          evalMitLimit(page, async (dev) => {
             const out = {};
             for (const route of dev) {
               try {
@@ -786,7 +787,7 @@ try {
       const vorReconnect = await leseText(page);
       await ctx.setOffline(false);
       await page.waitForTimeout(900);
-      const nachReconnect = await page.evaluate(async () => {
+      const nachReconnect = await evalMitLimit(page, async () => {
         let api = "";
         try {
           const res = await fetch("/api/events", { cache: "no-store" });
@@ -816,7 +817,7 @@ try {
 
       await page.goto(`${base}/einkauf`, { waitUntil: "domcontentloaded", timeout: 15000 });
       await page.waitForTimeout(600);
-      const frisch = await page.evaluate(() => {
+      const frisch = await evalMitLimit(page, () => {
         const text = (document.body?.innerText ?? "").replace(/\s+/g, " ").trim();
         return {
           len: text.length,

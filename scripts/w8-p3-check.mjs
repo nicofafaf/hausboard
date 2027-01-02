@@ -16,6 +16,7 @@
  * Aufruf: node scripts/w8-p3-check.mjs
  * Exit 1, wenn ein Fall rot ist.
  */
+import { evalMitLimit } from "./lib/eval-limit.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -145,7 +146,7 @@ try {
         await page.goto(`${base}${ziel.pfad}`, { waitUntil: "domcontentloaded" });
         await page.waitForFunction(() => document.documentElement.hasAttribute("data-nacht"), null, { timeout: 20000, polling: 100 });
         await page.waitForTimeout(250);
-        const vor = await page.evaluate(() => ({
+        const vor = await evalMitLimit(page, () => ({
           attr: document.documentElement.getAttribute("data-nacht"),
           filter: getComputedStyle(document.body).filter,
           zeit: new Date().toISOString(),
@@ -153,7 +154,7 @@ try {
         // 2 Minuten in die Zukunft, ohne Neuladen; der 60-s-Takt des NachtModus feuert.
         await page.clock.fastForward("02:00");
         await page.waitForTimeout(400);
-        const nach = await page.evaluate(() => ({
+        const nach = await evalMitLimit(page, () => ({
           attr: document.documentElement.getAttribute("data-nacht"),
           filter: getComputedStyle(document.body).filter,
           zeit: new Date().toISOString(),
@@ -229,7 +230,7 @@ try {
       const probe = async (route) => {
         await page.goto(`${base}${route}`, { waitUntil: "domcontentloaded", timeout: 15000 });
         await page.waitForTimeout(450);
-        return page.evaluate(() => {
+        return evalMitLimit(page, () => {
           const text = (document.body?.innerText ?? "").replace(/\s+/g, " ").trim();
           return {
             text: text.slice(0, 200),
@@ -243,7 +244,7 @@ try {
 
       const start = await probe("/");
       const einkauf = await probe("/einkauf");
-      const api = await page.evaluate(async () => {
+      const api = await evalMitLimit(page, async () => {
         try {
           const res = await fetch("/api/events", { cache: "no-store" });
           return `antwort:${res.status}`;
@@ -273,7 +274,7 @@ try {
       // „Wird geladen…“ zeigen; bis 15 s auf echten Inhalt warten.
       let online = { text: "", status: "ok" };
       for (let versuch = 0; versuch < 75; versuch += 1) {
-        online = await page.evaluate(() => ({
+        online = await evalMitLimit(page, () => ({
           text: (document.body?.innerText ?? "").replace(/\s+/g, " ").trim().slice(0, 120),
           status: "ok",
         }));
@@ -343,16 +344,16 @@ try {
         await page.reload({ waitUntil: "domcontentloaded" });
         controlled = await waitController(page);
       }
-      const standalone = await page.evaluate(() => window.matchMedia("(display-mode: standalone)").matches);
+      const standalone = await evalMitLimit(page, () => window.matchMedia("(display-mode: standalone)").matches);
       pruefe("PWA-Emulation standalone aktiv", controlled && standalone === true, `controller=${controlled}, standalone=${standalone}`);
 
-      await page.evaluate(() => {
+      await evalMitLimit(page, () => {
         window.__w8Marker = "alt";
       });
       await mitSwWarteschlange(async () => {
         fs.writeFileSync(swPath, swOriginal.replace(originalName, nextName));
         await page.waitForTimeout(1100);
-        await page.evaluate(async () => {
+        await evalMitLimit(page, async () => {
           const reg = await navigator.serviceWorker.getRegistration();
           if (reg) await reg.update();
         });
@@ -364,7 +365,7 @@ try {
           banner = true;
         } catch {
           // W14: SW-Update unter Last erneut anstoßen und noch einmal warten.
-          await page.evaluate(async () => {
+          await evalMitLimit(page, async () => {
             const reg = await navigator.serviceWorker.getRegistration();
             if (reg) await reg.update();
           }).catch(() => undefined);
@@ -374,7 +375,7 @@ try {
         ? (await page.locator("[data-update-hinweis]").innerText()).replace(/\s+/g, " ").trim()
         : "";
       const knoepfe = banner
-        ? await page.evaluate(() =>
+        ? await evalMitLimit(page, () =>
             Array.from(document.querySelectorAll("[data-update-hinweis] button")).map((el) => {
               const r = el.getBoundingClientRect();
               return { text: el.textContent?.trim(), w: Math.round(r.width), h: Math.round(r.height) };
@@ -396,7 +397,7 @@ try {
       if (banner) {
         await klickeSicher(page, "[data-update-spaeter]");
         await page.waitForTimeout(400);
-        const nachSpaeter = await page.evaluate(() => ({
+        const nachSpaeter = await evalMitLimit(page, () => ({
           banner: Boolean(document.querySelector("[data-update-hinweis]")),
           marker: window.__w8Marker ?? null,
         }));
@@ -415,7 +416,7 @@ try {
         await mitSwWarteschlange(async () => {
           fs.writeFileSync(swPath, swOriginal.replace(originalName, thirdName));
           await page.waitForTimeout(1100);
-          await page.evaluate(async () => {
+          await evalMitLimit(page, async () => {
             const reg = await navigator.serviceWorker.getRegistration();
             if (reg) await reg.update();
           });
@@ -426,7 +427,7 @@ try {
             await page.waitForSelector("[data-update-hinweis]", { state: "visible", timeout: versuch === 0 ? 8000 : 6000 });
             banner2 = true;
           } catch {
-            await page.evaluate(async () => {
+            await evalMitLimit(page, async () => {
               const reg = await navigator.serviceWorker.getRegistration();
               if (reg) await reg.update();
             }).catch(() => undefined);
@@ -434,7 +435,7 @@ try {
         }
         pruefe("Zweites Update-Banner erscheint", banner2, `sichtbar=${banner2}, neue Fassung ${thirdName}`);
         if (banner2) {
-          await page.evaluate(() => {
+          await evalMitLimit(page, () => {
             window.__w8ReloadMarker = "da";
           });
           await mitSwWarteschlange(async () => {
@@ -445,7 +446,7 @@ try {
           });
           // W18 P1: Unter Last braucht der neue Service Worker nach dem Neuladen
           // laenger, bis er den neuen Cache angelegt hat; bis 30 s nachfassen.
-          let nach = await page.evaluate(async () => ({
+          let nach = await evalMitLimit(page, async () => ({
             marker: window.__w8ReloadMarker ?? null,
             caches: (await caches.keys()).filter((n) => n.startsWith("hausboard-shell")),
             controller: Boolean(navigator.serviceWorker.controller),
@@ -456,7 +457,7 @@ try {
               await page.reload({ waitUntil: "domcontentloaded", timeout: 30000 }).catch(() => undefined);
             }
             await page.waitForTimeout(250);
-            nach = await page.evaluate(async () => ({
+            nach = await evalMitLimit(page, async () => ({
               marker: window.__w8ReloadMarker ?? null,
               caches: (await caches.keys()).filter((n) => n.startsWith("hausboard-shell")),
               controller: Boolean(navigator.serviceWorker.controller),
